@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLESImage where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified OpenGLSurfaceChangedInterface
 
+default (Int, Int64, Double)
+
 -- implements OpenGLSurfaceChangedInterface
 data OpenGLESImage = OpenGLESImage
     { header_ :: JavaHeader
@@ -65,6 +69,19 @@ instance Eq OpenGLESImage where
 instance JavaObjectClass OpenGLESImage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImage"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" OpenGLESImage a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PlatformTextureBaseFactory.PlatformTextureBaseFactory)) => JavaFieldOf.JFieldOf "textureFactory" OpenGLESImage a where
+    jfieldOf object = object.textureFactory
+
+instance (a ~ (PlatformBitmapBase.PlatformBitmapBase)) => JavaFieldOf.JFieldOf "openGLBitmap" OpenGLESImage a where
+    jfieldOf object = object.openGLBitmap
+
+instance (a ~ (OpenGLESImageProperties.OpenGLESImageProperties)) => JavaFieldOf.JFieldOf "openGLESImageProperties" OpenGLESImage a where
+    jfieldOf object = object.openGLESImageProperties
 
 nULL_OPENGL_IMAGE :: OpenGLESImage
 {-# NOINLINE nULL_OPENGL_IMAGE #-}
@@ -103,8 +120,6 @@ newRecord_ = do
 initFields_ :: OpenGLESImage -> IO ()
 initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.textureFactory (javaNull)
-    jset this.openGLBitmap (javaNull)
     jset this.openGLESImageProperties =<< (OpenGLESImageProperties.new_)
     pure ()
 
@@ -144,7 +159,7 @@ initTexture_super object_ a1 = (initTexture_impl (javaCast object_ :: OpenGLESIm
 
 initTexture_impl :: OpenGLESImage -> GL10.GL10 -> IO (Bool)
 initTexture_impl this gl = do
-        pure (False)
+        jpure (False)
 
 
 drawRegion :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> Int -> Float -> Float -> Float -> Float -> Int -> Int -> Int -> IO (())
@@ -177,6 +192,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: OpenGLESImage))
 
 getType_impl :: OpenGLESImage -> IO (Int)
 getType_impl this = do
-        pure (OpenGLESImage.tYPE)
+        jpure (OpenGLESImage.tYPE)
 
 

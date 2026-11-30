@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HudResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HudResources = HudResources
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq HudResources where
 instance JavaObjectClass HudResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.HudResources"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_LIFE" HudResources a where
+    jfieldOf object = object.rESOURCE_LIFE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_HEALTH" HudResources a where
+    jfieldOf object = object.rESOURCE_HEALTH
 
 instance_ :: HudResources
 {-# NOINLINE instance_ #-}
@@ -79,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (HudResources)
 getInstance = do
-        pure (HudResources.instance_)
+        jpure (HudResources.instance_)
 
 new_ :: IO HudResources
 new_ = do

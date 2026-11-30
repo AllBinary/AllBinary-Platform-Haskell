@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLESStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 
+default (Int, Int64, Double)
+
 data OpenGLESStrings = OpenGLESStrings
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq OpenGLESStrings where
 instance JavaObjectClass OpenGLESStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLESStrings"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,8 +77,8 @@ newRecord_ = do
     jregisterMethod header_ "drawSubstring" (\() -> drawSubstring_impl this)
     jregisterMethod header_ "charWidth" (\() -> charWidth_impl this)
     jregisterMethod header_ "charsWidth" (\() -> charsWidth_impl this)
-    jregisterMethod header_ "stringWidth" (\() -> stringWidth_impl this)
-    jregisterMethod header_ "stringWidth_3" (\() -> stringWidth_3_impl this)
+    jregisterMethod header_ "stringWidth" (\() -> stringWidth_j1_impl this)
+    jregisterMethod header_ "stringWidth_3" (\() -> stringWidth_j3_impl this)
     pure this
 
 initFields_ :: OpenGLESStrings -> IO ()
@@ -199,25 +204,33 @@ charsWidth_impl this ch offset length = do
         javaThrow ((JavaException "RuntimeException" ""))
 
 
-stringWidth :: (JavaObjectClass this_) => this_ -> String -> IO (Int)
-stringWidth object_ a1 = jmethod object_ "stringWidth" (\() -> (stringWidth_impl (javaCast object_ :: OpenGLESStrings))) () a1
+stringWidth_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (Int)
+stringWidth_j1 object_ a1 = jmethod object_ "stringWidth" (\() -> (stringWidth_j1_impl (javaCast object_ :: OpenGLESStrings))) () a1
 
-stringWidth_super :: (JavaObjectClass this_) => this_ -> String -> IO (Int)
-stringWidth_super object_ a1 = (stringWidth_impl (javaCast object_ :: OpenGLESStrings)) a1
+stringWidth_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (Int)
+stringWidth_j1_super object_ a1 = (stringWidth_j1_impl (javaCast object_ :: OpenGLESStrings)) a1
 
-stringWidth_impl :: OpenGLESStrings -> String -> IO (Int)
-stringWidth_impl this string = do
+stringWidth_j1_impl :: OpenGLESStrings -> String -> IO (Int)
+stringWidth_j1_impl this string = do
         javaThrow ((JavaException "RuntimeException" ""))
 
 
-stringWidth_3 :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Int)
-stringWidth_3 object_ a1 a2 a3 = jmethod object_ "stringWidth_3" (\() -> (stringWidth_3_impl (javaCast object_ :: OpenGLESStrings))) () a1 a2 a3
+stringWidth_j3 :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Int)
+stringWidth_j3 object_ a1 a2 a3 = jmethod object_ "stringWidth_3" (\() -> (stringWidth_j3_impl (javaCast object_ :: OpenGLESStrings))) () a1 a2 a3
 
-stringWidth_3_super :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Int)
-stringWidth_3_super object_ a1 a2 a3 = (stringWidth_3_impl (javaCast object_ :: OpenGLESStrings)) a1 a2 a3
+stringWidth_j3_super :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Int)
+stringWidth_j3_super object_ a1 a2 a3 = (stringWidth_j3_impl (javaCast object_ :: OpenGLESStrings)) a1 a2 a3
 
-stringWidth_3_impl :: OpenGLESStrings -> String -> Int -> Int -> IO (Int)
-stringWidth_3_impl this string offset len = do
+stringWidth_j3_impl :: OpenGLESStrings -> String -> Int -> Int -> IO (Int)
+stringWidth_j3_impl this string offset len = do
         javaThrow ((JavaException "RuntimeException" ""))
+
+-- The Java overloads of stringWidth by their parameter count
+class JArity_OpenGLESStrings_stringWidth f_ where
+    stringWidth :: f_
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (Int)) => JArity_OpenGLESStrings_stringWidth (this_ -> a1 -> IO r_) where
+    stringWidth = stringWidth_j1
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (Int), a3 ~ (Int), r_ ~ (Int)) => JArity_OpenGLESStrings_stringWidth (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    stringWidth = stringWidth_j3
 
 

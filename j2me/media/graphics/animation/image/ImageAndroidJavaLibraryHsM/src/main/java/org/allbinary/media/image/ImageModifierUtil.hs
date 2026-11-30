@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ImageModifierUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified PorterDuffColorFilter -- android.graphics.PorterDuffColorFilter
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 
+default (Int, Int64, Double)
+
 data ImageModifierUtil = ImageModifierUtil
     { header_ :: JavaHeader
     , paint :: IORef (Paint.Paint)
@@ -54,6 +58,10 @@ instance Eq ImageModifierUtil where
 instance JavaObjectClass ImageModifierUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageModifierUtil"
+
+instance (a ~ (Paint.Paint)) => JavaFieldOf.JFieldOf "paint" ImageModifierUtil a where
+    jfieldOf object = object.paint
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -141,7 +149,7 @@ getImageArray_super object_ a1 = (getImageArray_impl (javaCast object_ :: ImageM
 
 getImageArray_impl :: ImageModifierUtil -> JavaArray (Image.Image) -> IO (JavaArray (Image.Image))
 getImageArray_impl this originalImageArray = do
-        pure (originalImageArray)
+        jpure (originalImageArray)
 
 
 handleImage :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> Int -> Image.Image -> IO (())

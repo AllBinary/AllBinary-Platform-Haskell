@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AboutPaintableFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data AboutPaintableFactory = AboutPaintableFactory
     { header_ :: JavaHeader
     , paintableArray :: IORef (JavaArray (Paintable.Paintable))
@@ -53,6 +57,10 @@ instance Eq AboutPaintableFactory where
 instance JavaObjectClass AboutPaintableFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.AboutPaintableFactory"
+
+instance (a ~ (JavaArray (Paintable.Paintable))) => JavaFieldOf.JFieldOf "paintableArray" AboutPaintableFactory a where
+    jfieldOf object = object.paintableArray
 
 instance_ :: AboutPaintableFactory
 {-# NOINLINE instance_ #-}
@@ -80,7 +88,7 @@ initFields_ this = do
 
 getInstance :: IO (AboutPaintableFactory)
 getInstance = do
-        pure (AboutPaintableFactory.instance_)
+        jpure (AboutPaintableFactory.instance_)
 
 new_ :: IO AboutPaintableFactory
 new_ = do
@@ -91,8 +99,8 @@ new_ = do
 init_ :: AboutPaintableFactory -> IO ()
 init_ this = do
         initFields_ this
-        let iNFO = (jarrayFromList ["Built with the", "AllBinary Platform", (jget ((jio (StringUtil.getInstance))).eMPTY_STRING), "Comments or Questions:", "support@allbinary.com"])
-        let dEVELOPERS = (jarrayFromList ["Developed By:", "Travis Berthelot"])
+        iNFO <- jpure ((jarrayFromList ["Built with the", "AllBinary Platform", (jget ((jio (StringUtil.getInstance))).eMPTY_STRING), "Comments or Questions:", "support@allbinary.com"]))
+        dEVELOPERS <- jpure ((jarrayFromList ["Developed By:", "Travis Berthelot"]))
         assignedValue <- (AboutPaintable.getPaintableArrayInstance ((jio (AboutPaintable.getInstance iNFO dEVELOPERS))))
         jset (this).paintableArray (assignedValue)
         pure ()

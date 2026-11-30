@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AuthenticationHelperUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AuthenticationHelperUtil = AuthenticationHelperUtil
     { header_ :: JavaHeader
@@ -61,6 +67,10 @@ instance Eq AuthenticationHelperUtil where
 instance JavaObjectClass AuthenticationHelperUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.AuthenticationHelperUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AuthenticationHelperUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: AuthenticationHelperUtil
 {-# NOINLINE instance_ #-}
@@ -99,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (AuthenticationHelperUtil)
 getInstance = do
-        pure (AuthenticationHelperUtil.instance_)
+        jpure (AuthenticationHelperUtil.instance_)
 
 
 -- throws Exception
@@ -112,7 +122,7 @@ isAuthorized_super object_ a1 a2 = (isAuthorized_impl (javaCast object_ :: Authe
 isAuthorized_impl :: AuthenticationHelperUtil -> AuthenticationHelper.AuthenticationHelper -> String -> IO (Bool)
 isAuthorized_impl this authenticationHelper filePath = do
     javaCatchReturn $ do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).sTART) ++ filePath) this "isAuthorized()")
         endIndex <- (HttpRequestUtil.getLastSeparatorIndex ((jio (HttpRequestUtil.getInstance))) filePath)
         fullPath <- (AbPath.new_2 ((jio (URLGLOBALS.getWebappPath)) ++ (Prelude.take ((endIndex) - (0)) (Prelude.drop (0) filePath))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
@@ -121,12 +131,12 @@ isAuthorized_impl this authenticationHelper filePath = do
         userRole <- (AuthenticationHelper.getRole authenticationHelper)
         basicUserRole <- (UserRole.getBasicUserRole userRole)
         if (jio (BasicArrayList.contains userRoles basicUserRole)) then do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Authorized" this "isAuthorized()")
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Not Authorized: " ++ (jio (BasicUserRole.toString basicUserRole))) this "isAuthorized()")
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 

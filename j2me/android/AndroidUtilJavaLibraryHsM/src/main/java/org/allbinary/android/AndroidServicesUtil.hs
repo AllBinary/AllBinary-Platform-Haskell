@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AndroidServicesUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,13 +33,15 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified ActivityManager -- android.app.ActivityManager
 import qualified RunningServiceInfo -- android.app.ActivityManager.RunningServiceInfo
 import qualified ComponentName -- android.content.ComponentName
 import qualified Context -- android.content.Context
 import qualified ResourceUtil -- org.allbinary.data.resource.ResourceUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data AndroidServicesUtil = AndroidServicesUtil
     { header_ :: JavaHeader
@@ -60,6 +64,22 @@ instance Eq AndroidServicesUtil where
 instance JavaObjectClass AndroidServicesUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.AndroidServicesUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AndroidServicesUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ResourceUtil.ResourceUtil)) => JavaFieldOf.JFieldOf "resourceUtil" AndroidServicesUtil a where
+    jfieldOf object = object.resourceUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sERVICE_LIMIT_MAX" AndroidServicesUtil a where
+    jfieldOf object = object.sERVICE_LIMIT_MAX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_SERVICE_RUNNING" AndroidServicesUtil a where
+    jfieldOf object = object.iS_SERVICE_RUNNING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sERVICE_NOT_FOUND_RUNNING" AndroidServicesUtil a where
+    jfieldOf object = object.sERVICE_NOT_FOUND_RUNNING
 
 instance_ :: AndroidServicesUtil
 {-# NOINLINE instance_ #-}
@@ -106,7 +126,7 @@ init_ this = do
 
 getInstance :: IO (AndroidServicesUtil)
 getInstance = do
-        pure (AndroidServicesUtil.instance_)
+        jpure (AndroidServicesUtil.instance_)
 
 
 isServiceRunning :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -118,21 +138,21 @@ isServiceRunning_super object_ a1 = (isServiceRunning_impl (javaCast object_ :: 
 isServiceRunning_impl :: AndroidServicesUtil -> String -> IO (Bool)
 isServiceRunning_impl this name = do
     javaCatchReturn $ do
-        let activityManager = (javaCast (jio (Context.getSystemService ((jio (ResourceUtil.getContext ((jget (this).resourceUtil))))) (Context.aCTIVITY_SERVICE))) :: ActivityManager.ActivityManager)
+        activityManager <- jpure ((javaCast (jio (Context.getSystemService ((jio (ResourceUtil.getContext ((jget (this).resourceUtil))))) (Context.aCTIVITY_SERVICE))) :: ActivityManager.ActivityManager))
         runningServicesList <- (ActivityManager.getRunningServices activityManager (jget (this).sERVICE_LIMIT_MAX))
-        runningServiceInfo <- newIORef (javaNull)
-        serviceComponent <- newIORef (javaNull)
-        serviceName <- newIORef ("")
-        size <- (List.size runningServicesList)
+        runningServiceInfo <- newIORef =<< jpure (javaNull)
+        serviceComponent <- newIORef =<< jpure (javaNull)
+        serviceName <- newIORef =<< jpure ("")
+        size <- (JavaList.size runningServicesList)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            assignedValue <- (List.get runningServicesList index)
+            assignedValue <- (JavaList.get runningServicesList index)
             jset runningServiceInfo (assignedValue)
             jset serviceComponent ((jget ((jget runningServiceInfo)).service))
             assignedValue <- (ComponentName.toString ((jget serviceComponent)))
             jset serviceName (assignedValue)
             when ((jstringIndexOf (jget serviceName) name 0) >= 0) $ do
-                javaReturn (True)
+                javaReturn (True :: Bool)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).sERVICE_NOT_FOUND_RUNNING) ++ name) this (jget (this).iS_SERVICE_RUNNING))
-        pure (False)
+        jpure (False)
 
 

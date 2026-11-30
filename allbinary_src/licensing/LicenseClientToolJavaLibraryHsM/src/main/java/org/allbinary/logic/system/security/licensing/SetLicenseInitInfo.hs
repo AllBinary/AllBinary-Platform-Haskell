@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SetLicenseInitInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified FileReader -- java.io.FileReader
 import qualified LineNumberReader -- java.io.LineNumberReader
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data SetLicenseInitInfo = SetLicenseInitInfo
     { header_ :: JavaHeader
     , vector :: IORef (BasicArrayList.BasicArrayList)
@@ -61,6 +65,10 @@ instance Eq SetLicenseInitInfo where
 instance JavaObjectClass SetLicenseInitInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.SetLicenseInitInfo"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" SetLicenseInitInfo a where
+    jfieldOf object = object.vector
 
 stdinput :: IORef (BufferedReader.BufferedReader)
 {-# NOINLINE stdinput #-}
@@ -113,7 +121,7 @@ getLicenseInitInfo_impl :: SetLicenseInitInfo -> IO (LicenseInitInfo.LicenseInit
 getLicenseInitInfo_impl this = do
     javaCatchReturn $ do
         licenseInitInfoUtil <- (LicenseInitInfoUtil.getInstance)
-        if (jio (FileFactory.isFile ((jio (FileFactory.getInstance))) (jget (licenseInitInfoUtil).iNITFILENAME))) then do
+        if (jio (FileFactory.isFile ((jio (FileFactory.getInstance_j0))) (jget (licenseInitInfoUtil).iNITFILENAME))) then do
             javaReturn =<< (LicenseInitInfoUtil.read licenseInitInfoUtil)
         else do
             javaReturn =<< (LicenseInitInfo.new_)
@@ -127,7 +135,7 @@ createNewLicenseInitInfo_super object_ a1 = (createNewLicenseInitInfo_impl (java
 
 createNewLicenseInitInfo_impl :: SetLicenseInitInfo -> BasicArrayList.BasicArrayList -> IO (())
 createNewLicenseInitInfo_impl this licenceServerVector = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (putStr (javaToString ("Error: " ++ javaToString e)))
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             ) $ do
@@ -139,12 +147,8 @@ createNewLicenseInitInfo_impl this licenceServerVector = do
             file <- (File.new_1 (PrintLicenseInitInfo.pATH ++ "licenseservers.txt"))
             reader <- (FileReader.new_1 file)
             lineNumberReader <- (LineNumberReader.new_1 reader)
-            fix $ \loop -> when True $ javaIteration (loop) $ do
-                line <- (LineNumberReader.readLine lineNumberReader)
-                if (line /= javaNull) then do
-                    Control.Monad.void (LicenseInitInfo.addServer licenseInitInfo line)
-                else do
-                    throwIO JavaBreak
+            fix $ \loop -> pure () >>= \() -> when (jio (LineNumberReader.ready lineNumberReader)) $ javaIteration (loop) $ do
+                Control.Monad.void (LicenseInitInfo.addServer licenseInitInfo (jio (LineNumberReader.readLine lineNumberReader)))
             Control.Monad.void (LicenseInitInfoUtil.write ((jio (LicenseInitInfoUtil.getInstance))) licenseInitInfo)
             Control.Monad.void (LicenseInitInfoUtil.read ((jio (LicenseInitInfoUtil.getInstance))))
         pure ()

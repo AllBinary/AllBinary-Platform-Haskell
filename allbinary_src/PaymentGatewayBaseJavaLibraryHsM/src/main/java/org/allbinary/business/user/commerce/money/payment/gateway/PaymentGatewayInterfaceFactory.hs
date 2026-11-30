@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGatewayInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PaymentGatewayInterface -- same package or java.lang
 import qualified PaymentGatewayData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified BasicPaymentType -- org.allbinary.business.user.commerce.money.payment.types.BasicPaymentType
@@ -41,7 +44,11 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified RequestParams -- org.allbinary.logic.communication.http.request.RequestParams
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified PaymentGatewayInterfaceFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements PaymentGatewayInterfaceFactoryInterface
 data PaymentGatewayInterfaceFactory = PaymentGatewayInterfaceFactory
@@ -61,6 +68,10 @@ instance Eq PaymentGatewayInterfaceFactory where
 instance JavaObjectClass PaymentGatewayInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayInterfaceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentGatewayInterfaceFactory a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -115,15 +126,16 @@ getInstance_overload1_super object_ a1 = (getInstance_overload1_impl (javaCast o
 
 getInstance_overload1_impl :: PaymentGatewayInterfaceFactory -> HttpServletRequest.HttpServletRequest -> IO (PaymentGatewayInterface.PaymentGatewayInterface)
 getInstance_overload1_impl this httpServletRequest = do
+    javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENTERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENTERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "getInstance(HttpServletRequest)" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Getting" this (jget (commonStrings).gET_INSTANCE))
-            (PaymentGatewayInterfaceFactory.getInstance this (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 httpServletRequest))))))
+            javaReturn =<< (PaymentGatewayInterfaceFactory.getInstance this (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 httpServletRequest))))))
 
 
 -- throws Exception
@@ -149,17 +161,18 @@ getInstance_overload3_super object_ a1 = (getInstance_overload3_impl (javaCast o
 
 getInstance_overload3_impl :: PaymentGatewayInterfaceFactory -> HashMap.HashMap -> IO (PaymentGatewayInterface.PaymentGatewayInterface)
 getInstance_overload3_impl this hashMap = do
+    javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENTERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENTERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
             javaThrow (e)
             ) $ do
-            let gatewayName = (javaCast (jio (HashMap.get hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String)
-            paymentType <- (BasicPaymentTypeUtil.get ((jio (BasicPaymentTypeUtil.getInstance))) gatewayName)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+            gatewayName <- jpure ((javaCast (jio (HashMap.get hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String))
+            paymentType <- (fmap (\value_ -> javaCast value_ :: BasicPaymentType.BasicPaymentType) (BasicPaymentTypeUtil.get ((jio (BasicPaymentTypeUtil.getInstance))) gatewayName))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Getting PaymentGatewayInterface for PaymentType: " ++ (jio (BasicPaymentType.getName paymentType))) ++ " with: ") ++ jconcatObject HashMap.toString hashMap) this (jget (commonStrings).gET_INSTANCE))
             paymentGatewayInterfaceFactoryInterface <- (BasicPaymentType.getPaymentGatewayInterfaceFactoryInterface paymentType)
-            (PaymentGatewayInterfaceFactoryInterface.getInstance paymentGatewayInterfaceFactoryInterface hashMap)
+            javaReturn =<< (PaymentGatewayInterfaceFactoryInterface.getInstance paymentGatewayInterfaceFactoryInterface hashMap)
 
 

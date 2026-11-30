@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScoreCommands where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data HighScoreCommands = HighScoreCommands
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq HighScoreCommands where
 instance JavaObjectClass HighScoreCommands where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoreCommands"
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dISPLAY" HighScoreCommands a where
+    jfieldOf object = object.dISPLAY
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "pERSONAL" HighScoreCommands a where
+    jfieldOf object = object.pERSONAL
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "wORLD" HighScoreCommands a where
+    jfieldOf object = object.wORLD
 
 instance_ :: HighScoreCommands
 {-# NOINLINE instance_ #-}
@@ -94,6 +108,6 @@ init_ this = do
 
 getInstance :: IO (HighScoreCommands)
 getInstance = do
-        pure (HighScoreCommands.instance_)
+        jpure (HighScoreCommands.instance_)
 
 

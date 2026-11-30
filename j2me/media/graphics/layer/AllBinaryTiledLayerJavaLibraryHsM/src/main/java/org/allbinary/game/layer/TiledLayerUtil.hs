@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TiledLayerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,9 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryTiledLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TiledLayerUtil = TiledLayerUtil
     { header_ :: JavaHeader
@@ -49,6 +54,7 @@ instance Eq TiledLayerUtil where
 instance JavaObjectClass TiledLayerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.TiledLayerUtil"
 
 instance_ :: TiledLayerUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (TiledLayerUtil)
 getInstance = do
-        pure (TiledLayerUtil.instance_)
+        jpure (TiledLayerUtil.instance_)
 
 
 keepOnBorderdMapX :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> Int -> IO (Int)
@@ -99,13 +105,13 @@ keepOnBorderdMapX_super object_ a1 a2 a3 a4 = (keepOnBorderdMapX_impl (javaCast 
 
 keepOnBorderdMapX_impl :: TiledLayerUtil -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> Int -> IO (Int)
 keepOnBorderdMapX_impl this terrainTiledLayer x width mapBorderBufferWidth = do
-        newX <- newIORef (x :: Int)
-        let maxRight = (((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - width) - mapBorderBufferWidth)
+        newX <- newIORef =<< jpure (x :: Int)
+        maxRight <- jpure ((((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - width) - mapBorderBufferWidth))
         when ((x + width) > maxRight) $ do
             jset newX (maxRight)
         when (x < mapBorderBufferWidth) $ do
             jset newX (mapBorderBufferWidth)
-        pure ((jget newX))
+        jpure ((jget newX))
 
 
 keepOnBorderdMapY :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> Int -> IO (Int)
@@ -116,13 +122,13 @@ keepOnBorderdMapY_super object_ a1 a2 a3 a4 = (keepOnBorderdMapY_impl (javaCast 
 
 keepOnBorderdMapY_impl :: TiledLayerUtil -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> Int -> IO (Int)
 keepOnBorderdMapY_impl this terrainTiledLayer y height mapBorderBufferHeight = do
-        newY <- newIORef (y :: Int)
-        let maxBottom = (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - height) - mapBorderBufferHeight)
+        newY <- newIORef =<< jpure (y :: Int)
+        maxBottom <- jpure ((((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - height) - mapBorderBufferHeight))
         when ((y + height) > maxBottom) $ do
             jset newY (maxBottom)
         when (y < mapBorderBufferHeight) $ do
             jset newY (mapBorderBufferHeight)
-        pure ((jget newY))
+        jpure ((jget newY))
 
 
 keepOnMapX :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> IO (Int)
@@ -133,13 +139,13 @@ keepOnMapX_super object_ a1 a2 a3 = (keepOnMapX_impl (javaCast object_ :: TiledL
 
 keepOnMapX_impl :: TiledLayerUtil -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> IO (Int)
 keepOnMapX_impl this terrainTiledLayer x width = do
-        newX <- newIORef (x :: Int)
-        let maxRight = ((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - width)
+        newX <- newIORef =<< jpure (x :: Int)
+        maxRight <- jpure (((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - width))
         when (x >= maxRight) $ do
             jset newX (maxRight)
         when (x < 0) $ do
             jset newX (0)
-        pure ((jget newX))
+        jpure ((jget newX))
 
 
 keepOnMapY :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> IO (Int)
@@ -150,12 +156,12 @@ keepOnMapY_super object_ a1 a2 a3 = (keepOnMapY_impl (javaCast object_ :: TiledL
 
 keepOnMapY_impl :: TiledLayerUtil -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> IO (Int)
 keepOnMapY_impl this terrainTiledLayer y height = do
-        newY <- newIORef (y :: Int)
-        let maxBottom = ((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - height)
+        newY <- newIORef =<< jpure (y :: Int)
+        maxBottom <- jpure (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - height))
         when (y >= maxBottom) $ do
             jset newY (maxBottom)
         when (y < 0) $ do
             jset newY (0)
-        pure ((jget newY))
+        jpure ((jget newY))
 
 

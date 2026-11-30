@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCacheFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageCache -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ImageCacheFactory = ImageCacheFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq ImageCacheFactory where
 instance JavaObjectClass ImageCacheFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageCacheFactory"
 
 iMAGE_CACHE :: ImageCache.ImageCache
 {-# NOINLINE iMAGE_CACHE #-}
@@ -84,7 +89,7 @@ init_ this = do
 
 getInstance :: IO (ImageCache.ImageCache)
 getInstance = do
-        pure (ImageCacheFactory.iMAGE_CACHE)
+        jpure (ImageCacheFactory.iMAGE_CACHE)
 
 
 init :: IO (())

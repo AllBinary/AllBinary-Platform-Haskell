@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified HashMap -- java.util.HashMap
 import qualified UserFactoryInterface -- org.allbinary.business.user.UserFactoryInterface
 import qualified UserInterface -- org.allbinary.business.user.UserInterface
 
+default (Int, Int64, Double)
+
 -- implements UserFactoryInterface
 data UserFactory = UserFactory
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq UserFactory where
 instance JavaObjectClass UserFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.modules.UserFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

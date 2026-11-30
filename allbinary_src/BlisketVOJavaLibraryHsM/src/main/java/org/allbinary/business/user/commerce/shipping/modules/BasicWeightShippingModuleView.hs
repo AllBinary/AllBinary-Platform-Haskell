@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.user.commerce.shipping.modules
 module BasicWeightShippingModuleView (module BasicWeightShippingModuleView, module BasicWeightShippingModule) where
 
-import BasicWeightShippingModule hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, validationInfo, validationInfo_super, validationInfo_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, view, view_super, view_impl, logUtil)
+import BasicWeightShippingModule hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, validationInfo, validationInfo_super, validationInfo_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, view, view_super, view_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified ShippingMethodData -- org.allbinary.business.user.commerce.shipping.ShippingMethodData
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
 import qualified ModDomHelper -- org.allbinary.data.tree.dom.ModDomHelper
@@ -40,7 +43,11 @@ import qualified DomDocumentHelper -- org.allbinary.data.tree.dom.document.DomDo
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified BasicWeightShippingModule
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data BasicWeightShippingModuleView = BasicWeightShippingModuleView
@@ -61,6 +68,13 @@ instance Eq BasicWeightShippingModuleView where
 instance JavaObjectClass BasicWeightShippingModuleView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.shipping.modules.BasicWeightShippingModuleView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicWeightShippingModule.BasicWeightShippingModule) a => JavaFieldOf.JFieldOf n BasicWeightShippingModuleView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicWeightShippingModuleView a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO BasicWeightShippingModuleView
 newRecord_ = do
@@ -106,7 +120,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: BasicWeightShippingMo
 
 isValid_impl :: BasicWeightShippingModuleView -> IO (Bool)
 isValid_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -117,7 +131,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: BasicWeightShippingModuleView -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -128,7 +142,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: BasicWeightShippingModuleView -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -139,7 +153,7 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: BasicWe
 
 validationInfo_impl :: BasicWeightShippingModuleView -> IO (String)
 validationInfo_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toXmlNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -150,15 +164,16 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: BasicWeightShi
 
 toXmlNode_impl :: BasicWeightShippingModuleView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "toXmlNode" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Node.Node))
             ) $ do
             shippingMethodNode <- (Document.createElement document (ShippingMethodData.nAME))
-            Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodData.nAME) (jio (BasicWeightShippingModule.getName this)))))
-            Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodData.dESCRIPTION) (jio (BasicWeightShippingModule.getDescription this)))))
-            pure (shippingMethodNode)
+            Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodData.nAME) (jio (BasicWeightShippingModule.getName this)))))
+            Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodData.dESCRIPTION) (jio (BasicWeightShippingModule.getDescription this)))))
+            javaReturn (shippingMethodNode)
 
 
 toXmlDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -169,13 +184,14 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: BasicWeightShipping
 
 toXmlDoc_impl :: BasicWeightShippingModuleView -> IO (Document.Document)
 toXmlDoc_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "toXmlDoc" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Document.Document))
             ) $ do
-            document <- (DomDocumentHelper.create)
-            pure (document)
+            document <- (DomDocumentHelper.create_j0)
+            javaReturn (document)
 
 
 view :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -186,11 +202,12 @@ view_super object_ = (view_impl (javaCast object_ :: BasicWeightShippingModuleVi
 
 view_impl :: BasicWeightShippingModuleView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
-            pure ((jget ((jget this.base.commonStrings)).nOT_IMPLEMENTED))
+            javaReturn ((jget ((jget this.base.commonStrings)).nOT_IMPLEMENTED))
 
 

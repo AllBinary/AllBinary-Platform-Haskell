@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me
 module GraphicsException (module GraphicsException, module Exception) where
 
-import Exception hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, logUtil, guiLog)
+import Exception hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, logUtil, guiLog, new_3_overload1, init_3_overload1, new_3_overload2, init_3_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Any -- same package or java.lang
 import qualified GuiLog -- org.allbinary.logic.communication.log.GuiLog
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified Exception
+
+default (Int, Int64, Double)
 
 data GraphicsException = GraphicsException
     { header_ :: JavaHeader
@@ -56,6 +60,16 @@ instance Eq GraphicsException where
 instance JavaObjectClass GraphicsException where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.GraphicsException"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Exception.Exception) a => JavaFieldOf.JFieldOf n GraphicsException a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GraphicsException a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GuiLog.GuiLog)) => JavaFieldOf.JFieldOf "guiLog" GraphicsException a where
+    jfieldOf object = object.guiLog
 
 newRecord_ :: IO GraphicsException
 newRecord_ = do
@@ -97,7 +111,7 @@ init_3_overload1 this msg objObject_ method = do
         Exception.init_1 this.base (msg)
         initFields_ this
         pure () -- super(...) is in the record above
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             Control.Monad.void (GuiLog.showDialog ((jget (this).guiLog)) msg)
@@ -115,7 +129,7 @@ init_3_overload2 this msg className method = do
         Exception.init_1 this.base (msg)
         initFields_ this
         pure () -- super(...) is in the record above
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             Control.Monad.void (GuiLog.showDialog ((jget (this).guiLog)) msg)

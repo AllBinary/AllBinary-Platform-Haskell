@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontAdvertisementsStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StoreFrontInterface -- org.allbinary.business.context.modules.s
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StoreFrontAdvertisementsStatisticsInterface
 
+default (Int, Int64, Double)
+
 -- implements StoreFrontAdvertisementsStatisticsInterface
 data StoreFrontAdvertisementsStatistics = StoreFrontAdvertisementsStatistics
     { header_ :: JavaHeader
@@ -56,6 +60,7 @@ instance Eq StoreFrontAdvertisementsStatistics where
 instance JavaObjectClass StoreFrontAdvertisementsStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.advertisements.StoreFrontAdvertisementsStatistics"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -100,7 +105,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: StoreFrontAdverti
 toHashMap_impl :: StoreFrontAdvertisementsStatistics -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -111,7 +116,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: StoreFrontAdvertise
 
 toVector_impl :: StoreFrontAdvertisementsStatistics -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -122,6 +127,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: StoreFrontAdvertisement
 
 getKey_impl :: StoreFrontAdvertisementsStatistics -> IO (Any.Any)
 getKey_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 

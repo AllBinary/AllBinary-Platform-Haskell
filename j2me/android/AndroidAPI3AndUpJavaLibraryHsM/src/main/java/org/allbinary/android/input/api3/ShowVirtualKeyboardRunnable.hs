@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ShowVirtualKeyboardRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Runnable
 
+default (Int, Int64, Double)
+
 -- implements Runnable
 data ShowVirtualKeyboardRunnable = ShowVirtualKeyboardRunnable
     { header_ :: JavaHeader
@@ -60,6 +64,13 @@ instance Eq ShowVirtualKeyboardRunnable where
 instance JavaObjectClass ShowVirtualKeyboardRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.api3.ShowVirtualKeyboardRunnable"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ShowVirtualKeyboardRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Activity.Activity)) => JavaFieldOf.JFieldOf "activity" ShowVirtualKeyboardRunnable a where
+    jfieldOf object = object.activity
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +92,6 @@ newRecord_ = do
 initFields_ :: ShowVirtualKeyboardRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.activity (javaNull)
     pure ()
 
 new_1 :: Activity.Activity -> IO ShowVirtualKeyboardRunnable
@@ -105,12 +115,12 @@ run_super object_ = (run_impl (javaCast object_ :: ShowVirtualKeyboardRunnable))
 
 run_impl :: ShowVirtualKeyboardRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             ) $ do
-            let inputMethodManager = (javaCast (jio (Activity.getSystemService ((jget (this).activity)) (Context.iNPUT_METHOD_SERVICE))) :: InputMethodManager.InputMethodManager)
-            let viewCompositeInterface = (javaCast (jget (this).activity) :: ViewCompositeInterface.ViewCompositeInterface)
+            inputMethodManager <- jpure ((javaCast (jio (Activity.getSystemService ((jget (this).activity)) (Context.iNPUT_METHOD_SERVICE))) :: InputMethodManager.InputMethodManager))
+            viewCompositeInterface <- jpure ((javaCast (jget (this).activity) :: ViewCompositeInterface.ViewCompositeInterface))
             when (viewCompositeInterface == javaNull) $ do
                 Control.Monad.void (ForcedLogUtil.log "Activity Null" this)
             view <- (ViewCompositeInterface.getView viewCompositeInterface)

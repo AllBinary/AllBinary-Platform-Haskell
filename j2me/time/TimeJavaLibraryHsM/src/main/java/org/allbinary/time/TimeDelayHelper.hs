@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TimeDelayHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
+
+default (Int, Int64, Double)
 
 data TimeDelayHelper = TimeDelayHelper
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq TimeDelayHelper where
 instance JavaObjectClass TimeDelayHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.TimeDelayHelper"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "startTime" TimeDelayHelper a where
+    jfieldOf object = object.startTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "elapsedTimeAtPause" TimeDelayHelper a where
+    jfieldOf object = object.elapsedTimeAtPause
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "delay" TimeDelayHelper a where
+    jfieldOf object = object.delay
 
 newRecord_ :: IO TimeDelayHelper
 newRecord_ = do
@@ -85,7 +99,6 @@ initFields_ :: TimeDelayHelper -> IO ()
 initFields_ this = do
     jset this.startTime ((Prelude.fromIntegral ((Prelude.negate 1) :: Int)))
     jset this.elapsedTimeAtPause ((Prelude.minBound :: Int64))
-    jset this.delay (0)
     pure ()
 
 new_1 :: Int -> IO TimeDelayHelper
@@ -114,8 +127,8 @@ isTimeTNT_impl this = do
         currentTime <- jcurrentTimeMillis
         when ((currentTime - (jget (this).startTime)) > (Prelude.fromIntegral (jget (this).delay))) $ do
             jset (this).startTime (currentTime)
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isTimeSinceTNT :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -130,8 +143,8 @@ isTimeSinceTNT_impl this delay = do
         currentTime <- jcurrentTimeMillis
         when ((currentTime - (jget (this).startTime)) > (Prelude.fromIntegral delay)) $ do
             jset (this).startTime (currentTime)
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isTime :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Bool)
@@ -145,8 +158,8 @@ isTime_impl this currentTime = do
     javaCatchReturn $ do
         when ((currentTime - (jget (this).startTime)) > (Prelude.fromIntegral (jget (this).delay))) $ do
             jset (this).startTime (currentTime)
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isTimeWithoutReset :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Bool)
@@ -159,8 +172,8 @@ isTimeWithoutReset_impl :: TimeDelayHelper -> Int64 -> IO (Bool)
 isTimeWithoutReset_impl this currentTime = do
     javaCatchReturn $ do
         when ((currentTime - (jget (this).startTime)) > (Prelude.fromIntegral (jget (this).delay))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isTimeSince :: (JavaObjectClass this_) => this_ -> Int -> Int64 -> IO (Bool)
@@ -174,8 +187,8 @@ isTimeSince_impl this delay currentTime = do
     javaCatchReturn $ do
         when ((currentTime - (jget (this).startTime)) > (Prelude.fromIntegral (jget (this).delay))) $ do
             jset (this).startTime (currentTime)
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 getElapsedTNT :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -186,7 +199,7 @@ getElapsedTNT_super object_ = (getElapsedTNT_impl (javaCast object_ :: TimeDelay
 
 getElapsedTNT_impl :: TimeDelayHelper -> IO (Int64)
 getElapsedTNT_impl this = do
-        pure (((jio jcurrentTimeMillis) - (jget (this).startTime)))
+        jpure (((jio jcurrentTimeMillis) - (jget (this).startTime)))
 
 
 getElapsed :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Int64)
@@ -197,7 +210,7 @@ getElapsed_super object_ a1 = (getElapsed_impl (javaCast object_ :: TimeDelayHel
 
 getElapsed_impl :: TimeDelayHelper -> Int64 -> IO (Int64)
 getElapsed_impl this currentTime = do
-        pure ((currentTime - (jget (this).startTime)))
+        jpure ((currentTime - (jget (this).startTime)))
 
 
 isElapsed :: (JavaObjectClass this_) => this_ -> Int64 -> Int64 -> IO (Bool)
@@ -209,10 +222,10 @@ isElapsed_super object_ a1 a2 = (isElapsed_impl (javaCast object_ :: TimeDelayHe
 isElapsed_impl :: TimeDelayHelper -> Int64 -> Int64 -> IO (Bool)
 isElapsed_impl this currentTime time = do
     javaCatchReturn $ do
-        if ((jio (TimeDelayHelper.getElapsed this currentTime)) > time) then do
-            javaReturn (True)
+        if ((jio (TimeDelayHelper.getElapsed this (currentTime))) > time) then do
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isElapsedTNT :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Bool)
@@ -225,9 +238,9 @@ isElapsedTNT_impl :: TimeDelayHelper -> Int64 -> IO (Bool)
 isElapsedTNT_impl this time = do
     javaCatchReturn $ do
         if ((jio (TimeDelayHelper.getElapsedTNT this)) > time) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 setStartTime :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -250,7 +263,7 @@ getStartTime_super object_ = (getStartTime_impl (javaCast object_ :: TimeDelayHe
 
 getStartTime_impl :: TimeDelayHelper -> IO (Int64)
 getStartTime_impl this = do
-        pure ((jget (this).startTime))
+        jpure ((jget (this).startTime))
 
 
 setStartTimeTNT :: (JavaObjectClass this_) => this_ -> IO (())
@@ -293,8 +306,8 @@ resume_impl this = do
             jset (this).startTime (((jio jcurrentTimeMillis) + (jget (this).elapsedTimeAtPause)))
             jset (this).elapsedTimeAtPause ((Prelude.minBound :: Int64))
             Control.Monad.void (TimeDelayHelper.setStartTimeTNT this)
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toStringAt :: (JavaObjectClass this_) => this_ -> Int64 -> IO (String)
@@ -306,10 +319,10 @@ toStringAt_super object_ a1 = (toStringAt_impl (javaCast object_ :: TimeDelayHel
 toStringAt_impl :: TimeDelayHelper -> Int64 -> IO (String)
 toStringAt_impl this currentTime = do
     javaCatchReturn $ do
-        elapsed <- (TimeDelayHelper.getElapsed this currentTime)
+        elapsed <- (TimeDelayHelper.getElapsed this (currentTime))
         if (elapsed > 0) then do
             commonLabels <- (CommonLabels.getInstance)
-            let elapsedAsString = (javaToString elapsed)
+            elapsedAsString <- jpure ((javaToString elapsed))
             javaReturn =<< (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (commonLabels).sTART)))) (jget (this).startTime)))) (jget (commonLabels).cURRENT)))) currentTime))) (jget (commonLabels).eLAPSED)))) elapsedAsString))))
         else do
             javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
@@ -325,10 +338,10 @@ toString_impl :: TimeDelayHelper -> IO (String)
 toString_impl this = do
     javaCatchReturn $ do
         currentTime <- jcurrentTimeMillis
-        elapsed <- (TimeDelayHelper.getElapsed this currentTime)
+        elapsed <- (TimeDelayHelper.getElapsed this (currentTime))
         if (elapsed > 0) then do
             commonLabels <- (CommonLabels.getInstance)
-            let elapsedAsString = (javaToString elapsed)
+            elapsedAsString <- jpure ((javaToString elapsed))
             javaReturn =<< (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (commonLabels).sTART)))) (jget (this).startTime)))) (jget (commonLabels).cURRENT)))) currentTime))) (jget (commonLabels).eLAPSED)))) elapsedAsString))))
         else do
             javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified Paint -- android.graphics.Paint
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified AndroidImageInterface -- org.microemu.android.device.AndroidImageInterface
 
+default (Int, Int64, Double)
+
 data AndroidImageUtil = AndroidImageUtil
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq AndroidImageUtil where
 instance JavaObjectClass AndroidImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.AndroidImageUtil"
 
 instance_ :: AndroidImageUtil
 {-# NOINLINE instance_ #-}
@@ -93,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (AndroidImageUtil)
 getInstance = do
-        pure (AndroidImageUtil.instance_)
+        jpure (AndroidImageUtil.instance_)
 
 
 paintBitmap :: (JavaObjectClass this_) => this_ -> Bitmap.Bitmap -> Bitmap.Bitmap -> Paint.Paint -> IO (())
@@ -119,10 +124,10 @@ paint_super object_ a1 a2 a3 = (paint_impl (javaCast object_ :: AndroidImageUtil
 
 paint_impl :: AndroidImageUtil -> Image.Image -> Image.Image -> Paint.Paint -> IO (())
 paint_impl this image originalImage paint = do
-        let androidImage = (javaCast image :: AndroidImageInterface.AndroidImageInterface)
+        androidImage <- jpure ((javaCast image :: AndroidImageInterface.AndroidImageInterface))
         Control.Monad.void (Bitmap.eraseColor ((jio (AndroidImageInterface.getBitmap androidImage))) (Color.tRANSPARENT))
         canvas <- (AndroidImageInterface.getCanvas androidImage)
-        let originalAndroidImage = (javaCast originalImage :: AndroidImageInterface.AndroidImageInterface)
+        originalAndroidImage <- jpure ((javaCast originalImage :: AndroidImageInterface.AndroidImageInterface))
         Control.Monad.void (Canvas.drawBitmap canvas (jio (AndroidImageInterface.getBitmap originalAndroidImage)) (0.0) (0.0) paint)
         pure ()
 
@@ -135,11 +140,11 @@ rotate_super object_ a1 a2 a3 a4 = (rotate_impl (javaCast object_ :: AndroidImag
 
 rotate_impl :: AndroidImageUtil -> Image.Image -> Image.Image -> Matrix.Matrix -> Paint.Paint -> IO (())
 rotate_impl this image originalImage matrix paint = do
-        let androidImage = (javaCast image :: AndroidImageInterface.AndroidImageInterface)
+        androidImage <- jpure ((javaCast image :: AndroidImageInterface.AndroidImageInterface))
         Control.Monad.void (Bitmap.eraseColor ((jio (AndroidImageInterface.getBitmap androidImage))) (Color.tRANSPARENT))
         canvas <- (AndroidImageInterface.getCanvas androidImage)
         Control.Monad.void (Canvas.concat canvas matrix)
-        let originalAndroidImage = (javaCast originalImage :: AndroidImageInterface.AndroidImageInterface)
+        originalAndroidImage <- jpure ((javaCast originalImage :: AndroidImageInterface.AndroidImageInterface))
         Control.Monad.void (Canvas.drawBitmap canvas (jio (AndroidImageInterface.getBitmap originalAndroidImage)) (0.0) (0.0) paint)
         pure ()
 

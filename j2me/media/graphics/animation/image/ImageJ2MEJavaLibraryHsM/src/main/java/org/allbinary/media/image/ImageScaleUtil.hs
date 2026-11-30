@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified ImageCache -- org.allbinary.image.ImageCache
 
+default (Int, Int64, Double)
+
 data ImageScaleUtil = ImageScaleUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq ImageScaleUtil where
 instance JavaObjectClass ImageScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageScaleUtil"
 
 instance_ :: ImageScaleUtil
 {-# NOINLINE instance_ #-}
@@ -77,7 +82,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageScaleUtil)
 getInstance = do
-        pure (ImageScaleUtil.instance_)
+        jpure (ImageScaleUtil.instance_)
 
 new_ :: IO ImageScaleUtil
 new_ = do
@@ -101,7 +106,7 @@ createImage2_super object_ a1 a2 a3 a4 a5 a6 a7 = (createImage2_impl (javaCast o
 
 createImage2_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> IO (Image.Image)
 createImage2_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached = do
-        (ImageScaleUtil.createImage3 this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached True)
+        (ImageScaleUtil.createImage3 this imageCache originalImage (scaleNominatorX) (scaleDenominatorX) (scaleNominatorY) (scaleDenominatorY) cached True)
 
 
 -- throws Exception
@@ -113,6 +118,6 @@ createImage3_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (createImage3_impl (javaCas
 
 createImage3_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> Bool -> IO (Image.Image)
 createImage3_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached mutable = do
-        pure (originalImage)
+        jpure (originalImage)
 
 

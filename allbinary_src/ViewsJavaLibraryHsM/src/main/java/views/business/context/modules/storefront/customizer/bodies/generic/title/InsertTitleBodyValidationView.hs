@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.business.context.modules.storefront.customizer.bodies.generic.title
 module InsertTitleBodyValidationView (module InsertTitleBodyValidationView, module TitleBodyCustomizerView) where
 
-import TitleBodyCustomizerView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil)
+import TitleBodyCustomizerView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,10 +34,12 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified AbeClientInformationInterface -- same package or java.lang
 import qualified HttpStoreComponentView -- same package or java.lang
 import qualified HttpComponentView -- same package or java.lang
+import qualified Validation -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
 import qualified RequestParams -- org.allbinary.logic.communication.http.request.RequestParams
@@ -48,7 +52,11 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified CustomizerUtil -- views.business.context.modules.storefront.customizer.CustomizerUtil
 import qualified StoreCustomizerComponentUtil -- views.business.context.modules.storefront.customizer.StoreCustomizerComponentUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TitleBodyCustomizerView
+
+default (Int, Int64, Double)
 
 -- implements ValidationComponentInterface
 data InsertTitleBodyValidationView = InsertTitleBodyValidationView
@@ -69,6 +77,13 @@ instance Eq InsertTitleBodyValidationView where
 instance JavaObjectClass InsertTitleBodyValidationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.business.context.modules.storefront.customizer.bodies.generic.title.InsertTitleBodyValidationView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TitleBodyCustomizerView.TitleBodyCustomizerView) a => JavaFieldOf.JFieldOf n InsertTitleBodyValidationView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InsertTitleBodyValidationView a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO InsertTitleBodyValidationView
 newRecord_ = do
@@ -118,7 +133,7 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: InsertTitleBodyVali
 
 toXmlDoc_impl :: InsertTitleBodyValidationView -> IO (Document.Document)
 toXmlDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -129,17 +144,18 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: InsertTitleBodyValida
 
 isValid_impl :: InsertTitleBodyValidationView -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate" this (jget ((jget (this).base.base.commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Started Validation" this (jget ((jget (this).base.base.commonStrings)).iS_VALID))
             isValid <- (TitleBodyValidation.isValid ((jget (this).base.titleBody)))
             when (isValid == True) $ do
                 Control.Monad.void (CustomizerUtil.insert ((jio (CustomizerUtil.getInstance))) (jio (InsertTitleBodyValidationView.getTransformInfoInterface this)) (javaCast (jget (this).base.titleBody) :: DomNodeInterface.DomNodeInterface))
-            pure (isValid)
+            javaReturn (isValid)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -150,14 +166,15 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: InsertT
 
 validationInfo_impl :: InsertTitleBodyValidationView -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Getting Validation Info")
+            javaReturn ("Error Getting Validation Info")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jio (TitleBodyValidation.validationInfo ((jget (this).base.titleBody)))))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -168,7 +185,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: InsertTitleBodyValidationView -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -179,7 +196,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: InsertTitleBodyValidationView -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -191,12 +208,13 @@ view_super object_ = (view_impl (javaCast object_ :: InsertTitleBodyValidationVi
 
 view_impl :: InsertTitleBodyValidationView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
-            (StoreCustomizerComponentUtil.generate ((jio (StoreCustomizerComponentUtil.getInstance))) (jget (this).base.base.base.abeClientInformation) (jio (InsertTitleBodyValidationView.getTransformInfoInterface this)))
+            javaReturn =<< (StoreCustomizerComponentUtil.generate_j2 ((jio (StoreCustomizerComponentUtil.getInstance))) (jget (this).base.base.base.abeClientInformation) (jio (InsertTitleBodyValidationView.getTransformInfoInterface this)))
 
 
 -- throws Exception

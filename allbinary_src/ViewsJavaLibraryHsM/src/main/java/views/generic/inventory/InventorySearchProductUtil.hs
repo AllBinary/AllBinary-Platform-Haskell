@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventorySearchProductUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,7 +33,14 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified Node -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
+import qualified AbContext -- same package or java.lang
+import qualified BasicTransformer -- same package or java.lang
+import qualified AbTransformer -- same package or java.lang
+import qualified TransformInfoHttp -- same package or java.lang
+import qualified TransformInfo -- same package or java.lang
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicItemView -- org.allbinary.business.user.commerce.inventory.item.BasicItemView
 import qualified ItemInterface -- org.allbinary.business.user.commerce.inventory.item.ItemInterface
@@ -47,6 +56,10 @@ import qualified TransformStoreDocumentFactory -- org.allbinary.logic.visual.tra
 import qualified TransformInfoHttpSearch -- org.allbinary.logic.visual.transform.info.TransformInfoHttpSearch
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InventorySearchProductUtil = InventorySearchProductUtil
     { header_ :: JavaHeader
@@ -67,6 +80,16 @@ instance Eq InventorySearchProductUtil where
 instance JavaObjectClass InventorySearchProductUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.inventory.InventorySearchProductUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventorySearchProductUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InventorySearchProductUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iTEM_NOT_FOUND" InventorySearchProductUtil a where
+    jfieldOf object = object.iTEM_NOT_FOUND
 
 instance_ :: InventorySearchProductUtil
 {-# NOINLINE instance_ #-}
@@ -109,7 +132,7 @@ init_ this = do
 
 getInstance :: IO (InventorySearchProductUtil)
 getInstance = do
-        pure (InventorySearchProductUtil.instance_)
+        jpure (InventorySearchProductUtil.instance_)
 
 
 -- throws Exception
@@ -122,15 +145,15 @@ getProduct_super object_ a1 a2 a3 = (getProduct_impl (javaCast object_ :: Invent
 getProduct_impl :: InventorySearchProductUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> SearchRequest.SearchRequest -> String -> IO (String)
 getProduct_impl this abeClientInformation searchRequest product = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).fAILURE) this "getProduct" e)
             javaThrow ((JavaException "Exception" "Failed to getProduct"))
             ) $ do
             inventoryEntityInterface <- (InventoryEntityFactory.getInventoryEntityInstance ((jio (InventoryEntityFactory.getInstance))))
             itemInterface <- (InventoryEntity.getItem inventoryEntityInterface product)
             if (itemInterface /= javaNull) then do
-                viewDocumentInterface <- (TransformStoreDocumentFactory.getInstance_1 searchRequest)
+                viewDocumentInterface <- (TransformStoreDocumentFactory.getInstance_j1 searchRequest)
                 Control.Monad.void (Node.appendChild ((jio (TransformDocumentInterface.getBaseNode viewDocumentInterface))) (jio (BasicItemView.toXmlNode ((jio (BasicItemView.new_2 itemInterface (javaCast (jio (BasicArrayListD.new_)))))) (jio (TransformDocumentInterface.getDoc viewDocumentInterface)))))
                 success <- (XmlDocumentHelper.toString (jio (TransformDocumentInterface.getDoc viewDocumentInterface)))
                 outputStr <- (StoreTransformer.translate ((jio (StoreTransformer.new_2 abeClientInformation (javaCast (jio (TransformInfoHttpSearch.new_1 searchRequest)) :: TransformInfoInterface.TransformInfoInterface)))) success)

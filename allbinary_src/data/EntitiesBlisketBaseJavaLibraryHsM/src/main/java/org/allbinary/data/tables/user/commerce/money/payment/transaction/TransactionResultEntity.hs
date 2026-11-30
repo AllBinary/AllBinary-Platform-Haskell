@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.data.tables.user.commerce.money.payment.transaction
 module TransactionResultEntity (module TransactionResultEntity, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, remove, remove_super, remove_impl, add, add_super, add_impl, getTransactionResultInterface, getTransactionResultInterface_super, getTransactionResultInterface_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, remove, remove_super, remove_impl, add, add_super, add_impl, getTransactionResultInterface, getTransactionResultInterface_super, getTransactionResultInterface_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,7 +57,11 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbSqlBean -- org.allbinary.logic.communication.sql.AbSqlBean
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransactionResultEntityInterface
+
+default (Int, Int64, Double)
 
 -- implements TransactionResultEntityInterface
 data TransactionResultEntity = TransactionResultEntity
@@ -77,6 +83,16 @@ instance Eq TransactionResultEntity where
 instance JavaObjectClass TransactionResultEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.commerce.money.payment.transaction.TransactionResultEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n TransactionResultEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransactionResultEntity a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" TransactionResultEntity a where
+    jfieldOf object = object.tableName
 
 newRecord_ :: IO TransactionResultEntity
 newRecord_ = do
@@ -91,7 +107,7 @@ newRecord_ = do
     jregisterMethod header_ "add" (\() -> add_impl this)
     jregisterMethod header_ "getTransactionResultInterface" (\() -> getTransactionResultInterface_impl this)
     jregisterMethod header_ "createTableStatement" (\() -> createTableStatement_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     jregisterMethod header_ "dropTable" (\() -> dropTable_impl this)
     pure this
 
@@ -124,16 +140,16 @@ remove_super object_ a1 a2 = (remove_impl (javaCast object_ :: TransactionResult
 
 remove_impl :: TransactionResultEntity -> String -> String -> IO (())
 remove_impl this userName orderNumber = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "remove" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "remove" e)
             ) $ do
             whereHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put whereHashMap (OrderData.iD) (javaCast orderNumber :: String))
             Control.Monad.void (HashMap.put whereHashMap (UserData.uSERNAME) userName)
-            Control.Monad.void (AbSqlBean.deleteWhere_1_super this.base whereHashMap)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "remove")
+            Control.Monad.void (AbSqlBean.deleteWhere_j1_super this.base whereHashMap)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "remove")
         pure ()
 
 
@@ -145,21 +161,21 @@ add_super object_ a1 a2 a3 = (add_impl (javaCast object_ :: TransactionResultEnt
 
 add_impl :: TransactionResultEntity -> String -> String -> TransactionResultInterface.TransactionResultInterface -> IO (())
 add_impl this userName orderNumber transactionResultInterface = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "add" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "add" e)
             ) $ do
             values <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (BasicArrayList.add values orderNumber)
             Control.Monad.void (BasicArrayList.add values userName)
             Control.Monad.void (BasicArrayList.addAllList values (jio (TransactionResultInterface.getValues transactionResultInterface)))
             calendar <- (Calendar.getInstance)
-            let time = (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64))
+            time <- jpure ((javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (AbSqlBean.insert_super this.base values)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "add")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "add")
         pure ()
 
 
@@ -172,10 +188,10 @@ getTransactionResultInterface_super object_ a1 = (getTransactionResultInterface_
 getTransactionResultInterface_impl :: TransactionResultEntity -> String -> IO (TransactionResultInterface.TransactionResultInterface)
 getTransactionResultInterface_impl this orderNumber = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "getTransactionResultInterface" e)
-            pure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "getTransactionResultInterface" e)
+            javaReturn ((javaNull :: TransactionResultInterface.TransactionResultInterface))
             ) $ do
             resultHashMap <- newIORef =<< (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             updateKeyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
@@ -184,11 +200,11 @@ getTransactionResultInterface_impl this orderNumber = do
             jset resultHashMap (assignedValue)
             if ((jget resultHashMap) /= javaNull) then do
                 transactionResult <- (TransactionResult.new_1 (jget resultHashMap))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "getTransactionResultInterface")
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "getTransactionResultInterface")
                 javaReturn ((javaCast transactionResult :: TransactionResultInterface.TransactionResultInterface))
             else do
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: TransactionResultInterface.TransactionResultInterface))
 
 
 createTableStatement :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -201,21 +217,21 @@ createTableStatement_impl :: TransactionResultEntity -> IO (String)
 createTableStatement_impl this = do
         paymentTransactionKeysFactory <- (PaymentTransactionKeysFactory.getInstance)
         stringBuffer <- (StringMaker.new_)
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_TABLE)))) (jget this.tableName)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).sTART)))) (OrderData.iD)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.uSERNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rESULT))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).pNREF))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).tWELVE_CHAR_COLUMN_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rESPMSG))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).aUTHCODE))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).sIX_CHAR_COLUMN_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).aVSADDR))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).oNE_CHAR_COLUMN_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).aVSZIP))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).oNE_CHAR_COLUMN_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).oRIGRESULT))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).sTATUS))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).fRAUDCODE))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).tWO_INT_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).fRAUDMSG))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_INT_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eRRCODE))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_INT_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).sCORE))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).tHREE_INT_NOT_NULL))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rEASON1))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rEASON2))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rEASON3)))))
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION1))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION2))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION3))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION4))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION5))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION6))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION7))))))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).fOUR_INT_NOT_NULL)))) (jget ((jio (EntryData.getInstance))).lASTMODIFIED)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jio (EntryData.getInstance))).tIMECREATED)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).pRIMARY_KEY)))) (OrderData.iD)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).eND))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).cREATE_TABLE)))) (jget this.tableName)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).sTART)))) (OrderData.iD)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.uSERNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rESULT))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).pNREF))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).tWELVE_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rESPMSG))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).aUTHCODE))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).sIX_CHAR_COLUMN_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).aVSADDR))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).oNE_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).aVSZIP))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).oNE_CHAR_COLUMN_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).oRIGRESULT))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).sTATUS))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).fRAUDCODE))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).tWO_INT_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).fRAUDMSG))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_INT_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eRRCODE))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_INT_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).sCORE))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).tHREE_INT_NOT_NULL))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rEASON1))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rEASON2))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).rEASON3)))))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION1))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION2))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION3))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION4))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION5))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION6))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION7))))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).fOUR_INT_NOT_NULL)))) (jget ((jio (EntryData.getInstance))).lASTMODIFIED)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jio (EntryData.getInstance))).tIMECREATED)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).pRIMARY_KEY)))) (OrderData.iD)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).eND))
         (StringMaker.toString stringBuffer)
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: TransactionResultEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: TransactionResultEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: TransactionResultEntity))

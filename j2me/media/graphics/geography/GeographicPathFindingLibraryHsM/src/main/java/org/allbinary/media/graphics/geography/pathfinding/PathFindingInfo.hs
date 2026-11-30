@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PathFindingInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified PathFindingNode -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified PathFindingInfoInterface
+
+default (Int, Int64, Double)
 
 -- implements PathFindingInfoInterface
 data PathFindingInfo = PathFindingInfo
@@ -59,6 +63,19 @@ instance Eq PathFindingInfo where
 instance JavaObjectClass PathFindingInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo"
+
+instance (a ~ (GeographicPathFinderBase.GeographicPathFinderBase)) => JavaFieldOf.JFieldOf "pathFinder" PathFindingInfo a where
+    jfieldOf object = object.pathFinder
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "startPathFindingNodeList" PathFindingInfo a where
+    jfieldOf object = object.startPathFindingNodeList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "endPathFindingNodeList" PathFindingInfo a where
+    jfieldOf object = object.endPathFindingNodeList
+
+instance (a ~ (PathFindingNodeCostInfoFactoryBase.PathFindingNodeCostInfoFactoryBase)) => JavaFieldOf.JFieldOf "pathFindingNodeCostInfoFactoryInterface" PathFindingInfo a where
+    jfieldOf object = object.pathFindingNodeCostInfoFactoryInterface
 
 nULL_PATH_FINDING_INFO :: PathFindingInfo
 {-# NOINLINE nULL_PATH_FINDING_INFO #-}
@@ -92,9 +109,6 @@ newRecord_ = do
 initFields_ :: PathFindingInfo -> IO ()
 initFields_ this = do
     jset this.pathFinder (GeographicPathFinderBase.nULL_GEOGRAPHIC_PATH_FINDER_BASE)
-    jset this.startPathFindingNodeList (javaNull)
-    jset this.endPathFindingNodeList (javaNull)
-    jset this.pathFindingNodeCostInfoFactoryInterface (javaNull)
     pure ()
 
 new_3 :: PathFindingNodeCostInfoFactoryBase.PathFindingNodeCostInfoFactoryBase -> BasicArrayList.BasicArrayList -> BasicArrayList.BasicArrayList -> IO PathFindingInfo
@@ -120,7 +134,7 @@ getStartPathFindingNodeList_super object_ = (getStartPathFindingNodeList_impl (j
 
 getStartPathFindingNodeList_impl :: PathFindingInfo -> IO (BasicArrayList.BasicArrayList)
 getStartPathFindingNodeList_impl this = do
-        pure ((jget (this).startPathFindingNodeList))
+        jpure ((jget (this).startPathFindingNodeList))
 
 
 getEndPathFindingNodeList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -131,7 +145,7 @@ getEndPathFindingNodeList_super object_ = (getEndPathFindingNodeList_impl (javaC
 
 getEndPathFindingNodeList_impl :: PathFindingInfo -> IO (BasicArrayList.BasicArrayList)
 getEndPathFindingNodeList_impl this = do
-        pure ((jget (this).endPathFindingNodeList))
+        jpure ((jget (this).endPathFindingNodeList))
 
 
 getPathFinder :: (JavaObjectClass this_) => this_ -> IO (GeographicPathFinderBase.GeographicPathFinderBase)
@@ -142,7 +156,7 @@ getPathFinder_super object_ = (getPathFinder_impl (javaCast object_ :: PathFindi
 
 getPathFinder_impl :: PathFindingInfo -> IO (GeographicPathFinderBase.GeographicPathFinderBase)
 getPathFinder_impl this = do
-        pure ((jget (this).pathFinder))
+        jpure ((jget (this).pathFinder))
 
 
 addStartPathFindingNode :: (JavaObjectClass this_) => this_ -> PathFindingNode.PathFindingNode -> IO (())
@@ -189,6 +203,6 @@ getPathFindingNodeCostInfoFactoryInterface_super object_ = (getPathFindingNodeCo
 
 getPathFindingNodeCostInfoFactoryInterface_impl :: PathFindingInfo -> IO (PathFindingNodeCostInfoFactoryBase.PathFindingNodeCostInfoFactoryBase)
 getPathFindingNodeCostInfoFactoryInterface_impl this = do
-        pure ((jget (this).pathFindingNodeCostInfoFactoryInterface))
+        jpure ((jget (this).pathFindingNodeCostInfoFactoryInterface))
 
 

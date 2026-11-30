@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HudGraphicsPosition where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified PointFactory -- org.allbinary.graphics.PointFactory
+
+default (Int, Int64, Double)
 
 data HudGraphicsPosition = HudGraphicsPosition
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq HudGraphicsPosition where
 instance JavaObjectClass HudGraphicsPosition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.graphics.hud.HudGraphicsPosition"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" HudGraphicsPosition a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "point" HudGraphicsPosition a where
+    jfieldOf object = object.point
 
 nULL_HUD_GRAPHICS_POSITION :: HudGraphicsPosition
 {-# NOINLINE nULL_HUD_GRAPHICS_POSITION #-}
@@ -78,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: HudGraphicsPosition -> IO ()
 initFields_ this = do
-    jset this.anchor (0)
     jset this.point ((jget ((jio (PointFactory.getInstance))).zERO_ZERO))
     pure ()
 
@@ -104,7 +114,7 @@ getAnchor_super object_ = (getAnchor_impl (javaCast object_ :: HudGraphicsPositi
 
 getAnchor_impl :: HudGraphicsPosition -> IO (Int)
 getAnchor_impl this = do
-        pure ((jget (this).anchor))
+        jpure ((jget (this).anchor))
 
 
 setAnchor :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -127,7 +137,7 @@ getPoint_super object_ = (getPoint_impl (javaCast object_ :: HudGraphicsPosition
 
 getPoint_impl :: HudGraphicsPosition -> IO (GPoint.GPoint)
 getPoint_impl this = do
-        pure ((jget (this).point))
+        jpure ((jget (this).point))
 
 
 setPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())

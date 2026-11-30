@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackRoadsGeographicMapCellHistoryFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GeographicMapCellHistory -- org.allbinary.media.graphics.geography.map.GeographicMapCellHistory
+
+default (Int, Int64, Double)
 
 data RaceTrackRoadsGeographicMapCellHistoryFactory = RaceTrackRoadsGeographicMapCellHistoryFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq RaceTrackRoadsGeographicMapCellHistoryFactory where
 instance JavaObjectClass RaceTrackRoadsGeographicMapCellHistoryFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackRoadsGeographicMapCellHistoryFactory"
 
 geographicMapCellHistory :: IORef (GeographicMapCellHistory.GeographicMapCellHistory)
 {-# NOINLINE geographicMapCellHistory #-}
@@ -86,6 +91,6 @@ init_ this = do
 
 getInstance :: IO (GeographicMapCellHistory.GeographicMapCellHistory)
 getInstance = do
-        pure ((jget RaceTrackRoadsGeographicMapCellHistoryFactory.geographicMapCellHistory))
+        jpure ((jget RaceTrackRoadsGeographicMapCellHistoryFactory.geographicMapCellHistory))
 
 

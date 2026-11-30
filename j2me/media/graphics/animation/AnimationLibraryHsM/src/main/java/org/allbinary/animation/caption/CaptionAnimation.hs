@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.caption
 module CaptionAnimation (module CaptionAnimation, module Animation) where
 
-import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, animationInterface, overlayAnimationInterface, captionDx, captionDy, dx, dy)
+import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, animationInterface, overlayAnimationInterface, captionDx, captionDy, dx, dy)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Animation -- org.allbinary.animation.Animation
+
+default (Int, Int64, Double)
 
 data CaptionAnimation = CaptionAnimation
     { header_ :: JavaHeader
@@ -58,6 +62,28 @@ instance Eq CaptionAnimation where
 instance JavaObjectClass CaptionAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.caption.CaptionAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Animation.Animation) a => JavaFieldOf.JFieldOf n CaptionAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" CaptionAnimation a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "overlayAnimationInterface" CaptionAnimation a where
+    jfieldOf object = object.overlayAnimationInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "captionDx" CaptionAnimation a where
+    jfieldOf object = object.captionDx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "captionDy" CaptionAnimation a where
+    jfieldOf object = object.captionDy
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" CaptionAnimation a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" CaptionAnimation a where
+    jfieldOf object = object.dy
 
 newRecord_ :: IO CaptionAnimation
 newRecord_ = do
@@ -78,12 +104,6 @@ newRecord_ = do
 
 initFields_ :: CaptionAnimation -> IO ()
 initFields_ this = do
-    jset this.animationInterface (javaNull)
-    jset this.overlayAnimationInterface (javaNull)
-    jset this.captionDx (0)
-    jset this.captionDy (0)
-    jset this.dx (0)
-    jset this.dy (0)
     pure ()
 
 new_6 :: Animation.Animation -> Animation.Animation -> Int -> Int -> Int -> Int -> IO CaptionAnimation

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HealthBarFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified OpenGLFeatureUtil -- org.allbinary.graphics.opengles.OpenGLFeat
 import qualified FeaturedAnimationInterfaceFactoryInterfaceFactory -- org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data HealthBarFactory = HealthBarFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq HealthBarFactory where
 instance JavaObjectClass HealthBarFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.HealthBarFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -97,7 +102,7 @@ getInstance_impl this layerInterface healthInterface location direction = do
     javaCatchReturn $ do
         if (jio (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance))))) then do
             featuredAnimationInterfaceFactoryInterfaceFactory <- (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance)
-            let healthBarAnimationInterfaceFactory = (javaCast (jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get featuredAnimationInterfaceFactoryInterfaceFactory (Health.nAME))) :: HealthBarAnimationInterfaceFactory.HealthBarAnimationInterfaceFactory)
+            healthBarAnimationInterfaceFactory <- jpure ((javaCast (jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get featuredAnimationInterfaceFactoryInterfaceFactory (Health.nAME))) :: HealthBarAnimationInterfaceFactory.HealthBarAnimationInterfaceFactory))
             javaReturn =<< (HealthBar.new_4 layerInterface healthInterface (jio (HealthBarAnimationInterfaceFactory.getInstanceByLocation healthBarAnimationInterfaceFactory layerInterface location)) direction)
         else do
             javaReturn =<< (HealthBar.new_4 layerInterface healthInterface (javaCast (jio (HealthBarTwodAnimation.new_2 layerInterface location))) direction)

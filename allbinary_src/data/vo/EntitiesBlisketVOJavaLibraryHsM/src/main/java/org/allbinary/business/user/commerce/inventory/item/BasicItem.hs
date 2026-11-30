@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicItem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicItemData -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified UniqueIdGenerator -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -47,7 +50,11 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ItemInterface
+
+default (Int, Int64, Double)
 
 -- implements ItemInterface
 data BasicItem = BasicItem
@@ -99,6 +106,106 @@ instance Eq BasicItem where
 instance JavaObjectClass BasicItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.BasicItem"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicItem a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicItem a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" BasicItem a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemId" BasicItem a where
+    jfieldOf object = object.itemId
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "number" BasicItem a where
+    jfieldOf object = object.number
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inBaskets" BasicItem a where
+    jfieldOf object = object.inBaskets
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "weight" BasicItem a where
+    jfieldOf object = object.weight
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "enabled" BasicItem a where
+    jfieldOf object = object.enabled
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "newOrUsed" BasicItem a where
+    jfieldOf object = object.newOrUsed
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "summary" BasicItem a where
+    jfieldOf object = object.summary
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "distributor" BasicItem a where
+    jfieldOf object = object.distributor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "idUsedByDistributor" BasicItem a where
+    jfieldOf object = object.idUsedByDistributor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "producedBy" BasicItem a where
+    jfieldOf object = object.producedBy
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "productionDate" BasicItem a where
+    jfieldOf object = object.productionDate
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "startProductionDate" BasicItem a where
+    jfieldOf object = object.startProductionDate
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" BasicItem a where
+    jfieldOf object = object.description
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "keywords" BasicItem a where
+    jfieldOf object = object.keywords
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "category" BasicItem a where
+    jfieldOf object = object.category
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "type_" BasicItem a where
+    jfieldOf object = object.type_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "smallImage" BasicItem a where
+    jfieldOf object = object.smallImage
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mediumImage" BasicItem a where
+    jfieldOf object = object.mediumImage
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "largeImage" BasicItem a where
+    jfieldOf object = object.largeImage
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "price" BasicItem a where
+    jfieldOf object = object.price
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "comment" BasicItem a where
+    jfieldOf object = object.comment
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "customs" BasicItem a where
+    jfieldOf object = object.customs
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "downloads" BasicItem a where
+    jfieldOf object = object.downloads
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "groups" BasicItem a where
+    jfieldOf object = object.groups
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "options" BasicItem a where
+    jfieldOf object = object.options
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "permissions" BasicItem a where
+    jfieldOf object = object.permissions
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "specials" BasicItem a where
+    jfieldOf object = object.specials
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "downloadable" BasicItem a where
+    jfieldOf object = object.downloadable
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeEntered" BasicItem a where
+    jfieldOf object = object.timeEntered
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastModified" BasicItem a where
+    jfieldOf object = object.lastModified
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -216,36 +323,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.itemId (javaNull)
-    jset this.number (javaNull)
-    jset this.inBaskets (javaNull)
-    jset this.weight (javaNull)
-    jset this.enabled (javaNull)
-    jset this.newOrUsed (javaNull)
-    jset this.summary (javaNull)
-    jset this.distributor (javaNull)
-    jset this.idUsedByDistributor (javaNull)
-    jset this.producedBy (javaNull)
-    jset this.productionDate (javaNull)
-    jset this.startProductionDate (javaNull)
-    jset this.description (javaNull)
-    jset this.keywords (javaNull)
-    jset this.category (javaNull)
-    jset this.type_ (javaNull)
-    jset this.smallImage (javaNull)
-    jset this.mediumImage (javaNull)
-    jset this.largeImage (javaNull)
-    jset this.price (javaNull)
-    jset this.comment (javaNull)
-    jset this.customs (javaNull)
-    jset this.downloads ("")
-    jset this.groups (javaNull)
-    jset this.options (javaNull)
-    jset this.permissions (javaNull)
-    jset this.specials (javaNull)
-    jset this.downloadable (False)
-    jset this.timeEntered (javaNull)
-    jset this.lastModified (javaNull)
     pure ()
 
 new_1 :: HashMap.HashMap -> IO BasicItem
@@ -257,7 +334,7 @@ new_1 itemHashMap = do
 init_1 :: BasicItem -> HashMap.HashMap -> IO ()
 init_1 this itemHashMap = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "Constructor(HashMap)")
         jset (this).itemId ((javaCast (jio (HashMap.get itemHashMap (jget ((jget this.basicItemData)).iD))) :: String))
         jset (this).number ((javaCast (jio (HashMap.get itemHashMap (jget ((jget this.basicItemData)).nUMBER))) :: String))
@@ -300,9 +377,9 @@ new_ = do
 init_ :: BasicItem -> IO ()
 init_ this = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
-        let eMPTY = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         assignedValue <- (ProductIdGenerator.getNext ((jio (ProductIdGenerator.new_))))
         jset (this).itemId (assignedValue)
         jset (this).number ((jget ((jio (CommonPhoneStrings.getInstance))).zERO))
@@ -697,7 +774,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: BasicItem))
 
 getId_impl :: BasicItem -> IO (String)
 getId_impl this = do
-        pure ((jget (this).itemId))
+        jpure ((jget (this).itemId))
 
 
 getNumber :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -708,7 +785,7 @@ getNumber_super object_ = (getNumber_impl (javaCast object_ :: BasicItem))
 
 getNumber_impl :: BasicItem -> IO (String)
 getNumber_impl this = do
-        pure ((jget (this).number))
+        jpure ((jget (this).number))
 
 
 getInBaskets :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -719,7 +796,7 @@ getInBaskets_super object_ = (getInBaskets_impl (javaCast object_ :: BasicItem))
 
 getInBaskets_impl :: BasicItem -> IO (String)
 getInBaskets_impl this = do
-        pure ((jget (this).inBaskets))
+        jpure ((jget (this).inBaskets))
 
 
 getWeight :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -730,7 +807,7 @@ getWeight_super object_ = (getWeight_impl (javaCast object_ :: BasicItem))
 
 getWeight_impl :: BasicItem -> IO (String)
 getWeight_impl this = do
-        pure ((jget (this).weight))
+        jpure ((jget (this).weight))
 
 
 getNewOrUsed :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -741,7 +818,7 @@ getNewOrUsed_super object_ = (getNewOrUsed_impl (javaCast object_ :: BasicItem))
 
 getNewOrUsed_impl :: BasicItem -> IO (String)
 getNewOrUsed_impl this = do
-        pure ((jget (this).newOrUsed))
+        jpure ((jget (this).newOrUsed))
 
 
 getSummary :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -752,7 +829,7 @@ getSummary_super object_ = (getSummary_impl (javaCast object_ :: BasicItem))
 
 getSummary_impl :: BasicItem -> IO (String)
 getSummary_impl this = do
-        pure ((jget (this).summary))
+        jpure ((jget (this).summary))
 
 
 getDistributor :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -763,7 +840,7 @@ getDistributor_super object_ = (getDistributor_impl (javaCast object_ :: BasicIt
 
 getDistributor_impl :: BasicItem -> IO (String)
 getDistributor_impl this = do
-        pure ((jget (this).distributor))
+        jpure ((jget (this).distributor))
 
 
 getIdUsedByDistributor :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -774,7 +851,7 @@ getIdUsedByDistributor_super object_ = (getIdUsedByDistributor_impl (javaCast ob
 
 getIdUsedByDistributor_impl :: BasicItem -> IO (String)
 getIdUsedByDistributor_impl this = do
-        pure ((jget (this).idUsedByDistributor))
+        jpure ((jget (this).idUsedByDistributor))
 
 
 getProducedBy :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -785,7 +862,7 @@ getProducedBy_super object_ = (getProducedBy_impl (javaCast object_ :: BasicItem
 
 getProducedBy_impl :: BasicItem -> IO (String)
 getProducedBy_impl this = do
-        pure ((jget (this).producedBy))
+        jpure ((jget (this).producedBy))
 
 
 getProductionDate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -796,7 +873,7 @@ getProductionDate_super object_ = (getProductionDate_impl (javaCast object_ :: B
 
 getProductionDate_impl :: BasicItem -> IO (String)
 getProductionDate_impl this = do
-        pure ((jget (this).productionDate))
+        jpure ((jget (this).productionDate))
 
 
 getStartProductionDate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -807,7 +884,7 @@ getStartProductionDate_super object_ = (getStartProductionDate_impl (javaCast ob
 
 getStartProductionDate_impl :: BasicItem -> IO (String)
 getStartProductionDate_impl this = do
-        pure ((jget (this).startProductionDate))
+        jpure ((jget (this).startProductionDate))
 
 
 getDescription :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -818,7 +895,7 @@ getDescription_super object_ = (getDescription_impl (javaCast object_ :: BasicIt
 
 getDescription_impl :: BasicItem -> IO (String)
 getDescription_impl this = do
-        pure ((jget (this).description))
+        jpure ((jget (this).description))
 
 
 getKeywords :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -829,7 +906,7 @@ getKeywords_super object_ = (getKeywords_impl (javaCast object_ :: BasicItem))
 
 getKeywords_impl :: BasicItem -> IO (String)
 getKeywords_impl this = do
-        pure ((jget (this).keywords))
+        jpure ((jget (this).keywords))
 
 
 getCategory :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -840,7 +917,7 @@ getCategory_super object_ = (getCategory_impl (javaCast object_ :: BasicItem))
 
 getCategory_impl :: BasicItem -> IO (String)
 getCategory_impl this = do
-        pure ((jget (this).category))
+        jpure ((jget (this).category))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -851,7 +928,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: BasicItem))
 
 getType_impl :: BasicItem -> IO (String)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 getSmallImage :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -862,7 +939,7 @@ getSmallImage_super object_ = (getSmallImage_impl (javaCast object_ :: BasicItem
 
 getSmallImage_impl :: BasicItem -> IO (String)
 getSmallImage_impl this = do
-        pure ((jget (this).smallImage))
+        jpure ((jget (this).smallImage))
 
 
 getMediumImage :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -873,7 +950,7 @@ getMediumImage_super object_ = (getMediumImage_impl (javaCast object_ :: BasicIt
 
 getMediumImage_impl :: BasicItem -> IO (String)
 getMediumImage_impl this = do
-        pure ((jget (this).mediumImage))
+        jpure ((jget (this).mediumImage))
 
 
 getLargeImage :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -884,7 +961,7 @@ getLargeImage_super object_ = (getLargeImage_impl (javaCast object_ :: BasicItem
 
 getLargeImage_impl :: BasicItem -> IO (String)
 getLargeImage_impl this = do
-        pure ((jget (this).largeImage))
+        jpure ((jget (this).largeImage))
 
 
 getTimeEntered :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -895,7 +972,7 @@ getTimeEntered_super object_ = (getTimeEntered_impl (javaCast object_ :: BasicIt
 
 getTimeEntered_impl :: BasicItem -> IO (String)
 getTimeEntered_impl this = do
-        pure ((jget (this).timeEntered))
+        jpure ((jget (this).timeEntered))
 
 
 getLastModified :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -906,7 +983,7 @@ getLastModified_super object_ = (getLastModified_impl (javaCast object_ :: Basic
 
 getLastModified_impl :: BasicItem -> IO (String)
 getLastModified_impl this = do
-        pure ((jget (this).lastModified))
+        jpure ((jget (this).lastModified))
 
 
 getPrice :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -917,7 +994,7 @@ getPrice_super object_ = (getPrice_impl (javaCast object_ :: BasicItem))
 
 getPrice_impl :: BasicItem -> IO (Money.Money)
 getPrice_impl this = do
-        pure ((jget (this).price))
+        jpure ((jget (this).price))
 
 
 getComment :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -928,7 +1005,7 @@ getComment_super object_ = (getComment_impl (javaCast object_ :: BasicItem))
 
 getComment_impl :: BasicItem -> IO (String)
 getComment_impl this = do
-        pure ((jget (this).comment))
+        jpure ((jget (this).comment))
 
 
 getCustoms :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -939,7 +1016,7 @@ getCustoms_super object_ = (getCustoms_impl (javaCast object_ :: BasicItem))
 
 getCustoms_impl :: BasicItem -> IO (String)
 getCustoms_impl this = do
-        pure ((jget (this).customs))
+        jpure ((jget (this).customs))
 
 
 getDownloads :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -950,7 +1027,7 @@ getDownloads_super object_ = (getDownloads_impl (javaCast object_ :: BasicItem))
 
 getDownloads_impl :: BasicItem -> IO (String)
 getDownloads_impl this = do
-        pure ((jget (this).downloads))
+        jpure ((jget (this).downloads))
 
 
 getGroups :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -961,7 +1038,7 @@ getGroups_super object_ = (getGroups_impl (javaCast object_ :: BasicItem))
 
 getGroups_impl :: BasicItem -> IO (String)
 getGroups_impl this = do
-        pure ((jget (this).groups))
+        jpure ((jget (this).groups))
 
 
 getOptions :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -972,7 +1049,7 @@ getOptions_super object_ = (getOptions_impl (javaCast object_ :: BasicItem))
 
 getOptions_impl :: BasicItem -> IO (String)
 getOptions_impl this = do
-        pure ((jget (this).options))
+        jpure ((jget (this).options))
 
 
 getPermissions :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -983,7 +1060,7 @@ getPermissions_super object_ = (getPermissions_impl (javaCast object_ :: BasicIt
 
 getPermissions_impl :: BasicItem -> IO (String)
 getPermissions_impl this = do
-        pure ((jget (this).permissions))
+        jpure ((jget (this).permissions))
 
 
 getSpecials :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -994,7 +1071,7 @@ getSpecials_super object_ = (getSpecials_impl (javaCast object_ :: BasicItem))
 
 getSpecials_impl :: BasicItem -> IO (String)
 getSpecials_impl this = do
-        pure ((jget (this).specials))
+        jpure ((jget (this).specials))
 
 
 setDownloadable :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -1017,7 +1094,7 @@ isDownloadable_super object_ = (isDownloadable_impl (javaCast object_ :: BasicIt
 
 isDownloadable_impl :: BasicItem -> IO (Bool)
 isDownloadable_impl this = do
-        pure ((jget (this).downloadable))
+        jpure ((jget (this).downloadable))
 
 
 getEnabled :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -1028,7 +1105,7 @@ getEnabled_super object_ = (getEnabled_impl (javaCast object_ :: BasicItem))
 
 getEnabled_impl :: BasicItem -> IO (String)
 getEnabled_impl this = do
-        pure ((jget (this).enabled))
+        jpure ((jget (this).enabled))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -1041,7 +1118,7 @@ getTotal_impl :: BasicItem -> IO (Money.Money)
 getTotal_impl this = do
         itemTotal <- (Money.new_1 (jget (this).price))
         Control.Monad.void (Money.multiply itemTotal (jio (jparseInt (jget (this).number))))
-        pure (itemTotal)
+        jpure (itemTotal)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -1052,7 +1129,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: BasicItem))
 
 toHashMap_impl :: BasicItem -> IO (HashMap.HashMap)
 toHashMap_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "toHashMap")
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).iD) (jget (this).itemId))
@@ -1075,7 +1152,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).mEDIUMIMAGE) (jget (this).mediumImage))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).lARGEIMAGE) (jget (this).largeImage))
         calendar <- (Calendar.getInstance)
-        let time = (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64))
+        time <- jpure ((javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).pRICE) (jio (Money.toString ((jget (this).price)))))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).cOMMENT) (jget (this).comment))
@@ -1085,7 +1162,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).oPTIONS) (jget (this).options))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).pERMISSIONS) (jget (this).permissions))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.basicItemData)).sPECIALS) (jget (this).specials))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -1096,7 +1173,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: BasicItem))
 
 toVector_impl :: BasicItem -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "toVector")
         values <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add values (jget (this).itemId))
@@ -1119,7 +1196,7 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add values (jio (BasicItem.getMediumImage this)))
         Control.Monad.void (BasicArrayList.add values (jio (BasicItem.getLargeImage this)))
         calendar <- (Calendar.getInstance)
-        let time = (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64))
+        time <- jpure ((javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (BasicArrayList.add values time)
         Control.Monad.void (BasicArrayList.add values time)
         Control.Monad.void (BasicArrayList.add values (jio (Money.toString ((jget (this).price)))))
@@ -1130,7 +1207,7 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add values (jget (this).options))
         Control.Monad.void (BasicArrayList.add values (jget (this).permissions))
         Control.Monad.void (BasicArrayList.add values (jget (this).specials))
-        pure (values)
+        jpure (values)
 
 
 -- throws Exception
@@ -1142,6 +1219,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: BasicItem))
 
 getKey_impl :: BasicItem -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (BasicItem.getId this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (BasicItem.getId this)) :: Any.Any)))
 
 

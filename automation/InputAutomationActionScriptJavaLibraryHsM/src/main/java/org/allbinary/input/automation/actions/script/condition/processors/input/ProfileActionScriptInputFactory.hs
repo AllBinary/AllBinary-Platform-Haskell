@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ProfileActionScriptInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified KeyboardActionScriptInput -- same package or java.lang
 import qualified DomSearchHelper -- org.allbinary.data.tree.dom.DomSearchHelper
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data ProfileActionScriptInputFactory = ProfileActionScriptInputFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq ProfileActionScriptInputFactory where
 instance JavaObjectClass ProfileActionScriptInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.ProfileActionScriptInputFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,7 +94,7 @@ init_ this = do
 -- throws Exception
 getInstance :: Node.Node -> IO (ProfileActionScriptInputInterface.ProfileActionScriptInputInterface)
 getInstance node = do
-        profileActionScriptInputInterface <- newIORef (javaNull)
+        profileActionScriptInputInterface <- newIORef =<< jpure (javaNull)
         if ((jio (DomSearchHelper.getNodeNoThrow (jget KeyboardActionScriptInputData.nAME) (jio (Node.getChildNodes node)))) /= javaNull) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: ProfileActionScriptInputInterface.ProfileActionScriptInputInterface) (KeyboardActionScriptInput.new_1 node))
             jset profileActionScriptInputInterface (assignedValue)
@@ -98,6 +103,6 @@ getInstance node = do
             jset profileActionScriptInputInterface (assignedValue)
         else do
             javaThrow ((JavaException "Exception" "No Such ActionScript Input"))
-        pure ((jget profileActionScriptInputInterface))
+        jpure ((jget profileActionScriptInputInterface))
 
 

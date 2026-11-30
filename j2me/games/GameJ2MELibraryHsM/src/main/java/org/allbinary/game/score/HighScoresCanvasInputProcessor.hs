@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score
 module HighScoresCanvasInputProcessor (module HighScoresCanvasInputProcessor, module PlayerGameInput) where
 
-import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, open, open_super, open_impl, close, close_super, close_impl, onPressGameKeyEvent, onPressGameKeyEvent_super, onPressGameKeyEvent_impl, onDownGameKeyEvent, onDownGameKeyEvent_super, onDownGameKeyEvent_impl, onUpGameKeyEvent, onUpGameKeyEvent_super, onUpGameKeyEvent_impl, paint, paint_super, paint_impl, getHighScoresCanvas, getHighScoresCanvas_super, getHighScoresCanvas_impl, highScoresCanvas)
+import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, open, open_super, open_impl, close, close_super, close_impl, onPressGameKeyEvent, onPressGameKeyEvent_super, onPressGameKeyEvent_impl, onDownGameKeyEvent, onDownGameKeyEvent_super, onDownGameKeyEvent_impl, onUpGameKeyEvent, onUpGameKeyEvent_super, onUpGameKeyEvent_impl, paint, paint_super, paint_impl, getHighScoresCanvas, getHighScoresCanvas_super, getHighScoresCanvas_impl, highScoresCanvas)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified HighScoresCanvas -- org.allbinary.game.score.displayable.HighSc
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data HighScoresCanvasInputProcessor = HighScoresCanvasInputProcessor
     { header_ :: JavaHeader
     , base :: PlayerGameInput.PlayerGameInput
@@ -57,6 +61,13 @@ instance Eq HighScoresCanvasInputProcessor where
 instance JavaObjectClass HighScoresCanvasInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoresCanvasInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlayerGameInput.PlayerGameInput) a => JavaFieldOf.JFieldOf n HighScoresCanvasInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (HighScoresCanvas.HighScoresCanvas)) => JavaFieldOf.JFieldOf "highScoresCanvas" HighScoresCanvasInputProcessor a where
+    jfieldOf object = object.highScoresCanvas
 
 newRecord_ :: IO HighScoresCanvasInputProcessor
 newRecord_ = do
@@ -76,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: HighScoresCanvasInputProcessor -> IO ()
 initFields_ this = do
-    jset this.highScoresCanvas (javaNull)
     pure ()
 
 new_1 :: HighScoresCanvas.HighScoresCanvas -> IO HighScoresCanvasInputProcessor
@@ -174,6 +184,6 @@ getHighScoresCanvas_super object_ = (getHighScoresCanvas_impl (javaCast object_ 
 
 getHighScoresCanvas_impl :: HighScoresCanvasInputProcessor -> IO (HighScoresCanvas.HighScoresCanvas)
 getHighScoresCanvas_impl this = do
-        pure ((jget (this).highScoresCanvas))
+        jpure ((jget (this).highScoresCanvas))
 
 

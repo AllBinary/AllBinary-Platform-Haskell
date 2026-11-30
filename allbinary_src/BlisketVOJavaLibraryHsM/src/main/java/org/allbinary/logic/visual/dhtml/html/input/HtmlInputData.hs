@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlInputData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HtmlInputData = HtmlInputData
     { header_ :: JavaHeader
@@ -57,6 +61,34 @@ instance Eq HtmlInputData where
 instance JavaObjectClass HtmlInputData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.input.HtmlInputData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tEXT" HtmlInputData a where
+    jfieldOf object = object.tEXT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rADIO" HtmlInputData a where
+    jfieldOf object = object.rADIO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cHECKBOX" HtmlInputData a where
+    jfieldOf object = object.cHECKBOX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hIDDEN" HtmlInputData a where
+    jfieldOf object = object.hIDDEN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE" HtmlInputData a where
+    jfieldOf object = object.iMAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pASSWORD" HtmlInputData a where
+    jfieldOf object = object.pASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESET" HtmlInputData a where
+    jfieldOf object = object.rESET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUBMIT" HtmlInputData a where
+    jfieldOf object = object.sUBMIT
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "tYPES" HtmlInputData a where
+    jfieldOf object = object.tYPES
 
 instance_ :: HtmlInputData
 {-# NOINLINE instance_ #-}
@@ -110,6 +142,6 @@ init_ this = do
 
 getInstance :: IO (HtmlInputData)
 getInstance = do
-        pure (HtmlInputData.instance_)
+        jpure (HtmlInputData.instance_)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCompleteUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
+
+default (Int, Int64, Double)
 
 data ImageCompleteUtil = ImageCompleteUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq ImageCompleteUtil where
 instance JavaObjectClass ImageCompleteUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageCompleteUtil"
 
 instance_ :: ImageCompleteUtil
 {-# NOINLINE instance_ #-}
@@ -85,7 +90,7 @@ init_ this = do
 
 getInstance :: IO (ImageCompleteUtil)
 getInstance = do
-        pure (ImageCompleteUtil.instance_)
+        jpure (ImageCompleteUtil.instance_)
 
 
 -- throws Exception

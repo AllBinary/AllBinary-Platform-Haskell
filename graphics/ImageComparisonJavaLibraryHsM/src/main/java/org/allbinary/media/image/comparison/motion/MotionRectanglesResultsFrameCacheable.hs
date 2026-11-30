@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionRectanglesResultsFrameCacheable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Class -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 
+default (Int, Int64, Double)
+
 -- implements CacheableInterface
 data MotionRectanglesResultsFrameCacheable = MotionRectanglesResultsFrameCacheable
     { header_ :: JavaHeader
@@ -56,6 +60,13 @@ instance Eq MotionRectanglesResultsFrameCacheable where
 instance JavaObjectClass MotionRectanglesResultsFrameCacheable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.MotionRectanglesResultsFrameCacheable"
+
+instance (a ~ (MotionRectangles.MotionRectangles)) => JavaFieldOf.JFieldOf "motionRectangles" MotionRectanglesResultsFrameCacheable a where
+    jfieldOf object = object.motionRectangles
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "frame" MotionRectanglesResultsFrameCacheable a where
+    jfieldOf object = object.frame
 
 newRecord_ :: IO MotionRectanglesResultsFrameCacheable
 newRecord_ = do
@@ -73,8 +84,6 @@ newRecord_ = do
 
 initFields_ :: MotionRectanglesResultsFrameCacheable -> IO ()
 initFields_ this = do
-    jset this.motionRectangles (javaNull)
-    jset this.frame (javaNull)
     pure ()
 
 new_2 :: MotionRectangles.MotionRectangles -> Int64 -> IO MotionRectanglesResultsFrameCacheable
@@ -99,7 +108,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: MotionRectanglesResults
 
 getKey_impl :: MotionRectanglesResultsFrameCacheable -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget (this).frame)))
+        jpure ((jtoObject (jget (this).frame)))
 
 
 getMotionRectangles :: (JavaObjectClass this_) => this_ -> IO (MotionRectangles.MotionRectangles)
@@ -110,7 +119,7 @@ getMotionRectangles_super object_ = (getMotionRectangles_impl (javaCast object_ 
 
 getMotionRectangles_impl :: MotionRectanglesResultsFrameCacheable -> IO (MotionRectangles.MotionRectangles)
 getMotionRectangles_impl this = do
-        pure ((jget (this).motionRectangles))
+        jpure ((jget (this).motionRectangles))
 
 
 setMotionRectangles :: (JavaObjectClass this_) => this_ -> MotionRectangles.MotionRectangles -> IO (())

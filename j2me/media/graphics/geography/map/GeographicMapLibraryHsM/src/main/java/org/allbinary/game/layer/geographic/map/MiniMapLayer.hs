@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.geographic.map
 module MiniMapLayer (module MiniMapLayer, module AllBinaryLayer) where
 
-import AllBinaryLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, onEvent, onEvent_super, onEvent_impl, onRemoveGeographicMapCellPositionEvent, onRemoveGeographicMapCellPositionEvent_super, onRemoveGeographicMapCellPositionEvent_impl, onGeographicMapCellPositionEvent, onGeographicMapCellPositionEvent_super, onGeographicMapCellPositionEvent_impl, paintDots, paintDots_super, paintDots_impl, paint, paint_super, paint_impl, allBinaryTiledLayer, geographicMapCellPositionFactory, list, basicColorList, positionList, animationInterface)
+import AllBinaryLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, onEvent, onEvent_super, onEvent_impl, onRemoveGeographicMapCellPositionEvent, onRemoveGeographicMapCellPositionEvent_super, onRemoveGeographicMapCellPositionEvent_impl, onGeographicMapCellPositionEvent, onGeographicMapCellPositionEvent_super, onGeographicMapCellPositionEvent_impl, paintDots, paintDots_super, paintDots_impl, paint, paint_super, paint_impl, allBinaryTiledLayer, geographicMapCellPositionFactory, list, basicColorList, positionList, animationInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Layer -- same package or java.lang
+import qualified Animation -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -56,6 +59,8 @@ import qualified GeographicMapCellPositionEvent -- org.allbinary.media.graphics.
 import qualified GeographicMapCellPositionEventHandler -- org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventHandler
 import qualified GeographicMapCellPositionEventListenerInterface -- org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventListenerInterface
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
+
+default (Int, Int64, Double)
 
 -- implements GeographicMapCellPositionEventListenerInterface
 data MiniMapLayer = MiniMapLayer
@@ -81,6 +86,28 @@ instance Eq MiniMapLayer where
 instance JavaObjectClass MiniMapLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.geographic.map.MiniMapLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryLayer.AllBinaryLayer) a => JavaFieldOf.JFieldOf n MiniMapLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (AllBinaryTiledLayer.AllBinaryTiledLayer)) => JavaFieldOf.JFieldOf "allBinaryTiledLayer" MiniMapLayer a where
+    jfieldOf object = object.allBinaryTiledLayer
+
+instance (a ~ (BasicGeographicMapCellPositionFactory.BasicGeographicMapCellPositionFactory)) => JavaFieldOf.JFieldOf "geographicMapCellPositionFactory" MiniMapLayer a where
+    jfieldOf object = object.geographicMapCellPositionFactory
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" MiniMapLayer a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "basicColorList" MiniMapLayer a where
+    jfieldOf object = object.basicColorList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "positionList" MiniMapLayer a where
+    jfieldOf object = object.positionList
+
+instance (a ~ (CircleFilledAnimation.CircleFilledAnimation)) => JavaFieldOf.JFieldOf "animationInterface" MiniMapLayer a where
+    jfieldOf object = object.animationInterface
 
 newRecord_ :: IO MiniMapLayer
 newRecord_ = do
@@ -105,12 +132,6 @@ newRecord_ = do
 
 initFields_ :: MiniMapLayer -> IO ()
 initFields_ this = do
-    jset this.allBinaryTiledLayer (javaNull)
-    jset this.geographicMapCellPositionFactory (javaNull)
-    jset this.list (javaNull)
-    jset this.basicColorList (javaNull)
-    jset this.positionList (javaNull)
-    jset this.animationInterface (javaNull)
     pure ()
 
 new_2 :: BasicGeographicMap.BasicGeographicMap -> ViewPositionBase.ViewPositionBase -> IO MiniMapLayer
@@ -150,7 +171,7 @@ init_super object_ = (init_impl (javaCast object_ :: MiniMapLayer))
 
 init_impl :: MiniMapLayer -> IO (())
 init_impl this = do
-        Control.Monad.void (AllBinaryTiledLayer.setPosition ((jget (this).allBinaryTiledLayer)) (jget (this).base.base.x) (jget (this).base.base.y) (jget (this).base.base.z))
+        Control.Monad.void (AllBinaryTiledLayer.setPosition ((jget (this).allBinaryTiledLayer)) (jget (JavaFieldOf.jfieldOf @"x" (this))) (jget (JavaFieldOf.jfieldOf @"y" (this))) (jget (JavaFieldOf.jfieldOf @"z" (this))))
         pure ()
 
 
@@ -175,7 +196,7 @@ onRemoveGeographicMapCellPositionEvent_super object_ a1 = (onRemoveGeographicMap
 
 onRemoveGeographicMapCellPositionEvent_impl :: MiniMapLayer -> GeographicMapCellPositionEvent.GeographicMapCellPositionEvent -> IO (())
 onRemoveGeographicMapCellPositionEvent_impl this geographicMapCellPositionEvent = do
-        let colorCompositeInterface = (javaCast (jio (GeographicMapCellPositionEvent.getSource geographicMapCellPositionEvent)) :: ColorCompositeInterface.ColorCompositeInterface)
+        colorCompositeInterface <- jpure ((javaCast (jio (GeographicMapCellPositionEvent.getSource geographicMapCellPositionEvent)) :: ColorCompositeInterface.ColorCompositeInterface))
         index <- (BasicArrayList.indexOf ((jget (this).list)) colorCompositeInterface)
         when (index >= 0) $ do
             Control.Monad.void (BasicArrayList.removeAt ((jget (this).list)) index)
@@ -193,11 +214,11 @@ onGeographicMapCellPositionEvent_super object_ a1 = (onGeographicMapCellPosition
 
 onGeographicMapCellPositionEvent_impl :: MiniMapLayer -> GeographicMapCellPositionEvent.GeographicMapCellPositionEvent -> IO (())
 onGeographicMapCellPositionEvent_impl this geographicMapCellPositionEvent = do
-        let colorCompositeInterface = (javaCast (jio (GeographicMapCellPositionEvent.getSource geographicMapCellPositionEvent)) :: ColorCompositeInterface.ColorCompositeInterface)
-        layerIndex <- newIORef ((Prelude.negate 1) :: Int)
+        colorCompositeInterface <- jpure ((javaCast (jio (GeographicMapCellPositionEvent.getSource geographicMapCellPositionEvent)) :: ColorCompositeInterface.ColorCompositeInterface))
+        layerIndex <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
         size <- (BasicArrayList.size ((jget (this).list)))
-        nextColorCompositeInterface <- newIORef (javaNull)
-        forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+        nextColorCompositeInterface <- newIORef =<< jpure (javaNull)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextColorCompositeInterface ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: ColorCompositeInterface.ColorCompositeInterface))
             when ((jget nextColorCompositeInterface) == colorCompositeInterface) $ do
                 jset layerIndex (index)
@@ -223,18 +244,18 @@ paintDots_super object_ a1 = (paintDots_impl (javaCast object_ :: MiniMapLayer))
 
 paintDots_impl :: MiniMapLayer -> Graphics.Graphics -> IO (())
 paintDots_impl this graphics = do
-        let localPositionList = (jget (this).positionList)
-        let localBasicColorList = (jget (this).basicColorList)
+        localPositionList <- jpure ((jget (this).positionList))
+        localBasicColorList <- jpure ((jget (this).basicColorList))
         length <- (BasicArrayList.size localPositionList)
-        point <- newIORef (javaNull)
-        basicColor <- newIORef (javaNull)
-        index <- newIORef (length :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        point <- newIORef =<< jpure (javaNull)
+        basicColor <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (length :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset point ((javaCast (jio (BasicArrayList.get localPositionList (jget index))) :: GPoint.GPoint))
             jset basicColor ((javaCast (jio (BasicArrayList.get localBasicColorList (jget index))) :: BasicColor.BasicColor))
             Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jget basicColor)))))
             Control.Monad.void (CircleFilledAnimation.setBasicColorP ((jget (this).animationInterface)) (jget basicColor))
-            Control.Monad.void (CircleFilledAnimation.paintXY ((jget (this).animationInterface)) graphics ((jio (GPoint.getX ((jget point)))) + (jget (this).base.base.x)) ((jio (GPoint.getY ((jget point)))) + (jget (this).base.base.y)))
+            Control.Monad.void (CircleFilledAnimation.paintXY ((jget (this).animationInterface)) graphics ((jio (GPoint.getX ((jget point)))) + (jget (JavaFieldOf.jfieldOf @"x" (this)))) ((jio (GPoint.getY ((jget point)))) + (jget (JavaFieldOf.jfieldOf @"y" (this)))))
         pure ()
 
 

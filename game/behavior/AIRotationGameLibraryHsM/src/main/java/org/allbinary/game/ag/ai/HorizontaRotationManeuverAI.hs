@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai
 module HorizontaRotationManeuverAI (module HorizontaRotationManeuverAI, module BasicAI) where
 
-import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, transition, transition_super, transition_impl, processAI, processAI_super, processAI_impl, reverse, reverse_super, reverse_impl, accelerate, accelerate_super, accelerate_impl, drop, drop_super, drop_impl, getId, getId_super, getId_impl, circularIndexUtil, currentSpeedDivisor, rotationAnimationInterface, baseVelocityInterface, velocityInterface)
+import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, transition, transition_super, transition_impl, processAI, processAI_super, processAI_impl, reverse, reverse_super, reverse_impl, accelerate, accelerate_super, accelerate_impl, drop, drop_super, drop_impl, getId, getId_super, getId_impl, circularIndexUtil, currentSpeedDivisor, rotationAnimationInterface, baseVelocityInterface, velocityInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AngleInfo -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified ArtificialIntelligence -- org.allbinary.ai.ArtificialIntelligence
 import qualified ArtificialIntelligenceTransitionInterface -- org.allbinary.ai.ArtificialIntelligenceTransitionInterface
@@ -49,6 +52,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerManager
 import qualified AngleIncrementInfo -- org.allbinary.math.AngleIncrementInfo
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
+
+default (Int, Int64, Double)
 
 -- implements ArtificialIntelligenceTransitionInterface
 data HorizontaRotationManeuverAI = HorizontaRotationManeuverAI
@@ -73,6 +78,25 @@ instance Eq HorizontaRotationManeuverAI where
 instance JavaObjectClass HorizontaRotationManeuverAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.HorizontaRotationManeuverAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicAI.BasicAI) a => JavaFieldOf.JFieldOf n HorizontaRotationManeuverAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" HorizontaRotationManeuverAI a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentSpeedDivisor" HorizontaRotationManeuverAI a where
+    jfieldOf object = object.currentSpeedDivisor
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "rotationAnimationInterface" HorizontaRotationManeuverAI a where
+    jfieldOf object = object.rotationAnimationInterface
+
+instance (a ~ (BasicVelocityProperties.BasicVelocityProperties)) => JavaFieldOf.JFieldOf "baseVelocityInterface" HorizontaRotationManeuverAI a where
+    jfieldOf object = object.baseVelocityInterface
+
+instance (a ~ (VelocityInterface.VelocityInterface)) => JavaFieldOf.JFieldOf "velocityInterface" HorizontaRotationManeuverAI a where
+    jfieldOf object = object.velocityInterface
 
 newRecord_ :: IO HorizontaRotationManeuverAI
 newRecord_ = do
@@ -98,9 +122,6 @@ initFields_ :: HorizontaRotationManeuverAI -> IO ()
 initFields_ this = do
     jset this.circularIndexUtil =<< (CircularIndexUtil.createInstanceAt 10 (2147483647 :: Int))
     jset this.currentSpeedDivisor (5)
-    jset this.rotationAnimationInterface (javaNull)
-    jset this.baseVelocityInterface (javaNull)
-    jset this.velocityInterface (javaNull)
     pure ()
 
 new_2 :: AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO HorizontaRotationManeuverAI
@@ -114,14 +135,14 @@ init_2 this ownerLayerInterface gameInput = do
         BasicAI.init_2 this.base (ownerLayerInterface) (gameInput)
         initFields_ this
         pure () -- super(...) is in the record above
-        let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+        rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: IndexedAnimation.IndexedAnimation) (RotationAnimationInterfaceCompositeInterface.getRotationAnimationInterface rotationAnimationInterfaceCompositeInterface))
         jset (this).rotationAnimationInterface (assignedValue)
-        let velocityInterfaceCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: VelocityInterfaceCompositeInterface.VelocityInterfaceCompositeInterface)
+        velocityInterfaceCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: VelocityInterfaceCompositeInterface.VelocityInterfaceCompositeInterface))
         assignedValue <- (VelocityInterfaceCompositeInterface.getVelocityProperties velocityInterfaceCompositeInterface)
         jset (this).baseVelocityInterface (assignedValue)
         jset (this).velocityInterface ((javaCast (jget (this).baseVelocityInterface) :: VelocityInterface.VelocityInterface))
-        let rotationAnimationInterface = (javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface)
+        rotationAnimationInterface <- jpure ((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface))
         angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jio (RotationAnimationInterface.getAngleInfoP rotationAnimationInterface))))
         Control.Monad.void (RotationAnimationInterfaceCompositeInterface.setFrame rotationAnimationInterfaceCompositeInterface (jget (angleIncrementInfo).rIGHT_FRAME))
         pure ()
@@ -135,9 +156,9 @@ transition_super object_ = (transition_impl (javaCast object_ :: HorizontaRotati
 
 transition_impl :: HorizontaRotationManeuverAI -> IO (())
 transition_impl this = do
-        let rotationAnimationInterface = (javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface)
+        rotationAnimationInterface <- jpure ((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface))
         angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jio (RotationAnimationInterface.getAngleInfoP rotationAnimationInterface))))
-        let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+        rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
         Control.Monad.void (RotationAnimationInterfaceCompositeInterface.setFrame rotationAnimationInterfaceCompositeInterface (jget (angleIncrementInfo).rIGHT_FRAME))
         allbinaryLayer <- (BasicAI.getOwnerLayerInterface this)
         Control.Monad.void (AllBinaryLayer.setPosition allbinaryLayer (jio (AllBinaryLayer.getXP allbinaryLayer)) 1 (jio (AllBinaryLayer.getZP allbinaryLayer)))
@@ -153,7 +174,7 @@ processAI_super object_ a1 = (processAI_impl (javaCast object_ :: HorizontaRotat
 
 processAI_impl :: HorizontaRotationManeuverAI -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processAI_impl this allBinaryLayerManager = do
-        let rotationAnimationInterface = ((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface))
+        rotationAnimationInterface <- jpure (((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface)))
         angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jio (RotationAnimationInterface.getAngleInfoP rotationAnimationInterface))))
         frame <- (IndexedAnimation.getFrame ((jget (this).rotationAnimationInterface)))
         ownerLayerInterface <- (BasicAI.getOwnerLayerInterface this)
@@ -185,15 +206,15 @@ reverse_super object_ = (reverse_impl (javaCast object_ :: HorizontaRotationMane
 
 reverse_impl :: HorizontaRotationManeuverAI -> IO (())
 reverse_impl this = do
-        let rotationAnimationInterface = (javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface)
+        rotationAnimationInterface <- jpure ((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface))
         angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jio (RotationAnimationInterface.getAngleInfoP rotationAnimationInterface))))
         frame <- (IndexedAnimation.getFrame ((jget (this).rotationAnimationInterface)))
         if (frame == (jget (angleIncrementInfo).lEFT_FRAME)) then do
-            let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+            rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
             Control.Monad.void (RotationAnimationInterfaceCompositeInterface.setFrame rotationAnimationInterfaceCompositeInterface (jget (angleIncrementInfo).rIGHT_FRAME))
             Control.Monad.void (BasicVelocityProperties.zero ((jget (this).baseVelocityInterface)))
         else when (frame == (jget (angleIncrementInfo).rIGHT_FRAME)) $ do
-            let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+            rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
             Control.Monad.void (RotationAnimationInterfaceCompositeInterface.setFrame rotationAnimationInterfaceCompositeInterface (jget (angleIncrementInfo).lEFT_FRAME))
             Control.Monad.void (BasicVelocityProperties.zero ((jget (this).baseVelocityInterface)))
         pure ()
@@ -239,6 +260,6 @@ getId_super object_ = (getId_impl (javaCast object_ :: HorizontaRotationManeuver
 
 getId_impl :: HorizontaRotationManeuverAI -> IO (Int)
 getId_impl this = do
-        pure (ArtificialIntelligence.aI_ID)
+        jpure (ArtificialIntelligence.aI_ID)
 
 

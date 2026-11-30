@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInputMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameKey -- org.allbinary.game.input.GameKey
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data GameInputMapping = GameInputMapping
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq GameInputMapping where
 instance JavaObjectClass GameInputMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.mapping.GameInputMapping"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GameInputMapping a where
+    jfieldOf object = object.name
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "gameKey" GameInputMapping a where
+    jfieldOf object = object.gameKey
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -112,7 +123,7 @@ getGameKey_super object_ = (getGameKey_impl (javaCast object_ :: GameInputMappin
 
 getGameKey_impl :: GameInputMapping -> IO (GameKey.GameKey)
 getGameKey_impl this = do
-        pure ((jget (this).gameKey))
+        jpure ((jget (this).gameKey))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -135,6 +146,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: GameInputMapping))
 
 getName_impl :: GameInputMapping -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

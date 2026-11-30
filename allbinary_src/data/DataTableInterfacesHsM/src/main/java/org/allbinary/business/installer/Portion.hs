@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Portion where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified HashMap -- java.util.HashMap
+
+default (Int, Int64, Double)
 
 data Portion = Portion
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq Portion where
 instance JavaObjectClass Portion where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.Portion"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "current" Portion a where
+    jfieldOf object = object.current
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "total" Portion a where
+    jfieldOf object = object.total
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -71,8 +82,6 @@ newRecord_ = do
 
 initFields_ :: Portion -> IO ()
 initFields_ this = do
-    jset this.current (javaNull)
-    jset this.total (javaNull)
     pure ()
 
 new_1 :: HashMap.HashMap -> IO Portion
@@ -97,7 +106,7 @@ getCurrent_super object_ = (getCurrent_impl (javaCast object_ :: Portion))
 
 getCurrent_impl :: Portion -> IO (Int)
 getCurrent_impl this = do
-        pure ((jget (this).current))
+        jpure ((jget (this).current))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -108,6 +117,6 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: Portion))
 
 getTotal_impl :: Portion -> IO (Int)
 getTotal_impl this = do
-        pure ((jget (this).total))
+        jpure ((jget (this).total))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CollisionHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CollidableCompositeLayer -- org.allbinary.game.layer.CollidableCompositeLayer
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
+
+default (Int, Int64, Double)
 
 data CollisionHelper = CollisionHelper
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq CollisionHelper where
 instance JavaObjectClass CollisionHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.CollisionHelper"
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "sourceLayerInterface" CollisionHelper a where
+    jfieldOf object = object.sourceLayerInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -71,7 +79,6 @@ newRecord_ = do
 
 initFields_ :: CollisionHelper -> IO ()
 initFields_ this = do
-    jset this.sourceLayerInterface (javaNull)
     pure ()
 
 new_1 :: AllBinaryLayer.AllBinaryLayer -> IO CollisionHelper
@@ -95,7 +102,7 @@ isCollidable_super object_ a1 = (isCollidable_impl (javaCast object_ :: Collisio
 
 isCollidable_impl :: CollisionHelper -> CollidableCompositeLayer.CollidableCompositeLayer -> IO (Bool)
 isCollidable_impl this layerInterface = do
-        pure (True)
+        jpure (True)
 
 
 getOwnerLayerInterface :: (JavaObjectClass this_) => this_ -> IO (AllBinaryLayer.AllBinaryLayer)
@@ -106,7 +113,7 @@ getOwnerLayerInterface_super object_ = (getOwnerLayerInterface_impl (javaCast ob
 
 getOwnerLayerInterface_impl :: CollisionHelper -> IO (AllBinaryLayer.AllBinaryLayer)
 getOwnerLayerInterface_impl this = do
-        pure ((jget (this).sourceLayerInterface))
+        jpure ((jget (this).sourceLayerInterface))
 
 
 setOwnerLayerInterface :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic
 module PlayerGameNotificationHud (module PlayerGameNotificationHud, module GameNotificationHud) where
 
-import GameNotificationHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, getPoint, getPoint_super, getPoint_impl, add, add_super, add_impl, processTick, processTick_super, processTick_impl, setAndRemove, setAndRemove_super, setAndRemove_impl, setAndRemoveProcess, setAndRemoveProcess_super, setAndRemoveProcess_impl, setNextUnremoveable, setNextUnremoveable_super, setNextUnremoveable_impl, setNextUnremoveableProcess, setNextUnremoveableProcess_super, setNextUnremoveableProcess_impl, clear, clear_super, clear_impl, paint, paint_super, paint_impl, gameTickTimeDelayHelper, eMPTY_STRING, displayInfo, timeDelayHelper, circularIndexUtil, gameNotification, permanentGameNotification, setAndRemoveProcessor, nextUnremoveableProcessor, processor, pERMANENT_GAME_NOTIFICATION, lastString, string, point, width)
+import GameNotificationHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, getPoint, getPoint_super, getPoint_impl, add, add_super, add_impl, processTick, processTick_super, processTick_impl, setAndRemove, setAndRemove_super, setAndRemove_impl, setAndRemoveProcess, setAndRemoveProcess_super, setAndRemoveProcess_impl, setNextUnremoveable, setNextUnremoveable_super, setNextUnremoveable_impl, setNextUnremoveableProcess, setNextUnremoveableProcess_super, setNextUnremoveableProcess_impl, clear, clear_super, clear_impl, paint, paint_super, paint_impl, gameTickTimeDelayHelper, eMPTY_STRING, displayInfo, timeDelayHelper, circularIndexUtil, gameNotification, permanentGameNotification, setAndRemoveProcessor, nextUnremoveableProcessor, processor, pERMANENT_GAME_NOTIFICATION, lastString, string, point, width)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,7 @@ import qualified NextUnremoveableProcessor -- same package or java.lang
 import qualified BasicArrayList -- same package or java.lang
 import qualified MyFontProcessor -- same package or java.lang
 import qualified BasicHud -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified GameAdStateFactory -- org.allbinary.business.advertisement.GameAdStateFactory
@@ -58,6 +61,8 @@ import qualified GameTickTimeDelayHelper -- org.allbinary.time.GameTickTimeDelay
 import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTimeDelayHelperFactory
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data PlayerGameNotificationHud = PlayerGameNotificationHud
@@ -92,6 +97,55 @@ instance Eq PlayerGameNotificationHud where
 instance JavaObjectClass PlayerGameNotificationHud where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.PlayerGameNotificationHud"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameNotificationHud.GameNotificationHud) a => JavaFieldOf.JFieldOf n PlayerGameNotificationHud a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" PlayerGameNotificationHud a where
+    jfieldOf object = object.gameTickTimeDelayHelper
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" PlayerGameNotificationHud a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfo" PlayerGameNotificationHud a where
+    jfieldOf object = object.displayInfo
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" PlayerGameNotificationHud a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" PlayerGameNotificationHud a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (GameNotification.GameNotification)) => JavaFieldOf.JFieldOf "gameNotification" PlayerGameNotificationHud a where
+    jfieldOf object = object.gameNotification
+
+instance (a ~ (GameNotification.GameNotification)) => JavaFieldOf.JFieldOf "permanentGameNotification" PlayerGameNotificationHud a where
+    jfieldOf object = object.permanentGameNotification
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "setAndRemoveProcessor" PlayerGameNotificationHud a where
+    jfieldOf object = object.setAndRemoveProcessor
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "nextUnremoveableProcessor" PlayerGameNotificationHud a where
+    jfieldOf object = object.nextUnremoveableProcessor
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "processor" PlayerGameNotificationHud a where
+    jfieldOf object = object.processor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERMANENT_GAME_NOTIFICATION" PlayerGameNotificationHud a where
+    jfieldOf object = object.pERMANENT_GAME_NOTIFICATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastString" PlayerGameNotificationHud a where
+    jfieldOf object = object.lastString
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "string" PlayerGameNotificationHud a where
+    jfieldOf object = object.string
+
+instance (a ~ (CustomGPoint.CustomGPoint)) => JavaFieldOf.JFieldOf "point" PlayerGameNotificationHud a where
+    jfieldOf object = object.point
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" PlayerGameNotificationHud a where
+    jfieldOf object = object.width
 
 newRecord_ :: IO PlayerGameNotificationHud
 newRecord_ = do
@@ -133,7 +187,6 @@ initFields_ this = do
     jset this.eMPTY_STRING ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.displayInfo =<< (DisplayInfoSingleton.getInstance)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 0)
-    jset this.circularIndexUtil (javaNull)
     jset this.gameNotification =<< (GameNotification.new_)
     jset this.permanentGameNotification =<< (GameNotification.new_)
     jset this.setAndRemoveProcessor =<< (fmap (\value_ -> javaCast value_ :: Processor.Processor) (SetAndRemoveProcessor.new_1 this))
@@ -143,7 +196,6 @@ initFields_ this = do
     jset this.lastString ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.string ((jget (this).eMPTY_STRING))
     jset this.point (CustomGPoint.nULL_CUSTOM_POINT)
-    jset this.width (0)
     pure ()
 
 new_4 :: Int -> Int -> Int -> BasicColor.BasicColor -> IO PlayerGameNotificationHud
@@ -173,7 +225,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 
 updateMeasurement_impl :: PlayerGameNotificationHud -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             logUtil <- (LogUtil.getInstance)
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) this (jget (commonStrings).uPDATE) e)
@@ -200,7 +252,7 @@ getPoint_impl this x y = do
         jset (this).point (assignedValue)
         Control.Monad.void (CustomGPoint.setX ((jget (this).point)) x)
         Control.Monad.void (CustomGPoint.setY ((jget (this).point)) y)
-        pure ((javaCast (jget (this).point) :: GPoint.GPoint))
+        jpure ((javaCast (jget (this).point) :: GPoint.GPoint))
 
 
 add :: (JavaObjectClass this_) => this_ -> String -> Int -> BasicColor.BasicColor -> Bool -> IO (())
@@ -214,7 +266,7 @@ add_impl this string seconds basicColor permanent = do
         if permanent then do
             when ((jget (this).lastString) /= string) $ do
                 jset (this).lastString (string)
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).pERMANENT_GAME_NOTIFICATION)))) string))))) this (jget ((jget (this).base.base.commonStrings)).aDD))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).pERMANENT_GAME_NOTIFICATION)))) string))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).aDD))
             Control.Monad.void (GameNotification.add ((jget (this).permanentGameNotification)) string seconds basicColor)
             Control.Monad.void (CircularIndexUtil.setSize ((jget (this).circularIndexUtil)) (jio (GameNotification.getSize ((jget (this).permanentGameNotification)))))
         else do
@@ -234,9 +286,9 @@ processTick_impl this = do
         when (jio (TimeDelayHelper.isTime ((jget (this).timeDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) $ do
             gameAdState <- (GameAdStateFactory.getCurrentInstance ((jio (GameAdStateFactory.getInstance))))
             if (jio (GameAdState.isShowingAtLocation gameAdState (jio (GameNotificationHud.getLocation this)))) then do
-                jset (this).base.base.offsetY ((Prelude.negate 54))
+                jset (JavaFieldOf.jfieldOf @"offsetY" (this)) ((Prelude.negate 54))
             else do
-                jset (this).base.base.offsetY (0)
+                jset (JavaFieldOf.jfieldOf @"offsetY" (this)) (0)
             if ((jio (GameNotification.getSize ((jget (this).gameNotification)))) > 0) then do
                 Control.Monad.void (PlayerGameNotificationHud.setAndRemove this)
             else if ((jio (GameNotification.getSize ((jget (this).permanentGameNotification)))) > 0) then do
@@ -272,8 +324,8 @@ setAndRemoveProcess_impl this = do
         Control.Monad.void (GameNotificationHud.setX this ((((jio (DisplayInfoSingleton.getLastWidth ((jget (this).displayInfo)))) - (jget (this).width))) `Data.Bits.shiftR` 1))
         Control.Monad.void (CustomGPoint.setX ((jget (this).point)) (jio (GameNotificationHud.getX this)))
         Control.Monad.void (CustomGPoint.setY ((jget (this).point)) (jio (GameNotificationHud.getY this)))
-        let time = (javaCast (jio (BasicArrayList.removeAt ((jget ((jget (this).gameNotification)).timeList)) 0)) :: Int)
-        iTime <- newIORef ((time * 1000) :: Int)
+        time <- jpure ((javaCast (jio (BasicArrayList.removeAt ((jget ((jget (this).gameNotification)).timeList)) 0)) :: Int))
+        iTime <- newIORef =<< jpure ((time * 1000) :: Int)
         when ((jget iTime) == 0) $ do
             jset iTime (500)
         jset ((jget (this).timeDelayHelper)).delay ((jget iTime))
@@ -309,7 +361,7 @@ setNextUnremoveableProcess_impl this = do
         Control.Monad.void (GameNotificationHud.setX this ((((jio (DisplayInfoSingleton.getLastWidth ((jget (this).displayInfo)))) - (jget (this).width))) `Data.Bits.shiftR` 1))
         Control.Monad.void (CustomGPoint.setX ((jget (this).point)) (jio (GameNotificationHud.getX this)))
         Control.Monad.void (CustomGPoint.setY ((jget (this).point)) (jio (GameNotificationHud.getY this)))
-        let time = (javaCast (jindex ((jget ((jget ((jget (this).permanentGameNotification)).timeList)).objectArray)) (index)) :: Int)
+        time <- jpure ((javaCast (jindex ((jget ((jget ((jget (this).permanentGameNotification)).timeList)).objectArray)) (index)) :: Int))
         jset ((jget (this).timeDelayHelper)).delay ((time * 1000))
         Control.Monad.void (GameNotificationHud.setBasicColorP this (javaCast (jindex ((jget ((jget ((jget (this).permanentGameNotification)).colorList)).objectArray)) (index)) :: BasicColor.BasicColor))
         Control.Monad.void (CircularIndexUtil.next ((jget (this).circularIndexUtil)))
@@ -337,7 +389,7 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: PlayerGameNotification
 
 paint_impl :: PlayerGameNotificationHud -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (MyFontProcessor.process ((jget (this).base.base.myFontProcessor)) graphics)
+        Control.Monad.void (MyFontProcessor.process ((jget (JavaFieldOf.jfieldOf @"myFontProcessor" (this)))) graphics)
         Control.Monad.void (GameNotificationHud.paintString_super this.base graphics (jget (this).string))
         pure ()
 

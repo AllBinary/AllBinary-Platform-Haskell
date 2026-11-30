@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicBuildGameInitializerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified BaseGameInitialization -- same package or java.lang
 import qualified GameInitializationInterface -- same package or java.lang
 import qualified GameInitializationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements GameInitializationInterfaceFactoryInterface
 data BasicBuildGameInitializerFactory = BasicBuildGameInitializerFactory
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq BasicBuildGameInitializerFactory where
 instance JavaObjectClass BasicBuildGameInitializerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.init.BasicBuildGameInitializerFactory"
 
 nULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY :: IORef (BasicBuildGameInitializerFactory)
 {-# NOINLINE nULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY #-}
@@ -95,6 +100,6 @@ getInstance_super object_ = (getInstance_impl (javaCast object_ :: BasicBuildGam
 
 getInstance_impl :: BasicBuildGameInitializerFactory -> IO (GameInitializationInterface.GameInitializationInterface)
 getInstance_impl this = do
-        pure ((javaCast BaseGameInitialization.nULL_BASE_GAME_INITIALIZATION :: GameInitializationInterface.GameInitializationInterface))
+        jpure ((javaCast BaseGameInitialization.nULL_BASE_GAME_INITIALIZATION :: GameInitializationInterface.GameInitializationInterface))
 
 

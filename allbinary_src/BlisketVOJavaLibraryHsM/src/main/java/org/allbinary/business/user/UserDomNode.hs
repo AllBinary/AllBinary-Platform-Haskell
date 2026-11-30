@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserDomNode where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data UserDomNode = UserDomNode
     { header_ :: JavaHeader
@@ -59,6 +63,10 @@ instance Eq UserDomNode where
 instance JavaObjectClass UserDomNode where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.UserDomNode"
+
+instance (a ~ (TableMappingInterface.TableMappingInterface)) => JavaFieldOf.JFieldOf "dataMappingInterface" UserDomNode a where
+    jfieldOf object = object.dataMappingInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +88,6 @@ newRecord_ = do
 
 initFields_ :: UserDomNode -> IO ()
 initFields_ this = do
-    jset this.dataMappingInterface (javaNull)
     pure ()
 
 new_1 :: TableMappingInterface.TableMappingInterface -> IO UserDomNode
@@ -105,12 +112,12 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: UserDomNode)) 
 
 toXmlNode_impl :: UserDomNode -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         hashMap <- (TableMappingInterface.toHashMap ((jget (this).dataMappingInterface)))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).lASTMODIFIED) eMPTY_STRING)
         Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).eNCRYPTION) eMPTY_STRING)
         Control.Monad.void (HashMap.put hashMap (UserData.pASSWORD) eMPTY_STRING)
-        (ModDomHelper.createNameValueNodes_3 document (UserData.nAME) hashMap)
+        (ModDomHelper.createNameValueNodes_j3 document (UserData.nAME) hashMap)
 
 
 -- throws Exception
@@ -122,7 +129,7 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: UserDomNode))
 
 toXmlDoc_impl :: UserDomNode -> IO (Document.Document)
 toXmlDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -134,6 +141,6 @@ view_super object_ = (view_impl (javaCast object_ :: UserDomNode))
 
 view_impl :: UserDomNode -> IO (String)
 view_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.racetrack
 module RaceTrackGeographicMapCellTypeFactory (module RaceTrackGeographicMapCellTypeFactory, module GeographicMapCellTypeFactory) where
 
-import GeographicMapCellTypeFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getStartType, getStartType_super, getStartType_impl, getEndType, getEndType_super, getEndType_impl, getEmptyType, getEmptyType_super, getEmptyType_impl, isPath, isPath_super, isPath_impl, instanceC, eMPTY_CELL_TYPE, eASY_CELL_TYPE, bOTTOM_LEFT_TURN_ROAD_CELL_TYPE, bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE, tOP_LEFT_TURN_ROAD_CELL_TYPE, tOP_RIGHT_TURN_ROAD_CELL_TYPE, hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE, vERTICAL_STRAIGHT_ROAD_CELL_TYPE, sTART_LINE_ROAD_CELL_TYPE, dEFAULT_FINISH_LINE_ROAD_CELL_TYPE, fINISH_LINE_ROAD_CELL_TYPE)
+import GeographicMapCellTypeFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getStartType, getStartType_super, getStartType_impl, getEndType, getEndType_super, getEndType_impl, getEmptyType, getEmptyType_super, getEmptyType_impl, isPath, isPath_super, isPath_impl, instanceC, eMPTY_CELL_TYPE, eASY_CELL_TYPE, bOTTOM_LEFT_TURN_ROAD_CELL_TYPE, bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE, tOP_LEFT_TURN_ROAD_CELL_TYPE, tOP_RIGHT_TURN_ROAD_CELL_TYPE, hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE, vERTICAL_STRAIGHT_ROAD_CELL_TYPE, sTART_LINE_ROAD_CELL_TYPE, dEFAULT_FINISH_LINE_ROAD_CELL_TYPE, fINISH_LINE_ROAD_CELL_TYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified RaceTrackGeographicMapCellType -- same package or java.lang
 import qualified RaceTrackGeographicMapCellTypes -- same package or java.lang
 import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography.map.GeographicMapCellType
 import qualified GeographicMapCellTypeFactory -- org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory
+
+default (Int, Int64, Double)
 
 data RaceTrackGeographicMapCellTypeFactory = RaceTrackGeographicMapCellTypeFactory
     { header_ :: JavaHeader
@@ -65,6 +69,43 @@ instance Eq RaceTrackGeographicMapCellTypeFactory where
 instance JavaObjectClass RaceTrackGeographicMapCellTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellTypeFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory) a => JavaFieldOf.JFieldOf n RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GeographicMapCellType.GeographicMapCellType)) => JavaFieldOf.JFieldOf "eMPTY_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.eMPTY_CELL_TYPE
+
+instance (a ~ (GeographicMapCellType.GeographicMapCellType)) => JavaFieldOf.JFieldOf "eASY_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.eASY_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "bOTTOM_LEFT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.bOTTOM_LEFT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "tOP_LEFT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.tOP_LEFT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "tOP_RIGHT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.tOP_RIGHT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "vERTICAL_STRAIGHT_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.vERTICAL_STRAIGHT_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "sTART_LINE_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.sTART_LINE_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "dEFAULT_FINISH_LINE_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.dEFAULT_FINISH_LINE_ROAD_CELL_TYPE
+
+instance (a ~ (GeographicMapCellType.GeographicMapCellType)) => JavaFieldOf.JFieldOf "fINISH_LINE_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypeFactory a where
+    jfieldOf object = object.fINISH_LINE_ROAD_CELL_TYPE
 
 instanceC :: RaceTrackGeographicMapCellTypeFactory
 {-# NOINLINE instanceC #-}
@@ -97,21 +138,13 @@ initFields_ :: RaceTrackGeographicMapCellTypeFactory -> IO ()
 initFields_ this = do
     jset this.eMPTY_CELL_TYPE =<< (GeographicMapCellType.new_2 0 (Prelude.negate 1))
     jset this.eASY_CELL_TYPE ((jget (this).eMPTY_CELL_TYPE))
-    jset this.bOTTOM_LEFT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.tOP_LEFT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.tOP_RIGHT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE (javaNull)
-    jset this.vERTICAL_STRAIGHT_ROAD_CELL_TYPE (javaNull)
-    jset this.sTART_LINE_ROAD_CELL_TYPE (javaNull)
-    jset this.dEFAULT_FINISH_LINE_ROAD_CELL_TYPE (javaNull)
     jset this.fINISH_LINE_ROAD_CELL_TYPE (GeographicMapCellType.nULL_GEOGRAPHIC_MAP_CELL_TYPE)
     pure ()
 
 
 getInstance :: IO (RaceTrackGeographicMapCellTypeFactory)
 getInstance = do
-        pure (RaceTrackGeographicMapCellTypeFactory.instanceC)
+        jpure (RaceTrackGeographicMapCellTypeFactory.instanceC)
 
 new_ :: IO RaceTrackGeographicMapCellTypeFactory
 new_ = do
@@ -178,7 +211,7 @@ isPath_impl :: RaceTrackGeographicMapCellTypeFactory -> GeographicMapCellType.Ge
 isPath_impl this cellType = do
     javaCatchReturn $ do
         when ((cellType /= (jget (this).eMPTY_CELL_TYPE)) && (cellType /= (jget (this).eASY_CELL_TYPE))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

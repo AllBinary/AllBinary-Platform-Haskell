@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified OpenGLFeatureFactory -- same package or java.lang
 import qualified OpenGLFeature -- same package or java.lang
+import qualified BaseChangedGameFeatureListener -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -44,6 +47,8 @@ import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified MainFeatureFactory -- org.allbinary.game.configuration.feature.MainFeatureFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data OpenGLConfiguration = OpenGLConfiguration
     { header_ :: JavaHeader
@@ -68,6 +73,28 @@ instance Eq OpenGLConfiguration where
 instance JavaObjectClass OpenGLConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OpenGLConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" OpenGLConfiguration a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "opengl" OpenGLConfiguration a where
+    jfieldOf object = object.opengl
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "type_" OpenGLConfiguration a where
+    jfieldOf object = object.type_
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "imageColor" OpenGLConfiguration a where
+    jfieldOf object = object.imageColor
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "color" OpenGLConfiguration a where
+    jfieldOf object = object.color
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "versionSelector" OpenGLConfiguration a where
+    jfieldOf object = object.versionSelector
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -117,7 +144,7 @@ getInstance = do
         when ((jget OpenGLConfiguration.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset OpenGLConfiguration.instance_ (assignedValue)
-        pure ((javaCast (jget OpenGLConfiguration.instance_) :: OpenGLConfiguration))
+        jpure ((javaCast (jget OpenGLConfiguration.instance_) :: OpenGLConfiguration))
 
 new_ :: IO OpenGLConfiguration
 new_ = do
@@ -186,7 +213,7 @@ update_impl :: OpenGLConfiguration -> Feature.Feature -> Bool -> IO (())
 update_impl this gameFeature colorLocked = do
         features <- (Features.getInstance)
         openGLFeatureFactory <- (OpenGLFeatureFactory.getInstance)
-        modified <- newIORef (False :: Bool)
+        modified <- newIORef =<< jpure (False :: Bool)
         when ((jtoObject gameFeature) == (jtoObject (jget (openGLFeatureFactory).oPENGL))) $ do
             if (jio (Features.isFeature features gameFeature)) then do
                 when (Prelude.not (jio (OpenGLConfiguration.isOpenGL this))) $ do
@@ -245,7 +272,7 @@ isOpenGL_super object_ = (isOpenGL_impl (javaCast object_ :: OpenGLConfiguration
 
 isOpenGL_impl :: OpenGLConfiguration -> IO (Bool)
 isOpenGL_impl this = do
-        pure ((jget (this).opengl))
+        jpure ((jget (this).opengl))
 
 
 setImageColor :: (JavaObjectClass this_) => this_ -> OpenGLFeature.OpenGLFeature -> IO (())
@@ -268,7 +295,7 @@ getImageColor_super object_ = (getImageColor_impl (javaCast object_ :: OpenGLCon
 
 getImageColor_impl :: OpenGLConfiguration -> IO (OpenGLFeature.OpenGLFeature)
 getImageColor_impl this = do
-        pure ((jget (this).imageColor))
+        jpure ((jget (this).imageColor))
 
 
 setColor :: (JavaObjectClass this_) => this_ -> OpenGLFeature.OpenGLFeature -> IO (())
@@ -291,7 +318,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: OpenGLConfiguration
 
 getColor_impl :: OpenGLConfiguration -> IO (OpenGLFeature.OpenGLFeature)
 getColor_impl this = do
-        pure ((jget (this).color))
+        jpure ((jget (this).color))
 
 
 setVersionSelector :: (JavaObjectClass this_) => this_ -> OpenGLFeature.OpenGLFeature -> IO (())
@@ -314,7 +341,7 @@ getVersionSelector_super object_ = (getVersionSelector_impl (javaCast object_ ::
 
 getVersionSelector_impl :: OpenGLConfiguration -> IO (OpenGLFeature.OpenGLFeature)
 getVersionSelector_impl this = do
-        pure ((jget (this).versionSelector))
+        jpure ((jget (this).versionSelector))
 
 
 setType :: (JavaObjectClass this_) => this_ -> OpenGLFeature.OpenGLFeature -> IO (())
@@ -337,7 +364,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: OpenGLConfiguration))
 
 getType_impl :: OpenGLConfiguration -> IO (OpenGLFeature.OpenGLFeature)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

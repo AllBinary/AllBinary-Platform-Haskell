@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitializerDatabase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified DynamicInitDb -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified InitializerData -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified Map -- java.util.Map
 import qualified Set -- java.util.Set
@@ -47,6 +50,10 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InitializerDatabase = InitializerDatabase
     { header_ :: JavaHeader
@@ -72,6 +79,31 @@ instance Eq InitializerDatabase where
 instance JavaObjectClass InitializerDatabase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.InitializerDatabase"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InitializerDatabase a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "adminDbUserName" InitializerDatabase a where
+    jfieldOf object = object.adminDbUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "adminDbPassword" InitializerDatabase a where
+    jfieldOf object = object.adminDbPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "adminJdbcDriver" InitializerDatabase a where
+    jfieldOf object = object.adminJdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "adminSchema" InitializerDatabase a where
+    jfieldOf object = object.adminSchema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "adminServer" InitializerDatabase a where
+    jfieldOf object = object.adminServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "adminPort" InitializerDatabase a where
+    jfieldOf object = object.adminPort
+
+instance (a ~ (DynamicInitDb.DynamicInitDb)) => JavaFieldOf.JFieldOf "initDb" InitializerDatabase a where
+    jfieldOf object = object.initDb
 
 mAXDB :: Int
 mAXDB = 30
@@ -129,13 +161,6 @@ newRecord_ = do
 initFields_ :: InitializerDatabase -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.adminDbUserName ("")
-    jset this.adminDbPassword ("")
-    jset this.adminJdbcDriver ("")
-    jset this.adminSchema ("")
-    jset this.adminServer ("")
-    jset this.adminPort ("")
-    jset this.initDb (javaNull)
     pure ()
 
 -- Java overloaded constructors with 2 parameters: call the overload for the types of the arguments
@@ -165,10 +190,10 @@ init_2_overload1 this abeClientInformation map = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         keys <- (Map.keySet map)
         keyArray <- (Set.toArray keys)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let key = (javaCast (jindex keyArray (index)) :: String)
-            let values = (javaCast (jio (Map.get map key)) :: JavaArray (String))
+            key <- jpure ((javaCast (jindex keyArray (index)) :: String))
+            values <- jpure ((javaCast (jio (Map.get map key)) :: JavaArray (String)))
             Control.Monad.void (HashMap.put hashMap (jio (jnewString key)) (jio (jnewString (jindex values (0)))))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer "key: ")
@@ -200,7 +225,7 @@ getFormData_super object_ a1 a2 = (getFormData_impl (javaCast object_ :: Initial
 
 getFormData_impl :: InitializerDatabase -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (())
 getFormData_impl this abeClientInformation hashMap = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to get form data" this "getFormData()" e)
             ) $ do
             initializerData <- (InitializerData.getInstance)
@@ -211,7 +236,7 @@ getFormData_impl this abeClientInformation hashMap = do
             Control.Monad.void (InitializerDatabase.setAdminServer this (javaCast (jio (HashMap.get hashMap (jget (initializerData).aDMINSERVER))) :: String))
             Control.Monad.void (InitializerDatabase.setAdminPort this (javaCast (jio (HashMap.get hashMap (jget (initializerData).aDMINPORT))) :: String))
             dbConnectionInfo <- (DbConnectionInfo.new_)
-            let adminDbName = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+            adminDbName <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             Control.Monad.void (DbConnectionInfo.setJdbcDriver dbConnectionInfo (jio (InitializerDatabase.getAdminJdbcDriver this)))
             Control.Monad.void (DbConnectionInfo.setName dbConnectionInfo adminDbName)
             Control.Monad.void (DbConnectionInfo.setUserName dbConnectionInfo (jio (InitializerDatabase.getAdminDbUserName this)))
@@ -232,14 +257,15 @@ isJdbcDriverValid_super object_ a1 = (isJdbcDriverValid_impl (javaCast object_ :
 
 isJdbcDriverValid_impl :: InitializerDatabase -> String -> IO (Bool)
 isJdbcDriverValid_impl this jdbcDriverClassPathString = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iS_VALID) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (Class.newInstance ((jio (Class.forName jdbcDriverClassPathString))))
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -250,7 +276,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: InitializerDatabase))
 
 isValid_impl :: InitializerDatabase -> IO (Bool)
 isValid_impl this = do
-        isValid <- newIORef (True :: Bool)
+        isValid <- newIORef =<< jpure (True :: Bool)
         when (Prelude.not (jio (InitializerDatabase.isJdbcDriverValid this (jget (this).adminJdbcDriver)))) $ do
             jset isValid (False)
         stringValidationUtil <- (StringValidationUtil.getInstance)
@@ -258,7 +284,7 @@ isValid_impl this = do
             jset isValid (False)
         when (Prelude.not (jio (StringValidationUtil.isValidNotRequired stringValidationUtil (jget (this).adminDbPassword) (InitializerDatabase.mINPASSWORD) (InitializerDatabase.mAX)))) $ do
             jset isValid (False)
-        pure ((jget isValid))
+        jpure ((jget isValid))
 
 
 getJdbcDriverValidationInfo :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -284,8 +310,8 @@ getInvalidInfo_super object_ = (getInvalidInfo_impl (javaCast object_ :: Initial
 
 getInvalidInfo_impl :: InitializerDatabase -> IO (String)
 getInvalidInfo_impl this = do
-        let isValid = True
-        isJdbcDriversValid <- newIORef (True :: Bool)
+        isValid <- jpure (True)
+        isJdbcDriversValid <- newIORef =<< jpure (True :: Bool)
         stringBuffer <- (StringMaker.new_)
         when (Prelude.not (jio (InitializerDatabase.isJdbcDriverValid this (jget (this).adminJdbcDriver)))) $ do
             jset isJdbcDriversValid (False)
@@ -308,12 +334,13 @@ createUsers_super object_ = (createUsers_impl (javaCast object_ :: InitializerDa
 
 createUsers_impl :: InitializerDatabase -> IO (Bool)
 createUsers_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to Create Users" this "createUsers()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (DynamicInitDb.addUsers ((jget (this).initDb)))
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 createDatabases :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -324,12 +351,13 @@ createDatabases_super object_ = (createDatabases_impl (javaCast object_ :: Initi
 
 createDatabases_impl :: InitializerDatabase -> IO (Bool)
 createDatabases_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to Create Databases" this "createDatabases()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (DynamicInitDb.addDatabases ((jget (this).initDb)))
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 createTables :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -340,12 +368,13 @@ createTables_super object_ = (createTables_impl (javaCast object_ :: Initializer
 
 createTables_impl :: InitializerDatabase -> IO (Bool)
 createTables_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to Create Tables" this "createTables()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (DynamicInitDb.addTables ((jget (this).initDb)))
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 getAdminDbUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -356,7 +385,7 @@ getAdminDbUserName_super object_ = (getAdminDbUserName_impl (javaCast object_ ::
 
 getAdminDbUserName_impl :: InitializerDatabase -> IO (String)
 getAdminDbUserName_impl this = do
-        pure ((jget (this).adminDbUserName))
+        jpure ((jget (this).adminDbUserName))
 
 
 setAdminDbUserName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -379,7 +408,7 @@ getAdminDbPassword_super object_ = (getAdminDbPassword_impl (javaCast object_ ::
 
 getAdminDbPassword_impl :: InitializerDatabase -> IO (String)
 getAdminDbPassword_impl this = do
-        pure ((jget (this).adminDbPassword))
+        jpure ((jget (this).adminDbPassword))
 
 
 setAdminDbPassword :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -402,7 +431,7 @@ getAdminJdbcDriver_super object_ = (getAdminJdbcDriver_impl (javaCast object_ ::
 
 getAdminJdbcDriver_impl :: InitializerDatabase -> IO (String)
 getAdminJdbcDriver_impl this = do
-        pure ((jget (this).adminJdbcDriver))
+        jpure ((jget (this).adminJdbcDriver))
 
 
 setAdminJdbcDriver :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -425,7 +454,7 @@ getAdminSchema_super object_ = (getAdminSchema_impl (javaCast object_ :: Initial
 
 getAdminSchema_impl :: InitializerDatabase -> IO (String)
 getAdminSchema_impl this = do
-        pure ((jget (this).adminSchema))
+        jpure ((jget (this).adminSchema))
 
 
 setAdminSchema :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -448,7 +477,7 @@ getAdminServer_super object_ = (getAdminServer_impl (javaCast object_ :: Initial
 
 getAdminServer_impl :: InitializerDatabase -> IO (String)
 getAdminServer_impl this = do
-        pure ((jget (this).adminServer))
+        jpure ((jget (this).adminServer))
 
 
 setAdminServer :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -471,7 +500,7 @@ getAdminPort_super object_ = (getAdminPort_impl (javaCast object_ :: Initializer
 
 getAdminPort_impl :: InitializerDatabase -> IO (String)
 getAdminPort_impl this = do
-        pure ((jget (this).adminPort))
+        jpure ((jget (this).adminPort))
 
 
 setAdminPort :: (JavaObjectClass this_) => this_ -> String -> IO (())

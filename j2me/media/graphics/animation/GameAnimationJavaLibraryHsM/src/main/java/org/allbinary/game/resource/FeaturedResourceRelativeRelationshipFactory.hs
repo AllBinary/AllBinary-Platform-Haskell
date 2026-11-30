@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.resource
 module FeaturedResourceRelativeRelationshipFactory (module FeaturedResourceRelativeRelationshipFactory, module FeaturedResourceFactory) where
 
-import FeaturedResourceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getRelativeRelationshipList, getRelativeRelationshipList_super, getRelativeRelationshipList_impl, duplicate, duplicate_super, duplicate_impl, iNSTANCE, basicArrayListUtil)
+import FeaturedResourceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getRelativeRelationshipList, getRelativeRelationshipList_super, getRelativeRelationshipList_impl, duplicate, duplicate_super, duplicate_impl, iNSTANCE, basicArrayListUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified FeaturedResourceFactory
 
+default (Int, Int64, Double)
+
 data FeaturedResourceRelativeRelationshipFactory = FeaturedResourceRelativeRelationshipFactory
     { header_ :: JavaHeader
     , base :: FeaturedResourceFactory.FeaturedResourceFactory
@@ -61,6 +65,13 @@ instance Eq FeaturedResourceRelativeRelationshipFactory where
 instance JavaObjectClass FeaturedResourceRelativeRelationshipFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.resource.FeaturedResourceRelativeRelationshipFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (FeaturedResourceFactory.FeaturedResourceFactory) a => JavaFieldOf.JFieldOf n FeaturedResourceRelativeRelationshipFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" FeaturedResourceRelativeRelationshipFactory a where
+    jfieldOf object = object.basicArrayListUtil
 
 iNSTANCE :: IORef (FeaturedResourceRelativeRelationshipFactory)
 {-# NOINLINE iNSTANCE #-}
@@ -98,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (FeaturedResourceRelativeRelationshipFactory)
 getInstance = do
-        pure ((jget FeaturedResourceRelativeRelationshipFactory.iNSTANCE))
+        jpure ((jget FeaturedResourceRelativeRelationshipFactory.iNSTANCE))
 
 
 -- throws Exception
@@ -114,7 +125,7 @@ getRelativeRelationshipList_impl this resource layer = do
         featureReleaseList <- (FeaturedResourceFactory.getList this)
         size <- (BasicArrayList.size ((jio (FeaturedResourceFactory.getList this))))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let featureInterface = (javaCast (jindex ((jget (featureReleaseList).objectArray)) (index)) :: ResourceRelativeRelationshipFactoryInterface.ResourceRelativeRelationshipFactoryInterface)
+            featureInterface <- jpure ((javaCast (jindex ((jget (featureReleaseList).objectArray)) (index)) :: ResourceRelativeRelationshipFactoryInterface.ResourceRelativeRelationshipFactoryInterface))
             when (jio (ResourceRelativeRelationshipFactoryInterface.isFeature featureInterface)) $ do
                 list <- (ResourceRelativeRelationshipFactoryInterface.getResourceRelativeRelationshipList featureInterface resource)
                 when (list /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) $ do
@@ -135,8 +146,8 @@ duplicate_impl this list layer = do
         newList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let relativeRelationship = (javaCast (jindex ((jget (list).objectArray)) (index)) :: RelativeRelationship.RelativeRelationship)
+            relativeRelationship <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: RelativeRelationship.RelativeRelationship))
             Control.Monad.void (BasicArrayList.add newList (jio (RelativeLayerRelationship.new_3 layer (jio (PointFactory.createXY pointFactory (jio (RelativeRelationship.getX relativeRelationship)) (jio (RelativeRelationship.getY relativeRelationship)))) (jio (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))))))
-        pure (newList)
+        jpure (newList)
 
 

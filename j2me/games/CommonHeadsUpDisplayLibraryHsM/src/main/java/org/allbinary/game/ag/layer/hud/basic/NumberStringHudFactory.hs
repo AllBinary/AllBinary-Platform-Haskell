@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NumberStringHudFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,12 +35,15 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified NumberStringHud -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
 import qualified BasicHudFactory -- org.allbinary.game.graphics.hud.BasicHudFactory
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data NumberStringHudFactory = NumberStringHudFactory
     { header_ :: JavaHeader
@@ -57,6 +62,10 @@ instance Eq NumberStringHudFactory where
 instance JavaObjectClass NumberStringHudFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory"
+
+instance (a ~ (NumberStringHud.NumberStringHud)) => JavaFieldOf.JFieldOf "nULL_NUMBER_STRING_HUD" NumberStringHudFactory a where
+    jfieldOf object = object.nULL_NUMBER_STRING_HUD
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO ((fmap jtoObject (NullUtil.getInstance)) >>= newIORef)
@@ -97,7 +106,7 @@ getInstance = do
         when ((jtoObject (jget NumberStringHudFactory.instance_)) == (jtoObject (jio (NullUtil.getInstance)))) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset NumberStringHudFactory.instance_ (assignedValue)
-        pure ((javaCast (jget NumberStringHudFactory.instance_) :: NumberStringHudFactory))
+        jpure ((javaCast (jget NumberStringHudFactory.instance_) :: NumberStringHudFactory))
 
 
 createHud :: (JavaObjectClass this_) => this_ -> IO (NumberStringHud.NumberStringHud)
@@ -108,12 +117,13 @@ createHud_super object_ = (createHud_impl (javaCast object_ :: NumberStringHudFa
 
 createHud_impl :: NumberStringHudFactory -> IO (NumberStringHud.NumberStringHud)
 createHud_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             logUtil <- (LogUtil.getInstance)
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             javaThrow ((JavaException "RuntimeException" ""))
             ) $ do
-            (NumberStringHud.new_6 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) 9 (jget ((jio (BasicHudFactory.getInstance))).aBSOLUTE) 1 0 (jget ((jio (BasicColorFactory.getInstance))).nULL_COLOR))
+            javaReturn =<< (NumberStringHud.new_6 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) 9 (jget ((jio (BasicHudFactory.getInstance))).aBSOLUTE) 1 0 (jget ((jio (BasicColorFactory.getInstance))).nULL_COLOR))
 
 

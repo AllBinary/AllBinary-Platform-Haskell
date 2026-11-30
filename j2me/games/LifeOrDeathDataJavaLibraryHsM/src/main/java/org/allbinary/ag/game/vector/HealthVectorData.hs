@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HealthVectorData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HealthVectorData = HealthVectorData
     { header_ :: JavaHeader
@@ -48,7 +52,9 @@ instance Eq HealthVectorData where
 instance JavaObjectClass HealthVectorData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.ag.game.vector.HealthVectorData"
 
+points :: IORef (JavaArray (JavaArray (JavaArray (Int))))
 {-# NOINLINE points #-}
 points = unsafePerformIO (newIORef ((jarrayFromList [(jarrayFromList [(jarrayFromList [2, 1] :: JavaArray Int), (jarrayFromList [3, 2] :: JavaArray Int), (jarrayFromList [3, 2] :: JavaArray Int), (jarrayFromList [4, 1] :: JavaArray Int), (jarrayFromList [4, 1] :: JavaArray Int), (jarrayFromList [5, 1] :: JavaArray Int), (jarrayFromList [5, 1] :: JavaArray Int), (jarrayFromList [6, 2] :: JavaArray Int), (jarrayFromList [6, 2] :: JavaArray Int), (jarrayFromList [6, 3] :: JavaArray Int), (jarrayFromList [6, 3] :: JavaArray Int), (jarrayFromList [3, 6] :: JavaArray Int), (jarrayFromList [3, 6] :: JavaArray Int), (jarrayFromList [0, 3] :: JavaArray Int), (jarrayFromList [0, 3] :: JavaArray Int), (jarrayFromList [0, 2] :: JavaArray Int), (jarrayFromList [0, 2] :: JavaArray Int), (jarrayFromList [1, 1] :: JavaArray Int), (jarrayFromList [1, 1] :: JavaArray Int), (jarrayFromList [2, 1] :: JavaArray Int), (jarrayFromList [1000, 1000] :: JavaArray Int)] :: JavaArray (JavaArray Int))] :: JavaArray (JavaArray (JavaArray Int)))))
 

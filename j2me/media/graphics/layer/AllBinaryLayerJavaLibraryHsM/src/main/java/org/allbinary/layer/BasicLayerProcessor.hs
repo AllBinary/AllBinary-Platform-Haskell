@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicLayerProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data BasicLayerProcessor = BasicLayerProcessor
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -56,6 +60,13 @@ instance Eq BasicLayerProcessor where
 instance JavaObjectClass BasicLayerProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.BasicLayerProcessor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicLayerProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" BasicLayerProcessor a where
+    jfieldOf object = object.list
 
 nULL_LAYER_PROCESSOR :: BasicLayerProcessor
 {-# NOINLINE nULL_LAYER_PROCESSOR #-}
@@ -132,6 +143,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: BasicLayerProcessor))
 
 getList_impl :: BasicLayerProcessor -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

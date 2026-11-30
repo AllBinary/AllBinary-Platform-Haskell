@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ProductListingFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,9 +35,15 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ProductListing -- same package or java.lang
 import qualified ProductListingInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbContext -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SearchRequest -- org.allbinary.logic.control.search.SearchRequest
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data ProductListingFactory = ProductListingFactory
     { header_ :: JavaHeader
@@ -53,6 +61,7 @@ instance Eq ProductListingFactory where
 instance JavaObjectClass ProductListingFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.inventory.listings.ProductListingFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,13 +95,14 @@ init_ this = do
 
 getInstance :: SearchRequest.SearchRequest -> IO (ProductListingInterface.ProductListingInterface)
 getInstance searchRequest = do
+    javaCatchReturn $ do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).fACTORYERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).fACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) "ProductListingFactory" (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: ProductListingInterface.ProductListingInterface))
             ) $ do
-            pure ((javaCast (jio (ProductListing.new_1 searchRequest)) :: ProductListingInterface.ProductListingInterface))
+            javaReturn ((javaCast (jio (ProductListing.new_1 searchRequest)) :: ProductListingInterface.ProductListingInterface))
 
 

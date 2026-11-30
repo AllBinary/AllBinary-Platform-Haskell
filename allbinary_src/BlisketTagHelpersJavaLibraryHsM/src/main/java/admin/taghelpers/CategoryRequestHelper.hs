@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module CategoryRequestHelper (module CategoryRequestHelper, module ModifyTable) where
 
-import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getXmlData, getXmlData_super, getXmlData_impl, setCategoryLoader, setCategoryLoader_super, setCategoryLoader_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, viewCategory, viewCategory_super, viewCategory_impl, viewCategories, viewCategories_super, viewCategories_impl, update, update_super, update_impl, logUtil, pageContext, hashMap, request, categoryLoaderInterface, categoryInterface, childCategoryInterface, transformInfoInterface, categoryRequest)
+import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getXmlData, getXmlData_super, getXmlData_impl, setCategoryLoader, setCategoryLoader_super, setCategoryLoader_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, viewCategory, viewCategory_super, viewCategory_impl, viewCategories, viewCategories_super, viewCategories_impl, update, update_super, update_impl, logUtil, pageContext, hashMap, request, categoryLoaderInterface, categoryInterface, childCategoryInterface, transformInfoInterface, categoryRequest)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,7 +35,11 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified CategoryView -- same package or java.lang
+import qualified CategoryAbstractFactory -- same package or java.lang
+import qualified AbContext -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified Map -- java.util.Map
 import qualified Set -- java.util.Set
@@ -59,7 +65,11 @@ import qualified TransformInfoBasic -- org.allbinary.logic.visual.transform.info
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ModifyTable
+
+default (Int, Int64, Double)
 
 data CategoryRequestHelper = CategoryRequestHelper
     { header_ :: JavaHeader
@@ -86,6 +96,34 @@ instance Eq CategoryRequestHelper where
 instance JavaObjectClass CategoryRequestHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.CategoryRequestHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ModifyTable.ModifyTable) a => JavaFieldOf.JFieldOf n CategoryRequestHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CategoryRequestHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (PageContext.PageContext)) => JavaFieldOf.JFieldOf "pageContext" CategoryRequestHelper a where
+    jfieldOf object = object.pageContext
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "hashMap" CategoryRequestHelper a where
+    jfieldOf object = object.hashMap
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" CategoryRequestHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (CategoryLoaderInterface.CategoryLoaderInterface)) => JavaFieldOf.JFieldOf "categoryLoaderInterface" CategoryRequestHelper a where
+    jfieldOf object = object.categoryLoaderInterface
+
+instance (a ~ (CategoryInterface.CategoryInterface)) => JavaFieldOf.JFieldOf "categoryInterface" CategoryRequestHelper a where
+    jfieldOf object = object.categoryInterface
+
+instance (a ~ (CategoryInterface.CategoryInterface)) => JavaFieldOf.JFieldOf "childCategoryInterface" CategoryRequestHelper a where
+    jfieldOf object = object.childCategoryInterface
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" CategoryRequestHelper a where
+    jfieldOf object = object.transformInfoInterface
 
 categoryRequest :: String
 {-# NOINLINE categoryRequest #-}
@@ -117,13 +155,6 @@ newRecord_ = do
 initFields_ :: CategoryRequestHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.pageContext (javaNull)
-    jset this.hashMap (javaNull)
-    jset this.request (javaNull)
-    jset this.categoryLoaderInterface (javaNull)
-    jset this.categoryInterface (javaNull)
-    jset this.childCategoryInterface (javaNull)
-    jset this.transformInfoInterface (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO CategoryRequestHelper
@@ -136,9 +167,9 @@ init_2 :: CategoryRequestHelper -> HashMap.HashMap -> PageContext.PageContext ->
 init_2 this hashMap pageContext = do
         ModifyTable.init_ this.base
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "CategoryRequestHelper()" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "CategoryRequestHelper()" e)
             ) $ do
             jset (this).request ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
             jset (this).pageContext (pageContext)
@@ -155,27 +186,27 @@ getXmlData_super object_ = (getXmlData_impl (javaCast object_ :: CategoryRequest
 
 getXmlData_impl :: CategoryRequestHelper -> IO (())
 getXmlData_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget this.base.commonStrings)).eXCEPTION) this "getXmlData()" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).eXCEPTION) this "getXmlData()" e)
             ) $ do
             map <- (HttpServletRequest.getParameterMap ((jget (this).request)))
             categoryData <- (CategoryData.getInstance)
             keys <- (Map.keySet map)
             keyArray <- (Set.toArray keys)
-            let size = (jlength keyArray)
+            size <- jpure ((jlength keyArray))
             when (size > 0) $ do
-                xmlRequest <- newIORef ((javaCast (jindex keyArray (0)) :: String))
-                let index = 1
-                fix $ \loop -> when ((index < size) && (Prelude.not (Data.List.isPrefixOf (CategoryRequestHelper.categoryRequest) (jget xmlRequest)))) $ javaIteration (loop) $ do
+                xmlRequest <- newIORef =<< jpure ((javaCast (jindex keyArray (0)) :: String))
+                index <- jpure (1)
+                Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((index < size) && (Prelude.not (Data.List.isPrefixOf (CategoryRequestHelper.categoryRequest) (jget xmlRequest)))) $ javaIteration (loop) $ do
                     jset xmlRequest ((javaCast (jindex keyArray (index)) :: String))
                     when (Data.List.isPrefixOf (CategoryRequestHelper.categoryRequest) (jget xmlRequest)) $ do
                         throwIO JavaBreak
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget xmlRequest) this "getXmlData()")
-                document <- (DomDocumentHelper.create_1 (jget xmlRequest))
+                document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (jget xmlRequest)))
                 requestNode <- (DomSearchHelper.getNode (jget (categoryData).rEQUEST) (jio (Document.getChildNodes document)))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (XmlDocumentHelper.toString document)) this "getXmlData()")
                 Control.Monad.void (CategoryRequestHelper.setCategoryLoader this requestNode)
                 parentCategoryNode <- (DomSearchHelper.getNode (jget (categoryData).pARENT) (jio (Node.getChildNodes requestNode)))
@@ -183,15 +214,15 @@ getXmlData_impl this = do
                 jset (this).categoryInterface ((javaCast (jio (StoreCategoryFactory.getRootInstanceFromNode ((jio (StoreCategoryFactory.new_1 (jget (this).transformInfoInterface)))) categoryNode)) :: CategoryInterface.CategoryInterface))
                 assignedValue <- (CategoryLoaderInterface.get ((jget (this).categoryLoaderInterface)) (jget (this).categoryInterface))
                 jset (this).categoryInterface (assignedValue)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (CategoryInterface.log ((jget (this).categoryInterface)))
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Loaded Parent Category" this "getXmlData()")
                 childCategoryNode <- (DomSearchHelper.getNodeNoThrow (jget (categoryData).nAME) (jio (Node.getChildNodes requestNode)))
                 if (childCategoryNode /= javaNull) then do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Loading Child Category" this "getXmlData()")
-                    jset (this).childCategoryInterface ((javaCast (jio (StoreCategoryFactory.getInstance ((jio (StoreCategoryFactory.new_1 (jget (this).transformInfoInterface)))) childCategoryNode)) :: CategoryInterface.CategoryInterface))
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                    jset (this).childCategoryInterface ((javaCast (jio (StoreCategoryFactory.getInstance_j1 ((jio (StoreCategoryFactory.new_1 (jget (this).transformInfoInterface)))) childCategoryNode)) :: CategoryInterface.CategoryInterface))
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                         Control.Monad.void (CategoryInterface.log ((jget (this).childCategoryInterface)))
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Loaded Child Category" this "getXmlData()")
                 else do
@@ -210,7 +241,7 @@ setCategoryLoader_impl :: CategoryRequestHelper -> Node.Node -> IO (())
 setCategoryLoader_impl this requestNode = do
         storeNameNode <- (DomSearchHelper.getNode (jget ((jio (StoreFrontData.getInstance))).nAME) (jio (Node.getChildNodes requestNode)))
         when (storeNameNode /= javaNull) $ do
-            storeName <- (DomNodeHelper.getTextNodeValue storeNameNode)
+            storeName <- (DomNodeHelper.getTextNodeValue_j1 storeNameNode)
             if (storeName /= javaNull) then do
                 storeFrontInterface <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance storeName))
                 jset (this).transformInfoInterface ((javaCast (jio (TransformInfoBasic.new_3 storeFrontInterface (jget (this).hashMap) (jget (this).pageContext))) :: TransformInfoInterface.TransformInfoInterface))
@@ -232,19 +263,20 @@ insert_super object_ = (insert_impl (javaCast object_ :: CategoryRequestHelper))
 
 insert_impl :: CategoryRequestHelper -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to add item to Category"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "insert()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to add item to Category")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "insert()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Added the following to the Category table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully Added the following to the Category table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "inserting" this "insert()")
             Control.Monad.void (CategoryLoaderInterface.insert ((jget (this).categoryLoaderInterface)) (jget (this).categoryInterface) (jget (this).childCategoryInterface))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "insert()")
-            pure (success)
+            javaReturn (success)
 
 
 delete :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -255,25 +287,26 @@ delete_super object_ = (delete_impl (javaCast object_ :: CategoryRequestHelper))
 
 delete_impl :: CategoryRequestHelper -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            handle (\(e2 :: JavaException) -> do
-                let error = "Failed to remove category and show the path of the failed category"
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                    Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "delete()" e2)
-                pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e2 :: JavaException) -> do
+                error <- jpure ("Failed to remove category and show the path of the failed category")
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                    Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "delete()" e2)
+                javaReturn (error)
                 ) $ do
-                let error = ("Failed to remove category: " ++ jconcatObject AbPath.toString (jio (CategoryInterface.getPath ((jget (this).childCategoryInterface)))))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                    Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "delete()" e)
-                pure (error)
+                error <- jpure (("Failed to remove category: " ++ jconcatObject AbPath.toString (jio (CategoryInterface.getPath ((jget (this).childCategoryInterface))))))
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                    Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "delete()" e)
+                javaReturn (error)
             ) $ do
-            let success = ((("Successfully Removed " ++ (jget ((jio (CategoryData.getInstance))).nAME)) ++ "=") ++ jconcatObject AbPath.toString (jio (CategoryInterface.getPath ((jget (this).childCategoryInterface)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure (((("Successfully Removed " ++ (jget ((jio (CategoryData.getInstance))).nAME)) ++ "=") ++ jconcatObject AbPath.toString (jio (CategoryInterface.getPath ((jget (this).childCategoryInterface))))))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Deleting" this "delete()")
             Control.Monad.void (CategoryLoaderInterface.delete ((jget (this).categoryLoaderInterface)) (jget (this).categoryInterface) (jget (this).childCategoryInterface))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "delete()")
-            pure (success)
+            javaReturn (success)
 
 
 viewCategory :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -284,17 +317,18 @@ viewCategory_super object_ = (viewCategory_impl (javaCast object_ :: CategoryReq
 
 viewCategory_impl :: CategoryRequestHelper -> IO (String)
 viewCategory_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to get Category"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "viewCategory()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to get Category")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "viewCategory()" e)
+            javaReturn (error)
             ) $ do
             document <- (CategoryComponent.toXmlDoc ((jio (CategoryComponent.new_1 (jget (this).childCategoryInterface)))))
             xmlString <- (XmlDocumentHelper.toString document)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) xmlString this "viewCategory()")
-            pure (xmlString)
+            javaReturn (xmlString)
 
 
 viewCategories :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -305,16 +339,17 @@ viewCategories_super object_ = (viewCategories_impl (javaCast object_ :: Categor
 
 viewCategories_impl :: CategoryRequestHelper -> IO (String)
 viewCategories_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to view Categories table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "viewCategories()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to view Categories table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "viewCategories()" e)
+            javaReturn (error)
             ) $ do
-            let success = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "viewCategories()")
-            pure (success)
+            javaReturn (success)
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -325,15 +360,16 @@ update_super object_ = (update_impl (javaCast object_ :: CategoryRequestHelper))
 
 update_impl :: CategoryRequestHelper -> IO (String)
 update_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to add Item"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "update()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to add Item")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "update()" e)
+            javaReturn (error)
             ) $ do
-            let success = "New Item Successfully added"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("New Item Successfully added")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "update()")
-            pure (success)
+            javaReturn (success)
 
 

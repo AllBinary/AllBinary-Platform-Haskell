@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.math.permutations
 module IntPermutationVisitor (module IntPermutationVisitor, module Visitor) where
 
-import Visitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, visit, visit_super, visit_impl, print, print_super, print_impl, print_2, print_2_super, print_2_impl, print, data_, stringBuilder)
+import Visitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, visit, visit_super, visit_impl, print_j1, print_j1_super, print_j1_impl, print, print_j2, print_j2_super, print_j2_impl, print, data_, stringBuilder)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -26,6 +28,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data IntPermutationVisitor = IntPermutationVisitor
     { header_ :: JavaHeader
     , base :: Visitor.Visitor
@@ -45,6 +49,16 @@ instance Eq IntPermutationVisitor where
 instance JavaObjectClass IntPermutationVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.permutations.IntPermutationVisitor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Visitor.Visitor) a => JavaFieldOf.JFieldOf n IntPermutationVisitor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "data_" IntPermutationVisitor a where
+    jfieldOf object = object.data_
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "stringBuilder" IntPermutationVisitor a where
+    jfieldOf object = object.stringBuilder
 
 newRecord_ :: IO IntPermutationVisitor
 newRecord_ = do
@@ -55,13 +69,12 @@ newRecord_ = do
     let this = IntPermutationVisitor header_ base data_ stringBuilder
     jregisterLevel header_ this
     jregisterMethod header_ "visit" (\() -> visit_impl this)
-    jregisterMethod header_ "print" (\() -> print_impl this)
-    jregisterMethod header_ "print_2" (\() -> print_2_impl this)
+    jregisterMethod header_ "print" (\() -> print_j1_impl this)
+    jregisterMethod header_ "print_2" (\() -> print_j2_impl this)
     pure this
 
 initFields_ :: IntPermutationVisitor -> IO ()
 initFields_ this = do
-    jset this.data_ (javaNull)
     jset this.stringBuilder =<< (StringMaker.new_)
     pure ()
 
@@ -89,37 +102,45 @@ visit_impl :: IntPermutationVisitor -> JavaObject -> IO (Any.Any)
 visit_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
         Control.Monad.void (StringMaker.delete ((jget (this).stringBuilder)) 0 (jio (StringMaker.length ((jget this.stringBuilder)))))
-        Control.Monad.void (IntPermutationVisitor.print_2 this (jget (this).data_) (jget this.stringBuilder))
-        pure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
+        Control.Monad.void (IntPermutationVisitor.print_j2 this (jget (this).data_) (jget this.stringBuilder))
+        jpure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
 
 
-print :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
-print object_ a1 = jmethod object_ "print" (\() -> (print_impl (javaCast object_ :: IntPermutationVisitor))) () a1
+print_j1 :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
+print_j1 object_ a1 = jmethod object_ "print" (\() -> (print_j1_impl (javaCast object_ :: IntPermutationVisitor))) () a1
 
-print_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
-print_super object_ a1 = (print_impl (javaCast object_ :: IntPermutationVisitor)) a1
+print_j1_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
+print_j1_super object_ a1 = (print_j1_impl (javaCast object_ :: IntPermutationVisitor)) a1
 
-print_impl :: IntPermutationVisitor -> JavaArray (Int) -> IO (())
-print_impl this data_ = do
+print_j1_impl :: IntPermutationVisitor -> JavaArray (Int) -> IO (())
+print_j1_impl this data_ = do
         stringBuilder <- (StringMaker.new_)
-        Control.Monad.void (IntPermutationVisitor.print_2 this data_ stringBuilder)
+        Control.Monad.void (IntPermutationVisitor.print_j2 this data_ stringBuilder)
         pure ()
 
 
-print_2 :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> StringMaker.StringMaker -> IO (())
-print_2 object_ a1 a2 = jmethod object_ "print_2" (\() -> (print_2_impl (javaCast object_ :: IntPermutationVisitor))) () a1 a2
+print_j2 :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> StringMaker.StringMaker -> IO (())
+print_j2 object_ a1 a2 = jmethod object_ "print_2" (\() -> (print_j2_impl (javaCast object_ :: IntPermutationVisitor))) () a1 a2
 
-print_2_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> StringMaker.StringMaker -> IO (())
-print_2_super object_ a1 a2 = (print_2_impl (javaCast object_ :: IntPermutationVisitor)) a1 a2
+print_j2_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> StringMaker.StringMaker -> IO (())
+print_j2_super object_ a1 a2 = (print_j2_impl (javaCast object_ :: IntPermutationVisitor)) a1 a2
 
-print_2_impl :: IntPermutationVisitor -> JavaArray (Int) -> StringMaker.StringMaker -> IO (())
-print_2_impl this data_ stringBuilder = do
+print_j2_impl :: IntPermutationVisitor -> JavaArray (Int) -> StringMaker.StringMaker -> IO (())
+print_j2_impl this data_ stringBuilder = do
         commonSeps <- (CommonSeps.getInstance)
-        let size = (jlength data_)
+        size <- jpure ((jlength data_))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.appendint stringBuilder (jindex data_ (i)))
             Control.Monad.void (StringMaker.append stringBuilder (jget (commonSeps).sPACE))
         Control.Monad.void (putStrLn (javaToString (jio (StringMaker.toString stringBuilder))))
         pure ()
+
+-- The Java overloads of print by their parameter count
+class JArity_IntPermutationVisitor_print f_ where
+    print :: f_
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Int)), r_ ~ (())) => JArity_IntPermutationVisitor_print (this_ -> a1 -> IO r_) where
+    print = print_j1
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Int)), a2 ~ (StringMaker.StringMaker), r_ ~ (())) => JArity_IntPermutationVisitor_print (this_ -> a1 -> a2 -> IO r_) where
+    print = print_j2
 
 

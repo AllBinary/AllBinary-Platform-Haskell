@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ClientInformation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified AbeClientInformationInterface
 
+default (Int, Int64, Double)
+
 -- implements AbeClientInformationInterface
 data ClientInformation = ClientInformation
     { header_ :: JavaHeader
@@ -73,6 +77,34 @@ instance Eq ClientInformation where
 instance JavaObjectClass ClientInformation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.ClientInformation"
+
+instance (a ~ (GenericOperatingSystem.GenericOperatingSystem)) => JavaFieldOf.JFieldOf "operatingSystemInterface" ClientInformation a where
+    jfieldOf object = object.operatingSystemInterface
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" ClientInformation a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ClientInformation a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shortName" ClientInformation a where
+    jfieldOf object = object.shortName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "version" ClientInformation a where
+    jfieldOf object = object.version
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "specialName" ClientInformation a where
+    jfieldOf object = object.specialName
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hardSale" ClientInformation a where
+    jfieldOf object = object.hardSale
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "licenseId" ClientInformation a where
+    jfieldOf object = object.licenseId
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "licenseServers" ClientInformation a where
+    jfieldOf object = object.licenseServers
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -119,10 +151,6 @@ initFields_ :: ClientInformation -> IO ()
 initFields_ this = do
     jset this.operatingSystemInterface (NoOperatingSystem.nO_OPERATING_SYSTEM)
     jset this.tsUtil =<< (TsUtil.getInstance)
-    jset this.name (javaNull)
-    jset this.shortName (javaNull)
-    jset this.version (javaNull)
-    jset this.specialName (javaNull)
     jset this.hardSale (True)
     jset this.licenseId ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.licenseServers =<< (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
@@ -165,7 +193,7 @@ getOperatingSystemInterface_super object_ = (getOperatingSystemInterface_impl (j
 
 getOperatingSystemInterface_impl :: ClientInformation -> IO (GenericOperatingSystem.GenericOperatingSystem)
 getOperatingSystemInterface_impl this = do
-        pure ((jget (this).operatingSystemInterface))
+        jpure ((jget (this).operatingSystemInterface))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -176,7 +204,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: ClientInformation))
 
 getName_impl :: ClientInformation -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getSpecialName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -187,7 +215,7 @@ getSpecialName_super object_ = (getSpecialName_impl (javaCast object_ :: ClientI
 
 getSpecialName_impl :: ClientInformation -> IO (String)
 getSpecialName_impl this = do
-        pure ((jget (this).specialName))
+        jpure ((jget (this).specialName))
 
 
 getVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -198,7 +226,7 @@ getVersion_super object_ = (getVersion_impl (javaCast object_ :: ClientInformati
 
 getVersion_impl :: ClientInformation -> IO (String)
 getVersion_impl this = do
-        pure ((jget (this).version))
+        jpure ((jget (this).version))
 
 
 getLicenseId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -209,7 +237,7 @@ getLicenseId_super object_ = (getLicenseId_impl (javaCast object_ :: ClientInfor
 
 getLicenseId_impl :: ClientInformation -> IO (String)
 getLicenseId_impl this = do
-        pure ((jget (this).licenseId))
+        jpure ((jget (this).licenseId))
 
 
 getLicenseServers :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -220,7 +248,7 @@ getLicenseServers_super object_ = (getLicenseServers_impl (javaCast object_ :: C
 
 getLicenseServers_impl :: ClientInformation -> IO (BasicArrayList.BasicArrayList)
 getLicenseServers_impl this = do
-        pure ((jget (this).licenseServers))
+        jpure ((jget (this).licenseServers))
 
 
 getLicenseServer :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -231,7 +259,7 @@ getLicenseServer_super object_ a1 = (getLicenseServer_impl (javaCast object_ :: 
 
 getLicenseServer_impl :: ClientInformation -> Int -> IO (String)
 getLicenseServer_impl this index = do
-        pure ((javaCast (jindex ((jget ((jget (this).licenseServers)).objectArray)) (index)) :: String))
+        jpure ((javaCast (jindex ((jget ((jget (this).licenseServers)).objectArray)) (index)) :: String))
 
 
 getNumberOfLicenseServers :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -264,10 +292,10 @@ toHashtable_impl this = do
         Control.Monad.void (ABHashtable.put clientInfoHashtable (jget (abeClientInformationData).oSARCH) (jio (GenericOperatingSystem.getArch genericOperatingSystem)))
         Control.Monad.void (ABHashtable.put clientInfoHashtable (jget (abeClientInformationData).oSVERSION) (jio (GenericOperatingSystem.getVersion genericOperatingSystem)))
         Control.Monad.void (ABHashtable.put clientInfoHashtable (jget (abeClientInformationData).oS) (jio (GenericOperatingSystem.toString genericOperatingSystem)))
-        hardwareInterface <- (fmap (\value_ -> javaCast value_ :: HardwareInterface.HardwareInterface) (SystemHardwareFactory.getInstance_1 ((jio (SystemHardwareFactory.getInstance))) genericOperatingSystem))
+        hardwareInterface <- (fmap (\value_ -> javaCast value_ :: HardwareInterface.HardwareInterface) (SystemHardwareFactory.getInstance_j1 ((jio (SystemHardwareFactory.getInstance_j0))) genericOperatingSystem))
         hardwareString <- (HardwareInterface.toString hardwareInterface)
         Control.Monad.void (ABHashtable.put clientInfoHashtable (jget (abeClientInformationData).hARDWARE) hardwareString)
-        pure (clientInfoHashtable)
+        jpure (clientInfoHashtable)
 
 
 isSameId :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -280,9 +308,9 @@ isSameId_impl :: ClientInformation -> String -> IO (Bool)
 isSameId_impl this alicenseId = do
     javaCatchReturn $ do
         if ((jio (TsUtil.compareTo ((jget (this).tsUtil)) (jio (ClientInformation.getLicenseId this)) alicenseId)) == 0) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isLargerOrDifferentServerList :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (Bool)
@@ -294,17 +322,17 @@ isLargerOrDifferentServerList_super object_ a1 = (isLargerOrDifferentServerList_
 isLargerOrDifferentServerList_impl :: ClientInformation -> BasicArrayList.BasicArrayList -> IO (Bool)
 isLargerOrDifferentServerList_impl this list = do
     javaCatchReturn $ do
-        let size = ((jio (BasicArrayList.size list)) - 1)
-        let currentSize = ((jio (BasicArrayList.size ((jget (this).licenseServers)))) - 1)
+        size <- jpure (((jio (BasicArrayList.size list)) - 1))
+        currentSize <- jpure (((jio (BasicArrayList.size ((jget (this).licenseServers)))) - 1))
         when (size > currentSize) $ do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         forM_ [size, size + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let newServerName = (javaCast (jindex ((jget (list).objectArray)) (index)) :: String)
+            newServerName <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: String))
             forM_ [currentSize, currentSize + (-1) .. 0] $ \index2 -> javaIteration (pure ()) $ do
-                let nextOldServerName = (javaCast (jindex ((jget ((jget (this).licenseServers)).objectArray)) (index)) :: String)
+                nextOldServerName <- jpure ((javaCast (jindex ((jget ((jget (this).licenseServers)).objectArray)) (index)) :: String))
                 when ((jio (TsUtil.compareTo ((jget (this).tsUtil)) newServerName nextOldServerName)) /= 0) $ do
-                    javaReturn (True)
-        pure (False)
+                    javaReturn (True :: Bool)
+        jpure (False)
 
 
 setHardSale :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -327,7 +355,7 @@ isHardSale_super object_ = (isHardSale_impl (javaCast object_ :: ClientInformati
 
 isHardSale_impl :: ClientInformation -> IO (Bool)
 isHardSale_impl this = do
-        pure ((jget (this).hardSale))
+        jpure ((jget (this).hardSale))
 
 
 setOperatingSystemInterface :: (JavaObjectClass this_) => this_ -> GenericOperatingSystem.GenericOperatingSystem -> IO (())
@@ -374,6 +402,6 @@ toShortString_super object_ = (toShortString_impl (javaCast object_ :: ClientInf
 
 toShortString_impl :: ClientInformation -> IO (String)
 toShortString_impl this = do
-        pure ((jget (this).shortName))
+        jpure ((jget (this).shortName))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.init
 module InitInfoEntity (module InitInfoEntity, module InitSql) where
 
-import InitSql hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, get, get_super, get_impl, is, is_super, is_impl, update, update_super, update_impl, add, add_super, add_impl, createTable, createTable_super, createTable_impl, nAME, nOTHING, tableName, tableData, nOT_IN_DB, mETHOD_GET, mETHOD_IS, mETHOD_ADD, cREATED_SUCCESS, fAILED_TO_CREATE)
+import InitSql hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, get, get_super, get_impl, is, is_super, is_impl, update, update_super, update_impl, add, add_super, add_impl, createTable, createTable_super, createTable_impl, nAME, nOTHING, tableName, tableData, nOT_IN_DB, mETHOD_GET, mETHOD_IS, mETHOD_ADD, cREATED_SUCCESS, fAILED_TO_CREATE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified InitSql
 
+default (Int, Int64, Double)
+
 data InitInfoEntity = InitInfoEntity
     { header_ :: JavaHeader
     , base :: InitSql.InitSql
@@ -75,6 +79,40 @@ instance Eq InitInfoEntity where
 instance JavaObjectClass InitInfoEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.InitInfoEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InitSql.InitSql) a => JavaFieldOf.JFieldOf n InitInfoEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" InitInfoEntity a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOTHING" InitInfoEntity a where
+    jfieldOf object = object.nOTHING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" InitInfoEntity a where
+    jfieldOf object = object.tableName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableData" InitInfoEntity a where
+    jfieldOf object = object.tableData
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_IN_DB" InitInfoEntity a where
+    jfieldOf object = object.nOT_IN_DB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_GET" InitInfoEntity a where
+    jfieldOf object = object.mETHOD_GET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_IS" InitInfoEntity a where
+    jfieldOf object = object.mETHOD_IS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD" InitInfoEntity a where
+    jfieldOf object = object.mETHOD_ADD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATED_SUCCESS" InitInfoEntity a where
+    jfieldOf object = object.cREATED_SUCCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fAILED_TO_CREATE" InitInfoEntity a where
+    jfieldOf object = object.fAILED_TO_CREATE
 
 newRecord_ :: IO InitInfoEntity
 newRecord_ = do
@@ -96,7 +134,7 @@ newRecord_ = do
     jregisterMethod header_ "is" (\() -> is_impl this)
     jregisterMethod header_ "update" (\() -> update_impl this)
     jregisterMethod header_ "add" (\() -> add_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     pure this
 
 initFields_ :: InitInfoEntity -> IO ()
@@ -104,7 +142,6 @@ initFields_ this = do
     jset this.nAME ("InitInfoEntity")
     jset this.nOTHING ("NOTHING")
     jset this.tableName ("initdata")
-    jset this.tableData (javaNull)
     jset this.nOT_IN_DB ("Not In DB")
     jset this.mETHOD_GET ("get()")
     jset this.mETHOD_IS ("is()")
@@ -154,21 +191,21 @@ get_super object_ = (get_impl (javaCast object_ :: InitInfoEntity))
 get_impl :: InitInfoEntity -> IO (Bool)
 get_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).base.commonStrings)).eXCEPTION) (jget (this).nAME) (jget (this).mETHOD_GET) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             keyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put keyAndValue (jget (this).nOTHING) (jget (this).nOTHING))
             hashMap <- (InitSql.getRow this keyAndValue)
             if (hashMap /= javaNull) then do
-                Control.Monad.void (InitInfo.set_1 ((jio (InitInfo.getInstance))) hashMap)
-                javaReturn (True)
+                Control.Monad.void (InitInfo.set_j1 ((jio (InitInfo.getInstance))) hashMap)
+                javaReturn (True :: Bool)
             else do
                 when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADER))) $ do
                     Control.Monad.void (PreLogUtil.put (jget (this).nOT_IN_DB) (jget this.nAME) (jget (this).mETHOD_GET))
-                javaReturn (False)
+                javaReturn (False :: Bool)
 
 
 is :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -180,20 +217,20 @@ is_super object_ = (is_impl (javaCast object_ :: InitInfoEntity))
 is_impl :: InitInfoEntity -> IO (Bool)
 is_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).base.commonStrings)).eXCEPTION) (jget (this).nAME) (jget (this).mETHOD_IS) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             keyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put keyAndValue (jget (this).nOTHING) (jget (this).nOTHING))
             hashMap <- (InitSql.getRow this keyAndValue)
             if (hashMap /= javaNull) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
                 when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADER))) $ do
                     Control.Monad.void (PreLogUtil.put (jget (this).nOT_IN_DB) (jget (this).nAME) (jget (this).mETHOD_IS))
-                javaReturn (False)
+                javaReturn (False :: Bool)
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -216,7 +253,7 @@ add_super object_ = (add_impl (javaCast object_ :: InitInfoEntity))
 
 add_impl :: InitInfoEntity -> IO (())
 add_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).base.commonStrings)).eXCEPTION) (jget (this).nAME) (jget (this).mETHOD_ADD) e)
             ) $ do
@@ -230,7 +267,7 @@ add_impl this = do
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: InitInfoEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: InitInfoEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: InitInfoEntity))

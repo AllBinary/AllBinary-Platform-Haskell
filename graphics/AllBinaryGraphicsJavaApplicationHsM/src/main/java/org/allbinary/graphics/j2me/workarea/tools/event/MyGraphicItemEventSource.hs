@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MyGraphicItemEventSource where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified MutableTreeNode -- javax.swing.tree.MutableTreeNode
+
+default (Int, Int64, Double)
 
 data MyGraphicItemEventSource = MyGraphicItemEventSource
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq MyGraphicItemEventSource where
 instance JavaObjectClass MyGraphicItemEventSource where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.event.MyGraphicItemEventSource"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "command" MyGraphicItemEventSource a where
+    jfieldOf object = object.command
+
+instance (a ~ (MutableTreeNode.MutableTreeNode)) => JavaFieldOf.JFieldOf "treeNode" MyGraphicItemEventSource a where
+    jfieldOf object = object.treeNode
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "angle" MyGraphicItemEventSource a where
+    jfieldOf object = object.angle
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,8 +89,6 @@ newRecord_ = do
 
 initFields_ :: MyGraphicItemEventSource -> IO ()
 initFields_ this = do
-    jset this.command (javaNull)
-    jset this.treeNode (javaNull)
     jset this.angle (0.0)
     pure ()
 
@@ -104,7 +116,7 @@ init_3 this command angle treeNode = do
         initFields_ this
         jset (this).command (command)
         jset (this).treeNode (treeNode)
-        Control.Monad.void (MyGraphicItemEventSource.setAngle this angle)
+        Control.Monad.void (MyGraphicItemEventSource.setAngle this (angle))
         pure ()
 
 
@@ -116,7 +128,7 @@ getCommand_super object_ = (getCommand_impl (javaCast object_ :: MyGraphicItemEv
 
 getCommand_impl :: MyGraphicItemEventSource -> IO (String)
 getCommand_impl this = do
-        pure ((jget (this).command))
+        jpure ((jget (this).command))
 
 
 getTreeNode :: (JavaObjectClass this_) => this_ -> IO (MutableTreeNode.MutableTreeNode)
@@ -127,7 +139,7 @@ getTreeNode_super object_ = (getTreeNode_impl (javaCast object_ :: MyGraphicItem
 
 getTreeNode_impl :: MyGraphicItemEventSource -> IO (MutableTreeNode.MutableTreeNode)
 getTreeNode_impl this = do
-        pure ((jget (this).treeNode))
+        jpure ((jget (this).treeNode))
 
 
 getAngle :: (JavaObjectClass this_) => this_ -> IO (Double)
@@ -138,7 +150,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: MyGraphicItemEventS
 
 getAngle_impl :: MyGraphicItemEventSource -> IO (Double)
 getAngle_impl this = do
-        pure ((jget (this).angle))
+        jpure ((jget (this).angle))
 
 
 setAngle :: (JavaObjectClass this_) => this_ -> Double -> IO (())

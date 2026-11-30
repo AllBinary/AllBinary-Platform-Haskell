@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WindowsHardware where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,6 +56,8 @@ import qualified VideoInterface -- org.allbinary.logic.system.hardware.component
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements HardwareInterface
 data WindowsHardware = WindowsHardware
     { header_ :: JavaHeader
@@ -86,6 +90,52 @@ instance Eq WindowsHardware where
 instance JavaObjectClass WindowsHardware where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.windows.WindowsHardware"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "componentInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.componentInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "videoInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.videoInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "hardDriveControllerInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.hardDriveControllerInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "cpuInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.cpuInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "usbInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.usbInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "ethernetInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.ethernetInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "multimediaInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.multimediaInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "fireWireInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.fireWireInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "bridgeInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.bridgeInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "hardDriveInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.hardDriveInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "macInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.macInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "monitorInterfaceVector" WindowsHardware a where
+    jfieldOf object = object.monitorInterfaceVector
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" WindowsHardware a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINHARDWARE" WindowsHardware a where
+    jfieldOf object = object.mINHARDWARE
+
+instance (a ~ (ComponentFactory.ComponentFactory)) => JavaFieldOf.JFieldOf "componentFactory" WindowsHardware a where
+    jfieldOf object = object.componentFactory
 
 newRecord_ :: IO WindowsHardware
 newRecord_ = do
@@ -128,18 +178,6 @@ newRecord_ = do
 
 initFields_ :: WindowsHardware -> IO ()
 initFields_ this = do
-    jset this.componentInterfaceVector (javaNull)
-    jset this.videoInterfaceVector (javaNull)
-    jset this.hardDriveControllerInterfaceVector (javaNull)
-    jset this.cpuInterfaceVector (javaNull)
-    jset this.usbInterfaceVector (javaNull)
-    jset this.ethernetInterfaceVector (javaNull)
-    jset this.multimediaInterfaceVector (javaNull)
-    jset this.fireWireInterfaceVector (javaNull)
-    jset this.bridgeInterfaceVector (javaNull)
-    jset this.hardDriveInterfaceVector (javaNull)
-    jset this.macInterfaceVector (javaNull)
-    jset this.monitorInterfaceVector (javaNull)
     jset this.nAME ("Windows Hardware Profile")
     jset this.mINHARDWARE (0)
     jset this.componentFactory =<< (ComponentFactory.getInstance)
@@ -154,7 +192,7 @@ new_ = do
 init_ :: WindowsHardware -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
@@ -210,7 +248,7 @@ getComponentType_impl this component = do
         else if ((jstringIndexOf component (jio (Component.toString ((jget ((jget (this).componentFactory)).vGA)))) 0) >= 0) then do
             javaReturn =<< (Component.toString ((jget ((jget (this).componentFactory)).vGA)))
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: String))
 
 
 getMultimedia :: (JavaObjectClass this_) => this_ -> Int -> IO (MediaInterface.MediaInterface)
@@ -221,7 +259,7 @@ getMultimedia_super object_ a1 = (getMultimedia_impl (javaCast object_ :: Window
 
 getMultimedia_impl :: WindowsHardware -> Int -> IO (MediaInterface.MediaInterface)
 getMultimedia_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).multimediaInterfaceVector)) index)) :: MediaInterface.MediaInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).multimediaInterfaceVector)) index)) :: MediaInterface.MediaInterface))
 
 
 getBridge :: (JavaObjectClass this_) => this_ -> Int -> IO (BridgeInterface.BridgeInterface)
@@ -232,7 +270,7 @@ getBridge_super object_ a1 = (getBridge_impl (javaCast object_ :: WindowsHardwar
 
 getBridge_impl :: WindowsHardware -> Int -> IO (BridgeInterface.BridgeInterface)
 getBridge_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).bridgeInterfaceVector)) index)) :: BridgeInterface.BridgeInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).bridgeInterfaceVector)) index)) :: BridgeInterface.BridgeInterface))
 
 
 getCpu :: (JavaObjectClass this_) => this_ -> Int -> IO (CpuInterface.CpuInterface)
@@ -243,7 +281,7 @@ getCpu_super object_ a1 = (getCpu_impl (javaCast object_ :: WindowsHardware)) a1
 
 getCpu_impl :: WindowsHardware -> Int -> IO (CpuInterface.CpuInterface)
 getCpu_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).cpuInterfaceVector)) index)) :: CpuInterface.CpuInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).cpuInterfaceVector)) index)) :: CpuInterface.CpuInterface))
 
 
 getEthernet :: (JavaObjectClass this_) => this_ -> Int -> IO (EthernetInterface.EthernetInterface)
@@ -254,7 +292,7 @@ getEthernet_super object_ a1 = (getEthernet_impl (javaCast object_ :: WindowsHar
 
 getEthernet_impl :: WindowsHardware -> Int -> IO (EthernetInterface.EthernetInterface)
 getEthernet_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).ethernetInterfaceVector)) index)) :: EthernetInterface.EthernetInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).ethernetInterfaceVector)) index)) :: EthernetInterface.EthernetInterface))
 
 
 getFireWire :: (JavaObjectClass this_) => this_ -> Int -> IO (FireWireInterface.FireWireInterface)
@@ -265,7 +303,7 @@ getFireWire_super object_ a1 = (getFireWire_impl (javaCast object_ :: WindowsHar
 
 getFireWire_impl :: WindowsHardware -> Int -> IO (FireWireInterface.FireWireInterface)
 getFireWire_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).fireWireInterfaceVector)) index)) :: FireWireInterface.FireWireInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).fireWireInterfaceVector)) index)) :: FireWireInterface.FireWireInterface))
 
 
 getHardDriveController :: (JavaObjectClass this_) => this_ -> Int -> IO (HardDriveControllerInterface.HardDriveControllerInterface)
@@ -276,7 +314,7 @@ getHardDriveController_super object_ a1 = (getHardDriveController_impl (javaCast
 
 getHardDriveController_impl :: WindowsHardware -> Int -> IO (HardDriveControllerInterface.HardDriveControllerInterface)
 getHardDriveController_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveControllerInterfaceVector)) index)) :: HardDriveControllerInterface.HardDriveControllerInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveControllerInterfaceVector)) index)) :: HardDriveControllerInterface.HardDriveControllerInterface))
 
 
 getHardDrive :: (JavaObjectClass this_) => this_ -> Int -> IO (HardDriveInterface.HardDriveInterface)
@@ -287,7 +325,7 @@ getHardDrive_super object_ a1 = (getHardDrive_impl (javaCast object_ :: WindowsH
 
 getHardDrive_impl :: WindowsHardware -> Int -> IO (HardDriveInterface.HardDriveInterface)
 getHardDrive_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveInterfaceVector)) index)) :: HardDriveInterface.HardDriveInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveInterfaceVector)) index)) :: HardDriveInterface.HardDriveInterface))
 
 
 getMachineAccessControlAddress :: (JavaObjectClass this_) => this_ -> Int -> IO (MachineAccessControlAddressInterface.MachineAccessControlAddressInterface)
@@ -298,7 +336,7 @@ getMachineAccessControlAddress_super object_ a1 = (getMachineAccessControlAddres
 
 getMachineAccessControlAddress_impl :: WindowsHardware -> Int -> IO (MachineAccessControlAddressInterface.MachineAccessControlAddressInterface)
 getMachineAccessControlAddress_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).macInterfaceVector)) index)) :: MachineAccessControlAddressInterface.MachineAccessControlAddressInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).macInterfaceVector)) index)) :: MachineAccessControlAddressInterface.MachineAccessControlAddressInterface))
 
 
 getMonitor :: (JavaObjectClass this_) => this_ -> Int -> IO (MonitorInterface.MonitorInterface)
@@ -309,7 +347,7 @@ getMonitor_super object_ a1 = (getMonitor_impl (javaCast object_ :: WindowsHardw
 
 getMonitor_impl :: WindowsHardware -> Int -> IO (MonitorInterface.MonitorInterface)
 getMonitor_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).monitorInterfaceVector)) index)) :: MonitorInterface.MonitorInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).monitorInterfaceVector)) index)) :: MonitorInterface.MonitorInterface))
 
 
 getUsb :: (JavaObjectClass this_) => this_ -> Int -> IO (UsbInterface.UsbInterface)
@@ -320,7 +358,7 @@ getUsb_super object_ a1 = (getUsb_impl (javaCast object_ :: WindowsHardware)) a1
 
 getUsb_impl :: WindowsHardware -> Int -> IO (UsbInterface.UsbInterface)
 getUsb_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).usbInterfaceVector)) index)) :: UsbInterface.UsbInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).usbInterfaceVector)) index)) :: UsbInterface.UsbInterface))
 
 
 getVideo :: (JavaObjectClass this_) => this_ -> Int -> IO (VideoInterface.VideoInterface)
@@ -331,7 +369,7 @@ getVideo_super object_ a1 = (getVideo_impl (javaCast object_ :: WindowsHardware)
 
 getVideo_impl :: WindowsHardware -> Int -> IO (VideoInterface.VideoInterface)
 getVideo_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).videoInterfaceVector)) index)) :: VideoInterface.VideoInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).videoInterfaceVector)) index)) :: VideoInterface.VideoInterface))
 
 
 getComponent :: (JavaObjectClass this_) => this_ -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
@@ -342,7 +380,7 @@ getComponent_super object_ a1 = (getComponent_impl (javaCast object_ :: WindowsH
 
 getComponent_impl :: WindowsHardware -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
 getComponent_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -356,7 +394,7 @@ toString_impl this = do
         hardwareBuffer <- (StringMaker.new_)
         size <- (BasicArrayList.size ((jget (this).componentInterfaceVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let componentInterface = (javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface)
+            componentInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
             Control.Monad.void (StringMaker.append hardwareBuffer (jio (HardwareComponentInterface.toString componentInterface)))
             Control.Monad.void (StringMaker.append hardwareBuffer (jget ((jio (CommonSeps.getInstance))).nEW_LINE))
         (StringMaker.toString hardwareBuffer)
@@ -370,7 +408,7 @@ compareTo_super object_ a1 = (compareTo_impl (javaCast object_ :: WindowsHardwar
 
 compareTo_impl :: WindowsHardware -> HardwareInterface.HardwareInterface -> IO (Bool)
 compareTo_impl this hardwareInterface = do
-        pure (True)
+        jpure (True)
 
 
 difference :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
@@ -381,6 +419,6 @@ difference_super object_ a1 = (difference_impl (javaCast object_ :: WindowsHardw
 
 difference_impl :: WindowsHardware -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
 difference_impl this hardwareInterface = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 

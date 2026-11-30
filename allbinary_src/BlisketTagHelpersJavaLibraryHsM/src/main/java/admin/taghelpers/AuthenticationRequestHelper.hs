@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module AuthenticationRequestHelper (module AuthenticationRequestHelper, module TagHelper) where
 
-import TagHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, generateNewPassword, generateNewPassword_super, generateNewPassword_impl, newPassword, newPassword_super, newPassword_impl, changePassword, changePassword_super, changePassword_impl, isRoleValid, isRoleValid_super, isRoleValid_impl, logUtil, abeClientInformation, weblisketSession, request)
+import TagHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, generateNewPassword, generateNewPassword_super, generateNewPassword_impl, newPassword, newPassword_super, newPassword_impl, changePassword, changePassword_super, changePassword_impl, isRoleValid, isRoleValid_super, isRoleValid_impl, logUtil, abeClientInformation, weblisketSession, request, new_2_overload1, init_2_overload1, new_2_overload2, init_2_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified Any -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified UserEntity -- same package or java.lang
 import qualified UserRole -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -56,7 +59,11 @@ import qualified NewPasswordEmail -- org.allbinary.logic.communication.smtp.emai
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified ServiceClientInformationInterfaceFactory -- org.allbinary.logic.system.security.licensing.ServiceClientInformationInterfaceFactory
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TagHelper
+
+default (Int, Int64, Double)
 
 data AuthenticationRequestHelper = AuthenticationRequestHelper
     { header_ :: JavaHeader
@@ -79,6 +86,22 @@ instance Eq AuthenticationRequestHelper where
 instance JavaObjectClass AuthenticationRequestHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.AuthenticationRequestHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TagHelper.TagHelper) a => JavaFieldOf.JFieldOf n AuthenticationRequestHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AuthenticationRequestHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" AuthenticationRequestHelper a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" AuthenticationRequestHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" AuthenticationRequestHelper a where
+    jfieldOf object = object.request
 
 newRecord_ :: IO AuthenticationRequestHelper
 newRecord_ = do
@@ -100,8 +123,6 @@ initFields_ :: AuthenticationRequestHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.weblisketSession (javaNull)
-    jset this.request (javaNull)
     pure ()
 
 -- Java overloaded constructors with 2 parameters: call the overload for the types of the arguments
@@ -160,7 +181,7 @@ generateNewPassword_impl :: AuthenticationRequestHelper -> IO (String)
 generateNewPassword_impl this = do
     javaCatchReturn $ do
         if (((jget (this).weblisketSession) /= javaNull) && ((jio (WeblisketSession.getId ((jget (this).weblisketSession)))) /= javaNull)) then do
-            let startIndex = (Prelude.length (jio (WeblisketSession.getId ((jget (this).weblisketSession)))))
+            startIndex <- jpure ((Prelude.length (jio (WeblisketSession.getId ((jget (this).weblisketSession))))))
             if (startIndex >= 8) then do
                 javaReturn ((Prelude.drop (startIndex - 8) (jio (WeblisketSession.getId ((jget (this).weblisketSession))))))
             else do
@@ -178,20 +199,20 @@ newPassword_super object_ = (newPassword_impl (javaCast object_ :: Authenticatio
 newPassword_impl :: AuthenticationRequestHelper -> IO (Bool)
 newPassword_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "newPassword()" e)
-            pure (False)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "newPassword()" e)
+            javaReturn (False)
             ) $ do
             userName <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLEUSERNAME))
             email <- (HttpServletRequest.getParameter ((jget (this).request)) (UserData.mAINEMAIL))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Generating New Password For: " ++ userName) this "newPassword()")
             userEntityInterface <- (fmap (\value_ -> javaCast value_ :: UserEntityInterface.UserEntityInterface) (UserEntityFactory.getInstance))
             userInterface <- (UserEntityInterface.getUser userEntityInterface userName)
             when ((Prelude.fromEnum (Prelude.compare (jio (UserInterface.getMainEmail userInterface)) email) - 1) /= 0) $ do
                 when (((jio (UserInterface.getSecondaryEmail userInterface)) /= javaNull) && ((Prelude.fromEnum (Prelude.compare (jio (UserInterface.getSecondaryEmail userInterface)) email) - 1) /= 0)) $ do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Requested Email Is Not In User Profile" this "newPassword()")
                     javaReturn (False)
             newPassword <- (AuthenticationRequestHelper.generateNewPassword this)
@@ -199,9 +220,9 @@ newPassword_impl this = do
             newPasswordHashMap <- (UserInterface.toPasswordHashMap userInterface)
             Control.Monad.void (UserEntity.update ((jio (UserEntityFactory.getInstance))) userName newPasswordHashMap)
             Control.Monad.void (NewPasswordEmail.process ((jio (NewPasswordEmail.new_3 (jget (this).abeClientInformation) userInterface newPassword))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Generated New Password For: " ++ userName) this "newPassword()")
-            pure (True)
+            javaReturn (True)
 
 
 changePassword :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -213,24 +234,24 @@ changePassword_super object_ = (changePassword_impl (javaCast object_ :: Authent
 changePassword_impl :: AuthenticationRequestHelper -> IO (Bool)
 changePassword_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Authentication Failed" this "changePassword()" e)
-            pure (False)
+            javaReturn (False)
             ) $ do
             userName <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLEUSERNAME))
             passwordString <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLEPASSWORD))
             newPassword <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLENEWPASSWORD))
             newReenteredPassword <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLEREENTERNEWPASSWORD))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Changing Password For User: " ++ userName) this "changePassword()")
             password <- (Password.new_1 newPassword)
             when (Prelude.not (jio (Password.isValid password))) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "New Password Is Not Valid" this "changePassword()")
                 javaReturn (False)
             when ((Prelude.fromEnum (Prelude.compare newPassword newReenteredPassword) - 1) /= 0) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "New Password Fields Do Not Match" this "changePassword()")
                 javaReturn (False)
             sessionPassword <- (WeblisketSession.getPassword ((jget (this).weblisketSession)))
@@ -238,15 +259,15 @@ changePassword_impl this = do
             userInterface <- (UserEntityInterface.getUser userEntityInterface userName)
             login <- (UserEntityInterface.login userEntityInterface userName passwordString)
             when ((Prelude.fromEnum (Prelude.compare login (GLOBALS2.lOGINSUCCESS)) - 1) == 0) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Authentication Successful" this "changePassword()")
                 newPasswordHashMap <- (Password.toHashMap password javaNull)
                 Control.Monad.void (UserEntity.update ((jio (UserEntityFactory.getInstance))) userName newPasswordHashMap)
                 Control.Monad.void (NewPasswordEmail.process ((jio (NewPasswordEmail.new_3 (jget (this).abeClientInformation) userInterface newPassword))))
                 javaReturn (True)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Authentication Failed" this "changePassword()")
-            pure (False)
+            javaReturn (False)
 
 
 isRoleValid :: (JavaObjectClass this_) => this_ -> String -> String -> BasicArrayList.BasicArrayList -> IO (Bool)
@@ -258,33 +279,33 @@ isRoleValid_super object_ a1 a2 a3 = (isRoleValid_impl (javaCast object_ :: Auth
 isRoleValid_impl :: AuthenticationRequestHelper -> String -> String -> BasicArrayList.BasicArrayList -> IO (Bool)
 isRoleValid_impl this userName password roles = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "isRoleValid()" e)
-            pure (False)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "isRoleValid()" e)
+            javaReturn (False)
             ) $ do
             userEntityInterface <- (fmap (\value_ -> javaCast value_ :: UserEntityInterface.UserEntityInterface) (UserEntityFactory.getInstance))
             userInterface <- (UserEntityInterface.getUser userEntityInterface userName)
             when ((jio (UserInterface.getRole userInterface)) == javaNull) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Role is null: " ++ jconcatObject UserRole.toString (jio (UserInterface.getRole userInterface))) ++ " Valid Roles: ") ++ (jio (BasicArrayList.toString roles))) this "isRoleValid()")
                 javaReturn (False)
             basicUserRoleArray <- (BasicArrayList.toArray roles)
-            let size = (jlength basicUserRoleArray)
+            size <- jpure ((jlength basicUserRoleArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let nextRole = (javaCast (jindex basicUserRoleArray (index)) :: BasicUserRole.BasicUserRole)
+                nextRole <- jpure ((javaCast (jindex basicUserRoleArray (index)) :: BasicUserRole.BasicUserRole))
                 when (jio (BasicUserRole.equals ((jio (UserRole.getBasicUserRole ((jio (UserInterface.getRole userInterface)))))) nextRole)) $ do
                     Control.Monad.void (UserInterface.validateSession userInterface (javaCast (jget (this).weblisketSession) :: WeblisketSessionInterface.WeblisketSessionInterface))
                     Control.Monad.void (HttpServletRequest.removeAttribute ((jget (this).request)) (WeblisketSessionData.rEMOVABLEUSERNAME))
                     Control.Monad.void (HttpServletRequest.removeAttribute ((jget (this).request)) (WeblisketSessionData.rEMOVABLEPASSWORD))
                     javaReturn (True)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Role is not valid: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (UserRole.toString ((jio (UserInterface.getRole userInterface))))))
                 Control.Monad.void (StringMaker.append stringBuffer " Valid Roles: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (BasicArrayList.toString roles)))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "isRoleValid()")
-            pure (False)
+            javaReturn (False)
 
 

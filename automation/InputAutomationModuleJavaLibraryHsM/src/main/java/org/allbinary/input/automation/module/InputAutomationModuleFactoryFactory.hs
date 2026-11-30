@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleFactoryFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified JavaHelpSetNotifier -- org.allbinary.logic.java.help.JavaHelpSetNotifier
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data InputAutomationModuleFactoryFactory = InputAutomationModuleFactoryFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -67,6 +71,19 @@ instance Eq InputAutomationModuleFactoryFactory where
 instance JavaObjectClass InputAutomationModuleFactoryFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.InputAutomationModuleFactoryFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationModuleFactoryFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "hashMap" InputAutomationModuleFactoryFactory a where
+    jfieldOf object = object.hashMap
+
+instance (a ~ (DefaultListModelHelper.DefaultListModelHelper)) => JavaFieldOf.JFieldOf "defaultListModelHelper" InputAutomationModuleFactoryFactory a where
+    jfieldOf object = object.defaultListModelHelper
+
+instance (a ~ (HelpSetListener.HelpSetListener)) => JavaFieldOf.JFieldOf "helpSetListenerInterface" InputAutomationModuleFactoryFactory a where
+    jfieldOf object = object.helpSetListenerInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,9 +108,6 @@ newRecord_ = do
 initFields_ :: InputAutomationModuleFactoryFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.hashMap (javaNull)
-    jset this.defaultListModelHelper (javaNull)
-    jset this.helpSetListenerInterface (javaNull)
     pure ()
 
 new_2 :: InputAutomationModuleConfigurations.InputAutomationModuleConfigurations -> HelpSetListener.HelpSetListener -> IO InputAutomationModuleFactoryFactory
@@ -112,8 +126,8 @@ init_2 this inputAutomationModuleConfigurations helpSetListenerInterface = do
         jset (this).hashMap (assignedValue)
         collection <- (HashMap.values ((jio (InputAutomationModuleConfigurations.getHashMap inputAutomationModuleConfigurations))))
         iterator <- (Collection.iterator collection)
-        inputAutomationModuleConfiguration <- newIORef (javaNull)
-        fix $ \loop -> when (jio (Iterator.hasNext iterator)) $ javaIteration (loop) $ do
+        inputAutomationModuleConfiguration <- newIORef =<< jpure (javaNull)
+        fix $ \loop -> pure () >>= \() -> when (jio (Iterator.hasNext iterator)) $ javaIteration (loop) $ do
             jset inputAutomationModuleConfiguration ((javaCast (jio (Iterator.next iterator)) :: InputAutomationModuleConfiguration.InputAutomationModuleConfiguration))
             Control.Monad.void (InputAutomationModuleFactoryFactory.add this (jget inputAutomationModuleConfiguration))
         Control.Monad.void (DefaultListModelHelper.initDefaultModelList ((jget (this).defaultListModelHelper)))
@@ -147,7 +161,7 @@ getListModel_super object_ = (getListModel_impl (javaCast object_ :: InputAutoma
 
 getListModel_impl :: InputAutomationModuleFactoryFactory -> IO (ListModel.ListModel)
 getListModel_impl this = do
-        pure ((javaCast (jio (DefaultListModelHelper.getListModel ((jget (this).defaultListModelHelper)))) :: ListModel.ListModel))
+        jpure ((javaCast (jio (DefaultListModelHelper.getListModel ((jget (this).defaultListModelHelper)))) :: ListModel.ListModel))
 
 
 getInstance :: (JavaObjectClass this_) => this_ -> String -> IO (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface)
@@ -160,9 +174,9 @@ getInstance_impl :: InputAutomationModuleFactoryFactory -> String -> IO (InputAu
 getInstance_impl this moduleName = do
         commonStrings <- (CommonStrings.getInstance)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Getting Module: " ++ moduleName) this (jget (commonStrings).gET_INSTANCE))
-        let inputAutomationModuleFactoryInterface = (javaCast (jio (HashMap.get ((jget (this).hashMap)) moduleName)) :: InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface)
+        inputAutomationModuleFactoryInterface <- jpure ((javaCast (jio (HashMap.get ((jget (this).hashMap)) moduleName)) :: InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))
         when (inputAutomationModuleFactoryInterface == javaNull) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("Module: " ++ moduleName) ++ " was null") this (jget (commonStrings).gET_INSTANCE))
-        pure (inputAutomationModuleFactoryInterface)
+        jpure (inputAutomationModuleFactoryInterface)
 
 

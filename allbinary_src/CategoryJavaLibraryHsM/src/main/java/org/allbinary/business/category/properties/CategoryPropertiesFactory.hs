@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryPropertiesFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,16 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CategoryPropertiesInterface -- same package or java.lang
 import qualified CategoryProperties -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified CategoryPropertiesFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements CategoryPropertiesFactoryInterface
 data CategoryPropertiesFactory = CategoryPropertiesFactory
@@ -58,6 +65,13 @@ instance Eq CategoryPropertiesFactory where
 instance JavaObjectClass CategoryPropertiesFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.properties.CategoryPropertiesFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CategoryPropertiesFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CategoryPropertiesInterface.CategoryPropertiesInterface)) => JavaFieldOf.JFieldOf "categoryPropertiesInterface" CategoryPropertiesFactory a where
+    jfieldOf object = object.categoryPropertiesInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +93,6 @@ newRecord_ = do
 initFields_ :: CategoryPropertiesFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.categoryPropertiesInterface (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -143,12 +156,13 @@ getInstance_super object_ = (getInstance_impl (javaCast object_ :: CategoryPrope
 
 getInstance_impl :: CategoryPropertiesFactory -> IO (CategoryPropertiesInterface.CategoryPropertiesInterface)
 getInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eNTITYFACTORYERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eNTITYFACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: CategoryPropertiesInterface.CategoryPropertiesInterface))
             ) $ do
-            pure ((javaCast (jget (this).categoryPropertiesInterface) :: CategoryPropertiesInterface.CategoryPropertiesInterface))
+            javaReturn ((javaCast (jget (this).categoryPropertiesInterface) :: CategoryPropertiesInterface.CategoryPropertiesInterface))
 
 

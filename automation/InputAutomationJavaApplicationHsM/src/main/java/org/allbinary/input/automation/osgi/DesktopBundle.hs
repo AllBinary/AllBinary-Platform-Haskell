@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DesktopBundle where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified InputAutomationBundleActivator -- bundle.input.automation.Input
 import qualified BasicTextJDialog -- org.allbinary.gui.dialog.BasicTextJDialog
 -- import javax.swing.*
 
+default (Int, Int64, Double)
+
 data DesktopBundle = DesktopBundle
     { header_ :: JavaHeader
     , bundle :: IORef (Bundle.Bundle)
@@ -55,6 +59,10 @@ instance Eq DesktopBundle where
 instance JavaObjectClass DesktopBundle where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.osgi.DesktopBundle"
+
+instance (a ~ (Bundle.Bundle)) => JavaFieldOf.JFieldOf "bundle" DesktopBundle a where
+    jfieldOf object = object.bundle
 
 dESKTOP_SYMBOLIC_NAME :: String
 dESKTOP_SYMBOLIC_NAME = "org.knopflerfish.bundle.desktop"
@@ -76,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: DesktopBundle -> IO ()
 initFields_ this = do
-    jset this.bundle (javaNull)
     pure ()
 
 new_ :: IO DesktopBundle
@@ -92,7 +99,7 @@ init_ this = do
         if (bundleContext /= javaNull) then do
             bundleArray <- (BundleContext.getBundles bundleContext)
             forM_ [0 .. (jlength bundleArray) - 1] $ \index -> javaIteration (pure ()) $ do
-                let bundle = (jindex bundleArray (index))
+                bundle <- jpure ((jindex bundleArray (index)))
                 symbolicName <- (Bundle.getSymbolicName bundle)
                 when ((Prelude.fromEnum (Prelude.compare symbolicName (DesktopBundle.dESKTOP_SYMBOLIC_NAME)) - 1) == 0) $ do
                     jset (this).bundle (bundle)
@@ -111,7 +118,7 @@ start_super object_ = (start_impl (javaCast object_ :: DesktopBundle))
 
 start_impl :: DesktopBundle -> IO (())
 start_impl this = do
-        Control.Monad.void (Bundle.start ((jget (this).bundle)))
+        Control.Monad.void (Bundle.start_j0 ((jget (this).bundle)))
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallI
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data GameConfiguration = GameConfiguration
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -62,6 +66,25 @@ instance Eq GameConfiguration where
 instance JavaObjectClass GameConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameConfiguration"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GameConfiguration a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "defaultValue" GameConfiguration a where
+    jfieldOf object = object.defaultValue
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "value" GameConfiguration a where
+    jfieldOf object = object.value
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minValue" GameConfiguration a where
+    jfieldOf object = object.minValue
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxValue" GameConfiguration a where
+    jfieldOf object = object.maxValue
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "modifiable" GameConfiguration a where
+    jfieldOf object = object.modifiable
 
 mIN_VALUE = (Prelude.fromIntegral (((-2147483648) :: Int)) :: Int)
 
@@ -131,7 +154,7 @@ setValue_super object_ a1 = (setValue_impl (javaCast object_ :: GameConfiguratio
 setValue_impl :: GameConfiguration -> Int -> IO (())
 setValue_impl this value = do
         when ((jget (this).value) /= value) $ do
-            let oldValue = (jget (this).value)
+            oldValue <- jpure ((jget (this).value))
             jset (this).value (value)
             Control.Monad.void (GameFeatureEventHandler.fireEvent ((jio (GameFeatureEventHandler.getInstance))) (javaCast (jio (GameFeatureEvent.new_2 this (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).name)))) " value: from: "))) (oldValue)))) " to "))) (jget (this).value))))))))))
         pure ()
@@ -145,7 +168,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: GameConfiguration))
 
 getValue_impl :: GameConfiguration -> IO (Int)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 setMaxValue :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -168,7 +191,7 @@ getMaxValue_super object_ = (getMaxValue_impl (javaCast object_ :: GameConfigura
 
 getMaxValue_impl :: GameConfiguration -> IO (Int)
 getMaxValue_impl this = do
-        pure ((jget (this).maxValue))
+        jpure ((jget (this).maxValue))
 
 
 setMinValue :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -191,7 +214,7 @@ getMinValue_super object_ = (getMinValue_impl (javaCast object_ :: GameConfigura
 
 getMinValue_impl :: GameConfiguration -> IO (Int)
 getMinValue_impl this = do
-        pure ((jget (this).minValue))
+        jpure ((jget (this).minValue))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -214,7 +237,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GameConfiguration))
 
 getName_impl :: GameConfiguration -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setDefaultValue :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -237,7 +260,7 @@ getDefaultValue_super object_ = (getDefaultValue_impl (javaCast object_ :: GameC
 
 getDefaultValue_impl :: GameConfiguration -> IO (Int)
 getDefaultValue_impl this = do
-        pure ((jget (this).defaultValue))
+        jpure ((jget (this).defaultValue))
 
 
 -- throws Exception
@@ -297,6 +320,6 @@ isModifiable_super object_ = (isModifiable_impl (javaCast object_ :: GameConfigu
 
 isModifiable_impl :: GameConfiguration -> IO (Bool)
 isModifiable_impl this = do
-        pure ((jget (this).modifiable))
+        jpure ((jget (this).modifiable))
 
 

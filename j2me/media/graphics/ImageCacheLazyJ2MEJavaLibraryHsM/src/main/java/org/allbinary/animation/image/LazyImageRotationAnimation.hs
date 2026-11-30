@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module LazyImageRotationAnimation (module LazyImageRotationAnimation, module RotationAnimation) where
 
-import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setRealAnimation, setRealAnimation_super, setRealAnimation_impl, setScale, setScale_super, setScale_impl, getAnimationBehavior, getAnimationBehavior_super, getAnimationBehavior_impl, set, set_super, set_impl, setAlpha, setAlpha_super, setAlpha_impl, setDx, setDx_super, setDx_impl, setDy, setDy_super, setDy_impl, setMaxScale, setMaxScale_super, setMaxScale_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, nextRotationX, nextRotationX_super, nextRotationX_impl, previousRotationX, previousRotationX_super, previousRotationX_impl, nextRotationZ, nextRotationZ_super, nextRotationZ_impl, previousRotationZ, previousRotationZ_super, previousRotationZ_impl, changeBasicColor, changeBasicColor_super, changeBasicColor_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, getChangeBasicColor, getChangeBasicColor_super, getChangeBasicColor_impl, getChangeColor, getChangeColor_super, getChangeColor_impl, getColor, getColor_super, getColor_impl, getDx, getDx_super, getDx_impl, getDy, getDy_super, getDy_impl, isThreed, isThreed_super, isThreed_impl, nextFrame, nextFrame_super, nextFrame_impl, reset, reset_super, reset_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, isLastFrame, isLastFrame_super, isLastFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, getWidth, getWidth_super, getWidth_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, toString, toString_super, toString_impl, logUtil, layoutIndex, instanceId, animationInterfaceFactoryInterface, nULL_INDEX_ANIMATION, animation, scaleProperties, sET_REAL_ANIMATION)
+import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setRealAnimation, setRealAnimation_super, setRealAnimation_impl, setScale, setScale_super, setScale_impl, getAnimationBehavior, getAnimationBehavior_super, getAnimationBehavior_impl, set, set_super, set_impl, setAlpha, setAlpha_super, setAlpha_impl, setDx, setDx_super, setDx_impl, setDy, setDy_super, setDy_impl, setMaxScale, setMaxScale_super, setMaxScale_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, nextRotationX, nextRotationX_super, nextRotationX_impl, previousRotationX, previousRotationX_super, previousRotationX_impl, nextRotationZ, nextRotationZ_super, nextRotationZ_impl, previousRotationZ, previousRotationZ_super, previousRotationZ_impl, changeBasicColor, changeBasicColor_super, changeBasicColor_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, getChangeBasicColor, getChangeBasicColor_super, getChangeBasicColor_impl, getChangeColor, getChangeColor_super, getChangeColor_impl, getColor, getColor_super, getColor_impl, getDx, getDx_super, getDx_impl, getDy, getDy_super, getDy_impl, isThreed, isThreed_super, isThreed_impl, nextFrame, nextFrame_super, nextFrame_impl, reset, reset_super, reset_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, isLastFrame, isLastFrame_super, isLastFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, getWidth, getWidth_super, getWidth_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, toString, toString_super, toString_impl, logUtil, layoutIndex, instanceId, animationInterfaceFactoryInterface, nULL_INDEX_ANIMATION, animation, scaleProperties, sET_REAL_ANIMATION)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,8 +35,10 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BaseImageAnimationFactory -- same package or java.lang
+import qualified ActualRotationAnimation -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified Animation -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
 import qualified GL -- javax.microedition.khronos.opengles.GL
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
@@ -52,6 +56,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
+
+default (Int, Int64, Double)
 
 data LazyImageRotationAnimation = LazyImageRotationAnimation
     { header_ :: JavaHeader
@@ -77,6 +83,31 @@ instance Eq LazyImageRotationAnimation where
 instance JavaObjectClass LazyImageRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.LazyImageRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RotationAnimation.RotationAnimation) a => JavaFieldOf.JFieldOf n LazyImageRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LazyImageRotationAnimation a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "layoutIndex" LazyImageRotationAnimation a where
+    jfieldOf object = object.layoutIndex
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "instanceId" LazyImageRotationAnimation a where
+    jfieldOf object = object.instanceId
+
+instance (a ~ (BaseImageAnimationFactory.BaseImageAnimationFactory)) => JavaFieldOf.JFieldOf "animationInterfaceFactoryInterface" LazyImageRotationAnimation a where
+    jfieldOf object = object.animationInterfaceFactoryInterface
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "nULL_INDEX_ANIMATION" LazyImageRotationAnimation a where
+    jfieldOf object = object.nULL_INDEX_ANIMATION
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "animation" LazyImageRotationAnimation a where
+    jfieldOf object = object.animation
+
+instance (a ~ (ScaleProperties.ScaleProperties)) => JavaFieldOf.JFieldOf "scaleProperties" LazyImageRotationAnimation a where
+    jfieldOf object = object.scaleProperties
 
 sET_REAL_ANIMATION :: String
 sET_REAL_ANIMATION = "setRealAnimation"
@@ -135,11 +166,6 @@ newRecord_ = do
 initFields_ :: LazyImageRotationAnimation -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.layoutIndex (0)
-    jset this.instanceId (0)
-    jset this.animationInterfaceFactoryInterface (javaNull)
-    jset this.nULL_INDEX_ANIMATION (javaNull)
-    jset this.animation (javaNull)
     jset this.scaleProperties (ScaleProperties.instance_)
     pure ()
 
@@ -161,9 +187,7 @@ init_5 this layoutIndex instanceId scaleProperties animationInterfaceFactoryInte
         Control.Monad.void (ImageCache.add imageCache this)
         jset (this).scaleProperties (scaleProperties)
         jset (this).nULL_INDEX_ANIMATION ((javaCast (jio (NullRotationAnimationFactory.getInstance ((jio (NullRotationAnimationFactory.getFactoryInstance))) 0)) :: IndexedAnimation.IndexedAnimation))
-        -- Java nested class ActualRotationAnimation: move it to its own module
-
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: IndexedAnimation.IndexedAnimation) (ActualRotationAnimation.new_1 this))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: IndexedAnimation.IndexedAnimation) (ActualRotationAnimation.new_3 this this animationBehavior))
         jset (this).animation (assignedValue)
         pure ()
 
@@ -176,10 +200,10 @@ setRealAnimation_super object_ = (setRealAnimation_impl (javaCast object_ :: Laz
 
 setRealAnimation_impl :: LazyImageRotationAnimation -> IO (())
 setRealAnimation_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (LazyImageRotationAnimation.sET_REAL_ANIMATION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (LazyImageRotationAnimation.sET_REAL_ANIMATION) e)
             ) $ do
-            let animation = (jget (this).animation)
+            animation <- jpure ((jget (this).animation))
             Control.Monad.void (BaseImageAnimationFactory.setInitialScale ((jget (this).animationInterfaceFactoryInterface)) (jget (this).scaleProperties))
             jset (this).animation ((javaCast (jio (BaseImageAnimationFactory.getInstance ((jget (this).animationInterfaceFactoryInterface)) (jget (this).instanceId))) :: IndexedAnimation.IndexedAnimation))
             Control.Monad.void (IndexedAnimation.setState ((jget (this).animation)) animation)
@@ -278,7 +302,7 @@ nextRotation_super object_ = (nextRotation_impl (javaCast object_ :: LazyImageRo
 
 nextRotation_impl :: LazyImageRotationAnimation -> IO (())
 nextRotation_impl this = do
-        let rotationAnimation = ((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation))
+        rotationAnimation <- jpure (((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation)))
         Control.Monad.void (RotationAnimation.nextRotation rotationAnimation)
         pure ()
 
@@ -291,7 +315,7 @@ previousRotation_super object_ = (previousRotation_impl (javaCast object_ :: Laz
 
 previousRotation_impl :: LazyImageRotationAnimation -> IO (())
 previousRotation_impl this = do
-        let rotationAnimation = ((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation))
+        rotationAnimation <- jpure (((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation)))
         Control.Monad.void (RotationAnimation.previousRotation rotationAnimation)
         pure ()
 
@@ -304,7 +328,7 @@ nextRotationX_super object_ = (nextRotationX_impl (javaCast object_ :: LazyImage
 
 nextRotationX_impl :: LazyImageRotationAnimation -> IO (())
 nextRotationX_impl this = do
-        let rotationAnimation = ((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation))
+        rotationAnimation <- jpure (((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation)))
         Control.Monad.void (RotationAnimation.nextRotationX rotationAnimation)
         pure ()
 
@@ -317,7 +341,7 @@ previousRotationX_super object_ = (previousRotationX_impl (javaCast object_ :: L
 
 previousRotationX_impl :: LazyImageRotationAnimation -> IO (())
 previousRotationX_impl this = do
-        let rotationAnimation = ((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation))
+        rotationAnimation <- jpure (((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation)))
         Control.Monad.void (RotationAnimation.previousRotationX rotationAnimation)
         pure ()
 
@@ -330,7 +354,7 @@ nextRotationZ_super object_ = (nextRotationZ_impl (javaCast object_ :: LazyImage
 
 nextRotationZ_impl :: LazyImageRotationAnimation -> IO (())
 nextRotationZ_impl this = do
-        let rotationAnimation = ((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation))
+        rotationAnimation <- jpure (((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation)))
         Control.Monad.void (RotationAnimation.nextRotationZ rotationAnimation)
         pure ()
 
@@ -343,7 +367,7 @@ previousRotationZ_super object_ = (previousRotationZ_impl (javaCast object_ :: L
 
 previousRotationZ_impl :: LazyImageRotationAnimation -> IO (())
 previousRotationZ_impl this = do
-        let rotationAnimation = ((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation))
+        rotationAnimation <- jpure (((javaCast (jget (this).animation) :: RotationAnimation.RotationAnimation)))
         Control.Monad.void (RotationAnimation.previousRotationZ rotationAnimation)
         pure ()
 
@@ -573,8 +597,8 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: LazyImageRot
 
 paintXY_impl :: LazyImageRotationAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.commonStrings)).pROCESS) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pROCESS) e)
             ) $ do
             Control.Monad.void (IndexedAnimation.paintXY ((jget (this).animation)) graphics x y)
         pure ()
@@ -588,8 +612,8 @@ paintThreedXYZ_super object_ a1 a2 a3 a4 = (paintThreedXYZ_impl (javaCast object
 
 paintThreedXYZ_impl :: LazyImageRotationAnimation -> Graphics.Graphics -> Int -> Int -> Int -> IO (())
 paintThreedXYZ_impl this graphics x y z = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.commonStrings)).pROCESS) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pROCESS) e)
             ) $ do
             Control.Monad.void (IndexedAnimation.paintThreedXYZ ((jget (this).animation)) graphics x y z)
         pure ()
@@ -607,4 +631,5 @@ toString_impl this = do
         image <- (BaseImageAnimationFactory.getImage ((jget (this).animationInterfaceFactoryInterface)))
         (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (RotationAnimation.toString_super this.base))))) (jget (commonSeps).sPACE)))) (jio (Image.getName image))))) (jget (commonSeps).sPACE)))) (jio (Image.getWidth image))))) (jget (commonSeps).sPACE)))) (jio (Image.getHeight image))))))
 
+-- Java nested class ActualRotationAnimation: move it to its own module ActualRotationAnimation
 

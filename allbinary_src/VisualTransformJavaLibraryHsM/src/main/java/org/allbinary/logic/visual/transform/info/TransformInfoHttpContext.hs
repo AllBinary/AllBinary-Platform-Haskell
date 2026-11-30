@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.info
 module TransformInfoHttpContext (module TransformInfoHttpContext, module TransformInfoHttp) where
 
-import TransformInfoHttp hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getPath, getPath_super, getPath_impl, getTemplateFilePath, getTemplateFilePath_super, getTemplateFilePath_impl, getObjectConfigFilePath, getObjectConfigFilePath_super, getObjectConfigFilePath_impl, getDataFilePath, getDataFilePath_super, getDataFilePath_impl, logUtil)
+import TransformInfoHttp hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getPath, getPath_super, getPath_impl, getTemplateFilePath, getTemplateFilePath_super, getTemplateFilePath_impl, getObjectConfigFilePath, getObjectConfigFilePath_super, getObjectConfigFilePath_impl, getDataFilePath, getDataFilePath_super, getDataFilePath_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified TransformInfo -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
@@ -43,7 +46,11 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformInfoHttp
+
+default (Int, Int64, Double)
 
 data TransformInfoHttpContext = TransformInfoHttpContext
     { header_ :: JavaHeader
@@ -63,6 +70,13 @@ instance Eq TransformInfoHttpContext where
 instance JavaObjectClass TransformInfoHttpContext where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoHttpContext"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TransformInfoHttp.TransformInfoHttp) a => JavaFieldOf.JFieldOf n TransformInfoHttpContext a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoHttpContext a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO TransformInfoHttpContext
 newRecord_ = do
@@ -93,7 +107,7 @@ init_3 this databaseHashMap propertiesHashMap pageContext = do
         TransformInfoHttp.init_3 this.base (databaseHashMap) (propertiesHashMap) (pageContext)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Database HashMap: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (HashMap.toString databaseHashMap)))
@@ -114,7 +128,7 @@ init_2 this propertiesHashMap pageContext = do
         TransformInfoHttp.init_2 this.base (propertiesHashMap) (pageContext)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Properties HashMap: " ++ (jio (HashMap.toString propertiesHashMap))) this (jget ((jget (this).base.base.commonStrings)).cONSTRUCTOR))
         Control.Monad.void (TransformInfoHttp.setStoreName this (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         pure ()

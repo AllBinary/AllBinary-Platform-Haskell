@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.android.input.motion.button
 module TouchButtonAndroidResources (module TouchButtonAndroidResources, module Init) where
 
-import Init hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl)
+import Init hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified TouchButtonTurnRightResource -- org.allbinary.input.motion.butt
 import qualified TouchButtonUpResource -- org.allbinary.input.motion.button.TouchButtonUpResource
 import qualified OperatingSystemFactory -- org.allbinary.logic.system.os.OperatingSystemFactory
 
+default (Int, Int64, Double)
+
 data TouchButtonAndroidResources = TouchButtonAndroidResources
     { header_ :: JavaHeader
     , base :: Init.Init
@@ -67,6 +71,10 @@ instance Eq TouchButtonAndroidResources where
 instance JavaObjectClass TouchButtonAndroidResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.button.TouchButtonAndroidResources"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Init.Init) a => JavaFieldOf.JFieldOf n TouchButtonAndroidResources a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO TouchButtonAndroidResources
 newRecord_ = do
@@ -103,8 +111,8 @@ init_impl :: TouchButtonAndroidResources -> IO (())
 init_impl this = do
         resourceUtil <- (ResourceUtil.getInstance)
         androidResources <- (AndroidResources.getInstance)
-        let rESOURCE_STRING_ARRAY = (jarrayFromList [(jio (TouchButtonBlankResource.getInstance)), (jio (TouchButtonGenericActionResource.getInstance)), (jio (TouchButtonStartResource.getInstance)), (jio (TouchButtonUpResource.getInstance)), (jio (TouchButtonDownResource.getInstance)), (jio (TouchButtonTurnLeftResource.getInstance)), (jio (TouchButtonTurnRightResource.getInstance)), (jio (TouchButtonStrafeLeftResource.getInstance)), (jio (TouchButtonStrafeRightResource.getInstance))])
-        let rESOURCE_ARRAY = (jnewArray ((jlength rESOURCE_STRING_ARRAY)) 0)
+        rESOURCE_STRING_ARRAY <- jpure ((jarrayFromList [(jio (TouchButtonBlankResource.getInstance)), (jio (TouchButtonGenericActionResource.getInstance)), (jio (TouchButtonStartResource.getInstance)), (jio (TouchButtonUpResource.getInstance)), (jio (TouchButtonDownResource.getInstance)), (jio (TouchButtonTurnLeftResource.getInstance)), (jio (TouchButtonTurnRightResource.getInstance)), (jio (TouchButtonStrafeLeftResource.getInstance)), (jio (TouchButtonStrafeRightResource.getInstance))]))
+        rESOURCE_ARRAY <- jpure ((jnewArray ((jlength rESOURCE_STRING_ARRAY)) 0 :: JavaArray (Int)))
         if ((jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE) == 128) then do
             jsetIndex rESOURCE_ARRAY (0) ((jget ((jget (androidResources).raw)).touch_button_128_by_128))
             jsetIndex rESOURCE_ARRAY (1) ((jget ((jget (androidResources).raw)).touch_button_generic_action_128_by_128))

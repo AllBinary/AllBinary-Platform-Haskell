@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TrackedStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data TrackedStrings = TrackedStrings
     { header_ :: JavaHeader
@@ -59,6 +63,40 @@ instance Eq TrackedStrings where
 instance JavaObjectClass TrackedStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.directory.TrackedStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tARGET_PATH_WINDOWS" TrackedStrings a where
+    jfieldOf object = object.tARGET_PATH_WINDOWS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tARGET_PATH_UNIX" TrackedStrings a where
+    jfieldOf object = object.tARGET_PATH_UNIX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hTML_TEMP" TrackedStrings a where
+    jfieldOf object = object.hTML_TEMP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aPPLICATION" TrackedStrings a where
+    jfieldOf object = object.aPPLICATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aPP" TrackedStrings a where
+    jfieldOf object = object.aPP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gIT_COMMAND" TrackedStrings a where
+    jfieldOf object = object.gIT_COMMAND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cHANGE_DIRECTORY_OPTION" TrackedStrings a where
+    jfieldOf object = object.cHANGE_DIRECTORY_OPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lIST_FILES_COMMAND" TrackedStrings a where
+    jfieldOf object = object.lIST_FILES_COMMAND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_UNMATCH_OPTION" TrackedStrings a where
+    jfieldOf object = object.eRROR_UNMATCH_OPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pATHSPEC_SEPARATOR" TrackedStrings a where
+    jfieldOf object = object.pATHSPEC_SEPARATOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sEP_BY_NULL_CHAR_INSTEAD_OF_NEW_LINE" TrackedStrings a where
+    jfieldOf object = object.sEP_BY_NULL_CHAR_INSTEAD_OF_NEW_LINE
 
 instance_ :: TrackedStrings
 {-# NOINLINE instance_ #-}
@@ -116,6 +154,6 @@ init_ this = do
 
 getInstance :: IO (TrackedStrings)
 getInstance = do
-        pure (TrackedStrings.instance_)
+        jpure (TrackedStrings.instance_)
 
 

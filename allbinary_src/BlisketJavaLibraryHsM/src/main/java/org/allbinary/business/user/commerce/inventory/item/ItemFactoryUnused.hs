@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ItemFactoryUnused where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified MoneyException -- org.allbinary.business.user.commerce.money.Mo
 import qualified TableMappingInterface -- org.allbinary.data.tables.TableMappingInterface
 import qualified RequestParams -- org.allbinary.logic.communication.http.request.RequestParams
 
+default (Int, Int64, Double)
+
 data ItemFactoryUnused = ItemFactoryUnused
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq ItemFactoryUnused where
 instance JavaObjectClass ItemFactoryUnused where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.ItemFactoryUnused"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -95,12 +100,12 @@ getInstance a1
 -- throws MoneyException
 getInstance_overload1 :: HashMap.HashMap -> IO (TableMappingInterface.TableMappingInterface)
 getInstance_overload1 hashMap = do
-        pure ((javaCast (jio (Item.new_1 hashMap)) :: TableMappingInterface.TableMappingInterface))
+        jpure ((javaCast (jio (Item.new_1 hashMap)) :: TableMappingInterface.TableMappingInterface))
 
 
 -- throws Exception, MoneyException
 getInstance_overload2 :: HttpServletRequest.HttpServletRequest -> IO (TableMappingInterface.TableMappingInterface)
 getInstance_overload2 request = do
-        pure ((javaCast (jio (Item.new_1 (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 request))))))) :: TableMappingInterface.TableMappingInterface))
+        jpure ((javaCast (jio (Item.new_1 (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 request))))))) :: TableMappingInterface.TableMappingInterface))
 
 

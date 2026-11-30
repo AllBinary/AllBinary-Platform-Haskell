@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CellPositionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified CellPosition -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data CellPositionFactory = CellPositionFactory
     { header_ :: JavaHeader
@@ -57,6 +61,22 @@ instance Eq CellPositionFactory where
 instance JavaObjectClass CellPositionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.CellPositionFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CellPositionFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "nONE" CellPositionFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (JavaArray (JavaArray (CellPosition.CellPosition)))) => JavaFieldOf.JFieldOf "cellPositionArray" CellPositionFactory a where
+    jfieldOf object = object.cellPositionArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "columns" CellPositionFactory a where
+    jfieldOf object = object.columns
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rows" CellPositionFactory a where
+    jfieldOf object = object.rows
 
 sINGLETON :: IORef (CellPositionFactory)
 {-# NOINLINE sINGLETON #-}
@@ -90,14 +110,12 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.nONE =<< (CellPosition.new_4 (Prelude.negate 1) (Prelude.negate 1) (Prelude.negate 1) (Prelude.negate 1))
     jset this.cellPositionArray ((jnewArray2 (0) (0) javaNull))
-    jset this.columns (0)
-    jset this.rows (0)
     pure ()
 
 
 getInstance :: IO (CellPositionFactory)
 getInstance = do
-        pure ((jget CellPositionFactory.sINGLETON))
+        jpure ((jget CellPositionFactory.sINGLETON))
 
 new_ :: IO CellPositionFactory
 new_ = do
@@ -144,12 +162,13 @@ getInstanceColRow_super object_ a1 a2 = (getInstanceColRow_impl (javaCast object
 
 getInstanceColRow_impl :: CellPositionFactory -> Int -> Int -> IO (CellPosition.CellPosition)
 getInstanceColRow_impl this i_column i_row = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "columns: "))) (jio (CellPositionFactory.getColumns this))))) " rows: "))) (jio (CellPositionFactory.getRows this))))) " col: "))) i_column))) " row: "))) i_row))))) this (jget (commonStrings).gET_INSTANCE) e)
-            pure ((jget (this).nONE))
+            javaReturn ((jget (this).nONE))
             ) $ do
-            pure ((jindex ((jindex ((jget (this).cellPositionArray)) (i_column))) (i_row)))
+            javaReturn ((jindex ((jindex ((jget (this).cellPositionArray)) (i_column))) (i_row)))
 
 
 createInstance :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (CellPosition.CellPosition)
@@ -160,12 +179,12 @@ createInstance_super object_ a1 a2 = (createInstance_impl (javaCast object_ :: C
 
 createInstance_impl :: CellPositionFactory -> Int -> Int -> IO (CellPosition.CellPosition)
 createInstance_impl this i_column i_row = do
-        cellPositionCanBeNull <- newIORef ((jindex ((jindex ((jget (this).cellPositionArray)) (i_column))) (i_row)))
+        cellPositionCanBeNull <- newIORef =<< jpure ((jindex ((jindex ((jget (this).cellPositionArray)) (i_column))) (i_row)))
         when ((jget cellPositionCanBeNull) == javaNull) $ do
             assignedValue <- (CellPosition.new_4 i_column i_row (jget (this).columns) (jget (this).rows))
             jset cellPositionCanBeNull (assignedValue)
             jsetIndex ((jindex ((jget (this).cellPositionArray)) (i_column))) (i_row) ((jget cellPositionCanBeNull))
-        pure ((jget cellPositionCanBeNull))
+        jpure ((jget cellPositionCanBeNull))
 
 
 getColumns :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -176,7 +195,7 @@ getColumns_super object_ = (getColumns_impl (javaCast object_ :: CellPositionFac
 
 getColumns_impl :: CellPositionFactory -> IO (Int)
 getColumns_impl this = do
-        pure ((jget (this).columns))
+        jpure ((jget (this).columns))
 
 
 getRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -187,6 +206,6 @@ getRows_super object_ = (getRows_impl (javaCast object_ :: CellPositionFactory))
 
 getRows_impl :: CellPositionFactory -> IO (Int)
 getRows_impl this = do
-        pure ((jget (this).rows))
+        jpure ((jget (this).rows))
 
 

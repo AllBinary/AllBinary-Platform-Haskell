@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Properties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,11 +33,16 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified TagSupport -- javax.servlet.jsp.tagext.TagSupport
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data Properties = Properties
     { header_ :: JavaHeader
@@ -56,6 +63,16 @@ instance Eq Properties where
 instance JavaObjectClass Properties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "workflows.template.data.Properties"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Properties a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" Properties a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "propertiesHashMap" Properties a where
+    jfieldOf object = object.propertiesHashMap
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +96,6 @@ initFields_ :: Properties -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.propertiesHashMap (javaNull)
     pure ()
 
 new_ :: IO Properties
@@ -91,7 +107,7 @@ new_ = do
 init_ :: Properties -> IO ()
 init_ this = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Start/Tag" this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         jset (this).propertiesHashMap (assignedValue)
@@ -106,7 +122,7 @@ getPropertiesHashMap_super object_ = (getPropertiesHashMap_impl (javaCast object
 
 getPropertiesHashMap_impl :: Properties -> IO (HashMap.HashMap)
 getPropertiesHashMap_impl this = do
-        pure ((jget (this).propertiesHashMap))
+        jpure ((jget (this).propertiesHashMap))
 
 
 doEndTag :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -117,10 +133,10 @@ doEndTag_super object_ = (doEndTag_impl (javaCast object_ :: Properties))
 
 doEndTag_impl :: Properties -> IO (Int)
 doEndTag_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Tag Ended" this "doEndTag")
         assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         jset (this).propertiesHashMap (assignedValue)
-        pure (TagSupport.eVAL_PAGE)
+        jpure (TagSupport.eVAL_PAGE)
 
 

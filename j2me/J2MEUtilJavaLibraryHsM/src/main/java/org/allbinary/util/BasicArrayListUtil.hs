@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicArrayListUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data BasicArrayListUtil = BasicArrayListUtil
     { header_ :: JavaHeader
     , nULL_ARRAY_OF_ARRAY :: IORef (JavaArray (JavaArray (BasicArrayList.BasicArrayList)))
@@ -62,6 +66,16 @@ instance Eq BasicArrayListUtil where
 instance JavaObjectClass BasicArrayListUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.BasicArrayListUtil"
+
+instance (a ~ (JavaArray (JavaArray (BasicArrayList.BasicArrayList)))) => JavaFieldOf.JFieldOf "nULL_ARRAY_OF_ARRAY" BasicArrayListUtil a where
+    jfieldOf object = object.nULL_ARRAY_OF_ARRAY
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "myRandomFactory" BasicArrayListUtil a where
+    jfieldOf object = object.myRandomFactory
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "immutableInstance" BasicArrayListUtil a where
+    jfieldOf object = object.immutableInstance
 
 instance_ :: BasicArrayListUtil
 {-# NOINLINE instance_ #-}
@@ -108,7 +122,7 @@ init_ this = do
 
 getInstance :: IO (BasicArrayListUtil)
 getInstance = do
-        pure (BasicArrayListUtil.instance_)
+        jpure (BasicArrayListUtil.instance_)
 
 
 getRandom :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (Any.Any)
@@ -120,7 +134,7 @@ getRandom_super object_ a1 = (getRandom_impl (javaCast object_ :: BasicArrayList
 getRandom_impl :: BasicArrayListUtil -> BasicArrayList.BasicArrayList -> IO (Any.Any)
 getRandom_impl this list = do
         i_random <- (BasicArrayListUtil.getRandomIndex this list)
-        pure ((jtoObject (jindex ((jget (list).objectArray)) (i_random))))
+        jpure ((jtoObject (jindex ((jget (list).objectArray)) (i_random))))
 
 
 getRandomIndex :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (Int)
@@ -142,10 +156,10 @@ reverse_super object_ a1 = (reverse_impl (javaCast object_ :: BasicArrayListUtil
 
 reverse_impl :: BasicArrayListUtil -> BasicArrayList.BasicArrayList -> IO (())
 reverse_impl this list = do
-        let lastMinusOneIndex = ((jio (BasicArrayList.size list)) - 2)
-        temp <- newIORef (javaNull)
-        let size = (lastMinusOneIndex `quot` 2)
-        secondSwapIndex <- newIORef (0 :: Int)
+        lastMinusOneIndex <- jpure (((jio (BasicArrayList.size list)) - 2))
+        temp <- newIORef =<< jpure (javaNull)
+        size <- jpure ((lastMinusOneIndex `quot` 2))
+        secondSwapIndex <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. size] $ \index -> javaIteration (pure ()) $ do
             jset secondSwapIndex ((lastMinusOneIndex - index))
             assignedValue <- (BasicArrayList.removeAt list index)
@@ -163,13 +177,13 @@ log_super object_ a1 = (log_impl (javaCast object_ :: BasicArrayListUtil)) a1
 
 log_impl :: BasicArrayListUtil -> BasicArrayList.BasicArrayList -> IO (String)
 log_impl this list = do
-        let s_LABEL = " s: "
+        s_LABEL <- jpure (" s: ")
         size <- (BasicArrayList.size list)
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonLabels.getInstance))).tOTAL_LABEL))
         Control.Monad.void (StringMaker.appendint stringBuffer size)
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let usedList = (javaCast (jindex ((jget (list).objectArray)) (index)) :: BasicArrayList.BasicArrayList)
+            usedList <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: BasicArrayList.BasicArrayList))
             Control.Monad.void (StringMaker.append stringBuffer s_LABEL)
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size usedList)))
         (StringMaker.toString stringBuffer)
@@ -183,7 +197,7 @@ getImmutableInstance_super object_ = (getImmutableInstance_impl (javaCast object
 
 getImmutableInstance_impl :: BasicArrayListUtil -> IO (BasicArrayList.BasicArrayList)
 getImmutableInstance_impl this = do
-        pure ((jget (this).immutableInstance))
+        jpure ((jget (this).immutableInstance))
 
 
 main :: JavaArray (String) -> IO (())

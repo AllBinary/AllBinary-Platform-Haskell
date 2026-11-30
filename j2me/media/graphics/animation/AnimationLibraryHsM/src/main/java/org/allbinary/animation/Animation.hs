@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Animation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFac
 import qualified BasicColorSetUtil -- org.allbinary.graphics.color.BasicColorSetUtil
 import qualified OpenGLSurfaceChangedInterface -- org.allbinary.image.opengles.OpenGLSurfaceChangedInterface
 import qualified AnimationInterface
+
+default (Int, Int64, Double)
 
 -- implements AnimationInterface
 -- implements OpenGLSurfaceChangedInterface
@@ -63,6 +67,25 @@ instance Eq Animation where
 instance JavaObjectClass Animation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.Animation"
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" Animation a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" Animation a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "colorP" Animation a where
+    jfieldOf object = object.colorP
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "changeBasicColorP" Animation a where
+    jfieldOf object = object.changeBasicColorP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "changeColorP" Animation a where
+    jfieldOf object = object.changeColorP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "alphaP" Animation a where
+    jfieldOf object = object.alphaP
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,10 +131,7 @@ initFields_ :: Animation -> IO ()
 initFields_ this = do
     jset this.basicSetColorUtil =<< (BasicColorSetUtil.getInstance)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
-    jset this.colorP (0)
     jset this.changeBasicColorP ((jget ((jio (BasicColorFactory.getInstance))).nULL_COLOR))
-    jset this.changeColorP (0)
-    jset this.alphaP (0)
     pure ()
 
 new_ :: IO Animation
@@ -182,7 +202,7 @@ isThreed_super object_ = (isThreed_impl (javaCast object_ :: Animation))
 
 isThreed_impl :: Animation -> IO (Bool)
 isThreed_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getBasicColorP :: (JavaObjectClass this_) => this_ -> IO (BasicColor.BasicColor)
@@ -193,7 +213,7 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: Animati
 
 getBasicColorP_impl :: Animation -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 
 setBasicColorP :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -229,7 +249,7 @@ getChangeBasicColor_super object_ = (getChangeBasicColor_impl (javaCast object_ 
 
 getChangeBasicColor_impl :: Animation -> IO (BasicColor.BasicColor)
 getChangeBasicColor_impl this = do
-        pure ((jget (this).changeBasicColorP))
+        jpure ((jget (this).changeBasicColorP))
 
 
 changeBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -254,7 +274,7 @@ getChangeColor_super object_ = (getChangeColor_impl (javaCast object_ :: Animati
 
 getChangeColor_impl :: Animation -> IO (Int)
 getChangeColor_impl this = do
-        pure ((jget (this).changeColorP))
+        jpure ((jget (this).changeColorP))
 
 
 getColor :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -265,7 +285,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: Animation))
 
 getColor_impl :: Animation -> IO (Int)
 getColor_impl this = do
-        pure ((jget (this).colorP))
+        jpure ((jget (this).colorP))
 
 
 setScale :: (JavaObjectClass this_) => this_ -> Float -> Float -> IO (())
@@ -321,7 +341,7 @@ getDx_super object_ = (getDx_impl (javaCast object_ :: Animation))
 
 getDx_impl :: Animation -> IO (Int)
 getDx_impl this = do
-        pure (0)
+        jpure (0)
 
 
 setDy :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -343,6 +363,6 @@ getDy_super object_ = (getDy_impl (javaCast object_ :: Animation))
 
 getDy_impl :: Animation -> IO (Int)
 getDy_impl this = do
-        pure (0)
+        jpure (0)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CacheType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data CacheType = CacheType
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq CacheType where
 instance JavaObjectClass CacheType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.CacheType"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vendor" CacheType a where
+    jfieldOf object = object.vendor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "type_" CacheType a where
+    jfieldOf object = object.type_
 
 newRecord_ :: IO CacheType
 newRecord_ = do
@@ -66,8 +77,6 @@ newRecord_ = do
 
 initFields_ :: CacheType -> IO ()
 initFields_ this = do
-    jset this.vendor (javaNull)
-    jset this.type_ (javaNull)
     pure ()
 
 new_2 :: String -> String -> IO CacheType
@@ -92,7 +101,7 @@ getVendor_super object_ = (getVendor_impl (javaCast object_ :: CacheType))
 
 getVendor_impl :: CacheType -> IO (String)
 getVendor_impl this = do
-        pure ((jget (this).vendor))
+        jpure ((jget (this).vendor))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -103,7 +112,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: CacheType))
 
 getType_impl :: CacheType -> IO (String)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

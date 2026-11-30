@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssPropertyValueData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data CssPropertyValueData = CssPropertyValueData
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq CssPropertyValueData where
 instance JavaObjectClass CssPropertyValueData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.property.CssPropertyValueData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" CssPropertyValueData a where
+    jfieldOf object = object.nAME
 
 instance_ :: CssPropertyValueData
 {-# NOINLINE instance_ #-}
@@ -76,7 +84,7 @@ initFields_ this = do
 
 getInstance :: IO (CssPropertyValueData)
 getInstance = do
-        pure (CssPropertyValueData.instance_)
+        jpure (CssPropertyValueData.instance_)
 
 new_ :: IO CssPropertyValueData
 new_ = do

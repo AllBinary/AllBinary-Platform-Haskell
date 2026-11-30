@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TrueTypeFontUtilBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data TrueTypeFontUtilBase = TrueTypeFontUtilBase
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq TrueTypeFontUtilBase where
 instance JavaObjectClass TrueTypeFontUtilBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.emulator.device.TrueTypeFontUtilBase"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,7 +94,7 @@ getAsTextureSize_super object_ a1 = (getAsTextureSize_impl (javaCast object_ :: 
 
 getAsTextureSize_impl :: TrueTypeFontUtilBase -> Int -> IO (Int)
 getAsTextureSize_impl this textureSize = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getCellSize :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -100,6 +105,6 @@ getCellSize_super object_ a1 = (getCellSize_impl (javaCast object_ :: TrueTypeFo
 
 getCellSize_impl :: TrueTypeFontUtilBase -> Int -> IO (Int)
 getCellSize_impl this cellSize = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

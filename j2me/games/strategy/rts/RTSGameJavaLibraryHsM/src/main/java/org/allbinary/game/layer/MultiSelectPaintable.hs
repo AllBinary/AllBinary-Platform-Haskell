@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module MultiSelectPaintable (module MultiSelectPaintable, module SelectionHudPaintable) where
 
-import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, clear, clear_super, clear_impl, paint, paint_super, paint_impl, rootNameList, totalCharArray, rootNamesString, tOTAL, backgroundColor, totalWidth, textLine2Y)
+import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, clear, clear_super, clear_impl, paint, paint_super, paint_impl, rootNameList, totalCharArray, rootNamesString, tOTAL, backgroundColor, totalWidth, textLine2Y)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified RTSLayer -- same package or java.lang
 import qualified BasicColor -- same package or java.lang
 import qualified PrimitiveLongUtil -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -45,6 +49,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified SelectionHudPaintable
+
+default (Int, Int64, Double)
 
 data MultiSelectPaintable = MultiSelectPaintable
     { header_ :: JavaHeader
@@ -70,6 +76,31 @@ instance Eq MultiSelectPaintable where
 instance JavaObjectClass MultiSelectPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.MultiSelectPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SelectionHudPaintable.SelectionHudPaintable) a => JavaFieldOf.JFieldOf n MultiSelectPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "rootNameList" MultiSelectPaintable a where
+    jfieldOf object = object.rootNameList
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "totalCharArray" MultiSelectPaintable a where
+    jfieldOf object = object.totalCharArray
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rootNamesString" MultiSelectPaintable a where
+    jfieldOf object = object.rootNamesString
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL" MultiSelectPaintable a where
+    jfieldOf object = object.tOTAL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "backgroundColor" MultiSelectPaintable a where
+    jfieldOf object = object.backgroundColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalWidth" MultiSelectPaintable a where
+    jfieldOf object = object.totalWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "textLine2Y" MultiSelectPaintable a where
+    jfieldOf object = object.textLine2Y
 
 newRecord_ :: IO MultiSelectPaintable
 newRecord_ = do
@@ -85,7 +116,7 @@ newRecord_ = do
     let this = MultiSelectPaintable header_ base rootNameList totalCharArray rootNamesString tOTAL backgroundColor totalWidth textLine2Y
     jregisterLevel header_ this
     jregisterMethod header_ "updateMeasurement" (\() -> updateMeasurement_impl this)
-    jregisterMethod header_ "update" (\() -> update_impl this)
+    jregisterMethod header_ "update_1" (\() -> update_impl this)
     jregisterMethod header_ "clear" (\() -> clear_impl this)
     jregisterMethod header_ "paint" (\() -> paint_impl this)
     pure this
@@ -97,8 +128,6 @@ initFields_ this = do
     jset this.rootNamesString ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.tOTAL ("Total Selected: ")
     jset this.backgroundColor =<< (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).gREY)))
-    jset this.totalWidth (0)
-    jset this.textLine2Y (0)
     pure ()
 
 new_ :: IO MultiSelectPaintable
@@ -132,7 +161,7 @@ updateMeasurement_impl this graphics = do
 
 
 update :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
-update object_ a1 = jmethod object_ "update" (\() -> (update_impl (javaCast object_ :: MultiSelectPaintable))) () a1
+update object_ a1 = jmethod object_ "update_1" (\() -> (update_impl (javaCast object_ :: MultiSelectPaintable))) () a1
 
 update_super :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
 update_super object_ a1 = (update_impl (javaCast object_ :: MultiSelectPaintable)) a1
@@ -144,13 +173,13 @@ update_impl this list = do
         assignedValue <- (PrimitiveLongUtil.getCharArray ((jio (SelectionHudPaintable.getPrimitiveLongUtil this))) size)
         jset (this).totalCharArray (assignedValue)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer))
             when (Prelude.not (jio (BasicArrayList.contains ((jget (this).rootNameList)) (jio (RTSLayer.getRootName rtsLayer))))) $ do
                 Control.Monad.void (BasicArrayList.add ((jget (this).rootNameList)) (jio (RTSLayer.getRootName rtsLayer)))
-        let cOMMA_SEP = (jget ((jio (CommonSeps.getInstance))).cOMMA_SEP)
+        cOMMA_SEP <- jpure ((jget ((jio (CommonSeps.getInstance))).cOMMA_SEP))
         stringBuffer <- (StringMaker.new_)
         forM_ [((jio (BasicArrayList.size ((jget (this).rootNameList)))) - 1), ((jio (BasicArrayList.size ((jget (this).rootNameList)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let rootName = (javaCast (jio (BasicArrayList.get ((jget (this).rootNameList)) index)) :: String)
+            rootName <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).rootNameList)) index)) :: String))
             Control.Monad.void (StringMaker.append stringBuffer rootName)
             when (index /= 0) $ do
                 Control.Monad.void (StringMaker.append stringBuffer cOMMA_SEP)

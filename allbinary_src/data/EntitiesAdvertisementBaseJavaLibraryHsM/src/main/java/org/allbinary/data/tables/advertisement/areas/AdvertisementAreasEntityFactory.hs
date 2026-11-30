@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementAreasEntityFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,8 +35,14 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AdvertisementAreasEntity -- same package or java.lang
 import qualified AdvertisementAreasEntityInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AdvertisementAreasEntityFactory = AdvertisementAreasEntityFactory
     { header_ :: JavaHeader
@@ -52,6 +60,7 @@ instance Eq AdvertisementAreasEntityFactory where
 instance JavaObjectClass AdvertisementAreasEntityFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.advertisement.areas.AdvertisementAreasEntityFactory"
 
 cLASSNAME :: String
 cLASSNAME = "org.allbinary.data.tables.AdvertisementEntity"
@@ -88,13 +97,14 @@ init_ this = do
 
 getInstance :: IO (AdvertisementAreasEntityInterface.AdvertisementAreasEntityInterface)
 getInstance = do
+    javaCatchReturn $ do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eNTITYFACTORYERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eNTITYFACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) "AdvertisementAreasEntityFactory" (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: AdvertisementAreasEntityInterface.AdvertisementAreasEntityInterface))
             ) $ do
-            pure ((javaCast (jio (AdvertisementAreasEntity.new_)) :: AdvertisementAreasEntityInterface.AdvertisementAreasEntityInterface))
+            javaReturn ((javaCast (jio (AdvertisementAreasEntity.new_)) :: AdvertisementAreasEntityInterface.AdvertisementAreasEntityInterface))
 
 

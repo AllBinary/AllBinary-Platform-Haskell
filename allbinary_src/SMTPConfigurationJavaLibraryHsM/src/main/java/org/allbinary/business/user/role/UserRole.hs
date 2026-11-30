@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserRole where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicUserRole -- same package or java.lang
 import qualified Serializable -- java.io.Serializable
 import qualified UserFactoryInterface -- org.allbinary.business.user.UserFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements Serializable
 data UserRole = UserRole
@@ -54,6 +58,13 @@ instance Eq UserRole where
 instance JavaObjectClass UserRole where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.UserRole"
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "basicUserRole" UserRole a where
+    jfieldOf object = object.basicUserRole
+
+instance (a ~ (UserFactoryInterface.UserFactoryInterface)) => JavaFieldOf.JFieldOf "userFactoryInterface" UserRole a where
+    jfieldOf object = object.userFactoryInterface
 
 newRecord_ :: IO UserRole
 newRecord_ = do
@@ -72,8 +83,6 @@ newRecord_ = do
 
 initFields_ :: UserRole -> IO ()
 initFields_ this = do
-    jset this.basicUserRole (javaNull)
-    jset this.userFactoryInterface (javaNull)
     pure ()
 
 new_2 :: BasicUserRole.BasicUserRole -> UserFactoryInterface.UserFactoryInterface -> IO UserRole
@@ -109,7 +118,7 @@ getBasicUserRole_super object_ = (getBasicUserRole_impl (javaCast object_ :: Use
 
 getBasicUserRole_impl :: UserRole -> IO (BasicUserRole.BasicUserRole)
 getBasicUserRole_impl this = do
-        pure ((jget (this).basicUserRole))
+        jpure ((jget (this).basicUserRole))
 
 
 -- throws Exception
@@ -121,7 +130,7 @@ getUserFactory_super object_ = (getUserFactory_impl (javaCast object_ :: UserRol
 
 getUserFactory_impl :: UserRole -> IO (UserFactoryInterface.UserFactoryInterface)
 getUserFactory_impl this = do
-        pure ((jget (this).userFactoryInterface))
+        jpure ((jget (this).userFactoryInterface))
 
 
 getSessionTimeout :: (JavaObjectClass this_) => this_ -> IO (Int64)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic.notification
 module GameNotificationHud (module GameNotificationHud, module BasicHud) where
 
-import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onEvent, onEvent_super, onEvent_impl, onGameNotificationEvent, onGameNotificationEvent_super, onGameNotificationEvent_impl, add, add_super, add_impl, processTick, processTick_super, processTick_impl, paint, paint_super, paint_impl, clear, clear_super, clear_impl, nULL_GAME_NOTIFICATION, mETHOD_NAME, lastGameNotificationEvent)
+import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onEvent, onEvent_super, onEvent_impl, onGameNotificationEvent, onGameNotificationEvent_super, onGameNotificationEvent_impl, add, add_super, add_impl, processTick, processTick_super, processTick_impl, paint, paint_super, paint_impl, clear, clear_super, clear_impl, nULL_GAME_NOTIFICATION, mETHOD_NAME, lastGameNotificationEvent)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLo
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 
+default (Int, Int64, Double)
+
 -- implements GameNotificationListenerInterface
 data GameNotificationHud = GameNotificationHud
     { header_ :: JavaHeader
@@ -65,6 +69,16 @@ instance Eq GameNotificationHud where
 instance JavaObjectClass GameNotificationHud where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.notification.GameNotificationHud"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicHud.BasicHud) a => JavaFieldOf.JFieldOf n GameNotificationHud a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_NAME" GameNotificationHud a where
+    jfieldOf object = object.mETHOD_NAME
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "lastGameNotificationEvent" GameNotificationHud a where
+    jfieldOf object = object.lastGameNotificationEvent
 
 nULL_GAME_NOTIFICATION :: GameNotificationHud
 {-# NOINLINE nULL_GAME_NOTIFICATION #-}
@@ -130,7 +144,7 @@ onGameNotificationEvent_impl :: GameNotificationHud -> GameNotificationEvent.Gam
 onGameNotificationEvent_impl this gameNotificationEvent = do
         when ((jget (this).lastGameNotificationEvent) /= gameNotificationEvent) $ do
             jset (this).lastGameNotificationEvent (gameNotificationEvent)
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (GameNotificationEvent.getString gameNotificationEvent)) this (jget (this).mETHOD_NAME))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (GameNotificationEvent.getString gameNotificationEvent)) this (jget (this).mETHOD_NAME))
         Control.Monad.void (GameNotificationHud.add this (jio (GameNotificationEvent.getString gameNotificationEvent)) (jio (GameNotificationEvent.getSeconds gameNotificationEvent)) (jio (GameNotificationEvent.getBasicColorP gameNotificationEvent)) (jio (GameNotificationEvent.getPermanent gameNotificationEvent)))
         pure ()
 

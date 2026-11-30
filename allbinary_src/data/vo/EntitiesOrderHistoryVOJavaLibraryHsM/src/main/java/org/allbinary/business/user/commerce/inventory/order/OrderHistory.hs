@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.user.commerce.inventory.order
 module OrderHistory (module OrderHistory, module Order) where
 
-import Order hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setUserName, setUserName_super, setUserName_impl, setDefaultShippingAddress, setDefaultShippingAddress_super, setDefaultShippingAddress_impl, setBillingAddress, setBillingAddress_super, setBillingAddress_impl, setPaymentInfo, setPaymentInfo_super, setPaymentInfo_impl, setShipDate, setShipDate_super, setShipDate_impl, setOrderDate, setOrderDate_super, setOrderDate_impl, setTransDate, setTransDate_super, setTransDate_impl, setCancelDate, setCancelDate_super, setCancelDate_impl, setStatus, setStatus_super, setStatus_impl, setSubTotal, setSubTotal_super, setSubTotal_impl, setShippingCost, setShippingCost_super, setShippingCost_impl, setTaxes, setTaxes_super, setTaxes_impl, setTotal, setTotal_super, setTotal_impl, getUserName, getUserName_super, getUserName_impl, getShippingAddress, getShippingAddress_super, getShippingAddress_impl, getBillingAddress, getBillingAddress_super, getBillingAddress_impl, getPaymentInfo, getPaymentInfo_super, getPaymentInfo_impl, getShipDate, getShipDate_super, getShipDate_impl, getOrderDate, getOrderDate_super, getOrderDate_impl, getTransDate, getTransDate_super, getTransDate_impl, getCancelDate, getCancelDate_super, getCancelDate_impl, getStatus, getStatus_super, getStatus_impl, getSubTotal, getSubTotal_super, getSubTotal_impl, getShippingCost, getShippingCost_super, getShippingCost_impl, getTaxes, getTaxes_super, getTaxes_impl, getTotal, getTotal_super, getTotal_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, getPaymentMethod, getPaymentMethod_super, getPaymentMethod_impl, userName, shippingAddress, billingAddress, payment, shipDate, orderDate, transDate, cancelDate, status, subTotal, shippingCost, taxes, total)
+import Order hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setUserName, setUserName_super, setUserName_impl, setDefaultShippingAddress, setDefaultShippingAddress_super, setDefaultShippingAddress_impl, setBillingAddress, setBillingAddress_super, setBillingAddress_impl, setPaymentInfo, setPaymentInfo_super, setPaymentInfo_impl, setShipDate, setShipDate_super, setShipDate_impl, setOrderDate, setOrderDate_super, setOrderDate_impl, setTransDate, setTransDate_super, setTransDate_impl, setCancelDate, setCancelDate_super, setCancelDate_impl, setStatus, setStatus_super, setStatus_impl, setSubTotal, setSubTotal_super, setSubTotal_impl, setShippingCost, setShippingCost_super, setShippingCost_impl, setTaxes, setTaxes_super, setTaxes_impl, setTotal, setTotal_super, setTotal_impl, getUserName, getUserName_super, getUserName_impl, getShippingAddress, getShippingAddress_super, getShippingAddress_impl, getBillingAddress, getBillingAddress_super, getBillingAddress_impl, getPaymentInfo, getPaymentInfo_super, getPaymentInfo_impl, getShipDate, getShipDate_super, getShipDate_impl, getOrderDate, getOrderDate_super, getOrderDate_impl, getTransDate, getTransDate_super, getTransDate_impl, getCancelDate, getCancelDate_super, getCancelDate_impl, getStatus, getStatus_super, getStatus_impl, getSubTotal, getSubTotal_super, getSubTotal_impl, getShippingCost, getShippingCost_super, getShippingCost_impl, getTaxes, getTaxes_super, getTaxes_impl, getTotal, getTotal_super, getTotal_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, getPaymentMethod, getPaymentMethod_super, getPaymentMethod_impl, userName, shippingAddress, billingAddress, payment, shipDate, orderDate, transDate, cancelDate, status, subTotal, shippingCost, taxes, total, new_2_overload1, init_2_overload1, new_2_overload2, init_2_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -58,6 +60,8 @@ import qualified Node -- org.w3c.dom.Node
 import qualified Order
 import qualified OrderHistoryInterface
 
+default (Int, Int64, Double)
+
 -- implements OrderHistoryInterface
 data OrderHistory = OrderHistory
     { header_ :: JavaHeader
@@ -89,6 +93,49 @@ instance Eq OrderHistory where
 instance JavaObjectClass OrderHistory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.order.OrderHistory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Order.Order) a => JavaFieldOf.JFieldOf n OrderHistory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" OrderHistory a where
+    jfieldOf object = object.userName
+
+instance (a ~ (StreetAddress.StreetAddress)) => JavaFieldOf.JFieldOf "shippingAddress" OrderHistory a where
+    jfieldOf object = object.shippingAddress
+
+instance (a ~ (StreetAddress.StreetAddress)) => JavaFieldOf.JFieldOf "billingAddress" OrderHistory a where
+    jfieldOf object = object.billingAddress
+
+instance (a ~ (Payment.Payment)) => JavaFieldOf.JFieldOf "payment" OrderHistory a where
+    jfieldOf object = object.payment
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shipDate" OrderHistory a where
+    jfieldOf object = object.shipDate
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "orderDate" OrderHistory a where
+    jfieldOf object = object.orderDate
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "transDate" OrderHistory a where
+    jfieldOf object = object.transDate
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cancelDate" OrderHistory a where
+    jfieldOf object = object.cancelDate
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "status" OrderHistory a where
+    jfieldOf object = object.status
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "subTotal" OrderHistory a where
+    jfieldOf object = object.subTotal
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "shippingCost" OrderHistory a where
+    jfieldOf object = object.shippingCost
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "taxes" OrderHistory a where
+    jfieldOf object = object.taxes
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "total" OrderHistory a where
+    jfieldOf object = object.total
 
 newRecord_ :: IO OrderHistory
 newRecord_ = do
@@ -143,19 +190,6 @@ newRecord_ = do
 
 initFields_ :: OrderHistory -> IO ()
 initFields_ this = do
-    jset this.userName (javaNull)
-    jset this.shippingAddress (javaNull)
-    jset this.billingAddress (javaNull)
-    jset this.payment (javaNull)
-    jset this.shipDate (javaNull)
-    jset this.orderDate (javaNull)
-    jset this.transDate (javaNull)
-    jset this.cancelDate (javaNull)
-    jset this.status (javaNull)
-    jset this.subTotal (javaNull)
-    jset this.shippingCost (javaNull)
-    jset this.taxes (javaNull)
-    jset this.total (javaNull)
     pure ()
 
 new_1 :: BasketInterface.BasketInterface -> IO OrderHistory
@@ -430,7 +464,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: OrderHistory)
 
 getUserName_impl :: OrderHistory -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 getShippingAddress :: (JavaObjectClass this_) => this_ -> IO (StreetAddress.StreetAddress)
@@ -441,7 +475,7 @@ getShippingAddress_super object_ = (getShippingAddress_impl (javaCast object_ ::
 
 getShippingAddress_impl :: OrderHistory -> IO (StreetAddress.StreetAddress)
 getShippingAddress_impl this = do
-        pure ((jget (this).shippingAddress))
+        jpure ((jget (this).shippingAddress))
 
 
 getBillingAddress :: (JavaObjectClass this_) => this_ -> IO (StreetAddress.StreetAddress)
@@ -452,7 +486,7 @@ getBillingAddress_super object_ = (getBillingAddress_impl (javaCast object_ :: O
 
 getBillingAddress_impl :: OrderHistory -> IO (StreetAddress.StreetAddress)
 getBillingAddress_impl this = do
-        pure ((jget (this).billingAddress))
+        jpure ((jget (this).billingAddress))
 
 
 getPaymentInfo :: (JavaObjectClass this_) => this_ -> IO (Payment.Payment)
@@ -463,7 +497,7 @@ getPaymentInfo_super object_ = (getPaymentInfo_impl (javaCast object_ :: OrderHi
 
 getPaymentInfo_impl :: OrderHistory -> IO (Payment.Payment)
 getPaymentInfo_impl this = do
-        pure ((jget (this).payment))
+        jpure ((jget (this).payment))
 
 
 getShipDate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -474,7 +508,7 @@ getShipDate_super object_ = (getShipDate_impl (javaCast object_ :: OrderHistory)
 
 getShipDate_impl :: OrderHistory -> IO (String)
 getShipDate_impl this = do
-        pure ((jget (this).shipDate))
+        jpure ((jget (this).shipDate))
 
 
 getOrderDate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -485,7 +519,7 @@ getOrderDate_super object_ = (getOrderDate_impl (javaCast object_ :: OrderHistor
 
 getOrderDate_impl :: OrderHistory -> IO (String)
 getOrderDate_impl this = do
-        pure ((jget (this).orderDate))
+        jpure ((jget (this).orderDate))
 
 
 getTransDate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -496,7 +530,7 @@ getTransDate_super object_ = (getTransDate_impl (javaCast object_ :: OrderHistor
 
 getTransDate_impl :: OrderHistory -> IO (String)
 getTransDate_impl this = do
-        pure ((jget (this).transDate))
+        jpure ((jget (this).transDate))
 
 
 getCancelDate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -507,7 +541,7 @@ getCancelDate_super object_ = (getCancelDate_impl (javaCast object_ :: OrderHist
 
 getCancelDate_impl :: OrderHistory -> IO (String)
 getCancelDate_impl this = do
-        pure ((jget (this).cancelDate))
+        jpure ((jget (this).cancelDate))
 
 
 getStatus :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -518,7 +552,7 @@ getStatus_super object_ = (getStatus_impl (javaCast object_ :: OrderHistory))
 
 getStatus_impl :: OrderHistory -> IO (String)
 getStatus_impl this = do
-        pure ((jget (this).status))
+        jpure ((jget (this).status))
 
 
 getSubTotal :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -529,7 +563,7 @@ getSubTotal_super object_ = (getSubTotal_impl (javaCast object_ :: OrderHistory)
 
 getSubTotal_impl :: OrderHistory -> IO (Money.Money)
 getSubTotal_impl this = do
-        pure ((jget (this).subTotal))
+        jpure ((jget (this).subTotal))
 
 
 getShippingCost :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -540,7 +574,7 @@ getShippingCost_super object_ = (getShippingCost_impl (javaCast object_ :: Order
 
 getShippingCost_impl :: OrderHistory -> IO (Money.Money)
 getShippingCost_impl this = do
-        pure ((jget (this).shippingCost))
+        jpure ((jget (this).shippingCost))
 
 
 getTaxes :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -551,7 +585,7 @@ getTaxes_super object_ = (getTaxes_impl (javaCast object_ :: OrderHistory))
 
 getTaxes_impl :: OrderHistory -> IO (Money.Money)
 getTaxes_impl this = do
-        pure ((jget (this).taxes))
+        jpure ((jget (this).taxes))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -562,7 +596,7 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: OrderHistory))
 
 getTotal_impl :: OrderHistory -> IO (Money.Money)
 getTotal_impl this = do
-        pure ((jget (this).total))
+        jpure ((jget (this).total))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -588,7 +622,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (OrderHistoryData.tOTAL) (jio (Money.toString ((jget (this).total)))))
         Control.Monad.void (HashMap.put hashMap (OrderHistoryData.sHIPPINGCOST) (jio (Money.toString ((jget (this).shippingCost)))))
         Control.Monad.void (HashMap.put hashMap (OrderHistoryData.tAX) (jio (Money.toString ((jget (this).taxes)))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -603,7 +637,7 @@ toXmlNode_impl this document = do
         hashMap <- (OrderHistory.toHashMap this)
         keySet <- (HashMap.keySet hashMap)
         keyArray <- (Set.toArray keySet)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         node <- (Document.createElement document (OrderHistoryData.oRDERHISTORY))
         Control.Monad.void (Node.appendChild node (jio (Order.toXmlNode_super this.base document)))
         billingAddressNode <- (Document.createElement document (BillingAddressData.bILLINGADDRESS))
@@ -614,12 +648,12 @@ toXmlNode_impl this document = do
         Control.Monad.void (Node.appendChild node shippingAddressNode)
         Control.Monad.void (Node.appendChild node (jio (Payment.toXmlNode ((jget (this).payment)) document)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex keyArray (i)) :: String)
-            value <- newIORef ((javaCast (jio (HashMap.get hashMap name)) :: String))
+            name <- jpure ((javaCast (jindex keyArray (i)) :: String))
+            value <- newIORef =<< jpure ((javaCast (jio (HashMap.get hashMap name)) :: String))
             assignedValue <- (StringUtil.getNonNull ((jio (StringUtil.getInstance))) (jget value))
             jset value (assignedValue)
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name (jget value))))
-        pure (node)
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name (jget value))))
+        jpure (node)
 
 
 getPaymentMethod :: (JavaObjectClass this_) => this_ -> IO (String)

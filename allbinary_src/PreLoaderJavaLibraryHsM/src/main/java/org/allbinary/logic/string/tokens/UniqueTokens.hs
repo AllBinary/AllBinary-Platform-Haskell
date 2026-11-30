@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UniqueTokens where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data UniqueTokens = UniqueTokens
     { header_ :: JavaHeader
     , specialCharacters :: IORef (BasicArrayList.BasicArrayList)
@@ -57,6 +61,10 @@ instance Eq UniqueTokens where
 instance JavaObjectClass UniqueTokens where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.string.tokens.UniqueTokens"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "specialCharacters" UniqueTokens a where
+    jfieldOf object = object.specialCharacters
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -125,18 +133,19 @@ getWhithoutDashesAndSkipNumberOnlyTokens_super object_ a1 = (getWhithoutDashesAn
 
 getWhithoutDashesAndSkipNumberOnlyTokens_impl :: UniqueTokens -> BasicArrayList.BasicArrayList -> IO (HashSet.HashSet)
 getWhithoutDashesAndSkipNumberOnlyTokens_impl this stringVector = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             hashSet <- (HashSet.new_)
-            index <- newIORef (0 :: Int)
+            index <- newIORef =<< jpure (0 :: Int)
             commonSeps <- (CommonSeps.getInstance)
-            fix $ \loop -> when ((jget index) < (jio (BasicArrayList.size stringVector))) $ javaIteration (loop) $ do
-                let keywords = (javaCast (jio (BasicArrayList.get stringVector (jget index))) :: String)
+            fix $ \loop -> pure () >>= \() -> when ((jget index) < (jio (BasicArrayList.size stringVector))) $ javaIteration (loop) $ do
+                keywords <- jpure ((javaCast (jio (BasicArrayList.get stringVector (jget index))) :: String))
                 tokenizer <- (Tokenizer.new_1 (jget (commonSeps).cOMMA))
                 keywordVector <- (Tokenizer.getTokensFromString tokenizer keywords (javaCast (jio (BasicArrayListD.new_))))
                 forM_ [0 .. (jio (BasicArrayList.size keywordVector)) - 1] $ \forIndex -> javaIteration (pure ()) $ do
-                    cleanString <- newIORef ((javaCast (jio (BasicArrayList.get keywordVector forIndex)) :: String))
+                    cleanString <- newIORef =<< jpure ((javaCast (jio (BasicArrayList.get keywordVector forIndex)) :: String))
                     jset cleanString ((jstringTrim (jget cleanString)))
                     when ((jstringIndexOf (jget cleanString) '-' 0) /= (Prelude.negate 1)) $ do
                         assignedValue <- (Replace.all ((jio (Replace.new_2 "-" (jget (commonSeps).sPACE)))) (jget cleanString))
@@ -146,11 +155,11 @@ getWhithoutDashesAndSkipNumberOnlyTokens_impl this stringVector = do
                         spaceTokenizer <- (Tokenizer.new_1 (jget (commonSeps).sPACE))
                         subKeywordVector <- (Tokenizer.getTokensFromString spaceTokenizer (jget cleanString) (javaCast (jio (BasicArrayListD.new_))))
                         forM_ [0 .. (jio (BasicArrayList.size subKeywordVector)) - 1] $ \spaceIndex -> javaIteration (pure ()) $ do
-                            let subCleanString = (javaCast (jio (BasicArrayList.get subKeywordVector spaceIndex)) :: String)
+                            subCleanString <- jpure ((javaCast (jio (BasicArrayList.get subKeywordVector spaceIndex)) :: String))
                             when ((Prelude.not (jio (UniqueTokens.isSpecialCharacter this subCleanString))) && (Prelude.not (jio (UniqueTokens.numberOnly this subCleanString)))) $ do
                                 Control.Monad.void (HashSet.add hashSet subCleanString)
                 jset index ((jget index) + 1)
-            pure (hashSet)
+            javaReturn (hashSet)
 
 
 numberOnly :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -161,11 +170,12 @@ numberOnly_super object_ a1 = (numberOnly_impl (javaCast object_ :: UniqueTokens
 
 numberOnly_impl :: UniqueTokens -> String -> IO (Bool)
 numberOnly_impl this subCleaningString = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (jparseInt subCleaningString)
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 isSpecialCharacter :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -179,7 +189,7 @@ isSpecialCharacter_impl this subCleaningString = do
     javaCatchReturn $ do
         forM_ [0 .. (jio (BasicArrayList.size ((jget (this).specialCharacters)))) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((Prelude.fromEnum (Prelude.compare subCleaningString (javaCast (jio (BasicArrayList.get ((jget (this).specialCharacters)) index)) :: String)) - 1) == 0) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 

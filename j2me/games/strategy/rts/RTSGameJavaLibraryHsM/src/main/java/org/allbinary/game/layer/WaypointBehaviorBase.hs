@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module WaypointBehaviorBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified GeographicMapCellHistory -- org.allbinary.media.graphics.geogra
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 
+default (Int, Int64, Double)
+
 -- implements TickableInterface
 data WaypointBehaviorBase = WaypointBehaviorBase
     { header_ :: JavaHeader
@@ -64,6 +68,19 @@ instance Eq WaypointBehaviorBase where
 instance JavaObjectClass WaypointBehaviorBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.WaypointBehaviorBase"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "ownedWaypointList" WaypointBehaviorBase a where
+    jfieldOf object = object.ownedWaypointList
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "waypointOverridesAttacking" WaypointBehaviorBase a where
+    jfieldOf object = object.waypointOverridesAttacking
+
+instance (a ~ (WaypointBase.WaypointBase)) => JavaFieldOf.JFieldOf "waypoint" WaypointBehaviorBase a where
+    jfieldOf object = object.waypoint
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "steeringVisitorList" WaypointBehaviorBase a where
+    jfieldOf object = object.steeringVisitorList
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -109,7 +126,6 @@ newRecord_ = do
 
 initFields_ :: WaypointBehaviorBase -> IO ()
 initFields_ this = do
-    jset this.ownedWaypointList (javaNull)
     jset this.waypointOverridesAttacking (True)
     jset this.waypoint ((jget WaypointBase.nULL_WAYPOINT_BASE))
     jset this.steeringVisitorList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
@@ -148,7 +164,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: WaypointBehaviorB
 
 isRunning_impl :: WaypointBehaviorBase -> IO (Bool)
 isRunning_impl this = do
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -171,7 +187,7 @@ getOwnedWaypointList_super object_ = (getOwnedWaypointList_impl (javaCast object
 
 getOwnedWaypointList_impl :: WaypointBehaviorBase -> IO (BasicArrayList.BasicArrayList)
 getOwnedWaypointList_impl this = do
-        pure ((jget (this).ownedWaypointList))
+        jpure ((jget (this).ownedWaypointList))
 
 
 getWaypoint :: (JavaObjectClass this_) => this_ -> IO (WaypointBase.WaypointBase)
@@ -182,7 +198,7 @@ getWaypoint_super object_ = (getWaypoint_impl (javaCast object_ :: WaypointBehav
 
 getWaypoint_impl :: WaypointBehaviorBase -> IO (WaypointBase.WaypointBase)
 getWaypoint_impl this = do
-        pure ((jget (this).waypoint))
+        jpure ((jget (this).waypoint))
 
 
 setWaypoint :: (JavaObjectClass this_) => this_ -> WaypointBase.WaypointBase -> IO (())
@@ -205,7 +221,7 @@ getSteeringVisitorList_super object_ = (getSteeringVisitorList_impl (javaCast ob
 
 getSteeringVisitorList_impl :: WaypointBehaviorBase -> IO (BasicArrayList.BasicArrayList)
 getSteeringVisitorList_impl this = do
-        pure ((jget (this).steeringVisitorList))
+        jpure ((jget (this).steeringVisitorList))
 
 
 getMovementLogicAsString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -304,7 +320,7 @@ isWaypointOverridesAttacking_super object_ = (isWaypointOverridesAttacking_impl 
 
 isWaypointOverridesAttacking_impl :: WaypointBehaviorBase -> IO (Bool)
 isWaypointOverridesAttacking_impl this = do
-        pure ((jget (this).waypointOverridesAttacking))
+        jpure ((jget (this).waypointOverridesAttacking))
 
 
 getNextUnvisitedPathGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> IO (GeographicMapCellPosition.GeographicMapCellPosition)

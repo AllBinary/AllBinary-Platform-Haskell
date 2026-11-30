@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module RTSLayer2SelectedLogHelper (module RTSLayer2SelectedLogHelper, module RTSLayer2LogHelper) where
 
-import RTSLayer2LogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, steeringUp, steeringUp_super, steeringUp_impl, steeringFireOrStop, steeringFireOrStop_super, steeringFireOrStop_impl, buildingAbove, buildingAbove_super, buildingAbove_impl, buildingChaseLeft, buildingChaseLeft_super, buildingChaseLeft_impl, buildingChaseRight, buildingChaseRight_super, buildingChaseRight_impl, buildingDown, buildingDown_super, buildingDown_impl, buildingChaseDown, buildingChaseDown_super, buildingChaseDown_impl, buildingChaseUp, buildingChaseUp_super, buildingChaseUp_impl, buildingLeft, buildingLeft_super, buildingLeft_impl, buildingRight, buildingRight_super, buildingRight_impl, logUtil, instanceC, tRACK_TO_FIRE_OR_MOVE, bUILDING_CHASE)
+import RTSLayer2LogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, steeringUp, steeringUp_super, steeringUp_impl, steeringFireOrStop, steeringFireOrStop_super, steeringFireOrStop_impl, buildingAbove, buildingAbove_super, buildingAbove_impl, buildingChaseLeft, buildingChaseLeft_super, buildingChaseLeft_impl, buildingChaseRight, buildingChaseRight_super, buildingChaseRight_impl, buildingDown, buildingDown_super, buildingDown_impl, buildingChaseDown, buildingChaseDown_super, buildingChaseDown_impl, buildingChaseUp, buildingChaseUp_super, buildingChaseUp_impl, buildingLeft, buildingLeft_super, buildingLeft_impl, buildingRight, buildingRight_super, buildingRight_impl, logUtil, instanceC, tRACK_TO_FIRE_OR_MOVE, bUILDING_CHASE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,9 +35,12 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PathFindingLayerInterface -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified RTSLayer2LogHelper
+
+default (Int, Int64, Double)
 
 data RTSLayer2SelectedLogHelper = RTSLayer2SelectedLogHelper
     { header_ :: JavaHeader
@@ -57,6 +62,19 @@ instance Eq RTSLayer2SelectedLogHelper where
 instance JavaObjectClass RTSLayer2SelectedLogHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayer2SelectedLogHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSLayer2LogHelper.RTSLayer2LogHelper) a => JavaFieldOf.JFieldOf n RTSLayer2SelectedLogHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RTSLayer2SelectedLogHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tRACK_TO_FIRE_OR_MOVE" RTSLayer2SelectedLogHelper a where
+    jfieldOf object = object.tRACK_TO_FIRE_OR_MOVE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bUILDING_CHASE" RTSLayer2SelectedLogHelper a where
+    jfieldOf object = object.bUILDING_CHASE
 
 instanceC :: RTSLayer2SelectedLogHelper
 {-# NOINLINE instanceC #-}
@@ -79,8 +97,8 @@ newRecord_ = do
     jregisterMethod header_ "buildingDown" (\() -> buildingDown_impl this)
     jregisterMethod header_ "buildingChaseDown" (\() -> buildingChaseDown_impl this)
     jregisterMethod header_ "buildingChaseUp" (\() -> buildingChaseUp_impl this)
-    jregisterMethod header_ "buildingLeft" (\() -> buildingLeft_impl this)
-    jregisterMethod header_ "buildingRight" (\() -> buildingRight_impl this)
+    jregisterMethod header_ "buildingLeft_1" (\() -> buildingLeft_impl this)
+    jregisterMethod header_ "buildingRight_1" (\() -> buildingRight_impl this)
     pure this
 
 initFields_ :: RTSLayer2SelectedLogHelper -> IO ()
@@ -104,7 +122,7 @@ init_ this = do
 
 getInstance :: IO (RTSLayer2SelectedLogHelper)
 getInstance = do
-        pure (RTSLayer2SelectedLogHelper.instanceC)
+        jpure (RTSLayer2SelectedLogHelper.instanceC)
 
 
 steeringUp :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())
@@ -204,7 +222,7 @@ buildingChaseUp_impl this pathFindingLayerInterface angle = do
 
 
 buildingLeft :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())
-buildingLeft object_ a1 = jmethod object_ "buildingLeft" (\() -> (buildingLeft_impl (javaCast object_ :: RTSLayer2SelectedLogHelper))) () a1
+buildingLeft object_ a1 = jmethod object_ "buildingLeft_1" (\() -> (buildingLeft_impl (javaCast object_ :: RTSLayer2SelectedLogHelper))) () a1
 
 buildingLeft_super :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())
 buildingLeft_super object_ a1 = (buildingLeft_impl (javaCast object_ :: RTSLayer2SelectedLogHelper)) a1
@@ -216,7 +234,7 @@ buildingLeft_impl this pathFindingLayerInterface = do
 
 
 buildingRight :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())
-buildingRight object_ a1 = jmethod object_ "buildingRight" (\() -> (buildingRight_impl (javaCast object_ :: RTSLayer2SelectedLogHelper))) () a1
+buildingRight object_ a1 = jmethod object_ "buildingRight_1" (\() -> (buildingRight_impl (javaCast object_ :: RTSLayer2SelectedLogHelper))) () a1
 
 buildingRight_super :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())
 buildingRight_super object_ a1 = (buildingRight_impl (javaCast object_ :: RTSLayer2SelectedLogHelper)) a1

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogoImageFileUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Directory -- org.allbinary.logic.io.file.directory.Directory
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 
+default (Int, Int64, Double)
+
 data LogoImageFileUtil = LogoImageFileUtil
     { header_ :: JavaHeader
     , directory :: IORef (Directory.Directory)
@@ -57,6 +61,16 @@ instance Eq LogoImageFileUtil where
 instance JavaObjectClass LogoImageFileUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.customizer.widgets.logo.LogoImageFileUtil"
+
+instance (a ~ (Directory.Directory)) => JavaFieldOf.JFieldOf "directory" LogoImageFileUtil a where
+    jfieldOf object = object.directory
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fileName" LogoImageFileUtil a where
+    jfieldOf object = object.fileName
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "imageFileAbPath" LogoImageFileUtil a where
+    jfieldOf object = object.imageFileAbPath
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,8 +92,6 @@ newRecord_ = do
 initFields_ :: LogoImageFileUtil -> IO ()
 initFields_ this = do
     jset this.directory =<< (Directory.getInstance)
-    jset this.fileName (javaNull)
-    jset this.imageFileAbPath (javaNull)
     pure ()
 
 new_2 :: AbPath.AbPath -> String -> IO LogoImageFileUtil
@@ -111,7 +123,7 @@ saveFiles_impl this fileItem = do
             javaThrow ((JavaException "Exception" "Unable to save file to non creatable directory"))
         originalImageFile <- (AbFile.createAbFile ((jio (AbPath.toString ((jget (this).imageFileAbPath)))) ++ (jget (this).fileName)))
         Control.Monad.void (AbFile.createNewFile originalImageFile)
-        Control.Monad.void (FileUtil.write ((jio (FileUtil.getInstance))) (jio (ByteArrayInputStream.new_1 (jio (FileItem.get fileItem)))) originalImageFile)
+        Control.Monad.void (FileUtil.write_j2 ((jio (FileUtil.getInstance))) (jio (ByteArrayInputStream.new_1 (jio (FileItem.get fileItem)))) originalImageFile)
         pure ()
 
 

@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.device
 module OpenGLESGraphicsFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified OpenGLESNullGraphicsFactory -- same package or java.lang
 import qualified OpenGLESGraphics -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data OpenGLESGraphicsFactory = OpenGLESGraphicsFactory
     { header_ :: JavaHeader
     }
@@ -38,6 +42,7 @@ instance Eq OpenGLESGraphicsFactory where
 instance JavaObjectClass OpenGLESGraphicsFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.device.OpenGLESGraphicsFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

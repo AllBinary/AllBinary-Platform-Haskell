@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameNotification where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data GameNotification = GameNotification
     { header_ :: JavaHeader
     , stringList :: IORef (BasicArrayList.BasicArrayList)
@@ -59,6 +63,16 @@ instance Eq GameNotification where
 instance JavaObjectClass GameNotification where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.notification.GameNotification"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "stringList" GameNotification a where
+    jfieldOf object = object.stringList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "timeList" GameNotification a where
+    jfieldOf object = object.timeList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "colorList" GameNotification a where
+    jfieldOf object = object.colorList
 
 nULL_GAME_NOTIFICATION_EVENT :: GameNotificationEvent.GameNotificationEvent
 {-# NOINLINE nULL_GAME_NOTIFICATION_EVENT #-}

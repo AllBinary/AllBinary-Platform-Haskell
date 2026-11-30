@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ContextUriResolver where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified URIResolverStrings -- same package or java.lang
 import qualified BasicUriResolver -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified Source -- javax.xml.transform.Source
 import qualified TransformerException -- javax.xml.transform.TransformerException
 import qualified URIResolver -- javax.xml.transform.URIResolver
@@ -46,6 +49,10 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified TransformInfoTemplateData -- org.allbinary.logic.visual.transform.info.template.TransformInfoTemplateData
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements URIResolver
 data ContextUriResolver = ContextUriResolver
@@ -67,6 +74,16 @@ instance Eq ContextUriResolver where
 instance JavaObjectClass ContextUriResolver where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.ContextUriResolver"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ContextUriResolver a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (URIResolverStrings.URIResolverStrings)) => JavaFieldOf.JFieldOf "uriResolverStrings" ContextUriResolver a where
+    jfieldOf object = object.uriResolverStrings
+
+instance (a ~ (BasicUriResolver.BasicUriResolver)) => JavaFieldOf.JFieldOf "basicURIResolver" ContextUriResolver a where
+    jfieldOf object = object.basicURIResolver
 
 newRecord_ :: IO ContextUriResolver
 newRecord_ = do
@@ -85,7 +102,6 @@ initFields_ :: ContextUriResolver -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.uriResolverStrings =<< (URIResolverStrings.getInstance)
-    jset this.basicURIResolver (javaNull)
     pure ()
 
 new_1 :: BasicUriResolver.BasicUriResolver -> IO ContextUriResolver
@@ -110,7 +126,8 @@ resolve_super object_ a1 a2 = (resolve_impl (javaCast object_ :: ContextUriResol
 
 resolve_impl :: ContextUriResolver -> String -> String -> IO (Source.Source)
 resolve_impl this href base_ = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             stringBuffer <- (StringMaker.new_)
@@ -120,7 +137,7 @@ resolve_impl this href base_ = do
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).sEPARATOR))
             Control.Monad.void (StringMaker.append stringBuffer href)
             fileAbPath <- (fmap (\value_ -> javaCast value_ :: AbPath.AbPath) (AbFilePath.new_1 (jio (StringMaker.toString stringBuffer))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).xMLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).xMLLOGGING))) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).uriResolverStrings)).aTTEMPT))
                 Control.Monad.void (StringMaker.append stringBuffer href)
@@ -134,7 +151,7 @@ resolve_impl this href base_ = do
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).uriResolverStrings)).rEQUIRED_EXTENSION))
                 Control.Monad.void (StringMaker.append stringBuffer (jio (BasicUriResolver.getExtension ((jget (this).basicURIResolver)))))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).uriResolverStrings)).rESOLVE))
-            (fmap (\value_ -> javaCast value_ :: Source.Source) (StreamSource.new_1 (jio (CryptFileReader.getInputStream ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoTemplateData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION)))) fileAbPath))))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Source.Source) (StreamSource.new_1 (jio (CryptFileReader.getInputStream ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoTemplateData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION)))) fileAbPath))))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -145,9 +162,10 @@ toString_super object_ = (toString_impl (javaCast object_ :: ContextUriResolver)
 
 toString_impl :: ContextUriResolver -> IO (String)
 toString_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure ("ContextUriResolver - Does not work without webapp path should be changed")
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn ("ContextUriResolver - Does not work without webapp path should be changed")
             ) $ do
-            pure ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).iNSTALLPATH)) ++ (jget ((jget (this).uriResolverStrings)).iMPORT_URL)))
+            javaReturn ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).iNSTALLPATH)) ++ (jget ((jget (this).uriResolverStrings)).iMPORT_URL)))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BasicTopViewGeographicMapStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BasicTopViewGeographicMapStrings = BasicTopViewGeographicMapStrings
     { header_ :: JavaHeader
@@ -56,6 +60,31 @@ instance Eq BasicTopViewGeographicMapStrings where
 instance JavaObjectClass BasicTopViewGeographicMapStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.dEFAULT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oTHER" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.oTHER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wALL" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.wALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oFF_MAP" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.oFF_MAP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fLOOR" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.fLOOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOOR" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.dOOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTAIRS_UP" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.sTAIRS_UP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTAIRS_DOWN" BasicTopViewGeographicMapStrings a where
+    jfieldOf object = object.sTAIRS_DOWN
 
 instance_ :: BasicTopViewGeographicMapStrings
 {-# NOINLINE instance_ #-}
@@ -107,6 +136,6 @@ init_ this = do
 
 getInstance :: IO (BasicTopViewGeographicMapStrings)
 getInstance = do
-        pure (BasicTopViewGeographicMapStrings.instance_)
+        jpure (BasicTopViewGeographicMapStrings.instance_)
 
 

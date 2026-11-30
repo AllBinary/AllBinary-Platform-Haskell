@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchButtonLocationHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified CommonButtons -- same package or java.lang
 import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.DisplayInfoSingleton
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data TouchButtonLocationHelper = TouchButtonLocationHelper
     { header_ :: JavaHeader
@@ -57,6 +61,25 @@ instance Eq TouchButtonLocationHelper where
 instance JavaObjectClass TouchButtonLocationHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonLocationHelper"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalColumns" TouchButtonLocationHelper a where
+    jfieldOf object = object.totalColumns
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalRows" TouchButtonLocationHelper a where
+    jfieldOf object = object.totalRows
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "columnsRemainder" TouchButtonLocationHelper a where
+    jfieldOf object = object.columnsRemainder
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rowsRemainder" TouchButtonLocationHelper a where
+    jfieldOf object = object.rowsRemainder
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "columnsRemainderHalf" TouchButtonLocationHelper a where
+    jfieldOf object = object.columnsRemainderHalf
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rowsRemainderHalf" TouchButtonLocationHelper a where
+    jfieldOf object = object.rowsRemainderHalf
 
 newRecord_ :: IO TouchButtonLocationHelper
 newRecord_ = do
@@ -80,12 +103,6 @@ newRecord_ = do
 
 initFields_ :: TouchButtonLocationHelper -> IO ()
 initFields_ this = do
-    jset this.totalColumns (0)
-    jset this.totalRows (0)
-    jset this.columnsRemainder (0)
-    jset this.rowsRemainder (0)
-    jset this.columnsRemainderHalf (0)
-    jset this.rowsRemainderHalf (0)
     pure ()
 
 new_ :: IO TouchButtonLocationHelper
@@ -97,7 +114,7 @@ new_ = do
 init_ :: TouchButtonLocationHelper -> IO ()
 init_ this = do
         initFields_ this
-        let buttonSize = (jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE)
+        buttonSize <- jpure ((jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE))
         displayInfo <- (DisplayInfoSingleton.getInstance)
         jset (this).totalColumns ((Prelude.round ((Prelude.fromIntegral (jio (DisplayInfoSingleton.getLastWidth displayInfo))) / (Prelude.fromIntegral buttonSize))))
         jset (this).totalRows ((Prelude.round ((Prelude.fromIntegral (jio (DisplayInfoSingleton.getLastHeight displayInfo))) / (Prelude.fromIntegral buttonSize))))
@@ -116,7 +133,7 @@ getTotalColumns_super object_ = (getTotalColumns_impl (javaCast object_ :: Touch
 
 getTotalColumns_impl :: TouchButtonLocationHelper -> IO (Int)
 getTotalColumns_impl this = do
-        pure ((jget (this).totalColumns))
+        jpure ((jget (this).totalColumns))
 
 
 getTotalRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -127,7 +144,7 @@ getTotalRows_super object_ = (getTotalRows_impl (javaCast object_ :: TouchButton
 
 getTotalRows_impl :: TouchButtonLocationHelper -> IO (Int)
 getTotalRows_impl this = do
-        pure ((jget (this).totalRows))
+        jpure ((jget (this).totalRows))
 
 
 getColumnsRemainder :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -138,7 +155,7 @@ getColumnsRemainder_super object_ = (getColumnsRemainder_impl (javaCast object_ 
 
 getColumnsRemainder_impl :: TouchButtonLocationHelper -> IO (Int)
 getColumnsRemainder_impl this = do
-        pure ((jget (this).columnsRemainder))
+        jpure ((jget (this).columnsRemainder))
 
 
 getRowsRemainder :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -149,7 +166,7 @@ getRowsRemainder_super object_ = (getRowsRemainder_impl (javaCast object_ :: Tou
 
 getRowsRemainder_impl :: TouchButtonLocationHelper -> IO (Int)
 getRowsRemainder_impl this = do
-        pure ((jget (this).rowsRemainder))
+        jpure ((jget (this).rowsRemainder))
 
 
 getColumnsRemainderHalf :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -160,7 +177,7 @@ getColumnsRemainderHalf_super object_ = (getColumnsRemainderHalf_impl (javaCast 
 
 getColumnsRemainderHalf_impl :: TouchButtonLocationHelper -> IO (Int)
 getColumnsRemainderHalf_impl this = do
-        pure ((jget (this).columnsRemainderHalf))
+        jpure ((jget (this).columnsRemainderHalf))
 
 
 getRowsRemainderHalf :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -171,7 +188,7 @@ getRowsRemainderHalf_super object_ = (getRowsRemainderHalf_impl (javaCast object
 
 getRowsRemainderHalf_impl :: TouchButtonLocationHelper -> IO (Int)
 getRowsRemainderHalf_impl this = do
-        pure ((jget (this).rowsRemainderHalf))
+        jpure ((jget (this).rowsRemainderHalf))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

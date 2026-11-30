@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RootCategoryPropertiesAbstract where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified RootCategoryPropertiesInterface
 
+default (Int, Int64, Double)
+
 -- implements RootCategoryPropertiesInterface
 data RootCategoryPropertiesAbstract = RootCategoryPropertiesAbstract
     { header_ :: JavaHeader
@@ -63,6 +67,13 @@ instance Eq RootCategoryPropertiesAbstract where
 instance JavaObjectClass RootCategoryPropertiesAbstract where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.properties.root.RootCategoryPropertiesAbstract"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "category" RootCategoryPropertiesAbstract a where
+    jfieldOf object = object.category
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fileName" RootCategoryPropertiesAbstract a where
+    jfieldOf object = object.fileName
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -124,7 +135,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: RootCategoryPropertiesA
 
 getKey_impl :: RootCategoryPropertiesAbstract -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (RootCategoryPropertiesAbstract.getValue this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (RootCategoryPropertiesAbstract.getValue this)) :: Any.Any)))
 
 
 getValue :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -135,7 +146,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: RootCategoryPropert
 
 getValue_impl :: RootCategoryPropertiesAbstract -> IO (String)
 getValue_impl this = do
-        pure ((jget (this).category))
+        jpure ((jget (this).category))
 
 
 -- throws Exception
@@ -251,7 +262,7 @@ getFileName_super object_ = (getFileName_impl (javaCast object_ :: RootCategoryP
 
 getFileName_impl :: RootCategoryPropertiesAbstract -> IO (String)
 getFileName_impl this = do
-        pure ((jget (this).fileName))
+        jpure ((jget (this).fileName))
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -262,7 +273,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: RootCategoryPropertie
 
 isValid_impl :: RootCategoryPropertiesAbstract -> IO (Bool)
 isValid_impl this = do
-        pure (True)
+        jpure (True)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -275,7 +286,7 @@ toHashMap_impl :: RootCategoryPropertiesAbstract -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         categoryHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put categoryHashMap (jget ((jio (CategoryData.getInstance))).nAME) (jget (this).category))
-        pure (categoryHashMap)
+        jpure (categoryHashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -288,7 +299,7 @@ toVector_impl :: RootCategoryPropertiesAbstract -> IO (BasicArrayList.BasicArray
 toVector_impl this = do
         categoryVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add categoryVector (jget (this).category))
-        pure (categoryVector)
+        jpure (categoryVector)
 
 
 -- throws Exception
@@ -300,7 +311,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: RootCategoryPropertiesAbstract -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -312,7 +323,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: RootCategoryPropertiesAbstract -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -324,6 +335,6 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: RootCat
 
 validationInfo_impl :: RootCategoryPropertiesAbstract -> IO (String)
 validationInfo_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

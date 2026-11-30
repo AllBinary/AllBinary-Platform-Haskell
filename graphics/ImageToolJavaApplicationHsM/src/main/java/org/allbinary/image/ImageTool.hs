@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageTool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,9 @@ import qualified ARunnable -- org.allbinary.thread.ARunnable
 import qualified ImageToolJFrame -- org.allbinary.image.gui.ImageToolJFrame
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified EventQueue -- java.awt.EventQueue
+
+default (Int, Int64, Double)
 
 data ImageTool = ImageTool
     { header_ :: JavaHeader
@@ -53,6 +58,10 @@ instance Eq ImageTool where
 instance JavaObjectClass ImageTool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageTool"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageTool a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,7 +97,7 @@ init_ this = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        Control.Monad.void (invokeLater ((jget (java.awt).eventQueue)) (jio (ARunnable.new_ >>= anonymousImageTool0_)))
+        Control.Monad.void (EventQueue.invokeLater (jio (ARunnable.new_ >>= anonymousImageTool0_)))
         pure ()
 
 
@@ -100,7 +109,7 @@ anonymousImageTool0_ (anonymous_ :: ARunnable.ARunnable) = do
 anonymousImageTool0_run (anonymous_ :: ARunnable.ARunnable) = ( do
                 logUtil <- (LogUtil.getInstance)
                 commonStrings <- (CommonStrings.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) anonymous_ (jget (commonStrings).rUN) e)
                     ) $ do
                     Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) anonymous_ (jget (commonStrings).rUN))

@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.collision
 module CollisionProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
+
+default (Int, Int64, Double)
 
 data CollisionProcessor = CollisionProcessor
     { header_ :: JavaHeader
@@ -37,6 +41,7 @@ instance Eq CollisionProcessor where
 instance JavaObjectClass CollisionProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.CollisionProcessor"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,6 +80,6 @@ isCollision_super object_ a1 a2 = (isCollision_impl (javaCast object_ :: Collisi
 
 isCollision_impl :: CollisionProcessor -> AllBinaryLayer.AllBinaryLayer -> AllBinaryLayer.AllBinaryLayer -> IO (Bool)
 isCollision_impl this myLayer myLayer2 = do
-        pure (False)
+        jpure (False)
 
 

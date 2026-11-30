@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.platform.opengl
 module OpenGLGLUUtils where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified OpenGLBitmap -- org.allbinary.graphics.OpenGLBitmap
 import qualified OpenGLESImage -- org.allbinary.image.opengles.OpenGLESImage
 
+default (Int, Int64, Double)
+
 data OpenGLGLUUtils = OpenGLGLUUtils
     { header_ :: JavaHeader
     }
@@ -40,6 +44,7 @@ instance Eq OpenGLGLUUtils where
 instance JavaObjectClass OpenGLGLUUtils where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.platform.opengl.OpenGLGLUUtils"
 
 instance_ :: OpenGLGLUUtils
 {-# NOINLINE instance_ #-}
@@ -78,7 +83,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLGLUUtils)
 getInstance = do
-        pure (OpenGLGLUUtils.instance_)
+        jpure (OpenGLGLUUtils.instance_)
 
 
 makeByteBuffer :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> Bool -> IO (ByteBuffer.ByteBuffer)

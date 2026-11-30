@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameKeyFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified InputFactory -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
+
+default (Int, Int64, Double)
 
 data GameKeyFactory = GameKeyFactory
     { header_ :: JavaHeader
@@ -78,6 +82,79 @@ instance Eq GameKeyFactory where
 instance JavaObjectClass GameKeyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.GameKeyFactory"
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" GameKeyFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "uP" GameKeyFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "dOWN" GameKeyFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "lEFT" GameKeyFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "rIGHT" GameKeyFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_POUND" GameKeyFactory a where
+    jfieldOf object = object.kEY_POUND
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_STAR" GameKeyFactory a where
+    jfieldOf object = object.kEY_STAR
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM0" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM0
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM1" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM1
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM2" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM2
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM3" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM3
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM4" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM4
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM5" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM5
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM6" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM6
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM7" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM7
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM8" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM8
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "kEY_NUM9" GameKeyFactory a where
+    jfieldOf object = object.kEY_NUM9
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "gAME_A" GameKeyFactory a where
+    jfieldOf object = object.gAME_A
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "gAME_B" GameKeyFactory a where
+    jfieldOf object = object.gAME_B
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "gAME_C" GameKeyFactory a where
+    jfieldOf object = object.gAME_C
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "gAME_D" GameKeyFactory a where
+    jfieldOf object = object.gAME_D
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "fIRE" GameKeyFactory a where
+    jfieldOf object = object.fIRE
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "lEVEL_DOWN" GameKeyFactory a where
+    jfieldOf object = object.lEVEL_DOWN
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "lEVEL_UP" GameKeyFactory a where
+    jfieldOf object = object.lEVEL_UP
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -163,6 +240,6 @@ getInstance = do
         when ((jget GameKeyFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameKeyFactory.instance_ (assignedValue)
-        pure ((javaCast (jget GameKeyFactory.instance_) :: GameKeyFactory))
+        jpure ((javaCast (jget GameKeyFactory.instance_) :: GameKeyFactory))
 
 

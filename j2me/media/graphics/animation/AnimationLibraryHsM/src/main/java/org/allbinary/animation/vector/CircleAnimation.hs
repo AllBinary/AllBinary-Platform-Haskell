@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.vector
 module CircleAnimation (module CircleAnimation, module Animation) where
 
-import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, tOTAL_ANGLE, width, height)
+import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, tOTAL_ANGLE, width, height)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Animation -- org.allbinary.animation.Animation
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified ColorCompositeInterface -- org.allbinary.graphics.color.ColorCompositeInterface
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
+
+default (Int, Int64, Double)
 
 -- implements ColorCompositeInterface
 data CircleAnimation = CircleAnimation
@@ -60,6 +64,19 @@ instance Eq CircleAnimation where
 instance JavaObjectClass CircleAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.vector.CircleAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Animation.Animation) a => JavaFieldOf.JFieldOf n CircleAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tOTAL_ANGLE" CircleAnimation a where
+    jfieldOf object = object.tOTAL_ANGLE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" CircleAnimation a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" CircleAnimation a where
+    jfieldOf object = object.height
 
 newRecord_ :: IO CircleAnimation
 newRecord_ = do
@@ -79,9 +96,7 @@ newRecord_ = do
 
 initFields_ :: CircleAnimation -> IO ()
 initFields_ this = do
-    jset this.tOTAL_ANGLE ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)))
-    jset this.width (0)
-    jset this.height (0)
+    jset this.tOTAL_ANGLE ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))
     pure ()
 
 new_3 :: Int -> Int -> BasicColor.BasicColor -> IO CircleAnimation

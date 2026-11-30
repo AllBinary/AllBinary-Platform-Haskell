@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.actions.script.condition.processors.output
 module ImageActionScriptOutput (module ImageActionScriptOutput, module BasicProfileActionScriptOutput) where
 
-import BasicProfileActionScriptOutput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getActionScriptOutputJPanel, getActionScriptOutputJPanel_super, getActionScriptOutputJPanel_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, process, process_super, process_impl, showDialog, showDialog_super, showDialog_impl, isSaved, isSaved_super, isSaved_impl, setSaved, setSaved_super, setSaved_impl, isDisplay, isDisplay_super, isDisplay_impl, setDisplay, setDisplay_super, setDisplay_impl, future_toString, future_toString_super, future_toString_impl, log, log_super, log_impl, getImageTypes, getImageTypes_super, getImageTypes_impl, setImageTypes, setImageTypes_super, setImageTypes_impl, logUtil, nAME, saved, display, imageTypes, actionScriptOutputJPanel)
+import BasicProfileActionScriptOutput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getActionScriptOutputJPanel, getActionScriptOutputJPanel_super, getActionScriptOutputJPanel_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, process, process_super, process_impl, showDialog, showDialog_super, showDialog_impl, isSaved, isSaved_super, isSaved_impl, setSaved, setSaved_super, setSaved_impl, isDisplay, isDisplay_super, isDisplay_impl, setDisplay, setDisplay_super, setDisplay_impl, future_toString, future_toString_super, future_toString_impl, log, log_super, log_impl, getImageTypes, getImageTypes_super, getImageTypes_impl, setImageTypes, setImageTypes_super, setImageTypes_impl, logUtil, nAME, saved, display, imageTypes, actionScriptOutputJPanel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,8 @@ import qualified NodeList -- org.w3c.dom.NodeList
 import qualified BasicProfileActionScriptOutput
 import qualified ImageActionScriptOutputInterface
 
+default (Int, Int64, Double)
+
 -- implements ImageActionScriptOutputInterface
 data ImageActionScriptOutput = ImageActionScriptOutput
     { header_ :: JavaHeader
@@ -76,6 +80,25 @@ instance Eq ImageActionScriptOutput where
 instance JavaObjectClass ImageActionScriptOutput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.actions.script.condition.processors.output.ImageActionScriptOutput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicProfileActionScriptOutput.BasicProfileActionScriptOutput) a => JavaFieldOf.JFieldOf n ImageActionScriptOutput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageActionScriptOutput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "saved" ImageActionScriptOutput a where
+    jfieldOf object = object.saved
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "display" ImageActionScriptOutput a where
+    jfieldOf object = object.display
+
+instance (a ~ (ImageTypes.ImageTypes)) => JavaFieldOf.JFieldOf "imageTypes" ImageActionScriptOutput a where
+    jfieldOf object = object.imageTypes
+
+instance (a ~ (ImageActionScriptOutputJPanel.ImageActionScriptOutputJPanel)) => JavaFieldOf.JFieldOf "actionScriptOutputJPanel" ImageActionScriptOutput a where
+    jfieldOf object = object.actionScriptOutputJPanel
 
 nAME :: String
 nAME = "Captures"
@@ -112,8 +135,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.saved (False)
     jset this.display (False)
-    jset this.imageTypes (javaNull)
-    jset this.actionScriptOutputJPanel (javaNull)
     pure ()
 
 new_1 :: Node.Node -> IO ImageActionScriptOutput
@@ -134,10 +155,10 @@ init_1 this node = do
             forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 childNode <- (NodeList.item nodeList index)
                 if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ImageActionScriptOutputData.sAVE))) == 0) then do
-                    booleanString <- (DomNodeHelper.getTextNodeValue childNode)
+                    booleanString <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ImageActionScriptOutput.setSaved this (Prelude.map Data.Char.toLower booleanString == "true"))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ImageActionScriptOutputData.dISPLAY))) == 0) then do
-                    booleanString <- (DomNodeHelper.getTextNodeValue childNode)
+                    booleanString <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ImageActionScriptOutput.setSaved this (Prelude.map Data.Char.toLower booleanString == "true"))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ImageActionScriptOutputData.tYPES))) == 0) then do
                     Control.Monad.void (ImageActionScriptOutput.setImageTypes this (jio (ImageTypes.new_1 childNode)))
@@ -176,7 +197,7 @@ getActionScriptOutputJPanel_super object_ = (getActionScriptOutputJPanel_impl (j
 
 getActionScriptOutputJPanel_impl :: ImageActionScriptOutput -> IO (ImageActionScriptOutputJPanel.ImageActionScriptOutputJPanel)
 getActionScriptOutputJPanel_impl this = do
-        pure ((jget (this).actionScriptOutputJPanel))
+        jpure ((jget (this).actionScriptOutputJPanel))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -191,7 +212,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget ImageActionScriptOutputData.dISPLAY) (javaToString (jio (ImageActionScriptOutput.isDisplay this))))
         Control.Monad.void (HashMap.put hashMap (jget ImageActionScriptOutputData.sAVE) (javaToString (jio (ImageActionScriptOutput.isSaved this))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -204,10 +225,10 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: ImageActionScr
 toXmlNode_impl :: ImageActionScriptOutput -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (BasicProfileActionScriptOutput.toXmlNode_super this.base document)
-        newNode <- (ModDomHelper.createNodeWithValueNodes document (jget ImageActionScriptOutputData.nAME) (jio (ImageActionScriptOutput.toHashMap this)))
+        newNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (jget ImageActionScriptOutputData.nAME) (jio (ImageActionScriptOutput.toHashMap this))))
         Control.Monad.void (Node.appendChild newNode (jio (ImageTypes.toXmlNode ((jio (ImageActionScriptOutput.getImageTypes this))) document)))
         Control.Monad.void (Node.appendChild node newNode)
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -243,7 +264,7 @@ isSaved_super object_ = (isSaved_impl (javaCast object_ :: ImageActionScriptOutp
 
 isSaved_impl :: ImageActionScriptOutput -> IO (Bool)
 isSaved_impl this = do
-        pure ((jget (this).saved))
+        jpure ((jget (this).saved))
 
 
 setSaved :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -266,7 +287,7 @@ isDisplay_super object_ = (isDisplay_impl (javaCast object_ :: ImageActionScript
 
 isDisplay_impl :: ImageActionScriptOutput -> IO (Bool)
 isDisplay_impl this = do
-        pure ((jget (this).display))
+        jpure ((jget (this).display))
 
 
 setDisplay :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -319,7 +340,7 @@ getImageTypes_super object_ = (getImageTypes_impl (javaCast object_ :: ImageActi
 
 getImageTypes_impl :: ImageActionScriptOutput -> IO (ImageTypes.ImageTypes)
 getImageTypes_impl this = do
-        pure ((jget (this).imageTypes))
+        jpure ((jget (this).imageTypes))
 
 
 setImageTypes :: (JavaObjectClass this_) => this_ -> ImageTypes.ImageTypes -> IO (())

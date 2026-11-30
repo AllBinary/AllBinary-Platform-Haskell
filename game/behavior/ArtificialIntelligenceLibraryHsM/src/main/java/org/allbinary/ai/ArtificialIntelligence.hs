@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ArtificialIntelligence where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerManager
 import qualified ArtificialIntelligenceInterface
+
+default (Int, Int64, Double)
 
 -- implements ArtificialIntelligenceInterface
 data ArtificialIntelligence = ArtificialIntelligence
@@ -51,6 +55,7 @@ instance Eq ArtificialIntelligence where
 instance JavaObjectClass ArtificialIntelligence where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.ai.ArtificialIntelligence"
 
 aI_ID :: Int
 aI_ID = 2
@@ -82,7 +87,7 @@ initFields_ this = do
 
 getInstance :: IO (ArtificialIntelligence)
 getInstance = do
-        pure (ArtificialIntelligence.instance_)
+        jpure (ArtificialIntelligence.instance_)
 
 new_ :: IO ArtificialIntelligence
 new_ = do
@@ -117,6 +122,6 @@ getId_super object_ = (getId_impl (javaCast object_ :: ArtificialIntelligence))
 
 getId_impl :: ArtificialIntelligence -> IO (Int)
 getId_impl this = do
-        pure (1)
+        jpure (1)
 
 

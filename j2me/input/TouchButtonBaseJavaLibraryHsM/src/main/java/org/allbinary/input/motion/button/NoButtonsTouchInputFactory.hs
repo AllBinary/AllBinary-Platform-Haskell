@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NoButtonsTouchInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BaseTouchInput -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data NoButtonsTouchInputFactory = NoButtonsTouchInputFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq NoButtonsTouchInputFactory where
 instance JavaObjectClass NoButtonsTouchInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.NoButtonsTouchInputFactory"
 
 instance_ :: BaseTouchInput.BaseTouchInput
 {-# NOINLINE instance_ #-}
@@ -84,6 +89,6 @@ init_ this = do
 
 getInstance :: IO (BaseTouchInput.BaseTouchInput)
 getInstance = do
-        pure (NoButtonsTouchInputFactory.instance_)
+        jpure (NoButtonsTouchInputFactory.instance_)
 
 

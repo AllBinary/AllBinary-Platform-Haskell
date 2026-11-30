@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.generic.configuration.profile.actions.script
 module GenericProfileActionScriptJPanel (module GenericProfileActionScriptJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateJTree, updateJTree_super, updateJTree_impl, getGenericProfileActionScript, getGenericProfileActionScript_super, getGenericProfileActionScript_impl, setGenericProfileActionScript, setGenericProfileActionScript_super, setGenericProfileActionScript_impl, getActionScriptJTree, getActionScriptJTree_super, getActionScriptJTree_impl, setActionScriptJTree, setActionScriptJTree_super, setActionScriptJTree_impl, initComponents, initComponents_super, initComponents_impl, actionScriptJTreeMouseReleased, actionScriptJTreeMouseReleased_super, actionScriptJTreeMouseReleased_impl, actionScriptJTreeMouseClicked, actionScriptJTreeMouseClicked_super, actionScriptJTreeMouseClicked_impl, logUtil, commonStrings, defaultMutableTreeNode, genericProfileActionScript, actionScriptJTree, jScrollPane1)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateJTree, updateJTree_super, updateJTree_impl, getGenericProfileActionScript, getGenericProfileActionScript_super, getGenericProfileActionScript_impl, setGenericProfileActionScript, setGenericProfileActionScript_super, setGenericProfileActionScript_impl, getActionScriptJTree, getActionScriptJTree_super, getActionScriptJTree_impl, setActionScriptJTree, setActionScriptJTree_super, setActionScriptJTree_impl, initComponents, initComponents_super, initComponents_impl, actionScriptJTreeMouseReleased, actionScriptJTreeMouseReleased_super, actionScriptJTreeMouseReleased_impl, actionScriptJTreeMouseClicked, actionScriptJTreeMouseClicked_super, actionScriptJTreeMouseClicked_impl, logUtil, commonStrings, defaultMutableTreeNode, genericProfileActionScript, actionScriptJTree, jScrollPane1)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,6 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GenericProfileActionScript -- same package or java.lang
-import qualified JTree -- same package or java.lang
-import qualified JScrollPane -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified MouseAdapter -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified JPopupMenu -- same package or java.lang
 import qualified JComponent -- same package or java.lang
@@ -49,8 +46,15 @@ import qualified JTreeInterface -- org.allbinary.input.automation.actions.script
 import qualified CustomTreeNodeInterface -- org.allbinary.input.automation.actions.script.condition.CustomTreeNodeInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified Dimension -- java.awt.Dimension
+import qualified GridLayout -- java.awt.GridLayout
+import qualified MouseAdapter -- java.awt.event.MouseAdapter
+import qualified JPanel -- javax.swing.JPanel
+import qualified JScrollPane -- javax.swing.JScrollPane
+import qualified JTree -- javax.swing.JTree
 -- import javax.swing.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 -- implements JTreeInterface
 data GenericProfileActionScriptJPanel = GenericProfileActionScriptJPanel
@@ -76,6 +80,28 @@ instance Eq GenericProfileActionScriptJPanel where
 instance JavaObjectClass GenericProfileActionScriptJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.actions.script.GenericProfileActionScriptJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n GenericProfileActionScriptJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfileActionScriptJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GenericProfileActionScriptJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (DefaultMutableTreeNode.DefaultMutableTreeNode)) => JavaFieldOf.JFieldOf "defaultMutableTreeNode" GenericProfileActionScriptJPanel a where
+    jfieldOf object = object.defaultMutableTreeNode
+
+instance (a ~ (GenericProfileActionScript.GenericProfileActionScript)) => JavaFieldOf.JFieldOf "genericProfileActionScript" GenericProfileActionScriptJPanel a where
+    jfieldOf object = object.genericProfileActionScript
+
+instance (a ~ (JTree.JTree)) => JavaFieldOf.JFieldOf "actionScriptJTree" GenericProfileActionScriptJPanel a where
+    jfieldOf object = object.actionScriptJTree
+
+instance (a ~ (JScrollPane.JScrollPane)) => JavaFieldOf.JFieldOf "jScrollPane1" GenericProfileActionScriptJPanel a where
+    jfieldOf object = object.jScrollPane1
 
 newRecord_ :: IO GenericProfileActionScriptJPanel
 newRecord_ = do
@@ -105,9 +131,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.defaultMutableTreeNode =<< (DefaultMutableTreeNode.new_1 "Root")
-    jset this.genericProfileActionScript (javaNull)
-    jset this.actionScriptJTree (javaNull)
-    jset this.jScrollPane1 (javaNull)
     pure ()
 
 new_ :: IO GenericProfileActionScriptJPanel
@@ -148,7 +171,7 @@ getGenericProfileActionScript_super object_ = (getGenericProfileActionScript_imp
 
 getGenericProfileActionScript_impl :: GenericProfileActionScriptJPanel -> IO (GenericProfileActionScript.GenericProfileActionScript)
 getGenericProfileActionScript_impl this = do
-        pure ((jget (this).genericProfileActionScript))
+        jpure ((jget (this).genericProfileActionScript))
 
 
 setGenericProfileActionScript :: (JavaObjectClass this_) => this_ -> GenericProfileActionScript.GenericProfileActionScript -> IO (())
@@ -171,7 +194,7 @@ getActionScriptJTree_super object_ = (getActionScriptJTree_impl (javaCast object
 
 getActionScriptJTree_impl :: GenericProfileActionScriptJPanel -> IO (JTree.JTree)
 getActionScriptJTree_impl this = do
-        pure ((jget (this).actionScriptJTree))
+        jpure ((jget (this).actionScriptJTree))
 
 
 setActionScriptJTree :: (JavaObjectClass this_) => this_ -> JTree.JTree -> IO (())
@@ -220,7 +243,7 @@ actionScriptJTreeMouseReleased_impl this evt = do
             when (treePath /= javaNull) $ do
                 anyType <- (TreePath.getLastPathComponent treePath)
                 when (javaInstanceOf anyType "CustomTreeNodeInterface") $ do
-                    let customTreeNodeInterface = (javaCast anyType :: CustomTreeNodeInterface.CustomTreeNodeInterface)
+                    customTreeNodeInterface <- jpure ((javaCast anyType :: CustomTreeNodeInterface.CustomTreeNodeInterface))
                     jPopupMenu <- (CustomTreeNodeInterface.getJPopupMenu customTreeNodeInterface)
                     Control.Monad.void (JPopupMenu.show jPopupMenu (javaCast (jio (MouseEvent.getSource evt)) :: JComponent.JComponent) (jio (MouseEvent.getX evt)) (jio (MouseEvent.getY evt)))
         pure ()

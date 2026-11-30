@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ServiceReferenceMap where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified Entry -- same package or java.lang
 import qualified Collection -- java.util.Collection
 import qualified Map -- java.util.Map
 import qualified Set -- java.util.Set
 import qualified ServiceReference -- org.osgi.framework.ServiceReference
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 -- implements Map
 data ServiceReferenceMap = ServiceReferenceMap
@@ -56,6 +61,10 @@ instance Eq ServiceReferenceMap where
 instance JavaObjectClass ServiceReferenceMap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "bundle.input.automation.ServiceReferenceMap"
+
+instance (a ~ (ServiceReference.ServiceReference)) => JavaFieldOf.JFieldOf "serviceReference" ServiceReferenceMap a where
+    jfieldOf object = object.serviceReference
 
 newRecord_ :: IO ServiceReferenceMap
 newRecord_ = do
@@ -80,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: ServiceReferenceMap -> IO ()
 initFields_ this = do
-    jset this.serviceReference (javaNull)
     pure ()
 
 new_1 :: ServiceReference.ServiceReference -> IO ServiceReferenceMap
@@ -104,7 +112,7 @@ size_super object_ = (size_impl (javaCast object_ :: ServiceReferenceMap))
 
 size_impl :: ServiceReferenceMap -> IO (Int)
 size_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 isEmpty :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -115,7 +123,7 @@ isEmpty_super object_ = (isEmpty_impl (javaCast object_ :: ServiceReferenceMap))
 
 isEmpty_impl :: ServiceReferenceMap -> IO (Bool)
 isEmpty_impl this = do
-        pure (False)
+        jpure (False)
 
 
 containsKey :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Bool)
@@ -127,7 +135,7 @@ containsKey_super object_ a1 = (containsKey_impl (javaCast object_ :: ServiceRef
 containsKey_impl :: ServiceReferenceMap -> JavaObject -> IO (Bool)
 containsKey_impl this keyObject_ = do
         let key = jtoObject keyObject_
-        pure (False)
+        jpure (False)
 
 
 containsValue :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Bool)
@@ -139,7 +147,7 @@ containsValue_super object_ a1 = (containsValue_impl (javaCast object_ :: Servic
 containsValue_impl :: ServiceReferenceMap -> JavaObject -> IO (Bool)
 containsValue_impl this valueObject_ = do
         let value = jtoObject valueObject_
-        pure (False)
+        jpure (False)
 
 
 get :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Any.Any)
@@ -164,7 +172,7 @@ put_impl :: ServiceReferenceMap -> JavaObject -> JavaObject -> IO (Any.Any)
 put_impl this keyObject_ valueObject_ = do
         let key = jtoObject keyObject_
         let value = jtoObject valueObject_
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 
 remove :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Any.Any)
@@ -176,7 +184,7 @@ remove_super object_ a1 = (remove_impl (javaCast object_ :: ServiceReferenceMap)
 remove_impl :: ServiceReferenceMap -> JavaObject -> IO (Any.Any)
 remove_impl this keyObject_ = do
         let key = jtoObject keyObject_
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 
 putAll :: (JavaObjectClass this_) => this_ -> Map.Map -> IO (())
@@ -210,7 +218,7 @@ keySet_super object_ = (keySet_impl (javaCast object_ :: ServiceReferenceMap))
 keySet_impl :: ServiceReferenceMap -> IO (Set.Set)
 keySet_impl this = do
         keyStringArray <- (ServiceReference.getPropertyKeys ((jget (this).serviceReference)))
-        pure (javaNull)
+        jpure (javaNull)
 
 
 values :: (JavaObjectClass this_) => this_ -> IO (Collection.Collection)
@@ -221,7 +229,7 @@ values_super object_ = (values_impl (javaCast object_ :: ServiceReferenceMap))
 
 values_impl :: ServiceReferenceMap -> IO (Collection.Collection)
 values_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 entrySet :: (JavaObjectClass this_) => this_ -> IO (Set.Set)
@@ -232,7 +240,7 @@ entrySet_super object_ = (entrySet_impl (javaCast object_ :: ServiceReferenceMap
 
 entrySet_impl :: ServiceReferenceMap -> IO (Set.Set)
 entrySet_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toString :: Map.Map -> IO (String)

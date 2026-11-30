@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageAnalysis where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 data ImageAnalysis = ImageAnalysis
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,10 @@ instance Eq ImageAnalysis where
 instance JavaObjectClass ImageAnalysis where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.analysis.ImageAnalysis"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageAnalysis a where
+    jfieldOf object = object.logUtil
 
 instance_ :: ImageAnalysis
 {-# NOINLINE instance_ #-}
@@ -92,7 +100,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageAnalysis)
 getInstance = do
-        pure (ImageAnalysis.instance_)
+        jpure (ImageAnalysis.instance_)
 
 new_ :: IO ImageAnalysis
 new_ = do
@@ -125,24 +133,24 @@ process_overload1_impl :: ImageAnalysis -> JavaArray (BufferedImage.BufferedImag
 process_overload1_impl this bufferedImageArray colorRangeInterface = do
         commonStrings <- (CommonStrings.getInstance)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).sTART) ++ (jio (ColorRangeInterface.toString colorRangeInterface))) this (jget (commonStrings).pROCESS))
-        let imageAnalysisResultsArray = (jnewArray ((jlength bufferedImageArray)) javaNull)
+        imageAnalysisResultsArray <- jpure ((jnewArray ((jlength bufferedImageArray)) javaNull))
         forM_ [0 .. (jlength bufferedImageArray) - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (ImageAnalysis.process (jindex bufferedImageArray (index)) colorRangeInterface)
             jsetIndex imageAnalysisResultsArray (index) (assignedValue)
-        pure (imageAnalysisResultsArray)
+        jpure (imageAnalysisResultsArray)
 
 
 -- throws Exception
 process_overload2 :: BufferedImage.BufferedImage -> ColorRangeInterface.ColorRangeInterface -> IO (ImageAnalysisResults.ImageAnalysisResults)
 process_overload2 bufferedImage colorRangeInterface = do
         imageAnalysisResults <- (ImageAnalysisResults.new_)
-        redTotal <- newIORef (0 :: Int64)
-        greenTotal <- newIORef (0 :: Int64)
-        blueTotal <- newIORef (0 :: Int64)
+        redTotal <- newIORef =<< jpure (0 :: Int64)
+        greenTotal <- newIORef =<< jpure (0 :: Int64)
+        blueTotal <- newIORef =<< jpure (0 :: Int64)
         forM_ [0 .. (jio (BufferedImage.getHeight bufferedImage)) - 1] $ \indexY -> javaIteration (pure ()) $ do
             forM_ [0 .. (jio (BufferedImage.getWidth bufferedImage)) - 1] $ \indexX -> javaIteration (pure ()) $ do
-                let keyInteger = ((jio (BufferedImage.getRGB bufferedImage indexX indexY)))
-                let colorCacheable = (javaCast (jio (AutomaticCacheInterface.get ((jio (ColorCacheFactory.getInstance))) keyInteger)) :: ColorCacheable.ColorCacheable)
+                keyInteger <- jpure (((jio (BufferedImage.getRGB bufferedImage indexX indexY))))
+                colorCacheable <- jpure ((javaCast (jio (AutomaticCacheInterface.get ((jio (ColorCacheFactory.getInstance))) keyInteger)) :: ColorCacheable.ColorCacheable))
                 color <- (ColorCacheable.getColor colorCacheable)
                 Control.Monad.void (ImageAnalysis.processColorRangeResults imageAnalysisResults colorRangeInterface color)
                 Control.Monad.void (ImageAnalysis.processImageColorResults (jio (ImageAnalysisResults.getImageColorResults imageAnalysisResults)) colorRangeInterface color)
@@ -157,7 +165,7 @@ process_overload2 bufferedImage colorRangeInterface = do
         Control.Monad.void (ColorAverage.setAvgRed colorAverage ((Prelude.fromIntegral (jget redTotal)) / (Prelude.fromIntegral totalPixels)))
         Control.Monad.void (ColorAverage.setAvgGreen colorAverage ((Prelude.fromIntegral (jget greenTotal)) / (Prelude.fromIntegral totalPixels)))
         Control.Monad.void (ColorAverage.setAvgBlue colorAverage ((Prelude.fromIntegral (jget blueTotal)) / (Prelude.fromIntegral totalPixels)))
-        pure (imageAnalysisResults)
+        jpure (imageAnalysisResults)
 
 
 processColorRangeResults :: ImageAnalysisResults.ImageAnalysisResults -> ColorRangeInterface.ColorRangeInterface -> Color.Color -> IO (())

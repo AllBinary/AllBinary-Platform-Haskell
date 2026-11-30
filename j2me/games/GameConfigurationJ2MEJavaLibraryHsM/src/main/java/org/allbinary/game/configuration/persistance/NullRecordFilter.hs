@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullRecordFilter where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified RecordFilter -- javax.microedition.rms.RecordFilter
+
+default (Int, Int64, Double)
 
 -- implements RecordFilter
 data NullRecordFilter = NullRecordFilter
@@ -50,6 +54,7 @@ instance Eq NullRecordFilter where
 instance JavaObjectClass NullRecordFilter where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.NullRecordFilter"
 
 nULL_RECORD_FILTER :: IORef (NullRecordFilter)
 {-# NOINLINE nULL_RECORD_FILTER #-}
@@ -93,6 +98,6 @@ matches_super object_ a1 = (matches_impl (javaCast object_ :: NullRecordFilter))
 
 matches_impl :: NullRecordFilter -> JavaArray (Int8) -> IO (Bool)
 matches_impl this candidate = do
-        pure (True)
+        jpure (True)
 
 

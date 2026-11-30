@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Class
 import qualified LogFormatUtil -- same package or java.lang
 import qualified PreLogUtil -- same package or java.lang
 import qualified Any -- same package or java.lang
@@ -40,6 +43,8 @@ import qualified Level -- java.util.logging.Level
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified Logger -- java.util.logging.Logger
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data LogUtil = LogUtil
     { header_ :: JavaHeader
@@ -59,6 +64,13 @@ instance Eq LogUtil where
 instance JavaObjectClass LogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogUtil"
+
+instance (a ~ (Logger.Logger)) => JavaFieldOf.JFieldOf "logger" LogUtil a where
+    jfieldOf object = object.logger
+
+instance (a ~ (LogFormatUtil.LogFormatUtil)) => JavaFieldOf.JFieldOf "logFormatUtil" LogUtil a where
+    jfieldOf object = object.logFormatUtil
 
 instance_ :: LogUtil
 {-# NOINLINE instance_ #-}
@@ -84,14 +96,14 @@ newRecord_ = do
 
 initFields_ :: LogUtil -> IO ()
 initFields_ this = do
-    jset this.logger =<< (Logger.getLogger (jio (getName ((JavaClass "LogUtil")))))
+    jset this.logger =<< (Logger.getLogger (jio (Class.getName ((JavaClass "LogUtil")))))
     jset this.logFormatUtil =<< (LogFormatUtil.getInstance)
     pure ()
 
 
 getInstance :: IO (LogUtil)
 getInstance = do
-        pure (LogUtil.instance_)
+        jpure (LogUtil.instance_)
 
 new_ :: IO LogUtil
 new_ = do
@@ -127,14 +139,14 @@ putL_super object_ a1 = (putL_impl (javaCast object_ :: LogUtil)) a1
 putL_impl :: LogUtil -> Log.Log -> IO (())
 putL_impl this log = do
         exception <- (Log.getThrowable log)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             when (exception /= javaNull) $ do
                 specialMessage <- (Log.getSpecialMessage log)
                 anyType <- (Log.getObject log)
                 functionName <- (Log.getFunctionName log)
-                className <- newIORef ((jget ((jio (CommonStrings.getInstance))).eMPTY))
+                className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
                 clazz <- (jobjectGetClass anyType)
                 when ((jio (Class.getName clazz)) /= javaNull) $ do
                     assignedValue <- (Class.getName clazz)
@@ -154,10 +166,10 @@ put_impl :: LogUtil -> String -> JavaObject -> String -> JavaObject -> IO (())
 put_impl this specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
-            className <- newIORef ((jget ((jio (CommonStrings.getInstance))).eMPTY))
+            className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
             clazz <- (jobjectGetClass anyType)
             when ((jio (Class.getName clazz)) /= javaNull) $ do
                 assignedValue <- (Class.getName clazz)

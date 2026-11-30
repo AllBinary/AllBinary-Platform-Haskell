@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CustomMapGeneratorBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data CustomMapGeneratorBase = CustomMapGeneratorBase
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq CustomMapGeneratorBase where
 instance JavaObjectClass CustomMapGeneratorBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.CustomMapGeneratorBase"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -101,7 +106,7 @@ getCustomMapArray_super object_ = (getCustomMapArray_impl (javaCast object_ :: C
 
 getCustomMapArray_impl :: CustomMapGeneratorBase -> IO (JavaArray (JavaArray (Int)))
 getCustomMapArray_impl this = do
-        pure ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY_ARRAY))
+        jpure ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY_ARRAY))
 
 
 -- throws Exception
@@ -113,6 +118,6 @@ getCustomType_super object_ a1 a2 a3 = (getCustomType_impl (javaCast object_ :: 
 
 getCustomType_impl :: CustomMapGeneratorBase -> Int -> Int -> Int -> IO (Int)
 getCustomType_impl this column row currentType = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

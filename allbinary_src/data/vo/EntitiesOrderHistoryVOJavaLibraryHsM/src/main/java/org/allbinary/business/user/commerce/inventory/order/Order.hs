@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Order where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -51,6 +53,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified OrderInterface
 
+default (Int, Int64, Double)
+
 -- implements OrderInterface
 -- implements Serializable
 data Order = Order
@@ -79,6 +83,37 @@ instance Eq Order where
 instance JavaObjectClass Order where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.order.Order"
+
+instance (a ~ (BasketInterface.BasketInterface)) => JavaFieldOf.JFieldOf "basket" Order a where
+    jfieldOf object = object.basket
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "paymentMethod" Order a where
+    jfieldOf object = object.paymentMethod
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shippingType" Order a where
+    jfieldOf object = object.shippingType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" Order a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special" Order a where
+    jfieldOf object = object.special
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" Order a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userComment" Order a where
+    jfieldOf object = object.userComment
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userCancelComment" Order a where
+    jfieldOf object = object.userCancelComment
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeComment" Order a where
+    jfieldOf object = object.storeComment
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeCancelComment" Order a where
+    jfieldOf object = object.storeCancelComment
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -134,16 +169,6 @@ newRecord_ = do
 
 initFields_ :: Order -> IO ()
 initFields_ this = do
-    jset this.basket (javaNull)
-    jset this.paymentMethod (javaNull)
-    jset this.shippingType (javaNull)
-    jset this.storeName (javaNull)
-    jset this.special (javaNull)
-    jset this.id (javaNull)
-    jset this.userComment ("")
-    jset this.userCancelComment ("")
-    jset this.storeComment ("")
-    jset this.storeCancelComment ("")
     pure ()
 
 new_1 :: BasketInterface.BasketInterface -> IO Order
@@ -189,7 +214,7 @@ isIdValid_impl this = do
     javaCatchReturn $ do
         when (((((jio (Order.getId this)) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jio (Order.getId this)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) - 1) == 0)) || ((Prelude.length (jio (Order.getId this))) > (jget OrderHistoryData.mAXIDLEN))) || (Prelude.not (jio (StringValidationUtil.isNumber ((jio (StringValidationUtil.getInstance))) (jio (Order.getId this)))))) $ do
             javaReturn (False)
-        pure (True)
+        jpure (True)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -200,7 +225,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: Order))
 
 isValid_impl :: Order -> IO (Bool)
 isValid_impl this = do
-        pure (True)
+        jpure (True)
 
 
 getIdValidationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -212,10 +237,10 @@ getIdValidationInfo_super object_ = (getIdValidationInfo_impl (javaCast object_ 
 getIdValidationInfo_impl :: Order -> IO (String)
 getIdValidationInfo_impl this = do
     javaCatchReturn $ do
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when (((((jio (Order.getId this)) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jio (Order.getId this)) eMPTY_STRING) - 1) == 0)) || ((Prelude.length (jio (Order.getId this))) > (jget OrderHistoryData.mAXIDLEN))) || (Prelude.not (jio (StringValidationUtil.isNumber ((jio (StringValidationUtil.getInstance))) (jio (Order.getId this)))))) $ do
             javaReturn ((("Please enter a valid order Id < " ++ javaToString (jget OrderHistoryData.mAXIDLEN)) ++ " digits in length.<br>"))
-        pure (eMPTY_STRING)
+        jpure (eMPTY_STRING)
 
 
 setShippingMethod :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -334,7 +359,7 @@ getBasket_super object_ = (getBasket_impl (javaCast object_ :: Order))
 
 getBasket_impl :: Order -> IO (BasketInterface.BasketInterface)
 getBasket_impl this = do
-        pure ((jget (this).basket))
+        jpure ((jget (this).basket))
 
 
 getShippingMethod :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -345,7 +370,7 @@ getShippingMethod_super object_ = (getShippingMethod_impl (javaCast object_ :: O
 
 getShippingMethod_impl :: Order -> IO (String)
 getShippingMethod_impl this = do
-        pure ((jget (this).shippingType))
+        jpure ((jget (this).shippingType))
 
 
 getPaymentMethod :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -356,7 +381,7 @@ getPaymentMethod_super object_ = (getPaymentMethod_impl (javaCast object_ :: Ord
 
 getPaymentMethod_impl :: Order -> IO (String)
 getPaymentMethod_impl this = do
-        pure ((jget (this).paymentMethod))
+        jpure ((jget (this).paymentMethod))
 
 
 getSpecial :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -367,7 +392,7 @@ getSpecial_super object_ = (getSpecial_impl (javaCast object_ :: Order))
 
 getSpecial_impl :: Order -> IO (String)
 getSpecial_impl this = do
-        pure ((jget (this).special))
+        jpure ((jget (this).special))
 
 
 getId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -378,7 +403,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: Order))
 
 getId_impl :: Order -> IO (String)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getStoreName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -389,7 +414,7 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: Order))
 
 getStoreName_impl :: Order -> IO (String)
 getStoreName_impl this = do
-        pure ((jget (this).storeName))
+        jpure ((jget (this).storeName))
 
 
 getUserComments :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -400,7 +425,7 @@ getUserComments_super object_ = (getUserComments_impl (javaCast object_ :: Order
 
 getUserComments_impl :: Order -> IO (String)
 getUserComments_impl this = do
-        pure ((jget (this).userComment))
+        jpure ((jget (this).userComment))
 
 
 getUserCancelComments :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -411,7 +436,7 @@ getUserCancelComments_super object_ = (getUserCancelComments_impl (javaCast obje
 
 getUserCancelComments_impl :: Order -> IO (String)
 getUserCancelComments_impl this = do
-        pure ((jget (this).userCancelComment))
+        jpure ((jget (this).userCancelComment))
 
 
 getStoreComments :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -422,7 +447,7 @@ getStoreComments_super object_ = (getStoreComments_impl (javaCast object_ :: Ord
 
 getStoreComments_impl :: Order -> IO (String)
 getStoreComments_impl this = do
-        pure ((jget (this).storeComment))
+        jpure ((jget (this).storeComment))
 
 
 getStoreCancelComments :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -433,7 +458,7 @@ getStoreCancelComments_super object_ = (getStoreCancelComments_impl (javaCast ob
 
 getStoreCancelComments_impl :: Order -> IO (String)
 getStoreCancelComments_impl this = do
-        pure ((jget (this).storeCancelComment))
+        jpure ((jget (this).storeCancelComment))
 
 
 reviewOrder :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -444,7 +469,7 @@ reviewOrder_super object_ a1 = (reviewOrder_impl (javaCast object_ :: Order)) a1
 
 reviewOrder_impl :: Order -> String -> IO (String)
 reviewOrder_impl this paymentMethod = do
-        pure ("Create your own Order.reviewOrder")
+        jpure ("Create your own Order.reviewOrder")
 
 
 viewOrder :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -455,7 +480,7 @@ viewOrder_super object_ a1 = (viewOrder_impl (javaCast object_ :: Order)) a1
 
 viewOrder_impl :: Order -> String -> IO (String)
 viewOrder_impl this paymentMethod = do
-        pure ("Create your own Order.viewOrder")
+        jpure ("Create your own Order.viewOrder")
 
 
 emailOrder :: (JavaObjectClass this_) => this_ -> String -> String -> StoreFrontInterface.StoreFrontInterface -> IO (String)
@@ -466,7 +491,7 @@ emailOrder_super object_ a1 a2 a3 = (emailOrder_impl (javaCast object_ :: Order)
 
 emailOrder_impl :: Order -> String -> String -> StoreFrontInterface.StoreFrontInterface -> IO (String)
 emailOrder_impl this userName paymentMethod storeFrontInterface = do
-        pure ("Create your own Order.emailOrder")
+        jpure ("Create your own Order.emailOrder")
 
 
 toHashMapOrder :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -487,7 +512,7 @@ toHashMapOrder_impl this = do
         Control.Monad.void (HashMap.put hashMap (OrderData.cUSTOMERCANCELCOMMENT) (jget (this).userCancelComment))
         Control.Monad.void (HashMap.put hashMap (OrderData.sTORECOMMENT) (jget (this).storeComment))
         Control.Monad.void (HashMap.put hashMap (OrderData.sTORECANCELCOMMENT) (jget (this).storeCancelComment))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -502,14 +527,14 @@ toXmlNode_impl this document = do
         hashMap <- (Order.toHashMapOrder this)
         keySet <- (HashMap.keySet hashMap)
         keyArray <- (Set.toArray keySet)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         node <- (Document.createElement document (OrderData.oRDER))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex keyArray (i)) :: String)
-            value <- newIORef ((javaCast (jio (HashMap.get hashMap name)) :: String))
+            name <- jpure ((javaCast (jindex keyArray (i)) :: String))
+            value <- newIORef =<< jpure ((javaCast (jio (HashMap.get hashMap name)) :: String))
             assignedValue <- (StringUtil.getNonNull ((jio (StringUtil.getInstance))) (jget value))
             jset value (assignedValue)
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name (jget value))))
-        pure (node)
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name (jget value))))
+        jpure (node)
 
 

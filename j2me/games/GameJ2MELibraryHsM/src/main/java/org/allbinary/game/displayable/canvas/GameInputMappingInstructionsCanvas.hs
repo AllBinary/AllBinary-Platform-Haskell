@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module GameInputMappingInstructionsCanvas (module GameInputMappingInstructionsCanvas, module GameCommandCanvas) where
 
-import GameCommandCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initCommands, initCommands_super, initCommands_impl, paint, paint_super, paint_impl, dISPLAY, cLOSE, nAME, drawStringUtil, tITLE, instructions, colorFillPaintable, anchor)
+import GameCommandCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initCommands, initCommands_super, initCommands_impl, paint, paint_super, paint_impl, dISPLAY, cLOSE, nAME, drawStringUtil, tITLE, instructions, colorFillPaintable, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,10 @@ import qualified MyFontProcessor -- same package or java.lang
 import qualified DisplayInfoSingleton -- same package or java.lang
 import qualified Font -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -48,6 +54,8 @@ import qualified Anchor -- org.allbinary.graphics.Anchor
 import qualified DrawStringUtil -- org.allbinary.graphics.draw.DrawStringUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified GameCommandCanvas
+
+default (Int, Int64, Double)
 
 data GameInputMappingInstructionsCanvas = GameInputMappingInstructionsCanvas
     { header_ :: JavaHeader
@@ -71,6 +79,25 @@ instance Eq GameInputMappingInstructionsCanvas where
 instance JavaObjectClass GameInputMappingInstructionsCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.GameInputMappingInstructionsCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameCommandCanvas.GameCommandCanvas) a => JavaFieldOf.JFieldOf n GameInputMappingInstructionsCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (DrawStringUtil.DrawStringUtil)) => JavaFieldOf.JFieldOf "drawStringUtil" GameInputMappingInstructionsCanvas a where
+    jfieldOf object = object.drawStringUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tITLE" GameInputMappingInstructionsCanvas a where
+    jfieldOf object = object.tITLE
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "instructions" GameInputMappingInstructionsCanvas a where
+    jfieldOf object = object.instructions
+
+instance (a ~ (ColorFillBasePaintable.ColorFillBasePaintable)) => JavaFieldOf.JFieldOf "colorFillPaintable" GameInputMappingInstructionsCanvas a where
+    jfieldOf object = object.colorFillPaintable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" GameInputMappingInstructionsCanvas a where
+    jfieldOf object = object.anchor
 
 dISPLAY :: Command.Command
 {-# NOINLINE dISPLAY #-}
@@ -103,7 +130,6 @@ initFields_ this = do
     jset this.drawStringUtil =<< (DrawStringUtil.getInstance)
     jset this.tITLE ("Input Instructions")
     jset this.instructions ((jarrayFromList ["Add Input Mapping:", "1. Select the desired action by generating a currently defined input for a given action.", "(Example: Press the '1' key to select the Fire action)", "2. Make the newly desired input for the selected action.", "(Example: Press 'f' to add it to the selected action)", "Note: If the input is already mapped to another action then it will not be added. You", "will need to deleted from the other action before adding it to another.", "Warning: Not all keys map for a given platform and show as Unknown.", (jget ((jio (StringUtil.getInstance))).eMPTY_STRING), "Remove Input Mapping:", "1. Select the desired action by generating a currently defined input for a given action.", "(Example: Press the key '1' to select the Fire action)", "2. Select a mapped input for the selected action.", "(Example: Press the key '1' to select the '1' key input for the selected Fire action)", "3. Press the Delete Key."]))
-    jset this.colorFillPaintable (javaNull)
     jset this.anchor ((jget Anchor.tOP_LEFT))
     pure ()
 
@@ -118,8 +144,8 @@ init_2 this commandListener allBinaryGameLayerManager = do
         GameCommandCanvas.init_4 this.base (commandListener) (GameInputMappingInstructionsCanvas.nAME) (jio (AllBinaryGameLayerManager.getBackgroundBasicColor allBinaryGameLayerManager)) (jio (AllBinaryGameLayerManager.getForegroundBasicColor allBinaryGameLayerManager))
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.commonStrings)).cONSTRUCTOR))
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: ColorFillBasePaintable.ColorFillBasePaintable) (ColorFillPaintableFactory.getInstance_2 ((jio (ColorFillPaintableFactory.getInstance))) (jio (AllBinaryGameLayerManager.getBackgroundBasicColor allBinaryGameLayerManager)) False))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: ColorFillBasePaintable.ColorFillBasePaintable) (ColorFillPaintableFactory.getInstance_j2 ((jio (ColorFillPaintableFactory.getInstance_j0))) (jio (AllBinaryGameLayerManager.getBackgroundBasicColor allBinaryGameLayerManager)) False))
         jset (this).colorFillPaintable (assignedValue)
         pure ()
 
@@ -146,13 +172,13 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: GameInputMappingInstru
 
 paint_impl :: GameInputMappingInstructionsCanvas -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (MyFontProcessor.process ((jget (this).base.myFontProcessor)) graphics)
+        Control.Monad.void (MyFontProcessor.process ((jget (JavaFieldOf.jfieldOf @"myFontProcessor" (this)))) graphics)
         Control.Monad.void (ColorFillBasePaintable.paint ((jget (this).colorFillPaintable)) graphics)
-        halfWidth <- (DisplayInfoSingleton.getLastHalfWidth ((jget (this).base.base.displayInfo)))
-        let beginWidth = (((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).tITLE))) `Data.Bits.shiftR` 1))
-        Control.Monad.void (Graphics.setColor graphics (jget (this).base.foregroundColor))
-        Control.Monad.void (Graphics.drawString graphics (jget (this).tITLE) (halfWidth - beginWidth) (jget (this).base.fontHeight) (jget (this).anchor))
-        Control.Monad.void (DrawStringUtil.drawCenterStrings ((jget (this).drawStringUtil)) graphics (jget (this).instructions) (jio (DisplayInfoSingleton.getLastWidth ((jget (this).base.base.displayInfo)))) (jget (this).base.fontHeight) halfWidth (3 * (jget (this).base.fontHeight)))
+        halfWidth <- (DisplayInfoSingleton.getLastHalfWidth ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))
+        beginWidth <- jpure ((((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).tITLE))) `Data.Bits.shiftR` 1)))
+        Control.Monad.void (Graphics.setColor graphics (jget (JavaFieldOf.jfieldOf @"foregroundColor" (this))))
+        Control.Monad.void (Graphics.drawString graphics (jget (this).tITLE) (halfWidth - beginWidth) (jget (JavaFieldOf.jfieldOf @"fontHeight" (this))) (jget (this).anchor))
+        Control.Monad.void (DrawStringUtil.drawCenterStrings ((jget (this).drawStringUtil)) graphics (jget (this).instructions) (jio (DisplayInfoSingleton.getLastWidth ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))) (jget (JavaFieldOf.jfieldOf @"fontHeight" (this))) halfWidth (3 * (jget (JavaFieldOf.jfieldOf @"fontHeight" (this)))))
         Control.Monad.void (GameCommandCanvas.paint_super this.base graphics)
         pure ()
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FeaturedResourceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data FeaturedResourceFactory = FeaturedResourceFactory
     { header_ :: JavaHeader
@@ -72,6 +76,43 @@ instance Eq FeaturedResourceFactory where
 instance JavaObjectClass FeaturedResourceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.resource.FeaturedResourceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FeaturedResourceFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" FeaturedResourceFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" FeaturedResourceFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aNIMATION_FEATURES" FeaturedResourceFactory a where
+    jfieldOf object = object.aNIMATION_FEATURES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE_LABEL" FeaturedResourceFactory a where
+    jfieldOf object = object.iMAGE_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE_GRAPHICS_ARRAY" FeaturedResourceFactory a where
+    jfieldOf object = object.iMAGE_GRAPHICS_ARRAY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE_GRAPHICS_ROTATION" FeaturedResourceFactory a where
+    jfieldOf object = object.iMAGE_GRAPHICS_ROTATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPRITE_QUARTER" FeaturedResourceFactory a where
+    jfieldOf object = object.sPRITE_QUARTER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPRITE_FULL" FeaturedResourceFactory a where
+    jfieldOf object = object.sPRITE_FULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_LOADING_LEVEL_LABEL" FeaturedResourceFactory a where
+    jfieldOf object = object.iS_LOADING_LEVEL_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_FEATURE" FeaturedResourceFactory a where
+    jfieldOf object = object.iS_FEATURE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_FEATURE_CONTROLLED" FeaturedResourceFactory a where
+    jfieldOf object = object.gAME_FEATURE_CONTROLLED
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -142,7 +183,7 @@ init_impl :: FeaturedResourceFactory -> Int -> IO (())
 init_impl this level = do
         size <- (BasicArrayList.size ((jget (this).list)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let featureInterface = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: GameFeatureControlledInterface.GameFeatureControlledInterface)
+            featureInterface <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: GameFeatureControlledInterface.GameFeatureControlledInterface))
             isLoadingLevel <- (GameFeatureControlledInterface.isLoadingLevel featureInterface level)
             isFeature <- (GameFeatureControlledInterface.isFeature featureInterface)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendboolean ((jio (StringMaker.append ((jio (StringMaker.appendboolean ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).gAME_FEATURE_CONTROLLED)))) (jio (GameFeatureControlledInterface.toString featureInterface))))) (jget (this).iS_LOADING_LEVEL_LABEL)))) (jio (ResourceLoadingLevelFactory.getLevelString ((jio (ResourceLoadingLevelFactory.getInstance))) level))))) (jget ((jio (CommonSeps.getInstance))).cOLON_SEP)))) isLoadingLevel))) (jget (this).iS_FEATURE)))) isFeature))))) this (jget ((jget (this).commonStrings)).iNIT))
@@ -203,6 +244,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: FeaturedResourceFacto
 
 getList_impl :: FeaturedResourceFactory -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

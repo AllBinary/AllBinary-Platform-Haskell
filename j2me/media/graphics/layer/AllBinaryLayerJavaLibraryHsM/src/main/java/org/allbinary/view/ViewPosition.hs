@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.view
 module ViewPosition (module ViewPosition, module ViewPositionBase) where
 
-import ViewPositionBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstanceD, getInstanceD_super, getInstanceD_impl, getX, getX_super, getX_impl, getY, getY_super, getY_impl, getZ, getZ_super, getZ_impl, getX2, getX2_super, getX2_impl, getY2, getY2_super, getY2_impl, getZ2, getZ2_super, getZ2_impl, setAllbinaryLayer, setAllbinaryLayer_super, setAllbinaryLayer_impl, allbinaryLayer)
+import ViewPositionBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstanceD, getInstanceD_super, getInstanceD_impl, getX, getX_super, getX_impl, getY, getY_super, getY_impl, getZ, getZ_super, getZ_impl, getX2, getX2_super, getX2_impl, getY2, getY2_super, getY2_impl, getZ2, getZ2_super, getZ2_impl, setAllbinaryLayer, setAllbinaryLayer_super, setAllbinaryLayer_impl, allbinaryLayer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,8 +35,11 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified ViewPositionBase
+
+default (Int, Int64, Double)
 
 data ViewPosition = ViewPosition
     { header_ :: JavaHeader
@@ -54,6 +59,13 @@ instance Eq ViewPosition where
 instance JavaObjectClass ViewPosition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.view.ViewPosition"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ViewPositionBase.ViewPositionBase) a => JavaFieldOf.JFieldOf n ViewPosition a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "allbinaryLayer" ViewPosition a where
+    jfieldOf object = object.allbinaryLayer
 
 newRecord_ :: IO ViewPosition
 newRecord_ = do
@@ -136,7 +148,7 @@ getX2_super object_ = (getX2_impl (javaCast object_ :: ViewPosition))
 
 getX2_impl :: ViewPosition -> IO (Int)
 getX2_impl this = do
-        pure (((jio (ViewPosition.getX this)) + (jio (AllBinaryLayer.getWidth ((jget (this).allbinaryLayer))))))
+        jpure (((jio (ViewPosition.getX this)) + (jio (AllBinaryLayer.getWidth ((jget (this).allbinaryLayer))))))
 
 
 getY2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -147,7 +159,7 @@ getY2_super object_ = (getY2_impl (javaCast object_ :: ViewPosition))
 
 getY2_impl :: ViewPosition -> IO (Int)
 getY2_impl this = do
-        pure (((jio (ViewPosition.getY this)) + (jio (AllBinaryLayer.getHeight ((jget (this).allbinaryLayer))))))
+        jpure (((jio (ViewPosition.getY this)) + (jio (AllBinaryLayer.getHeight ((jget (this).allbinaryLayer))))))
 
 
 getZ2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -158,7 +170,7 @@ getZ2_super object_ = (getZ2_impl (javaCast object_ :: ViewPosition))
 
 getZ2_impl :: ViewPosition -> IO (Int)
 getZ2_impl this = do
-        pure ((Prelude.fromIntegral (((Prelude.fromIntegral (jio (ViewPosition.getZ this))) + (jio (AllBinaryLayer.getDepth ((jget (this).allbinaryLayer))))))))
+        jpure ((Prelude.fromIntegral (((Prelude.fromIntegral (jio (ViewPosition.getZ this))) + (jio (AllBinaryLayer.getDepth ((jget (this).allbinaryLayer))))))))
 
 
 setAllbinaryLayer :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())

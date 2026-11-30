@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedIOUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbFileNativeUtil -- org.allbinary.logic.io.file.AbFileNativeUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data BufferedIOUtil = BufferedIOUtil
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq BufferedIOUtil where
 instance JavaObjectClass BufferedIOUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.BufferedIOUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,10 +92,10 @@ init_ this = do
 -- throws Exception
 copy :: AbFile.AbFile -> AbFile.AbFile -> IO (())
 copy backupFile backupFileBak = do
-        line <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        line <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         tmpOut <- (BufferedWriter.new_1 (jio (FileWriter.new_1 (jio (AbFileNativeUtil.get backupFileBak)))))
         tmpIn <- (BufferedReader.new_1 (jio (FileReader.new_1 (jio (AbFileNativeUtil.get backupFile)))))
-        fix $ \loop -> when (jio (BufferedReader.ready tmpIn)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (jio (BufferedReader.ready tmpIn)) $ javaIteration (loop) $ do
             assignedValue <- (BufferedReader.readLine tmpIn)
             jset line (assignedValue)
             Control.Monad.void (BufferedWriter.write tmpOut (jget line) 0 (Prelude.length (jget line)))

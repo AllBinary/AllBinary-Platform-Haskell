@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameFeature -- same package or java.lang
 import qualified Feature -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data GameFeatureFactory = GameFeatureFactory
     { header_ :: JavaHeader
@@ -66,6 +70,55 @@ instance Eq GameFeatureFactory where
 instance JavaObjectClass GameFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GameFeatureFactory"
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "sOUND" GameFeatureFactory a where
+    jfieldOf object = object.sOUND
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "mUSIC" GameFeatureFactory a where
+    jfieldOf object = object.mUSIC
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "sCREEN_SHAKE" GameFeatureFactory a where
+    jfieldOf object = object.sCREEN_SHAKE
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "pOST_IMAGE_LOADING_MODIFICATION" GameFeatureFactory a where
+    jfieldOf object = object.pOST_IMAGE_LOADING_MODIFICATION
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "hEALTH_BARS" GameFeatureFactory a where
+    jfieldOf object = object.hEALTH_BARS
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "dAMAGE_FLOATERS" GameFeatureFactory a where
+    jfieldOf object = object.dAMAGE_FLOATERS
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "gAME_INPUT_LAYER_PROCESSOR" GameFeatureFactory a where
+    jfieldOf object = object.gAME_INPUT_LAYER_PROCESSOR
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "aRTIFICIAL_INTELLEGENCE_PROCESSOR" GameFeatureFactory a where
+    jfieldOf object = object.aRTIFICIAL_INTELLEGENCE_PROCESSOR
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "cOLLIDABLE_INTERFACE_LAYER_PROCESSOR" GameFeatureFactory a where
+    jfieldOf object = object.cOLLIDABLE_INTERFACE_LAYER_PROCESSOR
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "tICKABLE_LAYER_PROCESSOR" GameFeatureFactory a where
+    jfieldOf object = object.tICKABLE_LAYER_PROCESSOR
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "cHEATING" GameFeatureFactory a where
+    jfieldOf object = object.cHEATING
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "dROPPED_ITEMS" GameFeatureFactory a where
+    jfieldOf object = object.dROPPED_ITEMS
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "dROPPED_ITEMS_FROM_DEATH" GameFeatureFactory a where
+    jfieldOf object = object.dROPPED_ITEMS_FROM_DEATH
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "tEST_DESTROYED_LAYER_PROCESSOR" GameFeatureFactory a where
+    jfieldOf object = object.tEST_DESTROYED_LAYER_PROCESSOR
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "cOLLISIONS_WITH_SOURCE" GameFeatureFactory a where
+    jfieldOf object = object.cOLLISIONS_WITH_SOURCE
+
+instance (a ~ (GameFeature.GameFeature)) => JavaFieldOf.JFieldOf "cOLLISIONS_FORCED_TWO_DIMENSIONAL" GameFeatureFactory a where
+    jfieldOf object = object.cOLLISIONS_FORCED_TWO_DIMENSIONAL
 
 instance_ :: GameFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -123,7 +176,7 @@ initFields_ this = do
 
 getInstance :: IO (GameFeatureFactory)
 getInstance = do
-        pure (GameFeatureFactory.instance_)
+        jpure (GameFeatureFactory.instance_)
 
 new_ :: IO GameFeatureFactory
 new_ = do

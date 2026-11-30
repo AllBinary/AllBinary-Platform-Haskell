@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformHttpRequestDocument where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbContext -- same package or java.lang
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified DomDocumentHelper -- org.allbinary.data.tree.dom.document.DomDocumentHelper
@@ -43,7 +47,11 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformDocumentInterface
+
+default (Int, Int64, Double)
 
 -- implements TransformDocumentInterface
 data TransformHttpRequestDocument = TransformHttpRequestDocument
@@ -66,6 +74,19 @@ instance Eq TransformHttpRequestDocument where
 instance JavaObjectClass TransformHttpRequestDocument where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.data.TransformHttpRequestDocument"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformHttpRequestDocument a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TransformHttpRequestDocument a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Node.Node)) => JavaFieldOf.JFieldOf "baseNode" TransformHttpRequestDocument a where
+    jfieldOf object = object.baseNode
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "document" TransformHttpRequestDocument a where
+    jfieldOf object = object.document
 
 language :: String
 language = "en"
@@ -98,8 +119,6 @@ initFields_ :: TransformHttpRequestDocument -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.baseNode (javaNull)
-    jset this.document (javaNull)
     pure ()
 
 new_2 :: PageContext.PageContext -> WeblisketSession.WeblisketSession -> IO TransformHttpRequestDocument
@@ -111,13 +130,13 @@ new_2 pageContext weblisketSession = do
 init_2 :: TransformHttpRequestDocument -> PageContext.PageContext -> WeblisketSession.WeblisketSession -> IO ()
 init_2 this pageContext weblisketSession = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             javaThrow (e)
             ) $ do
             contentType <- (AcceptableResponseGenerator.get ((jio (AcceptableResponseGenerator.getInstance))) (javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
-            assignedValue <- (DomDocumentHelper.create)
+            assignedValue <- (DomDocumentHelper.create_j0)
             jset (this).document (assignedValue)
             contentTypeNode <- (Document.createElement ((jget (this).document)) contentType)
             languageTypeNode <- (Document.createElement ((jget (this).document)) language)
@@ -126,7 +145,7 @@ init_2 this pageContext weblisketSession = do
             Control.Monad.void (Node.appendChild languageTypeNode localTypeNode)
             Control.Monad.void (Node.appendChild contentTypeNode languageTypeNode)
             Control.Monad.void (Document.appendChild ((jget (this).document)) contentTypeNode)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformHttpRequestDocument.log this)) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -139,13 +158,13 @@ new_1 searchRequest = do
 init_1 :: TransformHttpRequestDocument -> SearchRequest.SearchRequest -> IO ()
 init_1 this searchRequest = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             javaThrow (e)
             ) $ do
             contentType <- (SearchRequest.getContentType searchRequest)
-            assignedValue <- (DomDocumentHelper.create)
+            assignedValue <- (DomDocumentHelper.create_j0)
             jset (this).document (assignedValue)
             contentTypeNode <- (Document.createElement ((jget (this).document)) contentType)
             languageTypeNode <- (Document.createElement ((jget (this).document)) language)
@@ -165,7 +184,7 @@ getBaseNode_super object_ = (getBaseNode_impl (javaCast object_ :: TransformHttp
 
 getBaseNode_impl :: TransformHttpRequestDocument -> IO (Node.Node)
 getBaseNode_impl this = do
-        pure ((jget (this).baseNode))
+        jpure ((jget (this).baseNode))
 
 
 getDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -176,7 +195,7 @@ getDoc_super object_ = (getDoc_impl (javaCast object_ :: TransformHttpRequestDoc
 
 getDoc_impl :: TransformHttpRequestDocument -> IO (Document.Document)
 getDoc_impl this = do
-        pure ((jget (this).document))
+        jpure ((jget (this).document))
 
 
 -- throws Exception

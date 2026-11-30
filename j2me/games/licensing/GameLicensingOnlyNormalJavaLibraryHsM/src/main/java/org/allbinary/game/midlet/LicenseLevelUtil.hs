@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseLevelUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data LicenseLevelUtil = LicenseLevelUtil
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq LicenseLevelUtil where
 instance JavaObjectClass LicenseLevelUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.LicenseLevelUtil"
 
 instance_ :: LicenseLevelUtil
 {-# NOINLINE instance_ #-}
@@ -84,7 +89,7 @@ init_ this = do
 
 getInstance :: IO (LicenseLevelUtil)
 getInstance = do
-        pure (LicenseLevelUtil.instance_)
+        jpure (LicenseLevelUtil.instance_)
 
 
 getMaxLevel :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -95,6 +100,6 @@ getMaxLevel_super object_ a1 a2 = (getMaxLevel_impl (javaCast object_ :: License
 
 getMaxLevel_impl :: LicenseLevelUtil -> Int -> Int -> IO (Int)
 getMaxLevel_impl this maxLevel demoLevel = do
-        pure (maxLevel)
+        jpure (maxLevel)
 
 

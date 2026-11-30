@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game
 module BasicGameInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,6 +21,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BasicGameInfoFactory = BasicGameInfoFactory
     { header_ :: JavaHeader
@@ -39,6 +43,16 @@ instance Eq BasicGameInfoFactory where
 instance JavaObjectClass BasicGameInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.BasicGameInfoFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentReleaseIndex" BasicGameInfoFactory a where
+    jfieldOf object = object.currentReleaseIndex
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentDestroyIndex" BasicGameInfoFactory a where
+    jfieldOf object = object.currentDestroyIndex
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "total" BasicGameInfoFactory a where
+    jfieldOf object = object.total
 
 sINGLETON :: BasicGameInfoFactory
 {-# NOINLINE sINGLETON #-}
@@ -65,15 +79,12 @@ newRecord_ = do
 
 initFields_ :: BasicGameInfoFactory -> IO ()
 initFields_ this = do
-    jset this.currentReleaseIndex (0)
-    jset this.currentDestroyIndex (0)
-    jset this.total (0)
     pure ()
 
 
 getInstance :: IO (BasicGameInfoFactory)
 getInstance = do
-        pure (BasicGameInfoFactory.sINGLETON)
+        jpure (BasicGameInfoFactory.sINGLETON)
 
 new_ :: IO BasicGameInfoFactory
 new_ = do
@@ -112,9 +123,9 @@ isPeaked_impl :: BasicGameInfoFactory -> IO (Bool)
 isPeaked_impl this = do
     javaCatchReturn $ do
         if ((jget (this).currentDestroyIndex) >= (jget (this).total)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 howManyLeft :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -125,6 +136,6 @@ howManyLeft_super object_ = (howManyLeft_impl (javaCast object_ :: BasicGameInfo
 
 howManyLeft_impl :: BasicGameInfoFactory -> IO (Int)
 howManyLeft_impl this = do
-        pure (((jget (this).total) - (jget (this).currentDestroyIndex)))
+        jpure (((jget (this).total) - (jget (this).currentDestroyIndex)))
 
 

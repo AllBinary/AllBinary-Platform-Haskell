@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionRectangles where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified ImageComparisonResult -- org.allbinary.media.image.comparison.ImageComparisonResult
+
+default (Int, Int64, Double)
 
 data MotionRectangles = MotionRectangles
     { header_ :: JavaHeader
@@ -55,6 +59,19 @@ instance Eq MotionRectangles where
 instance JavaObjectClass MotionRectangles where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.MotionRectangles"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" MotionRectangles a where
+    jfieldOf object = object.name
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "rectangleVector" MotionRectangles a where
+    jfieldOf object = object.rectangleVector
+
+instance (a ~ (ImageComparisonResult.ImageComparisonResult)) => JavaFieldOf.JFieldOf "imageComparisonResult" MotionRectangles a where
+    jfieldOf object = object.imageComparisonResult
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_PIXEL_DISTANCE_THRESHOLD" MotionRectangles a where
+    jfieldOf object = object.mAX_PIXEL_DISTANCE_THRESHOLD
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,9 +97,6 @@ newRecord_ = do
 
 initFields_ :: MotionRectangles -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.rectangleVector (javaNull)
-    jset this.imageComparisonResult (javaNull)
     jset this.mAX_PIXEL_DISTANCE_THRESHOLD (2)
     pure ()
 
@@ -109,7 +123,7 @@ getVector_super object_ = (getVector_impl (javaCast object_ :: MotionRectangles)
 
 getVector_impl :: MotionRectangles -> IO (BasicArrayList.BasicArrayList)
 getVector_impl this = do
-        pure ((jget (this).rectangleVector))
+        jpure ((jget (this).rectangleVector))
 
 
 setVector :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -132,7 +146,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: MotionRectangles))
 
 getName_impl :: MotionRectangles -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getImageComparisonResult :: (JavaObjectClass this_) => this_ -> IO (ImageComparisonResult.ImageComparisonResult)
@@ -143,7 +157,7 @@ getImageComparisonResult_super object_ = (getImageComparisonResult_impl (javaCas
 
 getImageComparisonResult_impl :: MotionRectangles -> IO (ImageComparisonResult.ImageComparisonResult)
 getImageComparisonResult_impl this = do
-        pure ((jget (this).imageComparisonResult))
+        jpure ((jget (this).imageComparisonResult))
 
 
 setImageComparisonResult :: (JavaObjectClass this_) => this_ -> ImageComparisonResult.ImageComparisonResult -> IO (())

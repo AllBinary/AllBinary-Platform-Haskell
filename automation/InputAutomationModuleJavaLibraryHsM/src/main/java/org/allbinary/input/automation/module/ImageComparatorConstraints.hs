@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageComparatorConstraints where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ImageComparatorConstraintsInterface -- org.allbinary.media.image.comparison.ImageComparatorConstraintsInterface
 
+default (Int, Int64, Double)
+
 -- implements ImageComparatorConstraintsInterface
 data ImageComparatorConstraints = ImageComparatorConstraints
     { header_ :: JavaHeader
@@ -62,6 +66,19 @@ instance Eq ImageComparatorConstraints where
 instance JavaObjectClass ImageComparatorConstraints where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.ImageComparatorConstraints"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageComparatorConstraints a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "avoidVector" ImageComparatorConstraints a where
+    jfieldOf object = object.avoidVector
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxNonMatchingPixelDeltas" ImageComparatorConstraints a where
+    jfieldOf object = object.maxNonMatchingPixelDeltas
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "doImageComparisonEveryNthFrame" ImageComparatorConstraints a where
+    jfieldOf object = object.doImageComparisonEveryNthFrame
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,9 +111,6 @@ newRecord_ = do
 initFields_ :: ImageComparatorConstraints -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.avoidVector (javaNull)
-    jset this.maxNonMatchingPixelDeltas (0)
-    jset this.doImageComparisonEveryNthFrame (0)
     pure ()
 
 new_1 :: Int -> IO ImageComparatorConstraints
@@ -121,7 +135,7 @@ getAvoidVector_super object_ = (getAvoidVector_impl (javaCast object_ :: ImageCo
 
 getAvoidVector_impl :: ImageComparatorConstraints -> IO (BasicArrayList.BasicArrayList)
 getAvoidVector_impl this = do
-        pure ((jget (this).avoidVector))
+        jpure ((jget (this).avoidVector))
 
 
 isColorAllowed :: (JavaObjectClass this_) => this_ -> Int -> GPoint.GPoint -> Color.Color -> IO (Bool)
@@ -150,14 +164,14 @@ isCollisionWithAvoidRectangles_overload1_super object_ a1 = (isCollisionWithAvoi
 
 isCollisionWithAvoidRectangles_overload1_impl :: ImageComparatorConstraints -> Rectangle.Rectangle -> IO (Bool)
 isCollisionWithAvoidRectangles_overload1_impl this rectangle = do
-        isCollsionWithAvoidRectangles <- newIORef (False :: Bool)
+        isCollsionWithAvoidRectangles <- newIORef =<< jpure (False :: Bool)
         avoidVector <- (ImageComparatorConstraints.getAvoidVector this)
         size <- (BasicArrayList.size avoidVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let avoidRectangle = (javaCast (jio (BasicArrayList.get avoidVector index)) :: Rectangle.Rectangle)
-            when (jio (RectangleCollisionUtil.isCollision avoidRectangle rectangle)) $ do
+            avoidRectangle <- jpure ((javaCast (jio (BasicArrayList.get avoidVector index)) :: Rectangle.Rectangle))
+            when (jio (RectangleCollisionUtil.isCollision_j2 avoidRectangle rectangle)) $ do
                 jset isCollsionWithAvoidRectangles (True)
-        pure ((jget isCollsionWithAvoidRectangles))
+        jpure ((jget isCollsionWithAvoidRectangles))
 
 
 isCollisionWithAvoidRectangles_overload2 :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (Bool)
@@ -168,15 +182,15 @@ isCollisionWithAvoidRectangles_overload2_super object_ a1 = (isCollisionWithAvoi
 
 isCollisionWithAvoidRectangles_overload2_impl :: ImageComparatorConstraints -> GPoint.GPoint -> IO (Bool)
 isCollisionWithAvoidRectangles_overload2_impl this point = do
-        isCollsionWithAvoidRectangles <- newIORef (False :: Bool)
+        isCollsionWithAvoidRectangles <- newIORef =<< jpure (False :: Bool)
         avoidVector <- (ImageComparatorConstraints.getAvoidVector this)
         size <- (BasicArrayList.size avoidVector)
-        forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let avoidRectangle = (javaCast (jio (BasicArrayList.get avoidVector index)) :: Rectangle.Rectangle)
-            when (jio (RectangleCollisionUtil.isCollision avoidRectangle point)) $ do
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+            avoidRectangle <- jpure ((javaCast (jio (BasicArrayList.get avoidVector index)) :: Rectangle.Rectangle))
+            when (jio (RectangleCollisionUtil.isCollision_j2 avoidRectangle point)) $ do
                 jset isCollsionWithAvoidRectangles (True)
                 throwIO JavaBreak
-        pure ((jget isCollsionWithAvoidRectangles))
+        jpure ((jget isCollsionWithAvoidRectangles))
 
 
 setAvoidVector :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -199,7 +213,7 @@ getMaxNonMatchingPixelDeltas_super object_ = (getMaxNonMatchingPixelDeltas_impl 
 
 getMaxNonMatchingPixelDeltas_impl :: ImageComparatorConstraints -> IO (Int)
 getMaxNonMatchingPixelDeltas_impl this = do
-        pure ((jget (this).maxNonMatchingPixelDeltas))
+        jpure ((jget (this).maxNonMatchingPixelDeltas))
 
 
 setMaxNonMatchingPixelDeltas :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -223,12 +237,12 @@ isFrameAllowed_super object_ a1 = (isFrameAllowed_impl (javaCast object_ :: Imag
 isFrameAllowed_impl :: ImageComparatorConstraints -> Int -> IO (Bool)
 isFrameAllowed_impl this frame = do
     javaCatchReturn $ do
-        let remainder = ((((frame + 1)) `rem` (jget (this).doImageComparisonEveryNthFrame)))
+        remainder <- jpure (((((frame + 1)) `rem` (jget (this).doImageComparisonEveryNthFrame))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((((" Frame: " ++ javaToString frame) ++ " remainder: ") ++ javaToString remainder) ++ " this.doImageComparisonEveryNthFrame: ") ++ javaToString (jget (this).doImageComparisonEveryNthFrame)) this "isCollisionWithAvoidRectangles")
         if (remainder == 0) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -254,7 +268,7 @@ log_impl this = do
         avoidVector <- (ImageComparatorConstraints.getAvoidVector this)
         size <- (BasicArrayList.size avoidVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let avoidRectangle = (javaCast (jio (BasicArrayList.get avoidVector index)) :: Rectangle.Rectangle)
+            avoidRectangle <- jpure ((javaCast (jio (BasicArrayList.get avoidVector index)) :: Rectangle.Rectangle))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Avoid Rectangle: " ++ jconcatObject Rectangle.toString avoidRectangle) this "log")
         pure ()
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified CoreImage -- playn.core.CoreImage
 import qualified ImageImpl -- playn.core.ImageImpl
 import qualified HTMLPlaynUtil -- playn.html.HTMLPlaynUtil
 
+default (Int, Int64, Double)
+
 data ImageRotationUtil = ImageRotationUtil
     { header_ :: JavaHeader
     , playnUtil :: IORef (HTMLPlaynUtil.HTMLPlaynUtil)
@@ -57,6 +61,10 @@ instance Eq ImageRotationUtil where
 instance JavaObjectClass ImageRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageRotationUtil"
+
+instance (a ~ (HTMLPlaynUtil.HTMLPlaynUtil)) => JavaFieldOf.JFieldOf "playnUtil" ImageRotationUtil a where
+    jfieldOf object = object.playnUtil
 
 instance_ :: ImageRotationUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageRotationUtil)
 getInstance = do
-        pure (ImageRotationUtil.instance_)
+        jpure (ImageRotationUtil.instance_)
 
 new_ :: IO ImageRotationUtil
 new_ = do
@@ -114,8 +122,8 @@ rotateImage_impl :: ImageRotationUtil -> Image.Image -> Image.Image -> Int -> IO
 rotateImage_impl this originalImage image totalAngle = do
     javaCatchReturn $ do
         if (jio (Image.isMutable image)) then do
-            let htmlImage = (javaCast image :: PlaynMutableImage.PlaynMutableImage)
-            let canvasImage = (javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: ImageImpl.ImageImpl)
+            htmlImage <- jpure ((javaCast image :: PlaynMutableImage.PlaynMutableImage))
+            canvasImage <- jpure ((javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: ImageImpl.ImageImpl))
             canvas <- (HTMLPlaynUtil.getCanvas ((jget (this).playnUtil)) canvasImage)
             Control.Monad.void (Canvas.save canvas)
             Control.Monad.void (Canvas.clear canvas)
@@ -125,7 +133,7 @@ rotateImage_impl this originalImage image totalAngle = do
             Control.Monad.void (Canvas.restore canvas)
             javaReturn (image2)
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: Image.Image))
 
 
 rotateImageCanvasSurfaceClear :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> Canvas.Canvas -> Int -> IO (Image.Image)
@@ -143,7 +151,7 @@ rotateImageCanvasSurfaceClear_impl this originalImage image canvasSurface totalA
             Control.Monad.void (Canvas.translate canvasSurface ((jio (Image.getWidth originalImage)) `quot` 2) ((jio (Image.getHeight originalImage)) `quot` 2))
             javaReturn =<< (ImageRotationUtil.rotateImageCanvasSurface this originalImage image canvasSurface totalAngle)
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: Image.Image))
 
 
 rotateImageCanvasSurface :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> Canvas.Canvas -> Int -> IO (Image.Image)
@@ -156,10 +164,10 @@ rotateImageCanvasSurface_impl :: ImageRotationUtil -> Image.Image -> Image.Image
 rotateImageCanvasSurface_impl this originalImage image canvasSurface totalAngle = do
     javaCatchReturn $ do
         if (jio (Image.isMutable image)) then do
-            Control.Monad.void (Canvas.rotate canvasSurface (Prelude.realToFrac (jnumericDouble (totalAngle * pi / 180))))
+            Control.Monad.void (Canvas.rotate canvasSurface (Prelude.realToFrac (totalAngle * pi / 180)))
             javaReturn (image)
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: Image.Image))
 
 
 drawImage :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> Canvas.Canvas -> IO (())
@@ -170,12 +178,12 @@ drawImage_super object_ a1 a2 a3 = (drawImage_impl (javaCast object_ :: ImageRot
 
 drawImage_impl :: ImageRotationUtil -> Image.Image -> Image.Image -> Canvas.Canvas -> IO (())
 drawImage_impl this originalImage image canvasSurface = do
-        originalPlayNImage <- newIORef (javaNull)
+        originalPlayNImage <- newIORef =<< jpure (javaNull)
         if (jio (Image.isMutable originalImage)) then do
-            let originalHTMLImage = (javaCast originalImage :: PlaynMutableImage.PlaynMutableImage)
-            jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: CoreImage.CoreImage))
+            originalHTMLImage <- jpure ((javaCast originalImage :: PlaynMutableImage.PlaynMutableImage))
+            jset originalPlayNImage ((javaCast (jio (PlaynMutableImage.getImage originalHTMLImage)) :: CoreImage.CoreImage))
         else do
-            let originalHTMLImage = (javaCast originalImage :: PlaynImmutableImage.PlaynImmutableImage)
+            originalHTMLImage <- jpure ((javaCast originalImage :: PlaynImmutableImage.PlaynImmutableImage))
             jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: CoreImage.CoreImage))
         Control.Monad.void (Canvas.draw canvasSurface (jget originalPlayNImage) ((Prelude.negate (jio (Image.getWidth originalImage))) `quot` 2) ((Prelude.negate (jio (Image.getHeight originalImage))) `quot` 2))
         pure ()
@@ -194,6 +202,6 @@ createRotatedImage_impl this originalImage rotationInDegrees = do
         rotatedImage <- (ImageRotationUtil.rotateImage this originalImage image rotationInDegrees)
         when (rotatedImage == javaNull) $ do
             javaThrow ((JavaException "Exception" "Not Mutable"))
-        pure (rotatedImage)
+        jpure (rotatedImage)
 
 

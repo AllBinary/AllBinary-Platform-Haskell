@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.touch.action
 module ReleaseTouchInputToGameKeyEventAction (module ReleaseTouchInputToGameKeyEventAction, module GameKeyCompleteMotionGestureInputEvent) where
 
-import GameKeyCompleteMotionGestureInputEvent hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, update, update_super, update_impl, instance_, nONE)
+import GameKeyCompleteMotionGestureInputEvent hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, update, update_super, update_impl, instance_, nONE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified Any -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
 import qualified PersistentInputMapping -- same package or java.lang
 import qualified CompleteMotionGestureInputEvent -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified GameKey -- org.allbinary.game.input.GameKey
 import qualified GameKeyFactory -- org.allbinary.game.input.GameKeyFactory
 import qualified PlatformInputMappingFactory -- org.allbinary.game.input.PlatformInputMappingFactory
@@ -44,6 +47,8 @@ import qualified GameKeyCompleteMotionGestureInputEvent -- org.allbinary.game.in
 import qualified TouchMotionGestureFactory -- org.allbinary.input.motion.gesture.TouchMotionGestureFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ReleaseTouchInputToGameKeyEventAction = ReleaseTouchInputToGameKeyEventAction
     { header_ :: JavaHeader
@@ -63,6 +68,13 @@ instance Eq ReleaseTouchInputToGameKeyEventAction where
 instance JavaObjectClass ReleaseTouchInputToGameKeyEventAction where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.touch.action.ReleaseTouchInputToGameKeyEventAction"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent) a => JavaFieldOf.JFieldOf n ReleaseTouchInputToGameKeyEventAction a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" ReleaseTouchInputToGameKeyEventAction a where
+    jfieldOf object = object.nONE
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -88,7 +100,7 @@ getInstance = do
         when ((jget ReleaseTouchInputToGameKeyEventAction.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset ReleaseTouchInputToGameKeyEventAction.instance_ (assignedValue)
-        pure ((javaCast (jget ReleaseTouchInputToGameKeyEventAction.instance_) :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent))
+        jpure ((javaCast (jget ReleaseTouchInputToGameKeyEventAction.instance_) :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent))
 
 new_ :: IO ReleaseTouchInputToGameKeyEventAction
 new_ = do
@@ -101,9 +113,9 @@ init_ this = do
         GameKeyCompleteMotionGestureInputEvent.init_3 this.base ("Release Action") (jget ((jio (TouchMotionGestureFactory.getInstance))).rELEASED) (jio (PersistentInputMapping.getInputMapping ((jio (PlatformInputMappingFactory.getPersistentInputMappingInstance ((jio (PlatformInputMappingFactory.getInstance))))))))
         initFields_ this
         pure () -- super(...) is in the record above
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
             Control.Monad.void (GameKeyCompleteMotionGestureInputEvent.setGameKey this (jget (this).nONE))
             Control.Monad.void (GameKeyCompleteMotionGestureInputEvent.setGameKeyEvent this (jio (GameKeyEventFactory.getInstanceForInput ((jio (GameKeyEventFactory.getInstance))) (javaCast this) (javaCast (jget (this).nONE)))))

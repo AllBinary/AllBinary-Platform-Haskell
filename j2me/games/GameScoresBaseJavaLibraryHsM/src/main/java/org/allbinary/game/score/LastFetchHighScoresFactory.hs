@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module LastFetchHighScoresFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified NoHighScoresFactory -- same package or java.lang
 import qualified HighScores -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data LastFetchHighScoresFactory = LastFetchHighScoresFactory
     { header_ :: JavaHeader
     , highScoresArray :: IORef (JavaArray (HighScores.HighScores))
@@ -53,6 +57,10 @@ instance Eq LastFetchHighScoresFactory where
 instance JavaObjectClass LastFetchHighScoresFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.LastFetchHighScoresFactory"
+
+instance (a ~ (JavaArray (HighScores.HighScores))) => JavaFieldOf.JFieldOf "highScoresArray" LastFetchHighScoresFactory a where
+    jfieldOf object = object.highScoresArray
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -92,6 +100,6 @@ getInstance = do
         when ((jget LastFetchHighScoresFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset LastFetchHighScoresFactory.instance_ (assignedValue)
-        pure ((javaCast (jget LastFetchHighScoresFactory.instance_) :: LastFetchHighScoresFactory))
+        jpure ((javaCast (jget LastFetchHighScoresFactory.instance_) :: LastFetchHighScoresFactory))
 
 

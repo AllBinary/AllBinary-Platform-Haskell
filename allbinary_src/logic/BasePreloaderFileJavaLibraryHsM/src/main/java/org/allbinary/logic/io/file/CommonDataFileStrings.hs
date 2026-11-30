@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CommonDataFileStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data CommonDataFileStrings = CommonDataFileStrings
     { header_ :: JavaHeader
@@ -237,6 +241,574 @@ instance Eq CommonDataFileStrings where
 instance JavaObjectClass CommonDataFileStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.CommonDataFileStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "xML" CommonDataFileStrings a where
+    jfieldOf object = object.xML
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_XML" CommonDataFileStrings a where
+    jfieldOf object = object._XML
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jSON" CommonDataFileStrings a where
+    jfieldOf object = object.jSON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_JSON" CommonDataFileStrings a where
+    jfieldOf object = object._JSON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "xSL" CommonDataFileStrings a where
+    jfieldOf object = object.xSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_XSL" CommonDataFileStrings a where
+    jfieldOf object = object._XSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jAVA" CommonDataFileStrings a where
+    jfieldOf object = object.jAVA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_JAVA" CommonDataFileStrings a where
+    jfieldOf object = object._JAVA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kT" CommonDataFileStrings a where
+    jfieldOf object = object.kT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_KT" CommonDataFileStrings a where
+    jfieldOf object = object._KT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tS" CommonDataFileStrings a where
+    jfieldOf object = object.tS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_TS" CommonDataFileStrings a where
+    jfieldOf object = object._TS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jS" CommonDataFileStrings a where
+    jfieldOf object = object.jS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_JS" CommonDataFileStrings a where
+    jfieldOf object = object._JS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cPP" CommonDataFileStrings a where
+    jfieldOf object = object.cPP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_CPP" CommonDataFileStrings a where
+    jfieldOf object = object._CPP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "h" CommonDataFileStrings a where
+    jfieldOf object = object.h
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_H" CommonDataFileStrings a where
+    jfieldOf object = object._H
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pY" CommonDataFileStrings a where
+    jfieldOf object = object.pY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_PY" CommonDataFileStrings a where
+    jfieldOf object = object._PY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gO" CommonDataFileStrings a where
+    jfieldOf object = object.gO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_GO" CommonDataFileStrings a where
+    jfieldOf object = object._GO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cS" CommonDataFileStrings a where
+    jfieldOf object = object.cS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_CS" CommonDataFileStrings a where
+    jfieldOf object = object._CS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDB" CommonDataFileStrings a where
+    jfieldOf object = object.aDB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ADB" CommonDataFileStrings a where
+    jfieldOf object = object._ADB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDS" CommonDataFileStrings a where
+    jfieldOf object = object.aDS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ADS" CommonDataFileStrings a where
+    jfieldOf object = object._ADS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDA" CommonDataFileStrings a where
+    jfieldOf object = object.aDA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ADA" CommonDataFileStrings a where
+    jfieldOf object = object._ADA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUST" CommonDataFileStrings a where
+    jfieldOf object = object.rUST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_RUST" CommonDataFileStrings a where
+    jfieldOf object = object._RUST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "c" CommonDataFileStrings a where
+    jfieldOf object = object.c
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_C" CommonDataFileStrings a where
+    jfieldOf object = object._C
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cSHARP" CommonDataFileStrings a where
+    jfieldOf object = object.cSHARP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_CSHARP" CommonDataFileStrings a where
+    jfieldOf object = object._CSHARP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRL" CommonDataFileStrings a where
+    jfieldOf object = object.eRL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ERL" CommonDataFileStrings a where
+    jfieldOf object = object._ERL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hS" CommonDataFileStrings a where
+    jfieldOf object = object.hS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_HS" CommonDataFileStrings a where
+    jfieldOf object = object._HS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hX" CommonDataFileStrings a where
+    jfieldOf object = object.hX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_HX" CommonDataFileStrings a where
+    jfieldOf object = object._HX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lUA" CommonDataFileStrings a where
+    jfieldOf object = object.lUA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_LUA" CommonDataFileStrings a where
+    jfieldOf object = object._LUA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAS" CommonDataFileStrings a where
+    jfieldOf object = object.pAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_PAS" CommonDataFileStrings a where
+    jfieldOf object = object._PAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mL" CommonDataFileStrings a where
+    jfieldOf object = object.mL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ML" CommonDataFileStrings a where
+    jfieldOf object = object._ML
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pL" CommonDataFileStrings a where
+    jfieldOf object = object.pL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_PL" CommonDataFileStrings a where
+    jfieldOf object = object._PL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rB" CommonDataFileStrings a where
+    jfieldOf object = object.rB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_RB" CommonDataFileStrings a where
+    jfieldOf object = object._RB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "zIG" CommonDataFileStrings a where
+    jfieldOf object = object.zIG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ZIG" CommonDataFileStrings a where
+    jfieldOf object = object._ZIG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pM" CommonDataFileStrings a where
+    jfieldOf object = object.pM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_PM" CommonDataFileStrings a where
+    jfieldOf object = object._PM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kTS" CommonDataFileStrings a where
+    jfieldOf object = object.kTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_KTS" CommonDataFileStrings a where
+    jfieldOf object = object._KTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cBL" CommonDataFileStrings a where
+    jfieldOf object = object.cBL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_CBL" CommonDataFileStrings a where
+    jfieldOf object = object._CBL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOB" CommonDataFileStrings a where
+    jfieldOf object = object.cOB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_COB" CommonDataFileStrings a where
+    jfieldOf object = object._COB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "f90" CommonDataFileStrings a where
+    jfieldOf object = object.f90
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_F90" CommonDataFileStrings a where
+    jfieldOf object = object._F90
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "f" CommonDataFileStrings a where
+    jfieldOf object = object.f
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_F" CommonDataFileStrings a where
+    jfieldOf object = object._F
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dART" CommonDataFileStrings a where
+    jfieldOf object = object.dART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_DART" CommonDataFileStrings a where
+    jfieldOf object = object._DART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eX" CommonDataFileStrings a where
+    jfieldOf object = object.eX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_EX" CommonDataFileStrings a where
+    jfieldOf object = object._EX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXS" CommonDataFileStrings a where
+    jfieldOf object = object.eXS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_EXS" CommonDataFileStrings a where
+    jfieldOf object = object._EXS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "m" CommonDataFileStrings a where
+    jfieldOf object = object.m
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_M" CommonDataFileStrings a where
+    jfieldOf object = object._M
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sWIFT" CommonDataFileStrings a where
+    jfieldOf object = object.sWIFT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_SWIFT" CommonDataFileStrings a where
+    jfieldOf object = object._SWIFT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aSM" CommonDataFileStrings a where
+    jfieldOf object = object.aSM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ASM" CommonDataFileStrings a where
+    jfieldOf object = object._ASM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "s" CommonDataFileStrings a where
+    jfieldOf object = object.s
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_S" CommonDataFileStrings a where
+    jfieldOf object = object._S
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nIM" CommonDataFileStrings a where
+    jfieldOf object = object.nIM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_NIM" CommonDataFileStrings a where
+    jfieldOf object = object._NIM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vALA" CommonDataFileStrings a where
+    jfieldOf object = object.vALA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_VALA" CommonDataFileStrings a where
+    jfieldOf object = object._VALA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lISP" CommonDataFileStrings a where
+    jfieldOf object = object.lISP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_LISP" CommonDataFileStrings a where
+    jfieldOf object = object._LISP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rKT" CommonDataFileStrings a where
+    jfieldOf object = object.rKT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_RKT" CommonDataFileStrings a where
+    jfieldOf object = object._RKT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCM" CommonDataFileStrings a where
+    jfieldOf object = object.sCM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_SCM" CommonDataFileStrings a where
+    jfieldOf object = object._SCM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aS" CommonDataFileStrings a where
+    jfieldOf object = object.aS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_AS" CommonDataFileStrings a where
+    jfieldOf object = object._AS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBX" CommonDataFileStrings a where
+    jfieldOf object = object.oBX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_OBX" CommonDataFileStrings a where
+    jfieldOf object = object._OBX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCALA" CommonDataFileStrings a where
+    jfieldOf object = object.sCALA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_SCALA" CommonDataFileStrings a where
+    jfieldOf object = object._SCALA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gROOVY" CommonDataFileStrings a where
+    jfieldOf object = object.gROOVY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_GROOVY" CommonDataFileStrings a where
+    jfieldOf object = object._GROOVY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jL" CommonDataFileStrings a where
+    jfieldOf object = object.jL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_JL" CommonDataFileStrings a where
+    jfieldOf object = object._JL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tCL" CommonDataFileStrings a where
+    jfieldOf object = object.tCL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_TCL" CommonDataFileStrings a where
+    jfieldOf object = object._TCL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wREN" CommonDataFileStrings a where
+    jfieldOf object = object.wREN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_WREN" CommonDataFileStrings a where
+    jfieldOf object = object._WREN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jANET" CommonDataFileStrings a where
+    jfieldOf object = object.jANET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_JANET" CommonDataFileStrings a where
+    jfieldOf object = object._JANET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gR" CommonDataFileStrings a where
+    jfieldOf object = object.gR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_GR" CommonDataFileStrings a where
+    jfieldOf object = object._GR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eLM" CommonDataFileStrings a where
+    jfieldOf object = object.eLM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ELM" CommonDataFileStrings a where
+    jfieldOf object = object._ELM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kOTLIN" CommonDataFileStrings a where
+    jfieldOf object = object.kOTLIN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tYPESCRIPT" CommonDataFileStrings a where
+    jfieldOf object = object.tYPESCRIPT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jAVASCRIPT" CommonDataFileStrings a where
+    jfieldOf object = object.jAVASCRIPT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "c_PLUS_PLUS" CommonDataFileStrings a where
+    jfieldOf object = object.c_PLUS_PLUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pYTHON" CommonDataFileStrings a where
+    jfieldOf object = object.pYTHON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "c_SHARP" CommonDataFileStrings a where
+    jfieldOf object = object.c_SHARP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUST_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.rUST_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUBY" CommonDataFileStrings a where
+    jfieldOf object = object.rUBY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERL" CommonDataFileStrings a where
+    jfieldOf object = object.pERL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECT_PASCAL" CommonDataFileStrings a where
+    jfieldOf object = object.oBJECT_PASCAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oCAML" CommonDataFileStrings a where
+    jfieldOf object = object.oCAML
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hASKELL" CommonDataFileStrings a where
+    jfieldOf object = object.hASKELL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hAXE" CommonDataFileStrings a where
+    jfieldOf object = object.hAXE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRLANG" CommonDataFileStrings a where
+    jfieldOf object = object.eRLANG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOBOL" CommonDataFileStrings a where
+    jfieldOf object = object.cOBOL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fORTRAN" CommonDataFileStrings a where
+    jfieldOf object = object.fORTRAN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eLIXIR" CommonDataFileStrings a where
+    jfieldOf object = object.eLIXIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECTIVE_C" CommonDataFileStrings a where
+    jfieldOf object = object.oBJECTIVE_C
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rACKET" CommonDataFileStrings a where
+    jfieldOf object = object.rACKET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCHEME" CommonDataFileStrings a where
+    jfieldOf object = object.sCHEME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aCTIONSCRIPT" CommonDataFileStrings a where
+    jfieldOf object = object.aCTIONSCRIPT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBERON_PLUS" CommonDataFileStrings a where
+    jfieldOf object = object.oBERON_PLUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jULIA" CommonDataFileStrings a where
+    jfieldOf object = object.jULIA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gRAIN" CommonDataFileStrings a where
+    jfieldOf object = object.gRAIN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cPLUSPLUS" CommonDataFileStrings a where
+    jfieldOf object = object.cPLUSPLUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gOLANG" CommonDataFileStrings a where
+    jfieldOf object = object.gOLANG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cSHARP_ALIAS" CommonDataFileStrings a where
+    jfieldOf object = object.cSHARP_ALIAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "c23" CommonDataFileStrings a where
+    jfieldOf object = object.c23
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pASCAL" CommonDataFileStrings a where
+    jfieldOf object = object.pASCAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECT_PASCAL_ALIAS" CommonDataFileStrings a where
+    jfieldOf object = object.oBJECT_PASCAL_ALIAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJC" CommonDataFileStrings a where
+    jfieldOf object = object.oBJC
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECTIVE_C_ALIAS" CommonDataFileStrings a where
+    jfieldOf object = object.oBJECTIVE_C_ALIAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aSSEMBLY" CommonDataFileStrings a where
+    jfieldOf object = object.aSSEMBLY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMON_LISP" CommonDataFileStrings a where
+    jfieldOf object = object.cOMMON_LISP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBERON" CommonDataFileStrings a where
+    jfieldOf object = object.oBERON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBERON_PLUS_ALIAS" CommonDataFileStrings a where
+    jfieldOf object = object.oBERON_PLUS_ALIAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kT_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.kT_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tS_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.tS_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jS_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.jS_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cPP_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.cPP_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pY_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.pY_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gO_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.gO_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cS_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.cS_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDA_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.aDA_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUST_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.rUST_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lUA_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.lUA_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "c_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.c_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "zIG_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.zIG_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rB_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.rB_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pL_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.pL_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAS_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.pAS_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mL_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.mL_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hS_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.hS_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hX_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.hX_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRL_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.eRL_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cBL_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.cBL_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "f90_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.f90_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dART_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.dART_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eX_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.eX_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJC_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.oBJC_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sWIFT_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.sWIFT_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aSM_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.aSM_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nIM_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.nIM_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vALA_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.vALA_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lISP_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.lISP_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rKT_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.rKT_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCM_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.sCM_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aS_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.aS_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBX_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.oBX_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCALA_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.sCALA_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gROOVY_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.gROOVY_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jL_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.jL_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tCL_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.tCL_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wREN_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.wREN_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jANET_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.jANET_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gR_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.gR_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eLM_SHORT_NAME" CommonDataFileStrings a where
+    jfieldOf object = object.eLM_SHORT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNCRYPTED_EXTENSION" CommonDataFileStrings a where
+    jfieldOf object = object.uNCRYPTED_EXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNCRYPTED_EXTENSION" CommonDataFileStrings a where
+    jfieldOf object = object.eNCRYPTED_EXTENSION
 
 instance_ :: CommonDataFileStrings
 {-# NOINLINE instance_ #-}
@@ -650,6 +1222,6 @@ init_ this = do
 
 getInstance :: IO (CommonDataFileStrings)
 getInstance = do
-        pure (CommonDataFileStrings.instance_)
+        jpure (CommonDataFileStrings.instance_)
 
 

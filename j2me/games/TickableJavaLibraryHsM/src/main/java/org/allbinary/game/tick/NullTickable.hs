@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NullTickable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerManager
 import qualified TickableInterface
+
+default (Int, Int64, Double)
 
 -- implements TickableInterface
 data NullTickable = NullTickable
@@ -52,6 +56,10 @@ instance Eq NullTickable where
 instance JavaObjectClass NullTickable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.tick.NullTickable"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" NullTickable a where
+    jfieldOf object = object.nAME
 
 sINGLETON :: NullTickable
 {-# NOINLINE sINGLETON #-}
@@ -92,7 +100,7 @@ init_ this = do
 
 getInstance :: IO (NullTickable)
 getInstance = do
-        pure (NullTickable.sINGLETON)
+        jpure (NullTickable.sINGLETON)
 
 
 -- throws Exception
@@ -115,6 +123,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: NullTickable))
 
 getName_impl :: NullTickable -> IO (String)
 getName_impl this = do
-        pure ((jget (this).nAME))
+        jpure ((jget (this).nAME))
 
 

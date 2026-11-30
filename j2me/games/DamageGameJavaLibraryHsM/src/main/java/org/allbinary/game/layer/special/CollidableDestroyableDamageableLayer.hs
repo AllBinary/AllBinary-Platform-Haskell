@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.special
 module CollidableDestroyableDamageableLayer (module CollidableDestroyableDamageableLayer, module CollidableCompositeLayer) where
 
-import CollidableCompositeLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNullInstance, getNullInstance_super, getNullInstance_impl, initPosition, initPosition_super, initPosition_impl, initPositionXYZ, initPositionXYZ_super, initPositionXYZ_impl, paint, paint_super, paint_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, getGroupInterface, getGroupInterface_super, getGroupInterface_impl, setGroupInterface, setGroupInterface_super, setGroupInterface_impl, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, isReadyForExplosion, isReadyForExplosion_super, isReadyForExplosion_impl, setReadyForExplosion, setReadyForExplosion_super, setReadyForExplosion_impl, getInitWidth, getInitWidth_super, getInitWidth_impl, getInitHeight, getInitHeight_super, getInitHeight_impl, getInitX, getInitX_super, getInitX_impl, getInitY, getInitY_super, getInitY_impl, up, up_super, up_impl, down, down_super, down_impl, right, right_super, right_impl, left, left_super, left_impl, strafeLeft, strafeLeft_super, strafeLeft_impl, strafeRight, strafeRight_super, strafeRight_impl, fire, fire_super, fire_impl, special1, special1_super, special1_impl, special2, special2_super, special2_impl, special3, special3_super, special3_impl, special4, special4_super, special4_impl, special5, special5_super, special5_impl, upAnalog, upAnalog_super, upAnalog_impl, downAnalog, downAnalog_super, downAnalog_impl, rightAnalog, rightAnalog_super, rightAnalog_impl, leftAnalog, leftAnalog_super, leftAnalog_impl, rightTrigger, rightTrigger_super, rightTrigger_impl, leftTrigger, leftTrigger_super, leftTrigger_impl, onDestroyed, onDestroyed_super, onDestroyed_impl, getPickupBehavior, getPickupBehavior_super, getPickupBehavior_impl, setPickupBehavior, setPickupBehavior_super, setPickupBehavior_impl, addPart, addPart_super, addPart_impl, setPartInterfaceArray, setPartInterfaceArray_super, setPartInterfaceArray_impl, getPartInterfaceArray, getPartInterfaceArray_super, getPartInterfaceArray_impl, toStringAppend, toStringAppend_super, toStringAppend_impl, toString, toString_super, toString_impl, nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER, groupInterface, readyForExplosion, initWidth, initHeight, initX, initY, initZ, partInterfaceArrayP, pickupBehavior, allBinaryGameLayerManagerP, isDraggable, isDragged, isDropped, rEADYFOREXPLOSION)
+import CollidableCompositeLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNullInstance, getNullInstance_super, getNullInstance_impl, initPosition, initPosition_super, initPosition_impl, initPositionXYZ, initPositionXYZ_super, initPositionXYZ_impl, paint, paint_super, paint_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, getGroupInterface, getGroupInterface_super, getGroupInterface_impl, setGroupInterface, setGroupInterface_super, setGroupInterface_impl, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, isReadyForExplosion, isReadyForExplosion_super, isReadyForExplosion_impl, setReadyForExplosion, setReadyForExplosion_super, setReadyForExplosion_impl, getInitWidth, getInitWidth_super, getInitWidth_impl, getInitHeight, getInitHeight_super, getInitHeight_impl, getInitX, getInitX_super, getInitX_impl, getInitY, getInitY_super, getInitY_impl, up, up_super, up_impl, down, down_super, down_impl, right, right_super, right_impl, left, left_super, left_impl, strafeLeft, strafeLeft_super, strafeLeft_impl, strafeRight, strafeRight_super, strafeRight_impl, fire, fire_super, fire_impl, special1, special1_super, special1_impl, special2, special2_super, special2_impl, special3, special3_super, special3_impl, special4, special4_super, special4_impl, special5, special5_super, special5_impl, upAnalog, upAnalog_super, upAnalog_impl, downAnalog, downAnalog_super, downAnalog_impl, rightAnalog, rightAnalog_super, rightAnalog_impl, leftAnalog, leftAnalog_super, leftAnalog_impl, rightTrigger, rightTrigger_super, rightTrigger_impl, leftTrigger, leftTrigger_super, leftTrigger_impl, onDestroyed, onDestroyed_super, onDestroyed_impl, getPickupBehavior, getPickupBehavior_super, getPickupBehavior_impl, setPickupBehavior, setPickupBehavior_super, setPickupBehavior_impl, addPart, addPart_super, addPart_impl, setPartInterfaceArray, setPartInterfaceArray_super, setPartInterfaceArray_impl, getPartInterfaceArray, getPartInterfaceArray_super, getPartInterfaceArray_impl, toStringAppend, toStringAppend_super, toStringAppend_impl, toString, toString_super, toString_impl, nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER, groupInterface, readyForExplosion, initWidth, initHeight, initX, initY, initZ, partInterfaceArrayP, pickupBehavior, allBinaryGameLayerManagerP, isDraggable, isDragged, isDropped, rEADYFOREXPLOSION)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,11 @@ import qualified CommonStrings -- same package or java.lang
 import qualified AllBinaryGameLayer -- same package or java.lang
 import qualified AllBinaryLayer -- same package or java.lang
 import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified CollidableNeverCollideBehaviorFactory -- org.allbinary.game.collision.CollidableNeverCollideBehaviorFactory
 import qualified DamageableInterface -- org.allbinary.game.combat.damage.DamageableInterface
@@ -62,6 +69,8 @@ import qualified PositionStrings -- org.allbinary.math.PositionStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified SpecialGameInputInterface
+
+default (Int, Int64, Double)
 
 -- implements DestroyableInterface
 -- implements DamageableInterface
@@ -97,6 +106,49 @@ instance Eq CollidableDestroyableDamageableLayer where
 instance JavaObjectClass CollidableDestroyableDamageableLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableCompositeLayer.CollidableCompositeLayer) a => JavaFieldOf.JFieldOf n CollidableDestroyableDamageableLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "groupInterface" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.groupInterface
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "readyForExplosion" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.readyForExplosion
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initWidth" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.initWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initHeight" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.initHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initX" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.initX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initY" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.initY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initZ" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.initZ
+
+instance (a ~ (JavaArray (PartInterface.PartInterface))) => JavaFieldOf.JFieldOf "partInterfaceArrayP" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.partInterfaceArrayP
+
+instance (a ~ (PickupBehavior.PickupBehavior)) => JavaFieldOf.JFieldOf "pickupBehavior" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.pickupBehavior
+
+instance (a ~ (AllBinaryGameLayerManager.AllBinaryGameLayerManager)) => JavaFieldOf.JFieldOf "allBinaryGameLayerManagerP" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.allBinaryGameLayerManagerP
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDraggable" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.isDraggable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDragged" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.isDragged
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDropped" CollidableDestroyableDamageableLayer a where
+    jfieldOf object = object.isDropped
 
 {-# NOINLINE nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER #-}
 nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -172,15 +224,7 @@ newRecord_ = do
 
 initFields_ :: CollidableDestroyableDamageableLayer -> IO ()
 initFields_ this = do
-    jset this.groupInterface (javaNull)
-    jset this.readyForExplosion (False)
-    jset this.initWidth (0)
-    jset this.initHeight (0)
-    jset this.initX (0)
-    jset this.initY (0)
-    jset this.initZ (0)
     jset this.partInterfaceArrayP =<< (PartInterfaceUtil.getZeroArray)
-    jset this.pickupBehavior (javaNull)
     jset this.allBinaryGameLayerManagerP =<< (AllBinaryGameLayerManager.getNullInstance)
     jset this.isDraggable (False)
     jset this.isDragged (False)
@@ -193,7 +237,7 @@ getNullInstance = do
         when ((jget CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (jget ((jio (BasicGroupFactory.getInstance))).nONE_ARRAY) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (RectangleFactory.sINGLETON) (ViewPositionBase.nULL_VIEW_POSITION)))
             jset CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER (assignedValue)
-        pure ((javaCast (jget CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER) :: CollidableDestroyableDamageableLayer))
+        jpure ((javaCast (jget CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER) :: CollidableDestroyableDamageableLayer))
 
 new_4 :: JavaArray (Group.Group) -> String -> Rectangle.Rectangle -> ViewPositionBase.ViewPositionBase -> IO CollidableDestroyableDamageableLayer
 new_4 groupInterface name layerInfo viewPosition = do
@@ -265,7 +309,7 @@ damage_super object_ a1 a2 = (damage_impl (javaCast object_ :: CollidableDestroy
 
 damage_impl :: CollidableDestroyableDamageableLayer -> Int -> Int -> IO (())
 damage_impl this damage damageType = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
         pure ()
 
 
@@ -278,7 +322,7 @@ getDamage_super object_ a1 = (getDamage_impl (javaCast object_ :: CollidableDest
 
 getDamage_impl :: CollidableDestroyableDamageableLayer -> Int -> IO (Int)
 getDamage_impl this damageType = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -290,7 +334,7 @@ isDestroyed_super object_ = (isDestroyed_impl (javaCast object_ :: CollidableDes
 
 isDestroyed_impl :: CollidableDestroyableDamageableLayer -> IO (Bool)
 isDestroyed_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 getGroupInterface :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Group.Group))
@@ -301,7 +345,7 @@ getGroupInterface_super object_ = (getGroupInterface_impl (javaCast object_ :: C
 
 getGroupInterface_impl :: CollidableDestroyableDamageableLayer -> IO (JavaArray (Group.Group))
 getGroupInterface_impl this = do
-        pure ((jget (this).groupInterface))
+        jpure ((jget (this).groupInterface))
 
 
 setGroupInterface :: (JavaObjectClass this_) => this_ -> JavaArray (Group.Group) -> IO (())
@@ -339,7 +383,7 @@ isReadyForExplosion_super object_ = (isReadyForExplosion_impl (javaCast object_ 
 
 isReadyForExplosion_impl :: CollidableDestroyableDamageableLayer -> IO (Bool)
 isReadyForExplosion_impl this = do
-        pure ((jget (this).readyForExplosion))
+        jpure ((jget (this).readyForExplosion))
 
 
 setReadyForExplosion :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -362,7 +406,7 @@ getInitWidth_super object_ = (getInitWidth_impl (javaCast object_ :: CollidableD
 
 getInitWidth_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitWidth_impl this = do
-        pure ((jget (this).initWidth))
+        jpure ((jget (this).initWidth))
 
 
 getInitHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -373,7 +417,7 @@ getInitHeight_super object_ = (getInitHeight_impl (javaCast object_ :: Collidabl
 
 getInitHeight_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitHeight_impl this = do
-        pure ((jget (this).initHeight))
+        jpure ((jget (this).initHeight))
 
 
 getInitX :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -384,7 +428,7 @@ getInitX_super object_ = (getInitX_impl (javaCast object_ :: CollidableDestroyab
 
 getInitX_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitX_impl this = do
-        pure ((jget (this).initX))
+        jpure ((jget (this).initX))
 
 
 getInitY :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -395,7 +439,7 @@ getInitY_super object_ = (getInitY_impl (javaCast object_ :: CollidableDestroyab
 
 getInitY_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitY_impl this = do
-        pure ((jget (this).initY))
+        jpure ((jget (this).initY))
 
 
 -- throws Exception
@@ -633,7 +677,7 @@ getPickupBehavior_super object_ = (getPickupBehavior_impl (javaCast object_ :: C
 
 getPickupBehavior_impl :: CollidableDestroyableDamageableLayer -> IO (PickupBehavior.PickupBehavior)
 getPickupBehavior_impl this = do
-        pure ((jget (this).pickupBehavior))
+        jpure ((jget (this).pickupBehavior))
 
 
 setPickupBehavior :: (JavaObjectClass this_) => this_ -> PickupBehavior.PickupBehavior -> IO (())
@@ -680,7 +724,7 @@ getPartInterfaceArray_super object_ = (getPartInterfaceArray_impl (javaCast obje
 
 getPartInterfaceArray_impl :: CollidableDestroyableDamageableLayer -> IO (JavaArray (PartInterface.PartInterface))
 getPartInterfaceArray_impl this = do
-        pure ((jget (this).partInterfaceArrayP))
+        jpure ((jget (this).partInterfaceArrayP))
 
 
 toStringAppend :: (JavaObjectClass this_) => this_ -> StringMaker.StringMaker -> IO (())
@@ -696,7 +740,7 @@ toStringAppend_impl this stringBuffer = do
         Control.Monad.void (CollidableCompositeLayer.toStringAppend_super this.base stringBuffer)
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
         groupInterfaceArray <- (CollidableDestroyableDamageableLayer.getGroupInterface this)
-        let size = (jlength groupInterfaceArray)
+        size <- jpure ((jlength groupInterfaceArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append stringBuffer (jio (Group.toString ((jindex groupInterfaceArray (index))))))
             Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).cOMMA))
@@ -708,7 +752,7 @@ toStringAppend_impl this stringBuffer = do
         Control.Monad.void (StringMaker.append stringBuffer (CollidableDestroyableDamageableLayer.rEADYFOREXPLOSION))
         Control.Monad.void (StringMaker.appendboolean stringBuffer (jget (this).readyForExplosion))
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.commonStrings)).iNIT))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iNIT))
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).sPACE))
         Control.Monad.void (StringMaker.append stringBuffer (jget (positionStrings).x_LABEL))
         Control.Monad.void (StringMaker.appendint stringBuffer (jget (this).initX))

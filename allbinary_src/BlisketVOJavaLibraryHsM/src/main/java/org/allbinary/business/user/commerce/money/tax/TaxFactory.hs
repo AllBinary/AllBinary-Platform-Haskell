@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TaxFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified DynamicObjectData -- org.allbinary.business.DynamicObjectData
 import qualified StoreFrontInterface -- org.allbinary.business.context.modules.storefront.StoreFrontInterface
 import qualified TaxData -- org.allbinary.business.user.commerce.money.tax.components.TaxData
@@ -53,6 +56,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TaxFactory = TaxFactory
     { header_ :: JavaHeader
@@ -73,6 +80,16 @@ instance Eq TaxFactory where
 instance JavaObjectClass TaxFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.tax.TaxFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TaxFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TaxFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tAXATIONFILENAME" TaxFactory a where
+    jfieldOf object = object.tAXATIONFILENAME
 
 instance_ :: TaxFactory
 {-# NOINLINE instance_ #-}
@@ -92,7 +109,7 @@ newRecord_ = do
     tAXATIONFILENAME <- newIORef ""
     let this = TaxFactory header_ logUtil commonStrings tAXATIONFILENAME
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_2" (\() -> getInstance_2_impl this)
+    jregisterMethod header_ "getInstance_2" (\() -> getInstance_j2_impl this)
     pure this
 
 initFields_ :: TaxFactory -> IO ()
@@ -103,9 +120,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TaxFactory)
-getInstance = do
-        pure (TaxFactory.instance_)
+getInstance_j0 :: IO (TaxFactory)
+getInstance_j0 = do
+        jpure (TaxFactory.instance_)
 
 new_ :: IO TaxFactory
 new_ = do
@@ -121,14 +138,14 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO (TaxModuleInterface.TaxModuleInterface)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: TaxFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO (TaxModuleInterface.TaxModuleInterface)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: TaxFactory))) () a1 a2
 
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO (TaxModuleInterface.TaxModuleInterface)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: TaxFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO (TaxModuleInterface.TaxModuleInterface)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: TaxFactory)) a1 a2
 
-getInstance_2_impl :: TaxFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO (TaxModuleInterface.TaxModuleInterface)
-getInstance_2_impl this abeClientInformation storeFrontInterface = do
+getInstance_j2_impl :: TaxFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO (TaxModuleInterface.TaxModuleInterface)
+getInstance_j2_impl this abeClientInformation storeFrontInterface = do
     javaCatchReturn $ do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jio (URLGLOBALS.getMainPath)))
@@ -142,7 +159,7 @@ getInstance_2_impl this abeClientInformation storeFrontInterface = do
         abPath <- (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) (jget this.tAXATIONFILENAME))
         transformInfoObjectConfigData <- (TransformInfoObjectConfigData.getInstance)
         data_ <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget (transformInfoObjectConfigData).uNCRYPTED_EXTENSION) (jget (transformInfoObjectConfigData).eNCRYPTED_EXTENSION)))) abPath)
-        document <- (DomDocumentHelper.create_1 data_)
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 data_))
         taxNameNodeList <- (Document.getElementsByTagName document (TaxData.nAME))
         forM_ [0 .. (jio (NodeList.getLength taxNameNodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
             node <- (NodeList.item taxNameNodeList index)
@@ -150,14 +167,22 @@ getInstance_2_impl this abeClientInformation storeFrontInterface = do
             if (nodeList /= javaNull) then do
                 classNameNode <- (DomSearchHelper.getNode (DynamicObjectData.nAME) nodeList)
                 if (classNameNode /= javaNull) then do
-                    className <- (DomNodeHelper.getTextNodeValue classNameNode)
-                    javaReturn ((javaCast (jio (AbeFactory.getInstance_2 ((jio (AbeFactory.getInstance))) abeClientInformation className)) :: TaxModuleInterface.TaxModuleInterface))
+                    className <- (DomNodeHelper.getTextNodeValue_j1 classNameNode)
+                    javaReturn ((javaCast (jio (AbeFactory.getInstance_j2 ((jio (AbeFactory.getInstance_j0))) abeClientInformation className)) :: TaxModuleInterface.TaxModuleInterface))
                 else do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAX))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAX))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Class Node Null" this (jget ((jget (this).commonStrings)).gET_INSTANCE))
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAX))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAX))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Tax Name Node Node Children" this (jget ((jget (this).commonStrings)).gET_INSTANCE))
-        pure ((javaCast (jio (SimpleStateTaxModule.new_)) :: TaxModuleInterface.TaxModuleInterface))
+        jpure ((javaCast (jio (SimpleStateTaxModule.new_)) :: TaxModuleInterface.TaxModuleInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TaxFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TaxFactory)) => JArity_TaxFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (StoreFrontInterface.StoreFrontInterface), r_ ~ (TaxModuleInterface.TaxModuleInterface)) => JArity_TaxFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 

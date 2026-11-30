@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ContextConfigurationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data ContextConfigurationInterfaceFactory = ContextConfigurationInterfaceFactory
     { header_ :: JavaHeader
     }
@@ -58,6 +62,7 @@ instance Eq ContextConfigurationInterfaceFactory where
 instance JavaObjectClass ContextConfigurationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfigurationInterfaceFactory"
 
 instance_ :: ContextConfigurationInterfaceFactory
 {-# NOINLINE instance_ #-}
@@ -74,8 +79,8 @@ newRecord_ = do
     header_ <- newJavaHeader
     let this = ContextConfigurationInterfaceFactory header_
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1_overload1" (\() -> getInstance_1_overload1_impl this)
-    jregisterMethod header_ "getInstance_1_overload2" (\() -> getInstance_1_overload2_impl this)
+    jregisterMethod header_ "getInstance_1_overload1" (\() -> getInstance_j1_overload1_impl this)
+    jregisterMethod header_ "getInstance_1_overload2" (\() -> getInstance_j1_overload2_impl this)
     pure this
 
 initFields_ :: ContextConfigurationInterfaceFactory -> IO ()
@@ -83,9 +88,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (ContextConfigurationInterfaceFactory)
-getInstance = do
-        pure (ContextConfigurationInterfaceFactory.instance_)
+getInstance_j0 :: IO (ContextConfigurationInterfaceFactory)
+getInstance_j0 = do
+        jpure (ContextConfigurationInterfaceFactory.instance_)
 
 new_ :: IO ContextConfigurationInterfaceFactory
 new_ = do
@@ -101,39 +106,47 @@ init_ this = do
 
 
 -- Java overloads of getInstance: calls the overload for the types of the arguments
-getInstance_1 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1 this a1
-    | jisInstanceOf a1 (javaNull :: Document.Document) = getInstance_1_overload1 this (javaCast a1 :: Document.Document)
-    | jisInstanceOf a1 (javaNull :: String) = getInstance_1_overload2 this (javaCast a1 :: String)
-    | otherwise = getInstance_1_overload2 this (javaCast a1 :: String)
+getInstance_j1 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1 this a1
+    | jisInstanceOf a1 (javaNull :: Document.Document) = getInstance_j1_overload1 this (javaCast a1 :: Document.Document)
+    | jisInstanceOf a1 (javaNull :: String) = getInstance_j1_overload2 this (javaCast a1 :: String)
+    | otherwise = getInstance_j1_overload2 this (javaCast a1 :: String)
 
 -- throws Exception
-getInstance_1_overload1 :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1_overload1 object_ a1 = jmethod object_ "getInstance_1_overload1" (\() -> (getInstance_1_overload1_impl (javaCast object_ :: ContextConfigurationInterfaceFactory))) () a1
+getInstance_j1_overload1 :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1_overload1 object_ a1 = jmethod object_ "getInstance_1_overload1" (\() -> (getInstance_j1_overload1_impl (javaCast object_ :: ContextConfigurationInterfaceFactory))) () a1
 
-getInstance_1_overload1_super :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1_overload1_super object_ a1 = (getInstance_1_overload1_impl (javaCast object_ :: ContextConfigurationInterfaceFactory)) a1
+getInstance_j1_overload1_super :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1_overload1_super object_ a1 = (getInstance_j1_overload1_impl (javaCast object_ :: ContextConfigurationInterfaceFactory)) a1
 
-getInstance_1_overload1_impl :: ContextConfigurationInterfaceFactory -> Document.Document -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1_overload1_impl this document = do
+getInstance_j1_overload1_impl :: ContextConfigurationInterfaceFactory -> Document.Document -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1_overload1_impl this document = do
         contextConfigurationData <- (ContextConfigurationData.getInstance)
         contextConfigurationNode <- (DomSearchHelper.getNode (jget (contextConfigurationData).nAME) (jio (Document.getChildNodes document)))
-        pure ((javaCast (jio (ContextConfigurationView.getContextConfigurationInterface ((jio (ContextConfigurationView.new_1 contextConfigurationNode))))) :: ContextConfigurationInterface.ContextConfigurationInterface))
+        jpure ((javaCast (jio (ContextConfigurationView.getContextConfigurationInterface ((jio (ContextConfigurationView.new_1 contextConfigurationNode))))) :: ContextConfigurationInterface.ContextConfigurationInterface))
 
 
 -- throws Exception
-getInstance_1_overload2 :: (JavaObjectClass this_) => this_ -> String -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1_overload2 object_ a1 = jmethod object_ "getInstance_1_overload2" (\() -> (getInstance_1_overload2_impl (javaCast object_ :: ContextConfigurationInterfaceFactory))) () a1
+getInstance_j1_overload2 :: (JavaObjectClass this_) => this_ -> String -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1_overload2 object_ a1 = jmethod object_ "getInstance_1_overload2" (\() -> (getInstance_j1_overload2_impl (javaCast object_ :: ContextConfigurationInterfaceFactory))) () a1
 
-getInstance_1_overload2_super :: (JavaObjectClass this_) => this_ -> String -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1_overload2_super object_ a1 = (getInstance_1_overload2_impl (javaCast object_ :: ContextConfigurationInterfaceFactory)) a1
+getInstance_j1_overload2_super :: (JavaObjectClass this_) => this_ -> String -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1_overload2_super object_ a1 = (getInstance_j1_overload2_impl (javaCast object_ :: ContextConfigurationInterfaceFactory)) a1
 
-getInstance_1_overload2_impl :: ContextConfigurationInterfaceFactory -> String -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
-getInstance_1_overload2_impl this contextName = do
+getInstance_j1_overload2_impl :: ContextConfigurationInterfaceFactory -> String -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
+getInstance_j1_overload2_impl this contextName = do
         abPath <- (ContextConfigurationPathUtil.getAbPath contextName)
         contextConfigurationData <- (ContextConfigurationData.getInstance)
         documentString <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget (contextConfigurationData).uNCRYPTED_EXTENSION) (jget (contextConfigurationData).eNCRYPTED_EXTENSION)))) abPath)
-        document <- (DomDocumentHelper.create_1 documentString)
-        (fmap (\value_ -> javaCast value_ :: ContextConfigurationInterface.ContextConfigurationInterface) (ContextConfigurationInterfaceFactory.getInstance_1 this document))
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 documentString))
+        (fmap (\value_ -> javaCast value_ :: ContextConfigurationInterface.ContextConfigurationInterface) (ContextConfigurationInterfaceFactory.getInstance_j1 this document))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_ContextConfigurationInterfaceFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (ContextConfigurationInterfaceFactory)) => JArity_ContextConfigurationInterfaceFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, JavaObjectClass o1, r_ ~ (ContextConfigurationInterface.ContextConfigurationInterface)) => JArity_ContextConfigurationInterfaceFactory_getInstance (this_ -> o1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

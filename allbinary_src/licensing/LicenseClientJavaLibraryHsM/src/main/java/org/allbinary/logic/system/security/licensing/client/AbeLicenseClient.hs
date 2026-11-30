@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbeLicenseClient where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AbeLicenseInterface -- org.allbinary.logic.system.security.lice
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data AbeLicenseClient = AbeLicenseClient
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -61,6 +65,16 @@ instance Eq AbeLicenseClient where
 instance JavaObjectClass AbeLicenseClient where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.client.AbeLicenseClient"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbeLicenseClient a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbeLicenseClient a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINSERVERS" AbeLicenseClient a where
+    jfieldOf object = object.mINSERVERS
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,16 +122,17 @@ get_super object_ a1 = (get_impl (javaCast object_ :: AbeLicenseClient)) a1
 
 get_impl :: AbeLicenseClient -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (AbeLicenseInterface.AbeLicenseInterface)
 get_impl this abeClientInformation = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).gET))
             xmlRpcAbeLicenseClient <- (fmap (\value_ -> javaCast value_ :: XmlRpcAbeClient.XmlRpcAbeClient) (XmlRpcAbeLicenseRetrievalClient.new_1 abeClientInformation))
-            let abeLicenseInterface = (javaCast (jio (XmlRpcAbeClient.get xmlRpcAbeLicenseClient javaNull)) :: AbeLicenseInterface.AbeLicenseInterface)
+            abeLicenseInterface <- jpure ((javaCast (jio (XmlRpcAbeClient.get xmlRpcAbeLicenseClient (javaNull :: JavaObject))) :: AbeLicenseInterface.AbeLicenseInterface))
             licenseId <- (AbeLicenseInterface.getLicenseId abeLicenseInterface)
             servers <- (AbeLicenseInterface.getServers abeLicenseInterface)
-            isNewLicenseId <- newIORef (False :: Bool)
-            isBetterServerList <- newIORef (False :: Bool)
+            isNewLicenseId <- newIORef =<< jpure (False :: Bool)
+            isBetterServerList <- newIORef =<< jpure (False :: Bool)
             stringValidationUtil <- (StringValidationUtil.getInstance)
             when ((jio (StringValidationUtil.isEmpty stringValidationUtil (jio (AbeClientInformationInterface.getLicenseId abeClientInformation)))) && (Prelude.not (jio (AbeClientInformationInterface.isSameId abeClientInformation licenseId)))) $ do
                 jset isNewLicenseId (True)
@@ -130,6 +145,6 @@ get_impl this abeClientInformation = do
                 Control.Monad.void (LicenseInitInfoUtil.write ((jio (LicenseInitInfoUtil.getInstance))) initInfo)
                 Control.Monad.void (AbeClientInformationInterface.init abeClientInformation)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eND) this (jget ((jget (this).commonStrings)).gET))
-            pure (abeLicenseInterface)
+            javaReturn (abeLicenseInterface)
 
 

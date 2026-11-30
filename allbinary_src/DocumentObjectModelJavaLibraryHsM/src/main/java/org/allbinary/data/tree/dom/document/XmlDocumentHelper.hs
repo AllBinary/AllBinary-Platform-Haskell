@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module XmlDocumentHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified CharacterSetData -- org.allbinary.logic.java.characters.Charact
 import qualified Document -- org.w3c.dom.Document
 import qualified InputSource -- org.xml.sax.InputSource
 
+default (Int, Int64, Double)
+
 data XmlDocumentHelper = XmlDocumentHelper
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -68,6 +72,19 @@ instance Eq XmlDocumentHelper where
 instance JavaObjectClass XmlDocumentHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.document.XmlDocumentHelper"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" XmlDocumentHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNDENT_NUMBER" XmlDocumentHelper a where
+    jfieldOf object = object.iNDENT_NUMBER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "indent" XmlDocumentHelper a where
+    jfieldOf object = object.indent
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "ignoreDeclaration" XmlDocumentHelper a where
+    jfieldOf object = object.ignoreDeclaration
 
 instance_ :: XmlDocumentHelper
 {-# NOINLINE instance_ #-}
@@ -83,8 +100,8 @@ newRecord_ = do
     let this = XmlDocumentHelper header_ logUtil iNDENT_NUMBER indent ignoreDeclaration
     jregisterLevel header_ this
     jregisterMethod header_ "init" (\() -> init_impl this)
-    jregisterMethod header_ "createTransformer" (\() -> createTransformer_impl this)
-    jregisterMethod header_ "createTransformer_0" (\() -> createTransformer_0_impl this)
+    jregisterMethod header_ "createTransformer" (\() -> createTransformer_j2_impl this)
+    jregisterMethod header_ "createTransformer_0" (\() -> createTransformer_j0_impl this)
     jregisterMethod header_ "format" (\() -> format_impl this)
     jregisterMethod header_ "formatWithTransformer" (\() -> formatWithTransformer_impl this)
     pure this
@@ -93,14 +110,12 @@ initFields_ :: XmlDocumentHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.iNDENT_NUMBER ("indent-number")
-    jset this.indent (0)
-    jset this.ignoreDeclaration (False)
     pure ()
 
 
 getInstance :: IO (XmlDocumentHelper)
 getInstance = do
-        pure (XmlDocumentHelper.instance_)
+        jpure (XmlDocumentHelper.instance_)
 
 new_ :: IO XmlDocumentHelper
 new_ = do
@@ -129,14 +144,14 @@ init_impl this indent ignoreDeclaration = do
 
 
 -- throws TransformerConfigurationException
-createTransformer :: (JavaObjectClass this_) => this_ -> Int -> Bool -> IO (Transformer.Transformer)
-createTransformer object_ a1 a2 = jmethod object_ "createTransformer" (\() -> (createTransformer_impl (javaCast object_ :: XmlDocumentHelper))) () a1 a2
+createTransformer_j2 :: (JavaObjectClass this_) => this_ -> Int -> Bool -> IO (Transformer.Transformer)
+createTransformer_j2 object_ a1 a2 = jmethod object_ "createTransformer" (\() -> (createTransformer_j2_impl (javaCast object_ :: XmlDocumentHelper))) () a1 a2
 
-createTransformer_super :: (JavaObjectClass this_) => this_ -> Int -> Bool -> IO (Transformer.Transformer)
-createTransformer_super object_ a1 a2 = (createTransformer_impl (javaCast object_ :: XmlDocumentHelper)) a1 a2
+createTransformer_j2_super :: (JavaObjectClass this_) => this_ -> Int -> Bool -> IO (Transformer.Transformer)
+createTransformer_j2_super object_ a1 a2 = (createTransformer_j2_impl (javaCast object_ :: XmlDocumentHelper)) a1 a2
 
-createTransformer_impl :: XmlDocumentHelper -> Int -> Bool -> IO (Transformer.Transformer)
-createTransformer_impl this indent ignoreDeclaration = do
+createTransformer_j2_impl :: XmlDocumentHelper -> Int -> Bool -> IO (Transformer.Transformer)
+createTransformer_j2_impl this indent ignoreDeclaration = do
         booleanFactory <- (BooleanFactory.getInstance)
         transformerFactory <- (TransformerFactory.newInstance)
         Control.Monad.void (TransformerFactory.setAttribute transformerFactory (jget (this).iNDENT_NUMBER) indent)
@@ -144,24 +159,32 @@ createTransformer_impl this indent ignoreDeclaration = do
         Control.Monad.void (Transformer.setOutputProperty transformer (OutputKeys.eNCODING) (jget ((jio (CharacterSetData.getInstance))).uTF_8))
         Control.Monad.void (Transformer.setOutputProperty transformer (OutputKeys.oMIT_XML_DECLARATION) (if ignoreDeclaration then (jget (booleanFactory).yES) else (jget (booleanFactory).nO)))
         Control.Monad.void (Transformer.setOutputProperty transformer (OutputKeys.iNDENT) (jget (booleanFactory).yES))
-        pure (transformer)
+        jpure (transformer)
 
 
 -- throws TransformerConfigurationException
-createTransformer_0 :: (JavaObjectClass this_) => this_ -> IO (Transformer.Transformer)
-createTransformer_0 object_ = jmethod object_ "createTransformer_0" (\() -> (createTransformer_0_impl (javaCast object_ :: XmlDocumentHelper))) ()
+createTransformer_j0 :: (JavaObjectClass this_) => this_ -> IO (Transformer.Transformer)
+createTransformer_j0 object_ = jmethod object_ "createTransformer_0" (\() -> (createTransformer_j0_impl (javaCast object_ :: XmlDocumentHelper))) ()
 
-createTransformer_0_super :: (JavaObjectClass this_) => this_ -> IO (Transformer.Transformer)
-createTransformer_0_super object_ = (createTransformer_0_impl (javaCast object_ :: XmlDocumentHelper))
+createTransformer_j0_super :: (JavaObjectClass this_) => this_ -> IO (Transformer.Transformer)
+createTransformer_j0_super object_ = (createTransformer_j0_impl (javaCast object_ :: XmlDocumentHelper))
 
-createTransformer_0_impl :: XmlDocumentHelper -> IO (Transformer.Transformer)
-createTransformer_0_impl this = do
-        currentIndent <- newIORef (0 :: Int)
-        currentIgnoreDeclaration <- newIORef (False :: Bool)
+createTransformer_j0_impl :: XmlDocumentHelper -> IO (Transformer.Transformer)
+createTransformer_j0_impl this = do
+        currentIndent <- newIORef =<< jpure (0 :: Int)
+        currentIgnoreDeclaration <- newIORef =<< jpure (False :: Bool)
         do -- synchronized
             jset currentIndent ((jget (this).indent))
             jset currentIgnoreDeclaration ((jget (this).ignoreDeclaration))
-        (XmlDocumentHelper.createTransformer this (jget currentIndent) (jget currentIgnoreDeclaration))
+        (XmlDocumentHelper.createTransformer_j2 this (jget currentIndent) (jget currentIgnoreDeclaration))
+
+-- The Java overloads of createTransformer by their parameter count
+class JArity_XmlDocumentHelper_createTransformer f_ where
+    createTransformer :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Bool), r_ ~ (Transformer.Transformer)) => JArity_XmlDocumentHelper_createTransformer (this_ -> a1 -> a2 -> IO r_) where
+    createTransformer = createTransformer_j2
+instance (JavaObjectClass this_, r_ ~ (Transformer.Transformer)) => JArity_XmlDocumentHelper_createTransformer (this_ -> IO r_) where
+    createTransformer = createTransformer_j0
 
 
 -- throws Exception
@@ -173,7 +196,7 @@ format_super object_ a1 = (format_impl (javaCast object_ :: XmlDocumentHelper)) 
 
 format_impl :: XmlDocumentHelper -> String -> IO (String)
 format_impl this xmlString = do
-        (XmlDocumentHelper.formatWithTransformer this xmlString (jio (XmlDocumentHelper.createTransformer_0 this)))
+        (XmlDocumentHelper.formatWithTransformer this xmlString (jio (XmlDocumentHelper.createTransformer_j0 this)))
 
 
 -- throws Exception
@@ -195,7 +218,8 @@ formatWithTransformer_impl this xmlString transformer = do
 -- throws Exception
 toString :: Document.Document -> IO (String)
 toString document = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             domSource <- (DOMSource.new_1 document)
@@ -204,6 +228,6 @@ toString document = do
             copyTransformerFactory <- (TransformerFactory.newInstance)
             copyTransformer <- (TransformerFactory.newTransformer copyTransformerFactory)
             Control.Monad.void (Transformer.transform copyTransformer domSource streamResult)
-            (ByteArrayOutputStream.toString byteArrayOutputStream)
+            javaReturn =<< (ByteArrayOutputStream.toString byteArrayOutputStream)
 
 

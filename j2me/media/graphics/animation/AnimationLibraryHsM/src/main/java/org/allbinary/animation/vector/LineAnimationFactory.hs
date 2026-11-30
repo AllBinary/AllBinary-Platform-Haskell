@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LineAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AnimationInterfaceFactoryInterface -- org.allbinary.animation.A
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data LineAnimationFactory = LineAnimationFactory
     { header_ :: JavaHeader
@@ -55,6 +59,10 @@ instance Eq LineAnimationFactory where
 instance JavaObjectClass LineAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.vector.LineAnimationFactory"
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" LineAnimationFactory a where
+    jfieldOf object = object.basicColor
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,7 +83,6 @@ newRecord_ = do
 
 initFields_ :: LineAnimationFactory -> IO ()
 initFields_ this = do
-    jset this.basicColor (javaNull)
     pure ()
 
 new_1 :: BasicColor.BasicColor -> IO LineAnimationFactory

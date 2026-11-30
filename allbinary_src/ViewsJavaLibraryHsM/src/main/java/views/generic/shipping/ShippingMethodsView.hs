@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.generic.shipping
 module ShippingMethodsView (module ShippingMethodsView, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, toXmlNode, toXmlNode_super, toXmlNode_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, logUtil, shippingMethods, storeFrontInterface)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, toXmlNode, toXmlNode_super, toXmlNode_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, logUtil, shippingMethods, storeFrontInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -58,6 +60,10 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data ShippingMethodsView = ShippingMethodsView
@@ -80,6 +86,19 @@ instance Eq ShippingMethodsView where
 instance JavaObjectClass ShippingMethodsView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.shipping.ShippingMethodsView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n ShippingMethodsView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ShippingMethodsView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ShippingMethods.ShippingMethods)) => JavaFieldOf.JFieldOf "shippingMethods" ShippingMethodsView a where
+    jfieldOf object = object.shippingMethods
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" ShippingMethodsView a where
+    jfieldOf object = object.storeFrontInterface
 
 newRecord_ :: IO ShippingMethodsView
 newRecord_ = do
@@ -99,8 +118,6 @@ newRecord_ = do
 initFields_ :: ShippingMethodsView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.shippingMethods (javaNull)
-    jset this.storeFrontInterface (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO ShippingMethodsView
@@ -130,26 +147,27 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: ShippingMethod
 
 toXmlNode_impl :: ShippingMethodsView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).xSLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).xSLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).fAILURE) this "toXmlNode" e)
             javaThrow (e)
             ) $ do
             shippingMethodsNode <- (Document.createElement document (ShippingMethodsData.sHIPPINGMETHODSORDERSUMMARIES))
             order <- (WeblisketSession.getOrder ((jio (HttpStoreComponentView.getWeblisketSession this))))
             basket <- (OrderInterface.getBasket ((jio (WeblisketSession.getOrder ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
-            shippingAddressesEntityInterface <- (fmap (\value_ -> javaCast value_ :: StreetAddressesEntityInterface.StreetAddressesEntityInterface) (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
+            shippingAddressesEntityInterface <- (fmap (\value_ -> javaCast value_ :: StreetAddressesEntityInterface.StreetAddressesEntityInterface) (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
             streetAddress <- (StreetAddressesEntityInterface.getDefault shippingAddressesEntityInterface)
-            shippingVector <- (ShippingMethods.get ((jget (this).shippingMethods)))
+            shippingVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (ShippingMethods.get ((jget (this).shippingMethods))))
             size <- (BasicArrayList.size shippingVector)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 shippingMethodNode <- (Document.createElement document (ShippingMethodsData.sHIPPINGMETHODORDERSUMMARY))
-                let shipping = (javaCast (jio (BasicArrayList.get shippingVector index)) :: ShippingInterface.ShippingInterface)
-                let shippingView = (javaCast shipping :: DomNodeInterface.DomNodeInterface)
+                shipping <- jpure ((javaCast (jio (BasicArrayList.get shippingVector index)) :: ShippingInterface.ShippingInterface))
+                shippingView <- jpure ((javaCast shipping :: DomNodeInterface.DomNodeInterface))
                 Control.Monad.void (Node.appendChild shippingMethodNode (jio (DomNodeInterface.toXmlNode shippingView document)))
                 shippingCost <- (ShippingInterface.getCost shipping order)
                 subTotal <- (BasketInterface.getSubTotal basket)
-                taxRate <- (TaxFactory.getTaxRate ((jio (TaxFactory.getInstance_2 ((jio (TaxFactory.getInstance))) (jget (this).base.base.abeClientInformation) (jget this.storeFrontInterface)))) streetAddress (jget this.storeFrontInterface))
+                taxRate <- (TaxFactory.getTaxRate ((jio (TaxFactory.getInstance_j2 ((jio (TaxFactory.getInstance_j0))) (jget (this).base.base.abeClientInformation) (jget this.storeFrontInterface)))) streetAddress (jget this.storeFrontInterface))
                 tax <- (Money.new_)
                 total <- (Money.new_)
                 Control.Monad.void (Money.add total (jio (Money.toString shippingCost)))
@@ -157,14 +175,14 @@ toXmlNode_impl this document = do
                 Control.Monad.void (Money.add tax (jio (Money.toString total)))
                 Control.Monad.void (Money.multiply tax taxRate)
                 Control.Monad.void (Money.add total (jio (Money.toString tax)))
-                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodsData.sHIPPINGCOST) (jio (Money.toString shippingCost)))))
-                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodsData.tAXRATE) (javaToString taxRate))))
-                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodsData.sUBTOTAL) (jio (Money.toString subTotal)))))
-                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodsData.tAX) (jio (Money.toString tax)))))
-                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (ShippingMethodsData.tOTAL) (jio (Money.toString total)))))
-                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_3 document (jget ((jio (EntryData.getInstance))).dEFAULT) (jio (ShippingInterface.getName ((jio (ShippingMethods.getDefault ((jget (this).shippingMethods))))))))))
+                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodsData.sHIPPINGCOST) (jio (Money.toString shippingCost)))))
+                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodsData.tAXRATE) (javaToString taxRate))))
+                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodsData.sUBTOTAL) (jio (Money.toString subTotal)))))
+                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodsData.tAX) (jio (Money.toString tax)))))
+                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (ShippingMethodsData.tOTAL) (jio (Money.toString total)))))
+                Control.Monad.void (Node.appendChild shippingMethodNode (jio (ModDomHelper.createNameValueNodes_j3 document (jget ((jio (EntryData.getInstance))).dEFAULT) (jio (ShippingInterface.getName ((jio (ShippingMethods.getDefault ((jget (this).shippingMethods))))))))))
                 Control.Monad.void (Node.appendChild shippingMethodsNode shippingMethodNode)
-            pure (shippingMethodsNode)
+            javaReturn (shippingMethodsNode)
 
 
 addDomNodeInterfaces :: (JavaObjectClass this_) => this_ -> IO (())
@@ -187,13 +205,14 @@ view_super object_ = (view_impl (javaCast object_ :: ShippingMethodsView))
 
 view_impl :: ShippingMethodsView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to view ShippingMethods"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to view ShippingMethods")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             Control.Monad.void (ShippingMethodsView.addDomNodeInterfaces this)
-            (HttpStoreComponentView.view_super this.base)
+            javaReturn =<< (HttpStoreComponentView.view_super this.base)
 
 

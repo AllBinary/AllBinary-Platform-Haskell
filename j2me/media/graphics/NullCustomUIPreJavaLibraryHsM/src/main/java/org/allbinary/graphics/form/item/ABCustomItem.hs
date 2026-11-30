@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.form.item
 module ABCustomItem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFac
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data ABCustomItem = ABCustomItem
     { header_ :: JavaHeader
     }
@@ -43,6 +47,7 @@ instance Eq ABCustomItem where
 instance JavaObjectClass ABCustomItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.ABCustomItem"
 
 {-# NOINLINE nULL_CUSTOM_ITEM #-}
 nULL_CUSTOM_ITEM = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -83,7 +88,7 @@ getNullInstance = do
         when ((jget ABCustomItem.nULL_CUSTOM_ITEM) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_3 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset ABCustomItem.nULL_CUSTOM_ITEM (assignedValue)
-        pure ((javaCast (jget ABCustomItem.nULL_CUSTOM_ITEM) :: ABCustomItem))
+        jpure ((javaCast (jget ABCustomItem.nULL_CUSTOM_ITEM) :: ABCustomItem))
 
 new_3 :: String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO ABCustomItem
 new_3 label backgroundBasicColor foregroundBasicColor = do
@@ -139,7 +144,7 @@ isFocusable_super object_ = (isFocusable_impl (javaCast object_ :: ABCustomItem)
 
 isFocusable_impl :: ABCustomItem -> IO (Bool)
 isFocusable_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getLabel :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -150,7 +155,7 @@ getLabel_super object_ = (getLabel_impl (javaCast object_ :: ABCustomItem))
 
 getLabel_impl :: ABCustomItem -> IO (String)
 getLabel_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 setLabel :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -172,7 +177,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: ABCustomItem))
 
 getHeight_impl :: ABCustomItem -> IO (Int)
 getHeight_impl this = do
-        pure (0)
+        jpure (0)
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -194,7 +199,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: ABCustomItem))
 
 getValue_impl :: ABCustomItem -> IO (Float)
 getValue_impl this = do
-        pure (0.0)
+        jpure (0.0)
 
 
 setValue :: (JavaObjectClass this_) => this_ -> Float -> IO (())
@@ -216,7 +221,7 @@ getMinimumWidth_super object_ = (getMinimumWidth_impl (javaCast object_ :: ABCus
 
 getMinimumWidth_impl :: ABCustomItem -> IO (Int)
 getMinimumWidth_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getMinimumHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -227,7 +232,7 @@ getMinimumHeight_super object_ = (getMinimumHeight_impl (javaCast object_ :: ABC
 
 getMinimumHeight_impl :: ABCustomItem -> IO (Int)
 getMinimumHeight_impl this = do
-        pure (0)
+        jpure (0)
 
 
 preMeasurement :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module UpgradableWideRTSLayerPaintable (module UpgradableWideRTSLayerPaintable, module RTSLayerCompositePaintable) where
 
-import RTSLayerCompositePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, update, update_super, update_impl, paint, paint_super, paint_impl, setCost, setCost_super, setCost_impl, getCost, getCost_super, getCost_impl, cost)
+import RTSLayerCompositePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, update, update_super, update_impl, paint, paint_super, paint_impl, setCost, setCost_super, setCost_impl, getCost, getCost_super, getCost_impl, cost)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,11 +36,14 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified UpgradableRTSLayerHudPaintable -- same package or java.lang
 import qualified RTSLayer -- same package or java.lang
+import qualified SelectionHudPaintable -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified RTSLayerCompositePaintable
+
+default (Int, Int64, Double)
 
 data UpgradableWideRTSLayerPaintable = UpgradableWideRTSLayerPaintable
     { header_ :: JavaHeader
@@ -58,6 +63,13 @@ instance Eq UpgradableWideRTSLayerPaintable where
 instance JavaObjectClass UpgradableWideRTSLayerPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.UpgradableWideRTSLayerPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSLayerCompositePaintable.RTSLayerCompositePaintable) a => JavaFieldOf.JFieldOf n UpgradableWideRTSLayerPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cost" UpgradableWideRTSLayerPaintable a where
+    jfieldOf object = object.cost
 
 newRecord_ :: IO UpgradableWideRTSLayerPaintable
 newRecord_ = do
@@ -112,7 +124,7 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: UpgradableWideRTSLayer
 
 paint_impl :: UpgradableWideRTSLayerPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (Graphics.drawString graphics (jio (UpgradableWideRTSLayerPaintable.getCost this)) (jget ((jget (this).base.upgradableRTSLayerHudPaintable)).base.textX) (jget ((jget (this).base.upgradableRTSLayerHudPaintable)).costY) 0)
+        Control.Monad.void (Graphics.drawString graphics (jio (UpgradableWideRTSLayerPaintable.getCost this)) (jget (javaCast ((jget (this).base.upgradableRTSLayerHudPaintable)) :: SelectionHudPaintable.SelectionHudPaintable).textX) (jget ((jget (this).base.upgradableRTSLayerHudPaintable)).costY) 0)
         pure ()
 
 
@@ -136,6 +148,6 @@ getCost_super object_ = (getCost_impl (javaCast object_ :: UpgradableWideRTSLaye
 
 getCost_impl :: UpgradableWideRTSLayerPaintable -> IO (String)
 getCost_impl this = do
-        pure ((jget (this).cost))
+        jpure ((jget (this).cost))
 
 

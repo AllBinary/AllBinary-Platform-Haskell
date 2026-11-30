@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShapeType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ShapeType = ShapeType
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq ShapeType where
 instance JavaObjectClass ShapeType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.ShapeType"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ShapeType a where
+    jfieldOf object = object.name
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -67,7 +75,6 @@ newRecord_ = do
 
 initFields_ :: ShapeType -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
     pure ()
 
 new_1 :: String -> IO ShapeType
@@ -91,6 +98,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: ShapeType))
 
 getName_impl :: ShapeType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

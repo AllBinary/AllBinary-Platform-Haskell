@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DemoLimitedCommandTextItemArrayFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommandTextItemArrayFactory -- org.allbinary.graphics.form.item.CommandTextItemArrayFactory
 import qualified LimitCommandsVisitor -- org.allbinary.graphics.form.item.LimitCommandsVisitor
+
+default (Int, Int64, Double)
 
 data DemoLimitedCommandTextItemArrayFactory = DemoLimitedCommandTextItemArrayFactory
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq DemoLimitedCommandTextItemArrayFactory where
 instance JavaObjectClass DemoLimitedCommandTextItemArrayFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.DemoLimitedCommandTextItemArrayFactory"
+
+instance (a ~ (CommandTextItemArrayFactory.CommandTextItemArrayFactory)) => JavaFieldOf.JFieldOf "commandTextItemArrayFactory" DemoLimitedCommandTextItemArrayFactory a where
+    jfieldOf object = object.commandTextItemArrayFactory
 
 instance_ :: DemoLimitedCommandTextItemArrayFactory
 {-# NOINLINE instance_ #-}
@@ -89,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (DemoLimitedCommandTextItemArrayFactory)
 getInstance = do
-        pure (DemoLimitedCommandTextItemArrayFactory.instance_)
+        jpure (DemoLimitedCommandTextItemArrayFactory.instance_)
 
 
 getCommandTextItemArrayFactory :: (JavaObjectClass this_) => this_ -> IO (CommandTextItemArrayFactory.CommandTextItemArrayFactory)
@@ -100,6 +108,6 @@ getCommandTextItemArrayFactory_super object_ = (getCommandTextItemArrayFactory_i
 
 getCommandTextItemArrayFactory_impl :: DemoLimitedCommandTextItemArrayFactory -> IO (CommandTextItemArrayFactory.CommandTextItemArrayFactory)
 getCommandTextItemArrayFactory_impl this = do
-        pure ((jget (this).commandTextItemArrayFactory))
+        jpure ((jget (this).commandTextItemArrayFactory))
 
 

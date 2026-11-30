@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input
 module SelectedRTSLayersPlayerGameInput (module SelectedRTSLayersPlayerGameInput, module PlayerGameInput) where
 
-import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, isSelected, isSelected_super, isSelected_impl, upgrade, upgrade_super, upgrade_impl, downgrade, downgrade_super, downgrade_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInputKey, processInputKey_super, processInputKey_impl, processInput, processInput_super, processInput_impl, getSelectedBasicArrayList, getSelectedBasicArrayList_super, getSelectedBasicArrayList_impl, addSelectedRTSLayer, addSelectedRTSLayer_super, addSelectedRTSLayer_impl, setSelectedRTSLayer, setSelectedRTSLayer_super, setSelectedRTSLayer_impl, getLastSelectedRtsLayer, getLastSelectedRtsLayer_super, getLastSelectedRtsLayer_impl, selectAllPreselected, selectAllPreselected_super, selectAllPreselected_impl, deselectAllPreselected, deselectAllPreselected_super, deselectAllPreselected_impl, deselectAll, deselectAll_super, deselectAll_impl, isAnyRTSLayerSelected, isAnyRTSLayerSelected_super, isAnyRTSLayerSelected_impl, getPaintSelectedRTSLayersList, getPaintSelectedRTSLayersList_super, getPaintSelectedRTSLayersList_impl, getPreSelectedRTSLayersList, getPreSelectedRTSLayersList_super, getPreSelectedRTSLayersList_impl, inputProcessorArray, list, isSingleKeyProcessing, selectedRTSLayersList, preSelectedRTSLayersList, paintSelectedRTSLayersList, rtsPlayerLayerInterface, selectRTSLayerVisitorInterface, upgradeGameNotificationEvent, noMoneyGameNotificationEvent, downgradeGameNotificationEvent)
+import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, isSelected, isSelected_super, isSelected_impl, upgrade, upgrade_super, upgrade_impl, downgrade, downgrade_super, downgrade_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInputKey, processInputKey_super, processInputKey_impl, processInput, processInput_super, processInput_impl, getSelectedBasicArrayList, getSelectedBasicArrayList_super, getSelectedBasicArrayList_impl, addSelectedRTSLayer, addSelectedRTSLayer_super, addSelectedRTSLayer_impl, setSelectedRTSLayer, setSelectedRTSLayer_super, setSelectedRTSLayer_impl, getLastSelectedRtsLayer, getLastSelectedRtsLayer_super, getLastSelectedRtsLayer_impl, selectAllPreselected, selectAllPreselected_super, selectAllPreselected_impl, deselectAllPreselected, deselectAllPreselected_super, deselectAllPreselected_impl, deselectAll, deselectAll_super, deselectAll_impl, isAnyRTSLayerSelected, isAnyRTSLayerSelected_super, isAnyRTSLayerSelected_impl, getPaintSelectedRTSLayersList, getPaintSelectedRTSLayersList_super, getPaintSelectedRTSLayersList_impl, getPreSelectedRTSLayersList, getPreSelectedRTSLayersList_super, getPreSelectedRTSLayersList_impl, inputProcessorArray, list, isSingleKeyProcessing, selectedRTSLayersList, preSelectedRTSLayersList, paintSelectedRTSLayersList, rtsPlayerLayerInterface, selectRTSLayerVisitorInterface, upgradeGameNotificationEvent, noMoneyGameNotificationEvent, downgradeGameNotificationEvent)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,16 @@ import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified GameInputStrings -- same package or java.lang
 import qualified GameInput -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified RTSGameStrings -- org.allbinary.game.layer.RTSGameStrings
 import qualified RTSLayer -- org.allbinary.game.layer.RTSLayer
@@ -72,6 +84,8 @@ import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.ma
 import qualified GeographicMapCompositeInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCompositeInterface
 import qualified PlayerGameInput
 
+default (Int, Int64, Double)
+
 data SelectedRTSLayersPlayerGameInput = SelectedRTSLayersPlayerGameInput
     { header_ :: JavaHeader
     , base :: PlayerGameInput.PlayerGameInput
@@ -100,6 +114,43 @@ instance Eq SelectedRTSLayersPlayerGameInput where
 instance JavaObjectClass SelectedRTSLayersPlayerGameInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.SelectedRTSLayersPlayerGameInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlayerGameInput.PlayerGameInput) a => JavaFieldOf.JFieldOf n SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "inputProcessorArray" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.inputProcessorArray
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.list
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSingleKeyProcessing" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.isSingleKeyProcessing
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "selectedRTSLayersList" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.selectedRTSLayersList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "preSelectedRTSLayersList" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.preSelectedRTSLayersList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "paintSelectedRTSLayersList" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.paintSelectedRTSLayersList
+
+instance (a ~ (RTSPlayerLayerInterface.RTSPlayerLayerInterface)) => JavaFieldOf.JFieldOf "rtsPlayerLayerInterface" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.rtsPlayerLayerInterface
+
+instance (a ~ (Visitor.Visitor)) => JavaFieldOf.JFieldOf "selectRTSLayerVisitorInterface" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.selectRTSLayerVisitorInterface
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "upgradeGameNotificationEvent" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.upgradeGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "noMoneyGameNotificationEvent" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.noMoneyGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "downgradeGameNotificationEvent" SelectedRTSLayersPlayerGameInput a where
+    jfieldOf object = object.downgradeGameNotificationEvent
 
 newRecord_ :: IO SelectedRTSLayersPlayerGameInput
 newRecord_ = do
@@ -140,16 +191,10 @@ newRecord_ = do
 initFields_ :: SelectedRTSLayersPlayerGameInput -> IO ()
 initFields_ this = do
     jset this.inputProcessorArray ((jnewArray ((jget ((jio (InputFactory.getInstance))).mAX)) javaNull))
-    jset this.list (javaNull)
     jset this.isSingleKeyProcessing (((jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (InputFeatureFactory.getInstance))).sINGLE_KEY_REPEAT_PRESS)))) || (jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (InputFeatureFactory.getInstance))).sINGLE_KEY_PRESS))))))
     jset this.selectedRTSLayersList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.preSelectedRTSLayersList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.paintSelectedRTSLayersList =<< (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
-    jset this.rtsPlayerLayerInterface (javaNull)
-    jset this.selectRTSLayerVisitorInterface (javaNull)
-    jset this.upgradeGameNotificationEvent (javaNull)
-    jset this.noMoneyGameNotificationEvent (javaNull)
-    jset this.downgradeGameNotificationEvent (javaNull)
     pure ()
 
 new_5 :: RTSLayerInfoPaintable.RTSLayerInfoPaintable -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> BasicArrayList.BasicArrayList -> Int -> SelectRTSLayerVisitorFactoryInterface.SelectRTSLayerVisitorFactoryInterface -> IO SelectedRTSLayersPlayerGameInput
@@ -188,8 +233,8 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 
 setAllBinaryGameLayerManager_impl :: SelectedRTSLayersPlayerGameInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
-        let geographicMapCompositeInterface = (javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).upgradeGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).noMoneyGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).downgradeGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
@@ -206,9 +251,9 @@ isSelected_impl :: SelectedRTSLayersPlayerGameInput -> RTSLayer.RTSLayer -> IO (
 isSelected_impl this rtsLayer = do
     javaCatchReturn $ do
         if (jio (BasicArrayList.contains ((jget (this).selectedRTSLayersList)) rtsLayer)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -220,9 +265,9 @@ upgrade_super object_ = (upgrade_impl (javaCast object_ :: SelectedRTSLayersPlay
 
 upgrade_impl :: SelectedRTSLayersPlayerGameInput -> IO (())
 upgrade_impl this = do
-        anyChanged <- newIORef (False :: Bool)
+        anyChanged <- newIORef =<< jpure (False :: Bool)
         forM_ [((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1), ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) index)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) index)) :: RTSLayer.RTSLayer))
             when (jio (RTSLayer.isUpgradeable rtsLayer)) $ do
                 capital <- (RTSPlayerLayerInterface.getCapital ((jget (this).rtsPlayerLayerInterface)))
                 upgradeCost <- (RTSLayer.getUpgradeCost rtsLayer)
@@ -238,7 +283,7 @@ upgrade_impl this = do
                     when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))))) $ do
                         Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).noMoneyGameNotificationEvent)))
         when (jget anyChanged) $ do
-            let rtsPlayerGameInput = ((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput ((jget (this).rtsPlayerLayerInterface)))) :: RTSPlayerGameInput.RTSPlayerGameInput))
+            rtsPlayerGameInput <- jpure (((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput ((jget (this).rtsPlayerLayerInterface)))) :: RTSPlayerGameInput.RTSPlayerGameInput)))
             Control.Monad.void (RTSPlayerGameInput.updatePaintable rtsPlayerGameInput)
         pure ()
 
@@ -252,10 +297,10 @@ downgrade_super object_ = (downgrade_impl (javaCast object_ :: SelectedRTSLayers
 
 downgrade_impl :: SelectedRTSLayersPlayerGameInput -> IO (())
 downgrade_impl this = do
-        anyChanged <- newIORef (False :: Bool)
+        anyChanged <- newIORef =<< jpure (False :: Bool)
         index <- newIORef =<< (BasicArrayList.size ((jget (this).selectedRTSLayersList)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) (jget index))) :: RTSLayer.RTSLayer)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) (jget index))) :: RTSLayer.RTSLayer))
             when (jio (RTSLayer.isDowngradeable rtsLayer)) $ do
                 jset anyChanged (True)
                 Control.Monad.void (RTSPlayerLayerInterface.add ((jget (this).rtsPlayerLayerInterface)) (jio (DowngradeSound.getInstance)))
@@ -266,7 +311,7 @@ downgrade_impl this = do
                 when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))))) $ do
                     Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).downgradeGameNotificationEvent)))
         when (jget anyChanged) $ do
-            let rtsPlayerGameInput = ((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput ((jget (this).rtsPlayerLayerInterface)))) :: RTSPlayerGameInput.RTSPlayerGameInput))
+            rtsPlayerGameInput <- jpure (((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput ((jget (this).rtsPlayerLayerInterface)))) :: RTSPlayerGameInput.RTSPlayerGameInput)))
             Control.Monad.void (RTSPlayerGameInput.updatePaintable rtsPlayerGameInput)
         pure ()
 
@@ -310,13 +355,13 @@ processInput_super object_ a1 = (processInput_impl (javaCast object_ :: Selected
 
 processInput_impl :: SelectedRTSLayersPlayerGameInput -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processInput_impl this layerManager = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.gameInputStrings)).pROCESS_INPUT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).pROCESS_INPUT) e)
             ) $ do
             size <- (BasicArrayList.size ((jget (this).list)))
-            key <- newIORef (0 :: Int)
+            key <- newIORef =<< jpure (0 :: Int)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let gameKeyEvent = (javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: GameKeyEvent.GameKeyEvent)
+                gameKeyEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: GameKeyEvent.GameKeyEvent))
                 assignedValue <- (GameKeyEvent.getKey gameKeyEvent)
                 jset key (assignedValue)
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.processInputKey this (jget key))
@@ -335,7 +380,7 @@ getSelectedBasicArrayList_super object_ = (getSelectedBasicArrayList_impl (javaC
 
 getSelectedBasicArrayList_impl :: SelectedRTSLayersPlayerGameInput -> IO (BasicArrayList.BasicArrayList)
 getSelectedBasicArrayList_impl this = do
-        pure ((jget (this).selectedRTSLayersList))
+        jpure ((jget (this).selectedRTSLayersList))
 
 
 addSelectedRTSLayer :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (())
@@ -370,7 +415,7 @@ setSelectedRTSLayer_impl this selectedLayer = do
         Control.Monad.void (StringMaker.append stringBuffer "Selected Layer: ")
         when (selectedLayer /= javaNull) $ do
             Control.Monad.void (StringMaker.append stringBuffer (jio (CollidableDestroyableDamageableLayer.getName selectedLayer)))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "setSelectedRTSLayer")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this "setSelectedRTSLayer")
         assignedValue <- (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
         jset (this).paintSelectedRTSLayersList (assignedValue)
         Control.Monad.void (Visitor.visit ((jget (this).selectRTSLayerVisitorInterface)) selectedLayer)
@@ -380,7 +425,7 @@ setSelectedRTSLayer_impl this selectedLayer = do
             tempList <- (SelectedRTSLayersPlayerGameInput.getPreSelectedRTSLayersList this)
             jset (this).preSelectedRTSLayersList ((jget (this).selectedRTSLayersList))
             jset (this).selectedRTSLayersList (tempList)
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Preselected: "))) (jio (BasicArrayList.toString ((jget (this).preSelectedRTSLayersList))))))))) this "setSelectedRTSLayer")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Preselected: "))) (jio (BasicArrayList.toString ((jget (this).preSelectedRTSLayersList))))))))) this "setSelectedRTSLayer")
         when (selectedLayer /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).selectedRTSLayersList)) selectedLayer)
         jset (this).paintSelectedRTSLayersList ((jget (this).selectedRTSLayersList))
@@ -413,9 +458,9 @@ selectAllPreselected_impl this = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "Select all Preselected: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (BasicArrayList.toString ((jget (this).preSelectedRTSLayersList)))))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "selectAllPreselected")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this "selectAllPreselected")
         forM_ [((jio (BasicArrayList.size ((jget (this).preSelectedRTSLayersList)))) - 1), ((jio (BasicArrayList.size ((jget (this).preSelectedRTSLayersList)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get ((jget (this).preSelectedRTSLayersList)) index)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).preSelectedRTSLayersList)) index)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.select rtsLayer)
         pure ()
 
@@ -431,9 +476,9 @@ deselectAllPreselected_impl this = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "Deselect all Preselected: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (BasicArrayList.toString ((jget (this).preSelectedRTSLayersList)))))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "deselectAllPreselected")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this "deselectAllPreselected")
         forM_ [((jio (BasicArrayList.size ((jget (this).preSelectedRTSLayersList)))) - 1), ((jio (BasicArrayList.size ((jget (this).preSelectedRTSLayersList)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get ((jget (this).preSelectedRTSLayersList)) index)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).preSelectedRTSLayersList)) index)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.deselect rtsLayer)
         Control.Monad.void (BasicArrayList.clear ((jget (this).preSelectedRTSLayersList)))
         pure ()
@@ -448,7 +493,7 @@ deselectAll_super object_ = (deselectAll_impl (javaCast object_ :: SelectedRTSLa
 deselectAll_impl :: SelectedRTSLayersPlayerGameInput -> IO (())
 deselectAll_impl this = do
         forM_ [((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1), ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) index)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) index)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.deselect rtsLayer)
         pure ()
 
@@ -463,8 +508,8 @@ isAnyRTSLayerSelected_impl :: SelectedRTSLayersPlayerGameInput -> IO (Bool)
 isAnyRTSLayerSelected_impl this = do
     javaCatchReturn $ do
         when ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) == 0) $ do
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 getPaintSelectedRTSLayersList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -475,7 +520,7 @@ getPaintSelectedRTSLayersList_super object_ = (getPaintSelectedRTSLayersList_imp
 
 getPaintSelectedRTSLayersList_impl :: SelectedRTSLayersPlayerGameInput -> IO (BasicArrayList.BasicArrayList)
 getPaintSelectedRTSLayersList_impl this = do
-        pure ((jget (this).paintSelectedRTSLayersList))
+        jpure ((jget (this).paintSelectedRTSLayersList))
 
 
 getPreSelectedRTSLayersList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -486,6 +531,6 @@ getPreSelectedRTSLayersList_super object_ = (getPreSelectedRTSLayersList_impl (j
 
 getPreSelectedRTSLayersList_impl :: SelectedRTSLayersPlayerGameInput -> IO (BasicArrayList.BasicArrayList)
 getPreSelectedRTSLayersList_impl this = do
-        pure ((jget (this).preSelectedRTSLayersList))
+        jpure ((jget (this).preSelectedRTSLayersList))
 
 

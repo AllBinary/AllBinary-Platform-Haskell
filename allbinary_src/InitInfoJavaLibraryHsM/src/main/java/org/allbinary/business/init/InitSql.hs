@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitSql where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,6 +59,8 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data InitSql = InitSql
     { header_ :: JavaHeader
     , stringUtil :: IORef (StringUtil.StringUtil)
@@ -96,6 +100,76 @@ instance Eq InitSql where
 instance JavaObjectClass InitSql where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.InitSql"
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" InitSql a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" InitSql a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (SqlTypeStrings.SqlTypeStrings)) => JavaFieldOf.JFieldOf "sqlTypeStrings" InitSql a where
+    jfieldOf object = object.sqlTypeStrings
+
+instance (a ~ (SqlStrings.SqlStrings)) => JavaFieldOf.JFieldOf "sqlStrings" InitSql a where
+    jfieldOf object = object.sqlStrings
+
+instance (a ~ (StdUtil.StdUtil)) => JavaFieldOf.JFieldOf "stdUtil" InitSql a where
+    jfieldOf object = object.stdUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSERT" InitSql a where
+    jfieldOf object = object.iNSERT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATE" InitSql a where
+    jfieldOf object = object.uPDATE
+
+instance (a ~ (DbConnectionInfo.DbConnectionInfo)) => JavaFieldOf.JFieldOf "databaseConnectionInfoInterface" InitSql a where
+    jfieldOf object = object.databaseConnectionInfoInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userid" InitSql a where
+    jfieldOf object = object.userid
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "password" InitSql a where
+    jfieldOf object = object.password
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" InitSql a where
+    jfieldOf object = object.tableName
+
+instance (a ~ (Connection.Connection)) => JavaFieldOf.JFieldOf "conn" InitSql a where
+    jfieldOf object = object.conn
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "useridAndPassword" InitSql a where
+    jfieldOf object = object.useridAndPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUCCESS_SQL_STATEMENT" InitSql a where
+    jfieldOf object = object.sUCCESS_SQL_STATEMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fAILED_SQL_STATEMENT" InitSql a where
+    jfieldOf object = object.fAILED_SQL_STATEMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNIT_SQL" InitSql a where
+    jfieldOf object = object.iNIT_SQL
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InitSql a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUAL_QUOTE" InitSql a where
+    jfieldOf object = object.eQUAL_QUOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_GET_ROW" InitSql a where
+    jfieldOf object = object.mETHOD_GET_ROW
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_UPDATE_WHERE" InitSql a where
+    jfieldOf object = object.mETHOD_UPDATE_WHERE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rOW_VALUE_LABEL" InitSql a where
+    jfieldOf object = object.rOW_VALUE_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_RESULTS_IN_RESULT_SET" InitSql a where
+    jfieldOf object = object.nO_RESULTS_IN_RESULT_SET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSERT_END" InitSql a where
+    jfieldOf object = object.iNSERT_END
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -154,12 +228,6 @@ initFields_ this = do
     jset this.stdUtil =<< (StdUtil.getInstance)
     jset this.iNSERT ("insert")
     jset this.uPDATE ("update")
-    jset this.databaseConnectionInfoInterface (javaNull)
-    jset this.userid ("")
-    jset this.password ("")
-    jset this.tableName ("")
-    jset this.conn (javaNull)
-    jset this.useridAndPassword (False)
     jset this.sUCCESS_SQL_STATEMENT ("Success\nSQL Statement: ")
     jset this.fAILED_SQL_STATEMENT ("Failed\nSQL Statement: ")
     jset this.iNIT_SQL ("InitSql")
@@ -217,17 +285,18 @@ createTable_super object_ a1 = (createTable_impl (javaCast object_ :: InitSql)) 
 
 createTable_impl :: InitSql -> String -> IO (Bool)
 createTable_impl this tableData = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) (jget this.iNIT_SQL) "createTable()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Creating Table: ")
             Control.Monad.void (StringMaker.append stringBuffer tableData)
             Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) (jget this.iNIT_SQL) "createTable()")
             Control.Monad.void (InitSql.executeSQLStatement this tableData)
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 dropTable :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -238,14 +307,15 @@ dropTable_super object_ = (dropTable_impl (javaCast object_ :: InitSql))
 
 dropTable_impl :: InitSql -> IO (Bool)
 dropTable_impl this = do
-        let sqlStatement = ((jget ((jget (this).sqlStrings)).dROP_TABLE) ++ (jget (this).tableName))
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        sqlStatement <- jpure (((jget ((jget (this).sqlStrings)).dROP_TABLE) ++ (jget (this).tableName)))
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) (jget this.iNIT_SQL) "dropTables()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (InitSql.executeSQLStatement this sqlStatement)
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 getRow :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (HashMap.HashMap)
@@ -261,17 +331,17 @@ getRow_impl this keysAndValues = do
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).sELECT_ALL_FROM))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).tableName))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).wHERE))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE ((jget (this).fAILED_SQL_STATEMENT) ++ jconcatObject StringMaker.toString stringBuffer) (jget (this).iNIT_SQL) (jget (this).mETHOD_GET_ROW) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: HashMap.HashMap))
             ) $ do
-            result <- newIORef (javaNull)
+            result <- newIORef =<< jpure (javaNull)
             set <- (HashMap.keySet keysAndValues)
             keyArray <- (Set.toArray set)
-            let size = (jlength keyArray)
+            size <- jpure ((jlength keyArray))
             forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-                let key = (javaCast (jindex keyArray (i)) :: String)
+                key <- jpure ((javaCast (jindex keyArray (i)) :: String))
                 value <- (jnewString (javaCast (jio (HashMap.get keysAndValues key)) :: String))
                 Control.Monad.void (StringMaker.append stringBuffer key)
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).eQUAL_QUOTE))
@@ -280,11 +350,11 @@ getRow_impl this keysAndValues = do
                 when (i < (size - 1)) $ do
                     Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).aND))
             sqlStatement <- (StringMaker.toString stringBuffer)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (PreLogUtil.put ((jget ((jget (this).sqlStrings)).sQL_STATEMENT_LABEL) ++ sqlStatement) (jget (this).iNIT_SQL) (jget (this).mETHOD_GET_ROW))
             rset <- (InitSql.executeSQLStatement this sqlStatement)
             resultSetMetaData <- (ResultSet.getMetaData rset)
-            fix $ \loop -> when (jio (ResultSet.next rset)) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (ResultSet.next rset)) $ javaIteration (loop) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jget this.stdUtil))))
                 jset result (assignedValue)
                 columnCount <- (ResultSetMetaData.getColumnCount resultSetMetaData)
@@ -292,12 +362,12 @@ getRow_impl this keysAndValues = do
                     columnName <- (ResultSetMetaData.getColumnName resultSetMetaData index)
                     field <- (ResultSet.getString rset columnName)
                     Control.Monad.void (HashMap.put ((jget result)) columnName field)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     Control.Monad.void (PreLogUtil.put ((jget (this).rOW_VALUE_LABEL) ++ (jio (HashMap.toString ((jget result))))) (jget (this).iNIT_SQL) (jget (this).mETHOD_GET_ROW))
                 javaReturn ((jget result))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.put (jget (this).nO_RESULTS_IN_RESULT_SET) (jget (this).iNIT_SQL) (jget (this).mETHOD_GET_ROW))
-            pure (javaNull)
+            javaReturn ((javaNull :: HashMap.HashMap))
 
 
 updateWhere :: (JavaObjectClass this_) => this_ -> String -> String -> HashMap.HashMap -> IO (())
@@ -312,18 +382,18 @@ updateWhere_impl this key value updatedKeyValuePairs = do
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).uPDATE))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).tableName))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).sET))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE ((jget (this).fAILED_SQL_STATEMENT) ++ jconcatObject StringMaker.toString stringBuffer) (jget (this).iNIT_SQL) (jget this.mETHOD_UPDATE_WHERE) e)
             ) $ do
             columnArray <- (Set.toArray ((jio (HashMap.keySet updatedKeyValuePairs))))
-            let size = (jlength columnArray)
+            size <- jpure ((jlength columnArray))
             forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
                 columnName <- (Any.toString ((jindex columnArray (i))))
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).commonSeps)).sPACE))
                 Control.Monad.void (StringMaker.append stringBuffer columnName)
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).eQUAL_QUOTE))
-                columnValue <- newIORef ((javaCast (jio (HashMap.get updatedKeyValuePairs columnName)) :: String))
+                columnValue <- newIORef =<< jpure ((javaCast (jio (HashMap.get updatedKeyValuePairs columnName)) :: String))
                 if ((jget columnValue) == javaNull) then do
                     jset columnValue ((jget ((jget (this).stringUtil)).eMPTY_STRING))
                 else do
@@ -339,7 +409,7 @@ updateWhere_impl this key value updatedKeyValuePairs = do
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).cLOSE_QUOTE))
             sqlStatement <- (StringMaker.toString stringBuffer)
             Control.Monad.void (InitSql.executeSQLStatement this sqlStatement)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (PreLogUtil.put ((jget (this).sUCCESS_SQL_STATEMENT) ++ sqlStatement) (jget (this).iNIT_SQL) (jget this.mETHOD_UPDATE_WHERE))
         pure ()
 
@@ -356,8 +426,8 @@ insert_impl this values = do
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).iNSERT_INTO))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).tableName))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).sqlStrings)).vALUES))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE ((jget (this).fAILED_SQL_STATEMENT) ++ (jio (StringMaker.toString stringBuffer))) (jget (this).iNIT_SQL) (jget this.iNSERT) e)
             ) $ do
             size <- (BasicArrayList.size values)
@@ -370,7 +440,7 @@ insert_impl this values = do
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).iNSERT_END))
             sqlStatement <- (StringMaker.toString stringBuffer)
             Control.Monad.void (InitSql.executeSQLStatement this sqlStatement)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (PreLogUtil.put ((jget (this).sUCCESS_SQL_STATEMENT) ++ sqlStatement) (jget (this).iNIT_SQL) (jget this.iNSERT))
         pure ()
 
@@ -399,7 +469,8 @@ executeSQLStatement_super object_ a1 = (executeSQLStatement_impl (javaCast objec
 
 executeSQLStatement_impl :: InitSql -> String -> IO (ResultSet.ResultSet)
 executeSQLStatement_impl this statement = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) (jget this.iNIT_SQL) "executeSQLStatement()" e)
             javaThrow (e)
@@ -410,7 +481,7 @@ executeSQLStatement_impl this statement = do
             Control.Monad.void (Statement.execute stmt statement)
             rset <- (Statement.getResultSet stmt)
             Control.Monad.void (Statement.close stmt)
-            pure (rset)
+            javaReturn (rset)
 
 
 -- throws SQLException
@@ -422,7 +493,7 @@ createConnection_super object_ = (createConnection_impl (javaCast object_ :: Ini
 
 createConnection_impl :: InitSql -> IO (())
 createConnection_impl this = do
-        handle (\(se :: JavaException) -> do
+        Control.Exception.handle (\(se :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) (jget this.iNIT_SQL) "createConnection()" se)
             javaThrow (se)
             ) $ do
@@ -444,12 +515,12 @@ initialize_super object_ = (initialize_impl (javaCast object_ :: InitSql))
 
 initialize_impl :: InitSql -> IO (())
 initialize_impl this = do
-        handle (\(se :: JavaException) -> do
+        Control.Exception.handle (\(se :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) (jget this.iNIT_SQL) "initialize()" se)
             javaThrow (se)
             ) $ do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                     Control.Monad.void (PreLogUtil.putOE ("LoadDriver Failed: " ++ (jio (DbConnectionInfo.getJdbcDriver ((jget (this).databaseConnectionInfoInterface))))) (jget (this).iNIT_SQL) "initialize()" e)
                 javaThrow (e)
@@ -471,6 +542,6 @@ getDatabaseConnectionInfoInterface_super object_ = (getDatabaseConnectionInfoInt
 
 getDatabaseConnectionInfoInterface_impl :: InitSql -> IO (DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface)
 getDatabaseConnectionInfoInterface_impl this = do
-        pure ((javaCast (jget (this).databaseConnectionInfoInterface) :: DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface))
+        jpure ((javaCast (jget (this).databaseConnectionInfoInterface) :: DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface))
 
 

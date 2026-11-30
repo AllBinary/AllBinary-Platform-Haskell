@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdminRoleFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicUserRoleFactory -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data AdminRoleFactory = AdminRoleFactory
     { header_ :: JavaHeader
@@ -62,6 +66,40 @@ instance Eq AdminRoleFactory where
 instance JavaObjectClass AdminRoleFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.AdminRoleFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "adminRoles" AdminRoleFactory a where
+    jfieldOf object = object.adminRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "storeAdminRoles" AdminRoleFactory a where
+    jfieldOf object = object.storeAdminRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "storeManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.storeManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "productManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.productManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "reviewManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.reviewManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "customerManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.customerManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "workflowManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.workflowManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "orderManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.orderManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "adjusterManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.adjusterManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "shippingManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.shippingManagementRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "webManagementRoles" AdminRoleFactory a where
+    jfieldOf object = object.webManagementRoles
 
 instance_ :: AdminRoleFactory
 {-# NOINLINE instance_ #-}
@@ -120,7 +158,7 @@ initFields_ this = do
 
 getInstance :: IO (AdminRoleFactory)
 getInstance = do
-        pure (AdminRoleFactory.instance_)
+        jpure (AdminRoleFactory.instance_)
 
 new_ :: IO AdminRoleFactory
 new_ = do
@@ -178,7 +216,7 @@ getProductManagementRoles_super object_ = (getProductManagementRoles_impl (javaC
 
 getProductManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getProductManagementRoles_impl this = do
-        pure ((jget (this).productManagementRoles))
+        jpure ((jget (this).productManagementRoles))
 
 
 getAdminRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -189,7 +227,7 @@ getAdminRoles_super object_ = (getAdminRoles_impl (javaCast object_ :: AdminRole
 
 getAdminRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getAdminRoles_impl this = do
-        pure ((jget (this).adminRoles))
+        jpure ((jget (this).adminRoles))
 
 
 getStoreAdminRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -200,7 +238,7 @@ getStoreAdminRoles_super object_ = (getStoreAdminRoles_impl (javaCast object_ ::
 
 getStoreAdminRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getStoreAdminRoles_impl this = do
-        pure ((jget (this).storeAdminRoles))
+        jpure ((jget (this).storeAdminRoles))
 
 
 getStoreManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -211,7 +249,7 @@ getStoreManagementRoles_super object_ = (getStoreManagementRoles_impl (javaCast 
 
 getStoreManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getStoreManagementRoles_impl this = do
-        pure ((jget (this).storeManagementRoles))
+        jpure ((jget (this).storeManagementRoles))
 
 
 getReviewManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -222,7 +260,7 @@ getReviewManagementRoles_super object_ = (getReviewManagementRoles_impl (javaCas
 
 getReviewManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getReviewManagementRoles_impl this = do
-        pure ((jget (this).reviewManagementRoles))
+        jpure ((jget (this).reviewManagementRoles))
 
 
 getCustomerManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -233,7 +271,7 @@ getCustomerManagementRoles_super object_ = (getCustomerManagementRoles_impl (jav
 
 getCustomerManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getCustomerManagementRoles_impl this = do
-        pure ((jget (this).customerManagementRoles))
+        jpure ((jget (this).customerManagementRoles))
 
 
 getWorkflowManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -244,7 +282,7 @@ getWorkflowManagementRoles_super object_ = (getWorkflowManagementRoles_impl (jav
 
 getWorkflowManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getWorkflowManagementRoles_impl this = do
-        pure ((jget (this).workflowManagementRoles))
+        jpure ((jget (this).workflowManagementRoles))
 
 
 getWebManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -255,7 +293,7 @@ getWebManagementRoles_super object_ = (getWebManagementRoles_impl (javaCast obje
 
 getWebManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getWebManagementRoles_impl this = do
-        pure ((jget (this).webManagementRoles))
+        jpure ((jget (this).webManagementRoles))
 
 
 getShippingManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -266,7 +304,7 @@ getShippingManagementRoles_super object_ = (getShippingManagementRoles_impl (jav
 
 getShippingManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getShippingManagementRoles_impl this = do
-        pure ((jget (this).shippingManagementRoles))
+        jpure ((jget (this).shippingManagementRoles))
 
 
 getAdjusterManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -277,7 +315,7 @@ getAdjusterManagementRoles_super object_ = (getAdjusterManagementRoles_impl (jav
 
 getAdjusterManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getAdjusterManagementRoles_impl this = do
-        pure ((jget (this).adjusterManagementRoles))
+        jpure ((jget (this).adjusterManagementRoles))
 
 
 getOrderManagementRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -288,6 +326,6 @@ getOrderManagementRoles_super object_ = (getOrderManagementRoles_impl (javaCast 
 
 getOrderManagementRoles_impl :: AdminRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getOrderManagementRoles_impl this = do
-        pure ((jget (this).orderManagementRoles))
+        jpure ((jget (this).orderManagementRoles))
 
 

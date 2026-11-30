@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicWorkFlow where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,10 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data BasicWorkFlow = BasicWorkFlow
     { header_ :: JavaHeader
@@ -75,6 +81,22 @@ instance Eq BasicWorkFlow where
 instance JavaObjectClass BasicWorkFlow where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.workflow.request.BasicWorkFlow"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicWorkFlow a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicWorkFlow a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "workFlowDoc" BasicWorkFlow a where
+    jfieldOf object = object.workFlowDoc
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "workFlowName" BasicWorkFlow a where
+    jfieldOf object = object.workFlowName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" BasicWorkFlow a where
+    jfieldOf object = object.storeName
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -109,9 +131,6 @@ initFields_ :: BasicWorkFlow -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.workFlowDoc (javaNull)
-    jset this.workFlowName (javaNull)
-    jset this.storeName (javaNull)
     pure ()
 
 new_ :: IO BasicWorkFlow
@@ -124,7 +143,7 @@ init_ :: BasicWorkFlow -> IO ()
 init_ this = do
         initFields_ this
         jset (this).workFlowName ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        assignedValue <- (DomDocumentHelper.create)
+        assignedValue <- (DomDocumentHelper.create_j0)
         jset (this).workFlowDoc (assignedValue)
         workFlowNode <- (Document.createElement ((jget (this).workFlowDoc)) (jget ((jio (WorkFlowData.getInstance))).wORKFLOW))
         Control.Monad.void (Document.appendChild ((jget (this).workFlowDoc)) workFlowNode)
@@ -144,7 +163,7 @@ init_2 this hashMap pageContext = do
         jset (this).storeName (assignedValue)
         requestHashMap <- (RequestParams.toHashMap ((jio (RequestParams.new_1 pageContext))))
         jset (this).workFlowName ((javaCast (jio (HashMap.get requestHashMap (jget ((jio (WorkFlowData.getInstance))).nAME))) :: String))
-        assignedValue <- (DomDocumentHelper.create_1 (javaCast (jio (HashMap.get requestHashMap (jget ((jio (WorkFlowData.getInstance))).dATA))) :: String))
+        assignedValue <- (DomDocumentHelper.create_j1 (javaCast (jio (HashMap.get requestHashMap (jget ((jio (WorkFlowData.getInstance))).dATA))) :: String))
         jset (this).workFlowDoc (assignedValue)
         pure ()
 
@@ -159,7 +178,7 @@ init_1 this hashMap = do
         initFields_ this
         jset (this).workFlowName ((javaCast (jio (HashMap.get hashMap (jget ((jio (WorkFlowData.getInstance))).nAME))) :: String))
         jset (this).storeName ((javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
-        assignedValue <- (DomDocumentHelper.create_1 (javaCast (jio (HashMap.get hashMap (jget ((jio (WorkFlowData.getInstance))).dATA))) :: String))
+        assignedValue <- (DomDocumentHelper.create_j1 (javaCast (jio (HashMap.get hashMap (jget ((jio (WorkFlowData.getInstance))).dATA))) :: String))
         jset (this).workFlowDoc (assignedValue)
         pure ()
 
@@ -172,7 +191,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: BasicWorkFlow))
 
 getName_impl :: BasicWorkFlow -> IO (String)
 getName_impl this = do
-        pure ((jget (this).workFlowName))
+        jpure ((jget (this).workFlowName))
 
 
 getStoreName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -183,7 +202,7 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: BasicWorkFl
 
 getStoreName_impl :: BasicWorkFlow -> IO (String)
 getStoreName_impl this = do
-        pure ((jget (this).storeName))
+        jpure ((jget (this).storeName))
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -194,7 +213,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: BasicWorkFlow))
 
 getKey_impl :: BasicWorkFlow -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (BasicWorkFlow.getName this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (BasicWorkFlow.getName this)) :: Any.Any)))
 
 
 -- throws Exception
@@ -214,7 +233,7 @@ toVector_impl this = do
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (BasicArrayList.add values time)
         Control.Monad.void (BasicArrayList.add values time)
-        pure (values)
+        jpure (values)
 
 
 -- throws Exception
@@ -233,7 +252,7 @@ toHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toXmlNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -244,21 +263,22 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: BasicWorkFlow)
 
 toXmlNode_impl :: BasicWorkFlow -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "toXmlNode()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Node.Node))
             ) $ do
             hashMap <- (BasicWorkFlow.toHashMap this)
             keySet <- (HashMap.keySet hashMap)
             node <- (Document.createElement document (jget ((jio (WorkFlowData.getInstance))).wORKFLOW))
             nameArray <- (Set.toArray keySet)
-            let size = (jlength nameArray)
+            size <- jpure ((jlength nameArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let name = (javaCast (jindex nameArray (index)) :: String)
-                let value = (javaCast (jio (HashMap.get hashMap name)) :: String)
-                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name value)))
-            pure (node)
+                name <- jpure ((javaCast (jindex nameArray (index)) :: String))
+                value <- jpure ((javaCast (jio (HashMap.get hashMap name)) :: String))
+                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name value)))
+            javaReturn (node)
 
 
 toXmlDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -269,12 +289,13 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: BasicWorkFlow))
 
 toXmlDoc_impl :: BasicWorkFlow -> IO (Document.Document)
 toXmlDoc_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "toXmlDoc()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Document.Document))
             ) $ do
-            pure ((jget (this).workFlowDoc))
+            javaReturn ((jget (this).workFlowDoc))
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -285,15 +306,16 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: BasicWorkFlow))
 
 isValid_impl :: BasicWorkFlow -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate" this (jget ((jget (this).commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            returnBoolean <- newIORef (True)
+            returnBoolean <- newIORef =<< jpure (True)
             when ((jget (this).workFlowName) == javaNull) $ do
                 jset returnBoolean (False)
-            pure ((jget returnBoolean))
+            javaReturn ((jget returnBoolean))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -304,15 +326,16 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: BasicWo
 
 validationInfo_impl :: BasicWorkFlow -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Getting Validation Info")
+            javaReturn ("Error Getting Validation Info")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             when ((jget (this).workFlowName) == javaNull) $ do
                 Control.Monad.void (StringMaker.append stringBuffer "No WorkFlow name specified.")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -323,7 +346,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: BasicWorkFlow -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -334,6 +357,6 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: BasicWorkFlow -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

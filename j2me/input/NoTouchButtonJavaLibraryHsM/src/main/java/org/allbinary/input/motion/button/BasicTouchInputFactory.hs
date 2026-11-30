@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicTouchInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified TouchButtonInput -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified InputFactory -- org.allbinary.game.input.InputFactory
 import qualified InputToGameKeyMapping -- org.allbinary.game.input.mapping.InputToGameKeyMapping
 import qualified NullUtil -- org.allbinary.logic.NullUtil
@@ -41,6 +44,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data BasicTouchInputFactory = BasicTouchInputFactory
     { header_ :: JavaHeader
@@ -72,6 +77,49 @@ instance Eq BasicTouchInputFactory where
 instance JavaObjectClass BasicTouchInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.BasicTouchInputFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicTouchInputFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "sPECIAL_BUTTON_SIX" BasicTouchInputFactory a where
+    jfieldOf object = object.sPECIAL_BUTTON_SIX
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "sPECIAL_BUTTON_FIVE" BasicTouchInputFactory a where
+    jfieldOf object = object.sPECIAL_BUTTON_FIVE
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "sPECIAL_BUTTON_FOUR" BasicTouchInputFactory a where
+    jfieldOf object = object.sPECIAL_BUTTON_FOUR
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "sPECIAL_BUTTON_THREE" BasicTouchInputFactory a where
+    jfieldOf object = object.sPECIAL_BUTTON_THREE
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "sPECIAL_BUTTON_TWO" BasicTouchInputFactory a where
+    jfieldOf object = object.sPECIAL_BUTTON_TWO
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "sPECIAL_BUTTON_ONE" BasicTouchInputFactory a where
+    jfieldOf object = object.sPECIAL_BUTTON_ONE
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "uP" BasicTouchInputFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "lEFT" BasicTouchInputFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "rIGHT" BasicTouchInputFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "dOWN" BasicTouchInputFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "nONE" BasicTouchInputFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" BasicTouchInputFactory a where
+    jfieldOf object = object.initialized
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" BasicTouchInputFactory a where
+    jfieldOf object = object.list
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -141,7 +189,7 @@ getInstance = do
         when ((jget BasicTouchInputFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset BasicTouchInputFactory.instance_ (assignedValue)
-        pure ((javaCast (jget BasicTouchInputFactory.instance_) :: BasicTouchInputFactory))
+        jpure ((javaCast (jget BasicTouchInputFactory.instance_) :: BasicTouchInputFactory))
 
 
 init :: (JavaObjectClass this_) => this_ -> InputToGameKeyMapping.InputToGameKeyMapping -> IO (())
@@ -190,7 +238,7 @@ updateAllList_impl :: BasicTouchInputFactory -> BasicArrayList.BasicArrayList ->
 updateAllList_impl this list inputToGameKeyMapping = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).sTART)))) (jio (BasicArrayList.size list))))))) this "updateAll")
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let touchButtonInput = (javaCast (jio (BasicArrayList.get list index)) :: TouchButtonInput.TouchButtonInput)
+            touchButtonInput <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: TouchButtonInput.TouchButtonInput))
             Control.Monad.void (TouchButtonInput.update touchButtonInput inputToGameKeyMapping)
         pure ()
 
@@ -203,6 +251,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: BasicTouchInputFactor
 
 getList_impl :: BasicTouchInputFactory -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

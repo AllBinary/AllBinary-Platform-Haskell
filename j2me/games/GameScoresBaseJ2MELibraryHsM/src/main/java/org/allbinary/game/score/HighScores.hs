@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScores where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified HighScoresInterface
+
+default (Int, Int64, Double)
 
 -- implements HighScoresInterface
 data HighScores = HighScores
@@ -61,6 +65,22 @@ instance Eq HighScores where
 instance JavaObjectClass HighScores where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScores"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "orderedHighScoresList" HighScores a where
+    jfieldOf object = object.orderedHighScoresList
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" HighScores a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "heading" HighScores a where
+    jfieldOf object = object.heading
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "columnOneHeading" HighScores a where
+    jfieldOf object = object.columnOneHeading
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "columnTwoHeading" HighScores a where
+    jfieldOf object = object.columnTwoHeading
 
 newRecord_ :: IO HighScores
 newRecord_ = do
@@ -88,10 +108,7 @@ newRecord_ = do
 initFields_ :: HighScores -> IO ()
 initFields_ this = do
     jset this.orderedHighScoresList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.name (javaNull)
-    jset this.heading (javaNull)
     jset this.columnOneHeading ("Name")
-    jset this.columnTwoHeading (javaNull)
     pure ()
 
 new_3 :: String -> String -> String -> IO HighScores
@@ -129,7 +146,7 @@ getList_super object_ = (getList_impl (javaCast object_ :: HighScores))
 
 getList_impl :: HighScores -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).orderedHighScoresList))
+        jpure ((jget (this).orderedHighScoresList))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -140,7 +157,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: HighScores))
 
 getName_impl :: HighScores -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -174,7 +191,7 @@ getHeading_super object_ = (getHeading_impl (javaCast object_ :: HighScores))
 
 getHeading_impl :: HighScores -> IO (String)
 getHeading_impl this = do
-        pure ((jget (this).heading))
+        jpure ((jget (this).heading))
 
 
 getColumnOneHeading :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -185,7 +202,7 @@ getColumnOneHeading_super object_ = (getColumnOneHeading_impl (javaCast object_ 
 
 getColumnOneHeading_impl :: HighScores -> IO (String)
 getColumnOneHeading_impl this = do
-        pure ((jget (this).columnOneHeading))
+        jpure ((jget (this).columnOneHeading))
 
 
 getColumnTwoHeading :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -196,7 +213,7 @@ getColumnTwoHeading_super object_ = (getColumnTwoHeading_impl (javaCast object_ 
 
 getColumnTwoHeading_impl :: HighScores -> IO (String)
 getColumnTwoHeading_impl this = do
-        pure ((jget (this).columnTwoHeading))
+        jpure ((jget (this).columnTwoHeading))
 
 
 -- throws Exception
@@ -208,7 +225,7 @@ isBestScore_super object_ a1 = (isBestScore_impl (javaCast object_ :: HighScores
 
 isBestScore_impl :: HighScores -> HighScore.HighScore -> IO (Bool)
 isBestScore_impl this newHighScore = do
-        pure (False)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

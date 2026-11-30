@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TimeUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Calendar -- java.util.Calendar
+
+default (Int, Int64, Double)
 
 data TimeUtil = TimeUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq TimeUtil where
 instance JavaObjectClass TimeUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.TimeUtil"
 
 instance_ :: TimeUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (TimeUtil)
 getInstance = do
-        pure (TimeUtil.instance_)
+        jpure (TimeUtil.instance_)
 
 
 setCalendar :: (JavaObjectClass this_) => this_ -> Calendar.Calendar -> String -> String -> String -> String -> IO (())
@@ -103,10 +108,10 @@ setCalendar_super object_ a1 a2 a3 a4 a5 = (setCalendar_impl (javaCast object_ :
 
 setCalendar_impl :: TimeUtil -> Calendar.Calendar -> String -> String -> String -> String -> IO (())
 setCalendar_impl this calendar yearString monthString dayString hourString = do
-        let year = (jio (jparseInt yearString))
-        let month = (jio (jparseInt monthString))
-        let day = (jio (jparseInt dayString))
-        let hour = (jio (jparseInt hourString))
+        year <- jpure ((jio (jparseInt yearString)))
+        month <- jpure ((jio (jparseInt monthString)))
+        day <- jpure ((jio (jparseInt dayString)))
+        hour <- jpure ((jio (jparseInt hourString)))
         Control.Monad.void (Calendar.set calendar year month day hour 0)
         pure ()
 
@@ -119,12 +124,12 @@ setCalendarWithTime_super object_ a1 a2 a3 a4 a5 a6 a7 = (setCalendarWithTime_im
 
 setCalendarWithTime_impl :: TimeUtil -> Calendar.Calendar -> String -> String -> String -> String -> String -> String -> IO (())
 setCalendarWithTime_impl this calendar yearString monthString dayString hourString minuteString secondString = do
-        let year = (jio (jparseInt yearString))
-        let month = (jio (jparseInt monthString))
-        let day = (jio (jparseInt dayString))
-        let hour = (jio (jparseInt hourString))
-        let minute = (jio (jparseInt minuteString))
-        let second = (jio (jparseInt secondString))
+        year <- jpure ((jio (jparseInt yearString)))
+        month <- jpure ((jio (jparseInt monthString)))
+        day <- jpure ((jio (jparseInt dayString)))
+        hour <- jpure ((jio (jparseInt hourString)))
+        minute <- jpure ((jio (jparseInt minuteString)))
+        second <- jpure ((jio (jparseInt secondString)))
         Control.Monad.void (Calendar.set calendar year month day hour minute second)
         pure ()
 
@@ -137,12 +142,12 @@ setExpirationCalendar_super object_ a1 a2 a3 a4 a5 a6 a7 = (setExpirationCalenda
 
 setExpirationCalendar_impl :: TimeUtil -> Calendar.Calendar -> String -> String -> String -> String -> String -> String -> IO (())
 setExpirationCalendar_impl this calendar yearsString monthsString daysString hoursString minutesString secondsString = do
-        let year = ((jio (Calendar.get calendar (Calendar.yEAR))) + (jio (jparseInt yearsString)))
-        let month = ((jio (Calendar.get calendar (Calendar.mONTH))) + (jio (jparseInt monthsString)))
-        let day = ((jio (Calendar.get calendar (Calendar.dAY_OF_MONTH))) + (jio (jparseInt daysString)))
-        let hour = ((jio (Calendar.get calendar (Calendar.hOUR))) + (jio (jparseInt hoursString)))
-        let minute = ((jio (Calendar.get calendar (Calendar.mINUTE))) + (jio (jparseInt minutesString)))
-        let second = ((jio (Calendar.get calendar (Calendar.sECOND))) + (jio (jparseInt secondsString)))
+        year <- jpure (((jio (Calendar.get calendar (Calendar.yEAR))) + (jio (jparseInt yearsString))))
+        month <- jpure (((jio (Calendar.get calendar (Calendar.mONTH))) + (jio (jparseInt monthsString))))
+        day <- jpure (((jio (Calendar.get calendar (Calendar.dAY_OF_MONTH))) + (jio (jparseInt daysString))))
+        hour <- jpure (((jio (Calendar.get calendar (Calendar.hOUR))) + (jio (jparseInt hoursString))))
+        minute <- jpure (((jio (Calendar.get calendar (Calendar.mINUTE))) + (jio (jparseInt minutesString))))
+        second <- jpure (((jio (Calendar.get calendar (Calendar.sECOND))) + (jio (jparseInt secondsString))))
         Control.Monad.void (Calendar.set calendar year month day hour minute second)
         pure ()
 
@@ -158,6 +163,6 @@ getTotalTime_impl this yearString monthString dayString hourString minuteString 
         time <- (Calendar.getTimeInMillis TimeUtil.calendar)
         Control.Monad.void (TimeUtil.setExpirationCalendar this (TimeUtil.calendar) yearString monthString dayString hourString minuteString secondString)
         timeDelta <- (Calendar.getTimeInMillis TimeUtil.calendar)
-        pure ((timeDelta - time))
+        jpure ((timeDelta - time))
 
 

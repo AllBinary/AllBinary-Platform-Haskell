@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module AllBinaryTiledLayer (module AllBinaryTiledLayer, module Layer) where
 
-import Layer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setCells, setCells_super, setCells_impl, updateCells, updateCells_super, updateCells_impl, getName, getName_super, getName_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getX2, getX2_super, getX2_impl, getY2, getY2_super, getY2_impl, getZ2, getZ2_super, getZ2_impl, getCellWidth, getCellWidth_super, getCellWidth_impl, getCellHeight, getCellHeight_super, getCellHeight_impl, getCell, getCell_super, getCell_impl, getColumns, getColumns_super, getColumns_impl, getRows, getRows_super, getRows_impl, setCell, setCell_super, setCell_impl, getHalfWidth, getHalfWidth_super, getHalfWidth_impl, getHalfHeight, getHalfHeight_super, getHalfHeight_impl, getDataId, getDataId_super, getDataId_impl, getHalfCellWidth, getHalfCellWidth_super, getHalfCellWidth_impl, getHalfCellHeight, getHalfCellHeight_super, getHalfCellHeight_impl, isOnTileLayer, isOnTileLayer_super, isOnTileLayer_impl, getAnimatedTile, getAnimatedTile_super, getAnimatedTile_impl, cellWidth, cellHeight, halfWidth, halfHeight, halfCellWidth, halfCellHeight, dataId)
+import Layer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setCells, setCells_super, setCells_impl, updateCells, updateCells_super, updateCells_impl, getName, getName_super, getName_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getX2, getX2_super, getX2_impl, getY2, getY2_super, getY2_impl, getZ2, getZ2_super, getZ2_impl, getCellWidth, getCellWidth_super, getCellWidth_impl, getCellHeight, getCellHeight_super, getCellHeight_impl, getCell, getCell_super, getCell_impl, getColumns, getColumns_super, getColumns_impl, getRows, getRows_super, getRows_impl, setCell, setCell_super, setCell_impl, getHalfWidth, getHalfWidth_super, getHalfWidth_impl, getHalfHeight, getHalfHeight_super, getHalfHeight_impl, getDataId, getDataId_super, getDataId_impl, getHalfCellWidth, getHalfCellWidth_super, getHalfCellWidth_impl, getHalfCellHeight, getHalfCellHeight_super, getHalfCellHeight_impl, isOnTileLayer, isOnTileLayer_super, isOnTileLayer_impl, getAnimatedTile, getAnimatedTile_super, getAnimatedTile_impl, cellWidth, cellHeight, halfWidth, halfHeight, halfCellWidth, halfCellHeight, dataId)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInt
 import qualified Layer -- org.allbinary.layer.Layer
 import qualified NamedInterface -- org.allbinary.layer.NamedInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements NamedInterface
 -- implements PaintableInterface
@@ -67,6 +71,31 @@ instance Eq AllBinaryTiledLayer where
 instance JavaObjectClass AllBinaryTiledLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AllBinaryTiledLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Layer.Layer) a => JavaFieldOf.JFieldOf n AllBinaryTiledLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cellWidth" AllBinaryTiledLayer a where
+    jfieldOf object = object.cellWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cellHeight" AllBinaryTiledLayer a where
+    jfieldOf object = object.cellHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfWidth" AllBinaryTiledLayer a where
+    jfieldOf object = object.halfWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfHeight" AllBinaryTiledLayer a where
+    jfieldOf object = object.halfHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfCellWidth" AllBinaryTiledLayer a where
+    jfieldOf object = object.halfCellWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfCellHeight" AllBinaryTiledLayer a where
+    jfieldOf object = object.halfCellHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dataId" AllBinaryTiledLayer a where
+    jfieldOf object = object.dataId
 
 newRecord_ :: IO AllBinaryTiledLayer
 newRecord_ = do
@@ -108,13 +137,6 @@ newRecord_ = do
 
 initFields_ :: AllBinaryTiledLayer -> IO ()
 initFields_ this = do
-    jset this.cellWidth (0)
-    jset this.cellHeight (0)
-    jset this.halfWidth (0)
-    jset this.halfHeight (0)
-    jset this.halfCellWidth (0)
-    jset this.halfCellHeight (0)
-    jset this.dataId (javaNull)
     pure ()
 
 new_5 :: Int -> Int -> Int -> Int -> Int -> IO AllBinaryTiledLayer
@@ -158,7 +180,7 @@ setCells_impl this mapTwoDArray = do
         Control.Monad.void (StringMaker.appendint stringBuffer (jio (AllBinaryTiledLayer.getRows this)))
         Control.Monad.void (StringMaker.append stringBuffer " columns: ")
         Control.Monad.void (StringMaker.appendint stringBuffer (jio (AllBinaryTiledLayer.getColumns this)))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "setCells")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this "setCells")
         rows <- (AllBinaryTiledLayer.getRows this)
         columns <- (AllBinaryTiledLayer.getColumns this)
         forM_ [0 .. columns - 1] $ \col -> javaIteration (pure ()) $ do
@@ -226,7 +248,7 @@ getX2_super object_ = (getX2_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getX2_impl :: AllBinaryTiledLayer -> IO (Int)
 getX2_impl this = do
-        pure (((jget (this).base.x) + (jio (Layer.getWidth this))))
+        jpure (((jget (JavaFieldOf.jfieldOf @"x" (this))) + (jio (Layer.getWidth this))))
 
 
 getY2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -237,7 +259,7 @@ getY2_super object_ = (getY2_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getY2_impl :: AllBinaryTiledLayer -> IO (Int)
 getY2_impl this = do
-        pure (((jget (this).base.y) + (jio (Layer.getHeight this))))
+        jpure (((jget (JavaFieldOf.jfieldOf @"y" (this))) + (jio (Layer.getHeight this))))
 
 
 getZ2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -248,7 +270,7 @@ getZ2_super object_ = (getZ2_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getZ2_impl :: AllBinaryTiledLayer -> IO (Int)
 getZ2_impl this = do
-        pure ((Prelude.fromInteger (jnumericInteger (((jget (this).base.z) + (jio (Layer.getDepth this)))))))
+        jpure ((Prelude.fromIntegral (((Prelude.fromIntegral (jget (JavaFieldOf.jfieldOf @"z" (this)))) + (jio (Layer.getDepth this))))))
 
 
 getCellWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -259,7 +281,7 @@ getCellWidth_super object_ = (getCellWidth_impl (javaCast object_ :: AllBinaryTi
 
 getCellWidth_impl :: AllBinaryTiledLayer -> IO (Int)
 getCellWidth_impl this = do
-        pure ((jget (this).cellWidth))
+        jpure ((jget (this).cellWidth))
 
 
 getCellHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -270,7 +292,7 @@ getCellHeight_super object_ = (getCellHeight_impl (javaCast object_ :: AllBinary
 
 getCellHeight_impl :: AllBinaryTiledLayer -> IO (Int)
 getCellHeight_impl this = do
-        pure ((jget (this).cellHeight))
+        jpure ((jget (this).cellHeight))
 
 
 getCell :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -281,7 +303,7 @@ getCell_super object_ a1 a2 = (getCell_impl (javaCast object_ :: AllBinaryTiledL
 
 getCell_impl :: AllBinaryTiledLayer -> Int -> Int -> IO (Int)
 getCell_impl this col row = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getColumns :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -292,7 +314,7 @@ getColumns_super object_ = (getColumns_impl (javaCast object_ :: AllBinaryTiledL
 
 getColumns_impl :: AllBinaryTiledLayer -> IO (Int)
 getColumns_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -303,7 +325,7 @@ getRows_super object_ = (getRows_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getRows_impl :: AllBinaryTiledLayer -> IO (Int)
 getRows_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 setCell :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (())
@@ -325,7 +347,7 @@ getHalfWidth_super object_ = (getHalfWidth_impl (javaCast object_ :: AllBinaryTi
 
 getHalfWidth_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfWidth_impl this = do
-        pure ((jget (this).halfWidth))
+        jpure ((jget (this).halfWidth))
 
 
 getHalfHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -336,7 +358,7 @@ getHalfHeight_super object_ = (getHalfHeight_impl (javaCast object_ :: AllBinary
 
 getHalfHeight_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfHeight_impl this = do
-        pure ((jget (this).halfHeight))
+        jpure ((jget (this).halfHeight))
 
 
 getDataId :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -347,7 +369,7 @@ getDataId_super object_ = (getDataId_impl (javaCast object_ :: AllBinaryTiledLay
 
 getDataId_impl :: AllBinaryTiledLayer -> IO (Int)
 getDataId_impl this = do
-        pure ((jget (this).dataId))
+        jpure ((jget (this).dataId))
 
 
 getHalfCellWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -358,7 +380,7 @@ getHalfCellWidth_super object_ = (getHalfCellWidth_impl (javaCast object_ :: All
 
 getHalfCellWidth_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfCellWidth_impl this = do
-        pure ((jget (this).halfCellWidth))
+        jpure ((jget (this).halfCellWidth))
 
 
 getHalfCellHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -369,7 +391,7 @@ getHalfCellHeight_super object_ = (getHalfCellHeight_impl (javaCast object_ :: A
 
 getHalfCellHeight_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfCellHeight_impl this = do
-        pure ((jget (this).halfCellHeight))
+        jpure ((jget (this).halfCellHeight))
 
 
 isOnTileLayer :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Bool)
@@ -382,9 +404,9 @@ isOnTileLayer_impl :: AllBinaryTiledLayer -> Int -> Int -> IO (Bool)
 isOnTileLayer_impl this column row = do
     javaCatchReturn $ do
         if (((((jio (AllBinaryTiledLayer.getColumns this)) > column) && ((jio (AllBinaryTiledLayer.getRows this)) > row)) && (row >= 0)) && (column >= 0)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getAnimatedTile :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -395,6 +417,6 @@ getAnimatedTile_super object_ a1 = (getAnimatedTile_impl (javaCast object_ :: Al
 
 getAnimatedTile_impl :: AllBinaryTiledLayer -> Int -> IO (Int)
 getAnimatedTile_impl this animationTileIndex = do
-        pure (animationTileIndex)
+        jpure (animationTileIndex)
 
 

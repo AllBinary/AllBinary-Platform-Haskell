@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasketReview where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data BasketReview = BasketReview
     { header_ :: JavaHeader
     , items :: IORef (BasicArrayList.BasicArrayList)
@@ -60,6 +64,10 @@ instance Eq BasketReview where
 instance JavaObjectClass BasketReview where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.basket.BasketReview"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "items" BasketReview a where
+    jfieldOf object = object.items
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -111,7 +119,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: BasketReview))
 
 isValid_impl :: BasketReview -> IO (Bool)
 isValid_impl this = do
-        pure (True)
+        jpure (True)
 
 
 addItem :: (JavaObjectClass this_) => this_ -> Item.Item -> IO (())
@@ -134,7 +142,7 @@ getItems_super object_ = (getItems_impl (javaCast object_ :: BasketReview))
 
 getItems_impl :: BasketReview -> IO (BasicArrayList.BasicArrayList)
 getItems_impl this = do
-        pure ((jget (this).items))
+        jpure ((jget (this).items))
 
 
 removeItem :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -146,9 +154,9 @@ removeItem_super object_ a1 = (removeItem_impl (javaCast object_ :: BasketReview
 removeItem_impl :: BasketReview -> String -> IO (())
 removeItem_impl this id = do
         itemArray <- (BasicArrayList.toArray ((jget (this).items)))
-        let size = (jlength itemArray)
+        size <- jpure ((jlength itemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jindex itemArray (index)) :: Item.Item)
+            item <- jpure ((javaCast (jindex itemArray (index)) :: Item.Item))
             when ((Prelude.fromEnum (Prelude.compare (jio (Item.getId item)) id) - 1) == 0) $ do
                 Control.Monad.void (BasicArrayList.remove ((jget (this).items)) item)
         pure ()
@@ -163,9 +171,9 @@ adjustItem_super object_ a1 a2 = (adjustItem_impl (javaCast object_ :: BasketRev
 adjustItem_impl :: BasketReview -> String -> String -> IO (())
 adjustItem_impl this id num = do
         itemArray <- (BasicArrayList.toArray ((jget (this).items)))
-        let size = (jlength itemArray)
+        size <- jpure ((jlength itemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jindex itemArray (index)) :: Item.Item)
+            item <- jpure ((javaCast (jindex itemArray (index)) :: Item.Item))
             when ((Prelude.fromEnum (Prelude.compare (jio (Item.getId item)) id) - 1) == 0) $ do
                 Control.Monad.void (Item.setNumber item num)
         pure ()
@@ -179,13 +187,13 @@ getTotalWeight_super object_ = (getTotalWeight_impl (javaCast object_ :: BasketR
 
 getTotalWeight_impl :: BasketReview -> IO (String)
 getTotalWeight_impl this = do
-        weightFloat <- newIORef (0.0 :: Float)
+        weightFloat <- newIORef =<< jpure (0.0 :: Float)
         itemArray <- (BasicArrayList.toArray ((jget (this).items)))
-        let size = (jlength itemArray)
+        size <- jpure ((jlength itemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jindex itemArray (index)) :: Item.Item)
+            item <- jpure ((javaCast (jindex itemArray (index)) :: Item.Item))
             jset weightFloat (((jget weightFloat) + (jio (jparseFloat (jio (Item.getWeight item))))))
-        pure ((javaToString (jget weightFloat)))
+        jpure ((javaToString (jget weightFloat)))
 
 
 getNumberOfItems :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -196,7 +204,7 @@ getNumberOfItems_super object_ = (getNumberOfItems_impl (javaCast object_ :: Bas
 
 getNumberOfItems_impl :: BasketReview -> IO (Int)
 getNumberOfItems_impl this = do
-        pure ((Prelude.fromIntegral ((jio (BasicArrayList.size ((jget (this).items))))) :: Int))
+        jpure ((Prelude.fromIntegral ((jio (BasicArrayList.size ((jget (this).items))))) :: Int))
 
 
 getIds :: (JavaObjectClass this_) => this_ -> IO (Set.Set)
@@ -209,11 +217,11 @@ getIds_impl :: BasketReview -> IO (Set.Set)
 getIds_impl this = do
         idSet <- (HashSet.new_)
         itemArray <- (BasicArrayList.toArray ((jget (this).items)))
-        let size = (jlength itemArray)
+        size <- jpure ((jlength itemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jindex itemArray (index)) :: Item.Item)
+            item <- jpure ((javaCast (jindex itemArray (index)) :: Item.Item))
             Control.Monad.void (HashSet.add idSet (jio (Item.getId item)))
-        pure ((javaCast idSet :: Set.Set))
+        jpure ((javaCast idSet :: Set.Set))
 
 
 getNumberOf :: (JavaObjectClass this_) => this_ -> String -> IO (Int)
@@ -226,12 +234,12 @@ getNumberOf_impl :: BasketReview -> String -> IO (Int)
 getNumberOf_impl this id = do
     javaCatchReturn $ do
         itemArray <- (BasicArrayList.toArray ((jget (this).items)))
-        let size = (jlength itemArray)
+        size <- jpure ((jlength itemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jindex itemArray (index)) :: Item.Item)
+            item <- jpure ((javaCast (jindex itemArray (index)) :: Item.Item))
             when ((Prelude.fromEnum (Prelude.compare (jio (Item.getId item)) id) - 1) == 0) $ do
                 javaReturn =<< (jparseInt (jio (Item.getNumber item)))
-        pure ((Prelude.fromIntegral (0) :: Int))
+        jpure ((Prelude.fromIntegral (0) :: Int))
 
 
 -- throws Exception
@@ -245,10 +253,10 @@ toXmlNode_impl :: BasketReview -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (Document.createElement document (BasketData.bASKET))
         itemArray <- (BasicArrayList.toArray ((jget (this).items)))
-        let size = (jlength itemArray)
+        size <- jpure ((jlength itemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jindex itemArray (index)) :: Item.Item)
+            item <- jpure ((javaCast (jindex itemArray (index)) :: Item.Item))
             Control.Monad.void (Node.appendChild node (jio (ItemView.toXmlNode ((jio (ItemView.new_2 (javaCast item) (javaCast (jio (BasicArrayListD.new_)))))) document)))
-        pure (node)
+        jpure (node)
 
 

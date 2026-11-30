@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SWTProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,8 +34,11 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Runnable -- same package or java.lang
+import qualified Widget -- same package or java.lang
 import qualified NullRunnable -- org.allbinary.thread.NullRunnable
 import qualified EclipseDisplay -- org.eclipse.swt.widgets.EclipseDisplay
+
+default (Int, Int64, Double)
 
 data SWTProcessor = SWTProcessor
     { header_ :: JavaHeader
@@ -52,6 +57,10 @@ instance Eq SWTProcessor where
 instance JavaObjectClass SWTProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.emulator.swt.SWTProcessor"
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "runnable" SWTProcessor a where
+    jfieldOf object = object.runnable
 
 instance_ :: SWTProcessor
 {-# NOINLINE instance_ #-}
@@ -80,7 +89,7 @@ initFields_ this = do
 
 getInstance :: IO (SWTProcessor)
 getInstance = do
-        pure (SWTProcessor.instance_)
+        jpure (SWTProcessor.instance_)
 
 new_ :: IO SWTProcessor
 new_ = do

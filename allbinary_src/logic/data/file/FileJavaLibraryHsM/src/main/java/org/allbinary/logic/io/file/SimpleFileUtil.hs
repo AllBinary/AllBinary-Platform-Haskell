@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SimpleFileUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data SimpleFileUtil = SimpleFileUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -69,6 +73,25 @@ instance Eq SimpleFileUtil where
 instance JavaObjectClass SimpleFileUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.SimpleFileUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SimpleFileUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Writer.Writer)) => JavaFieldOf.JFieldOf "nULL_WRITER" SimpleFileUtil a where
+    jfieldOf object = object.nULL_WRITER
+
+instance (a ~ (Reader.Reader)) => JavaFieldOf.JFieldOf "nULL_READER" SimpleFileUtil a where
+    jfieldOf object = object.nULL_READER
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SimpleFileUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (NullUtil.NullUtil)) => JavaFieldOf.JFieldOf "nullUtil" SimpleFileUtil a where
+    jfieldOf object = object.nullUtil
+
+instance (a ~ (StreamUtil.StreamUtil)) => JavaFieldOf.JFieldOf "streamUtil" SimpleFileUtil a where
+    jfieldOf object = object.streamUtil
 
 instance_ :: SimpleFileUtil
 {-# NOINLINE instance_ #-}
@@ -119,22 +142,22 @@ init_ this = do
 
 getInstance :: IO (SimpleFileUtil)
 getInstance = do
-        pure (SimpleFileUtil.instance_)
+        jpure (SimpleFileUtil.instance_)
 
 
 nullOutputStream :: IO (OutputStream.OutputStream)
 nullOutputStream = do
-        pure ((javaCast NullOutputStream.nULL_OUTPUT_STREAM :: OutputStream.OutputStream))
+        jpure ((javaCast NullOutputStream.nULL_OUTPUT_STREAM :: OutputStream.OutputStream))
 
 
 nullWriter :: IO (Writer.Writer)
 nullWriter = do
-        pure ((javaCast NullWriter.nULL_WRITER :: Writer.Writer))
+        jpure ((javaCast NullWriter.nULL_WRITER :: Writer.Writer))
 
 
 nullReader :: IO (Reader.Reader)
 nullReader = do
-        pure ((javaCast NullReader.nULL_READER :: Reader.Reader))
+        jpure ((javaCast NullReader.nULL_READER :: Reader.Reader))
 
 
 loadFileAsList :: (JavaObjectClass this_) => this_ -> InputStream.InputStream -> Int -> JavaArray (Int8) -> IO (BasicArrayList.BasicArrayList)
@@ -160,8 +183,8 @@ loadFileAsListReturnLine_impl this inputStream max byteArray1 includeReturnLine 
         stringList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         when (inputStream == javaNull) $ do
             javaReturn (stringList)
-        byteArray <- newIORef ((jget ((jget (this).nullUtil)).nULL_BYTE_ARRAY))
-        handle (\(e :: JavaException) -> do
+        byteArray <- newIORef =<< jpure ((jget ((jget (this).nullUtil)).nULL_BYTE_ARRAY))
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast inputStream))
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).aDD) e)
             ) $ do
@@ -171,13 +194,13 @@ loadFileAsListReturnLine_impl this inputStream max byteArray1 includeReturnLine 
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast inputStream))
         when ((jget byteArray) == javaNull) $ do
             javaReturn (stringList)
-        let size = (jlength (jget byteArray))
-        index <- newIORef (0 :: Int)
-        startIndex <- newIORef (0 :: Int)
-        returnLine <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < size) $ javaIteration (loop) $ do
+        size <- jpure ((jlength (jget byteArray)))
+        index <- newIORef =<< jpure (0 :: Int)
+        startIndex <- newIORef =<< jpure (0 :: Int)
+        returnLine <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < size) $ javaIteration (loop) $ do
             jset startIndex ((jget index))
-            fix $ \loop -> when (((jget index) < (size - 1)) && ((jindex ((jget byteArray)) ((jget index))) /= (Prelude.fromIntegral (Prelude.fromEnum ('\n' :: Char))))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (((jget index) < (size - 1)) && ((jindex ((jget byteArray)) ((jget index))) /= (Prelude.fromIntegral (Prelude.fromEnum ('\n' :: Char))))) $ javaIteration (loop) $ do
                 jset index ((jget index) + 1)
             when (includeReturnLine == 0) $ do
                 if (((jget index) > 0) && ((jindex ((jget byteArray)) (((jget index) - 1))) == (Prelude.fromIntegral (Prelude.fromEnum ('\r' :: Char))))) then do
@@ -187,7 +210,7 @@ loadFileAsListReturnLine_impl this inputStream max byteArray1 includeReturnLine 
             s <- (jnewStringRange (jget byteArray) (jget startIndex) (((((jget index) + includeReturnLine) - (jget returnLine)) - (jget startIndex))))
             Control.Monad.void (BasicArrayList.add stringList s)
             jset index ((jget index) + 1)
-        pure (stringList)
+        jpure (stringList)
 
 
 createStringFromArrayOfStrings :: (JavaObjectClass this_) => this_ -> JavaArray (String) -> IO (String)
@@ -199,7 +222,7 @@ createStringFromArrayOfStrings_super object_ a1 = (createStringFromArrayOfString
 createStringFromArrayOfStrings_impl :: SimpleFileUtil -> JavaArray (String) -> IO (String)
 createStringFromArrayOfStrings_impl this stringArray = do
         stringMaker <- (StringMaker.new_)
-        let size = (jlength stringArray)
+        size <- jpure ((jlength stringArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append stringMaker (jindex stringArray (index)))
         (StringMaker.toString stringMaker)

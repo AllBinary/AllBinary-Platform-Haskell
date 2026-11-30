@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.util.cache
 module IndexedBasicArrayListCache (module IndexedBasicArrayListCache, module BaseBasicArrayListCache) where
 
-import BaseBasicArrayListCache hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createCache, createCache_super, createCache_impl, init, init_super, init_impl, getAt, getAt_super, getAt_impl, addDefault, addDefault_super, addDefault_impl, addObject, addObject_super, addObject_impl, add, add_super, add_impl, addArray, addArray_super, addArray_impl, clear, clear_super, clear_impl, commonStrings, size, index)
+import BaseBasicArrayListCache hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createCache, createCache_super, createCache_impl, init, init_super, init_impl, getAt, getAt_super, getAt_impl, addDefault, addDefault_super, addDefault_impl, addObject, addObject_super, addObject_impl, add, add_super, add_impl, addArray, addArray_super, addArray_impl, clear, clear_super, clear_impl, commonStrings, size, index)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified JsProperty -- jsinterop.annotations.JsProperty
 import qualified BaseBasicArrayListCache
 import qualified CacheInterface
 
+default (Int, Int64, Double)
+
 -- implements CacheInterface
 data IndexedBasicArrayListCache = IndexedBasicArrayListCache
     { header_ :: JavaHeader
@@ -64,6 +68,19 @@ instance Eq IndexedBasicArrayListCache where
 instance JavaObjectClass IndexedBasicArrayListCache where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.IndexedBasicArrayListCache"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseBasicArrayListCache.BaseBasicArrayListCache) a => JavaFieldOf.JFieldOf n IndexedBasicArrayListCache a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" IndexedBasicArrayListCache a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "size" IndexedBasicArrayListCache a where
+    jfieldOf object = object.size
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "index" IndexedBasicArrayListCache a where
+    jfieldOf object = object.index
 
 newRecord_ :: IO IndexedBasicArrayListCache
 newRecord_ = do
@@ -97,7 +114,7 @@ createCache :: Int -> IO (IndexedBasicArrayListCache)
 createCache size = do
         indexedBasicArrayListCache <- (new_)
         Control.Monad.void (IndexedBasicArrayListCache.init indexedBasicArrayListCache size)
-        pure (indexedBasicArrayListCache)
+        jpure (indexedBasicArrayListCache)
 
 new_ :: IO IndexedBasicArrayListCache
 new_ = do
@@ -138,7 +155,7 @@ getAt_super object_ a1 = (getAt_impl (javaCast object_ :: IndexedBasicArrayListC
 
 getAt_impl :: IndexedBasicArrayListCache -> Int -> IO (Any.Any)
 getAt_impl this index = do
-        pure ((jtoObject (jindex ((jget ((jget (this).base.list)).objectArray)) (index))))
+        jpure ((jtoObject (jindex ((jget ((jget (this).base.list)).objectArray)) (index))))
 
 
 -- throws Exception

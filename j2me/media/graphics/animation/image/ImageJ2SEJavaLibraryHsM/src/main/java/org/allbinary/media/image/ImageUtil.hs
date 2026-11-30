@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified J2SEImmutableImage -- org.microemu.device.j2se.J2SEImmutableImage
 import qualified J2SEMutableImage -- org.microemu.device.j2se.J2SEMutableImage
 
+default (Int, Int64, Double)
+
 data ImageUtil = ImageUtil
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -66,6 +70,19 @@ instance Eq ImageUtil where
 instance JavaObjectClass ImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageUtil"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" ImageUtil a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iIOIMAGE_POOL_NAME" ImageUtil a where
+    jfieldOf object = object.iIOIMAGE_POOL_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE_BUFFERED_IMAGE" ImageUtil a where
+    jfieldOf object = object.cREATE_BUFFERED_IMAGE
 
 instance_ :: ImageUtil
 {-# NOINLINE instance_ #-}
@@ -105,7 +122,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageUtil)
 getInstance = do
-        pure (ImageUtil.instance_)
+        jpure (ImageUtil.instance_)
 
 new_ :: IO ImageUtil
 new_ = do
@@ -154,16 +171,16 @@ createBufferedImageForResize_super object_ a1 a2 a3 = (createBufferedImageForRes
 
 createBufferedImageForResize_impl :: ImageUtil -> JavaArray (BufferedImage.BufferedImage) -> Int -> Bool -> IO (JavaArray (BufferedImage.BufferedImage))
 createBufferedImageForResize_impl this bufferedImageArray percent scale = do
-        let size = (jlength bufferedImageArray)
-        let scaledBufferedImageArray = (jnewArray (size) javaNull)
-        bufferedImage <- newIORef (javaNull)
+        size <- jpure ((jlength bufferedImageArray))
+        scaledBufferedImageArray <- jpure ((jnewArray (size) javaNull))
+        bufferedImage <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset bufferedImage ((jindex bufferedImageArray (index)))
-            let newWidth = (Prelude.fromInteger (jnumericInteger ((((jio (BufferedImage.getWidth ((jget bufferedImage)))) * percent) / 100))))
-            let newHeight = (Prelude.fromInteger (jnumericInteger ((((jio (BufferedImage.getHeight ((jget bufferedImage)))) * percent) / 100))))
+            newWidth <- jpure (((((jio (BufferedImage.getWidth ((jget bufferedImage)))) * percent) `quot` 100)))
+            newHeight <- jpure (((((jio (BufferedImage.getHeight ((jget bufferedImage)))) * percent) `quot` 100)))
             assignedValue <- (ImageUtil.createBufferedImage this (jget bufferedImage) newWidth newHeight scale)
             jsetIndex scaledBufferedImageArray (index) (assignedValue)
-        pure (scaledBufferedImageArray)
+        jpure (scaledBufferedImageArray)
 
 
 -- throws Exception
@@ -175,16 +192,16 @@ createBufferedImage2_super object_ a1 a2 a3 = (createBufferedImage2_impl (javaCa
 
 createBufferedImage2_impl :: ImageUtil -> JavaArray (BufferedImage.BufferedImage) -> Float -> Bool -> IO (JavaArray (BufferedImage.BufferedImage))
 createBufferedImage2_impl this bufferedImageArray percent scale = do
-        let size = (jlength bufferedImageArray)
-        let scaledBufferedImageArray = (jnewArray (size) javaNull)
-        bufferedImage <- newIORef (javaNull)
+        size <- jpure ((jlength bufferedImageArray))
+        scaledBufferedImageArray <- jpure ((jnewArray (size) javaNull))
+        bufferedImage <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset bufferedImage ((jindex bufferedImageArray (index)))
-            let newWidth = (Prelude.fromInteger (jnumericInteger (((jio (BufferedImage.getWidth ((jget bufferedImage)))) * percent))))
-            let newHeight = (Prelude.fromInteger (jnumericInteger (((jio (BufferedImage.getHeight ((jget bufferedImage)))) * percent))))
+            newWidth <- jpure ((Prelude.fromInteger (jnumericInteger (((jio (BufferedImage.getWidth ((jget bufferedImage)))) * percent)))))
+            newHeight <- jpure ((Prelude.fromInteger (jnumericInteger (((jio (BufferedImage.getHeight ((jget bufferedImage)))) * percent)))))
             assignedValue <- (ImageUtil.createBufferedImage this (jget bufferedImage) newWidth newHeight scale)
             jsetIndex scaledBufferedImageArray (index) (assignedValue)
-        pure (scaledBufferedImageArray)
+        jpure (scaledBufferedImageArray)
 
 
 -- throws Exception
@@ -196,12 +213,12 @@ createBufferedImage3_super object_ a1 a2 a3 a4 = (createBufferedImage3_impl (jav
 
 createBufferedImage3_impl :: ImageUtil -> JavaArray (BufferedImage.BufferedImage) -> Int -> Int -> Bool -> IO (JavaArray (BufferedImage.BufferedImage))
 createBufferedImage3_impl this bufferedImageArray width height scale = do
-        let size = (jlength bufferedImageArray)
-        let scaledBufferedImageArray = (jnewArray (size) javaNull)
+        size <- jpure ((jlength bufferedImageArray))
+        scaledBufferedImageArray <- jpure ((jnewArray (size) javaNull))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (ImageUtil.createBufferedImage this (jindex bufferedImageArray (index)) width height scale)
             jsetIndex scaledBufferedImageArray (index) (assignedValue)
-        pure (scaledBufferedImageArray)
+        jpure (scaledBufferedImageArray)
 
 
 -- throws Exception
@@ -239,24 +256,24 @@ createBufferedImageAllowTranslate_impl :: ImageUtil -> BufferedImage.BufferedIma
 createBufferedImageAllowTranslate_impl this bufferedImage newWidth newHeight scale allowTranslate = do
         width <- (BufferedImage.getWidth bufferedImage)
         height <- (BufferedImage.getHeight bufferedImage)
-        let d_newWidth = (Prelude.fromIntegral newWidth)
-        let d_newHeight = (Prelude.fromIntegral newHeight)
-        let widthRatio = (d_newWidth / width)
-        let heightRatio = (d_newHeight / height)
-        ratioX <- newIORef (1.0 :: Double)
-        ratioY <- newIORef (1.0 :: Double)
+        d_newWidth <- jpure ((Prelude.fromIntegral newWidth))
+        d_newHeight <- jpure ((Prelude.fromIntegral newHeight))
+        widthRatio <- jpure ((d_newWidth / width))
+        heightRatio <- jpure ((d_newHeight / height))
+        ratioX <- newIORef =<< jpure (1.0 :: Double)
+        ratioY <- newIORef =<< jpure (1.0 :: Double)
         when scale $ do
             jset ratioX (widthRatio)
             jset ratioY (heightRatio)
         affineTransform <- (AffineTransform.getScaleInstance (jget ratioX) (jget ratioY))
         when ((Prelude.not scale) && allowTranslate) $ do
-            let dx = ((((Prelude.fromIntegral newWidth) - width)) / 2.0)
-            let dy = ((((Prelude.fromIntegral newHeight) - height)) / 2.0)
+            dx <- jpure (((((Prelude.fromIntegral newWidth) - width)) / 2.0))
+            dy <- jpure (((((Prelude.fromIntegral newHeight) - height)) / 2.0))
             Control.Monad.void (AffineTransform.translate affineTransform dx dy)
         newBufferedImage <- (BufferedImage.new_3 newWidth newHeight (BufferedImage.tYPE_INT_ARGB_PRE))
         graphics <- (BufferedImage.createGraphics newBufferedImage)
         Control.Monad.void (Graphics2D.drawRenderedImage graphics bufferedImage affineTransform)
-        pure (newBufferedImage)
+        jpure (newBufferedImage)
 
 
 -- throws Exception
@@ -270,20 +287,20 @@ createBufferedImageWithLargerCanvas_impl :: ImageUtil -> BufferedImage.BufferedI
 createBufferedImageWithLargerCanvas_impl this bufferedImage newWidth newHeight = do
         width <- (BufferedImage.getWidth bufferedImage)
         height <- (BufferedImage.getHeight bufferedImage)
-        let d_newWidth = (Prelude.fromIntegral newWidth)
-        let d_newHeight = (Prelude.fromIntegral newHeight)
-        let widthRatio = (d_newWidth / width)
-        let heightRatio = (d_newHeight / height)
-        let dx2 = (Prelude.truncate (((Prelude.fromIntegral newWidth) - width)))
-        let dy2 = (Prelude.truncate (((Prelude.fromIntegral newHeight) - height)))
-        let dx = (dx2 `quot` 2)
-        let dy = (dy2 `quot` 2)
-        let dx4 = (dx2 `quot` 4)
-        let dy4 = (dy2 `quot` 4)
+        d_newWidth <- jpure ((Prelude.fromIntegral newWidth))
+        d_newHeight <- jpure ((Prelude.fromIntegral newHeight))
+        widthRatio <- jpure ((d_newWidth / width))
+        heightRatio <- jpure ((d_newHeight / height))
+        dx2 <- jpure ((Prelude.truncate (((Prelude.fromIntegral newWidth) - width))))
+        dy2 <- jpure ((Prelude.truncate (((Prelude.fromIntegral newHeight) - height))))
+        dx <- jpure ((dx2 `quot` 2))
+        dy <- jpure ((dy2 `quot` 2))
+        dx4 <- jpure ((dx2 `quot` 4))
+        dy4 <- jpure ((dy2 `quot` 4))
         newBufferedImage <- (BufferedImage.new_3 newWidth newHeight (BufferedImage.tYPE_INT_ARGB_PRE))
         graphics <- (BufferedImage.createGraphics newBufferedImage)
         Control.Monad.void (Graphics2D.drawImage graphics bufferedImage dx4 dy4 javaNull)
-        pure (newBufferedImage)
+        jpure (newBufferedImage)
 
 
 convertToBufferedImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (BufferedImage.BufferedImage)
@@ -296,12 +313,12 @@ convertToBufferedImage_impl :: ImageUtil -> Image.Image -> IO (BufferedImage.Buf
 convertToBufferedImage_impl this toolkitImage = do
     javaCatchReturn $ do
         when (toolkitImage == javaNull) $ do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: BufferedImage.BufferedImage))
         bufferedImage <- (BufferedImage.new_3 (jio (Image.getWidth toolkitImage javaNull)) (jio (Image.getHeight toolkitImage javaNull)) (BufferedImage.tYPE_INT_ARGB))
         g2d <- (BufferedImage.createGraphics bufferedImage)
         Control.Monad.void (Graphics2D.drawImage g2d toolkitImage 0 0 javaNull)
         Control.Monad.void (Graphics2D.dispose g2d)
-        pure (bufferedImage)
+        jpure (bufferedImage)
 
 
 getBufferedImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (BufferedImage.BufferedImage)
@@ -312,14 +329,14 @@ getBufferedImage_super object_ a1 = (getBufferedImage_impl (javaCast object_ :: 
 
 getBufferedImage_impl :: ImageUtil -> Image.Image -> IO (BufferedImage.BufferedImage)
 getBufferedImage_impl this image = do
-        bufferedImage <- newIORef (javaNull)
+        bufferedImage <- newIORef =<< jpure (javaNull)
         if (jio (Image.isMutable image)) then do
-            let j2seImage = (javaCast image :: J2SEMutableImage.J2SEMutableImage)
-            jset bufferedImage ((javaCast (jio (J2SEImmutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage))
+            j2seImage <- jpure ((javaCast image :: J2SEMutableImage.J2SEMutableImage))
+            jset bufferedImage ((javaCast (jio (J2SEMutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage))
         else do
-            let j2seImage = (javaCast image :: J2SEImmutableImage.J2SEImmutableImage)
+            j2seImage <- jpure ((javaCast image :: J2SEImmutableImage.J2SEImmutableImage))
             jset bufferedImage ((javaCast (jio (J2SEImmutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage))
-        pure ((jget bufferedImage))
+        jpure ((jget bufferedImage))
 
 
 toString :: (JavaObjectClass this_) => this_ -> BufferedImage.BufferedImage -> IO (String)

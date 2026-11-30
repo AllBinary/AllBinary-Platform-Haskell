@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleService where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputAutomationModuleFactoryInterface -- org.allbinary.input.automation.module.InputAutomationModuleFactoryInterface
 import qualified InputAutomationModuleServiceInterface
+
+default (Int, Int64, Double)
 
 -- implements InputAutomationModuleServiceInterface
 data InputAutomationModuleService = InputAutomationModuleService
@@ -52,6 +56,10 @@ instance Eq InputAutomationModuleService where
 instance JavaObjectClass InputAutomationModuleService where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "bundle.input.automation.module.InputAutomationModuleService"
+
+instance (a ~ (JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))) => JavaFieldOf.JFieldOf "inputAutomationModuleInterfaceArray" InputAutomationModuleService a where
+    jfieldOf object = object.inputAutomationModuleInterfaceArray
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,7 +80,6 @@ newRecord_ = do
 
 initFields_ :: InputAutomationModuleService -> IO ()
 initFields_ this = do
-    jset this.inputAutomationModuleInterfaceArray (javaNull)
     pure ()
 
 new_1 :: JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface) -> IO InputAutomationModuleService
@@ -96,7 +103,7 @@ getInputAutomationModuleInterfaceArray_super object_ = (getInputAutomationModule
 
 getInputAutomationModuleInterfaceArray_impl :: InputAutomationModuleService -> IO (JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))
 getInputAutomationModuleInterfaceArray_impl this = do
-        pure ((jget (this).inputAutomationModuleInterfaceArray))
+        jpure ((jget (this).inputAutomationModuleInterfaceArray))
 
 
 setInputAutomationModuleInterfaceArray :: (JavaObjectClass this_) => this_ -> JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface) -> IO (())

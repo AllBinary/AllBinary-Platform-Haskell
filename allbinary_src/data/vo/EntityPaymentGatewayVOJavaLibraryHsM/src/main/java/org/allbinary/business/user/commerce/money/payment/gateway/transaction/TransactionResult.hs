@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransactionResult where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TransactionResultInterface
 
+default (Int, Int64, Double)
+
 -- implements TransactionResultInterface
 data TransactionResult = TransactionResult
     { header_ :: JavaHeader
@@ -66,6 +70,19 @@ instance Eq TransactionResult where
 instance JavaObjectClass TransactionResult where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.transaction.TransactionResult"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransactionResult a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TransactionResult a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "keyValuePairs" TransactionResult a where
+    jfieldOf object = object.keyValuePairs
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "result" TransactionResult a where
+    jfieldOf object = object.result
 
 newRecord_ :: IO TransactionResult
 newRecord_ = do
@@ -108,8 +125,6 @@ initFields_ :: TransactionResult -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.keyValuePairs (javaNull)
-    jset this.result (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -135,8 +150,8 @@ new_1_overload1 result = do
 init_1_overload1 :: TransactionResult -> String -> IO ()
 init_1_overload1 this result = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            let exceptionMessage = "TransactionResult Constructor Failed"
+        Control.Exception.handle (\(e :: JavaException) -> do
+            exceptionMessage <- jpure ("TransactionResult Constructor Failed")
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) exceptionMessage this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
             ) $ do
             jset (this).result (result)
@@ -155,8 +170,8 @@ new_1_overload2 keyValuePairs = do
 
 init_1_overload2 :: TransactionResult -> HashMap.HashMap -> IO ()
 init_1_overload2 this keyValuePairs = do
-        initFields_ this
         keyValuePairs <- newIORef keyValuePairs
+        initFields_ this
         jset keyValuePairs ((jget keyValuePairs))
         jset (this).result ("Needs to have the hashmap converted to string for other constructor")
         pure ()
@@ -170,7 +185,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: TransactionResult))
 
 toString_impl :: TransactionResult -> IO (String)
 toString_impl this = do
-        pure ((jget (this).result))
+        jpure ((jget (this).result))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -181,7 +196,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: TransactionResult
 
 toHashMap_impl :: TransactionResult -> IO (HashMap.HashMap)
 toHashMap_impl this = do
-        pure ((jget (this).keyValuePairs))
+        jpure ((jget (this).keyValuePairs))
 
 
 getAllPossibleKeys :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -216,7 +231,7 @@ getAllPossibleKeys_impl this = do
         Control.Monad.void (BasicArrayList.add verisignResponseKeys (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION5)))))
         Control.Monad.void (BasicArrayList.add verisignResponseKeys (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION6)))))
         Control.Monad.void (BasicArrayList.add verisignResponseKeys (jio (PaymentTransactionKeys.toString ((jget (paymentTransactionKeysFactory).eXCEPTION7)))))
-        pure (verisignResponseKeys)
+        jpure (verisignResponseKeys)
 
 
 getValues :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -231,13 +246,13 @@ getValues_impl this = do
         valueVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size keyVector)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let key = (javaCast (jio (BasicArrayList.get keyVector i)) :: String)
+            key <- jpure ((javaCast (jio (BasicArrayList.get keyVector i)) :: String))
             if (jio (HashMap.containsKey ((jget (this).keyValuePairs)) key)) then do
                 Control.Monad.void (BasicArrayList.add valueVector (jio (HashMap.get ((jget (this).keyValuePairs)) key)))
             else do
                 stringUtil <- (StringUtil.getInstance)
                 Control.Monad.void (BasicArrayList.add valueVector (jget (stringUtil).eMPTY_STRING))
-        pure (valueVector)
+        jpure (valueVector)
 
 
 getPnRef :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -248,7 +263,7 @@ getPnRef_super object_ = (getPnRef_impl (javaCast object_ :: TransactionResult))
 
 getPnRef_impl :: TransactionResult -> IO (String)
 getPnRef_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).pNREF)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).pNREF)))))) :: String))
 
 
 getRespMsg :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -259,7 +274,7 @@ getRespMsg_super object_ = (getRespMsg_impl (javaCast object_ :: TransactionResu
 
 getRespMsg_impl :: TransactionResult -> IO (String)
 getRespMsg_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rESPMSG)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rESPMSG)))))) :: String))
 
 
 getResult :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -270,7 +285,7 @@ getResult_super object_ = (getResult_impl (javaCast object_ :: TransactionResult
 
 getResult_impl :: TransactionResult -> IO (String)
 getResult_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rESULT)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rESULT)))))) :: String))
 
 
 getScore :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -281,7 +296,7 @@ getScore_super object_ = (getScore_impl (javaCast object_ :: TransactionResult))
 
 getScore_impl :: TransactionResult -> IO (String)
 getScore_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).sCORE)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).sCORE)))))) :: String))
 
 
 getStatus :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -292,7 +307,7 @@ getStatus_super object_ = (getStatus_impl (javaCast object_ :: TransactionResult
 
 getStatus_impl :: TransactionResult -> IO (String)
 getStatus_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).sTATUS)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).sTATUS)))))) :: String))
 
 
 getFraudCode :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -303,7 +318,7 @@ getFraudCode_super object_ = (getFraudCode_impl (javaCast object_ :: Transaction
 
 getFraudCode_impl :: TransactionResult -> IO (String)
 getFraudCode_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).fRAUDCODE)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).fRAUDCODE)))))) :: String))
 
 
 getFraudMsg :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -314,7 +329,7 @@ getFraudMsg_super object_ = (getFraudMsg_impl (javaCast object_ :: TransactionRe
 
 getFraudMsg_impl :: TransactionResult -> IO (String)
 getFraudMsg_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).fRAUDMSG)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).fRAUDMSG)))))) :: String))
 
 
 getOrigResult :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -325,7 +340,7 @@ getOrigResult_super object_ = (getOrigResult_impl (javaCast object_ :: Transacti
 
 getOrigResult_impl :: TransactionResult -> IO (String)
 getOrigResult_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).oRIGRESULT)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).oRIGRESULT)))))) :: String))
 
 
 getAvsAddr :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -336,7 +351,7 @@ getAvsAddr_super object_ = (getAvsAddr_impl (javaCast object_ :: TransactionResu
 
 getAvsAddr_impl :: TransactionResult -> IO (String)
 getAvsAddr_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).aVSADDR)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).aVSADDR)))))) :: String))
 
 
 getAvsZip :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -347,7 +362,7 @@ getAvsZip_super object_ = (getAvsZip_impl (javaCast object_ :: TransactionResult
 
 getAvsZip_impl :: TransactionResult -> IO (String)
 getAvsZip_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).aVSZIP)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).aVSZIP)))))) :: String))
 
 
 getErrCode :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -358,7 +373,7 @@ getErrCode_super object_ = (getErrCode_impl (javaCast object_ :: TransactionResu
 
 getErrCode_impl :: TransactionResult -> IO (String)
 getErrCode_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eRRCODE)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eRRCODE)))))) :: String))
 
 
 getException1 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -369,7 +384,7 @@ getException1_super object_ = (getException1_impl (javaCast object_ :: Transacti
 
 getException1_impl :: TransactionResult -> IO (String)
 getException1_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION1)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION1)))))) :: String))
 
 
 getException2 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -380,7 +395,7 @@ getException2_super object_ = (getException2_impl (javaCast object_ :: Transacti
 
 getException2_impl :: TransactionResult -> IO (String)
 getException2_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION2)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION2)))))) :: String))
 
 
 getException3 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -391,7 +406,7 @@ getException3_super object_ = (getException3_impl (javaCast object_ :: Transacti
 
 getException3_impl :: TransactionResult -> IO (String)
 getException3_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION3)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION3)))))) :: String))
 
 
 getException4 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -402,7 +417,7 @@ getException4_super object_ = (getException4_impl (javaCast object_ :: Transacti
 
 getException4_impl :: TransactionResult -> IO (String)
 getException4_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION4)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION4)))))) :: String))
 
 
 getException5 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -413,7 +428,7 @@ getException5_super object_ = (getException5_impl (javaCast object_ :: Transacti
 
 getException5_impl :: TransactionResult -> IO (String)
 getException5_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION5)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION5)))))) :: String))
 
 
 getException6 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -424,7 +439,7 @@ getException6_super object_ = (getException6_impl (javaCast object_ :: Transacti
 
 getException6_impl :: TransactionResult -> IO (String)
 getException6_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION6)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION6)))))) :: String))
 
 
 getException7 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -435,7 +450,7 @@ getException7_super object_ = (getException7_impl (javaCast object_ :: Transacti
 
 getException7_impl :: TransactionResult -> IO (String)
 getException7_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION7)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).eXCEPTION7)))))) :: String))
 
 
 getReason1 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -446,7 +461,7 @@ getReason1_super object_ = (getReason1_impl (javaCast object_ :: TransactionResu
 
 getReason1_impl :: TransactionResult -> IO (String)
 getReason1_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rEASON1)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rEASON1)))))) :: String))
 
 
 getReason2 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -457,7 +472,7 @@ getReason2_super object_ = (getReason2_impl (javaCast object_ :: TransactionResu
 
 getReason2_impl :: TransactionResult -> IO (String)
 getReason2_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rEASON2)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rEASON2)))))) :: String))
 
 
 getReason3 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -468,6 +483,6 @@ getReason3_super object_ = (getReason3_impl (javaCast object_ :: TransactionResu
 
 getReason3_impl :: TransactionResult -> IO (String)
 getReason3_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rEASON3)))))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).keyValuePairs)) (jio (PaymentTransactionKeys.toString ((jget ((jio (PaymentTransactionKeysFactory.getInstance))).rEASON3)))))) :: String))
 
 

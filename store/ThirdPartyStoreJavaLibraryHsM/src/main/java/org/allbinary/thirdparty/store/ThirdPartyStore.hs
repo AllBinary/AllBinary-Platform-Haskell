@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThirdPartyStore where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
+
+default (Int, Int64, Double)
 
 data ThirdPartyStore = ThirdPartyStore
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq ThirdPartyStore where
 instance JavaObjectClass ThirdPartyStore where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thirdparty.store.ThirdPartyStore"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "authorized" ThirdPartyStore a where
+    jfieldOf object = object.authorized
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ThirdPartyStore a where
+    jfieldOf object = object.name
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,8 +84,6 @@ newRecord_ = do
 
 initFields_ :: ThirdPartyStore -> IO ()
 initFields_ this = do
-    jset this.authorized (False)
-    jset this.name (javaNull)
     pure ()
 
 new_1 :: String -> IO ThirdPartyStore
@@ -109,7 +118,7 @@ isAuthorized_super object_ = (isAuthorized_impl (javaCast object_ :: ThirdPartyS
 
 isAuthorized_impl :: ThirdPartyStore -> IO (Bool)
 isAuthorized_impl this = do
-        pure ((jget (this).authorized))
+        jpure ((jget (this).authorized))
 
 
 setAuthorized :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -132,6 +141,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: ThirdPartyStore))
 
 getName_impl :: ThirdPartyStore -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

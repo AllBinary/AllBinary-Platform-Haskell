@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CanvasUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 
+default (Int, Int64, Double)
+
 data CanvasUtil = CanvasUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq CanvasUtil where
 instance JavaObjectClass CanvasUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.CanvasUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -95,6 +100,6 @@ getKeyName key = do
             javaReturn ((jget (commonPhoneStrings).lEFT))
         else when (key == Canvas.fIRE) $ do
             javaReturn ((jget (commonPhoneStrings).fIRE))
-        pure ("UNKNOWN KEY")
+        jpure ("UNKNOWN KEY")
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NativeLibraryHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data NativeLibraryHelper = NativeLibraryHelper
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq NativeLibraryHelper where
 instance JavaObjectClass NativeLibraryHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "dynamic.NativeLibraryHelper"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "library" NativeLibraryHelper a where
+    jfieldOf object = object.library
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -67,7 +75,6 @@ newRecord_ = do
 
 initFields_ :: NativeLibraryHelper -> IO ()
 initFields_ this = do
-    jset this.library (javaNull)
     pure ()
 
 new_1 :: String -> IO NativeLibraryHelper
@@ -91,7 +98,7 @@ load_super object_ = (load_impl (javaCast object_ :: NativeLibraryHelper))
 
 load_impl :: NativeLibraryHelper -> IO (())
 load_impl this = do
-        Control.Monad.void (System.loadLibrary (jget (this).library))
+        Control.Monad.void (pure ())
         pure ()
 
 

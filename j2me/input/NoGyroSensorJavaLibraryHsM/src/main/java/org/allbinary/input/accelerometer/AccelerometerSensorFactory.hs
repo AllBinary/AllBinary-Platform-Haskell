@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AccelerometerSensorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified SensorFeatureFactory -- org.allbinary.game.configuration.feature.SensorFeatureFactory
 import qualified AllBinaryOrientationSensor -- org.allbinary.input.gyro.AllBinaryOrientationSensor
 
+default (Int, Int64, Double)
+
 data AccelerometerSensorFactory = AccelerometerSensorFactory
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq AccelerometerSensorFactory where
 instance JavaObjectClass AccelerometerSensorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.accelerometer.AccelerometerSensorFactory"
 
 allBinaryAccelerometerSensor :: IORef (AllBinaryOrientationSensor.AllBinaryOrientationSensor)
 {-# NOINLINE allBinaryAccelerometerSensor #-}
@@ -104,6 +109,6 @@ init = do
 
 getInstance :: IO (AllBinaryOrientationSensor.AllBinaryOrientationSensor)
 getInstance = do
-        pure ((jget AccelerometerSensorFactory.allBinaryAccelerometerSensor))
+        jpure ((jget AccelerometerSensorFactory.allBinaryAccelerometerSensor))
 
 

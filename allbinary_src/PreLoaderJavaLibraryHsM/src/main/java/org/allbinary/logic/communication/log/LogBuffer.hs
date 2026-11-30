@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogBuffer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data LogBuffer = LogBuffer
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -55,6 +59,13 @@ instance Eq LogBuffer where
 instance JavaObjectClass LogBuffer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogBuffer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LogBuffer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "logEntryVector" LogBuffer a where
+    jfieldOf object = object.logEntryVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -76,7 +87,6 @@ newRecord_ = do
 initFields_ :: LogBuffer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.logEntryVector (javaNull)
     pure ()
 
 new_ :: IO LogBuffer
@@ -115,7 +125,7 @@ logAll_impl :: LogBuffer -> IO (())
 logAll_impl this = do
         size <- (BasicArrayList.size ((jget (this).logEntryVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let log = (javaCast (jio (BasicArrayList.get ((jget (this).logEntryVector)) index)) :: Log.Log)
+            log <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).logEntryVector)) index)) :: Log.Log))
             Control.Monad.void (LogUtil.putL ((jget (this).logUtil)) log)
         pure ()
 

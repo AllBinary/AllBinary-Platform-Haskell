@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.motion.action
 module GameKeyCompleteMotionGestureInputEvent (module GameKeyCompleteMotionGestureInputEvent, module CompleteMotionGestureInputEvent) where
 
-import CompleteMotionGestureInputEvent hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getSourceId, getSourceId_super, getSourceId_impl, update, update_super, update_impl, setGameKeyEvent, setGameKeyEvent_super, setGameKeyEvent_impl, getGameKeyEvent, getGameKeyEvent_super, getGameKeyEvent_impl, setGameKey, setGameKey_super, setGameKey_impl, getGameKey, getGameKey_super, getGameKey_impl, gameKeyEventFactory, sOURCE_ID, gameKey, gameKeyEvent, inputToGameKeyMapping)
+import CompleteMotionGestureInputEvent hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getSourceId, getSourceId_super, getSourceId_impl, update, update_super, update_impl, setGameKeyEvent, setGameKeyEvent_super, setGameKeyEvent_impl, getGameKeyEvent, getGameKeyEvent_super, getGameKeyEvent_impl, setGameKey, setGameKey_super, setGameKey_impl, getGameKey, getGameKey_super, getGameKey_impl, gameKeyEventFactory, sOURCE_ID, gameKey, gameKeyEvent, inputToGameKeyMapping)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameKeyCompleteMotionGestureInputEventFactory -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified CompleteMotionGestureInputEvent -- org.allbinary.game.input.CompleteMotionGestureInputEvent
 import qualified GameKey -- org.allbinary.game.input.GameKey
 import qualified GameKeyEventSourceInterface -- org.allbinary.game.input.GameKeyEventSourceInterface
@@ -42,6 +45,8 @@ import qualified GameKeyEventFactory -- org.allbinary.game.input.event.GameKeyEv
 import qualified InputToGameKeyMapping -- org.allbinary.game.input.mapping.InputToGameKeyMapping
 import qualified MotionGestureInput -- org.allbinary.input.motion.gesture.MotionGestureInput
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements GameKeyEventSourceInterface
 data GameKeyCompleteMotionGestureInputEvent = GameKeyCompleteMotionGestureInputEvent
@@ -66,6 +71,25 @@ instance Eq GameKeyCompleteMotionGestureInputEvent where
 instance JavaObjectClass GameKeyCompleteMotionGestureInputEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent) a => JavaFieldOf.JFieldOf n GameKeyCompleteMotionGestureInputEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GameKeyEventFactory.GameKeyEventFactory)) => JavaFieldOf.JFieldOf "gameKeyEventFactory" GameKeyCompleteMotionGestureInputEvent a where
+    jfieldOf object = object.gameKeyEventFactory
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sOURCE_ID" GameKeyCompleteMotionGestureInputEvent a where
+    jfieldOf object = object.sOURCE_ID
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "gameKey" GameKeyCompleteMotionGestureInputEvent a where
+    jfieldOf object = object.gameKey
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "gameKeyEvent" GameKeyCompleteMotionGestureInputEvent a where
+    jfieldOf object = object.gameKeyEvent
+
+instance (a ~ (InputToGameKeyMapping.InputToGameKeyMapping)) => JavaFieldOf.JFieldOf "inputToGameKeyMapping" GameKeyCompleteMotionGestureInputEvent a where
+    jfieldOf object = object.inputToGameKeyMapping
 
 newRecord_ :: IO GameKeyCompleteMotionGestureInputEvent
 newRecord_ = do
@@ -93,7 +117,6 @@ initFields_ this = do
     jset this.sOURCE_ID ((jget ((jget (this).gameKeyEventFactory)).mOTION_GESTURE_SOURCE_ID))
     jset this.gameKey (GameKey.nULL_GAME_KEY)
     jset this.gameKeyEvent (GameKeyEvent.nONE)
-    jset this.inputToGameKeyMapping (javaNull)
     pure ()
 
 new_3 :: String -> MotionGestureInput.MotionGestureInput -> InputToGameKeyMapping.InputToGameKeyMapping -> IO GameKeyCompleteMotionGestureInputEvent
@@ -121,7 +144,7 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: GameKeyComple
 
 getSourceId_impl :: GameKeyCompleteMotionGestureInputEvent -> IO (Int)
 getSourceId_impl this = do
-        pure ((jget (this).sOURCE_ID))
+        jpure ((jget (this).sOURCE_ID))
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -132,7 +155,7 @@ update_super object_ = (update_impl (javaCast object_ :: GameKeyCompleteMotionGe
 
 update_impl :: GameKeyCompleteMotionGestureInputEvent -> IO (())
 update_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).uPDATE) e)
             ) $ do
@@ -161,7 +184,7 @@ getGameKeyEvent_super object_ = (getGameKeyEvent_impl (javaCast object_ :: GameK
 
 getGameKeyEvent_impl :: GameKeyCompleteMotionGestureInputEvent -> IO (GameKeyEvent.GameKeyEvent)
 getGameKeyEvent_impl this = do
-        pure ((jget (this).gameKeyEvent))
+        jpure ((jget (this).gameKeyEvent))
 
 
 setGameKey :: (JavaObjectClass this_) => this_ -> GameKey.GameKey -> IO (())
@@ -184,6 +207,6 @@ getGameKey_super object_ = (getGameKey_impl (javaCast object_ :: GameKeyComplete
 
 getGameKey_impl :: GameKeyCompleteMotionGestureInputEvent -> IO (GameKey.GameKey)
 getGameKey_impl this = do
-        pure ((jget (this).gameKey))
+        jpure ((jget (this).gameKey))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicGeographicMapUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryTiledLayer -- same package or java.lang
 import qualified Layer -- org.allbinary.layer.Layer
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 data BasicGeographicMapUtil = BasicGeographicMapUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -54,6 +58,10 @@ instance Eq BasicGeographicMapUtil where
 instance JavaObjectClass BasicGeographicMapUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.BasicGeographicMapUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicGeographicMapUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: BasicGeographicMapUtil
 {-# NOINLINE instance_ #-}
@@ -98,7 +106,7 @@ init_ this = do
 
 getInstance :: IO (BasicGeographicMapUtil)
 getInstance = do
-        pure (BasicGeographicMapUtil.instance_)
+        jpure (BasicGeographicMapUtil.instance_)
 
 
 -- throws Exception
@@ -111,16 +119,16 @@ getBorderingRow_super object_ a1 a2 = (getBorderingRow_impl (javaCast object_ ::
 getBorderingRow_impl :: BasicGeographicMapUtil -> Int -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Int)
 getBorderingRow_impl this direction oldGeographicMapCellPosition = do
     javaCatchReturn $ do
-        let lOCATION_CHANGE = 1
+        lOCATION_CHANGE <- jpure (1)
         case direction of
             switchValue | switchValue == 0 -> do
                 javaReturn =<< (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)
             switchValue | switchValue == 1 -> do
                 javaReturn =<< (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)
             switchValue | switchValue == 2 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) + lOCATION_CHANGE))
+                javaReturn (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) + lOCATION_CHANGE) :: Int)
             switchValue | switchValue == 3 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) - lOCATION_CHANGE))
+                javaReturn (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) - lOCATION_CHANGE) :: Int)
             _ -> do
                 javaThrow ((JavaException "Exception" "Only Four Directions"))
 
@@ -135,12 +143,12 @@ getBorderingColumn_super object_ a1 a2 = (getBorderingColumn_impl (javaCast obje
 getBorderingColumn_impl :: BasicGeographicMapUtil -> Int -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Int)
 getBorderingColumn_impl this direction oldGeographicMapCellPosition = do
     javaCatchReturn $ do
-        let lOCATION_CHANGE = 1
+        lOCATION_CHANGE <- jpure (1)
         case direction of
             switchValue | switchValue == 0 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) - lOCATION_CHANGE))
+                javaReturn (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) - lOCATION_CHANGE) :: Int)
             switchValue | switchValue == 1 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) + lOCATION_CHANGE))
+                javaReturn (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) + lOCATION_CHANGE) :: Int)
             switchValue | switchValue == 2 -> do
                 javaReturn =<< (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)
             switchValue | switchValue == 3 -> do
@@ -164,9 +172,9 @@ isSameCellPosition_impl this fromGeographicMapCellPosition toGeographicMapCellPo
         goColumn <- (GeographicMapCellPosition.getColumn toGeographicMapCellPosition)
         goRow <- (GeographicMapCellPosition.getRow toGeographicMapCellPosition)
         if ((fromColumn == goColumn) && (fromRow == goRow)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 createAllBinaryTiledLayerArray :: (JavaObjectClass this_) => this_ -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> IO (JavaArray (Layer.Layer))
@@ -177,7 +185,7 @@ createAllBinaryTiledLayerArray_super object_ a1 = (createAllBinaryTiledLayerArra
 
 createAllBinaryTiledLayerArray_impl :: BasicGeographicMapUtil -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> IO (JavaArray (Layer.Layer))
 createAllBinaryTiledLayerArray_impl this geographicMapInterfaceArray = do
-        let tiledLayerArray = (jnewArray ((jlength geographicMapInterfaceArray)) javaNull)
+        tiledLayerArray <- jpure ((jnewArray ((jlength geographicMapInterfaceArray)) javaNull))
         (BasicGeographicMapUtil.getAllBinaryTiledLayerArray this geographicMapInterfaceArray tiledLayerArray 0)
 
 
@@ -189,15 +197,15 @@ getAllBinaryTiledLayerArray_super object_ a1 a2 a3 = (getAllBinaryTiledLayerArra
 
 getAllBinaryTiledLayerArray_impl :: BasicGeographicMapUtil -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (Layer.Layer) -> Int -> IO (JavaArray (Layer.Layer))
 getAllBinaryTiledLayerArray_impl this geographicMapInterfaceArray tiledLayerArray startIndex = do
-        geographicMapInterface <- newIORef (javaNull)
-        let size = (jlength geographicMapInterfaceArray)
-        count <- newIORef (0 :: Int)
-        index <- newIORef ((size + startIndex) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= startIndex) $ javaIteration (do { loop }) $ do
+        geographicMapInterface <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength geographicMapInterfaceArray))
+        count <- newIORef =<< jpure (0 :: Int)
+        index <- newIORef =<< jpure ((size + startIndex) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= startIndex) $ javaIteration (do { loop }) $ do
             jset geographicMapInterface ((jindex geographicMapInterfaceArray ((jget index))))
             assignedValue <- (fmap (\value_ -> javaCast value_ :: Layer.Layer) (BasicGeographicMap.getAllBinaryTiledLayer ((jget geographicMapInterface))))
             jsetIndex tiledLayerArray ((jpostIncrement count (+ 1))) (assignedValue)
-        pure (tiledLayerArray)
+        jpure (tiledLayerArray)
 
 
 move :: (JavaObjectClass this_) => this_ -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> Int -> Int -> IO (())
@@ -208,10 +216,10 @@ move_super object_ a1 a2 a3 = (move_impl (javaCast object_ :: BasicGeographicMap
 
 move_impl :: BasicGeographicMapUtil -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> Int -> Int -> IO (())
 move_impl this geographicMapInterfaceArray dx dy = do
-        geographicMapInterface <- newIORef (javaNull)
-        let size = (jlength geographicMapInterfaceArray)
-        index <- newIORef (size :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        geographicMapInterface <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength geographicMapInterfaceArray))
+        index <- newIORef =<< jpure (size :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset geographicMapInterface ((jindex geographicMapInterfaceArray ((jget index))))
             Control.Monad.void (AllBinaryTiledLayer.moveDXY ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget geographicMapInterface))))) dx dy)
         pure ()
@@ -225,10 +233,10 @@ setPosition_super object_ a1 a2 a3 = (setPosition_impl (javaCast object_ :: Basi
 
 setPosition_impl :: BasicGeographicMapUtil -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> Int -> Int -> IO (())
 setPosition_impl this geographicMapInterfaceArray x y = do
-        geographicMapInterface <- newIORef (javaNull)
-        let size = (jlength geographicMapInterfaceArray)
-        index <- newIORef (size :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        geographicMapInterface <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength geographicMapInterfaceArray))
+        index <- newIORef =<< jpure (size :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset geographicMapInterface ((jindex geographicMapInterfaceArray ((jget index))))
             Control.Monad.void (AllBinaryTiledLayer.setPosition ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget geographicMapInterface))))) x y (jio (AllBinaryTiledLayer.getZP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget geographicMapInterface))))))))
         pure ()

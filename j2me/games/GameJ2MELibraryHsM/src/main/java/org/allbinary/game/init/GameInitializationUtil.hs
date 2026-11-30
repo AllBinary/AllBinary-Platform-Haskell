@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInitializationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified ResourceLoadingLevelFactory -- org.allbinary.game.resource.Reso
 import qualified MyCanvas -- org.allbinary.graphics.displayable.MyCanvas
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 
+default (Int, Int64, Double)
+
 data GameInitializationUtil = GameInitializationUtil
     { header_ :: JavaHeader
     , eVENT :: IORef (GameInitializedEvent.GameInitializedEvent)
@@ -61,6 +65,10 @@ instance Eq GameInitializationUtil where
 instance JavaObjectClass GameInitializationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.init.GameInitializationUtil"
+
+instance (a ~ (GameInitializedEvent.GameInitializedEvent)) => JavaFieldOf.JFieldOf "eVENT" GameInitializationUtil a where
+    jfieldOf object = object.eVENT
 
 instance_ :: GameInitializationUtil
 {-# NOINLINE instance_ #-}
@@ -144,6 +152,6 @@ initGame_impl this abeClientInformation canvas gameInitializationInterfaceFactor
 
 getInstance :: IO (GameInitializationUtil)
 getInstance = do
-        pure (GameInitializationUtil.instance_)
+        jpure (GameInitializationUtil.instance_)
 
 

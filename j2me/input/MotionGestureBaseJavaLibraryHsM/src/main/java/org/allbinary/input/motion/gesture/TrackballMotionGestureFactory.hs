@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TrackballMotionGestureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified MotionGestureInput -- same package or java.lang
 import qualified InputFactory -- org.allbinary.game.input.InputFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data TrackballMotionGestureFactory = TrackballMotionGestureFactory
     { header_ :: JavaHeader
@@ -56,6 +60,19 @@ instance Eq TrackballMotionGestureFactory where
 instance JavaObjectClass TrackballMotionGestureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.TrackballMotionGestureFactory"
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "lEFT" TrackballMotionGestureFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rIGHT" TrackballMotionGestureFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "uP" TrackballMotionGestureFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dOWN" TrackballMotionGestureFactory a where
+    jfieldOf object = object.dOWN
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -79,10 +96,6 @@ newRecord_ = do
 
 initFields_ :: TrackballMotionGestureFactory -> IO ()
 initFields_ this = do
-    jset this.lEFT (javaNull)
-    jset this.rIGHT (javaNull)
-    jset this.uP (javaNull)
-    jset this.dOWN (javaNull)
     pure ()
 
 
@@ -91,7 +104,7 @@ getInstance = do
         when ((jget TrackballMotionGestureFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset TrackballMotionGestureFactory.instance_ (assignedValue)
-        pure ((javaCast (jget TrackballMotionGestureFactory.instance_) :: TrackballMotionGestureFactory))
+        jpure ((javaCast (jget TrackballMotionGestureFactory.instance_) :: TrackballMotionGestureFactory))
 
 new_ :: IO TrackballMotionGestureFactory
 new_ = do
@@ -102,7 +115,7 @@ new_ = do
 init_ :: TrackballMotionGestureFactory -> IO ()
 init_ this = do
         initFields_ this
-        let mAX = (jget ((jio (InputFactory.getInstance))).mAX)
+        mAX <- jpure ((jget ((jio (InputFactory.getInstance))).mAX))
         assignedValue <- (MotionGestureInput.new_2 (mAX - 26) "L Trackball")
         jset (this).lEFT (assignedValue)
         assignedValue <- (MotionGestureInput.new_2 (mAX - 27) "R Trackball")

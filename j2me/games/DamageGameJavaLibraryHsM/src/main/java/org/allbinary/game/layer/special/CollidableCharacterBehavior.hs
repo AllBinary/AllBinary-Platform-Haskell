@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.special
 module CollidableCharacterBehavior (module CollidableCharacterBehavior, module CollidableDestroyableDamageableBehavior) where
 
-import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, collide, collide_super, collide_impl, collideInterface, collideInterface_super, collideInterface_impl)
+import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, collide, collide_super, collide_impl, collideInterface, collideInterface_super, collideInterface_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CollidableDestroyableDamageableLayer -- same package or java.la
 import qualified CommonStrings -- same package or java.lang
 import qualified CollidableBaseBehavior -- same package or java.lang
 import qualified PickupBehavior -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified CollidableInterfaceCompositeInterface -- org.allbinary.game.collision.CollidableInterfaceCompositeInterface
 import qualified CollisionType -- org.allbinary.game.collision.CollisionType
 import qualified CollisionTypeFactory -- org.allbinary.game.collision.CollisionTypeFactory
@@ -43,6 +47,8 @@ import qualified CollidableCompositeLayer -- org.allbinary.game.layer.Collidable
 import qualified PickedUpLayerInterface -- org.allbinary.game.layer.pickup.PickedUpLayerInterface
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified CollidableDestroyableDamageableBehavior
+
+default (Int, Int64, Double)
 
 data CollidableCharacterBehavior = CollidableCharacterBehavior
     { header_ :: JavaHeader
@@ -61,6 +67,10 @@ instance Eq CollidableCharacterBehavior where
 instance JavaObjectClass CollidableCharacterBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.special.CollidableCharacterBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior) a => JavaFieldOf.JFieldOf n CollidableCharacterBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO CollidableCharacterBehavior
 newRecord_ = do
@@ -102,7 +112,7 @@ collide_impl this ownerLayer collidableInterfaceCompositeInterface = do
         collisionTypeFactory <- (CollisionTypeFactory.getInstance)
         collisionType <- (CollidableBaseBehavior.getCollisionTypeWith ((jio (CollidableCompositeLayer.getCollidableInferface collidableInterfaceCompositeInterface))) (javaCast ownerLayer))
         if (collisionType == (jget (collisionTypeFactory).pICKUP)) then do
-            let collidableDestroyableDamageableLayer = (javaCast ownerLayer :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
+            collidableDestroyableDamageableLayer <- jpure ((javaCast ownerLayer :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
             Control.Monad.void (PickupBehavior.doPickupLayer ((jio (CollidableDestroyableDamageableLayer.getPickupBehavior collidableDestroyableDamageableLayer))) (javaCast collidableInterfaceCompositeInterface :: PickedUpLayerInterface.PickedUpLayerInterface))
         else do
             Control.Monad.void (CollidableDestroyableDamageableBehavior.collide_super this.base ownerLayer collidableInterfaceCompositeInterface)
@@ -118,7 +128,7 @@ collideInterface_super object_ a1 a2 = (collideInterface_impl (javaCast object_ 
 
 collideInterface_impl :: CollidableCharacterBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface -> IO (())
 collideInterface_impl this ownerLayer collidableInterfaceCompositeInterface = do
-        Control.Monad.void (ForcedLogUtil.log (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED) this)
+        Control.Monad.void (ForcedLogUtil.log (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED) this)
         pure ()
 
 

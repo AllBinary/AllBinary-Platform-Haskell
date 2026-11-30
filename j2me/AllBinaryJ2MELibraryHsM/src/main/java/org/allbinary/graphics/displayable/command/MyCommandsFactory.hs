@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MyCommandsFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data MyCommandsFactory = MyCommandsFactory
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq MyCommandsFactory where
 instance JavaObjectClass MyCommandsFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.command.MyCommandsFactory"
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "nO_COMMAND" MyCommandsFactory a where
+    jfieldOf object = object.nO_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "gAUGE_CHANGE" MyCommandsFactory a where
+    jfieldOf object = object.gAUGE_CHANGE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sET_DISPLAYABLE" MyCommandsFactory a where
+    jfieldOf object = object.sET_DISPLAYABLE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "pAUSE_COMMAND" MyCommandsFactory a where
+    jfieldOf object = object.pAUSE_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "rESUME_COMMAND" MyCommandsFactory a where
+    jfieldOf object = object.rESUME_COMMAND
 
 instance_ :: MyCommandsFactory
 {-# NOINLINE instance_ #-}
@@ -90,7 +110,7 @@ initFields_ this = do
 
 getInstance :: IO (MyCommandsFactory)
 getInstance = do
-        pure (MyCommandsFactory.instance_)
+        jpure (MyCommandsFactory.instance_)
 
 new_ :: IO MyCommandsFactory
 new_ = do

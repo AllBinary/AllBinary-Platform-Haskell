@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventoryHelperFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,17 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InventoryHelper -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified TagHelper -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InventoryHelperFactory = InventoryHelperFactory
     { header_ :: JavaHeader
@@ -56,6 +64,10 @@ instance Eq InventoryHelperFactory where
 instance JavaObjectClass InventoryHelperFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "taghelpers.InventoryHelperFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventoryHelperFactory a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -99,12 +111,13 @@ getInstance_super object_ a1 a2 = (getInstance_impl (javaCast object_ :: Invento
 
 getInstance_impl :: InventoryHelperFactory -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
 getInstance_impl this hashMap pageContext = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: JavaObject))
             ) $ do
-            (fmap jtoObject (InventoryHelper.new_2 hashMap pageContext))
+            javaReturn =<< (fmap jtoObject (InventoryHelper.new_2 hashMap pageContext))
 
 

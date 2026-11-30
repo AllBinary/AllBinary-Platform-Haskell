@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ComponentFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Component -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ComponentFactory = ComponentFactory
     { header_ :: JavaHeader
@@ -63,6 +67,46 @@ instance Eq ComponentFactory where
 instance JavaObjectClass ComponentFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.components.ComponentFactory"
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "vGA" ComponentFactory a where
+    jfieldOf object = object.vGA
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "iDE" ComponentFactory a where
+    jfieldOf object = object.iDE
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "sCSI" ComponentFactory a where
+    jfieldOf object = object.sCSI
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "bRIDGE" ComponentFactory a where
+    jfieldOf object = object.bRIDGE
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "eTHERNET" ComponentFactory a where
+    jfieldOf object = object.eTHERNET
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "uSB" ComponentFactory a where
+    jfieldOf object = object.uSB
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "mULTIMEDIA" ComponentFactory a where
+    jfieldOf object = object.mULTIMEDIA
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "pCI" ComponentFactory a where
+    jfieldOf object = object.pCI
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "rAID" ComponentFactory a where
+    jfieldOf object = object.rAID
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "sMBUS" ComponentFactory a where
+    jfieldOf object = object.sMBUS
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "pIC" ComponentFactory a where
+    jfieldOf object = object.pIC
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "class_" ComponentFactory a where
+    jfieldOf object = object.class_
+
+instance (a ~ (Component.Component)) => JavaFieldOf.JFieldOf "uNKNOWN" ComponentFactory a where
+    jfieldOf object = object.uNKNOWN
 
 instance_ :: ComponentFactory
 {-# NOINLINE instance_ #-}
@@ -124,6 +168,6 @@ init_ this = do
 
 getInstance :: IO (ComponentFactory)
 getInstance = do
-        pure (ComponentFactory.instance_)
+        jpure (ComponentFactory.instance_)
 
 

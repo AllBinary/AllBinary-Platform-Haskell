@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WeblisketFinder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data WeblisketFinder = WeblisketFinder
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,16 @@ instance Eq WeblisketFinder where
 instance JavaObjectClass WeblisketFinder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.WeblisketFinder"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" WeblisketFinder a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" WeblisketFinder a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (SubDirectory.SubDirectory)) => JavaFieldOf.JFieldOf "subDirectory" WeblisketFinder a where
+    jfieldOf object = object.subDirectory
 
 instance_ :: WeblisketFinder
 {-# NOINLINE instance_ #-}
@@ -96,7 +110,7 @@ initFields_ this = do
 
 getInstance :: IO (WeblisketFinder)
 getInstance = do
-        pure (WeblisketFinder.instance_)
+        jpure (WeblisketFinder.instance_)
 
 new_ :: IO WeblisketFinder
 new_ = do
@@ -119,14 +133,15 @@ findAll_super object_ a1 = (findAll_impl (javaCast object_ :: WeblisketFinder)) 
 
 findAll_impl :: WeblisketFinder -> String -> IO (BasicArrayList.BasicArrayList)
 findAll_impl this path = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "findAll" e)
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "findAll" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: BasicArrayList.BasicArrayList))
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "findAll")
-            (SubDirectory.search ((jget (this).subDirectory)) (WeblisketFinder.kEY) (jio (AbFile.createAbFile path)))
+            javaReturn =<< (SubDirectory.search_j2 ((jget (this).subDirectory)) (WeblisketFinder.kEY) (jio (AbFile.createAbFile path)))
 
 
 getInstallationPath :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (String)
@@ -138,16 +153,16 @@ getInstallationPath_super object_ a1 = (getInstallationPath_impl (javaCast objec
 getInstallationPath_impl :: WeblisketFinder -> AbFile.AbFile -> IO (String)
 getInstallationPath_impl this file = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADERERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getInstallationPath" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
             filePath <- (AbFile.getPath file)
-            let end = (jstringIndexOf filePath kEY 0)
+            end <- jpure ((jstringIndexOf filePath kEY 0))
             when (end < 0) $ do
-                javaReturn (javaNull)
-            pure ((Prelude.take ((end) - (0)) (Prelude.drop (0) filePath)))
+                javaReturn ((javaNull :: String))
+            javaReturn ((Prelude.take ((end) - (0)) (Prelude.drop (0) filePath)))
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaintableToImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInterface
 
+default (Int, Int64, Double)
+
 data PaintableToImageUtil = PaintableToImageUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq PaintableToImageUtil where
 instance JavaObjectClass PaintableToImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.PaintableToImageUtil"
 
 instance_ :: PaintableToImageUtil
 {-# NOINLINE instance_ #-}
@@ -90,9 +95,9 @@ init_ this = do
 -- throws Exception
 getImage :: PaintableInterface.PaintableInterface -> Int -> Int -> IO (Image.Image)
 getImage paintableInterface width height = do
-        image <- (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass PaintableToImageUtil.instance_))))) width height)
+        image <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass PaintableToImageUtil.instance_))))) width height))
         graphics <- (Image.getGraphics image)
         Control.Monad.void (PaintableInterface.paint paintableInterface graphics)
-        pure (image)
+        jpure (image)
 
 

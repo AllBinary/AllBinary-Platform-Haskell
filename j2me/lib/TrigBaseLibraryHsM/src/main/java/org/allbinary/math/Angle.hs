@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Angle where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 
+default (Int, Int64, Double)
+
 data Angle = Angle
     { header_ :: JavaHeader
     , value :: IORef (Int16)
@@ -52,6 +56,10 @@ instance Eq Angle where
 instance JavaObjectClass Angle where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.Angle"
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "value" Angle a where
+    jfieldOf object = object.value
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -70,7 +78,6 @@ newRecord_ = do
 
 initFields_ :: Angle -> IO ()
 initFields_ this = do
-    jset this.value (0)
     pure ()
 
 new_1 :: Int16 -> IO Angle
@@ -94,6 +101,6 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: Angle))
 
 getValue_impl :: Angle -> IO (Int16)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 

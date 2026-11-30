@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicTerrainInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Angle -- org.allbinary.math.Angle
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
+
+default (Int, Int64, Double)
 
 data BasicTerrainInfo = BasicTerrainInfo
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq BasicTerrainInfo where
 instance JavaObjectClass BasicTerrainInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.terrain.BasicTerrainInfo"
+
+instance (a ~ (Angle.Angle)) => JavaFieldOf.JFieldOf "angle" BasicTerrainInfo a where
+    jfieldOf object = object.angle
 
 nULL_BASIC_TERRAIN_INFO :: BasicTerrainInfo
 {-# NOINLINE nULL_BASIC_TERRAIN_INFO #-}
@@ -74,7 +82,6 @@ newRecord_ = do
 
 initFields_ :: BasicTerrainInfo -> IO ()
 initFields_ this = do
-    jset this.angle (javaNull)
     pure ()
 
 new_1 :: Angle.Angle -> IO BasicTerrainInfo
@@ -98,7 +105,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: BasicTerrainInfo))
 
 getAngle_impl :: BasicTerrainInfo -> IO (Angle.Angle)
 getAngle_impl this = do
-        pure ((jget (this).angle))
+        jpure ((jget (this).angle))
 
 
 setAngle :: (JavaObjectClass this_) => this_ -> Angle.Angle -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameConfigurationSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data GameConfigurationSingleton = GameConfigurationSingleton
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -56,6 +60,13 @@ instance Eq GameConfigurationSingleton where
 instance JavaObjectClass GameConfigurationSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameConfigurationSingleton"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" GameConfigurationSingleton a where
+    jfieldOf object = object.list
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" GameConfigurationSingleton a where
+    jfieldOf object = object.hashtable
 
 sINGLETON :: IORef (GameConfigurationSingleton)
 {-# NOINLINE sINGLETON #-}
@@ -82,14 +93,12 @@ newRecord_ = do
 
 initFields_ :: GameConfigurationSingleton -> IO ()
 initFields_ this = do
-    jset this.list (javaNull)
-    jset this.hashtable (javaNull)
     pure ()
 
 
 getInstance :: IO (GameConfigurationSingleton)
 getInstance = do
-        pure ((jget GameConfigurationSingleton.sINGLETON))
+        jpure ((jget GameConfigurationSingleton.sINGLETON))
 
 new_ :: IO GameConfigurationSingleton
 new_ = do
@@ -115,7 +124,7 @@ getInstanceByName_super object_ a1 = (getInstanceByName_impl (javaCast object_ :
 
 getInstanceByName_impl :: GameConfigurationSingleton -> String -> IO (GameConfiguration.GameConfiguration)
 getInstanceByName_impl this name = do
-        pure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) name)) :: GameConfiguration.GameConfiguration))
+        jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) name)) :: GameConfiguration.GameConfiguration))
 
 
 getOptionsBasicArrayList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -126,7 +135,7 @@ getOptionsBasicArrayList_super object_ = (getOptionsBasicArrayList_impl (javaCas
 
 getOptionsBasicArrayList_impl :: GameConfigurationSingleton -> IO (BasicArrayList.BasicArrayList)
 getOptionsBasicArrayList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 
 add :: (JavaObjectClass this_) => this_ -> GameConfiguration.GameConfiguration -> IO (())
@@ -149,6 +158,6 @@ getHashtable_super object_ = (getHashtable_impl (javaCast object_ :: GameConfigu
 
 getHashtable_impl :: GameConfigurationSingleton -> IO (ABHashtable.ABHashtable)
 getHashtable_impl this = do
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 

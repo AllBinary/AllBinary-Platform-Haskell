@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PreLogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Class -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data PreLogUtil = PreLogUtil
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq PreLogUtil where
 instance JavaObjectClass PreLogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.PreLogUtil"
 
 lOG_SUCCESS :: String
 lOG_SUCCESS = "org.allbinary: "
@@ -98,7 +103,7 @@ putOE :: (JavaObjectClass o2, JavaObjectClass o4) => String -> o2 -> String -> o
 putOE specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
-        className <- newIORef ((jget ((jio (CommonStrings.getInstance))).eMPTY))
+        className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
         when ((jio (Class.getName ((jio (jobjectGetClass anyType))))) /= javaNull) $ do
             assignedValue <- (jnewString (jio (Class.getName ((jio (jobjectGetClass anyType))))))
             jset className (assignedValue)

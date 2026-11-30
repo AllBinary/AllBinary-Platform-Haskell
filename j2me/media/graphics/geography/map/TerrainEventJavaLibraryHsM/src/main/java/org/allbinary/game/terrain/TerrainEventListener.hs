@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.terrain
 module TerrainEventListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TerrainEventListenerInterface
 
+default (Int, Int64, Double)
+
 -- implements TerrainEventListenerInterface
 data TerrainEventListener = TerrainEventListener
     { header_ :: JavaHeader
@@ -45,6 +49,10 @@ instance Eq TerrainEventListener where
 instance JavaObjectClass TerrainEventListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.terrain.TerrainEventListener"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" TerrainEventListener a where
+    jfieldOf object = object.list
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -113,6 +121,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: TerrainEventListener)
 
 getList_impl :: TerrainEventListener -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

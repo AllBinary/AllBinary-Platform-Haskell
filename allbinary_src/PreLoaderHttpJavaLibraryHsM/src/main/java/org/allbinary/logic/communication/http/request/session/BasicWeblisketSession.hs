@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicWeblisketSession where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,9 @@ import qualified PaymentGatewayData -- org.allbinary.business.user.commerce.mone
 import qualified BasicUserRole -- org.allbinary.business.user.role.BasicUserRole
 import qualified BasicUserRoleData -- org.allbinary.business.user.role.BasicUserRoleData
 import qualified BooleanFactory -- org.allbinary.logic.java.bool.BooleanFactory
+import qualified GLOBALS2 -- org.allbinary.globals.GLOBALS2
+
+default (Int, Int64, Double)
 
 data BasicWeblisketSession = BasicWeblisketSession
     { header_ :: JavaHeader
@@ -60,6 +65,13 @@ instance Eq BasicWeblisketSession where
 instance JavaObjectClass BasicWeblisketSession where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.session.BasicWeblisketSession"
+
+instance (a ~ (HttpSession.HttpSession)) => JavaFieldOf.JFieldOf "session" BasicWeblisketSession a where
+    jfieldOf object = object.session
+
+instance (a ~ (PageContext.PageContext)) => JavaFieldOf.JFieldOf "pageContext" BasicWeblisketSession a where
+    jfieldOf object = object.pageContext
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +91,7 @@ newRecord_ = do
     jregisterMethod header_ "setPassword" (\() -> setPassword_impl this)
     jregisterMethod header_ "setUserName" (\() -> setUserName_impl this)
     jregisterMethod header_ "setPaymentMethod" (\() -> setPaymentMethod_impl this)
-    jregisterMethod header_ "setAuthenticated" (\() -> setAuthenticated_impl this)
+    jregisterMethod header_ "setAuthenticated" (\() -> setAuthenticated_j0_impl this)
     jregisterMethod header_ "setAttempts" (\() -> setAttempts_impl this)
     jregisterMethod header_ "setTimeout" (\() -> setTimeout_impl this)
     jregisterMethod header_ "setStoreName" (\() -> setStoreName_impl this)
@@ -91,7 +103,7 @@ newRecord_ = do
     jregisterMethod header_ "getAttempts" (\() -> getAttempts_impl this)
     jregisterMethod header_ "getTimeout" (\() -> getTimeout_impl this)
     jregisterMethod header_ "getStoreName" (\() -> getStoreName_impl this)
-    jregisterMethod header_ "setAuthenticated_1" (\() -> setAuthenticated_1_impl this)
+    jregisterMethod header_ "setAuthenticated_1" (\() -> setAuthenticated_j1_impl this)
     jregisterMethod header_ "clear" (\() -> clear_impl this)
     jregisterMethod header_ "getCreationTime" (\() -> getCreationTime_impl this)
     jregisterMethod header_ "getLastAccessedTime" (\() -> getLastAccessedTime_impl this)
@@ -99,8 +111,6 @@ newRecord_ = do
 
 initFields_ :: BasicWeblisketSession -> IO ()
 initFields_ this = do
-    jset this.session (javaNull)
-    jset this.pageContext (javaNull)
     pure ()
 
 new_1 :: PageContext.PageContext -> IO BasicWeblisketSession
@@ -113,7 +123,7 @@ init_1 :: BasicWeblisketSession -> PageContext.PageContext -> IO ()
 init_1 this pageContext = do
         initFields_ this
         jset (this).pageContext (pageContext)
-        let request = (javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest)
+        request <- jpure ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
         assignedValue <- (HttpServletRequest.getSession request True)
         jset (this).session (assignedValue)
         pure ()
@@ -139,7 +149,7 @@ getRole_super object_ = (getRole_impl (javaCast object_ :: BasicWeblisketSession
 
 getRole_impl :: BasicWeblisketSession -> IO (BasicUserRole.BasicUserRole)
 getRole_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (BasicUserRoleData.nAME))) :: BasicUserRole.BasicUserRole))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (BasicUserRoleData.nAME))) :: BasicUserRole.BasicUserRole))
 
 
 setPassword :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -178,14 +188,14 @@ setPaymentMethod_impl this value = do
         pure ()
 
 
-setAuthenticated :: (JavaObjectClass this_) => this_ -> IO (())
-setAuthenticated object_ = jmethod object_ "setAuthenticated" (\() -> (setAuthenticated_impl (javaCast object_ :: BasicWeblisketSession))) ()
+setAuthenticated_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+setAuthenticated_j0 object_ = jmethod object_ "setAuthenticated" (\() -> (setAuthenticated_j0_impl (javaCast object_ :: BasicWeblisketSession))) ()
 
-setAuthenticated_super :: (JavaObjectClass this_) => this_ -> IO (())
-setAuthenticated_super object_ = (setAuthenticated_impl (javaCast object_ :: BasicWeblisketSession))
+setAuthenticated_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+setAuthenticated_j0_super object_ = (setAuthenticated_j0_impl (javaCast object_ :: BasicWeblisketSession))
 
-setAuthenticated_impl :: BasicWeblisketSession -> IO (())
-setAuthenticated_impl this = do
+setAuthenticated_j0_impl :: BasicWeblisketSession -> IO (())
+setAuthenticated_j0_impl this = do
         Control.Monad.void (HttpSession.setAttribute ((jget (this).session)) (WeblisketSessionData.aUTHENTICATED) (jget ((jio (BooleanFactory.getInstance))).tRUE_STRING))
         pure ()
 
@@ -234,7 +244,7 @@ getWebAppPath_super object_ = (getWebAppPath_impl (javaCast object_ :: BasicWebl
 
 getWebAppPath_impl :: BasicWeblisketSession -> IO (String)
 getWebAppPath_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).wEBAPPPATH))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (GLOBALS2.wEBAPPPATH))) :: String))
 
 
 getUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -245,7 +255,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: BasicWebliske
 
 getUserName_impl :: BasicWeblisketSession -> IO (String)
 getUserName_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (UserData.uSERNAME))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (UserData.uSERNAME))) :: String))
 
 
 getPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -256,7 +266,7 @@ getPassword_super object_ = (getPassword_impl (javaCast object_ :: BasicWebliske
 
 getPassword_impl :: BasicWeblisketSession -> IO (String)
 getPassword_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (UserData.pASSWORD))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (UserData.pASSWORD))) :: String))
 
 
 getPaymentMethod :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -267,7 +277,7 @@ getPaymentMethod_super object_ = (getPaymentMethod_impl (javaCast object_ :: Bas
 
 getPaymentMethod_impl :: BasicWeblisketSession -> IO (String)
 getPaymentMethod_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String))
 
 
 getAuthentication :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -278,7 +288,7 @@ getAuthentication_super object_ = (getAuthentication_impl (javaCast object_ :: B
 
 getAuthentication_impl :: BasicWeblisketSession -> IO (String)
 getAuthentication_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (WeblisketSessionData.aUTHENTICATED))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (WeblisketSessionData.aUTHENTICATED))) :: String))
 
 
 getAttempts :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -289,7 +299,7 @@ getAttempts_super object_ = (getAttempts_impl (javaCast object_ :: BasicWebliske
 
 getAttempts_impl :: BasicWeblisketSession -> IO (Int)
 getAttempts_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (WeblisketSessionData.aTTEMPTS))) :: Int))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (WeblisketSessionData.aTTEMPTS))) :: Int))
 
 
 getTimeout :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -300,7 +310,7 @@ getTimeout_super object_ = (getTimeout_impl (javaCast object_ :: BasicWeblisketS
 
 getTimeout_impl :: BasicWeblisketSession -> IO (String)
 getTimeout_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (WeblisketSessionData.tIMEOUT))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (WeblisketSessionData.tIMEOUT))) :: String))
 
 
 getStoreName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -311,19 +321,27 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: BasicWeblis
 
 getStoreName_impl :: BasicWeblisketSession -> IO (String)
 getStoreName_impl this = do
-        pure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
+        jpure ((javaCast (jio (HttpSession.getAttribute ((jget (this).session)) (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
 
 
-setAuthenticated_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
-setAuthenticated_1 object_ a1 = jmethod object_ "setAuthenticated_1" (\() -> (setAuthenticated_1_impl (javaCast object_ :: BasicWeblisketSession))) () a1
+setAuthenticated_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
+setAuthenticated_j1 object_ a1 = jmethod object_ "setAuthenticated_1" (\() -> (setAuthenticated_j1_impl (javaCast object_ :: BasicWeblisketSession))) () a1
 
-setAuthenticated_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
-setAuthenticated_1_super object_ a1 = (setAuthenticated_1_impl (javaCast object_ :: BasicWeblisketSession)) a1
+setAuthenticated_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
+setAuthenticated_j1_super object_ a1 = (setAuthenticated_j1_impl (javaCast object_ :: BasicWeblisketSession)) a1
 
-setAuthenticated_1_impl :: BasicWeblisketSession -> Bool -> IO (())
-setAuthenticated_1_impl this value = do
+setAuthenticated_j1_impl :: BasicWeblisketSession -> Bool -> IO (())
+setAuthenticated_j1_impl this value = do
         Control.Monad.void (HttpSession.setAttribute ((jget (this).session)) (WeblisketSessionData.aUTHENTICATED) (jget ((jio (BooleanFactory.getInstance))).fALSE_STRING))
         pure ()
+
+-- The Java overloads of setAuthenticated by their parameter count
+class JArity_BasicWeblisketSession_setAuthenticated f_ where
+    setAuthenticated :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_BasicWeblisketSession_setAuthenticated (this_ -> IO r_) where
+    setAuthenticated = setAuthenticated_j0
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (())) => JArity_BasicWeblisketSession_setAuthenticated (this_ -> a1 -> IO r_) where
+    setAuthenticated = setAuthenticated_j1
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())
@@ -349,7 +367,7 @@ getCreationTime_super object_ = (getCreationTime_impl (javaCast object_ :: Basic
 
 getCreationTime_impl :: BasicWeblisketSession -> IO (Int64)
 getCreationTime_impl this = do
-        (HttpSession.getCreationTime ((jget (this).session)))
+        (fmap Prelude.fromIntegral (HttpSession.getCreationTime ((jget (this).session))))
 
 
 getLastAccessedTime :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -361,6 +379,6 @@ getLastAccessedTime_super object_ = (getLastAccessedTime_impl (javaCast object_ 
 getLastAccessedTime_impl :: BasicWeblisketSession -> IO (Int64)
 getLastAccessedTime_impl this = do
         lastAccessedTime <- (HttpSession.getLastAccessedTime ((jget (this).session)))
-        pure (lastAccessedTime)
+        jpure (lastAccessedTime)
 
 

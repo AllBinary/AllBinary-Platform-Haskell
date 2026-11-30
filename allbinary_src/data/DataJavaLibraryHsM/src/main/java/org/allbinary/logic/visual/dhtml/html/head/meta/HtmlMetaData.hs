@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlMetaData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HtmlMetaData = HtmlMetaData
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq HtmlMetaData where
 instance JavaObjectClass HtmlMetaData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.head.meta.HtmlMetaData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" HtmlMetaData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lABEL" HtmlMetaData a where
+    jfieldOf object = object.lABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vALUE" HtmlMetaData a where
+    jfieldOf object = object.vALUE
 
 instance_ :: HtmlMetaData
 {-# NOINLINE instance_ #-}
@@ -94,6 +108,6 @@ init_ this = do
 
 getInstance :: IO (HtmlMetaData)
 getInstance = do
-        pure (HtmlMetaData.instance_)
+        jpure (HtmlMetaData.instance_)
 
 

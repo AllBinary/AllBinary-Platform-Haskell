@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CanvasTrimUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified IOException -- java.io.IOException
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data CanvasTrimUtil = CanvasTrimUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -56,6 +60,13 @@ instance Eq CanvasTrimUtil where
 instance JavaObjectClass CanvasTrimUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.CanvasTrimUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CanvasTrimUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" CanvasTrimUtil a where
+    jfieldOf object = object.stringUtil
 
 instance_ :: CanvasTrimUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +107,7 @@ init_ this = do
 
 getInstance :: IO (CanvasTrimUtil)
 getInstance = do
-        pure (CanvasTrimUtil.instance_)
+        jpure (CanvasTrimUtil.instance_)
 
 
 -- throws IOException
@@ -109,9 +120,9 @@ process_super object_ a1 a2 a3 a4 a5 a6 = (process_impl (javaCast object_ :: Can
 process_impl :: CanvasTrimUtil -> ImageProcessorInput.ImageProcessorInput -> Int -> Int -> Int -> Int -> ImageProcessedVisitor.ImageProcessedVisitor -> IO (())
 process_impl this imageProcessorInput cutCanvasFromLeftReduction cutCanvasFromTopReduction cutCanvasFromRightReduction cutCanvasFromBottomReduction visitor = do
         bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
-        let subBufferedImageArray = (jnewArray ((jlength bufferedImageArray)) javaNull)
-        let size = (jlength bufferedImageArray)
-        bufferedImage <- newIORef (javaNull)
+        subBufferedImageArray <- jpure ((jnewArray ((jlength bufferedImageArray)) javaNull))
+        size <- jpure ((jlength bufferedImageArray))
+        bufferedImage <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset bufferedImage ((jindex bufferedImageArray (index)))
             assignedValue <- (BufferedImage.getSubimage ((jget bufferedImage)) cutCanvasFromLeftReduction cutCanvasFromTopReduction (((jio (BufferedImage.getWidth ((jget bufferedImage)))) - cutCanvasFromLeftReduction) - cutCanvasFromRightReduction) (((jio (BufferedImage.getHeight ((jget bufferedImage)))) - cutCanvasFromTopReduction) - cutCanvasFromBottomReduction))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CurrentDisplayableFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,12 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified OpenGLFeatureFactory -- same package or java.lang
 import qualified OpenGLFeature -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified Displayable -- javax.microedition.lcdui.Displayable
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified Features -- org.allbinary.game.configuration.feature.Features
@@ -56,6 +64,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified NullRunnable -- org.allbinary.thread.NullRunnable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data CurrentDisplayableFactory = CurrentDisplayableFactory
     { header_ :: JavaHeader
@@ -87,6 +97,49 @@ instance Eq CurrentDisplayableFactory where
 instance JavaObjectClass CurrentDisplayableFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.CurrentDisplayableFactory"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CurrentDisplayableFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CanvasStrings.CanvasStrings)) => JavaFieldOf.JFieldOf "canvasStrings" CurrentDisplayableFactory a where
+    jfieldOf object = object.canvasStrings
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" CurrentDisplayableFactory a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_DISPLAYABLE" CurrentDisplayableFactory a where
+    jfieldOf object = object.sET_DISPLAYABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_RUNNABLE" CurrentDisplayableFactory a where
+    jfieldOf object = object.sET_RUNNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLEAR_RUNNABLE" CurrentDisplayableFactory a where
+    jfieldOf object = object.cLEAR_RUNNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_USED_RUNNABLE" CurrentDisplayableFactory a where
+    jfieldOf object = object.sET_USED_RUNNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUNNABLE" CurrentDisplayableFactory a where
+    jfieldOf object = object.rUNNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUNNABLE_WAS_ALREADY_IN_USE" CurrentDisplayableFactory a where
+    jfieldOf object = object.rUNNABLE_WAS_ALREADY_IN_USE
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "dEFAULT_CHILD_NAME_LIST" CurrentDisplayableFactory a where
+    jfieldOf object = object.dEFAULT_CHILD_NAME_LIST
+
+instance (a ~ (Displayable.Displayable)) => JavaFieldOf.JFieldOf "displayable" CurrentDisplayableFactory a where
+    jfieldOf object = object.displayable
+
+instance (a ~ (Displayable.Displayable)) => JavaFieldOf.JFieldOf "openGlReadydisplayable" CurrentDisplayableFactory a where
+    jfieldOf object = object.openGlReadydisplayable
+
+instance (a ~ (GameRunnable.GameRunnable)) => JavaFieldOf.JFieldOf "runnable" CurrentDisplayableFactory a where
+    jfieldOf object = object.runnable
+
+instance (a ~ (GameRunnable.GameRunnable)) => JavaFieldOf.JFieldOf "usedRunnable" CurrentDisplayableFactory a where
+    jfieldOf object = object.usedRunnable
 
 instance_ :: CurrentDisplayableFactory
 {-# NOINLINE instance_ #-}
@@ -150,7 +203,7 @@ initFields_ this = do
 
 getInstance :: IO (CurrentDisplayableFactory)
 getInstance = do
-        pure (CurrentDisplayableFactory.instance_)
+        jpure (CurrentDisplayableFactory.instance_)
 
 new_ :: IO CurrentDisplayableFactory
 new_ = do
@@ -220,7 +273,7 @@ getOpenGlReadydisplayable_super object_ = (getOpenGlReadydisplayable_impl (javaC
 
 getOpenGlReadydisplayable_impl :: CurrentDisplayableFactory -> IO (Displayable.Displayable)
 getOpenGlReadydisplayable_impl this = do
-        pure ((jget (this).openGlReadydisplayable))
+        jpure ((jget (this).openGlReadydisplayable))
 
 
 setRunnable :: (JavaObjectClass this_) => this_ -> GameRunnable.GameRunnable -> IO (())
@@ -289,7 +342,7 @@ getDisplayable_super object_ = (getDisplayable_impl (javaCast object_ :: Current
 
 getDisplayable_impl :: CurrentDisplayableFactory -> IO (Displayable.Displayable)
 getDisplayable_impl this = do
-        pure ((jget (this).displayable))
+        jpure ((jget (this).displayable))
 
 
 getUsedRunnable :: (JavaObjectClass this_) => this_ -> IO (GameRunnable.GameRunnable)
@@ -300,7 +353,7 @@ getUsedRunnable_super object_ = (getUsedRunnable_impl (javaCast object_ :: Curre
 
 getUsedRunnable_impl :: CurrentDisplayableFactory -> IO (GameRunnable.GameRunnable)
 getUsedRunnable_impl this = do
-        pure ((jget (this).usedRunnable))
+        jpure ((jget (this).usedRunnable))
 
 
 setUsedRunnable :: (JavaObjectClass this_) => this_ -> GameRunnable.GameRunnable -> IO (())

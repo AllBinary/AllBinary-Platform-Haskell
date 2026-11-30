@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module TechnologyRTSInterfaceImageItem (module TechnologyRTSInterfaceImageItem, module ABCustomImageItem) where
 
-import ABCustomImageItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, getRtsInterface, getRtsInterface_super, getRtsInterface_impl, update, update_super, update_impl, paintXY, paintXY_super, paintXY_impl, rtsInterface, primitiveLongUtil, lEVEL, cOST, dOLLAR, myFontProcessor, costString, costLength, levelString, levelLength, adjustedCostLabelY, adjustedCostX, adjustedCostY, adjustedLevelX, adjustedLevelY)
+import ABCustomImageItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, getRtsInterface, getRtsInterface_super, getRtsInterface_impl, update, update_super, update_impl, paintXY, paintXY_super, paintXY_impl, rtsInterface, primitiveLongUtil, lEVEL, cOST, dOLLAR, myFontProcessor, costString, costLength, levelString, levelLength, adjustedCostLabelY, adjustedCostX, adjustedCostY, adjustedLevelX, adjustedLevelY)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,7 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified RTSInterface -- same package or java.lang
 import qualified CustomImageItem -- same package or java.lang
-import qualified ImageItem -- same package or java.lang
+import qualified FormImageItem -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
@@ -46,6 +48,8 @@ import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFontInterface
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data TechnologyRTSInterfaceImageItem = TechnologyRTSInterfaceImageItem
@@ -80,6 +84,55 @@ instance Eq TechnologyRTSInterfaceImageItem where
 instance JavaObjectClass TechnologyRTSInterfaceImageItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.TechnologyRTSInterfaceImageItem"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ABCustomImageItem.ABCustomImageItem) a => JavaFieldOf.JFieldOf n TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (RTSInterface.RTSInterface)) => JavaFieldOf.JFieldOf "rtsInterface" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.rtsInterface
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.primitiveLongUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lEVEL" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.lEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOST" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.cOST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOLLAR" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.dOLLAR
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "costString" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.costString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "costLength" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.costLength
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "levelString" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.levelString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "levelLength" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.levelLength
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "adjustedCostLabelY" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.adjustedCostLabelY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "adjustedCostX" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.adjustedCostX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "adjustedCostY" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.adjustedCostY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "adjustedLevelX" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.adjustedLevelX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "adjustedLevelY" TechnologyRTSInterfaceImageItem a where
+    jfieldOf object = object.adjustedLevelY
 
 newRecord_ :: IO TechnologyRTSInterfaceImageItem
 newRecord_ = do
@@ -111,21 +164,13 @@ newRecord_ = do
 
 initFields_ :: TechnologyRTSInterfaceImageItem -> IO ()
 initFields_ this = do
-    jset this.rtsInterface (javaNull)
     jset this.primitiveLongUtil =<< (PrimitiveLongUtil.createPowerOfTen 10000)
     jset this.lEVEL ("Level")
     jset this.cOST ("Cost")
     jset this.dOLLAR ("$")
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.costString =<< (CharArrayFactory.getZeroCharArray ((jio (CharArrayFactory.getInstance))))
-    jset this.costLength (0)
     jset this.levelString =<< (CharArrayFactory.getZeroCharArray ((jio (CharArrayFactory.getInstance))))
-    jset this.levelLength (0)
-    jset this.adjustedCostLabelY (0)
-    jset this.adjustedCostX (0)
-    jset this.adjustedCostY (0)
-    jset this.adjustedLevelX (0)
-    jset this.adjustedLevelY (0)
     pure ()
 
 new_6 :: String -> Image.Image -> Int -> String -> BasicColor.BasicColor -> RTSInterface.RTSInterface -> IO TechnologyRTSInterfaceImageItem
@@ -154,15 +199,15 @@ updateMeasurement_impl :: TechnologyRTSInterfaceImageItem -> Graphics.Graphics -
 updateMeasurement_impl this graphics = do
         font <- (Graphics.getFont graphics)
         fontHeight <- (Font.getHeight font)
-        imageHeight <- newIORef (0 :: Int)
+        imageHeight <- newIORef =<< jpure (0 :: Int)
         image <- (ABCustomImageItem.getImage this)
         when (image /= NullImage.nULL_IMAGE) $ do
             assignedValue <- (Image.getHeight image)
             jset imageHeight (assignedValue)
-        jset (this).adjustedCostLabelY ((((Prelude.negate (jget (this).base.base.yOffset)) + (jget imageHeight)) - ((3 * fontHeight))))
-        jset (this).adjustedCostY ((((Prelude.negate (jget (this).base.base.yOffset)) + (jget imageHeight)) - ((2 * fontHeight))))
+        jset (this).adjustedCostLabelY ((((Prelude.negate (jget (JavaFieldOf.jfieldOf @"yOffset" (this)))) + (jget imageHeight)) - ((3 * fontHeight))))
+        jset (this).adjustedCostY ((((Prelude.negate (jget (JavaFieldOf.jfieldOf @"yOffset" (this)))) + (jget imageHeight)) - ((2 * fontHeight))))
         jset (this).adjustedCostX ((2 + (((Prelude.length (jget (this).dOLLAR)) * ((fontHeight - 1))))))
-        jset (this).adjustedLevelY ((((Prelude.negate (jget (this).base.base.yOffset)) + (jget imageHeight)) - fontHeight))
+        jset (this).adjustedLevelY ((((Prelude.negate (jget (JavaFieldOf.jfieldOf @"yOffset" (this)))) + (jget imageHeight)) - fontHeight))
         jset (this).adjustedLevelX ((2 + (((Prelude.length (jget (this).lEVEL)) * ((fontHeight - 1))))))
         assignedValue <- (MyFontProcessor.getInstance)
         jset (this).myFontProcessor (assignedValue)
@@ -177,7 +222,7 @@ getRtsInterface_super object_ = (getRtsInterface_impl (javaCast object_ :: Techn
 
 getRtsInterface_impl :: TechnologyRTSInterfaceImageItem -> IO (RTSInterface.RTSInterface)
 getRtsInterface_impl this = do
-        pure ((jget (this).rtsInterface))
+        jpure ((jget (this).rtsInterface))
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -205,7 +250,7 @@ paintXY_impl :: TechnologyRTSInterfaceImageItem -> Graphics.Graphics -> Int -> I
 paintXY_impl this graphics x y = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
         Control.Monad.void (ABCustomImageItem.paintXY_super this.base graphics x y)
-        let xa = (x + 2)
+        xa <- jpure ((x + 2))
         Control.Monad.void (Graphics.drawString graphics (jget (this).cOST) xa (y + (jget (this).adjustedCostLabelY)) 0)
         Control.Monad.void (Graphics.drawString graphics (jget (this).dOLLAR) xa (y + (jget (this).adjustedCostY)) 0)
         Control.Monad.void (Graphics.drawChars graphics (jget (this).costString) 0 (jget (this).costLength) (x + (jget (this).adjustedCostX)) (y + (jget (this).adjustedCostY)) 0)

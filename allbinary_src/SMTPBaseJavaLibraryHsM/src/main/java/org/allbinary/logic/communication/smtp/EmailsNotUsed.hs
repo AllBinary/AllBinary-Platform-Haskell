@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmailsNotUsed where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data EmailsNotUsed = EmailsNotUsed
@@ -63,6 +69,16 @@ instance Eq EmailsNotUsed where
 instance JavaObjectClass EmailsNotUsed where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.EmailsNotUsed"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" EmailsNotUsed a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" EmailsNotUsed a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "emailInfoVector" EmailsNotUsed a where
+    jfieldOf object = object.emailInfoVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,7 +102,6 @@ initFields_ :: EmailsNotUsed -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.emailInfoVector (javaNull)
     pure ()
 
 new_ :: IO EmailsNotUsed
@@ -112,23 +127,24 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: EmailsNotUsed)
 
 toXmlNode_impl :: EmailsNotUsed -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "toXmlNode()" e)
-            let error = "Error Processing Order.  Please contact us if error persists.<p/>"
-            (BasicErrorNodeUtil.get document error)
+            error <- jpure ("Error Processing Order.  Please contact us if error persists.<p/>")
+            javaReturn =<< (BasicErrorNodeUtil.get document error)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "toXmlNode")
             node <- (Document.createElement document (EmailData.nAME))
             size <- (BasicArrayList.size ((jget (this).emailInfoVector)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let email = (javaCast (jio (BasicArrayList.get ((jget (this).emailInfoVector)) index)) :: Email.Email)
+                email <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).emailInfoVector)) index)) :: Email.Email))
                 emailNode <- (Email.toXmlNode email document)
                 when (emailNode /= javaNull) $ do
                     Control.Monad.void (Node.appendChild node emailNode)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eND) this "toXmlNode()")
-            pure (node)
+            javaReturn (node)
 
 

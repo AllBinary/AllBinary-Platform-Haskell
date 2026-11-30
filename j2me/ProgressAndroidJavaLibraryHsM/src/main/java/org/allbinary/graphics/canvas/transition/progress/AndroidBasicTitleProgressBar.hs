@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.canvas.transition.progress
 module AndroidBasicTitleProgressBar (module AndroidBasicTitleProgressBar, module ProgressCanvas) where
 
-import ProgressCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, initActivity, initActivity_super, initActivity_impl, updateCurrent, updateCurrent_super, updateCurrent_impl, onEvent, onEvent_super, onEvent_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, loadProgressImages, loadProgressImages_super, loadProgressImages_impl, isInitialized, isInitialized_super, isInitialized_impl, start, start_super, start_impl, end, end_super, end_impl, addEarlyPortion, addEarlyPortion_super, addEarlyPortion_impl, addPortion, addPortion_super, addPortion_impl, addNormalPortion, addNormalPortion_super, addNormalPortion_impl, setValue, setValue_super, setValue_impl, waitUntilDisplayed, waitUntilDisplayed_super, waitUntilDisplayed_impl, setImages, setImages_super, setImages_impl, initOpenGL, initOpenGL_super, initOpenGL_impl, update, update_super, update_impl, getImage, getImage_super, getImage_impl, paint2, paint2_super, paint2_impl, setBackgroundResource, setBackgroundResource_super, setBackgroundResource_impl, setBackground, setBackground_super, setBackground_impl, setPortion, setPortion_super, setPortion_impl, getPortion, getPortion_super, getPortion_impl, rESOURCE, showTitleProgressBarRunnable, dismissTitleProgressBarRunnable, titleProgressDialogPortionSetProgressRunnable, titleProgressDialogSetProgressRunnable, midletActivity, portion, iMAGE, image, animation, background)
+import ProgressCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, initActivity, initActivity_super, initActivity_impl, updateCurrent, updateCurrent_super, updateCurrent_impl, onEvent, onEvent_super, onEvent_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, loadProgressImages, loadProgressImages_super, loadProgressImages_impl, isInitialized, isInitialized_super, isInitialized_impl, start, start_super, start_impl, end, end_super, end_impl, addEarlyPortion, addEarlyPortion_super, addEarlyPortion_impl, addPortion, addPortion_super, addPortion_impl, addNormalPortion, addNormalPortion_super, addNormalPortion_impl, setValue, setValue_super, setValue_impl, waitUntilDisplayed, waitUntilDisplayed_super, waitUntilDisplayed_impl, setImages, setImages_super, setImages_impl, initOpenGL, initOpenGL_super, initOpenGL_impl, update, update_super, update_impl, getImage, getImage_super, getImage_impl, paint2, paint2_super, paint2_impl, setBackgroundResource, setBackgroundResource_super, setBackgroundResource_impl, setBackground, setBackground_super, setBackground_impl, setPortion, setPortion_super, setPortion_impl, getPortion, getPortion_super, getPortion_impl, rESOURCE, showTitleProgressBarRunnable, dismissTitleProgressBarRunnable, titleProgressDialogPortionSetProgressRunnable, titleProgressDialogSetProgressRunnable, midletActivity, portion, iMAGE, image, animation, background)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,10 @@ import qualified CanvasStrings -- same package or java.lang
 import qualified ImageCache -- same package or java.lang
 import qualified RunnableCanvas -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified ProgressRunnable -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified NullImage -- javax.microedition.lcdui.NullImage
@@ -72,6 +78,8 @@ import qualified ARunnable -- org.allbinary.thread.ARunnable
 import qualified NullRunnable -- org.allbinary.thread.NullRunnable
 import qualified ProgressCanvas
 
+default (Int, Int64, Double)
+
 -- implements DisplayChangeEventListener
 data AndroidBasicTitleProgressBar = AndroidBasicTitleProgressBar
     { header_ :: JavaHeader
@@ -99,6 +107,37 @@ instance Eq AndroidBasicTitleProgressBar where
 instance JavaObjectClass AndroidBasicTitleProgressBar where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.canvas.transition.progress.AndroidBasicTitleProgressBar"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProgressCanvas.ProgressCanvas) a => JavaFieldOf.JFieldOf n AndroidBasicTitleProgressBar a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ARunnable.ARunnable)) => JavaFieldOf.JFieldOf "showTitleProgressBarRunnable" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.showTitleProgressBarRunnable
+
+instance (a ~ (ARunnable.ARunnable)) => JavaFieldOf.JFieldOf "dismissTitleProgressBarRunnable" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.dismissTitleProgressBarRunnable
+
+instance (a ~ (ARunnable.ARunnable)) => JavaFieldOf.JFieldOf "titleProgressDialogPortionSetProgressRunnable" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.titleProgressDialogPortionSetProgressRunnable
+
+instance (a ~ (ARunnable.ARunnable)) => JavaFieldOf.JFieldOf "titleProgressDialogSetProgressRunnable" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.titleProgressDialogSetProgressRunnable
+
+instance (a ~ (Activity.Activity)) => JavaFieldOf.JFieldOf "midletActivity" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.midletActivity
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "portion" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.portion
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "iMAGE" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.iMAGE
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.image
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animation" AndroidBasicTitleProgressBar a where
+    jfieldOf object = object.animation
 
 rESOURCE :: String
 rESOURCE = "ProgressImage"
@@ -123,7 +162,7 @@ newRecord_ = do
     let this = AndroidBasicTitleProgressBar header_ base showTitleProgressBarRunnable dismissTitleProgressBarRunnable titleProgressDialogPortionSetProgressRunnable titleProgressDialogSetProgressRunnable midletActivity portion iMAGE image animation
     jregisterLevel header_ this
     DisplayChangeEventListener.registerInterface_ header_
-    jregisterMethod header_ "init" (\() -> init_impl this)
+    jregisterMethod header_ "init_0" (\() -> init_impl this)
     jregisterMethod header_ "initActivity" (\() -> initActivity_impl this)
     jregisterMethod header_ "updateCurrent" (\() -> updateCurrent_impl this)
     jregisterMethod header_ "onEvent" (\() -> onEvent_impl this)
@@ -173,22 +212,22 @@ init_3 this title backgroundBasicColor foregroundBasicColor = do
         pure () -- super(...) is in the record above
         Control.Monad.void (AndroidBasicTitleProgressBar.init this)
         Control.Monad.void (DisplayChangeEventHandler.addListenerInterface ((jio (DisplayChangeEventHandler.getInstance))) (javaCast this))
-        let size = (jlength (jget (this).iMAGE))
+        size <- jpure ((jlength (jget (this).iMAGE)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).iMAGE)) (index) (NullImage.nULL_IMAGE)
         pure ()
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
-init object_ = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: AndroidBasicTitleProgressBar))) ()
+init object_ = jmethod object_ "init_0" (\() -> (init_impl (javaCast object_ :: AndroidBasicTitleProgressBar))) ()
 
 init_super :: (JavaObjectClass this_) => this_ -> IO (())
 init_super object_ = (init_impl (javaCast object_ :: AndroidBasicTitleProgressBar))
 
 init_impl :: AndroidBasicTitleProgressBar -> IO (())
 init_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).iNIT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iNIT) e)
             ) $ do
             when ((jget AndroidBasicTitleProgressBar.background) /= 0) $ do
                 Control.Monad.void (ResourceUtil.addResource ((jio (ResourceUtil.getInstance))) (AndroidBasicTitleProgressBar.rESOURCE) (Prelude.fromIntegral ((jget AndroidBasicTitleProgressBar.background)) :: Int))
@@ -206,8 +245,8 @@ initActivity_super object_ a1 = (initActivity_impl (javaCast object_ :: AndroidB
 
 initActivity_impl :: AndroidBasicTitleProgressBar -> Activity.Activity -> IO (())
 initActivity_impl this activity = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).iNIT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iNIT) e)
             ) $ do
             when ((jget (this).midletActivity) /= activity) $ do
                 jset (this).midletActivity (activity)
@@ -232,15 +271,15 @@ updateCurrent_super object_ = (updateCurrent_impl (javaCast object_ :: AndroidBa
 
 updateCurrent_impl :: AndroidBasicTitleProgressBar -> IO (())
 updateCurrent_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).uPDATE) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).uPDATE) e)
             ) $ do
             if (Prelude.not (jio (ProgressCanvas.isBackground this))) then do
                 assignedValue <- (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
                 jset (this).animation (assignedValue)
             else when ((jget AndroidBasicTitleProgressBar.background) /= 0) $ do
                 displayInfo <- (DisplayInfoSingleton.getInstance)
-                currentImage <- newIORef (javaNull)
+                currentImage <- newIORef =<< jpure (javaNull)
                 if (jio (DisplayInfoSingleton.isPortrait displayInfo)) then do
                     assignedValue <- (AndroidBasicTitleProgressBar.getImage this 0)
                     jset currentImage (assignedValue)
@@ -276,8 +315,8 @@ onDisplayChangeEvent_super object_ a1 = (onDisplayChangeEvent_impl (javaCast obj
 
 onDisplayChangeEvent_impl :: AndroidBasicTitleProgressBar -> DisplayChangeEvent.DisplayChangeEvent -> IO (())
 onDisplayChangeEvent_impl this displayChangeEvent = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) ((jget ((jget (this).base.base.base.commonStrings)).eXCEPTION_LABEL) ++ (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) e))) this (jget ((jget (this).base.base.base.canvasStrings)).oN_DISPLAY_CHANGE_EVENT))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) ((jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION_LABEL) ++ (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) (javaCast e)))) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).oN_DISPLAY_CHANGE_EVENT))
             assignedValue <- (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
             jset (this).animation (assignedValue)
             ) $ do
@@ -294,8 +333,8 @@ loadProgressImages_super object_ = (loadProgressImages_impl (javaCast object_ ::
 
 loadProgressImages_impl :: AndroidBasicTitleProgressBar -> IO (())
 loadProgressImages_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) ("IllegalArgumentException " ++ (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) e))) this "loadProgressImages")
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) ("IllegalArgumentException " ++ (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) (javaCast e)))) this "loadProgressImages")
             assignedValue <- (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
             jset (this).animation (assignedValue)
             ) $ do
@@ -319,9 +358,9 @@ isInitialized_impl :: AndroidBasicTitleProgressBar -> IO (Bool)
 isInitialized_impl this = do
     javaCatchReturn $ do
         if ((jget (this).midletActivity) /= AndroidUtil.nULL_ACTIVITY) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 start :: (JavaObjectClass this_) => this_ -> IO (())
@@ -332,10 +371,10 @@ start_super object_ = (start_impl (javaCast object_ :: AndroidBasicTitleProgress
 
 start_impl :: AndroidBasicTitleProgressBar -> IO (())
 start_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).sTART_METHOD_NAME) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_METHOD_NAME) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).sTART_METHOD_NAME))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_METHOD_NAME))
             Control.Monad.void (ProgressCanvas.start_super this.base)
             Control.Monad.void (Activity.runOnUiThread ((jget (this).midletActivity)) (jget (this).showTitleProgressBarRunnable))
         pure ()
@@ -349,10 +388,10 @@ end_super object_ = (end_impl (javaCast object_ :: AndroidBasicTitleProgressBar)
 
 end_impl :: AndroidBasicTitleProgressBar -> IO (())
 end_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).eND_METHOD_NAME) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).eND_METHOD_NAME))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME))
             Control.Monad.void (Activity.runOnUiThread ((jget (this).midletActivity)) (jget (this).dismissTitleProgressBarRunnable))
             Control.Monad.void (ProgressCanvas.end_super this.base)
         pure ()
@@ -366,8 +405,8 @@ addEarlyPortion_super object_ a1 a2 a3 = (addEarlyPortion_impl (javaCast object_
 
 addEarlyPortion_impl :: AndroidBasicTitleProgressBar -> Int -> String -> Int -> IO (())
 addEarlyPortion_impl this value text index = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget (this).base.aDD_PORTION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"aDD_PORTION" (this))) e)
             ) $ do
             jset (this).portion (value)
             Control.Monad.void (ProgressCanvas.addEarlyPortion_super this.base value text index)
@@ -384,8 +423,8 @@ addPortion_super object_ a1 a2 a3 = (addPortion_impl (javaCast object_ :: Androi
 
 addPortion_impl :: AndroidBasicTitleProgressBar -> Int -> String -> Int -> IO (())
 addPortion_impl this value text index = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget (this).base.aDD_PORTION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"aDD_PORTION" (this))) e)
             ) $ do
             jset (this).portion (value)
             Control.Monad.void (ProgressCanvas.addPortion_super this.base value text index)
@@ -401,8 +440,8 @@ addNormalPortion_super object_ a1 a2 = (addNormalPortion_impl (javaCast object_ 
 
 addNormalPortion_impl :: AndroidBasicTitleProgressBar -> Int -> String -> IO (())
 addNormalPortion_impl this value text = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget (this).base.aDD_PORTION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"aDD_PORTION" (this))) e)
             ) $ do
             jset (this).portion (value)
             Control.Monad.void (ProgressCanvas.addNormalPortion_super this.base value text)
@@ -418,8 +457,8 @@ setValue_super object_ a1 = (setValue_impl (javaCast object_ :: AndroidBasicTitl
 
 setValue_impl :: AndroidBasicTitleProgressBar -> Int -> IO (())
 setValue_impl this value = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "setValue" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "setValue" e)
             ) $ do
             Control.Monad.void (ProgressCanvas.setValue_super this.base value)
             Control.Monad.void (Activity.runOnUiThread ((jget (this).midletActivity)) (jget (this).titleProgressDialogSetProgressRunnable))
@@ -446,14 +485,14 @@ setImages_super object_ a1 a2 a3 = (setImages_impl (javaCast object_ :: AndroidB
 
 setImages_impl :: AndroidBasicTitleProgressBar -> Int -> Int -> Int -> IO (())
 setImages_impl this index lastWidth lastHeight = do
-        let image = (jget (this).image)
+        image <- jpure ((jget (this).image))
         when (image /= NullImage.nULL_IMAGE) $ do
             if (jio (Features.isFeature ((jio (Features.getInstance))) (jget ((jio (MainFeatureFactory.getInstance))).fULL_SCREEN))) then do
                 when ((jindex ((jget (this).iMAGE)) (index)) == NullImage.nULL_IMAGE) $ do
                     assignedValue <- (ImageScaleUtil.createImage2 ((jio (ImageScaleUtil.getInstance))) (jio (ImageCacheFactory.getInstance)) image (Prelude.fromIntegral lastWidth) (Prelude.fromIntegral (jio (Image.getWidth image))) ((Prelude.fromIntegral lastHeight) - 20.0) (Prelude.fromIntegral (jio (Image.getHeight image))) False)
                     jsetIndex ((jget (this).iMAGE)) (index) (assignedValue)
             else do
-                let nextIndex = (index + 1)
+                nextIndex <- jpure ((index + 1))
                 when ((jindex ((jget (this).iMAGE)) (nextIndex)) == NullImage.nULL_IMAGE) $ do
                     assignedValue <- (ImageScaleUtil.createImage2 ((jio (ImageScaleUtil.getInstance))) (jio (ImageCacheFactory.getInstance)) image (Prelude.fromIntegral lastWidth) (Prelude.fromIntegral (jio (Image.getWidth image))) ((Prelude.fromIntegral lastHeight) - 28.0) (Prelude.fromIntegral (jio (Image.getHeight image))) False)
                     jsetIndex ((jget (this).iMAGE)) (nextIndex) (assignedValue)
@@ -469,11 +508,11 @@ initOpenGL_super object_ a1 = (initOpenGL_impl (javaCast object_ :: AndroidBasic
 
 initOpenGL_impl :: AndroidBasicTitleProgressBar -> Graphics.Graphics -> IO (())
 initOpenGL_impl this graphics = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).iNIT))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iNIT))
         assignedValue <- (ImageCache.getWithKey ((jio (GameFeatureImageCacheFactory.getInstance))) (AndroidBasicTitleProgressBar.rESOURCE))
         jset (this).image (assignedValue)
         preResourceImageUtil <- (PreResourceImageUtil.getInstance)
-        let size = (jlength (jget (this).iMAGE))
+        size <- jpure ((jlength (jget (this).iMAGE)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).iMAGE)) (index)) /= NullImage.nULL_IMAGE) $ do
                 assignedValue <- (PreResourceImageUtil.encapsulate preResourceImageUtil (jindex ((jget (this).iMAGE)) (index)))
@@ -491,12 +530,12 @@ update_super object_ a1 = (update_impl (javaCast object_ :: AndroidBasicTitlePro
 
 update_impl :: AndroidBasicTitleProgressBar -> Graphics.Graphics -> IO (())
 update_impl this graphics = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).uPDATE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).uPDATE))
         Control.Monad.void (AndroidBasicTitleProgressBar.initOpenGL this graphics)
         assignedValue <- (ImageCache.getWithKey ((jio (GameFeatureImageCacheFactory.getInstance))) (AndroidBasicTitleProgressBar.rESOURCE))
         jset (this).image (assignedValue)
         preResourceImageUtil <- (PreResourceImageUtil.getInstance)
-        let size = (jlength (jget (this).iMAGE))
+        size <- jpure ((jlength (jget (this).iMAGE)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).iMAGE)) (index)) /= NullImage.nULL_IMAGE) $ do
                 Control.Monad.void (PreResourceImageUtil.update preResourceImageUtil graphics (jindex ((jget (this).iMAGE)) (index)))
@@ -512,12 +551,12 @@ getImage_super object_ a1 = (getImage_impl (javaCast object_ :: AndroidBasicTitl
 
 getImage_impl :: AndroidBasicTitleProgressBar -> Int -> IO (Image.Image)
 getImage_impl this index = do
-        image <- newIORef (NullImage.nULL_IMAGE)
+        image <- newIORef =<< jpure (NullImage.nULL_IMAGE)
         if (jio (Features.isFeature ((jio (Features.getInstance))) (jget ((jio (MainFeatureFactory.getInstance))).fULL_SCREEN))) then do
             jset image ((jindex ((jget (this).iMAGE)) (index)))
         else do
             jset image ((jindex ((jget (this).iMAGE)) ((index + 1))))
-        pure ((jget image))
+        jpure ((jget image))
 
 
 paint2 :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())
@@ -528,8 +567,8 @@ paint2_super object_ a1 = (paint2_impl (javaCast object_ :: AndroidBasicTitlePro
 
 paint2_impl :: AndroidBasicTitleProgressBar -> Graphics.Graphics -> IO (())
 paint2_impl this graphics = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.canvasStrings)).pAINT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).pAINT) e)
             ) $ do
             Control.Monad.void (Animation.paintXY ((jget (this).animation)) graphics 0 20)
             Control.Monad.void (ProgressCanvas.paint2_super this.base graphics)
@@ -575,6 +614,6 @@ getPortion_super object_ = (getPortion_impl (javaCast object_ :: AndroidBasicTit
 
 getPortion_impl :: AndroidBasicTitleProgressBar -> IO (Int)
 getPortion_impl this = do
-        pure ((jget (this).portion))
+        jpure ((jget (this).portion))
 
 

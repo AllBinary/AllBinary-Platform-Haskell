@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicViewData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BasicViewData = BasicViewData
     { header_ :: JavaHeader
@@ -90,6 +94,133 @@ instance Eq BasicViewData where
 instance JavaObjectClass BasicViewData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.BasicViewData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gENERICDIR" BasicViewData a where
+    jfieldOf object = object.gENERICDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uSERDIR" BasicViewData a where
+    jfieldOf object = object.uSERDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDDRESSDIR" BasicViewData a where
+    jfieldOf object = object.aDDRESSDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bILLINGADDRESSDIR" BasicViewData a where
+    jfieldOf object = object.bILLINGADDRESSDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGADDRESSDIR" BasicViewData a where
+    jfieldOf object = object.sHIPPINGADDRESSDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMERCEDIR" BasicViewData a where
+    jfieldOf object = object.cOMMERCEDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYDIR" BasicViewData a where
+    jfieldOf object = object.iNVENTORYDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bASKETDIR" BasicViewData a where
+    jfieldOf object = object.bASKETDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iTEMDIR" BasicViewData a where
+    jfieldOf object = object.iTEMDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mONEYDIR" BasicViewData a where
+    jfieldOf object = object.mONEYDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGDIR" BasicViewData a where
+    jfieldOf object = object.sHIPPINGDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERDIR" BasicViewData a where
+    jfieldOf object = object.oRDERDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDEREMAILDIR" BasicViewData a where
+    jfieldOf object = object.oRDEREMAILDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERHISTORYDIR" BasicViewData a where
+    jfieldOf object = object.oRDERHISTORYDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERREVIEWDIR" BasicViewData a where
+    jfieldOf object = object.oRDERREVIEWDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAYMENTDIR" BasicViewData a where
+    jfieldOf object = object.pAYMENTDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gENERATIONDIR" BasicViewData a where
+    jfieldOf object = object.gENERATIONDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRODUCTSDIR" BasicViewData a where
+    jfieldOf object = object.pRODUCTSDIR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iGNOREXMLXSL" BasicViewData a where
+    jfieldOf object = object.iGNOREXMLXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEVIEWORDERVIEWXSL" BasicViewData a where
+    jfieldOf object = object.rEVIEWORDERVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERVIEWXSL" BasicViewData a where
+    jfieldOf object = object.oRDERVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYXSL" BasicViewData a where
+    jfieldOf object = object.iNVENTORYXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bASKETXSL" BasicViewData a where
+    jfieldOf object = object.bASKETXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cHECKOUTBASKETXSL" BasicViewData a where
+    jfieldOf object = object.cHECKOUTBASKETXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mINIBASKETXSL" BasicViewData a where
+    jfieldOf object = object.mINIBASKETXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bILLINGADDRESSCHANGEFORMXSL" BasicViewData a where
+    jfieldOf object = object.bILLINGADDRESSCHANGEFORMXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bILLINGADDRESSINPUTFORMXSL" BasicViewData a where
+    jfieldOf object = object.bILLINGADDRESSINPUTFORMXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bILLINGADDRESSVIEWXSL" BasicViewData a where
+    jfieldOf object = object.bILLINGADDRESSVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGADDRESSCHANGEFORMXSL" BasicViewData a where
+    jfieldOf object = object.sHIPPINGADDRESSCHANGEFORMXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGADDRESSINPUTFORMXSL" BasicViewData a where
+    jfieldOf object = object.sHIPPINGADDRESSINPUTFORMXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGADDRESSVIEWXSL" BasicViewData a where
+    jfieldOf object = object.sHIPPINGADDRESSVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEWTAXADDRESSXSL" BasicViewData a where
+    jfieldOf object = object.nEWTAXADDRESSXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eDITTAXADDRESSXSL" BasicViewData a where
+    jfieldOf object = object.eDITTAXADDRESSXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGMETHODSXSL" BasicViewData a where
+    jfieldOf object = object.sHIPPINGMETHODSXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERCUSTOMEREMAILVIEWXSL" BasicViewData a where
+    jfieldOf object = object.oRDERCUSTOMEREMAILVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERMANAGEREMAILVIEWXSL" BasicViewData a where
+    jfieldOf object = object.oRDERMANAGEREMAILVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eDITCUSTOMERXSL" BasicViewData a where
+    jfieldOf object = object.eDITCUSTOMERXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDERHISTORYXSL" BasicViewData a where
+    jfieldOf object = object.oRDERHISTORYXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAYMENTVIEWXSL" BasicViewData a where
+    jfieldOf object = object.pAYMENTVIEWXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUMMARYXSL" BasicViewData a where
+    jfieldOf object = object.sUMMARYXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAYMENTGATEWAYOPTIONSXSL" BasicViewData a where
+    jfieldOf object = object.pAYMENTGATEWAYOPTIONSXSL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAKEPAYMENTVIEWXSL" BasicViewData a where
+    jfieldOf object = object.mAKEPAYMENTVIEWXSL
 
 instance_ :: BasicViewData
 {-# NOINLINE instance_ #-}
@@ -199,7 +330,7 @@ initFields_ this = do
 
 getInstance :: IO (BasicViewData)
 getInstance = do
-        pure (BasicViewData.instance_)
+        jpure (BasicViewData.instance_)
 
 new_ :: IO BasicViewData
 new_ = do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RotationAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified AnimationInterfaceFactoryInterface
 import qualified ProceduralAnimationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data RotationAnimationFactory = RotationAnimationFactory
@@ -61,6 +65,13 @@ instance Eq RotationAnimationFactory where
 instance JavaObjectClass RotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.RotationAnimationFactory"
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "totalAngle" RotationAnimationFactory a where
+    jfieldOf object = object.totalAngle
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "angleIncrement" RotationAnimationFactory a where
+    jfieldOf object = object.angleIncrement
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,15 +95,13 @@ newRecord_ = do
 
 initFields_ :: RotationAnimationFactory -> IO ()
 initFields_ this = do
-    jset this.totalAngle (0)
-    jset this.angleIncrement (0)
     pure ()
 
 
 createFactory :: IO (RotationAnimationFactory)
 createFactory = do
-        let totalAngle = (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)
-        (new_2 totalAngle (Prelude.fromIntegral (((Prelude.fromIntegral totalAngle) `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance)))))))))
+        totalAngle <- jpure ((jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE))
+        (new_2 totalAngle (Prelude.fromIntegral (((Prelude.fromIntegral totalAngle :: Int) `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance)))))))))
 
 new_2 :: Int16 -> Int16 -> IO RotationAnimationFactory
 new_2 totalAngle angleIncrement = do

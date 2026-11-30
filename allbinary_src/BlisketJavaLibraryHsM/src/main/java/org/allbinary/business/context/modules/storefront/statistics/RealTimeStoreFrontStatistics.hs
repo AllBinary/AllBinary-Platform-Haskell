@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RealTimeStoreFrontStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified StoreFrontUsersStatistics -- org.allbinary.business.context.mod
 import qualified StoreFrontUsersStatisticsInterface -- org.allbinary.business.context.modules.storefront.statistics.users.StoreFrontUsersStatisticsInterface
 import qualified StoreFrontStatisticsInterface
 
+default (Int, Int64, Double)
+
 -- implements StoreFrontStatisticsInterface
 data RealTimeStoreFrontStatistics = RealTimeStoreFrontStatistics
     { header_ :: JavaHeader
@@ -63,6 +67,19 @@ instance Eq RealTimeStoreFrontStatistics where
 instance JavaObjectClass RealTimeStoreFrontStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.RealTimeStoreFrontStatistics"
+
+instance (a ~ (StoreFrontAdvertisementsStatisticsInterface.StoreFrontAdvertisementsStatisticsInterface)) => JavaFieldOf.JFieldOf "storeFrontAdvertisementsStatisticsInterface" RealTimeStoreFrontStatistics a where
+    jfieldOf object = object.storeFrontAdvertisementsStatisticsInterface
+
+instance (a ~ (StoreFrontUsersStatisticsInterface.StoreFrontUsersStatisticsInterface)) => JavaFieldOf.JFieldOf "storeFrontUsersStatisticsInterface" RealTimeStoreFrontStatistics a where
+    jfieldOf object = object.storeFrontUsersStatisticsInterface
+
+instance (a ~ (StoreFrontInventoryStatisticsInterface.StoreFrontInventoryStatisticsInterface)) => JavaFieldOf.JFieldOf "storeFrontInventoryStatisticsInterface" RealTimeStoreFrontStatistics a where
+    jfieldOf object = object.storeFrontInventoryStatisticsInterface
+
+instance (a ~ (StoreFrontOrdersHistoryStatisticsInterface.StoreFrontOrdersHistoryStatisticsInterface)) => JavaFieldOf.JFieldOf "storeFrontOrderHistoryStatisticsInterface" RealTimeStoreFrontStatistics a where
+    jfieldOf object = object.storeFrontOrderHistoryStatisticsInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,10 +105,6 @@ newRecord_ = do
 
 initFields_ :: RealTimeStoreFrontStatistics -> IO ()
 initFields_ this = do
-    jset this.storeFrontAdvertisementsStatisticsInterface (javaNull)
-    jset this.storeFrontUsersStatisticsInterface (javaNull)
-    jset this.storeFrontInventoryStatisticsInterface (javaNull)
-    jset this.storeFrontOrderHistoryStatisticsInterface (javaNull)
     pure ()
 
 new_1 :: StoreFrontInterface.StoreFrontInterface -> IO RealTimeStoreFrontStatistics
@@ -118,7 +131,7 @@ getAdvertisements_super object_ = (getAdvertisements_impl (javaCast object_ :: R
 
 getAdvertisements_impl :: RealTimeStoreFrontStatistics -> IO (StoreFrontAdvertisementsStatisticsInterface.StoreFrontAdvertisementsStatisticsInterface)
 getAdvertisements_impl this = do
-        pure ((jget (this).storeFrontAdvertisementsStatisticsInterface))
+        jpure ((jget (this).storeFrontAdvertisementsStatisticsInterface))
 
 
 getUsers :: (JavaObjectClass this_) => this_ -> IO (StoreFrontUsersStatisticsInterface.StoreFrontUsersStatisticsInterface)
@@ -129,7 +142,7 @@ getUsers_super object_ = (getUsers_impl (javaCast object_ :: RealTimeStoreFrontS
 
 getUsers_impl :: RealTimeStoreFrontStatistics -> IO (StoreFrontUsersStatisticsInterface.StoreFrontUsersStatisticsInterface)
 getUsers_impl this = do
-        pure ((jget (this).storeFrontUsersStatisticsInterface))
+        jpure ((jget (this).storeFrontUsersStatisticsInterface))
 
 
 getInventory :: (JavaObjectClass this_) => this_ -> IO (StoreFrontInventoryStatisticsInterface.StoreFrontInventoryStatisticsInterface)
@@ -140,7 +153,7 @@ getInventory_super object_ = (getInventory_impl (javaCast object_ :: RealTimeSto
 
 getInventory_impl :: RealTimeStoreFrontStatistics -> IO (StoreFrontInventoryStatisticsInterface.StoreFrontInventoryStatisticsInterface)
 getInventory_impl this = do
-        pure ((jget (this).storeFrontInventoryStatisticsInterface))
+        jpure ((jget (this).storeFrontInventoryStatisticsInterface))
 
 
 getOrders :: (JavaObjectClass this_) => this_ -> IO (StoreFrontOrdersHistoryStatisticsInterface.StoreFrontOrdersHistoryStatisticsInterface)
@@ -151,6 +164,6 @@ getOrders_super object_ = (getOrders_impl (javaCast object_ :: RealTimeStoreFron
 
 getOrders_impl :: RealTimeStoreFrontStatistics -> IO (StoreFrontOrdersHistoryStatisticsInterface.StoreFrontOrdersHistoryStatisticsInterface)
 getOrders_impl this = do
-        pure ((jget (this).storeFrontOrderHistoryStatisticsInterface))
+        jpure ((jget (this).storeFrontOrderHistoryStatisticsInterface))
 
 

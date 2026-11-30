@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BaseResourceAnimationInterfaceFactoryInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified ResourceLoadingLevel -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
 import qualified BasicAnimationInterfaceFactoryInterface -- org.allbinary.animation.BasicAnimationInterfaceFactoryInterface
 import qualified NullAnimationFactory -- org.allbinary.animation.NullAnimationFactory
 import qualified ResourceLoadingLevelFactory -- org.allbinary.game.resource.ResourceLoadingLevelFactory
@@ -46,6 +49,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified FeatureResourceAnimationInterfaceFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements FeatureResourceAnimationInterfaceFactoryInterface
 data BaseResourceAnimationInterfaceFactoryInterfaceFactory = BaseResourceAnimationInterfaceFactoryInterfaceFactory
@@ -71,6 +76,28 @@ instance Eq BaseResourceAnimationInterfaceFactoryInterfaceFactory where
 instance JavaObjectClass BaseResourceAnimationInterfaceFactoryInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.resource.BaseResourceAnimationInterfaceFactoryInterfaceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "rectangleHashtable" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.rectangleHashtable
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "rectangleArrayOfArraysHashtable" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.rectangleArrayOfArraysHashtable
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.name
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" BaseResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.initialized
 
 newRecord_ :: IO BaseResourceAnimationInterfaceFactoryInterfaceFactory
 newRecord_ = do
@@ -108,11 +135,6 @@ initFields_ :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.hashtable (javaNull)
-    jset this.rectangleHashtable (javaNull)
-    jset this.rectangleArrayOfArraysHashtable (javaNull)
-    jset this.name (javaNull)
-    jset this.initialized (False)
     pure ()
 
 new_4 :: String -> ABHashtable.ABHashtable -> ABHashtable.ABHashtable -> ABHashtable.ABHashtable -> IO BaseResourceAnimationInterfaceFactoryInterfaceFactory
@@ -139,7 +161,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: BaseResourceAnimation
 
 getName_impl :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 -- throws Exception
@@ -197,7 +219,7 @@ getBasicAnimationInterfaceFactoryInstance_impl this resource = do
         basicAnimationInterfaceFactoryInterfaceCanBeNull <- (ABHashtable.get ((jget (this).hashtable)) resource)
         when (basicAnimationInterfaceFactoryInterfaceCanBeNull == javaNull) $ do
             javaReturn ((javaCast (jget NullAnimationFactory.nULL_NOT_FOR_USE_ANIMATION_FACTORY) :: BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface))
-        pure ((javaCast basicAnimationInterfaceFactoryInterfaceCanBeNull :: BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface))
+        jpure ((javaCast basicAnimationInterfaceFactoryInterfaceCanBeNull :: BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface))
 
 
 -- throws Exception
@@ -213,7 +235,7 @@ getRectangle_impl this resource = do
         rectangleCanBeNull <- (ABHashtable.get ((jget (this).rectangleHashtable)) resource)
         when (rectangleCanBeNull == javaNull) $ do
             javaReturn (RectangleFactory.sINGLETON)
-        pure ((javaCast rectangleCanBeNull :: Rectangle.Rectangle))
+        jpure ((javaCast rectangleCanBeNull :: Rectangle.Rectangle))
 
 
 -- throws Exception
@@ -241,7 +263,7 @@ getRectangleArrayOfArrays_impl this resource = do
     javaCatchReturn $ do
         valueCanBeNull <- (ABHashtable.get ((jget (this).rectangleArrayOfArraysHashtable)) resource)
         if (valueCanBeNull /= javaNull) then do
-            let rectangleArrayOfArrays = (javaCast valueCanBeNull :: JavaArray (JavaArray (Rectangle.Rectangle)))
+            rectangleArrayOfArrays <- jpure ((javaCast valueCanBeNull :: JavaArray (JavaArray (Rectangle.Rectangle))))
             javaReturn (rectangleArrayOfArrays)
         else do
             javaReturn (RectangleFactory.aRRAY_OF_ARRAYS)
@@ -268,7 +290,7 @@ isFeature_super object_ = (isFeature_impl (javaCast object_ :: BaseResourceAnima
 
 isFeature_impl :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO (Bool)
 isFeature_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isLoadingLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -282,9 +304,9 @@ isLoadingLevel_impl this level = do
     javaCatchReturn $ do
         resourceLoadingLevelFactory <- (ResourceLoadingLevelFactory.getInstance)
         if (level == (jio (ResourceLoadingLevel.getLevel ((jget (resourceLoadingLevelFactory).lOAD_ALL))))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -306,7 +328,7 @@ getHashtable_super object_ = (getHashtable_impl (javaCast object_ :: BaseResourc
 
 getHashtable_impl :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO (ABHashtable.ABHashtable)
 getHashtable_impl this = do
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 
 getRectangleHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -317,7 +339,7 @@ getRectangleHashtable_super object_ = (getRectangleHashtable_impl (javaCast obje
 
 getRectangleHashtable_impl :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO (ABHashtable.ABHashtable)
 getRectangleHashtable_impl this = do
-        pure ((jget (this).rectangleHashtable))
+        jpure ((jget (this).rectangleHashtable))
 
 
 getRectangleArrayOfArraysHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -328,7 +350,7 @@ getRectangleArrayOfArraysHashtable_super object_ = (getRectangleArrayOfArraysHas
 
 getRectangleArrayOfArraysHashtable_impl :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO (ABHashtable.ABHashtable)
 getRectangleArrayOfArraysHashtable_impl this = do
-        pure ((jget (this).rectangleArrayOfArraysHashtable))
+        jpure ((jget (this).rectangleArrayOfArraysHashtable))
 
 
 setInitialized :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -351,6 +373,6 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: BaseResou
 
 isInitialized_impl :: BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO (Bool)
 isInitialized_impl this = do
-        pure ((jget (this).initialized))
+        jpure ((jget (this).initialized))
 
 

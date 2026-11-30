@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TileLayerPositionIntoViewPositionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledL
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified GeographicMapCompositeInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCompositeInterface
 
+default (Int, Int64, Double)
+
 data TileLayerPositionIntoViewPositionUtil = TileLayerPositionIntoViewPositionUtil
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq TileLayerPositionIntoViewPositionUtil where
 instance JavaObjectClass TileLayerPositionIntoViewPositionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.view.TileLayerPositionIntoViewPositionUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,8 +89,8 @@ init_ this = do
 
 init :: AllBinaryGameCanvas.AllBinaryGameCanvas -> TileLayerPositionIntoViewPosition.TileLayerPositionIntoViewPosition -> IO (())
 init gameCanvasInterface viewPosition = do
-        let geographicMapCompositeInterface = (javaCast (jio (AllBinaryGameCanvas.getLayerManager gameCanvasInterface)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvas.getLayerManager gameCanvasInterface)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
         Control.Monad.void (TileLayerPositionIntoViewPosition.setTiledLayer viewPosition tiledLayer)
         pure ()

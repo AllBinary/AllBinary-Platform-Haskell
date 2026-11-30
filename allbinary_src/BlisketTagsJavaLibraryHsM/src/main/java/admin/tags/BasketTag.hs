@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.tags
 module BasketTag (module BasketTag, module CustomTagSupport) where
 
-import CustomTagSupport hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setCommand, setCommand_super, setCommand_impl, setStoreName, setStoreName_super, setStoreName_impl, isBasketEmpty, isBasketEmpty_super, isBasketEmpty_impl, addItemToBasket, addItemToBasket_super, addItemToBasket_impl, removeItemFromBasket, removeItemFromBasket_super, removeItemFromBasket_impl, adjustBasket, adjustBasket_super, adjustBasket_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil, command, storeName, propertiesHashMap)
+import CustomTagSupport hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setCommand, setCommand_super, setCommand_impl, setStoreName, setStoreName_super, setStoreName_impl, isBasketEmpty, isBasketEmpty_super, isBasketEmpty_impl, addItemToBasket, addItemToBasket_super, addItemToBasket_impl, removeItemFromBasket, removeItemFromBasket_super, removeItemFromBasket_impl, adjustBasket, adjustBasket_super, adjustBasket_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil, command, storeName, propertiesHashMap)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified TagHelperFactory -- same package or java.lang
 import qualified Method -- java.lang.reflect.Method
 import qualified HashMap -- java.util.HashMap
 import qualified JspTagException -- javax.servlet.jsp.JspTagException
@@ -47,6 +51,10 @@ import qualified AbResponseHandler -- org.allbinary.logic.communication.http.req
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified CustomTagSupport -- tags.CustomTagSupport
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data BasketTag = BasketTag
     { header_ :: JavaHeader
@@ -69,6 +77,22 @@ instance Eq BasketTag where
 instance JavaObjectClass BasketTag where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.tags.BasketTag"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CustomTagSupport.CustomTagSupport) a => JavaFieldOf.JFieldOf n BasketTag a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasketTag a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "command" BasketTag a where
+    jfieldOf object = object.command
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" BasketTag a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "propertiesHashMap" BasketTag a where
+    jfieldOf object = object.propertiesHashMap
 
 newRecord_ :: IO BasketTag
 newRecord_ = do
@@ -92,9 +116,6 @@ newRecord_ = do
 initFields_ :: BasketTag -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.command ("")
-    jset this.storeName ("")
-    jset this.propertiesHashMap (javaNull)
     pure ()
 
 new_ :: IO BasketTag
@@ -144,13 +165,14 @@ isBasketEmpty_super object_ = (isBasketEmpty_impl (javaCast object_ :: BasketTag
 
 isBasketEmpty_impl :: BasketTag -> IO (Bool)
 isBasketEmpty_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             anyType <- (BasketHelperFactory.getInstance ((jio (BasketHelperFactory.new_))) (jget (this).propertiesHashMap) (jget (this).base.pageContext))
             method <- (Class.getMethod ((jio (jobjectGetClass anyType))) "isBasketEmpty" javaNull)
-            let emptyBoolean = (javaCast (jio (Method.invoke method anyType javaNull)) :: Bool)
-            pure (emptyBoolean)
+            emptyBoolean <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: Bool))
+            javaReturn (emptyBoolean :: Bool)
 
 
 -- throws LicensingException
@@ -162,13 +184,14 @@ addItemToBasket_super object_ = (addItemToBasket_impl (javaCast object_ :: Baske
 
 addItemToBasket_impl :: BasketTag -> IO (Bool)
 addItemToBasket_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             anyType <- (BasketRequestHelperFactory.getInstance ((jio (BasketRequestHelperFactory.new_))) (jget (this).propertiesHashMap) (jget (this).base.pageContext))
             method <- (Class.getMethod ((jio (jobjectGetClass anyType))) "addItemToBasket" javaNull)
-            let emptyBoolean = (javaCast (jio (Method.invoke method anyType javaNull)) :: Bool)
-            pure (emptyBoolean)
+            emptyBoolean <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: Bool))
+            javaReturn (emptyBoolean :: Bool)
 
 
 -- throws LicensingException
@@ -180,13 +203,14 @@ removeItemFromBasket_super object_ = (removeItemFromBasket_impl (javaCast object
 
 removeItemFromBasket_impl :: BasketTag -> IO (Bool)
 removeItemFromBasket_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             anyType <- (BasketRequestHelperFactory.getInstance ((jio (BasketRequestHelperFactory.new_))) (jget (this).propertiesHashMap) (jget (this).base.pageContext))
             method <- (Class.getMethod ((jio (jobjectGetClass anyType))) "removeItemFromBasket" javaNull)
-            let emptyBoolean = (javaCast (jio (Method.invoke method anyType javaNull)) :: Bool)
-            pure (emptyBoolean)
+            emptyBoolean <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: Bool))
+            javaReturn (emptyBoolean :: Bool)
 
 
 -- throws LicensingException
@@ -198,13 +222,14 @@ adjustBasket_super object_ = (adjustBasket_impl (javaCast object_ :: BasketTag))
 
 adjustBasket_impl :: BasketTag -> IO (Bool)
 adjustBasket_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             anyType <- (BasketRequestHelperFactory.getInstance ((jio (BasketRequestHelperFactory.new_))) (jget (this).propertiesHashMap) (jget (this).base.pageContext))
             method <- (Class.getMethod ((jio (jobjectGetClass anyType))) "adjustBasket" javaNull)
-            let emptyBoolean = (javaCast (jio (Method.invoke method anyType javaNull)) :: Bool)
-            pure (emptyBoolean)
+            emptyBoolean <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: Bool))
+            javaReturn (emptyBoolean :: Bool)
 
 
 -- throws JspTagException
@@ -217,9 +242,9 @@ doStartTag_super object_ = (doStartTag_impl (javaCast object_ :: BasketTag))
 doStartTag_impl :: BasketTag -> IO (Int)
 doStartTag_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (AbResponseHandler.sendJspTagLicensingRedirect (jget (this).base.pageContext) e)
-            pure (sKIP_BODY)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (AbResponseHandler.sendJspTagLicensingRedirect (jget (this).base.pageContext) (javaCast e))
+            javaReturn (sKIP_BODY :: Int)
             ) $ do
             when ((jget (this).command) /= javaNull) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
@@ -234,9 +259,9 @@ doStartTag_impl this = do
                     Control.Monad.void (BasketTag.adjustBasket this)
                 else when ((Prelude.fromEnum (Prelude.compare (jget (this).command) (BasketData.iSEMPTY)) - 1) == 0) $ do
                     if (jio (BasketTag.isBasketEmpty this)) then do
-                        javaReturn ((jget (this).base.eVAL_BODY_INCLUDE))
+                        javaReturn ((jget (this).base.eVAL_BODY_INCLUDE) :: Int)
                     else do
-                        javaReturn (sKIP_BODY)
-            pure (sKIP_BODY)
+                        javaReturn (sKIP_BODY :: Int)
+            javaReturn (sKIP_BODY :: Int)
 
 

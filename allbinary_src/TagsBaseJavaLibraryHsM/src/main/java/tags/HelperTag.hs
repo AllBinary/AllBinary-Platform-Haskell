@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package tags
 module HelperTag (module HelperTag, module PropertiesTag) where
 
-import PropertiesTag hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setHelper, setHelper_super, setHelper_impl, getHelper, getHelper_super, getHelper_impl, doEndTag, doEndTag_super, doEndTag_impl, logUtil, tagHelperFactoryInterface, anyType)
+import PropertiesTag hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setHelper, setHelper_super, setHelper_impl, getHelper, getHelper_super, getHelper_impl, doEndTag, doEndTag_super, doEndTag_impl, logUtil, tagHelperFactoryInterface, anyType)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,13 +35,18 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified HashMap -- same package or java.lang
 import qualified CommandTag -- same package or java.lang
 import qualified CustomTagSupport -- same package or java.lang
 import qualified TagHelperFactoryInterface -- admin.taghelpers.TagHelperFactoryInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified PropertiesTag
+
+default (Int, Int64, Double)
 
 data HelperTag = HelperTag
     { header_ :: JavaHeader
@@ -61,6 +68,19 @@ instance Eq HelperTag where
 instance JavaObjectClass HelperTag where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "tags.HelperTag"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PropertiesTag.PropertiesTag) a => JavaFieldOf.JFieldOf n HelperTag a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HelperTag a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TagHelperFactoryInterface.TagHelperFactoryInterface)) => JavaFieldOf.JFieldOf "tagHelperFactoryInterface" HelperTag a where
+    jfieldOf object = object.tagHelperFactoryInterface
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "anyType" HelperTag a where
+    jfieldOf object = object.anyType
 
 newRecord_ :: IO HelperTag
 newRecord_ = do
@@ -79,8 +99,6 @@ newRecord_ = do
 initFields_ :: HelperTag -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.tagHelperFactoryInterface (javaNull)
-    jset this.anyType (javaNull)
     pure ()
 
 new_1 :: TagHelperFactoryInterface.TagHelperFactoryInterface -> IO HelperTag
@@ -93,7 +111,7 @@ init_1 :: HelperTag -> TagHelperFactoryInterface.TagHelperFactoryInterface -> IO
 init_1 this tagHelperFactoryInterface = do
         PropertiesTag.init_ this.base
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).cONSTRUCTOR))
         jset (this).tagHelperFactoryInterface (tagHelperFactoryInterface)
         pure ()
@@ -109,7 +127,7 @@ setHelper_super object_ = (setHelper_impl (javaCast object_ :: HelperTag))
 setHelper_impl :: HelperTag -> IO (())
 setHelper_impl this = do
         when ((jget (this).anyType) == javaNull) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Creating TagHelper with: \n" ++ (jio (HashMap.toString ((jio (PropertiesTag.getPropertiesHashMap this)))))) this "doStartTag")
             assignedValue <- (TagHelperFactoryInterface.getInstance ((jget (this).tagHelperFactoryInterface)) (jio (PropertiesTag.getPropertiesHashMap this)) (jget (this).base.pageContext))
             jset (this).anyType (assignedValue)
@@ -124,7 +142,7 @@ getHelper_super object_ = (getHelper_impl (javaCast object_ :: HelperTag))
 
 getHelper_impl :: HelperTag -> IO (Any.Any)
 getHelper_impl this = do
-        pure ((jtoObject (jget (this).anyType)))
+        jpure ((jtoObject (jget (this).anyType)))
 
 
 doEndTag :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -135,7 +153,7 @@ doEndTag_super object_ = (doEndTag_impl (javaCast object_ :: HelperTag))
 
 doEndTag_impl :: HelperTag -> IO (Int)
 doEndTag_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Tag Ended" this "doEndTag")
         jset (this).anyType (javaNull)
         (PropertiesTag.doEndTag_super this.base)

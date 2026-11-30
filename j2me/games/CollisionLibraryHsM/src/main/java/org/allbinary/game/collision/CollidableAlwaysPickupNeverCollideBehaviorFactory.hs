@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.collision
 module CollidableAlwaysPickupNeverCollideBehaviorFactory (module CollidableAlwaysPickupNeverCollideBehaviorFactory, module CollidableBaseBehaviorFactory) where
 
-import CollidableBaseBehaviorFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, createBehavior, createBehavior_super, createBehavior_impl, instanceC, instance_)
+import CollidableBaseBehaviorFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, createBehavior, createBehavior_super, createBehavior_impl, instanceC, instance_)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified CollidableAlwaysPickupNeverCollideBehavior -- same package or java.lang
 import qualified CollidableBaseBehavior -- same package or java.lang
 import qualified CollidableBaseBehaviorFactory
+
+default (Int, Int64, Double)
 
 data CollidableAlwaysPickupNeverCollideBehaviorFactory = CollidableAlwaysPickupNeverCollideBehaviorFactory
     { header_ :: JavaHeader
@@ -54,6 +58,13 @@ instance Eq CollidableAlwaysPickupNeverCollideBehaviorFactory where
 instance JavaObjectClass CollidableAlwaysPickupNeverCollideBehaviorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.CollidableAlwaysPickupNeverCollideBehaviorFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableBaseBehaviorFactory.CollidableBaseBehaviorFactory) a => JavaFieldOf.JFieldOf n CollidableAlwaysPickupNeverCollideBehaviorFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CollidableAlwaysPickupNeverCollideBehavior.CollidableAlwaysPickupNeverCollideBehavior)) => JavaFieldOf.JFieldOf "instance_" CollidableAlwaysPickupNeverCollideBehaviorFactory a where
+    jfieldOf object = object.instance_
 
 instanceC :: CollidableAlwaysPickupNeverCollideBehaviorFactory
 {-# NOINLINE instanceC #-}
@@ -88,7 +99,7 @@ init_ this = do
 
 getInstance :: IO (CollidableAlwaysPickupNeverCollideBehaviorFactory)
 getInstance = do
-        pure (CollidableAlwaysPickupNeverCollideBehaviorFactory.instanceC)
+        jpure (CollidableAlwaysPickupNeverCollideBehaviorFactory.instanceC)
 
 
 createBehavior :: (JavaObjectClass this_) => this_ -> IO (CollidableBaseBehavior.CollidableBaseBehavior)
@@ -99,6 +110,6 @@ createBehavior_super object_ = (createBehavior_impl (javaCast object_ :: Collida
 
 createBehavior_impl :: CollidableAlwaysPickupNeverCollideBehaviorFactory -> IO (CollidableBaseBehavior.CollidableBaseBehavior)
 createBehavior_impl this = do
-        pure ((javaCast (jget (this).instance_) :: CollidableBaseBehavior.CollidableBaseBehavior))
+        jpure ((javaCast (jget (this).instance_) :: CollidableBaseBehavior.CollidableBaseBehavior))
 
 

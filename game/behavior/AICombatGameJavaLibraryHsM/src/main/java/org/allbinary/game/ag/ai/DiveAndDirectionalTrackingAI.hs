@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai
 module DiveAndDirectionalTrackingAI (module DiveAndDirectionalTrackingAI, module BasicAI) where
 
-import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, init, init_super, init_impl, target, target_super, target_impl, verticalTargeting, verticalTargeting_super, verticalTargeting_impl, horizontalTargeting, horizontalTargeting_super, horizontalTargeting_impl, setDive, setDive_super, setDive_impl, moveRight, moveRight_super, moveRight_impl, moveLeft, moveLeft_super, moveLeft_impl, moveDown, moveDown_super, moveDown_impl, moveUp, moveUp_super, moveUp_impl, dive, dive_super, dive_impl, attack, attack_super, attack_impl, drop, drop_super, drop_impl, isBeyondTarget, isBeyondTarget_super, isBeyondTarget_impl, onEvent, onEvent_super, onEvent_impl, onMovement, onMovement_super, onMovement_impl, onDestroyed, onDestroyed_super, onDestroyed_impl, setLastDirection, setLastDirection_super, setLastDirection_impl, setLastKey, setLastKey_super, setLastKey_impl, getLastDirection, getLastDirection_super, getLastDirection_impl, toString, toString_super, toString_impl, mathUtil, directionFactory, gameTickTimeDelayHelper, timeDelayHelper, list, directionalInterface, velocityInterface, directionToKeyMap, initialDropped, diveP, directionOfTarget, mIN_DISTANCE, lastTrackingLayerInterface, artificialIntelligenceInterface, aiVistor, lastDirection)
+import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, init, init_super, init_impl, target, target_super, target_impl, verticalTargeting, verticalTargeting_super, verticalTargeting_impl, horizontalTargeting, horizontalTargeting_super, horizontalTargeting_impl, setDive, setDive_super, setDive_impl, moveRight, moveRight_super, moveRight_impl, moveLeft, moveLeft_super, moveLeft_impl, moveDown, moveDown_super, moveDown_impl, moveUp, moveUp_super, moveUp_impl, dive, dive_super, dive_impl, attack, attack_super, attack_impl, drop, drop_super, drop_impl, isBeyondTarget, isBeyondTarget_super, isBeyondTarget_impl, onEvent, onEvent_super, onEvent_impl, onMovement, onMovement_super, onMovement_impl, onDestroyed, onDestroyed_super, onDestroyed_impl, setLastDirection, setLastDirection_super, setLastDirection_impl, setLastKey, setLastKey_super, setLastKey_impl, getLastDirection, getLastDirection_super, getLastDirection_impl, toString, toString_super, toString_impl, mathUtil, directionFactory, gameTickTimeDelayHelper, timeDelayHelper, list, directionalInterface, velocityInterface, directionToKeyMap, initialDropped, diveP, directionOfTarget, mIN_DISTANCE, lastTrackingLayerInterface, artificialIntelligenceInterface, aiVistor, lastDirection)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Layer -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified ArtificialIntelligenceInterface -- org.allbinary.ai.ArtificialIntelligenceInterface
 import qualified Direction -- org.allbinary.direction.Direction
@@ -63,6 +67,8 @@ import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTi
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 -- implements TrackingEventListenerInterface
 -- implements DestroyedEventListenerInterface
@@ -99,6 +105,58 @@ instance Eq DiveAndDirectionalTrackingAI where
 instance JavaObjectClass DiveAndDirectionalTrackingAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicAI.BasicAI) a => JavaFieldOf.JFieldOf n DiveAndDirectionalTrackingAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.mathUtil
+
+instance (a ~ (DirectionFactory.DirectionFactory)) => JavaFieldOf.JFieldOf "directionFactory" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.directionFactory
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.gameTickTimeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.list
+
+instance (a ~ (DirectionalInterface.DirectionalInterface)) => JavaFieldOf.JFieldOf "directionalInterface" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.directionalInterface
+
+instance (a ~ (BasicVelocityProperties.BasicVelocityProperties)) => JavaFieldOf.JFieldOf "velocityInterface" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.velocityInterface
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "directionToKeyMap" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.directionToKeyMap
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialDropped" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.initialDropped
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "diveP" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.diveP
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "directionOfTarget" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.directionOfTarget
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mIN_DISTANCE" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.mIN_DISTANCE
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "lastTrackingLayerInterface" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.lastTrackingLayerInterface
+
+instance (a ~ (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)) => JavaFieldOf.JFieldOf "artificialIntelligenceInterface" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.artificialIntelligenceInterface
+
+instance (a ~ (Visitor.Visitor)) => JavaFieldOf.JFieldOf "aiVistor" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.aiVistor
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "lastDirection" DiveAndDirectionalTrackingAI a where
+    jfieldOf object = object.lastDirection
 
 newRecord_ :: IO DiveAndDirectionalTrackingAI
 newRecord_ = do
@@ -154,16 +212,10 @@ initFields_ this = do
     jset this.gameTickTimeDelayHelper =<< (GameTickTimeDelayHelperFactory.getInstance)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 500)
     jset this.list =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.directionalInterface (javaNull)
-    jset this.velocityInterface (javaNull)
     jset this.directionToKeyMap ((jarrayFromList [Canvas.lEFT, Canvas.dOWN, Canvas.uP, Canvas.rIGHT] :: JavaArray Int))
-    jset this.initialDropped (False)
-    jset this.diveP (False)
     jset this.directionOfTarget =<< (Direction.getInstance 0)
     jset this.mIN_DISTANCE (40)
     jset this.lastTrackingLayerInterface (AllBinaryLayer.nULL_ALLBINARY_LAYER)
-    jset this.artificialIntelligenceInterface (javaNull)
-    jset this.aiVistor (javaNull)
     jset this.lastDirection ((jget ((jio (DirectionFactory.getInstance))).nO_DIRECTION))
     pure ()
 
@@ -180,10 +232,10 @@ init_4 this ownerLayerInterface artificialIntelligenceInterface gameInput visito
         pure () -- super(...) is in the record above
         jset (this).aiVistor (visitor)
         jset (this).artificialIntelligenceInterface (artificialIntelligenceInterface)
-        let directionalCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: DirectionalCompositeInterface.DirectionalCompositeInterface)
+        directionalCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: DirectionalCompositeInterface.DirectionalCompositeInterface))
         assignedValue <- (DirectionalCompositeInterface.getDirectionalInterface directionalCompositeInterface)
         jset (this).directionalInterface (assignedValue)
-        let velocityInterfaceCompositeInterface = (javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: VelocityInterfaceCompositeInterface.VelocityInterfaceCompositeInterface)
+        velocityInterfaceCompositeInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: VelocityInterfaceCompositeInterface.VelocityInterfaceCompositeInterface))
         assignedValue <- (VelocityInterfaceCompositeInterface.getVelocityProperties velocityInterfaceCompositeInterface)
         jset (this).velocityInterface (assignedValue)
         Control.Monad.void (DestroyedEventHandler.addListenerInterface ((jio (DestroyedEventHandler.getInstance))) (javaCast this))
@@ -238,10 +290,10 @@ target_impl this allBinaryLayerManager = do
     javaCatchReturn $ do
         when ((jio (BasicArrayList.size ((jget (this).list)))) == 0) $ do
             javaReturn (())
-        let lastTrackingEvent = (javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) 0)) :: TrackingEvent.TrackingEvent)
+        lastTrackingEvent <- jpure ((javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) 0)) :: TrackingEvent.TrackingEvent))
         assignedValue <- (TrackingEvent.getLayerInterface lastTrackingEvent)
         jset (this).lastTrackingLayerInterface (assignedValue)
-        let layerInterface = (jget (this).lastTrackingLayerInterface)
+        layerInterface <- jpure ((jget (this).lastTrackingLayerInterface))
         ownerLayerInterface <- (BasicAI.getOwnerLayerInterface this)
         groupArray <- (AllBinaryLayer.getGroupInterface layerInterface)
         ownerGroupArray <- (AllBinaryLayer.getGroupInterface ownerLayerInterface)
@@ -249,8 +301,8 @@ target_impl this allBinaryLayerManager = do
             javaReturn (())
         x <- (AllBinaryLayer.getXP ((jget (this).lastTrackingLayerInterface)))
         y <- (AllBinaryLayer.getYP ((jget (this).lastTrackingLayerInterface)))
-        let yDistance = (((jio (AllBinaryLayer.getYP ownerLayerInterface)) - y) - (jio (AllBinaryLayer.getHeight ownerLayerInterface)))
-        let xDistance = (((jio (AllBinaryLayer.getXP ownerLayerInterface)) - x) - (jio (AllBinaryLayer.getWidth ownerLayerInterface)))
+        yDistance <- jpure ((((jio (AllBinaryLayer.getYP ownerLayerInterface)) - y) - (jio (AllBinaryLayer.getHeight ownerLayerInterface))))
+        xDistance <- jpure ((((jio (AllBinaryLayer.getXP ownerLayerInterface)) - x) - (jio (AllBinaryLayer.getWidth ownerLayerInterface))))
         directionFactory <- (DirectionFactory.getInstance)
         if ((jio (MathUtil.abs ((jget (this).mathUtil)) yDistance)) > (jio (MathUtil.abs ((jget (this).mathUtil)) xDistance))) then do
             if (yDistance > (jget (this).mIN_DISTANCE)) then do
@@ -439,26 +491,26 @@ isBeyondTarget_impl this = do
     javaCatchReturn $ do
         if ((jget (this).directionOfTarget) == (jget ((jget (this).directionFactory)).dOWN)) then do
             if ((jio (AllBinaryLayer.getYP ((jio (BasicAI.getOwnerLayerInterface this))))) > ((jio (AllBinaryLayer.getYP ((jget (this).lastTrackingLayerInterface)))) + (jget (this).mIN_DISTANCE))) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
-                javaReturn (False)
+                javaReturn (False :: Bool)
         else if ((jget (this).directionOfTarget) == (jget ((jget (this).directionFactory)).uP)) then do
             if ((jio (AllBinaryLayer.getYP ((jio (BasicAI.getOwnerLayerInterface this))))) < ((jio (AllBinaryLayer.getYP ((jget (this).lastTrackingLayerInterface)))) + (jget (this).mIN_DISTANCE))) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
-                javaReturn (False)
+                javaReturn (False :: Bool)
         else if ((jget (this).directionOfTarget) == (jget ((jget (this).directionFactory)).rIGHT)) then do
             if ((jio (AllBinaryLayer.getXP ((jio (BasicAI.getOwnerLayerInterface this))))) > ((jio (AllBinaryLayer.getXP ((jget (this).lastTrackingLayerInterface)))) + (jget (this).mIN_DISTANCE))) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
-                javaReturn (False)
+                javaReturn (False :: Bool)
         else if ((jget (this).directionOfTarget) == (jget ((jget (this).directionFactory)).lEFT)) then do
             if ((jio (AllBinaryLayer.getXP ((jio (BasicAI.getOwnerLayerInterface this))))) < ((jio (AllBinaryLayer.getXP ((jget (this).lastTrackingLayerInterface)))) + (jget (this).mIN_DISTANCE))) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
-                javaReturn (False)
+                javaReturn (False :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 onEvent :: (JavaObjectClass this_) => this_ -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
@@ -542,7 +594,7 @@ getLastDirection_super object_ = (getLastDirection_impl (javaCast object_ :: Div
 
 getLastDirection_impl :: DiveAndDirectionalTrackingAI -> IO (Direction.Direction)
 getLastDirection_impl this = do
-        pure ((jget (this).lastDirection))
+        jpure ((jget (this).lastDirection))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

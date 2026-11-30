@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicGeographicMapCellPositionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,10 +38,13 @@ import qualified BasicGeographicMap -- same package or java.lang
 import qualified GeographicMapCellPositionFactoryInterface -- same package or java.lang
 import qualified GeographicMapCellPositionFactoryInitVisitorInterface -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data BasicGeographicMapCellPositionFactory = BasicGeographicMapCellPositionFactory
     { header_ :: JavaHeader
@@ -64,6 +69,28 @@ instance Eq BasicGeographicMapCellPositionFactory where
 instance JavaObjectClass BasicGeographicMapCellPositionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.BasicGeographicMapCellPositionFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (JavaArray (GeographicMapCellPosition.GeographicMapCellPosition)))) => JavaFieldOf.JFieldOf "geographicMapCellPositionArray" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.geographicMapCellPositionArray
+
+instance (a ~ (BasicGeographicMap.BasicGeographicMap)) => JavaFieldOf.JFieldOf "geographicMapInterface" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.geographicMapInterface
+
+instance (a ~ (GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface)) => JavaFieldOf.JFieldOf "geographicMapCellPositionFactoryInterface" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.geographicMapCellPositionFactoryInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "columns" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.columns
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rows" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.rows
+
+instance (a ~ (AllBinaryTiledLayer.AllBinaryTiledLayer)) => JavaFieldOf.JFieldOf "tiledLayer" BasicGeographicMapCellPositionFactory a where
+    jfieldOf object = object.tiledLayer
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -95,12 +122,6 @@ newRecord_ = do
 initFields_ :: BasicGeographicMapCellPositionFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.geographicMapCellPositionArray (javaNull)
-    jset this.geographicMapInterface (javaNull)
-    jset this.geographicMapCellPositionFactoryInterface (javaNull)
-    jset this.columns (0)
-    jset this.rows (0)
-    jset this.tiledLayer (javaNull)
     pure ()
 
 new_1 :: BasicGeographicMap.BasicGeographicMap -> IO BasicGeographicMapCellPositionFactory
@@ -135,7 +156,7 @@ init_super object_ = (init_impl (javaCast object_ :: BasicGeographicMapCellPosit
 
 init_impl :: BasicGeographicMapCellPositionFactory -> IO (())
 init_impl this = do
-        let tiledLayer = (jget (this).tiledLayer)
+        tiledLayer <- jpure ((jget (this).tiledLayer))
         columns <- (BasicGeographicMapCellPositionFactory.getColumns this)
         rows <- (BasicGeographicMapCellPositionFactory.getRows this)
         width <- (AllBinaryTiledLayer.getCellWidth tiledLayer)
@@ -155,15 +176,15 @@ visit_super object_ a1 = (visit_impl (javaCast object_ :: BasicGeographicMapCell
 
 visit_impl :: BasicGeographicMapCellPositionFactory -> GeographicMapCellPositionFactoryInitVisitorInterface.GeographicMapCellPositionFactoryInitVisitorInterface -> IO (())
 visit_impl this geographicMapCelPositionFactoryInitVisitorInterface = do
-        let tiledLayer = (jget (this).tiledLayer)
+        tiledLayer <- jpure ((jget (this).tiledLayer))
         columns <- (BasicGeographicMapCellPositionFactory.getColumns this)
         rows <- (BasicGeographicMapCellPositionFactory.getRows this)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonSeps <- (CommonSeps.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (commonSeps).bRACKET_OPEN)))) rows))) (jget (commonSeps).bRACKET_CLOSE)))) (jget (commonSeps).bRACKET_OPEN)))) columns))) (jget (commonSeps).bRACKET_CLOSE)))))) this "visit" e)
             javaThrow (e)
             ) $ do
-            cellPosition <- newIORef (javaNull)
+            cellPosition <- newIORef =<< jpure (javaNull)
             forM_ [0 .. columns - 1] $ \column -> javaIteration (pure ()) $ do
                 forM_ [0 .. rows - 1] $ \row -> javaIteration (pure ()) $ do
                     assignedValue <- (BasicGeographicMapCellPositionFactory.getAt this column row)
@@ -181,7 +202,7 @@ getAt_super object_ a1 a2 = (getAt_impl (javaCast object_ :: BasicGeographicMapC
 
 getAt_impl :: BasicGeographicMapCellPositionFactory -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getAt_impl this i_column i_row = do
-        pure ((jindex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column)))
+        jpure ((jindex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column)))
 
 
 -- throws Exception
@@ -205,12 +226,12 @@ createInstance_super object_ a1 a2 a3 a4 = (createInstance_impl (javaCast object
 
 createInstance_impl :: BasicGeographicMapCellPositionFactory -> Int -> Int -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 createInstance_impl this i_column i_row width height = do
-        cellPositionCanBeNull <- newIORef ((jindex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column)))
+        cellPositionCanBeNull <- newIORef =<< jpure ((jtoObject (jindex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column))))
         when ((jget cellPositionCanBeNull) == javaNull) $ do
             assignedValue <- (fmap jtoObject (GeographicMapCellPositionFactoryInterface.getInstance ((jget (this).geographicMapCellPositionFactoryInterface)) (jget (this).geographicMapInterface) i_column i_row (jget (this).columns) (jget (this).rows) width height))
             jset cellPositionCanBeNull (assignedValue)
             jsetIndex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column) ((javaCast (jget cellPositionCanBeNull) :: GeographicMapCellPosition.GeographicMapCellPosition))
-        pure ((javaCast (jget cellPositionCanBeNull) :: GeographicMapCellPosition.GeographicMapCellPosition))
+        jpure ((javaCast (jget cellPositionCanBeNull) :: GeographicMapCellPosition.GeographicMapCellPosition))
 
 
 getColumns :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -221,7 +242,7 @@ getColumns_super object_ = (getColumns_impl (javaCast object_ :: BasicGeographic
 
 getColumns_impl :: BasicGeographicMapCellPositionFactory -> IO (Int)
 getColumns_impl this = do
-        pure ((jget (this).columns))
+        jpure ((jget (this).columns))
 
 
 getRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -232,6 +253,6 @@ getRows_super object_ = (getRows_impl (javaCast object_ :: BasicGeographicMapCel
 
 getRows_impl :: BasicGeographicMapCellPositionFactory -> IO (Int)
 getRows_impl this = do
-        pure ((jget (this).rows))
+        jpure ((jget (this).rows))
 
 

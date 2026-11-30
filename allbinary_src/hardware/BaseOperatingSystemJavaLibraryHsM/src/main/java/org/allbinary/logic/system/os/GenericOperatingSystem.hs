@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericOperatingSystem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified OperatingSystemInterface
+
+default (Int, Int64, Double)
 
 -- implements OperatingSystemInterface
 data GenericOperatingSystem = GenericOperatingSystem
@@ -61,6 +65,22 @@ instance Eq GenericOperatingSystem where
 instance JavaObjectClass GenericOperatingSystem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.GenericOperatingSystem"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "osName" GenericOperatingSystem a where
+    jfieldOf object = object.osName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "osArch" GenericOperatingSystem a where
+    jfieldOf object = object.osArch
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "osVersion" GenericOperatingSystem a where
+    jfieldOf object = object.osVersion
+
+instance (a ~ (CharacterSet.CharacterSet)) => JavaFieldOf.JFieldOf "characterSet" GenericOperatingSystem a where
+    jfieldOf object = object.characterSet
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "scalable" GenericOperatingSystem a where
+    jfieldOf object = object.scalable
 
 newRecord_ :: IO GenericOperatingSystem
 newRecord_ = do
@@ -87,9 +107,6 @@ newRecord_ = do
 
 initFields_ :: GenericOperatingSystem -> IO ()
 initFields_ this = do
-    jset this.osName ("")
-    jset this.osArch ("")
-    jset this.osVersion ("")
     jset this.characterSet =<< (CharacterSet.new_)
     jset this.scalable (False)
     pure ()
@@ -105,7 +122,7 @@ init_ this = do
         initFields_ this
         systemProperties <- (SystemProperties.getInstance)
         stringValidationUtil <- (StringValidationUtil.getInstance)
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         if (jio (StringValidationUtil.isEmpty stringValidationUtil (jio (SystemProperties.getName systemProperties)))) then do
             jset (this).osName (eMPTY_STRING)
         else do
@@ -132,7 +149,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GenericOperatingSyste
 
 getName_impl :: GenericOperatingSystem -> IO (String)
 getName_impl this = do
-        pure ((jget (this).osName))
+        jpure ((jget (this).osName))
 
 
 getVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -143,7 +160,7 @@ getVersion_super object_ = (getVersion_impl (javaCast object_ :: GenericOperatin
 
 getVersion_impl :: GenericOperatingSystem -> IO (String)
 getVersion_impl this = do
-        pure ((jget (this).osVersion))
+        jpure ((jget (this).osVersion))
 
 
 getArch :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -154,7 +171,7 @@ getArch_super object_ = (getArch_impl (javaCast object_ :: GenericOperatingSyste
 
 getArch_impl :: GenericOperatingSystem -> IO (String)
 getArch_impl this = do
-        pure ((jget (this).osArch))
+        jpure ((jget (this).osArch))
 
 
 getCharacterSet :: (JavaObjectClass this_) => this_ -> IO (CharacterSet.CharacterSet)
@@ -165,7 +182,7 @@ getCharacterSet_super object_ = (getCharacterSet_impl (javaCast object_ :: Gener
 
 getCharacterSet_impl :: GenericOperatingSystem -> IO (CharacterSet.CharacterSet)
 getCharacterSet_impl this = do
-        pure ((jget (this).characterSet))
+        jpure ((jget (this).characterSet))
 
 
 isOverScan :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -176,7 +193,7 @@ isOverScan_super object_ = (isOverScan_impl (javaCast object_ :: GenericOperatin
 
 isOverScan_impl :: GenericOperatingSystem -> IO (Bool)
 isOverScan_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getOverScanXPercent :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -187,7 +204,7 @@ getOverScanXPercent_super object_ = (getOverScanXPercent_impl (javaCast object_ 
 
 getOverScanXPercent_impl :: GenericOperatingSystem -> IO (Int)
 getOverScanXPercent_impl this = do
-        pure (100)
+        jpure (100)
 
 
 getOverScanYPercent :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -198,7 +215,7 @@ getOverScanYPercent_super object_ = (getOverScanYPercent_impl (javaCast object_ 
 
 getOverScanYPercent_impl :: GenericOperatingSystem -> IO (Int)
 getOverScanYPercent_impl this = do
-        pure (100)
+        jpure (100)
 
 
 isScalable :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -209,7 +226,7 @@ isScalable_super object_ = (isScalable_impl (javaCast object_ :: GenericOperatin
 
 isScalable_impl :: GenericOperatingSystem -> IO (Bool)
 isScalable_impl this = do
-        pure ((jget (this).scalable))
+        jpure ((jget (this).scalable))
 
 
 isAutoHide :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -220,7 +237,7 @@ isAutoHide_super object_ = (isAutoHide_impl (javaCast object_ :: GenericOperatin
 
 isAutoHide_impl :: GenericOperatingSystem -> IO (Bool)
 isAutoHide_impl this = do
-        pure (False)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -231,7 +248,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: GenericOperatingSys
 
 toString_impl :: GenericOperatingSystem -> IO (String)
 toString_impl this = do
-        let nEW_LINE = (jget ((jio (CommonSeps.getInstance))).nEW_LINE)
+        nEW_LINE <- jpure ((jget ((jio (CommonSeps.getInstance))).nEW_LINE))
         osBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append osBuffer "Operating System Info: \n")
         Control.Monad.void (StringMaker.append osBuffer (jio (GenericOperatingSystem.getName this)))

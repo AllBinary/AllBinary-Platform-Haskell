@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module BasicPopupMenuPaintable (module BasicPopupMenuPaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, init, init_super, init_impl, paint, paint_super, paint_impl, nAME, basicSetColorUtil, drawStringUtil, label, foregroundBasicColor, myFontProcessor, rectangle, bORDER, heightOffset, offset, animationInterface)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, init, init_super, init_impl, paint, paint_super, paint_impl, nAME, basicSetColorUtil, drawStringUtil, label, foregroundBasicColor, myFontProcessor, rectangle, bORDER, heightOffset, offset, animationInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,6 +57,8 @@ import qualified OpenGLFeatureUtil -- org.allbinary.graphics.opengles.OpenGLFeat
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified SWTJOGLProcessor -- org.allbinary.graphics.threed.SWTJOGLProcessor
 
+default (Int, Int64, Double)
+
 -- implements UpdateMyFontInterface
 data BasicPopupMenuPaintable = BasicPopupMenuPaintable
     { header_ :: JavaHeader
@@ -83,6 +87,40 @@ instance Eq BasicPopupMenuPaintable where
 instance JavaObjectClass BasicPopupMenuPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.BasicPopupMenuPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n BasicPopupMenuPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" BasicPopupMenuPaintable a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (DrawVerticalStringUtil.DrawVerticalStringUtil)) => JavaFieldOf.JFieldOf "drawStringUtil" BasicPopupMenuPaintable a where
+    jfieldOf object = object.drawStringUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "label" BasicPopupMenuPaintable a where
+    jfieldOf object = object.label
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "foregroundBasicColor" BasicPopupMenuPaintable a where
+    jfieldOf object = object.foregroundBasicColor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" BasicPopupMenuPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rectangle" BasicPopupMenuPaintable a where
+    jfieldOf object = object.rectangle
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bORDER" BasicPopupMenuPaintable a where
+    jfieldOf object = object.bORDER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "heightOffset" BasicPopupMenuPaintable a where
+    jfieldOf object = object.heightOffset
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offset" BasicPopupMenuPaintable a where
+    jfieldOf object = object.offset
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" BasicPopupMenuPaintable a where
+    jfieldOf object = object.animationInterface
 
 nAME :: String
 nAME = "MENU"
@@ -113,14 +151,7 @@ initFields_ :: BasicPopupMenuPaintable -> IO ()
 initFields_ this = do
     jset this.basicSetColorUtil =<< (BasicColorSetUtil.getInstance)
     jset this.drawStringUtil =<< (DrawVerticalStringUtil.getInstance)
-    jset this.label (javaNull)
-    jset this.foregroundBasicColor (javaNull)
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
-    jset this.rectangle (javaNull)
-    jset this.bORDER (0)
-    jset this.heightOffset (0)
-    jset this.offset (0)
-    jset this.animationInterface (javaNull)
     pure ()
 
 new_3 :: Rectangle.Rectangle -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO BasicPopupMenuPaintable
@@ -158,7 +189,7 @@ updateMeasurement_impl this graphics = do
         features <- (Features.getInstance)
         isOpenGL <- (Features.isDefault features (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))
         Control.Monad.void (DrawVerticalStringUtil.updateMeasurement ((jget (this).drawStringUtil)) graphics (jget (this).label))
-        bORDER <- newIORef (0 :: Int)
+        bORDER <- newIORef =<< jpure (0 :: Int)
         if ((jio (J2MEUtil.isHTML)) || isOpenGL) then do
             jset bORDER (((jio (MyFontProcessor.defaultCharWidth font)) `quot` 2))
         else if (((jio (AndroidUtil.isAndroid)) || (jio (J2MEUtil.isJ2SE))) || (jget SWTUtil.isSWT)) then do
@@ -196,7 +227,7 @@ init_impl this rectangle = do
         if ((jio (J2MEUtil.isJ2ME)) || (jio (J2MEUtil.isHTML))) then do
             pure ()
         else do
-            let rectangleFilledAnimation = (javaCast (jget (this).animationInterface) :: RectangleFilledAnimation.RectangleFilledAnimation)
+            rectangleFilledAnimation <- jpure ((javaCast (jget (this).animationInterface) :: RectangleFilledAnimation.RectangleFilledAnimation))
             Control.Monad.void (RectangleFilledAnimation.setWidth rectangleFilledAnimation width)
             Control.Monad.void (RectangleFilledAnimation.setHeight rectangleFilledAnimation height)
         pure ()

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.communication.log
 module XmlRpcRemoteLogClient (module XmlRpcRemoteLogClient, module XmlRpcAbeClient) where
 
-import XmlRpcAbeClient hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, get, get_super, get_impl, noCrypt)
+import XmlRpcAbeClient hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, get, get_super, get_impl, noCrypt)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified IOException -- java.io.IOException
 import qualified XmlRpcClient -- org.apache.xmlrpc.XmlRpcClient
 import qualified XmlRpcException -- org.apache.xmlrpc.XmlRpcException
@@ -44,6 +47,8 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data XmlRpcRemoteLogClient = XmlRpcRemoteLogClient
     { header_ :: JavaHeader
@@ -63,6 +68,13 @@ instance Eq XmlRpcRemoteLogClient where
 instance JavaObjectClass XmlRpcRemoteLogClient where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.XmlRpcRemoteLogClient"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (XmlRpcAbeClient.XmlRpcAbeClient) a => JavaFieldOf.JFieldOf n XmlRpcRemoteLogClient a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (NoCrypt.NoCrypt)) => JavaFieldOf.JFieldOf "noCrypt" XmlRpcRemoteLogClient a where
+    jfieldOf object = object.noCrypt
 
 newRecord_ :: IO XmlRpcRemoteLogClient
 newRecord_ = do
@@ -104,24 +116,24 @@ get_impl :: XmlRpcRemoteLogClient -> JavaObject -> IO (Any.Any)
 get_impl this anyTypeObject_ = do
     let anyType = jtoObject anyTypeObject_
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (putStrLn (javaToString "IOException Trying Other Servers"))
-            if (Prelude.not (Data.List.isPrefixOf (jget this.base.hOST_NOT_RESOLVED) (Control.Exception.displayException e))) then do
+            if (Prelude.not (Data.List.isPrefixOf (jget (JavaFieldOf.jfieldOf @"hOST_NOT_RESOLVED" this)) (Control.Exception.displayException e))) then do
                 javaReturn =<< (fmap jtoObject (XmlRpcAbeClient.tryAnother this anyType))
             else do
-                javaThrow ((JavaException "Exception" (jget this.base.hOST_NOT_RESOLVED_MSG)))
+                javaThrow ((JavaException "Exception" (jget (JavaFieldOf.jfieldOf @"hOST_NOT_RESOLVED_MSG" this))))
             ) $ do
             param <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             serverUrl <- newIORef =<< (AbeClientInformationInterface.getLicenseServer ((jio (XmlRpcAbeClient.getClientInfo this))) (jio (XmlRpcAbeClient.getServer this)))
-            let index = (jstringLastIndexOf (jget serverUrl) "/")
+            index <- jpure ((jstringLastIndexOf (jget serverUrl) "/"))
             jset serverUrl (((Prelude.take (((index + 1)) - (0)) (Prelude.drop (0) (jget serverUrl))) ++ "logservssl.php"))
             xmlRpcClient <- (XmlRpcClient.new_1 (jget serverUrl))
             Control.Monad.void (XmlRpcAbeClient.setClient this xmlRpcClient)
-            Control.Monad.void (XmlRpcClient.setBasicAuthentication xmlRpcClient javaNull javaNull)
-            let hashtable = (javaCast anyType :: ABHashtable.ABHashtable)
+            Control.Monad.void (XmlRpcClient.setBasicAuthentication xmlRpcClient (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            hashtable <- jpure ((javaCast anyType :: ABHashtable.ABHashtable))
             Control.Monad.void (BasicArrayList.add param hashtable)
-            result <- (XmlRpcClient.execute xmlRpcClient (jio (XmlRpcAbeClient.getRemoteMethod this)) param (jget (this).noCrypt))
+            result <- (XmlRpcClient.executeWithCrypt xmlRpcClient (jio (XmlRpcAbeClient.getRemoteMethod this)) param (javaCast (jget (this).noCrypt)))
             Control.Monad.void (putStrLn (javaToString (((jget ((jio (CommonLabels.getInstance))).rESULT_) ++ (jget ((jio (CommonSeps.getInstance))).nEW_LINE)) ++ (jio (Any.toString result)))))
-            pure ((jtoObject result))
+            javaReturn ((jtoObject result))
 
 

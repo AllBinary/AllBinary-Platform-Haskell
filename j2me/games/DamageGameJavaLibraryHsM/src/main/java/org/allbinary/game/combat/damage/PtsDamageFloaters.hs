@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.combat.damage
 module PtsDamageFloaters (module PtsDamageFloaters, module DamageFloaters) where
 
-import DamageFloaters hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, add, add_super, add_impl, paint, paint_super, paint_impl, basicSetColorUtil, layerInterface, lastDamage, lastDamageString, lastDamageStringSizeArray, circularIndexUtil, primitiveLongUtil, basicColorArrayIndexer, myRandomFactory)
+import DamageFloaters hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, add, add_super, add_impl, paint, paint_super, paint_impl, basicSetColorUtil, layerInterface, lastDamage, lastDamageString, lastDamageStringSizeArray, circularIndexUtil, primitiveLongUtil, basicColorArrayIndexer, myRandomFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Layer -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified MyRandomFactory -- org.allbinary.game.rand.MyRandomFactory
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
@@ -45,6 +48,8 @@ import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified ViewPosition -- org.allbinary.view.ViewPosition
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified DamageFloaters
+
+default (Int, Int64, Double)
 
 data PtsDamageFloaters = PtsDamageFloaters
     { header_ :: JavaHeader
@@ -71,6 +76,34 @@ instance Eq PtsDamageFloaters where
 instance JavaObjectClass PtsDamageFloaters where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.damage.PtsDamageFloaters"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (DamageFloaters.DamageFloaters) a => JavaFieldOf.JFieldOf n PtsDamageFloaters a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" PtsDamageFloaters a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "layerInterface" PtsDamageFloaters a where
+    jfieldOf object = object.layerInterface
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "lastDamage" PtsDamageFloaters a where
+    jfieldOf object = object.lastDamage
+
+instance (a ~ (JavaArray (JavaArray (Char)))) => JavaFieldOf.JFieldOf "lastDamageString" PtsDamageFloaters a where
+    jfieldOf object = object.lastDamageString
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "lastDamageStringSizeArray" PtsDamageFloaters a where
+    jfieldOf object = object.lastDamageStringSizeArray
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" PtsDamageFloaters a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" PtsDamageFloaters a where
+    jfieldOf object = object.primitiveLongUtil
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "myRandomFactory" PtsDamageFloaters a where
+    jfieldOf object = object.myRandomFactory
 
 basicColorArrayIndexer :: BasicColorArrayIndexer.BasicColorArrayIndexer
 {-# NOINLINE basicColorArrayIndexer #-}
@@ -97,12 +130,10 @@ newRecord_ = do
 initFields_ :: PtsDamageFloaters -> IO ()
 initFields_ this = do
     jset this.basicSetColorUtil =<< (BasicColorSetUtil.getInstance)
-    jset this.layerInterface (javaNull)
-    jset this.lastDamage ((jnewArray (5) 0))
+    jset this.lastDamage ((jnewArray (5) 0 :: JavaArray (Int)))
     jset this.lastDamageString ((jnewArray2 (5) (0) '\0'))
-    jset this.lastDamageStringSizeArray ((jnewArray (5) 0))
+    jset this.lastDamageStringSizeArray ((jnewArray (5) 0 :: JavaArray (Int)))
     jset this.circularIndexUtil =<< (CircularIndexUtil.createInstance 5)
-    jset this.primitiveLongUtil (javaNull)
     jset this.myRandomFactory =<< (MyRandomFactory.getInstance)
     pure ()
 
@@ -156,7 +187,7 @@ paint_impl this graphics = do
         y <- (ViewPositionBase.getY viewPosition)
         forM_ [((jlength (jget (this).lastDamage)) - 1), ((jlength (jget (this).lastDamage)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).lastDamage)) (index)) /= 0) $ do
-                let delta = (10 * ((index + 2)))
+                delta <- jpure ((10 * ((index + 2))))
                 Control.Monad.void (BasicColorSetUtil.setBasicColorP ((jget (this).basicSetColorUtil)) graphics (jio (BasicColorArrayIndexer.get PtsDamageFloaters.basicColorArrayIndexer)))
                 Control.Monad.void (Graphics.drawChars graphics (jindex ((jget (this).lastDamageString)) (index)) 0 (jindex ((jget (this).lastDamageStringSizeArray)) (index)) (x - (jio (MyRandomFactory.getNextInt ((jget (this).myRandomFactory)) delta))) (y - delta) 0)
                 Control.Monad.void (BasicColorArrayIndexer.next PtsDamageFloaters.basicColorArrayIndexer)

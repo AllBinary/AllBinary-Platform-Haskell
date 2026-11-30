@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.input.analog
 module AnalogLocationInput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CustomGPoint -- org.allbinary.graphics.CustomGPoint
+
+default (Int, Int64, Double)
 
 data AnalogLocationInput = AnalogLocationInput
     { header_ :: JavaHeader
@@ -42,6 +46,22 @@ instance Eq AnalogLocationInput where
 instance JavaObjectClass AnalogLocationInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.analog.AnalogLocationInput"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "playerId" AnalogLocationInput a where
+    jfieldOf object = object.playerId
+
+instance (a ~ (CustomGPoint.CustomGPoint)) => JavaFieldOf.JFieldOf "customGPoint" AnalogLocationInput a where
+    jfieldOf object = object.customGPoint
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rz" AnalogLocationInput a where
+    jfieldOf object = object.rz
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rightTrigger" AnalogLocationInput a where
+    jfieldOf object = object.rightTrigger
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "leftTrigger" AnalogLocationInput a where
+    jfieldOf object = object.leftTrigger
 
 nULL_ANALOG_LOCATION_INPUT :: AnalogLocationInput
 {-# NOINLINE nULL_ANALOG_LOCATION_INPUT #-}
@@ -75,11 +95,6 @@ newRecord_ = do
 
 initFields_ :: AnalogLocationInput -> IO ()
 initFields_ this = do
-    jset this.playerId (0)
-    jset this.customGPoint (javaNull)
-    jset this.rz (0)
-    jset this.rightTrigger (0)
-    jset this.leftTrigger (0)
     pure ()
 
 new_1 :: Int -> IO AnalogLocationInput
@@ -105,7 +120,7 @@ getPlayerId_super object_ = (getPlayerId_impl (javaCast object_ :: AnalogLocatio
 
 getPlayerId_impl :: AnalogLocationInput -> IO (Int)
 getPlayerId_impl this = do
-        pure ((jget (this).playerId))
+        jpure ((jget (this).playerId))
 
 
 getCustomGPoint :: (JavaObjectClass this_) => this_ -> IO (CustomGPoint.CustomGPoint)
@@ -116,7 +131,7 @@ getCustomGPoint_super object_ = (getCustomGPoint_impl (javaCast object_ :: Analo
 
 getCustomGPoint_impl :: AnalogLocationInput -> IO (CustomGPoint.CustomGPoint)
 getCustomGPoint_impl this = do
-        pure ((jget (this).customGPoint))
+        jpure ((jget (this).customGPoint))
 
 
 getRz :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -127,7 +142,7 @@ getRz_super object_ = (getRz_impl (javaCast object_ :: AnalogLocationInput))
 
 getRz_impl :: AnalogLocationInput -> IO (Int)
 getRz_impl this = do
-        pure ((jget (this).rz))
+        jpure ((jget (this).rz))
 
 
 setRz :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -150,7 +165,7 @@ getRightTrigger_super object_ = (getRightTrigger_impl (javaCast object_ :: Analo
 
 getRightTrigger_impl :: AnalogLocationInput -> IO (Int)
 getRightTrigger_impl this = do
-        pure ((jget (this).rightTrigger))
+        jpure ((jget (this).rightTrigger))
 
 
 setRightTrigger :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -173,7 +188,7 @@ getLeftTrigger_super object_ = (getLeftTrigger_impl (javaCast object_ :: AnalogL
 
 getLeftTrigger_impl :: AnalogLocationInput -> IO (Int)
 getLeftTrigger_impl this = do
-        pure ((jget (this).leftTrigger))
+        jpure ((jget (this).leftTrigger))
 
 
 setLeftTrigger :: (JavaObjectClass this_) => this_ -> Int -> IO (())

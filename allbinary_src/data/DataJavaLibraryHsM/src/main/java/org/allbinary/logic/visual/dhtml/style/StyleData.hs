@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StyleData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data StyleData = StyleData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq StyleData where
 instance JavaObjectClass StyleData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.StyleData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" StyleData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nAMEMAXLEN" StyleData a where
+    jfieldOf object = object.nAMEMAXLEN
 
 instance_ :: StyleData
 {-# NOINLINE instance_ #-}
@@ -79,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (StyleData)
 getInstance = do
-        pure (StyleData.instance_)
+        jpure (StyleData.instance_)
 
 new_ :: IO StyleData
 new_ = do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module AllBinaryJ2METiledLayer (module AllBinaryJ2METiledLayer, module AllBinaryTiledLayer) where
 
-import AllBinaryTiledLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, paint, paint_super, paint_impl, paintDebug, paintDebug_super, paintDebug_impl, moveDXY, moveDXY_super, moveDXY_impl, setPosition, setPosition_super, setPosition_impl, getTiledLayer, getTiledLayer_super, getTiledLayer_impl, getCellWidth, getCellWidth_super, getCellWidth_impl, getCellHeight, getCellHeight_super, getCellHeight_impl, getCell, getCell_super, getCell_impl, getColumns, getColumns_super, getColumns_impl, getRows, getRows_super, getRows_impl, setCell, setCell_super, setCell_impl, getAnimatedTile, getAnimatedTile_super, getAnimatedTile_impl, tiledLayerP, debugColor, font2)
+import AllBinaryTiledLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, paint, paint_super, paint_impl, paintDebug, paintDebug_super, paintDebug_impl, moveDXY, moveDXY_super, moveDXY_impl, setPosition, setPosition_super, setPosition_impl, getTiledLayer, getTiledLayer_super, getTiledLayer_impl, getCellWidth, getCellWidth_super, getCellWidth_impl, getCellHeight, getCellHeight_super, getCellHeight_impl, getCell, getCell_super, getCell_impl, getColumns, getColumns_super, getColumns_impl, getRows, getRows_super, getRows_impl, setCell, setCell_super, setCell_impl, getAnimatedTile, getAnimatedTile_super, getAnimatedTile_impl, tiledLayerP, debugColor, font2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AllBinaryTiledLayer
 
+default (Int, Int64, Double)
+
 data AllBinaryJ2METiledLayer = AllBinaryJ2METiledLayer
     { header_ :: JavaHeader
     , base :: AllBinaryTiledLayer.AllBinaryTiledLayer
@@ -60,6 +64,19 @@ instance Eq AllBinaryJ2METiledLayer where
 instance JavaObjectClass AllBinaryJ2METiledLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AllBinaryJ2METiledLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryTiledLayer.AllBinaryTiledLayer) a => JavaFieldOf.JFieldOf n AllBinaryJ2METiledLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (TiledLayer.TiledLayer)) => JavaFieldOf.JFieldOf "tiledLayerP" AllBinaryJ2METiledLayer a where
+    jfieldOf object = object.tiledLayerP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "debugColor" AllBinaryJ2METiledLayer a where
+    jfieldOf object = object.debugColor
+
+instance (a ~ (Font.Font)) => JavaFieldOf.JFieldOf "font2" AllBinaryJ2METiledLayer a where
+    jfieldOf object = object.font2
 
 newRecord_ :: IO AllBinaryJ2METiledLayer
 newRecord_ = do
@@ -86,8 +103,6 @@ newRecord_ = do
 
 initFields_ :: AllBinaryJ2METiledLayer -> IO ()
 initFields_ this = do
-    jset this.tiledLayerP (javaNull)
-    jset this.debugColor (0)
     jset this.font2 =<< (Font.getFont (Font.fACE_SYSTEM) (Font.sTYLE_PLAIN) 4)
     pure ()
 
@@ -133,21 +148,21 @@ paintDebug_impl this graphics = do
         Control.Monad.void (Graphics.setColor graphics (jget (this).debugColor))
         x <- newIORef =<< (TiledLayer.getX ((jget (this).tiledLayerP)))
         y <- newIORef =<< (TiledLayer.getY ((jget (this).tiledLayerP)))
-        let firstColumn = 0
-        let firstRow = 0
+        firstColumn <- jpure (0)
+        firstRow <- jpure (0)
         totalColumns <- (TiledLayer.getColumns ((jget (this).tiledLayerP)))
         totalRows <- (TiledLayer.getRows ((jget (this).tiledLayerP)))
-        let x0 = (jget x)
-        tile <- newIORef (0 :: Int)
+        x0 <- jpure ((jget x))
+        tile <- newIORef =<< jpure (0 :: Int)
         tileHeight <- (TiledLayer.getCellHeight ((jget (this).tiledLayerP)))
         tileWidth <- (TiledLayer.getCellWidth ((jget (this).tiledLayerP)))
         commonSeps <- (CommonSeps.getInstance)
         stringMaker <- (StringMaker.new_)
-        rowIndex <- newIORef (firstRow :: Int)
-        fix $ \loop -> when ((jget rowIndex) < totalRows) $ javaIteration (do { jset rowIndex ((jget rowIndex) + 1); jset y (((jget y) + tileHeight)); loop }) $ do
+        rowIndex <- newIORef =<< jpure (firstRow :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget rowIndex) < totalRows) $ javaIteration (do { jset rowIndex ((jget rowIndex) + 1); jset y (((jget y) + tileHeight)); loop }) $ do
             jset x (x0)
-            columnIndex <- newIORef (firstColumn :: Int)
-            fix $ \loop -> when ((jget columnIndex) < totalColumns) $ javaIteration (do { jset columnIndex ((jget columnIndex) + 1); jset x (((jget x) + tileWidth)); loop }) $ do
+            columnIndex <- newIORef =<< jpure (firstColumn :: Int)
+            fix $ \loop -> pure () >>= \() -> when ((jget columnIndex) < totalColumns) $ javaIteration (do { jset columnIndex ((jget columnIndex) + 1); jset x (((jget x) + tileWidth)); loop }) $ do
                 assignedValue <- (TiledLayer.getCell ((jget (this).tiledLayerP)) (jget columnIndex) (jget rowIndex))
                 jset tile (assignedValue)
                 when ((jget tile) < 0) $ do
@@ -196,7 +211,7 @@ getTiledLayer_super object_ = (getTiledLayer_impl (javaCast object_ :: AllBinary
 
 getTiledLayer_impl :: AllBinaryJ2METiledLayer -> IO (TiledLayer.TiledLayer)
 getTiledLayer_impl this = do
-        pure ((jget (this).tiledLayerP))
+        jpure ((jget (this).tiledLayerP))
 
 
 getCellWidth :: (JavaObjectClass this_) => this_ -> IO (Int)

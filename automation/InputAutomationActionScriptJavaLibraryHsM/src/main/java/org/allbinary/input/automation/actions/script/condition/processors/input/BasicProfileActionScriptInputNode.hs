@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicProfileActionScriptInputNode where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified DomSearchHelper -- org.allbinary.data.tree.dom.DomSearchHelper
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data BasicProfileActionScriptInputNode = BasicProfileActionScriptInputNode
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq BasicProfileActionScriptInputNode where
 instance JavaObjectClass BasicProfileActionScriptInputNode where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.BasicProfileActionScriptInputNode"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -107,6 +112,6 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: BasicProfileAc
 toXmlNode_impl :: BasicProfileActionScriptInputNode -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (Document.createElement document (jget GenericProfileActionScriptInputData.nAME))
-        pure (node)
+        jpure (node)
 
 

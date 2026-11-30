@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TestInputAutomationWorker where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified SaveImageComparisonWorker -- org.allbinary.media.image.comparis
 import qualified MotionRectanglesWorker -- org.allbinary.media.image.comparison.motion.MotionRectanglesWorker
 import qualified SaveMotionRectanglesResultsWorker -- org.allbinary.media.image.comparison.motion.SaveMotionRectanglesResultsWorker
 import qualified TestInputForMotionRectanglesResultsWorker -- org.allbinary.media.image.comparison.motion.TestInputForMotionRectanglesResultsWorker
+
+default (Int, Int64, Double)
 
 data TestInputAutomationWorker = TestInputAutomationWorker
     { header_ :: JavaHeader
@@ -60,6 +64,25 @@ instance Eq TestInputAutomationWorker where
 instance JavaObjectClass TestInputAutomationWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.TestInputAutomationWorker"
+
+instance (a ~ (ScreenCaptureImagesWorker.ScreenCaptureImagesWorker)) => JavaFieldOf.JFieldOf "captureWorker" TestInputAutomationWorker a where
+    jfieldOf object = object.captureWorker
+
+instance (a ~ (ImageComparisonWorker.ImageComparisonWorker)) => JavaFieldOf.JFieldOf "imageComparisonWorker" TestInputAutomationWorker a where
+    jfieldOf object = object.imageComparisonWorker
+
+instance (a ~ (MotionRectanglesWorker.MotionRectanglesWorker)) => JavaFieldOf.JFieldOf "motionRectanglesWorker" TestInputAutomationWorker a where
+    jfieldOf object = object.motionRectanglesWorker
+
+instance (a ~ (SaveImageComparisonWorker.SaveImageComparisonWorker)) => JavaFieldOf.JFieldOf "changedPixelsImageComparisonResultsWorker" TestInputAutomationWorker a where
+    jfieldOf object = object.changedPixelsImageComparisonResultsWorker
+
+instance (a ~ (SaveMotionRectanglesResultsWorker.SaveMotionRectanglesResultsWorker)) => JavaFieldOf.JFieldOf "saveMotionRectanglesAsImagesWorker" TestInputAutomationWorker a where
+    jfieldOf object = object.saveMotionRectanglesAsImagesWorker
+
+instance (a ~ (TestInputForMotionRectanglesResultsWorker.TestInputForMotionRectanglesResultsWorker)) => JavaFieldOf.JFieldOf "moveMouseToFirstMotionRectanglesResultsWorker" TestInputAutomationWorker a where
+    jfieldOf object = object.moveMouseToFirstMotionRectanglesResultsWorker
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,12 +105,6 @@ newRecord_ = do
 
 initFields_ :: TestInputAutomationWorker -> IO ()
 initFields_ this = do
-    jset this.captureWorker (javaNull)
-    jset this.imageComparisonWorker (javaNull)
-    jset this.motionRectanglesWorker (javaNull)
-    jset this.changedPixelsImageComparisonResultsWorker (javaNull)
-    jset this.saveMotionRectanglesAsImagesWorker (javaNull)
-    jset this.moveMouseToFirstMotionRectanglesResultsWorker (javaNull)
     pure ()
 
 new_ :: IO TestInputAutomationWorker

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified RaceTrackFrictionProperties -- same package or java.lang
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
+
+default (Int, Int64, Double)
 
 data RaceTrackInfo = RaceTrackInfo
     { header_ :: JavaHeader
@@ -58,6 +62,31 @@ instance Eq RaceTrackInfo where
 instance JavaObjectClass RaceTrackInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackInfo"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" RaceTrackInfo a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" RaceTrackInfo a where
+    jfieldOf object = object.name
+
+instance (a ~ (RaceTrackFrictionProperties.RaceTrackFrictionProperties)) => JavaFieldOf.JFieldOf "raceTrackFrictionProperties" RaceTrackInfo a where
+    jfieldOf object = object.raceTrackFrictionProperties
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "foregroundBasicColor" RaceTrackInfo a where
+    jfieldOf object = object.foregroundBasicColor
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "backgroundBasicColor" RaceTrackInfo a where
+    jfieldOf object = object.backgroundBasicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "qualifyTime" RaceTrackInfo a where
+    jfieldOf object = object.qualifyTime
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "worstContinuePosition" RaceTrackInfo a where
+    jfieldOf object = object.worstContinuePosition
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalLaps" RaceTrackInfo a where
+    jfieldOf object = object.totalLaps
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -98,14 +127,6 @@ newRecord_ = do
 
 initFields_ :: RaceTrackInfo -> IO ()
 initFields_ this = do
-    jset this.id (javaNull)
-    jset this.name (javaNull)
-    jset this.raceTrackFrictionProperties (javaNull)
-    jset this.foregroundBasicColor (javaNull)
-    jset this.backgroundBasicColor (javaNull)
-    jset this.qualifyTime (0)
-    jset this.worstContinuePosition (0)
-    jset this.totalLaps (0)
     pure ()
 
 new_8 :: Int -> String -> RaceTrackFrictionProperties.RaceTrackFrictionProperties -> BasicColor.BasicColor -> BasicColor.BasicColor -> Int -> Int -> Int -> IO RaceTrackInfo
@@ -136,7 +157,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: RaceTrackInfo))
 
 getId_impl :: RaceTrackInfo -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 setId :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -159,7 +180,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: RaceTrackInfo))
 
 getName_impl :: RaceTrackInfo -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -182,7 +203,7 @@ getQualifyTime_super object_ = (getQualifyTime_impl (javaCast object_ :: RaceTra
 
 getQualifyTime_impl :: RaceTrackInfo -> IO (Int)
 getQualifyTime_impl this = do
-        pure ((jget (this).qualifyTime))
+        jpure ((jget (this).qualifyTime))
 
 
 setQualifyTime :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -205,7 +226,7 @@ getWorstContinuePosition_super object_ = (getWorstContinuePosition_impl (javaCas
 
 getWorstContinuePosition_impl :: RaceTrackInfo -> IO (Int)
 getWorstContinuePosition_impl this = do
-        pure ((jget (this).worstContinuePosition))
+        jpure ((jget (this).worstContinuePosition))
 
 
 setWorstContinuePosition :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -228,7 +249,7 @@ getTotalLaps_super object_ = (getTotalLaps_impl (javaCast object_ :: RaceTrackIn
 
 getTotalLaps_impl :: RaceTrackInfo -> IO (Int)
 getTotalLaps_impl this = do
-        pure ((jget (this).totalLaps))
+        jpure ((jget (this).totalLaps))
 
 
 setTotalLaps :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -251,7 +272,7 @@ getForegroundBasicColor_super object_ = (getForegroundBasicColor_impl (javaCast 
 
 getForegroundBasicColor_impl :: RaceTrackInfo -> IO (BasicColor.BasicColor)
 getForegroundBasicColor_impl this = do
-        pure ((jget (this).foregroundBasicColor))
+        jpure ((jget (this).foregroundBasicColor))
 
 
 setForegroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -274,7 +295,7 @@ getBackgroundBasicColor_super object_ = (getBackgroundBasicColor_impl (javaCast 
 
 getBackgroundBasicColor_impl :: RaceTrackInfo -> IO (BasicColor.BasicColor)
 getBackgroundBasicColor_impl this = do
-        pure ((jget (this).backgroundBasicColor))
+        jpure ((jget (this).backgroundBasicColor))
 
 
 setBackgroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -297,7 +318,7 @@ getRaceTrackFrictionProperties_super object_ = (getRaceTrackFrictionProperties_i
 
 getRaceTrackFrictionProperties_impl :: RaceTrackInfo -> IO (RaceTrackFrictionProperties.RaceTrackFrictionProperties)
 getRaceTrackFrictionProperties_impl this = do
-        pure ((jget (this).raceTrackFrictionProperties))
+        jpure ((jget (this).raceTrackFrictionProperties))
 
 
 setRaceTrackFrictionProperties :: (JavaObjectClass this_) => this_ -> RaceTrackFrictionProperties.RaceTrackFrictionProperties -> IO (())

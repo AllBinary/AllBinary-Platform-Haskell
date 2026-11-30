@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DomSearchHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data DomSearchHelper = DomSearchHelper
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq DomSearchHelper where
 instance JavaObjectClass DomSearchHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.DomSearchHelper"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,7 +96,7 @@ getNodeNoThrow nodeName nodeList = do
             node <- (NodeList.item nodeList index)
             when ((jio (Node.compareTo ((jio (Node.getNodeName node))) nodeName)) == 0) $ do
                 javaReturn (node)
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -131,6 +136,6 @@ getAllNodesNoThrow nodeName nodeList = do
             node <- (NodeList.item nodeList index)
             when ((jio (Node.compareTo ((jio (Node.getNodeName node))) nodeName)) == 0) $ do
                 Control.Monad.void (BasicArrayList.add nodeVector node)
-        pure (nodeVector)
+        jpure (nodeVector)
 
 

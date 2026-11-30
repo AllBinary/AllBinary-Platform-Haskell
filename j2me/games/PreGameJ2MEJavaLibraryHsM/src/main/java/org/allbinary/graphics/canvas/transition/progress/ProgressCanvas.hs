@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.canvas.transition.progress
 module ProgressCanvas (module ProgressCanvas, module RunnableCanvas) where
 
-import RunnableCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, init, init_super, init_impl, update, update_super, update_impl, initCommands, initCommands_super, initCommands_impl, getMaxValue, getMaxValue_super, getMaxValue_impl, start, start_super, start_impl, startBackground, startBackground_super, startBackground_impl, endActual, endActual_super, endActual_impl, inGame, inGame_super, inGame_impl, end, end_super, end_impl, endFromInitialLazyLoadingComplete, endFromInitialLazyLoadingComplete_super, endFromInitialLazyLoadingComplete_impl, isInGame, isInGame_super, isInGame_impl, endIfPaintedSinceStart, endIfPaintedSinceStart_super, endIfPaintedSinceStart_impl, addEarlyPortion, addEarlyPortion_super, addEarlyPortion_impl, addPortion, addPortion_super, addPortion_impl, addNormalPortion, addNormalPortion_super, addNormalPortion_impl, setValue, setValue_super, setValue_impl, paint, paint_super, paint_impl, paint2, paint2_super, paint2_impl, paintThreed, paintThreed_super, paintThreed_impl, getValue, getValue_super, getValue_impl, setText, setText_super, setText_impl, getText, getText_super, getText_impl, setBackground, setBackground_super, setBackground_impl, isBackground, isBackground_super, isBackground_impl, hasPainted, backgroundBasicColor, gAUGE_PAINTABLE, maxValue, gauge, tEXT, updateMyFontProcessor, myFontProcessor, allbinaryMidlet, value, text, background, paintable, inProgress, iN_GAME_PROCESSOR, inGameProcessor, progressEndListener, backgroundLabel, sTART_BACKGROUND, aDD_PORTION, aDD_EARLY_PORTION)
+import RunnableCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, init, init_super, init_impl, update, update_super, update_impl, initCommands, initCommands_super, initCommands_impl, getMaxValue, getMaxValue_super, getMaxValue_impl, start, start_super, start_impl, startBackground, startBackground_super, startBackground_impl, endActual, endActual_super, endActual_impl, inGame, inGame_super, inGame_impl, end, end_super, end_impl, endFromInitialLazyLoadingComplete, endFromInitialLazyLoadingComplete_super, endFromInitialLazyLoadingComplete_impl, isInGame, isInGame_super, isInGame_impl, endIfPaintedSinceStart, endIfPaintedSinceStart_super, endIfPaintedSinceStart_impl, addEarlyPortion, addEarlyPortion_super, addEarlyPortion_impl, addPortion, addPortion_super, addPortion_impl, addNormalPortion, addNormalPortion_super, addNormalPortion_impl, setValue, setValue_super, setValue_impl, paint, paint_super, paint_impl, paint2, paint2_super, paint2_impl, paintThreed, paintThreed_super, paintThreed_impl, getValue, getValue_super, getValue_impl, setText, setText_super, setText_impl, getText, getText_super, getText_impl, setBackground, setBackground_super, setBackground_impl, isBackground, isBackground_super, isBackground_impl, hasPainted, backgroundBasicColor, gAUGE_PAINTABLE, maxValue, gauge, tEXT, updateMyFontProcessor, myFontProcessor, allbinaryMidlet, value, text, background, paintable, inProgress, iN_GAME_PROCESSOR, inGameProcessor, progressEndListener, backgroundLabel, sTART_BACKGROUND, aDD_PORTION, aDD_EARLY_PORTION)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -63,6 +65,8 @@ import qualified AllBinaryMidlet -- org.allbinary.midlet.AllBinaryMidlet
 import qualified PathFindingThreadPool -- org.allbinary.thread.PathFindingThreadPool
 import qualified ThreadPool -- org.allbinary.thread.ThreadPool
 
+default (Int, Int64, Double)
+
 -- implements PaintableInterface
 -- implements UpdateMyFontInterface
 data ProgressCanvas = ProgressCanvas
@@ -103,6 +107,73 @@ instance Eq ProgressCanvas where
 instance JavaObjectClass ProgressCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RunnableCanvas.RunnableCanvas) a => JavaFieldOf.JFieldOf n ProgressCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasPainted" ProgressCanvas a where
+    jfieldOf object = object.hasPainted
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "backgroundBasicColor" ProgressCanvas a where
+    jfieldOf object = object.backgroundBasicColor
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "gAUGE_PAINTABLE" ProgressCanvas a where
+    jfieldOf object = object.gAUGE_PAINTABLE
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "maxValue" ProgressCanvas a where
+    jfieldOf object = object.maxValue
+
+instance (a ~ (ABCustomGaugeItem.ABCustomGaugeItem)) => JavaFieldOf.JFieldOf "gauge" ProgressCanvas a where
+    jfieldOf object = object.gauge
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tEXT" ProgressCanvas a where
+    jfieldOf object = object.tEXT
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" ProgressCanvas a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" ProgressCanvas a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (AllBinaryMidlet.AllBinaryMidlet)) => JavaFieldOf.JFieldOf "allbinaryMidlet" ProgressCanvas a where
+    jfieldOf object = object.allbinaryMidlet
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "value" ProgressCanvas a where
+    jfieldOf object = object.value
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "text" ProgressCanvas a where
+    jfieldOf object = object.text
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "background" ProgressCanvas a where
+    jfieldOf object = object.background
+
+instance (a ~ (PaintableInterface.PaintableInterface)) => JavaFieldOf.JFieldOf "paintable" ProgressCanvas a where
+    jfieldOf object = object.paintable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "inProgress" ProgressCanvas a where
+    jfieldOf object = object.inProgress
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "iN_GAME_PROCESSOR" ProgressCanvas a where
+    jfieldOf object = object.iN_GAME_PROCESSOR
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "inGameProcessor" ProgressCanvas a where
+    jfieldOf object = object.inGameProcessor
+
+instance (a ~ (ProgressEndListener.ProgressEndListener)) => JavaFieldOf.JFieldOf "progressEndListener" ProgressCanvas a where
+    jfieldOf object = object.progressEndListener
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "backgroundLabel" ProgressCanvas a where
+    jfieldOf object = object.backgroundLabel
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART_BACKGROUND" ProgressCanvas a where
+    jfieldOf object = object.sTART_BACKGROUND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDD_PORTION" ProgressCanvas a where
+    jfieldOf object = object.aDD_PORTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDD_EARLY_PORTION" ProgressCanvas a where
+    jfieldOf object = object.aDD_EARLY_PORTION
 
 newRecord_ :: IO ProgressCanvas
 newRecord_ = do
@@ -162,16 +233,12 @@ newRecord_ = do
 
 initFields_ :: ProgressCanvas -> IO ()
 initFields_ this = do
-    jset this.hasPainted (False)
-    jset this.backgroundBasicColor (javaNull)
     jset this.gAUGE_PAINTABLE =<< (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (ProgressPaintable.new_1 this))
     jset this.maxValue (100.0)
-    jset this.gauge (javaNull)
-    jset this.tEXT ((jget ((jget (this).base.base.commonStrings)).lOADING))
+    jset this.tEXT ((jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).lOADING))
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
     jset this.allbinaryMidlet =<< (AllBinaryMidlet.getNullInstance)
-    jset this.value (0.0)
     jset this.text ((jget (this).tEXT))
     jset this.background (True)
     jset this.paintable ((javaCast (jget (this).gAUGE_PAINTABLE) :: PaintableInterface.PaintableInterface))
@@ -260,7 +327,7 @@ getMaxValue_super object_ = (getMaxValue_impl (javaCast object_ :: ProgressCanva
 
 getMaxValue_impl :: ProgressCanvas -> IO (Float)
 getMaxValue_impl this = do
-        pure ((jget (this).maxValue))
+        jpure ((jget (this).maxValue))
 
 
 start :: (JavaObjectClass this_) => this_ -> IO (())
@@ -271,10 +338,10 @@ start_super object_ = (start_impl (javaCast object_ :: ProgressCanvas))
 
 start_impl :: ProgressCanvas -> IO (())
 start_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.commonStrings)).sTART_METHOD_NAME))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_METHOD_NAME))
         Control.Monad.void (ProgressCanvas.setBackground this True)
         Control.Monad.void (ABCustomGaugeItem.setHeight ((jget (this).gauge)) 30)
-        Control.Monad.void (ABCustomGaugeItem.setLabel ((jget (this).gauge)) (jget ((jget (this).base.base.commonStrings)).pLEASE_WAIT))
+        Control.Monad.void (ABCustomGaugeItem.setLabel ((jget (this).gauge)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pLEASE_WAIT))
         Control.Monad.void (ProgressCanvas.setText this (jget (this).tEXT))
         Control.Monad.void (ProgressCanvas.setValue this 0)
         assignedValue <- (Processor.getInstance)
@@ -292,7 +359,7 @@ startBackground_super object_ a1 = (startBackground_impl (javaCast object_ :: Pr
 
 startBackground_impl :: ProgressCanvas -> Bool -> IO (())
 startBackground_impl this background = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget (this).sTART_BACKGROUND))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget (this).sTART_BACKGROUND))
         Control.Monad.void (ProgressCanvas.setBackground this background)
         jset (this).myFontProcessor ((jget (this).updateMyFontProcessor))
         Control.Monad.void (ABCustomGaugeItem.setLabel ((jget (this).gauge)) (jget (this).backgroundLabel))
@@ -339,7 +406,7 @@ end_super object_ = (end_impl (javaCast object_ :: ProgressCanvas))
 
 end_impl :: ProgressCanvas -> IO (())
 end_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.commonStrings)).eND_METHOD_NAME))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME))
         Control.Monad.void (ABCustomGaugeItem.setValue ((jget (this).gauge)) (jio (ProgressCanvas.getMaxValue this)))
         Control.Monad.void (ProgressCanvas.endActual this)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: PaintableInterface.PaintableInterface) (NullPaintable.getInstance))
@@ -371,8 +438,8 @@ isInGame_impl :: ProgressCanvas -> IO (Bool)
 isInGame_impl this = do
     javaCatchReturn $ do
         when ((jget (this).inGameProcessor) == (jget (this).iN_GAME_PROCESSOR)) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 endIfPaintedSinceStart :: (JavaObjectClass this_) => this_ -> IO (())
@@ -463,7 +530,7 @@ paint2_impl :: ProgressCanvas -> Graphics.Graphics -> IO (())
 paint2_impl this graphics = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
         Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jget (this).backgroundBasicColor)))))
-        Control.Monad.void (Graphics.fillRect graphics 0 0 (jio (DisplayInfoSingleton.getLastWidth ((jget (this).base.base.displayInfo)))) (jio (DisplayInfoSingleton.getLastHeight ((jget (this).base.base.displayInfo)))))
+        Control.Monad.void (Graphics.fillRect graphics 0 0 (jio (DisplayInfoSingleton.getLastWidth ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))) (jio (DisplayInfoSingleton.getLastHeight ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))))
         Control.Monad.void (ABCustomGaugeItem.paintXY ((jget (this).gauge)) graphics 0 0)
         jset (this).hasPainted (True)
         pure ()
@@ -488,7 +555,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: ProgressCanvas))
 
 getValue_impl :: ProgressCanvas -> IO (Float)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 setText :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -511,7 +578,7 @@ getText_super object_ = (getText_impl (javaCast object_ :: ProgressCanvas))
 
 getText_impl :: ProgressCanvas -> IO (String)
 getText_impl this = do
-        pure ((jget (this).text))
+        jpure ((jget (this).text))
 
 
 setBackground :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -534,7 +601,7 @@ isBackground_super object_ = (isBackground_impl (javaCast object_ :: ProgressCan
 
 isBackground_impl :: ProgressCanvas -> IO (Bool)
 isBackground_impl this = do
-        pure ((jget (this).background))
+        jpure ((jget (this).background))
 
 
 -- Java anonymous class new Processor() {...}

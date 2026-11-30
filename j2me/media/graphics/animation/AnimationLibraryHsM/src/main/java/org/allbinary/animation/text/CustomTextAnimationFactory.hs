@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CustomTextAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
+
+default (Int, Int64, Double)
 
 -- implements AnimationInterfaceFactoryInterface
 data CustomTextAnimationFactory = CustomTextAnimationFactory
@@ -68,6 +72,34 @@ instance Eq CustomTextAnimationFactory where
 instance JavaObjectClass CustomTextAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.text.CustomTextAnimationFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CustomTextAnimationFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" CustomTextAnimationFactory a where
+    jfieldOf object = object.animationBehaviorFactory
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" CustomTextAnimationFactory a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "text" CustomTextAnimationFactory a where
+    jfieldOf object = object.text
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initScaleHeight" CustomTextAnimationFactory a where
+    jfieldOf object = object.initScaleHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" CustomTextAnimationFactory a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" CustomTextAnimationFactory a where
+    jfieldOf object = object.dy
+
+instance (a ~ (Font.Font)) => JavaFieldOf.JFieldOf "font" CustomTextAnimationFactory a where
+    jfieldOf object = object.font
+
+instance (a ~ (ScaleProperties.ScaleProperties)) => JavaFieldOf.JFieldOf "scaleProperties" CustomTextAnimationFactory a where
+    jfieldOf object = object.scaleProperties
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -99,14 +131,9 @@ newRecord_ = do
 initFields_ :: CustomTextAnimationFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.animationBehaviorFactory (javaNull)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).bLACK))
-    jset this.text (javaNull)
-    jset this.initScaleHeight (0)
     jset this.dx (0)
     jset this.dy (0)
-    jset this.font (javaNull)
-    jset this.scaleProperties (javaNull)
     pure ()
 
 
@@ -115,7 +142,7 @@ createDXY text fontSize dx dy animationBehaviorFactory = do
         customTextAnimationFactory <- (new_3 text fontSize animationBehaviorFactory)
         jset (customTextAnimationFactory).dx (dx)
         jset (customTextAnimationFactory).dy (dy)
-        pure (customTextAnimationFactory)
+        jpure (customTextAnimationFactory)
 
 new_3 :: String -> Int -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO CustomTextAnimationFactory
 new_3 text fontSize animationBehaviorFactory = do
@@ -146,7 +173,7 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: CustomText
 
 getInstance_impl :: CustomTextAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
-        customTextAnimation <- newIORef (javaNull)
+        customTextAnimation <- newIORef =<< jpure (javaNull)
         if (((jget (this).dx) /= 0) || ((jget (this).dy) /= 0)) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: CustomTextAnimation.CustomTextAnimation) (AdjustCustomTextAnimation.new_5 (jget (this).text) (jget ((jget (this).scaleProperties)).scaleHeight) (jget (this).dx) (jget (this).dy) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).animationBehaviorFactory))))))
             jset customTextAnimation (assignedValue)
@@ -154,7 +181,7 @@ getInstance_impl this instanceId = do
             assignedValue <- (CustomTextAnimation.new_3 (jget (this).text) (jget ((jget (this).scaleProperties)).scaleHeight) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).animationBehaviorFactory)))))
             jset customTextAnimation (assignedValue)
         Control.Monad.void (CustomTextAnimation.setBasicColorP ((jget customTextAnimation)) (jget (this).basicColor))
-        pure ((javaCast (jget customTextAnimation) :: Animation.Animation))
+        jpure ((javaCast (jget customTextAnimation) :: Animation.Animation))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())

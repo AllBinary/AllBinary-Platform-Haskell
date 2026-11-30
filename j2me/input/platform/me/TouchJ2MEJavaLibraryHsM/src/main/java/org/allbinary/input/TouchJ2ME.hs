@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchJ2ME where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,15 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified MotionGestureRecognizer -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified AllMotionRecognizer -- org.allbinary.input.motion.AllMotionRecognizer
 import qualified BasicMotionGesturesHandler -- org.allbinary.input.motion.gesture.observer.BasicMotionGesturesHandler
 import qualified GameMotionGestureListener -- org.allbinary.input.motion.gesture.observer.GameMotionGestureListener
 import qualified MotionGestureReceiveInterfaceFactory -- org.allbinary.input.motion.gesture.observer.MotionGestureReceiveInterfaceFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data TouchJ2ME = TouchJ2ME
     { header_ :: JavaHeader
@@ -58,6 +63,16 @@ instance Eq TouchJ2ME where
 instance JavaObjectClass TouchJ2ME where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.TouchJ2ME"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TouchJ2ME a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dEVICE_ID" TouchJ2ME a where
+    jfieldOf object = object.dEVICE_ID
+
+instance (a ~ (AllMotionRecognizer.AllMotionRecognizer)) => JavaFieldOf.JFieldOf "motionRecognizer" TouchJ2ME a where
+    jfieldOf object = object.motionRecognizer
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -107,7 +122,7 @@ pointerDragged_super object_ a1 a2 = (pointerDragged_impl (javaCast object_ :: T
 
 pointerDragged_impl :: TouchJ2ME -> Int -> Int -> IO (())
 pointerDragged_impl this x y = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "pointerDragged" e)
             ) $ do
@@ -123,7 +138,7 @@ pointerPressed_super object_ a1 a2 = (pointerPressed_impl (javaCast object_ :: T
 
 pointerPressed_impl :: TouchJ2ME -> Int -> Int -> IO (())
 pointerPressed_impl this x y = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "pointerPressed" e)
             ) $ do
@@ -139,7 +154,7 @@ pointerReleased_super object_ a1 a2 = (pointerReleased_impl (javaCast object_ ::
 
 pointerReleased_impl :: TouchJ2ME -> Int -> Int -> IO (())
 pointerReleased_impl this x y = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "pointerReleased" e)
             ) $ do

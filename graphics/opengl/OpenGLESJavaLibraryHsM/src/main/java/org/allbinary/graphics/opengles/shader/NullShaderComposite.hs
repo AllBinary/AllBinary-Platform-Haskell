@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.opengles.shader
 module NullShaderComposite (module NullShaderComposite, module ShaderComposite) where
 
-import ShaderComposite hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, instance_)
+import ShaderComposite hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, instance_)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified OpenGLCapabilities -- org.allbinary.graphics.opengles.OpenGLCap
 import qualified OpenGLProcessor -- org.allbinary.graphics.opengles.OpenGLProcessor
 import qualified ShaderComposite
 
+default (Int, Int64, Double)
+
 data NullShaderComposite = NullShaderComposite
     { header_ :: JavaHeader
     , base :: ShaderComposite.ShaderComposite
@@ -59,6 +63,10 @@ instance Eq NullShaderComposite where
 instance JavaObjectClass NullShaderComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.NullShaderComposite"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ShaderComposite.ShaderComposite) a => JavaFieldOf.JFieldOf n NullShaderComposite a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 instance_ :: NullShaderComposite
 {-# NOINLINE instance_ #-}
@@ -79,7 +87,7 @@ initFields_ this = do
 
 getInstance :: IO (ShaderComposite.ShaderComposite)
 getInstance = do
-        pure ((javaCast NullShaderComposite.instance_ :: ShaderComposite.ShaderComposite))
+        jpure ((javaCast NullShaderComposite.instance_ :: ShaderComposite.ShaderComposite))
 
 new_8 :: String -> JavaArray (Shader.Shader) -> CompositeShaderUpdater.CompositeShaderUpdater -> ShaderInitializer.ShaderInitializer -> ModelViewProjection.ModelViewProjection -> OpenGLProcessor.OpenGLProcessor -> OpenGLProcessor.OpenGLProcessor -> OpenGLProcessor.OpenGLProcessor -> IO NullShaderComposite
 new_8 requiresOpenGLVersion shaderArray compositeShaderUpdater shaderInitializer modelViewProjection colorOpenGLProcessor vertexOpenGLProcessor disableProgramShaderOpenGLProcessor = do

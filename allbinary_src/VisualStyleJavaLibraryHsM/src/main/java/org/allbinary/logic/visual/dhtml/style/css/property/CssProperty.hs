@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssProperty where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CssPropertyValues -- same package or java.lang
 import qualified CssPropertyData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DomData -- org.allbinary.data.tree.dom.DomData
 import qualified DomNodeHelper -- org.allbinary.data.tree.dom.DomNodeHelper
@@ -43,6 +46,10 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data CssProperty = CssProperty
@@ -64,6 +71,16 @@ instance Eq CssProperty where
 instance JavaObjectClass CssProperty where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.property.CssProperty"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CssProperty a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "propertyName" CssProperty a where
+    jfieldOf object = object.propertyName
+
+instance (a ~ (CssPropertyValues.CssPropertyValues)) => JavaFieldOf.JFieldOf "cssPropertyValues" CssProperty a where
+    jfieldOf object = object.cssPropertyValues
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,8 +105,6 @@ newRecord_ = do
 initFields_ :: CssProperty -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.propertyName (javaNull)
-    jset this.cssPropertyValues (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -130,9 +145,9 @@ init_1_overload2 :: CssProperty -> Node.Node -> IO ()
 init_1_overload2 this node = do
         initFields_ this
         propertyNode <- (DomSearchHelper.getNode (DomData.vALUE) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue propertyNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 propertyNode)
         jset (this).propertyName (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTYLE))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTYLE))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Name: " ++ (jio (CssProperty.getName this))) this "CssProperty()")
         propertyValuesNode <- (DomSearchHelper.getNode (jget ((jio (CssPropertyData.getInstance))).vALUES) (jio (Node.getChildNodes node)))
         assignedValue <- (CssPropertyValues.new_1 propertyValuesNode)
@@ -148,7 +163,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: CssProperty))
 
 getName_impl :: CssProperty -> IO (String)
 getName_impl this = do
-        pure ((jget (this).propertyName))
+        jpure ((jget (this).propertyName))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -161,7 +176,7 @@ toHashMap_impl :: CssProperty -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (CssPropertyData.getInstance))).nAME) (jget (this).propertyName))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -174,10 +189,10 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: CssProperty)) 
 toXmlNode_impl :: CssProperty -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         hashMap <- (CssProperty.toHashMap this)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("CssView HashMap: " ++ (jio (HashMap.toString hashMap))) this "toXmlNode()")
-        node <- (ModDomHelper.createNameValueNodes_3 document (jget ((jio (CssPropertyData.getInstance))).nAME) (jget (this).propertyName))
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (jget ((jio (CssPropertyData.getInstance))).nAME) (jget (this).propertyName)))
         Control.Monad.void (Node.appendChild node (jio (CssPropertyValues.toXmlNode ((jget (this).cssPropertyValues)) document)))
-        pure (node)
+        jpure (node)
 
 

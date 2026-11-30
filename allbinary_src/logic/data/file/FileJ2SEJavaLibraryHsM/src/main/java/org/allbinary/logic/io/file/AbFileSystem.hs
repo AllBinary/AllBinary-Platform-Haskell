@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AbFileSystem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AbFileSystem = AbFileSystem
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,13 @@ instance Eq AbFileSystem where
 instance JavaObjectClass AbFileSystem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.AbFileSystem"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbFileSystem a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbFileSystem a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: AbFileSystem
 {-# NOINLINE instance_ #-}
@@ -79,8 +90,8 @@ newRecord_ = do
     jregisterMethod header_ "isDirectoryOrFile" (\() -> isDirectoryOrFile_impl this)
     jregisterMethod header_ "isDirectory" (\() -> isDirectory_impl this)
     jregisterMethod header_ "getFilesAsStringArrayForPath" (\() -> getFilesAsStringArrayForPath_impl this)
-    jregisterMethod header_ "readAsString" (\() -> readAsString_impl this)
-    jregisterMethod header_ "readAsString_2" (\() -> readAsString_2_impl this)
+    jregisterMethod header_ "readAsString" (\() -> readAsString_j1_impl this)
+    jregisterMethod header_ "readAsString_2" (\() -> readAsString_j2_impl this)
     jregisterMethod header_ "close" (\() -> close_impl this)
     pure this
 
@@ -103,7 +114,7 @@ init_ this = do
 
 getInstance :: IO (AbFileSystem)
 getInstance = do
-        pure (AbFileSystem.instance_)
+        jpure (AbFileSystem.instance_)
 
 
 isDirectoryOrFile :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -115,7 +126,7 @@ isDirectoryOrFile_super object_ a1 = (isDirectoryOrFile_impl (javaCast object_ :
 isDirectoryOrFile_impl :: AbFileSystem -> String -> IO (Bool)
 isDirectoryOrFile_impl this path = do
         file <- (File.new_1 path)
-        pure (((jio (File.isDirectory file)) || (jio (File.isFile file))))
+        jpure (((jio (File.isDirectory file)) || (jio (File.isFile file))))
 
 
 isDirectory :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -145,31 +156,31 @@ getFilesAsStringArrayForPath_impl this currentDirPath = do
             javaReturn =<< (StringUtil.getArrayInstance ((jio (StringUtil.getInstance))))
 
 
-readAsString :: (JavaObjectClass this_) => this_ -> String -> IO (String)
-readAsString object_ a1 = jmethod object_ "readAsString" (\() -> (readAsString_impl (javaCast object_ :: AbFileSystem))) () a1
+readAsString_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (String)
+readAsString_j1 object_ a1 = jmethod object_ "readAsString" (\() -> (readAsString_j1_impl (javaCast object_ :: AbFileSystem))) () a1
 
-readAsString_super :: (JavaObjectClass this_) => this_ -> String -> IO (String)
-readAsString_super object_ a1 = (readAsString_impl (javaCast object_ :: AbFileSystem)) a1
+readAsString_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (String)
+readAsString_j1_super object_ a1 = (readAsString_j1_impl (javaCast object_ :: AbFileSystem)) a1
 
-readAsString_impl :: AbFileSystem -> String -> IO (String)
-readAsString_impl this fileName = do
-        let bytes = (jnewArray (1000000) 0)
-        (AbFileSystem.readAsString_2 this fileName bytes)
+readAsString_j1_impl :: AbFileSystem -> String -> IO (String)
+readAsString_j1_impl this fileName = do
+        bytes <- jpure ((jnewArray (1000000) 0 :: JavaArray (Int8)))
+        (AbFileSystem.readAsString_j2 this fileName bytes)
 
 
-readAsString_2 :: (JavaObjectClass this_) => this_ -> String -> JavaArray (Int8) -> IO (String)
-readAsString_2 object_ a1 a2 = jmethod object_ "readAsString_2" (\() -> (readAsString_2_impl (javaCast object_ :: AbFileSystem))) () a1 a2
+readAsString_j2 :: (JavaObjectClass this_) => this_ -> String -> JavaArray (Int8) -> IO (String)
+readAsString_j2 object_ a1 a2 = jmethod object_ "readAsString_2" (\() -> (readAsString_j2_impl (javaCast object_ :: AbFileSystem))) () a1 a2
 
-readAsString_2_super :: (JavaObjectClass this_) => this_ -> String -> JavaArray (Int8) -> IO (String)
-readAsString_2_super object_ a1 a2 = (readAsString_2_impl (javaCast object_ :: AbFileSystem)) a1 a2
+readAsString_j2_super :: (JavaObjectClass this_) => this_ -> String -> JavaArray (Int8) -> IO (String)
+readAsString_j2_super object_ a1 a2 = (readAsString_j2_impl (javaCast object_ :: AbFileSystem)) a1 a2
 
-readAsString_2_impl :: AbFileSystem -> String -> JavaArray (Int8) -> IO (String)
-readAsString_2_impl this fileName bytes = do
+readAsString_j2_impl :: AbFileSystem -> String -> JavaArray (Int8) -> IO (String)
+readAsString_j2_impl this fileName bytes = do
     javaCatchReturn $ do
-        closeable <- newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT))
-        flip finally (do
+        closeable <- newIORef =<< jpure ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT))
+        flip Control.Exception.finally (do
             Control.Monad.void (AbFileSystem.close this (jget closeable))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "readAsString" e)
             ) $ do
             idFile <- (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (FileInputStream.new_1 fileName))
@@ -177,7 +188,15 @@ readAsString_2_impl this fileName bytes = do
             size <- (InputStream.read idFile bytes)
             when (size > 0) $ do
                 javaReturn =<< (jnewStringRange bytes 0 size)
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+
+-- The Java overloads of readAsString by their parameter count
+class JArity_AbFileSystem_readAsString f_ where
+    readAsString :: f_
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (String)) => JArity_AbFileSystem_readAsString (this_ -> a1 -> IO r_) where
+    readAsString = readAsString_j1
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (JavaArray (Int8)), r_ ~ (String)) => JArity_AbFileSystem_readAsString (this_ -> a1 -> a2 -> IO r_) where
+    readAsString = readAsString_j2
 
 
 close :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Bool)
@@ -188,14 +207,15 @@ close_super object_ a1 = (close_impl (javaCast object_ :: AbFileSystem)) (jtoObj
 
 close_impl :: AbFileSystem -> JavaObject -> IO (Bool)
 close_impl this closeableObject_ = do
-        let closeable = jtoObject closeableObject_
-        handle (\(e :: JavaException) -> do
+    let closeable = jtoObject closeableObject_
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cLOSE) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             when (closeable /= javaNull) $ do
-                let inputStream = ((javaCast closeable :: InputStream.InputStream))
+                inputStream <- jpure (((javaCast closeable :: InputStream.InputStream)))
                 Control.Monad.void (InputStream.close inputStream)
-            pure (True)
+            javaReturn (True :: Bool)
 
 

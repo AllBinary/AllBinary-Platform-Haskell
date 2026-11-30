@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommandUriAction where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data CommandUriAction = CommandUriAction
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,13 @@ instance Eq CommandUriAction where
 instance JavaObjectClass CommandUriAction where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.content.CommandUriAction"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CommandUriAction a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" CommandUriAction a where
+    jfieldOf object = object.hashtable
 
 instance_ :: CommandUriAction
 {-# NOINLINE instance_ #-}
@@ -102,7 +113,7 @@ init_ this = do
 
 getInstance :: IO (CommandUriAction)
 getInstance = do
-        pure (CommandUriAction.instance_)
+        jpure (CommandUriAction.instance_)
 
 
 add :: (JavaObjectClass this_) => this_ -> Command.Command -> String -> IO (())
@@ -125,7 +136,7 @@ process_super object_ a1 = (process_impl (javaCast object_ :: CommandUriAction))
 
 process_impl :: CommandUriAction -> Command.Command -> IO (())
 process_impl this command = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).pROCESS) e)
             ) $ do
@@ -142,9 +153,9 @@ getIntent_super object_ a1 = (getIntent_impl (javaCast object_ :: CommandUriActi
 
 getIntent_impl :: CommandUriAction -> Command.Command -> IO (Intent.Intent)
 getIntent_impl this command = do
-        let url = (javaCast (jio (ABHashtable.get ((jget (this).hashtable)) command)) :: String)
+        url <- jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) command)) :: String))
         uri <- (Uri.parse url)
         intent <- (Intent.new_2 (Intent.aCTION_VIEW) uri)
-        pure (intent)
+        jpure (intent)
 
 

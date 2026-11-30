@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.gui.dialog
 module BasicTextJDialog (module BasicTextJDialog, module JDialog) where
 
-import JDialog hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setText, setText_super, setText_impl, addCloseListener, addCloseListener_super, addCloseListener_impl, initComponents, initComponents_super, initComponents_impl, jButton1ActionPerformed, jButton1ActionPerformed_super, jButton1ActionPerformed_impl, main, main_super, main_impl, closeListenerInterface, jButton1, textJLabel)
+import JDialog hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setText, setText_super, setText_impl, addCloseListener, addCloseListener_super, addCloseListener_impl, initComponents, initComponents_super, initComponents_impl, jButton1ActionPerformed, jButton1ActionPerformed_super, jButton1ActionPerformed_impl, main, main_super, main_impl, closeListenerInterface, jButton1, textJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,15 +35,19 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CloseJDialogListenerInterface -- same package or java.lang
-import qualified Frame -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified JFrame -- same package or java.lang
 import qualified ARunnable -- org.allbinary.thread.ARunnable
-import qualified JDialog
+import qualified EventQueue -- java.awt.EventQueue
+import qualified Frame -- java.awt.Frame
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JDialog -- javax.swing.JDialog
+import qualified JFrame -- javax.swing.JFrame
+import qualified JLabel -- javax.swing.JLabel
+import qualified WindowConstants -- javax.swing.WindowConstants
+
+default (Int, Int64, Double)
 
 data BasicTextJDialog = BasicTextJDialog
     { header_ :: JavaHeader
@@ -63,6 +69,19 @@ instance Eq BasicTextJDialog where
 instance JavaObjectClass BasicTextJDialog where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.gui.dialog.BasicTextJDialog"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JDialog.JDialog) a => JavaFieldOf.JFieldOf n BasicTextJDialog a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CloseJDialogListenerInterface.CloseJDialogListenerInterface)) => JavaFieldOf.JFieldOf "closeListenerInterface" BasicTextJDialog a where
+    jfieldOf object = object.closeListenerInterface
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton1" BasicTextJDialog a where
+    jfieldOf object = object.jButton1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "textJLabel" BasicTextJDialog a where
+    jfieldOf object = object.textJLabel
 
 newRecord_ :: IO BasicTextJDialog
 newRecord_ = do
@@ -81,9 +100,6 @@ newRecord_ = do
 
 initFields_ :: BasicTextJDialog -> IO ()
 initFields_ this = do
-    jset this.closeListenerInterface (javaNull)
-    jset this.jButton1 (javaNull)
-    jset this.textJLabel (javaNull)
     pure ()
 
 new_3 :: Frame.Frame -> Bool -> String -> IO BasicTextJDialog
@@ -152,14 +168,14 @@ initComponents_impl this = do
         jset (this).jButton1 (assignedValue)
         assignedValue <- (JLabel.new_)
         jset (this).textJLabel (assignedValue)
-        Control.Monad.void (JDialog.setDefaultCloseOperation this (jget ((jget (javax.swing).windowConstants)).dISPOSE_ON_CLOSE))
+        Control.Monad.void (JDialog.setDefaultCloseOperation this (WindowConstants.dISPOSE_ON_CLOSE))
         Control.Monad.void (JButton.setText ((jget (this).jButton1)) "OK")
         Control.Monad.void (JButton.addActionListener ((jget this.jButton1)) (jio (ActionListener.new_ >>= anonymousBasicTextJDialog0_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).textJLabel)) "No Text Set")
         layout <- (GroupLayout.new_1 (jio (JDialog.getContentPane this)))
         Control.Monad.void (setLayout ((jio (JDialog.getContentPane this))) layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup layout))) 80 80 80))) (jget this.jButton1)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.textJLabel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 184 (Prelude.maxBound :: Int16)))))))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup layout))) 20 20 20))) (jget this.textJLabel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 20 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) 30 30 30))) (jget this.jButton1))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup layout))) 80 80 80))) (jget this.jButton1)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.textJLabel) (GroupLayout.dEFAULT_SIZE) 184 (Prelude.maxBound :: Int16)))))))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup layout))) 20 20 20))) (jget this.textJLabel) (GroupLayout.pREFERRED_SIZE) 20 (GroupLayout.pREFERRED_SIZE)))) 30 30 30))) (jget this.jButton1))))))
         Control.Monad.void (JDialog.pack this)
         pure ()
 
@@ -180,7 +196,7 @@ jButton1ActionPerformed_impl this evt = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        Control.Monad.void (invokeLater ((jget (java.awt).eventQueue)) (jio (ARunnable.new_ >>= anonymousBasicTextJDialog1_)))
+        Control.Monad.void (EventQueue.invokeLater (jio (ARunnable.new_ >>= anonymousBasicTextJDialog1_)))
         pure ()
 
 
@@ -200,7 +216,7 @@ anonymousBasicTextJDialog1_ (anonymous_ :: ARunnable.ARunnable) = do
     pure anonymous_
 
 anonymousBasicTextJDialog1_run (anonymous_ :: ARunnable.ARunnable) = ( do
-                Control.Monad.void (JDialog.setVisible ((jio (new_3 (jio (JFrame.new_)) True "Test"))) True)
+                Control.Monad.void (JDialog.setVisible ((jio (new_3 (javaCast (jio (JFrame.new_))) True "Test"))) True)
                 pure ()
  ) :: IO (())
 

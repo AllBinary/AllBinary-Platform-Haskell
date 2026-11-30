@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition
 module AlwaysActionScriptCondition (module AlwaysActionScriptCondition, module BasicProfileActionScriptCondition) where
 
-import BasicProfileActionScriptCondition hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, isIsOn, isIsOn_super, isIsOn_impl, setIsOn, setIsOn_super, setIsOn_impl, showDialog, showDialog_super, showDialog_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, shouldProcess, shouldProcess_super, shouldProcess_impl, log, log_super, log_impl, logUtil, alwaysActionScriptConditionJPanel, isOn, nAME)
+import BasicProfileActionScriptCondition hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, isIsOn, isIsOn_super, isIsOn_impl, setIsOn, setIsOn_super, setIsOn_impl, showDialog, showDialog_super, showDialog_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, shouldProcess, shouldProcess_super, shouldProcess_impl, log, log_super, log_impl, logUtil, alwaysActionScriptConditionJPanel, isOn, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified NodeList -- org.w3c.dom.NodeList
 import qualified BasicProfileActionScriptCondition
 import qualified AlwaysActionScriptConditionInterface
 
+default (Int, Int64, Double)
+
 -- implements AlwaysActionScriptConditionInterface
 data AlwaysActionScriptCondition = AlwaysActionScriptCondition
     { header_ :: JavaHeader
@@ -68,6 +72,19 @@ instance Eq AlwaysActionScriptCondition where
 instance JavaObjectClass AlwaysActionScriptCondition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.AlwaysActionScriptCondition"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicProfileActionScriptCondition.BasicProfileActionScriptCondition) a => JavaFieldOf.JFieldOf n AlwaysActionScriptCondition a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AlwaysActionScriptCondition a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AlwaysActionScriptConditionJPanel.AlwaysActionScriptConditionJPanel)) => JavaFieldOf.JFieldOf "alwaysActionScriptConditionJPanel" AlwaysActionScriptCondition a where
+    jfieldOf object = object.alwaysActionScriptConditionJPanel
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isOn" AlwaysActionScriptCondition a where
+    jfieldOf object = object.isOn
 
 nAME :: String
 nAME = "Always On/Off"
@@ -95,8 +112,6 @@ newRecord_ = do
 initFields_ :: AlwaysActionScriptCondition -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.alwaysActionScriptConditionJPanel (javaNull)
-    jset this.isOn (False)
     pure ()
 
 new_1 :: Node.Node -> IO AlwaysActionScriptCondition
@@ -116,7 +131,7 @@ init_1 this node = do
             forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 childNode <- (NodeList.item nodeList index)
                 if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget AlwaysActionScriptConditionData.iS_ON))) == 0) then do
-                    booleanString <- (DomNodeHelper.getTextNodeValue childNode)
+                    booleanString <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (AlwaysActionScriptCondition.setIsOn this (Prelude.map Data.Char.toLower booleanString == "true"))
                 else do
                     javaThrow ((JavaException "Exception" "Action Script Condition Unknown Node"))
@@ -161,7 +176,7 @@ isIsOn_super object_ = (isIsOn_impl (javaCast object_ :: AlwaysActionScriptCondi
 
 isIsOn_impl :: AlwaysActionScriptCondition -> IO (Bool)
 isIsOn_impl this = do
-        pure ((jget (this).isOn))
+        jpure ((jget (this).isOn))
 
 
 setIsOn :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -199,7 +214,7 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget AlwaysActionScriptConditionData.iS_ON) (javaToString (jio (AlwaysActionScriptCondition.isIsOn this))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -213,7 +228,7 @@ toXmlNode_impl :: AlwaysActionScriptCondition -> Document.Document -> IO (Node.N
 toXmlNode_impl this document = do
         node <- (BasicProfileActionScriptCondition.toXmlNode_super this.base document)
         Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNodeWithValueNodes document (jget AlwaysActionScriptConditionData.nAME) (jio (AlwaysActionScriptCondition.toHashMap this)))))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -228,7 +243,7 @@ shouldProcess_impl this frame = do
     javaCatchReturn $ do
         when (jio (AlwaysActionScriptCondition.isIsOn this)) $ do
             javaReturn =<< (BasicProfileActionScriptCondition.shouldProcess_super this.base frame)
-        pure (False)
+        jpure (False)
 
 
 log :: (JavaObjectClass this_) => this_ -> IO (())

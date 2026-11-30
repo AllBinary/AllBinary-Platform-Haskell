@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageSwtRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,8 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageUtil -- same package or java.lang
-import qualified Image -- same package or java.lang
-import qualified Rectangle -- same package or java.lang
+import qualified EclipseRectangle -- same package or java.lang
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified GameFeatureFactory -- org.allbinary.game.configuration.feature.GameFeatureFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -41,6 +42,9 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified SWT -- org.eclipse.swt.SWT
 import qualified GC -- org.eclipse.swt.graphics.GC
 import qualified ImageData -- org.eclipse.swt.graphics.ImageData
+import qualified EclipseImage -- org.eclipse.swt.graphics.EclipseImage
+
+default (Int, Int64, Double)
 
 data ImageSwtRotationUtil = ImageSwtRotationUtil
     { header_ :: JavaHeader
@@ -64,6 +68,25 @@ instance Eq ImageSwtRotationUtil where
 instance JavaObjectClass ImageSwtRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageSwtRotationUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageSwtRotationUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageSwtRotationUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" ImageSwtRotationUtil a where
+    jfieldOf object = object.imageUtil
+
+instance (a ~ (GameFeatureFactory.GameFeatureFactory)) => JavaFieldOf.JFieldOf "gameFeatureFactory" ImageSwtRotationUtil a where
+    jfieldOf object = object.gameFeatureFactory
+
+instance (a ~ (Features.Features)) => JavaFieldOf.JFieldOf "features" ImageSwtRotationUtil a where
+    jfieldOf object = object.features
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_COPY" ImageSwtRotationUtil a where
+    jfieldOf object = object.nO_COPY
 
 instance_ :: ImageSwtRotationUtil
 {-# NOINLINE instance_ #-}
@@ -107,7 +130,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageSwtRotationUtil)
 getInstance = do
-        pure (ImageSwtRotationUtil.instance_)
+        jpure (ImageSwtRotationUtil.instance_)
 
 new_ :: IO ImageSwtRotationUtil
 new_ = do
@@ -122,111 +145,111 @@ init_ this = do
         pure ()
 
 
-getRotatedImage :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> IO (Image.Image)
+getRotatedImage :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> Int -> IO (EclipseImage.EclipseImage)
 getRotatedImage object_ a1 a2 = jmethod object_ "getRotatedImage" (\() -> (getRotatedImage_impl (javaCast object_ :: ImageSwtRotationUtil))) () a1 a2
 
-getRotatedImage_super :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> IO (Image.Image)
+getRotatedImage_super :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> Int -> IO (EclipseImage.EclipseImage)
 getRotatedImage_super object_ a1 a2 = (getRotatedImage_impl (javaCast object_ :: ImageSwtRotationUtil)) a1 a2
 
-getRotatedImage_impl :: ImageSwtRotationUtil -> Image.Image -> Int -> IO (Image.Image)
+getRotatedImage_impl :: ImageSwtRotationUtil -> EclipseImage.EclipseImage -> Int -> IO (EclipseImage.EclipseImage)
 getRotatedImage_impl this bufferedImage totalAngle = do
     javaCatchReturn $ do
         when (Prelude.not (jio (Features.isFeature ((jget (this).features)) (jget ((jget (this).gameFeatureFactory)).pOST_IMAGE_LOADING_MODIFICATION)))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (this).nO_COPY) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
             javaReturn (bufferedImage)
-        pure (bufferedImage)
+        jpure (bufferedImage)
 
 
-getRotatedImage2 :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> GC.GC -> Float -> IO (Image.Image)
+getRotatedImage2 :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Float -> IO (EclipseImage.EclipseImage)
 getRotatedImage2 object_ a1 a2 a3 a4 = jmethod object_ "getRotatedImage2" (\() -> (getRotatedImage2_impl (javaCast object_ :: ImageSwtRotationUtil))) () a1 a2 a3 a4
 
-getRotatedImage2_super :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> GC.GC -> Float -> IO (Image.Image)
+getRotatedImage2_super :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Float -> IO (EclipseImage.EclipseImage)
 getRotatedImage2_super object_ a1 a2 a3 a4 = (getRotatedImage2_impl (javaCast object_ :: ImageSwtRotationUtil)) a1 a2 a3 a4
 
-getRotatedImage2_impl :: ImageSwtRotationUtil -> Image.Image -> Image.Image -> GC.GC -> Float -> IO (Image.Image)
+getRotatedImage2_impl :: ImageSwtRotationUtil -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Float -> IO (EclipseImage.EclipseImage)
 getRotatedImage2_impl this bufferedImage newBufferedImage gc angle = do
     javaCatchReturn $ do
         when (Prelude.not (jio (Features.isFeature ((jget (this).features)) (jget ((jget (this).gameFeatureFactory)).pOST_IMAGE_LOADING_MODIFICATION)))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (this).nO_COPY) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
             javaReturn (bufferedImage)
-        pure (bufferedImage)
+        jpure (bufferedImage)
 
 
-rotateImage :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> GC.GC -> Int -> IO (Image.Image)
+rotateImage :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Int -> IO (EclipseImage.EclipseImage)
 rotateImage object_ a1 a2 a3 a4 = jmethod object_ "rotateImage" (\() -> (rotateImage_impl (javaCast object_ :: ImageSwtRotationUtil))) () a1 a2 a3 a4
 
-rotateImage_super :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> GC.GC -> Int -> IO (Image.Image)
+rotateImage_super :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Int -> IO (EclipseImage.EclipseImage)
 rotateImage_super object_ a1 a2 a3 a4 = (rotateImage_impl (javaCast object_ :: ImageSwtRotationUtil)) a1 a2 a3 a4
 
-rotateImage_impl :: ImageSwtRotationUtil -> Image.Image -> Image.Image -> GC.GC -> Int -> IO (Image.Image)
+rotateImage_impl :: ImageSwtRotationUtil -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Int -> IO (EclipseImage.EclipseImage)
 rotateImage_impl this originalSwtImage newSwtImage gc totalAngle = do
-        (ImageSwtRotationUtil.getRotatedImage2 this originalSwtImage newSwtImage gc totalAngle)
+        (ImageSwtRotationUtil.getRotatedImage2 this originalSwtImage newSwtImage gc (Prelude.fromIntegral totalAngle))
 
 
-getRotatedImageSWT :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> GC.GC -> Int -> IO (Image.Image)
+getRotatedImageSWT :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Int -> IO (EclipseImage.EclipseImage)
 getRotatedImageSWT object_ a1 a2 a3 a4 = jmethod object_ "getRotatedImageSWT" (\() -> (getRotatedImageSWT_impl (javaCast object_ :: ImageSwtRotationUtil))) () a1 a2 a3 a4
 
-getRotatedImageSWT_super :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> GC.GC -> Int -> IO (Image.Image)
+getRotatedImageSWT_super :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Int -> IO (EclipseImage.EclipseImage)
 getRotatedImageSWT_super object_ a1 a2 a3 a4 = (getRotatedImageSWT_impl (javaCast object_ :: ImageSwtRotationUtil)) a1 a2 a3 a4
 
-getRotatedImageSWT_impl :: ImageSwtRotationUtil -> Image.Image -> Image.Image -> GC.GC -> Int -> IO (Image.Image)
+getRotatedImageSWT_impl :: ImageSwtRotationUtil -> EclipseImage.EclipseImage -> EclipseImage.EclipseImage -> GC.GC -> Int -> IO (EclipseImage.EclipseImage)
 getRotatedImageSWT_impl this bufferedImage newSwtImage gc totalAngle = do
-        (ImageSwtRotationUtil.getRotatedImage2 this bufferedImage newSwtImage gc totalAngle)
+        (ImageSwtRotationUtil.getRotatedImage2 this bufferedImage newSwtImage gc (Prelude.fromIntegral totalAngle))
 
 
-getRotatedImages :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> Int -> IO (JavaArray (Image.Image))
+getRotatedImages :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> Int -> Int -> IO (JavaArray (EclipseImage.EclipseImage))
 getRotatedImages object_ a1 a2 a3 = jmethod object_ "getRotatedImages" (\() -> (getRotatedImages_impl (javaCast object_ :: ImageSwtRotationUtil))) () a1 a2 a3
 
-getRotatedImages_super :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> Int -> IO (JavaArray (Image.Image))
+getRotatedImages_super :: (JavaObjectClass this_) => this_ -> EclipseImage.EclipseImage -> Int -> Int -> IO (JavaArray (EclipseImage.EclipseImage))
 getRotatedImages_super object_ a1 a2 a3 = (getRotatedImages_impl (javaCast object_ :: ImageSwtRotationUtil)) a1 a2 a3
 
-getRotatedImages_impl :: ImageSwtRotationUtil -> Image.Image -> Int -> Int -> IO (JavaArray (Image.Image))
+getRotatedImages_impl :: ImageSwtRotationUtil -> EclipseImage.EclipseImage -> Int -> Int -> IO (JavaArray (EclipseImage.EclipseImage))
 getRotatedImages_impl this bufferedImage numberOfFrames totalAngle = do
-        let bufferedImageArray = (jnewArray (numberOfFrames) javaNull)
-        angle <- newIORef (0 :: Int)
-        let size = (jlength bufferedImageArray)
+        bufferedImageArray <- jpure ((jnewArray (numberOfFrames) javaNull))
+        angle <- newIORef =<< jpure (0 :: Int)
+        size <- jpure ((jlength bufferedImageArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset angle ((((totalAngle `quot` size)) * index))
             assignedValue <- (ImageSwtRotationUtil.getRotatedImage this bufferedImage (jget angle))
             jsetIndex bufferedImageArray (index) (assignedValue)
-        pure (bufferedImageArray)
+        jpure (bufferedImageArray)
 
 
-createSpriteImage :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> IO (Image.Image)
+createSpriteImage :: (JavaObjectClass this_) => this_ -> JavaArray (EclipseImage.EclipseImage) -> IO (EclipseImage.EclipseImage)
 createSpriteImage object_ a1 = jmethod object_ "createSpriteImage" (\() -> (createSpriteImage_impl (javaCast object_ :: ImageSwtRotationUtil))) () a1
 
-createSpriteImage_super :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> IO (Image.Image)
+createSpriteImage_super :: (JavaObjectClass this_) => this_ -> JavaArray (EclipseImage.EclipseImage) -> IO (EclipseImage.EclipseImage)
 createSpriteImage_super object_ a1 = (createSpriteImage_impl (javaCast object_ :: ImageSwtRotationUtil)) a1
 
-createSpriteImage_impl :: ImageSwtRotationUtil -> JavaArray (Image.Image) -> IO (Image.Image)
+createSpriteImage_impl :: ImageSwtRotationUtil -> JavaArray (EclipseImage.EclipseImage) -> IO (EclipseImage.EclipseImage)
 createSpriteImage_impl this bufferedImageArray = do
-        columns <- newIORef (9 :: Int)
-        rows <- newIORef (0 :: Int)
-        let size = (jlength bufferedImageArray)
+        columns <- newIORef =<< jpure (9 :: Int)
+        rows <- newIORef =<< jpure (0 :: Int)
+        size <- jpure ((jlength bufferedImageArray))
         when (size < (jget columns)) $ do
             jset columns (size)
         jset rows (((size `quot` (jget columns))))
         when ((size `rem` (jget columns)) /= 0) $ do
             jset rows ((jget rows) + 1)
-        let firstBufferedImage = (jindex bufferedImageArray (0))
-        imageData <- newIORef =<< (Image.getImageData firstBufferedImage)
+        firstBufferedImage <- jpure ((jindex bufferedImageArray (0)))
+        imageData <- newIORef =<< (EclipseImage.getImageData firstBufferedImage)
         bufferedImage <- (ImageUtil.create ((jget (this).imageUtil)) ((jget ((jget imageData)).width) * (jget columns)) ((jget ((jget imageData)).height) * (jget rows)))
         gc <- (GC.new_1 (javaCast bufferedImage))
         Control.Monad.void (GC.setAntialias gc (SWT.oN))
         Control.Monad.void (GC.setInterpolation gc (SWT.hIGH))
-        columnIndex <- newIORef (0 :: Int)
-        rowIndex <- newIORef (0 :: Int)
-        nextBufferedImage <- newIORef (javaNull)
+        columnIndex <- newIORef =<< jpure (0 :: Int)
+        rowIndex <- newIORef =<< jpure (0 :: Int)
+        nextBufferedImage <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when (((index `quot` 9) /= 0) && ((index `rem` 9) == 0)) $ do
                 jset rowIndex ((jget rowIndex) + 1)
                 jset columnIndex (0)
             jset nextBufferedImage ((jindex bufferedImageArray (index)))
-            assignedValue <- (Image.getImageData ((jget nextBufferedImage)))
+            assignedValue <- (EclipseImage.getImageData ((jget nextBufferedImage)))
             jset imageData (assignedValue)
-            Control.Monad.void (GC.drawImage_9 gc bufferedImage 0 0 (jget ((jio (Image.getBounds bufferedImage))).width) (jget ((jio (Image.getBounds bufferedImage))).height) ((jget ((jget imageData)).width) * (jget columnIndex)) ((jget ((jget imageData)).height) * (jget rowIndex)) (jget ((jget imageData)).width) (jget ((jget imageData)).height))
+            Control.Monad.void (GC.drawImage_j9 gc bufferedImage 0 0 (jget ((jio (EclipseImage.getBounds bufferedImage))).width) (jget ((jio (EclipseImage.getBounds bufferedImage))).height) ((jget ((jget imageData)).width) * (jget columnIndex)) ((jget ((jget imageData)).height) * (jget rowIndex)) (jget ((jget imageData)).width) (jget ((jget imageData)).height))
             jset columnIndex ((jget columnIndex) + 1)
         Control.Monad.void (GC.dispose gc)
-        pure (bufferedImage)
+        jpure (bufferedImage)
 
 

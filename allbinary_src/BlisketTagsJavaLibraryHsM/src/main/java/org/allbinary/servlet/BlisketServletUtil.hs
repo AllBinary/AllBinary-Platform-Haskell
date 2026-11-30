@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BlisketServletUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified URLGLOBALS -- org.allbinary.globals.URLGLOBALS
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified WebappClassLoaderInfo -- org.allbinary.logic.system.loader.WebappClassLoaderInfo
 
+default (Int, Int64, Double)
+
 data BlisketServletUtil = BlisketServletUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq BlisketServletUtil where
 instance JavaObjectClass BlisketServletUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.servlet.BlisketServletUtil"
 
 instance_ :: BlisketServletUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +95,7 @@ init_ this = do
 
 getInstance :: IO (BlisketServletUtil)
 getInstance = do
-        pure (BlisketServletUtil.instance_)
+        jpure (BlisketServletUtil.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (())
@@ -104,7 +109,7 @@ init_impl this request = do
         urlGlobals <- (AppUrlGlobals.new_)
         Control.Monad.void (AppUrlGlobals.setWebappPath urlGlobals (jio (HttpServletRequest.getRealPath ((jio (HttpServletRequest.getServletContext request))) (jget ((jio (AbPathData.getInstance))).sEPARATOR))))
         Control.Monad.void (URLGLOBALS.init (javaCast urlGlobals))
-        Control.Monad.void (WebappClassLoaderInfo.setLoader (jio (Class.getClassLoader ((jio (BlisketServletUtil.getClass this))))))
+        Control.Monad.void (WebappClassLoaderInfo.setLoader (jio (Class.getClassLoader ((jio (jobjectGetClass this))))))
         pure ()
 
 

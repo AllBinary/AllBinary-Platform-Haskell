@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PreResourceImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GL -- javax.microedition.khronos.opengles.GL
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
 
+default (Int, Int64, Double)
+
 data PreResourceImageUtil = PreResourceImageUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq PreResourceImageUtil where
 instance JavaObjectClass PreResourceImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.PreResourceImageUtil"
 
 instance_ :: PreResourceImageUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (PreResourceImageUtil)
 getInstance = do
-        pure (PreResourceImageUtil.instance_)
+        jpure (PreResourceImageUtil.instance_)
 
 
 encapsulate :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (Image.Image)
@@ -100,7 +105,7 @@ encapsulate_super object_ a1 = (encapsulate_impl (javaCast object_ :: PreResourc
 
 encapsulate_impl :: PreResourceImageUtil -> Image.Image -> IO (Image.Image)
 encapsulate_impl this image = do
-        pure (image)
+        jpure (image)
 
 
 updateGL :: (JavaObjectClass this_) => this_ -> GL.GL -> Image.Image -> IO (())

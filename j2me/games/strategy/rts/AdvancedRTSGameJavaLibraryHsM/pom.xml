@@ -269,7 +269,6 @@
                                 <argument>../../../../media/graphics/geography/GeographicPathFinderPriorityQueueJavaLibraryHsM/src/main/java</argument>
                                 <argument>../RTSGameJavaLibraryHsM/src/main/java</argument>
                                 <argument>../AdvancedRTSGameSoundsJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-midpHs/src/main/java</argument>
                                 <argument>../../../../TempBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../allbinary_src/LogHsM/src/main/java</argument>
                                 <argument>../../../../CommonJavaLibraryHsM/src/main/java</argument>
@@ -315,7 +314,7 @@
                                 <argument>../../../../media/sound/BasicPlayerJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/sound/SoundJ2MELibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/sound/NotDeviceSpecificNoMediaMIDP1LibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-extensions/microemu-jsr-135Hs/src/main/java</argument>
+                                <argument>../../../../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-extensions/microemu-jsr-135-no-javaxHs/src/main/java</argument>
                                 <argument>../../../../media/graphics/geography/PathFindingNodeCostPerformantJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/graphics/geography/GeographicPathFindingLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/graphics/geography/map/GeographicMapLibraryHsM/src/main/java</argument>
@@ -334,7 +333,6 @@
                                 <argument>../../../MapSelectionGameJavaLibraryHsM/src/main/java</argument>
                                 <argument>../RTSTouchJavaLibraryHsM/src/main/java</argument>
                                 <argument>../RTSGameSoundsJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-cldcHs/src/main/java</argument>
                                 <argument>../../../../../replace_these_stub_projects/allbinary_src/J2MEJsInteropCompatibilityJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../allbinary_src/LogNoPlatformJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../lib/BaseMathLibraryHsM/src/main/java</argument>

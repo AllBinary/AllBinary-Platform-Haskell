@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BaseScalable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ScalableListener
+
+default (Int, Int64, Double)
 
 -- implements ScalableListener
 data BaseScalable = BaseScalable
@@ -50,6 +54,7 @@ instance Eq BaseScalable where
 instance JavaObjectClass BaseScalable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.BaseScalable"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,7 +97,7 @@ getRatio_super object_ a1 = (getRatio_impl (javaCast object_ :: BaseScalable)) a
 
 getRatio_impl :: BaseScalable -> Float -> IO (Float)
 getRatio_impl this ratio = do
-        pure (1.0)
+        jpure ((1 :: Float))
 
 
 getLeft :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -103,7 +108,7 @@ getLeft_super object_ a1 = (getLeft_impl (javaCast object_ :: BaseScalable)) a1
 
 getLeft_impl :: BaseScalable -> Int -> IO (Int)
 getLeft_impl this xOffset = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getTop :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -114,7 +119,7 @@ getTop_super object_ a1 = (getTop_impl (javaCast object_ :: BaseScalable)) a1
 
 getTop_impl :: BaseScalable -> Int -> IO (Int)
 getTop_impl this yOffset = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 scale :: (JavaObjectClass this_) => this_ -> Float -> IO (())

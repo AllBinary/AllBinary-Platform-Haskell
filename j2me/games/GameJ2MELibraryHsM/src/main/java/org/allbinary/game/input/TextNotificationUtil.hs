@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TextNotificationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified ErrorSound -- org.allbinary.media.audio.ErrorSound
 import qualified PrimaryPlayerQueueFactory -- org.allbinary.media.audio.PrimaryPlayerQueueFactory
 import qualified SelectSound -- org.allbinary.media.audio.SelectSound
 
+default (Int, Int64, Double)
+
 data TextNotificationUtil = TextNotificationUtil
     { header_ :: JavaHeader
     , tWO :: IORef (Int)
@@ -60,6 +64,16 @@ instance Eq TextNotificationUtil where
 instance JavaObjectClass TextNotificationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.TextNotificationUtil"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tWO" TextNotificationUtil a where
+    jfieldOf object = object.tWO
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "fALSE" TextNotificationUtil a where
+    jfieldOf object = object.fALSE
+
+instance (a ~ (GameNotificationEventHandler.GameNotificationEventHandler)) => JavaFieldOf.JFieldOf "gameNotificationEventHandler" TextNotificationUtil a where
+    jfieldOf object = object.gameNotificationEventHandler
 
 instance_ :: TextNotificationUtil
 {-# NOINLINE instance_ #-}
@@ -105,7 +119,7 @@ init_ this = do
 
 getInstance :: IO (TextNotificationUtil)
 getInstance = do
-        pure (TextNotificationUtil.instance_)
+        jpure (TextNotificationUtil.instance_)
 
 
 -- throws Exception

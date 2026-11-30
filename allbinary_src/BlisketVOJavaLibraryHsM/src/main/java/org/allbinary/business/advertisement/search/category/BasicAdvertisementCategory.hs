@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicAdvertisementCategory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AdvertisementCategoryInterface
+
+default (Int, Int64, Double)
 
 -- implements AdvertisementCategoryInterface
 data BasicAdvertisementCategory = BasicAdvertisementCategory
@@ -51,6 +55,10 @@ instance Eq BasicAdvertisementCategory where
 instance JavaObjectClass BasicAdvertisementCategory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.search.category.BasicAdvertisementCategory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "categoryId" BasicAdvertisementCategory a where
+    jfieldOf object = object.categoryId
 
 newRecord_ :: IO BasicAdvertisementCategory
 newRecord_ = do
@@ -64,7 +72,6 @@ newRecord_ = do
 
 initFields_ :: BasicAdvertisementCategory -> IO ()
 initFields_ this = do
-    jset this.categoryId (javaNull)
     pure ()
 
 new_1 :: String -> IO BasicAdvertisementCategory
@@ -88,6 +95,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicAdvertisementC
 
 toString_impl :: BasicAdvertisementCategory -> IO (String)
 toString_impl this = do
-        pure ((jget (this).categoryId))
+        jpure ((jget (this).categoryId))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.form
 module WaypointRTSFormInput (module WaypointRTSFormInput, module RTSFormInput) where
 
-import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processAtPoint, processAtPoint_super, processAtPoint_impl, processCellPosition, processCellPosition_super, processCellPosition_impl, processStickyGameSpecific, processStickyGameSpecific_super, processStickyGameSpecific_impl, attemptBuild, attemptBuild_super, attemptBuild_impl, addWayPoint, addWayPoint_super, addWayPoint_impl, wAYPOINT_EVENT, dragToSpotGameNotificationEvent, spotTakenGameNotificationEvent, buildingCollisionGameNotificationEvent, roadCollisionGameNotificationEvent, newWaypointGameNotificationEvent, noMoneyGameNotificationEvent, isPrimaryWaypointCreator, stickyAssociatedRtsLayer)
+import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processAtPoint, processAtPoint_super, processAtPoint_impl, processCellPosition, processCellPosition_super, processCellPosition_impl, processStickyGameSpecific, processStickyGameSpecific_super, processStickyGameSpecific_impl, attemptBuild, attemptBuild_super, attemptBuild_impl, addWayPoint, addWayPoint_super, addWayPoint_impl, wAYPOINT_EVENT, dragToSpotGameNotificationEvent, spotTakenGameNotificationEvent, buildingCollisionGameNotificationEvent, roadCollisionGameNotificationEvent, newWaypointGameNotificationEvent, noMoneyGameNotificationEvent, isPrimaryWaypointCreator, stickyAssociatedRtsLayer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,15 @@ import qualified AdvancedPlayerOwnedRTSLayers -- same package or java.lang
 import qualified WaypointBase -- same package or java.lang
 import qualified WaypointBehaviorBase -- same package or java.lang
 import qualified WaypointEventHandler -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified GeographicMapCellTypeFactory -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified RTSPlayerGameInput -- org.allbinary.game.input.RTSPlayerGameInput
 import qualified AdvancedRTSGameLayer -- org.allbinary.game.layer.AdvancedRTSGameLayer
@@ -79,6 +90,8 @@ import qualified DropCellPositionHistory -- org.allbinary.media.graphics.geograp
 import qualified RaceTrackGeographicMapCellTypeFactory -- org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellTypeFactory
 import qualified RTSFormInput
 
+default (Int, Int64, Double)
+
 data WaypointRTSFormInput = WaypointRTSFormInput
     { header_ :: JavaHeader
     , base :: RTSFormInput.RTSFormInput
@@ -105,6 +118,37 @@ instance Eq WaypointRTSFormInput where
 instance JavaObjectClass WaypointRTSFormInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.WaypointRTSFormInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSFormInput.RTSFormInput) a => JavaFieldOf.JFieldOf n WaypointRTSFormInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (RTSLayerEvent.RTSLayerEvent)) => JavaFieldOf.JFieldOf "wAYPOINT_EVENT" WaypointRTSFormInput a where
+    jfieldOf object = object.wAYPOINT_EVENT
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "dragToSpotGameNotificationEvent" WaypointRTSFormInput a where
+    jfieldOf object = object.dragToSpotGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "spotTakenGameNotificationEvent" WaypointRTSFormInput a where
+    jfieldOf object = object.spotTakenGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "buildingCollisionGameNotificationEvent" WaypointRTSFormInput a where
+    jfieldOf object = object.buildingCollisionGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "roadCollisionGameNotificationEvent" WaypointRTSFormInput a where
+    jfieldOf object = object.roadCollisionGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "newWaypointGameNotificationEvent" WaypointRTSFormInput a where
+    jfieldOf object = object.newWaypointGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "noMoneyGameNotificationEvent" WaypointRTSFormInput a where
+    jfieldOf object = object.noMoneyGameNotificationEvent
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isPrimaryWaypointCreator" WaypointRTSFormInput a where
+    jfieldOf object = object.isPrimaryWaypointCreator
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "stickyAssociatedRtsLayer" WaypointRTSFormInput a where
+    jfieldOf object = object.stickyAssociatedRtsLayer
 
 newRecord_ :: IO WaypointRTSFormInput
 newRecord_ = do
@@ -132,13 +176,6 @@ newRecord_ = do
 initFields_ :: WaypointRTSFormInput -> IO ()
 initFields_ this = do
     jset this.wAYPOINT_EVENT =<< (RTSLayerEvent.new_1 (javaCast NullRTSLayer.nULL_RTS_LAYER))
-    jset this.dragToSpotGameNotificationEvent (javaNull)
-    jset this.spotTakenGameNotificationEvent (javaNull)
-    jset this.buildingCollisionGameNotificationEvent (javaNull)
-    jset this.roadCollisionGameNotificationEvent (javaNull)
-    jset this.newWaypointGameNotificationEvent (javaNull)
-    jset this.noMoneyGameNotificationEvent (javaNull)
-    jset this.isPrimaryWaypointCreator (False)
     jset this.stickyAssociatedRtsLayer ((javaCast NullPathFindingLayer.nULL_PATH_FINDING_LAYER :: PathFindingLayerInterface.PathFindingLayerInterface))
     pure ()
 
@@ -181,8 +218,8 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: WaypointRTSFormInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         Control.Monad.void (RTSFormInput.setAllBinaryGameLayerManager_super this.base allBinaryGameLayerManager)
-        let geographicMapCompositeInterface = (javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).dragToSpotGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).spotTakenGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).buildingCollisionGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
@@ -204,11 +241,11 @@ processAtPoint_impl this associatedRtsLayer rtsPlayerLayerInterface layerManager
         Control.Monad.void (RTSFormInput.process_super this.base layerManager)
         if ((jio (RTSFormInput.isStickyItemSelected this)) || (associatedRtsLayer == (jio (CollidableDestroyableDamageableLayer.getNullInstance)))) then do
             if ((jio (RTSFormInput.isStickyItemSelected this)) && (associatedRtsLayer == (jio (CollidableDestroyableDamageableLayer.getNullInstance)))) then do
-                let geographicMapCompositeInterface = (javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-                let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+                geographicMapCompositeInterface <- jpure ((javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+                geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
                 allBinaryTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
-                let x = ((jio (GPoint.getX point)) + (jio (AllBinaryTiledLayer.getXP allBinaryTiledLayer)))
-                let y = ((jio (GPoint.getY point)) + (jio (AllBinaryTiledLayer.getYP allBinaryTiledLayer)))
+                x <- jpure (((jio (GPoint.getX point)) + (jio (AllBinaryTiledLayer.getXP allBinaryTiledLayer))))
+                y <- jpure (((jio (GPoint.getY point)) + (jio (AllBinaryTiledLayer.getYP allBinaryTiledLayer))))
                 geographicMapCellPosition <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface x y)
                 Control.Monad.void (WaypointRTSFormInput.processCellPosition this rtsPlayerLayerInterface layerManager geographicMapCellPosition)
             else do
@@ -230,17 +267,17 @@ processCellPosition_super object_ a1 a2 a3 = (processCellPosition_impl (javaCast
 processCellPosition_impl :: WaypointRTSFormInput -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> AllBinaryLayerManager.AllBinaryLayerManager -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 processCellPosition_impl this rtsPlayerLayerInterface layerManager geographicMapCellPosition = do
         itemIndex <- (RTSFormInput.getSelectedStickyItemIndex this)
-        if ((jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) == (jio (CollidableDestroyableDamageableLayer.getNullInstance))) then do
+        if ((jindex ((jget (JavaFieldOf.jfieldOf @"newUnconstructedRTSLayerInterfaceArray" (this)))) (itemIndex)) == (jio (CollidableDestroyableDamageableLayer.getNullInstance))) then do
             assignedValue <- (RTSFormInput.getInstance this layerManager (jio (RTSFormInput.getSelectedStickyItem this)) geographicMapCellPosition)
-            jsetIndex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex) (assignedValue)
+            jsetIndex ((jget (JavaFieldOf.jfieldOf @"newUnconstructedRTSLayerInterfaceArray" (this)))) (itemIndex) (assignedValue)
         else do
             cellPoint <- (GeographicMapCellPosition.getPoint geographicMapCellPosition)
-            let rtsLayer = (javaCast (jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jindex ((jget (JavaFieldOf.jfieldOf @"newUnconstructedRTSLayerInterfaceArray" (this)))) (itemIndex)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.setPosition rtsLayer (jio (GPoint.getX cellPoint)) (jio (GPoint.getY cellPoint)) (jio (RTSLayer.getZP rtsLayer)))
-            let geographicMapCompositeInterface = (javaCast (jget (rtsLayer).base.base.allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-            let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+            geographicMapCompositeInterface <- jpure ((javaCast (jget (javaCast (rtsLayer) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer).allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+            geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             Control.Monad.void (GeographicMapCellPositionAreaBase.update ((jget (rtsLayer).geographicMapCellPositionAreaBase)) geographicMapInterface)
-        Control.Monad.void (WaypointRTSFormInput.attemptBuild this rtsPlayerLayerInterface layerManager (javaCast (jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) :: RTSLayer.RTSLayer) itemIndex)
+        Control.Monad.void (WaypointRTSFormInput.attemptBuild this rtsPlayerLayerInterface layerManager (javaCast (jindex ((jget (JavaFieldOf.jfieldOf @"newUnconstructedRTSLayerInterfaceArray" (this)))) (itemIndex)) :: RTSLayer.RTSLayer) itemIndex)
         pure ()
 
 
@@ -253,7 +290,7 @@ processStickyGameSpecific_super object_ a1 a2 a3 a4 a5 = (processStickyGameSpeci
 
 processStickyGameSpecific_impl :: WaypointRTSFormInput -> CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> AllBinaryLayerManager.AllBinaryLayerManager -> ABCustomItem.ABCustomItem -> Int -> IO (())
 processStickyGameSpecific_impl this associatedRtsLayer rtsPlayerLayerInterface layerManager item index = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) ("Set Sticking Item: " ++ jconcatObject ABCustomItem.toString item) this "processSticky")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) ("Set Sticking Item: " ++ jconcatObject ABCustomItem.toString item) this "processSticky")
         Control.Monad.void (RTSFormInput.setSelectedStickyItem this item)
         Control.Monad.void (RTSFormInput.setSelectedStickyItemIndex this index)
         Control.Monad.void (RTSFormInput.setStickyItemSelected this True)
@@ -272,30 +309,30 @@ attemptBuild_super object_ a1 a2 a3 a4 = (attemptBuild_impl (javaCast object_ ::
 attemptBuild_impl :: WaypointRTSFormInput -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> AllBinaryLayerManager.AllBinaryLayerManager -> RTSLayer.RTSLayer -> Int -> IO (Bool)
 attemptBuild_impl this rtsPlayerLayerInterface layerManager layerInterface itemIndex = do
     javaCatchReturn $ do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) ("Layer: " ++ jconcatObject RTSLayer.toString layerInterface) this "attemptBuild")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) ("Layer: " ++ jconcatObject RTSLayer.toString layerInterface) this "attemptBuild")
         when (layerInterface == javaNull) $ do
-            Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) "Layer was null" this "attemptBuild" (JavaException "Exception" ""))
-            javaReturn (False)
-        let geographicMapCellPositionArea = (jget (layerInterface).geographicMapCellPositionAreaBase)
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Layer was null" this "attemptBuild" (JavaException "Exception" ""))
+            javaReturn (False :: Bool)
+        geographicMapCellPositionArea <- jpure ((jget (layerInterface).geographicMapCellPositionAreaBase))
         list <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList geographicMapCellPositionArea)
         when ((jio (DropCellPositionHistory.anyCellPositionWithDrop ((jio (DropCellPositionHistory.getInstance))) list)) || (jio (WaypointCellPositionHistory.anyCellPositionWithDrop ((jio (WaypointCellPositionHistory.getInstance))) list))) $ do
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
             when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                 Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).buildingCollisionGameNotificationEvent)))
-            javaReturn (False)
-        let geographicMapCompositeInterface = (javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
-        let raceTrackGeographicMapCellTypeFactory = (javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory geographicMapInterface)) :: RaceTrackGeographicMapCellTypeFactory.RaceTrackGeographicMapCellTypeFactory)
-        geographicMapCellType <- newIORef (javaNull)
+            javaReturn (False :: Bool)
+        geographicMapCompositeInterface <- jpure ((javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
+        raceTrackGeographicMapCellTypeFactory <- jpure ((javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory geographicMapInterface)) :: RaceTrackGeographicMapCellTypeFactory.RaceTrackGeographicMapCellTypeFactory))
+        geographicMapCellType <- newIORef =<< jpure (javaNull)
         index <- newIORef =<< (BasicArrayList.size list)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (BasicGeographicMap.getCellTypeAt geographicMapInterface (javaCast (jio (BasicArrayList.get list (jget index))) :: GeographicMapCellPosition.GeographicMapCellPosition))
             jset geographicMapCellType (assignedValue)
             when (jio (RaceTrackGeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory (jget geographicMapCellType))) $ do
                 Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
                 when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                     Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).roadCollisionGameNotificationEvent)))
-                javaReturn (False)
+                javaReturn (False :: Bool)
         cost <- (RTSLayer.getCost layerInterface)
         capital <- (RTSPlayerLayerInterface.getCapital rtsPlayerLayerInterface)
         stringBuffer <- (StringMaker.new_)
@@ -305,31 +342,31 @@ attemptBuild_impl this rtsPlayerLayerInterface layerManager layerInterface itemI
         Control.Monad.void (StringMaker.appendint stringBuffer cost)
         Control.Monad.void (StringMaker.append stringBuffer " with ")
         Control.Monad.void (StringMaker.appendint stringBuffer (jio (Capital.getTotalMoney capital)))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "attemptBuild")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this "attemptBuild")
         if (cost <= (jio (Capital.getTotalMoney capital))) then do
             Control.Monad.void (RTSLayer.construct layerInterface rtsPlayerLayerInterface)
             assignedValue <- (CollidableDestroyableDamageableLayer.getNullInstance)
-            jsetIndex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex) (assignedValue)
+            jsetIndex ((jget (JavaFieldOf.jfieldOf @"newUnconstructedRTSLayerInterfaceArray" (this)))) (itemIndex) (assignedValue)
             Control.Monad.void (Capital.removeMoney capital cost)
             Control.Monad.void (WaypointCellPositionHistory.addList ((jio (WaypointCellPositionHistory.getInstance))) list (javaCast layerInterface))
             geographicMapCellPosition <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface (jio (RTSLayer.getXP layerInterface)) (jio (RTSLayer.getYP layerInterface)))
-            let waypointLayer = (javaCast layerInterface :: WaypointLayer.WaypointLayer)
+            waypointLayer <- jpure ((javaCast layerInterface :: WaypointLayer.WaypointLayer))
             Control.Monad.void (WaypointRTSFormInput.addWayPoint this waypointLayer)
-            let rtsPlayerGameInput = (javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput rtsPlayerLayerInterface)) :: RTSPlayerGameInput.RTSPlayerGameInput)
+            rtsPlayerGameInput <- jpure ((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput rtsPlayerLayerInterface)) :: RTSPlayerGameInput.RTSPlayerGameInput))
             Control.Monad.void (RTSPlayerGameInput.setSelectedRTSLayer rtsPlayerGameInput (javaCast layerInterface) geographicMapCellPosition)
-            let advancedRTSPlayerLayerInterface = (javaCast rtsPlayerLayerInterface :: AdvancedRTSPlayerLayerInterface.AdvancedRTSPlayerLayerInterface)
+            advancedRTSPlayerLayerInterface <- jpure ((javaCast rtsPlayerLayerInterface :: AdvancedRTSPlayerLayerInterface.AdvancedRTSPlayerLayerInterface))
             Control.Monad.void (AdvancedPlayerOwnedRTSLayers.addWaypoint ((jio (AdvancedRTSPlayerLayerInterface.getAdvancedPlayerOwnedRTSLayers advancedRTSPlayerLayerInterface))) layerInterface)
             Control.Monad.void (AllBinaryLayerManager.append layerManager (javaCast layerInterface))
-            let waypointAvancedRTSGameLayer = (javaCast waypointLayer :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+            waypointAvancedRTSGameLayer <- jpure ((javaCast waypointLayer :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (WaypointBase.getSound ((jio (WaypointBehaviorBase.getWaypoint ((jio (AdvancedRTSGameLayer.getWaypointBehavior waypointAvancedRTSGameLayer)))))))))
             when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                 Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).newWaypointGameNotificationEvent)))
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
             when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                 Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).noMoneyGameNotificationEvent)))
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -341,7 +378,7 @@ addWayPoint_super object_ a1 = (addWayPoint_impl (javaCast object_ :: WaypointRT
 
 addWayPoint_impl :: WaypointRTSFormInput -> WaypointLayer.WaypointLayer -> IO (())
 addWayPoint_impl this layerInterface = do
-        let stickyAssociatedAdvandedRtsLayer = (javaCast (jget (this).stickyAssociatedRtsLayer) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+        stickyAssociatedAdvandedRtsLayer <- jpure ((javaCast (jget (this).stickyAssociatedRtsLayer) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
         list <- (WaypointBehaviorBase.getOwnedWaypointList ((jio (AdvancedRTSGameLayer.getWaypointBehavior stickyAssociatedAdvandedRtsLayer))))
         Control.Monad.void (RTSLayerUtil.destroyAndClear ((jio (RTSLayerUtil.getInstance))) list)
         Control.Monad.void (BasicArrayList.add list layerInterface)

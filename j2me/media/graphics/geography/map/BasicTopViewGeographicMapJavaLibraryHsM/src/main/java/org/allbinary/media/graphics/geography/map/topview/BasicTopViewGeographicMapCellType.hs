@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicTopViewGeographicMapCellType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 
+default (Int, Int64, Double)
+
 data BasicTopViewGeographicMapCellType = BasicTopViewGeographicMapCellType
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,19 @@ instance Eq BasicTopViewGeographicMapCellType where
 instance JavaObjectClass BasicTopViewGeographicMapCellType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapCellType"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicTopViewGeographicMapCellType a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BasicTopViewGeographicMapCellType a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cost" BasicTopViewGeographicMapCellType a where
+    jfieldOf object = object.cost
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "types" BasicTopViewGeographicMapCellType a where
+    jfieldOf object = object.types
 
 newRecord_ :: IO BasicTopViewGeographicMapCellType
 newRecord_ = do
@@ -79,9 +96,6 @@ newRecord_ = do
 initFields_ :: BasicTopViewGeographicMapCellType -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.name (javaNull)
-    jset this.cost (0)
-    jset this.types (javaNull)
     pure ()
 
 
@@ -101,9 +115,9 @@ init_3 :: BasicTopViewGeographicMapCellType -> String -> BasicArrayList.BasicArr
 init_3 this name types cost = do
         initFields_ this
         size <- (BasicArrayList.size types)
-        let typeArray = (jnewArray (size) 0)
-        typeAsInteger <- newIORef (javaNull)
-        type_ <- newIORef (0 :: Int)
+        typeArray <- jpure ((jnewArray (size) 0 :: JavaArray (Int)))
+        typeAsInteger <- newIORef =<< jpure (javaNull)
+        type_ <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset typeAsInteger (((javaCast (jio (BasicArrayList.get types index)) :: Int)))
             jset type_ ((jget typeAsInteger))
@@ -138,11 +152,11 @@ hasType_super object_ a1 = (hasType_impl (javaCast object_ :: BasicTopViewGeogra
 hasType_impl :: BasicTopViewGeographicMapCellType -> Int -> IO (Bool)
 hasType_impl this type_ = do
     javaCatchReturn $ do
-        let size = (jlength (jget (this).types))
+        size <- jpure ((jlength (jget (this).types)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).types)) (index)) == type_) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 getTypes :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Int))
@@ -153,7 +167,7 @@ getTypes_super object_ = (getTypes_impl (javaCast object_ :: BasicTopViewGeograp
 
 getTypes_impl :: BasicTopViewGeographicMapCellType -> IO (JavaArray (Int))
 getTypes_impl this = do
-        pure ((jget (this).types))
+        jpure ((jget (this).types))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -165,7 +179,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicTopViewGeograp
 toString_impl :: BasicTopViewGeographicMapCellType -> IO (String)
 toString_impl this = do
         stringMaker <- (StringMaker.new_)
-        let size = (jlength (jget (this).types))
+        size <- jpure ((jlength (jget (this).types)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append ((jio (StringMaker.appendint stringMaker (jindex ((jget (this).types)) (index))))) (jget ((jio (CommonSeps.getInstance))).cOMMA))
         (StringMaker.toString stringMaker)

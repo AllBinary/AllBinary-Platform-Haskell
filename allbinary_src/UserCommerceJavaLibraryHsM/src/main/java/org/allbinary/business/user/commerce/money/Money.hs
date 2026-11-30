@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Money where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 
+default (Int, Int64, Double)
+
 data Money = Money
     { header_ :: JavaHeader
     , units :: IORef (Int64)
@@ -55,6 +59,13 @@ instance Eq Money where
 instance JavaObjectClass Money where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.Money"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "units" Money a where
+    jfieldOf object = object.units
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT_CURRENCY" Money a where
+    jfieldOf object = object.dEFAULT_CURRENCY
 
 newRecord_ :: IO Money
 newRecord_ = do
@@ -78,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: Money -> IO ()
 initFields_ this = do
-    jset this.units (javaNull)
     jset this.dEFAULT_CURRENCY ("USD")
     pure ()
 
@@ -158,9 +168,9 @@ isValid_impl :: Money -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
         if ((((jget (this).units) /= javaNull) && ((jget (this).units) > 0)) && ((jget (this).units) < (Prelude.maxBound :: Int64))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- Java overloads of add: calls the overload for the types of the arguments
@@ -221,7 +231,7 @@ multiply_overload1_super object_ a1 = (multiply_overload1_impl (javaCast object_
 
 multiply_overload1_impl :: Money -> Float -> IO (())
 multiply_overload1_impl this multiplier = do
-        jset (this).units ((Prelude.fromIntegral ((Prelude.fromIntegral ((Prelude.fromIntegral (jget (this).units)) * multiplier))) :: Int64))
+        jset (this).units ((Prelude.fromIntegral ((Prelude.truncate ((Prelude.fromIntegral (jget (this).units)) * multiplier))) :: Int64))
         pure ()
 
 
@@ -247,8 +257,8 @@ convertUnitsTo_impl :: Money -> String -> IO (String)
 convertUnitsTo_impl this currency = do
         stringBuffer <- (StringMaker.new_)
         when ((Prelude.fromEnum (Prelude.compare currency (jget (this).dEFAULT_CURRENCY)) - 1) == 0) $ do
-            let dollar = ((jget (this).units) `quot` 100)
-            let cents = ((jget (this).units) - ((dollar * 100)))
+            dollar <- jpure (((jget (this).units) `quot` 100))
+            cents <- jpure (((jget (this).units) - ((dollar * 100))))
             Control.Monad.void (StringMaker.append stringBuffer (javaToString (Prelude.fromIntegral (dollar) :: Int64)))
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP))
             when (cents < 10) $ do
@@ -265,11 +275,11 @@ convertUsdToUnits_super object_ a1 = (convertUsdToUnits_impl (javaCast object_ :
 
 convertUsdToUnits_impl :: Money -> String -> IO (Int64)
 convertUsdToUnits_impl this usDollarStr = do
-        localUnit <- newIORef (0 :: Int64)
-        let index = (jstringIndexOf usDollarStr (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP) 0)
+        localUnit <- newIORef =<< jpure (0 :: Int64)
+        index <- jpure ((jstringIndexOf usDollarStr (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP) 0))
         stringUtil <- (StringUtil.getInstance)
-        dollarStr <- newIORef ((jget (stringUtil).eMPTY_STRING))
-        centsStr <- newIORef ((jget (stringUtil).eMPTY_STRING))
+        dollarStr <- newIORef =<< jpure ((jget (stringUtil).eMPTY_STRING))
+        centsStr <- newIORef =<< jpure ((jget (stringUtil).eMPTY_STRING))
         if (index < 1) then do
             assignedValue <- (jnewString usDollarStr)
             jset dollarStr (assignedValue)
@@ -281,7 +291,7 @@ convertUsdToUnits_impl this usDollarStr = do
             jset centsStr (assignedValue)
         jset localUnit ((Prelude.fromIntegral (((jio (jparseLong (jget dollarStr))) * 100)) :: Int64))
         jset localUnit (((jget localUnit) + (jio (jparseLong (jget centsStr)))))
-        pure ((jget localUnit))
+        jpure ((jget localUnit))
 
 
 getUnits :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -292,7 +302,7 @@ getUnits_super object_ = (getUnits_impl (javaCast object_ :: Money))
 
 getUnits_impl :: Money -> IO (Int64)
 getUnits_impl this = do
-        pure ((jget (this).units))
+        jpure ((jget (this).units))
 
 
 getUnitsLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -303,7 +313,7 @@ getUnitsLong_super object_ = (getUnitsLong_impl (javaCast object_ :: Money))
 
 getUnitsLong_impl :: Money -> IO (Int64)
 getUnitsLong_impl this = do
-        pure ((jget (this).units))
+        jpure ((jget (this).units))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

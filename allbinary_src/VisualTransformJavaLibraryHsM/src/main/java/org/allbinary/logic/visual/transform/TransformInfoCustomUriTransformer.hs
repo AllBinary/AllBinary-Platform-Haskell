@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform
 module TransformInfoCustomUriTransformer (module TransformInfoCustomUriTransformer, module BasicTransformer) where
 
-import BasicTransformer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9)
+import BasicTransformer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified TransformInfoObjectConfigAndManipulatorFactory -- org.allbinary
 import qualified TransformInfoObjectConfigInterface -- org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigInterface
 import qualified BasicTransformer
 
+default (Int, Int64, Double)
+
 data TransformInfoCustomUriTransformer = TransformInfoCustomUriTransformer
     { header_ :: JavaHeader
     , base :: BasicTransformer.BasicTransformer
@@ -58,6 +62,10 @@ instance Eq TransformInfoCustomUriTransformer where
 instance JavaObjectClass TransformInfoCustomUriTransformer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.TransformInfoCustomUriTransformer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicTransformer.BasicTransformer) a => JavaFieldOf.JFieldOf n TransformInfoCustomUriTransformer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO TransformInfoCustomUriTransformer
 newRecord_ = do
@@ -82,7 +90,7 @@ init_2 this abeClientInformation transformInfoInterface = do
         BasicTransformer.init_2 this.base (abeClientInformation) (transformInfoInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        let transformInfoObjectConfigInterface = (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_2 ((jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance))) abeClientInformation transformInfoInterface)) :: TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+        transformInfoObjectConfigInterface <- jpure ((javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j2 ((jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j0))) abeClientInformation transformInfoInterface)) :: TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface))
         Control.Monad.void (BasicTransformer.setURIResolver this (javaCast (jio (CustomUriResolver.new_2 (jio (TransformInfoObjectConfigInterface.getImportUriPath transformInfoObjectConfigInterface)) (javaCast (jio (BasicTransformer.getURIResolver this)) :: BasicUriResolver.BasicUriResolver))) :: URIResolver.URIResolver))
         pure ()
 

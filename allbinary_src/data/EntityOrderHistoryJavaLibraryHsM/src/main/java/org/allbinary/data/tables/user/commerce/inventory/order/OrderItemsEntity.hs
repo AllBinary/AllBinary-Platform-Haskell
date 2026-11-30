@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.data.tables.user.commerce.inventory.order
 module OrderItemsEntity (module OrderItemsEntity, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, insert, insert_super, insert_impl, setStatus, setStatus_super, setStatus_impl, isEverythingShipped, isEverythingShipped_super, isEverythingShipped_impl, getBasketReview, getBasketReview_super, getBasketReview_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, insert_1, insert_1_super, insert_1_impl, insert, logUtil, basicItemData, tableName)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, insert_j2, insert_j2_super, insert_j2_impl, insert, setStatus, setStatus_super, setStatus_impl, isEverythingShipped, isEverythingShipped_super, isEverythingShipped_impl, getBasketReview, getBasketReview_super, getBasketReview_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, insert_j1, insert_j1_super, insert_j1_impl, insert, logUtil, basicItemData, tableName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified AbSqlRow -- same package or java.lang
 import qualified AbSqlColumn -- same package or java.lang
 import qualified AbSqlTable -- same package or java.lang
 import qualified AbSqlBasic -- same package or java.lang
+import qualified BasicItem -- same package or java.lang
+import qualified UniqueIdGenerator -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified ListIterator -- java.util.ListIterator
 import qualified Set -- java.util.Set
@@ -68,7 +72,11 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbSqlBean -- org.allbinary.logic.communication.sql.AbSqlBean
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified OrderItemsEntityInterface
+
+default (Int, Int64, Double)
 
 -- implements OrderItemsEntityInterface
 data OrderItemsEntity = OrderItemsEntity
@@ -91,6 +99,19 @@ instance Eq OrderItemsEntity where
 instance JavaObjectClass OrderItemsEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.commerce.inventory.order.OrderItemsEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n OrderItemsEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OrderItemsEntity a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" OrderItemsEntity a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" OrderItemsEntity a where
+    jfieldOf object = object.tableName
 
 newRecord_ :: IO OrderItemsEntity
 newRecord_ = do
@@ -102,14 +123,14 @@ newRecord_ = do
     let this = OrderItemsEntity header_ base logUtil basicItemData tableName
     jregisterLevel header_ this
     OrderItemsEntityInterface.registerInterface_ header_
-    jregisterMethod header_ "insert" (\() -> insert_impl this)
+    jregisterMethod header_ "insert_2" (\() -> insert_j2_impl this)
     jregisterMethod header_ "setStatus" (\() -> setStatus_impl this)
     jregisterMethod header_ "isEverythingShipped" (\() -> isEverythingShipped_impl this)
     jregisterMethod header_ "getBasketReview" (\() -> getBasketReview_impl this)
     jregisterMethod header_ "createTableStatement" (\() -> createTableStatement_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     jregisterMethod header_ "dropTable" (\() -> dropTable_impl this)
-    jregisterMethod header_ "insert_1" (\() -> insert_1_impl this)
+    jregisterMethod header_ "insert_1" (\() -> insert_j1_impl this)
     pure this
 
 initFields_ :: OrderItemsEntity -> IO ()
@@ -134,28 +155,28 @@ init_ this = do
         pure ()
 
 
-insert :: (JavaObjectClass this_) => this_ -> String -> OrderInterface.OrderInterface -> IO (())
-insert object_ a1 a2 = jmethod object_ "insert" (\() -> (insert_impl (javaCast object_ :: OrderItemsEntity))) () a1 a2
+insert_j2 :: (JavaObjectClass this_) => this_ -> String -> OrderInterface.OrderInterface -> IO (())
+insert_j2 object_ a1 a2 = jmethod object_ "insert_2" (\() -> (insert_j2_impl (javaCast object_ :: OrderItemsEntity))) () a1 a2
 
-insert_super :: (JavaObjectClass this_) => this_ -> String -> OrderInterface.OrderInterface -> IO (())
-insert_super object_ a1 a2 = (insert_impl (javaCast object_ :: OrderItemsEntity)) a1 a2
+insert_j2_super :: (JavaObjectClass this_) => this_ -> String -> OrderInterface.OrderInterface -> IO (())
+insert_j2_super object_ a1 a2 = (insert_j2_impl (javaCast object_ :: OrderItemsEntity)) a1 a2
 
-insert_impl :: OrderItemsEntity -> String -> OrderInterface.OrderInterface -> IO (())
-insert_impl this userName order = do
+insert_j2_impl :: OrderItemsEntity -> String -> OrderInterface.OrderInterface -> IO (())
+insert_j2_impl this userName order = do
         vector <- newIORef =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Command Failed: " ++ (jio (BasicArrayList.toString ((jget vector))))) this (jget this.base.base.base.base.base.iNSERT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Command Failed: " ++ (jio (BasicArrayList.toString ((jget vector))))) this (jget (JavaFieldOf.jfieldOf @"iNSERT" this)) e)
             ) $ do
             basket <- (OrderInterface.getBasket order)
             items <- (BasketInterface.getIds basket)
-            let zERO_STRING = (jget ((jio (TableDataFactory.getInstance))).zERO_STRING)
-            let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+            zERO_STRING <- jpure ((jget ((jio (TableDataFactory.getInstance))).zERO_STRING))
+            eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             inventoryEntity <- (InventoryEntityFactory.getInventoryEntityInstance ((jio (InventoryEntityFactory.getInstance))))
             itemsArray <- (Set.toArray items)
-            let itemsSize = (jlength itemsArray)
+            itemsSize <- jpure ((jlength itemsArray))
             forM_ [0 .. itemsSize - 1] $ \i -> javaIteration (pure ()) $ do
-                let item = (javaCast (jindex itemsArray (i)) :: String)
+                item <- jpure ((javaCast (jindex itemsArray (i)) :: String))
                 itemInterface <- (InventoryEntity.getItem inventoryEntity item)
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
                 jset vector (assignedValue)
@@ -202,9 +223,9 @@ insert_impl this userName order = do
                 Control.Monad.void (BasicArrayList.add ((jget vector)) zERO_STRING)
                 Control.Monad.void (BasicArrayList.add ((jget vector)) zERO_STRING)
                 Control.Monad.void (BasicArrayList.add ((jget vector)) zERO_STRING)
-                Control.Monad.void (OrderItemsEntity.insert_1 this (jget vector))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Command Success Added: " ++ javaToString (jio (Set.size items))) this (jget this.base.base.base.base.base.iNSERT))
+                Control.Monad.void (OrderItemsEntity.insert_j1 this (jget vector))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Command Success Added: " ++ javaToString (jio (Set.size items))) this (jget (JavaFieldOf.jfieldOf @"iNSERT" this)))
         pure ()
 
 
@@ -216,16 +237,16 @@ setStatus_super object_ a1 a2 a3 = (setStatus_impl (javaCast object_ :: OrderIte
 
 setStatus_impl :: OrderItemsEntity -> String -> String -> String -> IO (())
 setStatus_impl this orderId groupId status = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "setStatus" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "setStatus" e)
             ) $ do
             whereHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             updateHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put whereHashMap (OrderData.iD) orderId)
             Control.Monad.void (HashMap.put whereHashMap (ShippingMethodData.gROUP) groupId)
             Control.Monad.void (HashMap.put updateHashMap (OrderHistoryData.sTATUS) status)
-            Control.Monad.void (AbSqlBean.updateWhere_2_super this.base whereHashMap updateHashMap)
+            Control.Monad.void (AbSqlBean.updateWhere_j2_super this.base whereHashMap updateHashMap)
         pure ()
 
 
@@ -238,18 +259,18 @@ isEverythingShipped_super object_ a1 = (isEverythingShipped_impl (javaCast objec
 isEverythingShipped_impl :: OrderItemsEntity -> String -> IO (Bool)
 isEverythingShipped_impl this orderId = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "isEverythingShipped" e)
-            pure (False)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "isEverythingShipped" e)
+            javaReturn (False :: Bool)
             ) $ do
             itemStatusVector <- (AbSqlBean.getColumnWhere_super this.base (OrderHistoryData.sTATUS) (OrderData.iD) orderId)
             size <- (BasicArrayList.size itemStatusVector)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let status = (javaCast (jio (BasicArrayList.get itemStatusVector index)) :: String)
+                status <- jpure ((javaCast (jio (BasicArrayList.get itemStatusVector index)) :: String))
                 when ((Prelude.fromEnum (Prelude.compare status (OrderHistoryData.sHIPPED)) - 1) /= 0) $ do
-                    javaReturn (False)
-            pure (True)
+                    javaReturn (False :: Bool)
+            javaReturn (True :: Bool)
 
 
 getBasketReview :: (JavaObjectClass this_) => this_ -> String -> IO (BasketReview.BasketReview)
@@ -261,22 +282,22 @@ getBasketReview_super object_ a1 = (getBasketReview_impl (javaCast object_ :: Or
 getBasketReview_impl :: OrderItemsEntity -> String -> IO (BasketReview.BasketReview)
 getBasketReview_impl this orderId = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "getBasketReview" e)
-            pure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "getBasketReview" e)
+            javaReturn ((javaNull :: BasketReview.BasketReview))
             ) $ do
             basketReview <- (BasketReview.new_)
             keyValues <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put keyValues (OrderData.iD) orderId)
-            items <- (AbSqlBean.getRows_super this.base keyValues)
+            items <- (AbSqlBean.getRows_j1_super this.base keyValues)
             entryData <- (EntryData.getInstance)
             if ((items /= javaNull) && ((jio (BasicArrayList.size items)) > 0)) then do
-                let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+                eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
                 itemsArray <- (BasicArrayList.toArray items)
-                let itemsSize = (jlength itemsArray)
+                itemsSize <- jpure ((jlength itemsArray))
                 forM_ [0 .. itemsSize - 1] $ \i -> javaIteration (pure ()) $ do
-                    let itemHashMap = (javaCast (jindex itemsArray (i)) :: HashMap.HashMap)
+                    itemHashMap <- jpure ((javaCast (jindex itemsArray (i)) :: HashMap.HashMap))
                     Control.Monad.void (HashMap.put itemHashMap (jget ((jget this.basicItemData)).iNBASKETS) eMPTY_STRING)
                     Control.Monad.void (HashMap.put itemHashMap (jget (entryData).eNABLE) eMPTY_STRING)
                     Control.Monad.void (HashMap.put itemHashMap (jget (entryData).tIMECREATED) eMPTY_STRING)
@@ -289,7 +310,7 @@ getBasketReview_impl this orderId = do
                     Control.Monad.void (BasketReview.addItem basketReview item)
                 javaReturn (basketReview)
             else do
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: BasketReview.BasketReview))
 
 
 createTableStatement :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -306,87 +327,87 @@ createTableStatement_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).tableName))
         Control.Monad.void (StringMaker.append stringBuffer " (")
         Control.Monad.void (StringMaker.append stringBuffer (jget (entryData).iD))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (OrderData.iD))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingMethodData.gROUP))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (UserData.uSERNAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (StoreFrontData.getInstance))).nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).iD))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).nUMBER))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).nEWORUSED))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).sUMMARY))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).dISTRIBUTOR))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).iDUSEDBYDISTRIBUTOR))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).pRODUCEDBY))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).pRODUCTIONDATE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).sTARTPRODUCTIONDATE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).dESCRIPTION))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).kEYWORDS))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).cATEGORY))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).tYPE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).sMALLIMAGE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).mEDIUMIMAGE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).lARGEIMAGE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).wEIGHT))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).pRICE))
         Control.Monad.void (StringMaker.append stringBuffer " VARCHAR(20) NOT NULL,")
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).cOMMENT))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).cUSTOMS))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jget this.basicItemData)).dOWNLOADS))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingMethodData.cOST))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.tAX))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingAddressData.nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingAddressData.sTREET))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingAddressData.cITY))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingAddressData.sTATE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingAddressData.cODE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingAddressData.cOUNTRY))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (ShippingMethodData.nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (entryData).sPECIAL))
         Control.Monad.void (StringMaker.append stringBuffer " VARCHAR(255) ,")
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.sTATUS))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.cANCELINFO))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.cANCELTYPE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.sHIPPEDDATE))
         Control.Monad.void (StringMaker.append stringBuffer " BIGINT(19) UNSIGNED ,")
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.oRDERDATE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.tRANSDATE))
         Control.Monad.void (StringMaker.append stringBuffer " BIGINT(19) UNSIGNED ,")
         Control.Monad.void (StringMaker.append stringBuffer (OrderHistoryData.cANCELDATE))
@@ -398,7 +419,7 @@ createTableStatement_impl this = do
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: OrderItemsEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: OrderItemsEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: OrderItemsEntity))
@@ -419,15 +440,23 @@ dropTable_impl this = do
         (AbSqlBean.dropTable_super this.base)
 
 
-insert_1 :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
-insert_1 object_ a1 = jmethod object_ "insert_1" (\() -> (insert_1_impl (javaCast object_ :: OrderItemsEntity))) () a1
+insert_j1 :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
+insert_j1 object_ a1 = jmethod object_ "insert_1" (\() -> (insert_j1_impl (javaCast object_ :: OrderItemsEntity))) () a1
 
-insert_1_super :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
-insert_1_super object_ a1 = (insert_1_impl (javaCast object_ :: OrderItemsEntity)) a1
+insert_j1_super :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
+insert_j1_super object_ a1 = (insert_j1_impl (javaCast object_ :: OrderItemsEntity)) a1
 
-insert_1_impl :: OrderItemsEntity -> BasicArrayList.BasicArrayList -> IO (())
-insert_1_impl this values = do
-        Control.Monad.void (AbSqlBean.insert_1_super this.base values)
+insert_j1_impl :: OrderItemsEntity -> BasicArrayList.BasicArrayList -> IO (())
+insert_j1_impl this values = do
+        Control.Monad.void (AbSqlBean.insert_super this.base values)
         pure ()
+
+-- The Java overloads of insert by their parameter count
+class JArity_OrderItemsEntity_insert f_ where
+    insert :: f_
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (OrderInterface.OrderInterface), r_ ~ (())) => JArity_OrderItemsEntity_insert (this_ -> a1 -> a2 -> IO r_) where
+    insert = insert_j2
+instance (JavaObjectClass this_, a1 ~ (BasicArrayList.BasicArrayList), r_ ~ (())) => JArity_OrderItemsEntity_insert (this_ -> a1 -> IO r_) where
+    insert = insert_j1
 
 

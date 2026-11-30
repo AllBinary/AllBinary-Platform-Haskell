@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CustomizerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,10 @@ import qualified TransformInfoHttpInterface -- org.allbinary.logic.visual.transf
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfoObjectConfigInterface -- org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigInterface
 import qualified Document -- org.w3c.dom.Document
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data CustomizerUtil = CustomizerUtil
     { header_ :: JavaHeader
@@ -63,6 +69,10 @@ instance Eq CustomizerUtil where
 instance JavaObjectClass CustomizerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.business.context.modules.storefront.customizer.CustomizerUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CustomizerUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: CustomizerUtil
 {-# NOINLINE instance_ #-}
@@ -97,7 +107,7 @@ initFields_ this = do
 
 getInstance :: IO (CustomizerUtil)
 getInstance = do
-        pure (CustomizerUtil.instance_)
+        jpure (CustomizerUtil.instance_)
 
 new_ :: IO CustomizerUtil
 new_ = do
@@ -121,13 +131,13 @@ getTransformInfoInterfaceToCustomize_super object_ a1 a2 = (getTransformInfoInte
 
 getTransformInfoInterfaceToCustomize_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterfaceToCustomize_impl this customizerTransformInfoInterface transformInfoInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName customizerTransformInfoInterface))) this "getTransformInfoInterfaceToCustomize()")
         transformInfoEntityInterface <- (TransformInfoEntityBuilder.getInstance)
         viewName <- (TransformInfoInterface.getName transformInfoInterface)
-        let httpTransformInfoInterface = (javaCast customizerTransformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
-        customizedTransformInfoInterface <- (TransformInfoEntity.get transformInfoEntityInterface viewName (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)))
-        pure (customizedTransformInfoInterface)
+        httpTransformInfoInterface <- jpure ((javaCast customizerTransformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
+        customizedTransformInfoInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoInterface.TransformInfoInterface) (TransformInfoEntity.get transformInfoEntityInterface viewName (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface))))
+        jpure (customizedTransformInfoInterface)
 
 
 -- throws Exception
@@ -139,12 +149,12 @@ getTransformInfoObjectConfigComponentNodesToCustomize_super object_ a1 a2 = (get
 
 getTransformInfoObjectConfigComponentNodesToCustomize_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> TransformInfoInterface.TransformInfoInterface -> IO (BasicArrayList.BasicArrayList)
 getTransformInfoObjectConfigComponentNodesToCustomize_impl this customizerTransformInfoInterface transformInfoInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName customizerTransformInfoInterface))) this "getTransformInfoObjectConfigComponentNodesToCustomize()")
         transformInfoEntityInterface <- (TransformInfoEntityBuilder.getInstance)
         viewName <- (TransformInfoInterface.getName transformInfoInterface)
-        let httpTransformInfoInterface = (javaCast customizerTransformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
-        customizedTransformInfoInterface <- (TransformInfoEntity.get transformInfoEntityInterface viewName (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)))
+        httpTransformInfoInterface <- jpure ((javaCast customizerTransformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
+        customizedTransformInfoInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoInterface.TransformInfoInterface) (TransformInfoEntity.get transformInfoEntityInterface viewName (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface))))
         (CustomizerUtil.getTransformInfoObjectConfigComponentNodes this customizedTransformInfoInterface)
 
 
@@ -157,7 +167,7 @@ getTransformInfoObjectConfigComponentNodes_super object_ a1 = (getTransformInfoO
 
 getTransformInfoObjectConfigComponentNodes_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> IO (BasicArrayList.BasicArrayList)
 getTransformInfoObjectConfigComponentNodes_impl this transformInfoInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this "getTransformInfoObjectConfigComponentNodes()")
         transformInfoObjectConfigInterface <- (TransformInfoInterface.getObjectConfigInterface transformInfoInterface)
         (TransformInfoObjectConfigInterface.getTransforms transformInfoObjectConfigInterface)
@@ -172,7 +182,7 @@ getTransformInfoObjectConfigGroupComponentNodes_super object_ a1 = (getTransform
 
 getTransformInfoObjectConfigGroupComponentNodes_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> IO (BasicArrayList.BasicArrayList)
 getTransformInfoObjectConfigGroupComponentNodes_impl this transformInfoInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this "getTransformInfoObjectConfigComponentNodes()")
         transformInfoObjectConfigInterface <- (TransformInfoInterface.getObjectConfigInterface transformInfoInterface)
         (TransformInfoObjectConfigInterface.getGroupTransforms transformInfoObjectConfigInterface)
@@ -187,15 +197,15 @@ insert_super object_ a1 a2 = (insert_impl (javaCast object_ :: CustomizerUtil)) 
 
 insert_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> DomNodeInterface.DomNodeInterface -> IO (())
 insert_impl this transformInfoInterface domNodeInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this "insert()")
         transformInfoEntityInterface <- (TransformInfoEntityBuilder.getInstance)
         allViewsToBeModified <- (CustomizerUtil.getTransformInfoObjectConfigGroupComponentNodes this transformInfoInterface)
-        document <- (DomDocumentHelper.create)
+        document <- (DomDocumentHelper.create_j0)
         Control.Monad.void (Document.appendChild document (jio (DomNodeInterface.toXmlNode domNodeInterface document)))
         documentString <- (XmlDocumentHelper.toString document)
         stringBuffer <- (StringMaker.new_)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (StringMaker.append stringBuffer "Total Views For Modification: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size allViewsToBeModified)))
             Control.Monad.void (StringMaker.append stringBuffer " New Xml/Data: ")
@@ -204,18 +214,18 @@ insert_impl this transformInfoInterface domNodeInterface = do
         Control.Monad.void (TransformInfoInterface.setData transformInfoInterface documentString)
         size <- (BasicArrayList.size allViewsToBeModified)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let transformInfo = (javaCast (jio (BasicArrayList.get allViewsToBeModified index)) :: TransformInfo.TransformInfo)
+            transformInfo <- jpure ((javaCast (jio (BasicArrayList.get allViewsToBeModified index)) :: TransformInfo.TransformInfo))
             viewNameOfViewToBeModified <- (TransformInfo.getName transformInfo)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer (jio (TransformInfoInterface.getName transformInfoInterface)))
                 Control.Monad.void (StringMaker.append stringBuffer " is modifying view: ")
                 Control.Monad.void (StringMaker.append stringBuffer viewNameOfViewToBeModified)
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "insert()")
-            let httpTransformInfoInterface = (javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
-            specifiedTransformInfoInterface <- (TransformInfoEntity.get transformInfoEntityInterface viewNameOfViewToBeModified (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)))
+            httpTransformInfoInterface <- jpure ((javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
+            specifiedTransformInfoInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoInterface.TransformInfoInterface) (TransformInfoEntity.get transformInfoEntityInterface viewNameOfViewToBeModified (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface))))
             if (specifiedTransformInfoInterface == javaNull) then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                     Control.Monad.void (StringMaker.append stringBuffer (jio (TransformInfoInterface.getName transformInfoInterface)))
                     Control.Monad.void (StringMaker.append stringBuffer " is unable to add data to view: ")
@@ -223,9 +233,9 @@ insert_impl this transformInfoInterface domNodeInterface = do
                     Control.Monad.void (StringMaker.append stringBuffer " since it does not exist")
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "insert()")
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((jio (TransformInfoInterface.getName transformInfoInterface)) ++ " is adding data to view: ") ++ viewNameOfViewToBeModified) this "insert()")
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                     Control.Monad.void (StringMaker.append stringBuffer viewNameOfViewToBeModified)
                     Control.Monad.void (StringMaker.append stringBuffer " is changing data in ")
@@ -246,7 +256,7 @@ write_super object_ a1 a2 = (write_impl (javaCast object_ :: CustomizerUtil)) a1
 
 write_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> String -> IO (())
 write_impl this specifiedTransformInfoInterface documentString = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName specifiedTransformInfoInterface))) this "write()")
         transformInfoEntityInterface <- (TransformInfoEntityBuilder.getInstance)
         Control.Monad.void (TransformInfoInterface.setData specifiedTransformInfoInterface documentString)
@@ -264,17 +274,17 @@ getViewDataForComponentsInObjectConfig_super object_ a1 = (getViewDataForCompone
 getViewDataForComponentsInObjectConfig_impl :: CustomizerUtil -> TransformInfoInterface.TransformInfoInterface -> IO (Document.Document)
 getViewDataForComponentsInObjectConfig_impl this transformInfoInterface = do
     javaCatchReturn $ do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this "getViewDataForComponentsInObjectConfig()")
         transformInfoObjectConfigInterface <- (TransformInfoInterface.getObjectConfigInterface transformInfoInterface)
         allViewsToBeModified <- (TransformInfoObjectConfigInterface.getGroupTransforms transformInfoObjectConfigInterface)
         transformInfoEntityInterface <- (TransformInfoEntityBuilder.getInstance)
         size <- (BasicArrayList.size allViewsToBeModified)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextTransformInfoInterface = (javaCast (jio (BasicArrayList.get allViewsToBeModified index)) :: TransformInfo.TransformInfo)
+            nextTransformInfoInterface <- jpure ((javaCast (jio (BasicArrayList.get allViewsToBeModified index)) :: TransformInfo.TransformInfo))
             viewNameOfViewToBeModified <- (TransformInfo.getName nextTransformInfoInterface)
-            let httpTransformInfoInterface = (javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
-            specifiedTransformInfoInterface <- (TransformInfoEntity.get transformInfoEntityInterface viewNameOfViewToBeModified (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)))
+            httpTransformInfoInterface <- jpure ((javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
+            specifiedTransformInfoInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoInterface.TransformInfoInterface) (TransformInfoEntity.get transformInfoEntityInterface viewNameOfViewToBeModified (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface))))
             javaReturn =<< (TransformInfoInterface.getDataDocument specifiedTransformInfoInterface)
         javaThrow ((JavaException "Exception" "No Components Specified in ObjectConfig"))
 

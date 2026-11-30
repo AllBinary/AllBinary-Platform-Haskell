@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module AllBinaryHTMLImageRotationAnimation (module AllBinaryHTMLImageRotationAnimation, module ImageBaseRotationAnimation) where
 
-import ImageBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getCanvasSurface, getCanvasSurface_super, getCanvasSurface_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, setAlpha, setAlpha_super, setAlpha_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, updateImage, updateImage_super, updateImage_impl, setFrame, setFrame_super, setFrame_impl, swap, swap_super, swap_impl, paintXY, paintXY_super, paintXY_impl, imageRotationUtil, imageModifierUtil, originalImage, twoImages, canvasSurfaceArray, imageToShow, bufferedImageIndex, alphaProcessor)
+import ImageBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getCanvasSurface, getCanvasSurface_super, getCanvasSurface_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, setAlpha, setAlpha_super, setAlpha_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, updateImage, updateImage_super, updateImage_impl, setFrame, setFrame_super, setFrame_impl, swap, swap_super, swap_impl, paintXY, paintXY_super, paintXY_impl, imageRotationUtil, imageModifierUtil, originalImage, twoImages, canvasSurfaceArray, imageToShow, bufferedImageIndex, alphaProcessor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified CanvasImage -- playn.core.CanvasImage
 import qualified CanvasSurface -- playn.core.CanvasSurface
 import qualified ImageBaseRotationAnimation
 
+default (Int, Int64, Double)
+
 data AllBinaryHTMLImageRotationAnimation = AllBinaryHTMLImageRotationAnimation
     { header_ :: JavaHeader
     , base :: ImageBaseRotationAnimation.ImageBaseRotationAnimation
@@ -75,6 +79,34 @@ instance Eq AllBinaryHTMLImageRotationAnimation where
 instance JavaObjectClass AllBinaryHTMLImageRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AllBinaryHTMLImageRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageBaseRotationAnimation.ImageBaseRotationAnimation) a => JavaFieldOf.JFieldOf n AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ImageRotationUtil.ImageRotationUtil)) => JavaFieldOf.JFieldOf "imageRotationUtil" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.imageRotationUtil
+
+instance (a ~ (ImageModifierUtil.ImageModifierUtil)) => JavaFieldOf.JFieldOf "imageModifierUtil" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.imageModifierUtil
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "originalImage" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.originalImage
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "twoImages" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.twoImages
+
+instance (a ~ (JavaArray (CanvasSurface.CanvasSurface))) => JavaFieldOf.JFieldOf "canvasSurfaceArray" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.canvasSurfaceArray
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imageToShow" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.imageToShow
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bufferedImageIndex" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.bufferedImageIndex
+
+instance (a ~ (AlphaBaseProcessor.AlphaBaseProcessor)) => JavaFieldOf.JFieldOf "alphaProcessor" AllBinaryHTMLImageRotationAnimation a where
+    jfieldOf object = object.alphaProcessor
 
 newRecord_ :: IO AllBinaryHTMLImageRotationAnimation
 newRecord_ = do
@@ -105,11 +137,8 @@ initFields_ :: AllBinaryHTMLImageRotationAnimation -> IO ()
 initFields_ this = do
     jset this.imageRotationUtil =<< (ImageRotationUtil.getInstance)
     jset this.imageModifierUtil =<< (ImageModifierUtil.getInstanceOrCreate)
-    jset this.originalImage (javaNull)
     jset this.twoImages ((jnewArray (2) javaNull))
     jset this.canvasSurfaceArray ((jnewArray (2) javaNull))
-    jset this.imageToShow (javaNull)
-    jset this.bufferedImageIndex (0)
     jset this.alphaProcessor =<< (AlphaBaseProcessor.getInstance)
     pure ()
 
@@ -144,11 +173,11 @@ getCanvasSurface_super object_ a1 = (getCanvasSurface_impl (javaCast object_ :: 
 
 getCanvasSurface_impl :: AllBinaryHTMLImageRotationAnimation -> Image.Image -> IO (CanvasSurface.CanvasSurface)
 getCanvasSurface_impl this image = do
-        let htmlImage = (javaCast image :: PlaynMutableImage.PlaynMutableImage)
-        let canvasImage = (javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: CanvasImage.CanvasImage)
+        htmlImage <- jpure ((javaCast image :: PlaynMutableImage.PlaynMutableImage))
+        canvasImage <- jpure ((javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: CanvasImage.CanvasImage))
         canvasSurface <- (PlaynMutableImage.getCanvasSurface htmlImage canvasImage)
         Control.Monad.void (CanvasSurface.translate canvasSurface ((jio (Image.getWidth ((jget (this).originalImage)))) `quot` 2) ((jio (Image.getHeight ((jget (this).originalImage)))) `quot` 2))
-        pure (canvasSurface)
+        jpure (canvasSurface)
 
 
 setBasicColorP :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -159,7 +188,7 @@ setBasicColorP_super object_ a1 = (setBasicColorP_impl (javaCast object_ :: AllB
 
 setBasicColorP_impl :: AllBinaryHTMLImageRotationAnimation -> BasicColor.BasicColor -> IO (())
 setBasicColorP_impl this basicColor = do
-        changed <- newIORef (False :: Bool)
+        changed <- newIORef =<< jpure (False :: Bool)
         when (((jio (ImageBaseRotationAnimation.getBasicColorP this)) == javaNull) || ((jio (BasicColor.intValue ((jio (ImageBaseRotationAnimation.getBasicColorP this))))) /= (jio (BasicColor.intValue basicColor)))) $ do
             jset changed (True)
         Control.Monad.void (ImageBaseRotationAnimation.setBasicColorP_super this.base basicColor)
@@ -176,8 +205,8 @@ setAlpha_super object_ a1 = (setAlpha_impl (javaCast object_ :: AllBinaryHTMLIma
 
 setAlpha_impl :: AllBinaryHTMLImageRotationAnimation -> Int -> IO (())
 setAlpha_impl this alpha = do
-        changed <- newIORef (False :: Bool)
-        when ((jget (this).base.base.base.base.alphaP) /= alpha) $ do
+        changed <- newIORef =<< jpure (False :: Bool)
+        when ((jget (JavaFieldOf.jfieldOf @"alphaP" (this))) /= alpha) $ do
             jset changed (True)
         Control.Monad.void (ImageBaseRotationAnimation.setAlpha_super this.base alpha)
         when (jget changed) $ do
@@ -221,10 +250,10 @@ updateImage_super object_ = (updateImage_impl (javaCast object_ :: AllBinaryHTML
 
 updateImage_impl :: AllBinaryHTMLImageRotationAnimation -> IO (())
 updateImage_impl this = do
-        let canvasSurface = (jindex ((jget (this).canvasSurfaceArray)) ((jget (this).bufferedImageIndex)))
+        canvasSurface <- jpure ((jindex ((jget (this).canvasSurfaceArray)) ((jget (this).bufferedImageIndex))))
         Control.Monad.void (CanvasSurface.save canvasSurface)
-        Control.Monad.void (ImageRotationUtil.rotateImageCanvasSurfaceClear ((jget (this).imageRotationUtil)) (jget (this).originalImage) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) canvasSurface ((Prelude.fromIntegral (jio (AngleInfo.getAngle ((jget (this).base.base.angleInfo))))) + 90))
-        Control.Monad.void (AlphaBaseProcessor.setAlpha ((jget (this).alphaProcessor)) (jget (this).imageModifierUtil) (jget (this).originalImage) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) (jget (this).base.base.base.base.alphaP))
+        Control.Monad.void (ImageRotationUtil.rotateImageCanvasSurfaceClear ((jget (this).imageRotationUtil)) (jget (this).originalImage) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) canvasSurface ((Prelude.fromIntegral (jio (AngleInfo.getAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))))) :: Int) + 90))
+        Control.Monad.void (AlphaBaseProcessor.setAlpha ((jget (this).alphaProcessor)) (jget (this).imageModifierUtil) (jget (this).originalImage) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
         Control.Monad.void (ImageRotationUtil.drawImage ((jget (this).imageRotationUtil)) (jget (this).originalImage) (jget this.imageToShow) canvasSurface)
         Control.Monad.void (CanvasSurface.restore canvasSurface)
         Control.Monad.void (AllBinaryHTMLImageRotationAnimation.swap this)
@@ -268,7 +297,7 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: AllBinaryHTM
 
 paintXY_impl :: AllBinaryHTMLImageRotationAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        Control.Monad.void (Graphics.drawImage graphics (jget (this).imageToShow) x y (jget (this).base.anchor))
+        Control.Monad.void (Graphics.drawImage graphics (jget (this).imageToShow) x y (jget (JavaFieldOf.jfieldOf @"anchor" (this))))
         pure ()
 
 

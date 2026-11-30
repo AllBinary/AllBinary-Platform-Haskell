@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RunAtEndAnimationListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Runnable -- same package or java.lang
 import qualified AnimationListenerInterface
+
+default (Int, Int64, Double)
 
 -- implements AnimationListenerInterface
 data RunAtEndAnimationListener = RunAtEndAnimationListener
@@ -52,6 +56,10 @@ instance Eq RunAtEndAnimationListener where
 instance JavaObjectClass RunAtEndAnimationListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.transition.RunAtEndAnimationListener"
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "runnable" RunAtEndAnimationListener a where
+    jfieldOf object = object.runnable
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,7 +81,6 @@ newRecord_ = do
 
 initFields_ :: RunAtEndAnimationListener -> IO ()
 initFields_ this = do
-    jset this.runnable (javaNull)
     pure ()
 
 new_1 :: Runnable.Runnable -> IO RunAtEndAnimationListener

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module HighScoresHelperBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified HighScoresHelperBaseInterface
 
+default (Int, Int64, Double)
+
 -- implements HighScoresHelperBaseInterface
 data HighScoresHelperBase = HighScoresHelperBase
     { header_ :: JavaHeader
@@ -58,6 +62,13 @@ instance Eq HighScoresHelperBase where
 instance JavaObjectClass HighScoresHelperBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoresHelperBase"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HighScoresHelperBase a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (HighScores.HighScores))) => JavaFieldOf.JFieldOf "highScoresArrayP" HighScoresHelperBase a where
+    jfieldOf object = object.highScoresArrayP
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -169,7 +180,7 @@ getHighScoresArray_super object_ = (getHighScoresArray_impl (javaCast object_ ::
 
 getHighScoresArray_impl :: HighScoresHelperBase -> IO (JavaArray (HighScores.HighScores))
 getHighScoresArray_impl this = do
-        pure ((jget (this).highScoresArrayP))
+        jpure ((jget (this).highScoresArrayP))
 
 
 selectHighScores :: (JavaObjectClass this_) => this_ -> IO (())

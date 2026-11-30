@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryLayer -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LayerProcessorInterface
 
+default (Int, Int64, Double)
+
 -- implements LayerProcessorInterface
 data LayerProcessor = LayerProcessor
     { header_ :: JavaHeader
@@ -56,6 +60,13 @@ instance Eq LayerProcessor where
 instance JavaObjectClass LayerProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.LayerProcessor"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" LayerProcessor a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (LayerManager.LayerManager)) => JavaFieldOf.JFieldOf "layerManager" LayerProcessor a where
+    jfieldOf object = object.layerManager
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +91,6 @@ newRecord_ = do
 initFields_ :: LayerProcessor -> IO ()
 initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.layerManager (javaNull)
     pure ()
 
 new_1 :: LayerManager.LayerManager -> IO LayerProcessor
@@ -129,7 +139,7 @@ getLayerManager_super object_ = (getLayerManager_impl (javaCast object_ :: Layer
 
 getLayerManager_impl :: LayerProcessor -> IO (LayerManager.LayerManager)
 getLayerManager_impl this = do
-        pure ((jget (this).layerManager))
+        jpure ((jget (this).layerManager))
 
 
 -- throws Exception

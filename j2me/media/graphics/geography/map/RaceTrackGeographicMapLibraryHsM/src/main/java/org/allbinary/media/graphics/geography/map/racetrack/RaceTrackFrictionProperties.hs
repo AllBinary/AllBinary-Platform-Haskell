@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackFrictionProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified FrictionData -- org.allbinary.game.physics.friction.FrictionData
+
+default (Int, Int64, Double)
 
 data RaceTrackFrictionProperties = RaceTrackFrictionProperties
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq RaceTrackFrictionProperties where
 instance JavaObjectClass RaceTrackFrictionProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackFrictionProperties"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rOAD_FRICTION_NOMINATOR" RaceTrackFrictionProperties a where
+    jfieldOf object = object.rOAD_FRICTION_NOMINATOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gROUND_FRICTION_NOMINATOR" RaceTrackFrictionProperties a where
+    jfieldOf object = object.gROUND_FRICTION_NOMINATOR
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -71,8 +82,6 @@ newRecord_ = do
 
 initFields_ :: RaceTrackFrictionProperties -> IO ()
 initFields_ this = do
-    jset this.rOAD_FRICTION_NOMINATOR (0)
-    jset this.gROUND_FRICTION_NOMINATOR (0)
     pure ()
 
 new_2 :: Int -> Int -> IO RaceTrackFrictionProperties
@@ -97,7 +106,7 @@ getRoadFrictionNominator_super object_ = (getRoadFrictionNominator_impl (javaCas
 
 getRoadFrictionNominator_impl :: RaceTrackFrictionProperties -> IO (Int)
 getRoadFrictionNominator_impl this = do
-        pure ((jget (this).rOAD_FRICTION_NOMINATOR))
+        jpure ((jget (this).rOAD_FRICTION_NOMINATOR))
 
 
 getGroundFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -108,6 +117,6 @@ getGroundFrictionNominator_super object_ = (getGroundFrictionNominator_impl (jav
 
 getGroundFrictionNominator_impl :: RaceTrackFrictionProperties -> IO (Int)
 getGroundFrictionNominator_impl this = do
-        pure ((jget (this).gROUND_FRICTION_NOMINATOR))
+        jpure ((jget (this).gROUND_FRICTION_NOMINATOR))
 
 

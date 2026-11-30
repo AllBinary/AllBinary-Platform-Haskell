@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ReloadTechnology where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified UnitTechnologySingletonFactory -- same package or java.lang
 import qualified RTSInterface -- org.allbinary.game.layer.RTSInterface
+
+default (Int, Int64, Double)
 
 -- implements RTSInterface
 data ReloadTechnology = ReloadTechnology
@@ -53,6 +57,13 @@ instance Eq ReloadTechnology where
 instance JavaObjectClass ReloadTechnology where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.rts.technology.ReloadTechnology"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "level" ReloadTechnology a where
+    jfieldOf object = object.level
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxLevel" ReloadTechnology a where
+    jfieldOf object = object.maxLevel
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,8 +95,6 @@ newRecord_ = do
 
 initFields_ :: ReloadTechnology -> IO ()
 initFields_ this = do
-    jset this.level (0)
-    jset this.maxLevel (0)
     pure ()
 
 new_1 :: Int -> IO ReloadTechnology
@@ -109,7 +118,7 @@ isCompleted_super object_ = (isCompleted_impl (javaCast object_ :: ReloadTechnol
 
 isCompleted_impl :: ReloadTechnology -> IO (Bool)
 isCompleted_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getPercentComplete :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -120,7 +129,7 @@ getPercentComplete_super object_ = (getPercentComplete_impl (javaCast object_ ::
 
 getPercentComplete_impl :: ReloadTechnology -> IO (Int)
 getPercentComplete_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getLevel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -131,7 +140,7 @@ getLevel_super object_ = (getLevel_impl (javaCast object_ :: ReloadTechnology))
 
 getLevel_impl :: ReloadTechnology -> IO (Int)
 getLevel_impl this = do
-        pure ((jget (this).level))
+        jpure ((jget (this).level))
 
 
 getMaxLevel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -142,7 +151,7 @@ getMaxLevel_super object_ = (getMaxLevel_impl (javaCast object_ :: ReloadTechnol
 
 getMaxLevel_impl :: ReloadTechnology -> IO (Int)
 getMaxLevel_impl this = do
-        pure ((jget (this).maxLevel))
+        jpure ((jget (this).maxLevel))
 
 
 getCost :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -153,7 +162,7 @@ getCost_super object_ = (getCost_impl (javaCast object_ :: ReloadTechnology))
 
 getCost_impl :: ReloadTechnology -> IO (Int)
 getCost_impl this = do
-        pure (0)
+        jpure (0)
 
 
 downgrade :: (JavaObjectClass this_) => this_ -> IO (())
@@ -175,7 +184,7 @@ getDowngradeCost_super object_ = (getDowngradeCost_impl (javaCast object_ :: Rel
 
 getDowngradeCost_impl :: ReloadTechnology -> IO (Int)
 getDowngradeCost_impl this = do
-        pure (0)
+        jpure (0)
 
 
 isDowngradeable :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -186,7 +195,7 @@ isDowngradeable_super object_ = (isDowngradeable_impl (javaCast object_ :: Reloa
 
 isDowngradeable_impl :: ReloadTechnology -> IO (Bool)
 isDowngradeable_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getUpgradeCost :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -197,7 +206,7 @@ getUpgradeCost_super object_ = (getUpgradeCost_impl (javaCast object_ :: ReloadT
 
 getUpgradeCost_impl :: ReloadTechnology -> IO (Int)
 getUpgradeCost_impl this = do
-        pure (((((jio (ReloadTechnology.getLevel this)) * (jio (ReloadTechnology.getLevel this)))) * 1000))
+        jpure (((((jio (ReloadTechnology.getLevel this)) * (jio (ReloadTechnology.getLevel this)))) * 1000))
 
 
 isUpgradeable :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -210,9 +219,9 @@ isUpgradeable_impl :: ReloadTechnology -> IO (Bool)
 isUpgradeable_impl this = do
     javaCatchReturn $ do
         if ((jio (ReloadTechnology.getLevel this)) < (jio (ReloadTechnology.getMaxLevel this))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 upgrade :: (JavaObjectClass this_) => this_ -> IO (())
@@ -237,6 +246,6 @@ isSelfUpgradeable_super object_ = (isSelfUpgradeable_impl (javaCast object_ :: R
 
 isSelfUpgradeable_impl :: ReloadTechnology -> IO (Bool)
 isSelfUpgradeable_impl this = do
-        pure (False)
+        jpure (False)
 
 

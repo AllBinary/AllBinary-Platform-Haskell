@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformBitmapBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified NullImage -- javax.microedition.lcdui.NullImage
 
+default (Int, Int64, Double)
+
 data PlatformBitmapBase = PlatformBitmapBase
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq PlatformBitmapBase where
 instance JavaObjectClass PlatformBitmapBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.platform.graphics.PlatformBitmapBase"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,6 +93,6 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: PlatformBitmapBase)
 
 getImage_impl :: PlatformBitmapBase -> IO (Image.Image)
 getImage_impl this = do
-        pure (NullImage.nULL_IMAGE)
+        jpure (NullImage.nULL_IMAGE)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerPartialCellPositionsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.ma
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory
 
+default (Int, Int64, Double)
+
 data LayerPartialCellPositionsUtil = LayerPartialCellPositionsUtil
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq LayerPartialCellPositionsUtil where
 instance JavaObjectClass LayerPartialCellPositionsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.geographic.map.LayerPartialCellPositionsUtil"
 
 instance_ :: LayerPartialCellPositionsUtil
 {-# NOINLINE instance_ #-}
@@ -110,7 +115,7 @@ getAll_impl this geographicMapInterface layerInterface reusableList = do
             Control.Monad.void (BasicArrayList.add reusableList bottomLeftGeographicMapCellPosition)
         when ((bottomRightGeographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) && (Prelude.not (jio (BasicArrayList.contains reusableList bottomRightGeographicMapCellPosition)))) $ do
             Control.Monad.void (BasicArrayList.add reusableList bottomRightGeographicMapCellPosition)
-        pure (reusableList)
+        jpure (reusableList)
 
 
 -- throws Exception
@@ -135,11 +140,11 @@ getAllDXY_impl this geographicMapInterface layerInterface dx dy reusableList = d
             Control.Monad.void (BasicArrayList.add reusableList bottomLeftGeographicMapCellPosition)
         when ((bottomRightGeographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) && (Prelude.not (jio (BasicArrayList.contains reusableList bottomRightGeographicMapCellPosition)))) $ do
             Control.Monad.void (BasicArrayList.add reusableList bottomRightGeographicMapCellPosition)
-        pure (reusableList)
+        jpure (reusableList)
 
 
 getInstance :: IO (LayerPartialCellPositionsUtil)
 getInstance = do
-        pure (LayerPartialCellPositionsUtil.instance_)
+        jpure (LayerPartialCellPositionsUtil.instance_)
 
 

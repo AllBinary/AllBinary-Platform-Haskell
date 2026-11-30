@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationRobotService where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputRobotInterface -- org.allbinary.input.automation.robot.InputRobotInterface
 import qualified InputAutomationRobotServiceInterface
+
+default (Int, Int64, Double)
 
 -- implements InputAutomationRobotServiceInterface
 data InputAutomationRobotService = InputAutomationRobotService
@@ -52,6 +56,10 @@ instance Eq InputAutomationRobotService where
 instance JavaObjectClass InputAutomationRobotService where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "bundle.input.automation.robot.InputAutomationRobotService"
+
+instance (a ~ (JavaArray (InputRobotInterface.InputRobotInterface))) => JavaFieldOf.JFieldOf "inputRobotInterfaceArray" InputAutomationRobotService a where
+    jfieldOf object = object.inputRobotInterfaceArray
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,7 +80,6 @@ newRecord_ = do
 
 initFields_ :: InputAutomationRobotService -> IO ()
 initFields_ this = do
-    jset this.inputRobotInterfaceArray (javaNull)
     pure ()
 
 new_1 :: JavaArray (InputRobotInterface.InputRobotInterface) -> IO InputAutomationRobotService
@@ -96,7 +103,7 @@ getInputRobotInterfaceArray_super object_ = (getInputRobotInterfaceArray_impl (j
 
 getInputRobotInterfaceArray_impl :: InputAutomationRobotService -> IO (JavaArray (InputRobotInterface.InputRobotInterface))
 getInputRobotInterfaceArray_impl this = do
-        pure ((jget (this).inputRobotInterfaceArray))
+        jpure ((jget (this).inputRobotInterfaceArray))
 
 
 setInputRobotInterfaceArray :: (JavaObjectClass this_) => this_ -> JavaArray (InputRobotInterface.InputRobotInterface) -> IO (())

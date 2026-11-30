@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.unit
 module UnitLayer (module UnitLayer, module AdvancedRTSGameLayer) where
 
-import AdvancedRTSGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, updateWaypointBehavior, updateWaypointBehavior_super, updateWaypointBehavior_impl, construct, construct_super, construct_impl, updateSensorGeographicMapCellPositionList, updateSensorGeographicMapCellPositionList_super, updateSensorGeographicMapCellPositionList_impl, getSensorGeographicMapCellPositionList, getSensorGeographicMapCellPositionList_super, getSensorGeographicMapCellPositionList_impl, select, select_super, select_impl, deselect, deselect_super, deselect_impl, setSelected, setSelected_super, setSelected_impl, setClosestGeographicMapCellHistory, setClosestGeographicMapCellHistory_super, setClosestGeographicMapCellHistory_impl, init, init_super, init_impl, onMovement, onMovement_super, onMovement_impl, onMovementFound, onMovementFound_super, onMovementFound_impl, initRangeHack, initRangeHack_super, initRangeHack_impl, processBuiltTick, processBuiltTick_super, processBuiltTick_impl, teleportTo, teleportTo_super, teleportTo_impl, getCurrentGeographicMapCellPosition, getCurrentGeographicMapCellPosition_super, getCurrentGeographicMapCellPosition_impl, fire, fire_super, fire_impl, left, left_super, left_impl, right, right_super, right_impl, down, down_super, down_impl, up, up_super, up_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInput, processInput_super, processInput_impl, accelerate, accelerate_super, accelerate_impl, fireAll, fireAll_super, fireAll_impl, downgrade, downgrade_super, downgrade_impl, upgrade, upgrade_super, upgrade_impl, groundFriction, groundFriction_super, groundFriction_impl, trackTo, trackTo_super, trackTo_impl, trackToDXY, trackToDXY_super, trackToDXY_impl, turnTo, turnTo_super, turnTo_impl, handleDeltalX, handleDeltalX_super, handleDeltalX_impl, handleDeltalY, handleDeltalY_super, handleDeltalY_impl, trackToDXYTargetAngle, trackToDXYTargetAngle_super, trackToDXYTargetAngle_impl, fireOrMove, fireOrMove_super, fireOrMove_impl, move, move_super, move_impl, allStop, allStop_super, allStop_impl, paint, paint_super, paint_impl, onBuildingEvent, onBuildingEvent_super, onBuildingEvent_impl, getVehicleProperties, getVehicleProperties_super, getVehicleProperties_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, getLoad, getLoad_super, getLoad_impl, clearResourceAnimation, clearResourceAnimation_super, clearResourceAnimation_impl, setLoad, setLoad_super, setLoad_impl, addLoad, addLoad_super, addLoad_impl, handleCost, handleCost_super, handleCost_impl, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl, getType, getType_super, getType_impl, getStaticType, getStaticType_super, getStaticType_impl, getUnitWaypointBehavior, getUnitWaypointBehavior_super, getUnitWaypointBehavior_impl, getTrackingEvent, getTrackingEvent_super, getTrackingEvent_impl, getCaptionAnimationHelper, getCaptionAnimationHelper_super, getCaptionAnimationHelper_impl, isSelfUpgradeable, isSelfUpgradeable_super, isSelfUpgradeable_impl, getMaxResourceLoad, getMaxResourceLoad_super, getMaxResourceLoad_impl, getPartialpositionlist, getPartialpositionlist_super, getPartialpositionlist_impl, basicColorFactory, groupCommonFactory, layerPartialCellPositionsUtil, layerDistanceUtil, angleFactory, cellPositionFactory, maxResourceLoad, vehicleProperties, accelerationBasicDecimal, decelerationBasicDecimal, trackingEvent, damageFloaters, damageFloatersPaintableInterface, healthBar, moveSoundInterface, initResourceAnimation, resourceAnimation, initPathAnimation, pathAnimation, captionAnimationHelper, decalAnimation, waypointLayerInterfaceFactoryInterface, partialPositionList, resourceLoad, weaponRange, rtsLogHelper, rotationAnimationInterfaceP, movementAngle, steeringInsideGeographicMapCellPosition, sensorGeographicMapCellPositionList, sENSOR_RANGE_MULTIPLIER, mOVE, cAPITAL_EVENT)
+import AdvancedRTSGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, updateWaypointBehavior, updateWaypointBehavior_super, updateWaypointBehavior_impl, construct, construct_super, construct_impl, updateSensorGeographicMapCellPositionList, updateSensorGeographicMapCellPositionList_super, updateSensorGeographicMapCellPositionList_impl, getSensorGeographicMapCellPositionList, getSensorGeographicMapCellPositionList_super, getSensorGeographicMapCellPositionList_impl, select, select_super, select_impl, deselect, deselect_super, deselect_impl, setSelected, setSelected_super, setSelected_impl, setClosestGeographicMapCellHistory, setClosestGeographicMapCellHistory_super, setClosestGeographicMapCellHistory_impl, init, init_super, init_impl, onMovement, onMovement_super, onMovement_impl, onMovementFound, onMovementFound_super, onMovementFound_impl, initRangeHack, initRangeHack_super, initRangeHack_impl, processBuiltTick, processBuiltTick_super, processBuiltTick_impl, teleportTo, teleportTo_super, teleportTo_impl, getCurrentGeographicMapCellPosition, getCurrentGeographicMapCellPosition_super, getCurrentGeographicMapCellPosition_impl, fire, fire_super, fire_impl, left, left_super, left_impl, right, right_super, right_impl, down, down_super, down_impl, up, up_super, up_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInput, processInput_super, processInput_impl, accelerate, accelerate_super, accelerate_impl, fireAll, fireAll_super, fireAll_impl, downgrade, downgrade_super, downgrade_impl, upgrade, upgrade_super, upgrade_impl, groundFriction, groundFriction_super, groundFriction_impl, trackTo, trackTo_super, trackTo_impl, trackToDXY, trackToDXY_super, trackToDXY_impl, turnTo, turnTo_super, turnTo_impl, handleDeltalX, handleDeltalX_super, handleDeltalX_impl, handleDeltalY, handleDeltalY_super, handleDeltalY_impl, trackToDXYTargetAngle, trackToDXYTargetAngle_super, trackToDXYTargetAngle_impl, fireOrMove, fireOrMove_super, fireOrMove_impl, move, move_super, move_impl, allStop, allStop_super, allStop_impl, paint, paint_super, paint_impl, onBuildingEvent, onBuildingEvent_super, onBuildingEvent_impl, getVehicleProperties, getVehicleProperties_super, getVehicleProperties_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, getLoad, getLoad_super, getLoad_impl, clearResourceAnimation, clearResourceAnimation_super, clearResourceAnimation_impl, setLoad, setLoad_super, setLoad_impl, addLoad, addLoad_super, addLoad_impl, handleCost, handleCost_super, handleCost_impl, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl, getType, getType_super, getType_impl, getStaticType, getStaticType_super, getStaticType_impl, getUnitWaypointBehavior, getUnitWaypointBehavior_super, getUnitWaypointBehavior_impl, getTrackingEvent, getTrackingEvent_super, getTrackingEvent_impl, getCaptionAnimationHelper, getCaptionAnimationHelper_super, getCaptionAnimationHelper_impl, isSelfUpgradeable, isSelfUpgradeable_super, isSelfUpgradeable_impl, getMaxResourceLoad, getMaxResourceLoad_super, getMaxResourceLoad_impl, getPartialpositionlist, getPartialpositionlist_super, getPartialpositionlist_impl, basicColorFactory, groupCommonFactory, layerPartialCellPositionsUtil, layerDistanceUtil, angleFactory, cellPositionFactory, maxResourceLoad, vehicleProperties, accelerationBasicDecimal, decelerationBasicDecimal, trackingEvent, damageFloaters, damageFloatersPaintableInterface, healthBar, moveSoundInterface, initResourceAnimation, resourceAnimation, initPathAnimation, pathAnimation, captionAnimationHelper, decalAnimation, waypointLayerInterfaceFactoryInterface, partialPositionList, resourceLoad, weaponRange, rtsLogHelper, rotationAnimationInterfaceP, movementAngle, steeringInsideGeographicMapCellPosition, sensorGeographicMapCellPositionList, sENSOR_RANGE_MULTIPLIER, mOVE, cAPITAL_EVENT)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,19 @@ import qualified MultiPlayerGameLayer -- same package or java.lang
 import qualified CollidableDestroyableDamageableLayer -- same package or java.lang
 import qualified CollidableCompositeLayer -- same package or java.lang
 import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified CollidableBaseBehavior -- same package or java.lang
+import qualified FeaturedResourceFactory -- same package or java.lang
+import qualified HealthBarAnimation -- same package or java.lang
+import qualified BaseRaceTrackGeographicMap -- same package or java.lang
+import qualified BasicVelocityProperties -- same package or java.lang
+import qualified RTSFormInput -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
@@ -89,7 +104,7 @@ import qualified AdvancedRTSGameLayer -- org.allbinary.game.layer.AdvancedRTSGam
 import qualified AdvancedRTSProperties -- org.allbinary.game.layer.AdvancedRTSProperties
 import qualified AllBinaryGameLayerManager -- org.allbinary.game.layer.AllBinaryGameLayerManager
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
-import qualified CaptionResources -- org.allbinary.game.layer.CaptionResources
+import qualified LayerCaptionResources -- org.allbinary.game.layer.LayerCaptionResources
 import qualified LinePathRelativeAnimation -- org.allbinary.game.layer.LinePathRelativeAnimation
 import qualified PathAnimation -- org.allbinary.game.layer.PathAnimation
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
@@ -165,6 +180,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 
+default (Int, Int64, Double)
+
 -- implements BuildingEventListenerInterface
 -- implements TrackingEventListenerInterface
 data UnitLayer = UnitLayer
@@ -214,6 +231,100 @@ instance Eq UnitLayer where
 instance JavaObjectClass UnitLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.unit.UnitLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AdvancedRTSGameLayer.AdvancedRTSGameLayer) a => JavaFieldOf.JFieldOf n UnitLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" UnitLayer a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (GroupCommonFactory.GroupCommonFactory)) => JavaFieldOf.JFieldOf "groupCommonFactory" UnitLayer a where
+    jfieldOf object = object.groupCommonFactory
+
+instance (a ~ (LayerPartialCellPositionsUtil.LayerPartialCellPositionsUtil)) => JavaFieldOf.JFieldOf "layerPartialCellPositionsUtil" UnitLayer a where
+    jfieldOf object = object.layerPartialCellPositionsUtil
+
+instance (a ~ (LayerDistanceUtil.LayerDistanceUtil)) => JavaFieldOf.JFieldOf "layerDistanceUtil" UnitLayer a where
+    jfieldOf object = object.layerDistanceUtil
+
+instance (a ~ (AngleFactory.AngleFactory)) => JavaFieldOf.JFieldOf "angleFactory" UnitLayer a where
+    jfieldOf object = object.angleFactory
+
+instance (a ~ (CellPositionFactory.CellPositionFactory)) => JavaFieldOf.JFieldOf "cellPositionFactory" UnitLayer a where
+    jfieldOf object = object.cellPositionFactory
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "maxResourceLoad" UnitLayer a where
+    jfieldOf object = object.maxResourceLoad
+
+instance (a ~ (VehicleProperties.VehicleProperties)) => JavaFieldOf.JFieldOf "vehicleProperties" UnitLayer a where
+    jfieldOf object = object.vehicleProperties
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "accelerationBasicDecimal" UnitLayer a where
+    jfieldOf object = object.accelerationBasicDecimal
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "decelerationBasicDecimal" UnitLayer a where
+    jfieldOf object = object.decelerationBasicDecimal
+
+instance (a ~ (TrackingEvent.TrackingEvent)) => JavaFieldOf.JFieldOf "trackingEvent" UnitLayer a where
+    jfieldOf object = object.trackingEvent
+
+instance (a ~ (DamageFloaters.DamageFloaters)) => JavaFieldOf.JFieldOf "damageFloaters" UnitLayer a where
+    jfieldOf object = object.damageFloaters
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "damageFloatersPaintableInterface" UnitLayer a where
+    jfieldOf object = object.damageFloatersPaintableInterface
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "healthBar" UnitLayer a where
+    jfieldOf object = object.healthBar
+
+instance (a ~ (Sound.Sound)) => JavaFieldOf.JFieldOf "moveSoundInterface" UnitLayer a where
+    jfieldOf object = object.moveSoundInterface
+
+instance (a ~ (RotationAnimation.RotationAnimation)) => JavaFieldOf.JFieldOf "initResourceAnimation" UnitLayer a where
+    jfieldOf object = object.initResourceAnimation
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "resourceAnimation" UnitLayer a where
+    jfieldOf object = object.resourceAnimation
+
+instance (a ~ (PathAnimation.PathAnimation)) => JavaFieldOf.JFieldOf "initPathAnimation" UnitLayer a where
+    jfieldOf object = object.initPathAnimation
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "pathAnimation" UnitLayer a where
+    jfieldOf object = object.pathAnimation
+
+instance (a ~ (CaptionAnimationHelperBase.CaptionAnimationHelperBase)) => JavaFieldOf.JFieldOf "captionAnimationHelper" UnitLayer a where
+    jfieldOf object = object.captionAnimationHelper
+
+instance (a ~ (RotationAnimation.RotationAnimation)) => JavaFieldOf.JFieldOf "decalAnimation" UnitLayer a where
+    jfieldOf object = object.decalAnimation
+
+instance (a ~ (LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "waypointLayerInterfaceFactoryInterface" UnitLayer a where
+    jfieldOf object = object.waypointLayerInterfaceFactoryInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "resourceLoad" UnitLayer a where
+    jfieldOf object = object.resourceLoad
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "weaponRange" UnitLayer a where
+    jfieldOf object = object.weaponRange
+
+instance (a ~ (RTSLayerLogHelper.RTSLayerLogHelper)) => JavaFieldOf.JFieldOf "rtsLogHelper" UnitLayer a where
+    jfieldOf object = object.rtsLogHelper
+
+instance (a ~ (RotationAnimation.RotationAnimation)) => JavaFieldOf.JFieldOf "rotationAnimationInterfaceP" UnitLayer a where
+    jfieldOf object = object.rotationAnimationInterfaceP
+
+instance (a ~ (NamedAngle.NamedAngle)) => JavaFieldOf.JFieldOf "movementAngle" UnitLayer a where
+    jfieldOf object = object.movementAngle
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "steeringInsideGeographicMapCellPosition" UnitLayer a where
+    jfieldOf object = object.steeringInsideGeographicMapCellPosition
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "sensorGeographicMapCellPositionList" UnitLayer a where
+    jfieldOf object = object.sensorGeographicMapCellPositionList
+
+instance (a ~ (CapitalEvent.CapitalEvent)) => JavaFieldOf.JFieldOf "cAPITAL_EVENT" UnitLayer a where
+    jfieldOf object = object.cAPITAL_EVENT
 
 partialPositionList :: BasicArrayList.BasicArrayList
 {-# NOINLINE partialPositionList #-}
@@ -329,26 +440,13 @@ initFields_ this = do
     jset this.layerDistanceUtil =<< (LayerDistanceUtil.getInstance)
     jset this.angleFactory =<< (AngleFactory.getInstance)
     jset this.cellPositionFactory =<< (CellPositionFactory.getInstance)
-    jset this.maxResourceLoad (0)
-    jset this.vehicleProperties (javaNull)
-    jset this.accelerationBasicDecimal =<< (BasicDecimal.new_1 1600)
-    jset this.decelerationBasicDecimal =<< (BasicDecimal.new_1 (Prelude.negate 1000))
-    jset this.trackingEvent (javaNull)
-    jset this.damageFloaters (javaNull)
-    jset this.damageFloatersPaintableInterface (javaNull)
-    jset this.healthBar (javaNull)
-    jset this.moveSoundInterface (javaNull)
-    jset this.initResourceAnimation (javaNull)
+    jset this.accelerationBasicDecimal =<< (BasicDecimal.new_1 (1600 :: Int64))
+    jset this.decelerationBasicDecimal =<< (BasicDecimal.new_1 (Prelude.fromIntegral ((Prelude.negate 1000) :: Int)))
     jset this.resourceAnimation ((javaCast (jio (NullIndexedAnimationFactory.getInstance ((jio (NullIndexedAnimationFactory.getFactoryInstance))) 0)) :: IndexedAnimation.IndexedAnimation))
-    jset this.initPathAnimation (javaNull)
     jset this.pathAnimation =<< (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
-    jset this.captionAnimationHelper =<< (fmap (\value_ -> javaCast value_ :: CaptionAnimationHelperBase.CaptionAnimationHelperBase) (CaptionAnimationHelper.new_5 (jio (AnimationInterfaceFactoryInterface.getInstance ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget ((jio (CaptionResources.getInstance))).rESOURCE)))) 0)) (Prelude.negate 23) (Prelude.negate 25) 6 0))
-    jset this.decalAnimation (javaNull)
-    jset this.waypointLayerInterfaceFactoryInterface (javaNull)
+    jset this.captionAnimationHelper =<< (fmap (\value_ -> javaCast value_ :: CaptionAnimationHelperBase.CaptionAnimationHelperBase) (CaptionAnimationHelper.new_5 (jio (AnimationInterfaceFactoryInterface.getInstance ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget ((jio (LayerCaptionResources.getInstance))).rESOURCE)))) 0)) (Prelude.negate 23) (Prelude.negate 25) 6 0))
     jset this.resourceLoad (0)
-    jset this.weaponRange (0)
     jset this.rtsLogHelper =<< (RTSLayerLogHelper.getInstance)
-    jset this.rotationAnimationInterfaceP (javaNull)
     jset this.movementAngle ((jget ((jget (this).angleFactory)).nOT_ANGLE))
     jset this.steeringInsideGeographicMapCellPosition (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
     jset this.sensorGeographicMapCellPositionList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
@@ -389,7 +487,7 @@ init_25 this remoteInfo parentLayer advancedRTSProperties groupInterface rootNam
         jset (this).initResourceAnimation ((javaCast (jio (AnimationInterfaceFactoryInterface.getInstance resourceAnimationInterfaceFactoryInterface 0)) :: RotationAnimation.RotationAnimation))
         Control.Monad.void (RotationAnimation.setFrameByDirection ((jget (this).initResourceAnimation)) direction)
         Control.Monad.void (RotationAnimation.setFrameByDirection ((jget (this).decalAnimation)) direction)
-        jset (this).rotationAnimationInterfaceP ((javaCast (jget (this).base.base.indexedButShouldBeRotationAnimationInterface) :: RotationAnimation.RotationAnimation))
+        jset (this).rotationAnimationInterfaceP ((javaCast (jget (JavaFieldOf.jfieldOf @"indexedButShouldBeRotationAnimationInterface" (this))) :: RotationAnimation.RotationAnimation))
         Control.Monad.void (RotationAnimation.setFrameByDirection ((jget (this).rotationAnimationInterfaceP)) direction)
         Control.Monad.void (AdvancedRTSGameLayer.setMaxLevel this 12)
         jset (this).vehicleProperties (vehicleProperties)
@@ -426,10 +524,10 @@ updateWaypointBehavior_impl this geographicMapInterface = do
         hashtable <- (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
         Control.Monad.void (ABHashtable.put hashtable (jget ((jget (this).groupCommonFactory)).iD) (jio (AdvancedRTSGameLayer.getGroupInterface this)))
         Control.Monad.void (ABHashtable.put hashtable (Layer.iD) this)
-        Control.Monad.void (ABHashtable.put hashtable (AllBinaryGameLayerManager.iD) (jget (this).base.base.base.base.allBinaryGameLayerManagerP))
-        Control.Monad.void (AdvancedRTSGameLayer.setWaypointBehavior this (javaCast (jio (UnitWaypointBehavior2.new_2 this (javaCast (jio (LayerInterfaceFactoryInterface.getNextInstance ((jget (this).waypointLayerInterfaceFactoryInterface)) hashtable (jget (this).base.base.base.base.base.base.base.base.x) (jget (this).base.base.base.base.base.base.base.base.y) (jget (this).base.base.base.base.base.base.base.base.z))) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)))))
+        Control.Monad.void (ABHashtable.put hashtable (AllBinaryGameLayerManager.iD) (jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this))))
+        Control.Monad.void (AdvancedRTSGameLayer.setWaypointBehavior this (javaCast (jio (UnitWaypointBehavior2.new_2 this (javaCast (jio (LayerInterfaceFactoryInterface.getNextInstance ((jget (this).waypointLayerInterfaceFactoryInterface)) hashtable (jget (JavaFieldOf.jfieldOf @"x" (this))) (jget (JavaFieldOf.jfieldOf @"y" (this))) (jget (JavaFieldOf.jfieldOf @"z" (this))))) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)))))
         features <- (Features.getInstance)
-        let waypoint = (if (jio (J2MEUtil.isHTML)) then (jio (MultipassNoCacheWaypoint.new_2 (javaCast this) (jio (AttackSound.getInstance)))) else (jio (NoCacheWaypoint.new_2 (javaCast this) (jio (AttackSound.getInstance)))))
+        waypoint <- jpure ((if (jio (J2MEUtil.isHTML)) then (javaCast ((jio (MultipassNoCacheWaypoint.new_2 (javaCast this) (jio (AttackSound.getInstance))))) :: WaypointBase.WaypointBase) else (javaCast ((jio (NoCacheWaypoint.new_2 (javaCast this) (jio (AttackSound.getInstance))))) :: WaypointBase.WaypointBase)))
         Control.Monad.void (WaypointBehaviorBase.setWaypoint ((jio (AdvancedRTSGameLayer.getWaypointBehavior this))) waypoint)
         Control.Monad.void (AdvancedRTSGameLayer.updateWaypointBehavior_super this.base geographicMapInterface)
         Control.Monad.void (UnitLayer.initRangeHack this)
@@ -468,24 +566,24 @@ updateSensorGeographicMapCellPositionList_impl this = do
             currentGeographicMapCellPosition <- (UnitLayer.getCurrentGeographicMapCellPosition this)
             Control.Monad.void (BasicArrayList.clear ((jget (this).sensorGeographicMapCellPositionList)))
             Control.Monad.void (BasicArrayList.add ((jget (this).sensorGeographicMapCellPositionList)) currentGeographicMapCellPosition)
-            let sensorRange = ((jget (this).weaponRange) * UnitLayer.sENSOR_RANGE_MULTIPLIER)
-            let geographicMapCompositeInterface = (javaCast (jget (this).base.base.base.base.allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-            let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+            sensorRange <- jpure (((jget (this).weaponRange) * UnitLayer.sENSOR_RANGE_MULTIPLIER))
+            geographicMapCompositeInterface <- jpure ((javaCast (jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+            geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
-            let totalCells = (((sensorRange `quot` (jio (AllBinaryTiledLayer.getCellHeight tiledLayer)))) `quot` 2)
+            totalCells <- jpure ((((sensorRange `quot` (jio (AllBinaryTiledLayer.getCellHeight tiledLayer)))) `quot` 2))
             geographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface)
             column <- (GeographicMapCellPosition.getColumn currentGeographicMapCellPosition)
             row <- (GeographicMapCellPosition.getRow currentGeographicMapCellPosition)
-            lastColumn <- newIORef ((column + totalCells) :: Int)
-            lastRow <- newIORef ((row + totalCells) :: Int)
+            lastColumn <- newIORef =<< jpure ((column + totalCells) :: Int)
+            lastRow <- newIORef =<< jpure ((row + totalCells) :: Int)
             when ((jget lastColumn) > (jio (AllBinaryTiledLayer.getColumns tiledLayer))) $ do
                 assignedValue <- (AllBinaryTiledLayer.getColumns tiledLayer)
                 jset lastColumn (assignedValue)
             when ((jget lastRow) > (jio (AllBinaryTiledLayer.getRows tiledLayer))) $ do
                 assignedValue <- (AllBinaryTiledLayer.getRows tiledLayer)
                 jset lastRow (assignedValue)
-            firstColumn <- newIORef ((column - totalCells) :: Int)
-            firstRow <- newIORef ((row - totalCells) :: Int)
+            firstColumn <- newIORef =<< jpure ((column - totalCells) :: Int)
+            firstRow <- newIORef =<< jpure ((row - totalCells) :: Int)
             when ((jget firstColumn) < 0) $ do
                 jset firstColumn (0)
             when ((jget firstRow) < 0) $ do
@@ -506,7 +604,7 @@ getSensorGeographicMapCellPositionList_super object_ = (getSensorGeographicMapCe
 
 getSensorGeographicMapCellPositionList_impl :: UnitLayer -> IO (BasicArrayList.BasicArrayList)
 getSensorGeographicMapCellPositionList_impl this = do
-        pure ((jget (this).sensorGeographicMapCellPositionList))
+        jpure ((jget (this).sensorGeographicMapCellPositionList))
 
 
 select :: (JavaObjectClass this_) => this_ -> IO (())
@@ -546,17 +644,17 @@ setSelected_impl :: UnitLayer -> Bool -> IO (())
 setSelected_impl this selected = do
         Control.Monad.void (AdvancedRTSGameLayer.setSelected_super this.base selected)
         if selected then do
-            when (jget (this).base.base.debug) $ do
+            when (jget (JavaFieldOf.jfieldOf @"debug" (this))) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSLayerLogHelper.RTSLayerLogHelper) (RTSLayerSelectedLogHelper.getInstance))
                 jset (this).rtsLogHelper (assignedValue)
             assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSLayer2LogHelper.RTSLayer2LogHelper) (RTSLayer2SelectedLogHelper.getInstance))
-            jset (this).base.base.rtsLayer2LogHelper (assignedValue)
+            jset (JavaFieldOf.jfieldOf @"rtsLayer2LogHelper" (this)) (assignedValue)
         else do
-            when (jget (this).base.base.debug) $ do
+            when (jget (JavaFieldOf.jfieldOf @"debug" (this))) $ do
                 assignedValue <- (RTSLayerLogHelper.getInstance)
                 jset (this).rtsLogHelper (assignedValue)
             assignedValue <- (RTSLayer2LogHelper.getInstance)
-            jset (this).base.base.rtsLayer2LogHelper (assignedValue)
+            jset (JavaFieldOf.jfieldOf @"rtsLayer2LogHelper" (this)) (assignedValue)
         pure ()
 
 
@@ -570,20 +668,20 @@ setClosestGeographicMapCellHistory_super object_ a1 = (setClosestGeographicMapCe
 setClosestGeographicMapCellHistory_impl :: UnitLayer -> BasicArrayList.BasicArrayList -> IO (())
 setClosestGeographicMapCellHistory_impl this pathsList = do
         Control.Monad.void (RTSLayerLogHelper.setClosestGeographicMapCellHistory ((jget (this).rtsLogHelper)) (javaCast this) pathsList)
-        closestIndex <- newIORef ((Prelude.negate 1) :: Int)
-        shortestDistance <- newIORef ((2147483647 :: Int) :: Int)
-        currentDistance <- newIORef ((2147483647 :: Int) :: Int)
+        closestIndex <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
+        shortestDistance <- newIORef =<< jpure ((2147483647 :: Int) :: Int)
+        currentDistance <- newIORef =<< jpure ((2147483647 :: Int) :: Int)
         forM_ [((jio (BasicArrayList.size pathsList)) - 1), ((jio (BasicArrayList.size pathsList)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let geographicMapCellPositionBasicArrayList = (javaCast (jio (BasicArrayList.get pathsList index)) :: BasicArrayList.BasicArrayList)
-            let geographicMapCellPosition = (javaCast (jio (BasicArrayList.get geographicMapCellPositionBasicArrayList ((jio (BasicArrayList.size geographicMapCellPositionBasicArrayList)) - 1))) :: GeographicMapCellPosition.GeographicMapCellPosition)
+            geographicMapCellPositionBasicArrayList <- jpure ((javaCast (jio (BasicArrayList.get pathsList index)) :: BasicArrayList.BasicArrayList))
+            geographicMapCellPosition <- jpure ((javaCast (jio (BasicArrayList.get geographicMapCellPositionBasicArrayList ((jio (BasicArrayList.size geographicMapCellPositionBasicArrayList)) - 1))) :: GeographicMapCellPosition.GeographicMapCellPosition))
             assignedValue <- (LayerDistanceUtil.getDistanceAt ((jget (this).layerDistanceUtil)) (javaCast this) (jio (GeographicMapCellPosition.getMidPoint geographicMapCellPosition)))
             jset currentDistance (assignedValue)
             when ((jget currentDistance) < (jget shortestDistance)) $ do
                 jset shortestDistance ((jget currentDistance))
                 jset closestIndex (index)
         when ((jget closestIndex) >= 0) $ do
-            let geographicMapCellPositionBasicArrayList = (javaCast (jio (BasicArrayList.get pathsList (jget closestIndex))) :: BasicArrayList.BasicArrayList)
-            let geographicMapCellPosition = (javaCast (jio (BasicArrayList.get geographicMapCellPositionBasicArrayList 0)) :: GeographicMapCellPosition.GeographicMapCellPosition)
+            geographicMapCellPositionBasicArrayList <- jpure ((javaCast (jio (BasicArrayList.get pathsList (jget closestIndex))) :: BasicArrayList.BasicArrayList))
+            geographicMapCellPosition <- jpure ((javaCast (jio (BasicArrayList.get geographicMapCellPositionBasicArrayList 0)) :: GeographicMapCellPosition.GeographicMapCellPosition))
             Control.Monad.void (UnitLayer.teleportTo this geographicMapCellPosition)
         pure ()
 
@@ -609,10 +707,10 @@ onMovement_super object_ a1 = (onMovement_impl (javaCast object_ :: UnitLayer)) 
 
 onMovement_impl :: UnitLayer -> TrackingEvent.TrackingEvent -> IO (())
 onMovement_impl this trackingEvent = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.base.base.base.base.base.logUtil)) (jget ((jget (this).base.base.base.base.base.base.commonStrings)).eXCEPTION) this "onMovement" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "onMovement" e)
             ) $ do
-            let layerInterface = (javaCast (jio (TrackingEvent.getLayerInterface trackingEvent)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+            layerInterface <- jpure ((javaCast (jio (TrackingEvent.getLayerInterface trackingEvent)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
             when ((jindex ((jio (AdvancedRTSGameLayer.getGroupInterface layerInterface))) (0)) /= (jindex ((jio (AdvancedRTSGameLayer.getGroupInterface this))) (0))) $ do
                 Control.Monad.void (BasicArrayList.add ((jio (UnitWaypointBehavior.getPossibleTargetList ((jio (UnitLayer.getUnitWaypointBehavior this)))))) layerInterface)
                 Control.Monad.void (AdvancedRTSGameLayer.onMovementFound layerInterface (jio (UnitLayer.getTrackingEvent this)))
@@ -628,7 +726,7 @@ onMovementFound_super object_ a1 = (onMovementFound_impl (javaCast object_ :: Un
 
 onMovementFound_impl :: UnitLayer -> TrackingEvent.TrackingEvent -> IO (())
 onMovementFound_impl this trackingEvent = do
-        let layerInterface = (javaCast (jio (TrackingEvent.getLayerInterface trackingEvent)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+        layerInterface <- jpure ((javaCast (jio (TrackingEvent.getLayerInterface trackingEvent)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
         when ((jindex ((jio (AdvancedRTSGameLayer.getGroupInterface layerInterface))) (0)) /= (jindex ((jio (AdvancedRTSGameLayer.getGroupInterface this))) (0))) $ do
             Control.Monad.void (BasicArrayList.add ((jio (UnitWaypointBehavior.getPossibleTargetList ((jio (UnitLayer.getUnitWaypointBehavior this)))))) layerInterface)
         pure ()
@@ -642,17 +740,17 @@ initRangeHack_super object_ = (initRangeHack_impl (javaCast object_ :: UnitLayer
 
 initRangeHack_impl :: UnitLayer -> IO (())
 initRangeHack_impl this = do
-        let basicWeaponPart = (javaCast (jindex ((jio (AdvancedRTSGameLayer.getPartInterfaceArray this))) (0)) :: BasicWeaponPart.BasicWeaponPart)
+        basicWeaponPart <- jpure ((javaCast (jindex ((jio (AdvancedRTSGameLayer.getPartInterfaceArray this))) (0)) :: BasicWeaponPart.BasicWeaponPart))
         weaponProperties <- (BasicWeaponPart.getWeaponProperties basicWeaponPart)
         assignedValue <- (WeaponProperties.getRange weaponProperties)
         jset (this).weaponRange (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AdjustedCircleAnimation.createW (jget (this).weaponRange) (jget (this).weaponRange) (jio (AdvancedRTSGameLayer.getWidth this)) (jget ((jget (this).basicColorFactory)).gREEN)))
-        jset (this).base.base.initRangeAnimation (assignedValue)
-        let sensorRange = ((jget (this).weaponRange) * UnitLayer.sENSOR_RANGE_MULTIPLIER)
+        jset (JavaFieldOf.jfieldOf @"initRangeAnimation" (this)) (assignedValue)
+        sensorRange <- jpure (((jget (this).weaponRange) * UnitLayer.sENSOR_RANGE_MULTIPLIER))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AdjustedCircleAnimation.createW sensorRange sensorRange (jio (AdvancedRTSGameLayer.getWidth this)) (jget ((jget (this).basicColorFactory)).rED)))
-        jset (this).base.base.initSensorRangeAnimation (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"initSensorRangeAnimation" (this)) (assignedValue)
         Control.Monad.void (UnitWaypointBehavior.initRange ((jio (UnitLayer.getUnitWaypointBehavior this))) (jget (this).weaponRange))
-        jset ((jget (this).base.base.fireTimeHelper)).delay (((Prelude.fromIntegral (jio (WeaponProperties.getReloadTime weaponProperties)))))
+        jset ((jget (JavaFieldOf.jfieldOf @"fireTimeHelper" (this)))).delay (((Prelude.fromIntegral (jio (WeaponProperties.getReloadTime weaponProperties)))))
         pure ()
 
 
@@ -667,15 +765,15 @@ processBuiltTick_impl :: UnitLayer -> AllBinaryLayerManager.AllBinaryLayerManage
 processBuiltTick_impl this allBinaryLayerManager = do
         if (Prelude.not (jio (Health.isAlive ((jio (AdvancedRTSGameLayer.getHealthInterface this)))))) then do
             if (jio (AdvancedRTSGameLayer.isReadyForExplosion this)) then do
-                currentFrame <- (IndexedAnimation.getFrame ((jget (this).base.base.destroyAnimationInterface)))
-                let size = ((jio (IndexedAnimation.getSize ((jget (this).base.base.destroyAnimationInterface)))) - 1)
+                currentFrame <- (IndexedAnimation.getFrame ((jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
+                size <- jpure (((jio (IndexedAnimation.getSize ((jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))) - 1))
                 if (currentFrame == size) then do
                     when (Prelude.not (jio (Health.isAlive ((jio (AdvancedRTSGameLayer.getHealthInterface this)))))) $ do
                         Control.Monad.void (UnitLayer.setDestroyed this True)
                 else do
-                    Control.Monad.void (IndexedAnimation.nextFrame ((jget (this).base.base.destroyAnimationInterface)))
+                    Control.Monad.void (IndexedAnimation.nextFrame ((jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
             else do
-                Control.Monad.void (AdvancedRTSGameLayer.setAnimationInterface this (javaCast (jget (this).base.base.destroyAnimationInterface)))
+                Control.Monad.void (AdvancedRTSGameLayer.setAnimationInterface this (javaCast (jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
                 Control.Monad.void (PlayerQueue.add ((jio (SecondaryPlayerQueueFactory.getInstance))) (jio (ExplosionBasicSound.getInstance)))
                 Control.Monad.void (ShakeAnimationListener.onSmallShakeEvent ((jget (this).base.shakeListener)))
                 Control.Monad.void (AllBinaryVibrationME.vibrate ((jget (this).base.vibration)) (jget (this).base.duration) 0 0)
@@ -696,7 +794,7 @@ teleportTo_super object_ a1 = (teleportTo_impl (javaCast object_ :: UnitLayer)) 
 teleportTo_impl :: UnitLayer -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 teleportTo_impl this geographicMapCellPosition = do
         point <- (GeographicMapCellPosition.getMidPoint geographicMapCellPosition)
-        Control.Monad.void (AdvancedRTSGameLayer.setPosition this ((jio (GPoint.getX point)) - (jio (AdvancedRTSGameLayer.getHalfWidth this))) ((jio (GPoint.getY point)) - (jio (AdvancedRTSGameLayer.getHalfHeight this))) (jget (this).base.base.base.base.base.base.base.base.z))
+        Control.Monad.void (AdvancedRTSGameLayer.setPosition this ((jio (GPoint.getX point)) - (jio (AdvancedRTSGameLayer.getHalfWidth this))) ((jio (GPoint.getY point)) - (jio (AdvancedRTSGameLayer.getHalfHeight this))) (jget (JavaFieldOf.jfieldOf @"z" (this))))
         pure ()
 
 
@@ -709,13 +807,13 @@ getCurrentGeographicMapCellPosition_super object_ = (getCurrentGeographicMapCell
 
 getCurrentGeographicMapCellPosition_impl :: UnitLayer -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getCurrentGeographicMapCellPosition_impl this = do
-        let geographicMapCompositeInterface = (javaCast (jget (this).base.base.base.base.allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
-        geographicMapCellPosition <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface ((jget (this).base.base.base.base.base.base.base.base.x) + (jio (AdvancedRTSGameLayer.getHalfWidth this))) ((jget (this).base.base.base.base.base.base.base.base.y) + (jio (AdvancedRTSGameLayer.getHalfHeight this))))
-        let raceTrackGeographicMap = (javaCast geographicMapInterface :: RaceTrackGeographicMap.RaceTrackGeographicMap)
+        geographicMapCompositeInterface <- jpure ((javaCast (jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
+        geographicMapCellPosition <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface ((jget (JavaFieldOf.jfieldOf @"x" (this))) + (jio (AdvancedRTSGameLayer.getHalfWidth this))) ((jget (JavaFieldOf.jfieldOf @"y" (this))) + (jio (AdvancedRTSGameLayer.getHalfHeight this))))
+        raceTrackGeographicMap <- jpure ((javaCast geographicMapInterface :: RaceTrackGeographicMap.RaceTrackGeographicMap))
         when (Prelude.not (jio (RaceTrackGeographicMap.isValid raceTrackGeographicMap geographicMapCellPosition))) $ do
             javaThrow ((JavaException "Exception" ("Position is not really on the map: " ++ jconcatObject GeographicMapCellPosition.toString geographicMapCellPosition)))
-        pure (geographicMapCellPosition)
+        jpure (geographicMapCellPosition)
 
 
 -- throws Exception
@@ -727,7 +825,7 @@ fire_super object_ a1 a2 = (fire_impl (javaCast object_ :: UnitLayer)) a1 a2
 
 fire_impl :: UnitLayer -> AllBinaryLayerManager.AllBinaryLayerManager -> GameKeyEvent.GameKeyEvent -> IO (())
 fire_impl this layerManager gameKeyEvent = do
-        if (jio (TimeDelayHelper.isTimeTNT ((jget (this).base.base.fireTimeHelper)))) then do
+        if (jio (TimeDelayHelper.isTimeTNT ((jget (JavaFieldOf.jfieldOf @"fireTimeHelper" (this)))))) then do
             Control.Monad.void (UnitLayer.fireAll this layerManager)
         else do
             Control.Monad.void (AdvancedRTSGameLayer.reload this)
@@ -801,16 +899,16 @@ initInputProcessors_super object_ = (initInputProcessors_impl (javaCast object_ 
 initInputProcessors_impl :: UnitLayer -> IO (())
 initInputProcessors_impl this = do
         assignedValue <- (fmap (\value_ -> javaCast value_ :: GameInputProcessor.GameInputProcessor) (SpecialRightGameInputProcessor.new_1 (javaCast this)))
-        jsetIndex ((jget (this).base.base.inputProcessorArray)) (Canvas.rIGHT) (assignedValue)
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.rIGHT) (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: GameInputProcessor.GameInputProcessor) (SpecialLeftGameInputProcessor.new_1 (javaCast this)))
-        jsetIndex ((jget (this).base.base.inputProcessorArray)) (Canvas.lEFT) (assignedValue)
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.lEFT) (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: GameInputProcessor.GameInputProcessor) (SpecialFireGameInputProcessor.new_1 (javaCast this)))
-        jsetIndex ((jget (this).base.base.inputProcessorArray)) (Canvas.kEY_NUM0) (assignedValue)
-        jsetIndex ((jget (this).base.base.inputProcessorArray)) (Canvas.kEY_POUND) ((jindex ((jget (this).base.base.inputProcessorArray)) (Canvas.kEY_NUM0)))
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.kEY_NUM0) (assignedValue)
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.kEY_POUND) ((jindex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.kEY_NUM0)))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: GameInputProcessor.GameInputProcessor) (SpecialDownGameInputProcessor.new_1 (javaCast this)))
-        jsetIndex ((jget (this).base.base.inputProcessorArray)) (Canvas.dOWN) (assignedValue)
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.dOWN) (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: GameInputProcessor.GameInputProcessor) (SpecialUpGameInputProcessor.new_1 (javaCast this)))
-        jsetIndex ((jget (this).base.base.inputProcessorArray)) (Canvas.uP) (assignedValue)
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (Canvas.uP) (assignedValue)
         Control.Monad.void (AdvancedRTSGameLayer.initInputProcessors_super this.base)
         pure ()
 
@@ -829,7 +927,7 @@ processInput_impl this layerManager = do
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             anyType <- (BasicArrayList.get list index)
             key <- (GameKeyEventUtil.getKey anyType)
-            Control.Monad.void (GameInputProcessor.processEvent ((jindex ((jget (this).base.base.inputProcessorArray)) (key))) layerManager (GameKeyEvent.nONE))
+            Control.Monad.void (GameInputProcessor.processEvent ((jindex ((jget (JavaFieldOf.jfieldOf @"inputProcessorArray" (this)))) (key))) layerManager (GameKeyEvent.nONE))
         Control.Monad.void (BasicArrayList.clear list)
         Control.Monad.void (UnitLayer.groundFriction this)
         Control.Monad.void (UnitLayer.move this)
@@ -844,7 +942,7 @@ accelerate_super object_ a1 = (accelerate_impl (javaCast object_ :: UnitLayer)) 
 
 accelerate_impl :: UnitLayer -> BasicDecimal.BasicDecimal -> IO (())
 accelerate_impl this accelerate = do
-        Control.Monad.void (VelocityProperties.addVelocityi ((jio (VehicleProperties.getVelocityProperties ((jio (UnitLayer.getVehicleProperties this)))))) (jio (BasicDecimal.getUnscaled accelerate)) (Prelude.fromIntegral (jio (AngleInfo.getAngle ((jio (RotationAnimation.getAngleInfoP ((jget (this).rotationAnimationInterfaceP)))))))) 90)
+        Control.Monad.void (VelocityProperties.addVelocityi ((jio (VehicleProperties.getVelocityProperties ((jio (UnitLayer.getVehicleProperties this)))))) (jio (BasicDecimal.getUnscaled accelerate)) (Prelude.fromIntegral (jio (AngleInfo.getAngle ((jio (RotationAnimation.getAngleInfoP ((jget (this).rotationAnimationInterfaceP))))))) :: Int) 90)
         pure ()
 
 
@@ -858,9 +956,9 @@ fireAll_super object_ a1 = (fireAll_impl (javaCast object_ :: UnitLayer)) a1
 fireAll_impl :: UnitLayer -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 fireAll_impl this layerManager = do
         angleInfo <- (RotationAnimation.getAngleInfoP ((jget (this).rotationAnimationInterfaceP)))
-        let angle = (Prelude.fromInteger (jnumericInteger (((jio (AngleInfo.getAngle angleInfo)) + (jget (this).base.base.slightAngle)))))
-        Control.Monad.void (ABHashtable.put ((jget (this).base.base.hashtable)) (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 1)) (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) (Prelude.fromIntegral (jio (Angle.getValue ((jio (AngleFactory.getAt ((jio (AngleFactory.getInstance))) angle)))))))))
-        let salvoInterface = (javaCast (jindex ((jio (AdvancedRTSGameLayer.getPartInterfaceArray this))) (0)) :: SalvoInterface.SalvoInterface)
+        angle <- jpure ((((Prelude.fromIntegral (jio (AngleInfo.getAngle angleInfo)) :: Int) + (jget (JavaFieldOf.jfieldOf @"slightAngle" (this))))))
+        Control.Monad.void (ABHashtable.put ((jget (JavaFieldOf.jfieldOf @"hashtable" (this)))) (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 1)) (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) (Prelude.fromIntegral (jio (Angle.getValue ((jio (AngleFactory.getAt ((jio (AngleFactory.getInstance))) angle))))) :: Int))))
+        salvoInterface <- jpure ((javaCast (jindex ((jio (AdvancedRTSGameLayer.getPartInterfaceArray this))) (0)) :: SalvoInterface.SalvoInterface))
         Control.Monad.void (SalvoInterface.process salvoInterface layerManager (Prelude.fromIntegral angle) (Prelude.fromIntegral (90 :: Int)))
         pure ()
 
@@ -913,11 +1011,11 @@ trackTo_super object_ a1 = (trackTo_impl (javaCast object_ :: UnitLayer)) a1
 
 trackTo_impl :: UnitLayer -> String -> IO (())
 trackTo_impl this reason = do
-        let waypointBehaviorBase = (javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase)
+        waypointBehaviorBase <- jpure ((javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase))
         nextUnvisitedPathGeographicMapCellPosition <- (WaypointBehaviorBase.getNextUnvisitedPathGeographicMapCellPosition waypointBehaviorBase)
         point <- (GeographicMapCellPosition.getMidPoint nextUnvisitedPathGeographicMapCellPosition)
-        let dx = ((((jio (AdvancedRTSGameLayer.getXP this)) + (jio (AdvancedRTSGameLayer.getHalfWidth this)))) - (jio (GPoint.getX point)))
-        let dy = ((((jio (AdvancedRTSGameLayer.getYP this)) + (jio (AdvancedRTSGameLayer.getHalfHeight this)))) - (jio (GPoint.getY point)))
+        dx <- jpure (((((jio (AdvancedRTSGameLayer.getXP this)) + (jio (AdvancedRTSGameLayer.getHalfWidth this)))) - (jio (GPoint.getX point))))
+        dy <- jpure (((((jio (AdvancedRTSGameLayer.getYP this)) + (jio (AdvancedRTSGameLayer.getHalfHeight this)))) - (jio (GPoint.getY point))))
         Control.Monad.void (RTSLayerLogHelper.trackTo ((jget (this).rtsLogHelper)) (javaCast this) nextUnvisitedPathGeographicMapCellPosition dx dy reason)
         Control.Monad.void (UnitLayer.trackToDXY this dx dy)
         pure ()
@@ -932,7 +1030,7 @@ trackToDXY_super object_ a1 a2 = (trackToDXY_impl (javaCast object_ :: UnitLayer
 
 trackToDXY_impl :: UnitLayer -> Int -> Int -> IO (())
 trackToDXY_impl this dx dy = do
-        let angleOfTarget = 0
+        angleOfTarget <- jpure (0)
         Control.Monad.void (UnitLayer.trackToDXYTargetAngle this dx dy angleOfTarget)
         pure ()
 
@@ -948,39 +1046,39 @@ turnTo_impl :: UnitLayer -> Int -> Int -> Int -> IO (Bool)
 turnTo_impl this dx dy targetAngle = do
     targetAngle <- newIORef targetAngle
     javaCatchReturn $ do
-        let waypointBehaviorBase = (javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase)
+        waypointBehaviorBase <- jpure ((javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase))
         nextUnvisitedPathGeographicMapCellPosition <- (WaypointBehaviorBase.getNextUnvisitedPathGeographicMapCellPosition waypointBehaviorBase)
-        evading <- newIORef (False :: Bool)
+        evading <- newIORef =<< jpure (False :: Bool)
         when ((jio (UnitWaypointBehavior.getSensorAction ((jio (UnitLayer.getUnitWaypointBehavior this))))) == (jget ((jio (SensorActionFactory.getInstance))).eVADE)) $ do
             Control.Monad.void (RTSLayerLogHelper.evade ((jget (this).rtsLogHelper)) (javaCast this))
             jset evading (True)
             jset targetAngle (((jget targetAngle) + 180))
         angleInfo <- (RotationAnimation.getAngleInfoP ((jget (this).rotationAnimationInterfaceP)))
-        angle <- (FrameUtil.adjustAngleToFrameAngle ((jio (FrameUtil.getInstance))) ((Prelude.fromIntegral (jio (AngleInfo.getAngle angleInfo))) - 270))
+        angle <- (FrameUtil.adjustAngleToFrameAngle ((jio (FrameUtil.getInstance))) ((Prelude.fromIntegral (jio (AngleInfo.getAngle angleInfo)) :: Int) - 270))
         Control.Monad.void (RTSLayerLogHelper.turnTo ((jget (this).rtsLogHelper)) (javaCast this) dx dy angleInfo angle (jget (this).movementAngle) (jget evading) (jget targetAngle))
         gameKeyEventFactory <- (GameKeyEventFactory.getInstance)
         if ((dx == 0) && (dy == 0)) then do
             Control.Monad.void (RTSLayerLogHelper.doneMoving ((jget (this).rtsLogHelper)) (javaCast this))
-            javaReturn (True)
-        else if (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (this).movementAngle)))))) == angle) then do
+            javaReturn (True :: Bool)
+        else if (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (this).movementAngle)))) :: Int)) == angle) then do
             when ((dx > 0) && ((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).lEFT))) $ do
                 Control.Monad.void (RTSLayerLogHelper.movingLeft ((jget (this).rtsLogHelper)) (javaCast this))
-                javaReturn (False)
+                javaReturn (False :: Bool)
             when ((dx < 0) && ((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).rIGHT))) $ do
                 Control.Monad.void (RTSLayerLogHelper.movingRight ((jget (this).rtsLogHelper)) (javaCast this))
-                javaReturn (False)
+                javaReturn (False :: Bool)
             when ((dy > 0) && ((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).uP))) $ do
                 Control.Monad.void (RTSLayerLogHelper.movingUp ((jget (this).rtsLogHelper)) (javaCast this))
-                javaReturn (False)
+                javaReturn (False :: Bool)
             when ((dy < 0) && ((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).dOWN))) $ do
                 Control.Monad.void (RTSLayerLogHelper.movingDown ((jget (this).rtsLogHelper)) (javaCast this))
-                javaReturn (False)
+                javaReturn (False :: Bool)
             Control.Monad.void (RTSLayerLogHelper.currentMoveEnded ((jget (this).rtsLogHelper)) (javaCast this))
             if (((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).lEFT)) || ((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).rIGHT))) then do
                 Control.Monad.void (UnitLayer.handleDeltalY this dx dy)
             else when (((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).uP)) || ((jget (this).movementAngle) == (jget ((jget (this).angleFactory)).dOWN))) $ do
                 Control.Monad.void (UnitLayer.handleDeltalX this dx dy)
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             if (nextUnvisitedPathGeographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
                 when ((jget (this).steeringInsideGeographicMapCellPosition) /= nextUnvisitedPathGeographicMapCellPosition) $ do
@@ -990,17 +1088,17 @@ turnTo_impl this dx dy targetAngle = do
                         Control.Monad.void (UnitLayer.handleDeltalX this dx dy)
                     else do
                         Control.Monad.void (UnitLayer.handleDeltalY this dx dy)
-                let deltaAngle2 = ((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (this).movementAngle))))) - angle)
+                deltaAngle2 <- jpure (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (this).movementAngle)))) :: Int) - angle))
                 if (deltaAngle2 > 0) then do
                     Control.Monad.void (RTSLayerLogHelper.rotateRight ((jget (this).rtsLogHelper)) (javaCast this))
                     Control.Monad.void (BasicArrayList.add ((jio (AdvancedRTSGameLayer.getGameKeyEventList this))) (jio (GameKeyEventFactory.getInstanceForKey gameKeyEventFactory (javaCast this) (Canvas.rIGHT))))
                 else do
                     Control.Monad.void (RTSLayerLogHelper.rotateLeft ((jget (this).rtsLogHelper)) (javaCast this))
                     Control.Monad.void (BasicArrayList.add ((jio (AdvancedRTSGameLayer.getGameKeyEventList this))) (jio (GameKeyEventFactory.getInstanceForKey gameKeyEventFactory (javaCast this) (Canvas.lEFT))))
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
                 Control.Monad.void (RTSLayerLogHelper.noRotation ((jget (this).rtsLogHelper)) (javaCast this))
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 handleDeltalX :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -1011,7 +1109,7 @@ handleDeltalX_super object_ a1 a2 = (handleDeltalX_impl (javaCast object_ :: Uni
 
 handleDeltalX_impl :: UnitLayer -> Int -> Int -> IO (())
 handleDeltalX_impl this dx dy = do
-        let waypointBehaviorBase = (javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase)
+        waypointBehaviorBase <- jpure ((javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase))
         nextUnvisitedPathGeographicMapCellPosition <- (WaypointBehaviorBase.getNextUnvisitedPathGeographicMapCellPosition waypointBehaviorBase)
         if (dx > 0) then do
             jset (this).movementAngle ((jget ((jget (this).angleFactory)).lEFT))
@@ -1031,7 +1129,7 @@ handleDeltalY_super object_ a1 a2 = (handleDeltalY_impl (javaCast object_ :: Uni
 
 handleDeltalY_impl :: UnitLayer -> Int -> Int -> IO (())
 handleDeltalY_impl this dx dy = do
-        let waypointBehaviorBase = (javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase)
+        waypointBehaviorBase <- jpure ((javaCast (jget (this).base.waypointBehaviorBase) :: WaypointBehaviorBase.WaypointBehaviorBase))
         nextUnvisitedPathGeographicMapCellPosition <- (WaypointBehaviorBase.getNextUnvisitedPathGeographicMapCellPosition waypointBehaviorBase)
         if (dy > 0) then do
             jset (this).movementAngle ((jget ((jget (this).angleFactory)).uP))
@@ -1055,7 +1153,7 @@ trackToDXYTargetAngle_impl this dx dy targetAngle = do
         list <- (UnitWaypointBehavior.getSteeringVisitorList ((jio (UnitLayer.getUnitWaypointBehavior this))))
         if ((jio (BasicArrayList.size list)) > 0) then do
             forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-                let steeringVisitor = (javaCast (jio (BasicArrayList.get list index)) :: SteeringVisitor.SteeringVisitor)
+                steeringVisitor <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: SteeringVisitor.SteeringVisitor))
                 anyType <- (SteeringVisitor.visit steeringVisitor this)
                 when (anyType == javaNull) $ do
                     Control.Monad.void (BasicArrayList.removeAt list index)
@@ -1076,13 +1174,13 @@ fireOrMove_impl :: UnitLayer -> IO (())
 fireOrMove_impl this = do
         gameKeyEventFactory <- (GameKeyEventFactory.getInstance)
         if (jio (UnitWaypointBehavior.needToMove ((jio (UnitLayer.getUnitWaypointBehavior this))))) then do
-            Control.Monad.void (RTSLayer2LogHelper.steeringUp ((jget (this).base.base.rtsLayer2LogHelper)) (javaCast this))
-            when ((jget (this).base.base.showMoreCaptionStates) && (Prelude.not (jio (CaptionAnimationHelperBase.isShowing ((jget (this).captionAnimationHelper)))))) $ do
+            Control.Monad.void (RTSLayer2LogHelper.steeringUp ((jget (JavaFieldOf.jfieldOf @"rtsLayer2LogHelper" (this)))) (javaCast this))
+            when ((jget (JavaFieldOf.jfieldOf @"showMoreCaptionStates" (this))) && (Prelude.not (jio (CaptionAnimationHelperBase.isShowing ((jget (this).captionAnimationHelper)))))) $ do
                 Control.Monad.void (CaptionAnimationHelperBase.update ((jget (this).captionAnimationHelper)) (UnitLayer.mOVE) (jget ((jget (this).basicColorFactory)).gREEN))
             Control.Monad.void (BasicArrayList.add ((jio (AdvancedRTSGameLayer.getGameKeyEventList this))) (jio (GameKeyEventFactory.getInstanceForKey gameKeyEventFactory (javaCast this) (Canvas.uP))))
         else do
             Control.Monad.void (CaptionAnimationHelperBase.update ((jget (this).captionAnimationHelper)) (jget ((jio (CommonPhoneStrings.getInstance))).fIRE) (jget ((jget (this).basicColorFactory)).rED))
-            Control.Monad.void (RTSLayer2LogHelper.steeringFireOrStop ((jget (this).base.base.rtsLayer2LogHelper)) (javaCast this))
+            Control.Monad.void (RTSLayer2LogHelper.steeringFireOrStop ((jget (JavaFieldOf.jfieldOf @"rtsLayer2LogHelper" (this)))) (javaCast this))
             Control.Monad.void (UnitLayer.allStop this)
             Control.Monad.void (BasicArrayList.add ((jio (AdvancedRTSGameLayer.getGameKeyEventList this))) (jio (GameKeyEventFactory.getInstanceForKey gameKeyEventFactory (javaCast this) (Canvas.kEY_NUM0))))
             Control.Monad.void (TrackingEventHandler.fireEvent ((jio (TrackingEventHandler.getInstance))) (javaCast (jio (UnitLayer.getTrackingEvent this))))
@@ -1097,29 +1195,29 @@ move_super object_ = (move_impl (javaCast object_ :: UnitLayer))
 
 move_impl :: UnitLayer -> IO (())
 move_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.base.base.base.base.base.logUtil)) (jget ((jget (this).base.base.base.base.base.base.commonStrings)).eXCEPTION) this "move" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "move" e)
             ) $ do
             velocityProperties <- (VehicleProperties.getVelocityProperties ((jio (UnitLayer.getVehicleProperties this))))
-            let velocityXScaled = (Prelude.fromIntegral (jio (BasicDecimal.getScaled ((jio (VelocityProperties.getVelocityXBasicDecimalP velocityProperties))))))
-            let velocityYScaled = (Prelude.fromIntegral (jio (BasicDecimal.getScaled ((jio (VelocityProperties.getVelocityYBasicDecimalP velocityProperties))))))
+            velocityXScaled <- jpure ((Prelude.fromIntegral (jio (BasicDecimal.getScaled ((jio (VelocityProperties.getVelocityXBasicDecimalP velocityProperties)))))))
+            velocityYScaled <- jpure ((Prelude.fromIntegral (jio (BasicDecimal.getScaled ((jio (VelocityProperties.getVelocityYBasicDecimalP velocityProperties)))))))
             Control.Monad.void (UnitWaypointBehavior.move ((jio (UnitLayer.getUnitWaypointBehavior this))))
             when ((velocityXScaled /= 0) || (velocityYScaled /= 0)) $ do
                 Control.Monad.void (UnitWaypointBehavior.setMoving ((jio (UnitLayer.getUnitWaypointBehavior this))) True)
-                let geographicMapCompositeInterface = (javaCast (jget (this).base.base.base.base.allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-                let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+                geographicMapCompositeInterface <- jpure ((javaCast (jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+                geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
                 Control.Monad.void (LayerPartialCellPositionsUtil.getAllDXY ((jget (this).layerPartialCellPositionsUtil)) geographicMapInterface (javaCast this) (Prelude.fromIntegral velocityXScaled) (Prelude.fromIntegral velocityYScaled) (jio (UnitLayer.getPartialpositionlist)))
-                let cellPosition = (javaCast (jio (DropCellPositionHistory.getCellPositionWithDrop ((jio (DropCellPositionHistory.getInstance))) (jio (UnitLayer.getPartialpositionlist)))) :: GeographicMapCellPosition.GeographicMapCellPosition)
+                cellPosition <- jpure ((javaCast (jio (DropCellPositionHistory.getCellPositionWithDrop ((jio (DropCellPositionHistory.getInstance))) (jio (UnitLayer.getPartialpositionlist)))) :: GeographicMapCellPosition.GeographicMapCellPosition))
                 if ((jtoObject cellPosition) == (jtoObject (jget ((jget (this).cellPositionFactory)).nONE))) then do
                     tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
                     tiledLayerUtil <- (TiledLayerUtil.getInstance)
-                    x <- newIORef (((jget (this).base.base.base.base.base.base.base.base.x) + (Prelude.fromIntegral velocityXScaled)) :: Int)
-                    y <- newIORef (((jget (this).base.base.base.base.base.base.base.base.y) + (Prelude.fromIntegral velocityYScaled)) :: Int)
+                    x <- newIORef =<< jpure (((jget (JavaFieldOf.jfieldOf @"x" (this))) + (Prelude.fromIntegral velocityXScaled)) :: Int)
+                    y <- newIORef =<< jpure (((jget (JavaFieldOf.jfieldOf @"y" (this))) + (Prelude.fromIntegral velocityYScaled)) :: Int)
                     assignedValue <- (TiledLayerUtil.keepOnMapX tiledLayerUtil tiledLayer (jget x) (jio (AdvancedRTSGameLayer.getWidth this)))
                     jset x (assignedValue)
                     assignedValue <- (TiledLayerUtil.keepOnMapY tiledLayerUtil tiledLayer (jget y) (jio (AdvancedRTSGameLayer.getHeight this)))
                     jset y (assignedValue)
-                    Control.Monad.void (AdvancedRTSGameLayer.setPosition this (jget x) (jget y) (jget (this).base.base.base.base.base.base.base.base.z))
+                    Control.Monad.void (AdvancedRTSGameLayer.setPosition this (jget x) (jget y) (jget (JavaFieldOf.jfieldOf @"z" (this))))
                 else do
                     allbinaryLayer <- (DropCellPositionHistory.getLayerInterface ((jio (DropCellPositionHistory.getInstance))) (javaCast cellPosition))
                     Control.Monad.void (UnitWaypointBehavior.setMovingFromStopped ((jio (UnitLayer.getUnitWaypointBehavior this))) False)
@@ -1161,8 +1259,8 @@ paint_impl this graphics = do
             viewX <- (ViewPositionBase.getX viewPosition)
             viewY <- (ViewPositionBase.getY viewPosition)
             Control.Monad.void (RotationAnimation.paintXY ((jget (this).decalAnimation)) graphics viewX viewY)
-            Control.Monad.void (Animation.paintXY ((jget (this).base.base.rangeAnimation)) graphics viewX viewY)
-            Control.Monad.void (Animation.paintXY ((jget (this).base.base.sensorRangeAnimation)) graphics viewX viewY)
+            Control.Monad.void (Animation.paintXY ((jget (JavaFieldOf.jfieldOf @"rangeAnimation" (this)))) graphics viewX viewY)
+            Control.Monad.void (Animation.paintXY ((jget (JavaFieldOf.jfieldOf @"sensorRangeAnimation" (this)))) graphics viewX viewY)
             Control.Monad.void (Paintable.paint ((jget (this).damageFloatersPaintableInterface)) graphics)
             Control.Monad.void (Paintable.paint ((jget (this).healthBar)) graphics)
             Control.Monad.void (CaptionAnimationHelperBase.paintXY ((jget (this).captionAnimationHelper)) graphics viewX viewY)
@@ -1180,7 +1278,7 @@ onBuildingEvent_super object_ a1 = (onBuildingEvent_impl (javaCast object_ :: Un
 
 onBuildingEvent_impl :: UnitLayer -> RTSLayerEvent.RTSLayerEvent -> IO (())
 onBuildingEvent_impl this event = do
-        let buildingLayer = (javaCast (jio (RTSLayerEvent.getRtsLayer event)) :: BuildingLayer.BuildingLayer)
+        buildingLayer <- jpure ((javaCast (jio (RTSLayerEvent.getRtsLayer event)) :: BuildingLayer.BuildingLayer))
         Control.Monad.void (UnitWaypointBehavior.moveAwayFromBuilding ((jio (UnitLayer.getUnitWaypointBehavior this))) buildingLayer)
         pure ()
 
@@ -1193,7 +1291,7 @@ getVehicleProperties_super object_ = (getVehicleProperties_impl (javaCast object
 
 getVehicleProperties_impl :: UnitLayer -> IO (VehicleProperties.VehicleProperties)
 getVehicleProperties_impl this = do
-        pure ((jget (this).vehicleProperties))
+        jpure ((jget (this).vehicleProperties))
 
 
 -- throws Exception
@@ -1221,7 +1319,7 @@ getDamage_super object_ a1 = (getDamage_impl (javaCast object_ :: UnitLayer)) a1
 
 getDamage_impl :: UnitLayer -> Int -> IO (Int)
 getDamage_impl this damageType = do
-        pure (0)
+        jpure (0)
 
 
 -- throws Exception
@@ -1233,7 +1331,7 @@ setDestroyed_super object_ a1 = (setDestroyed_impl (javaCast object_ :: UnitLaye
 
 setDestroyed_impl :: UnitLayer -> Bool -> IO (())
 setDestroyed_impl this destroyed = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.base.base.base.base.base.logUtil)) (jget ((jget (this).base.base.base.base.base.base.commonStrings)).sTART) this "setDestroyed")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "setDestroyed")
         Control.Monad.void (AdvancedRTSGameLayer.setDestroyed_super this.base destroyed)
         when (jio (AdvancedRTSGameLayer.isDestroyed this)) $ do
             Control.Monad.void (WaypointEventHandler.removeListener ((jio (WaypointEventHandlerFactory.getInstance (jindex ((jio (AdvancedRTSGameLayer.getGroupInterface this))) (0))))) (javaCast (jio (UnitLayer.getUnitWaypointBehavior this))))
@@ -1263,7 +1361,7 @@ getLoad_super object_ = (getLoad_impl (javaCast object_ :: UnitLayer))
 
 getLoad_impl :: UnitLayer -> IO (Int)
 getLoad_impl this = do
-        pure ((jget (this).resourceLoad))
+        jpure ((jget (this).resourceLoad))
 
 
 -- throws Exception
@@ -1333,9 +1431,9 @@ createHudPaintable_super object_ = (createHudPaintable_impl (javaCast object_ ::
 createHudPaintable_impl :: UnitLayer -> IO (SelectionHudPaintable.SelectionHudPaintable)
 createHudPaintable_impl this = do
         rtsLayerHudPaintable <- (RTSLayerHudPaintable.getInstance)
-        Control.Monad.void (RTSLayerHudPaintable.setBasicColorP rtsLayerHudPaintable (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jget (this).base.base.base.base.allBinaryGameLayerManagerP)))))
+        Control.Monad.void (RTSLayerHudPaintable.setBasicColorP rtsLayerHudPaintable (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this)))))))
         Control.Monad.void (RTSLayerHudPaintable.setRtsLayer rtsLayerHudPaintable (javaCast this))
-        pure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
+        jpure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
 
 
 getHudPaintable :: (JavaObjectClass this_) => this_ -> IO (SelectionHudPaintable.SelectionHudPaintable)
@@ -1347,7 +1445,7 @@ getHudPaintable_super object_ = (getHudPaintable_impl (javaCast object_ :: UnitL
 getHudPaintable_impl :: UnitLayer -> IO (SelectionHudPaintable.SelectionHudPaintable)
 getHudPaintable_impl this = do
         rtsLayerHudPaintable <- (RTSLayerHudPaintable.getInstance)
-        pure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
+        jpure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -1358,12 +1456,12 @@ getType_super object_ = (getType_impl (javaCast object_ :: UnitLayer))
 
 getType_impl :: UnitLayer -> IO (Int)
 getType_impl this = do
-        pure (1)
+        jpure (1)
 
 
 getStaticType :: IO (Int)
 getStaticType = do
-        pure (1)
+        jpure (1)
 
 
 getUnitWaypointBehavior :: (JavaObjectClass this_) => this_ -> IO (UnitWaypointBehavior.UnitWaypointBehavior)
@@ -1374,7 +1472,7 @@ getUnitWaypointBehavior_super object_ = (getUnitWaypointBehavior_impl (javaCast 
 
 getUnitWaypointBehavior_impl :: UnitLayer -> IO (UnitWaypointBehavior.UnitWaypointBehavior)
 getUnitWaypointBehavior_impl this = do
-        pure ((javaCast (jio (AdvancedRTSGameLayer.getWaypointBehavior this)) :: UnitWaypointBehavior.UnitWaypointBehavior))
+        jpure ((javaCast (jio (AdvancedRTSGameLayer.getWaypointBehavior this)) :: UnitWaypointBehavior.UnitWaypointBehavior))
 
 
 getTrackingEvent :: (JavaObjectClass this_) => this_ -> IO (TrackingEvent.TrackingEvent)
@@ -1385,7 +1483,7 @@ getTrackingEvent_super object_ = (getTrackingEvent_impl (javaCast object_ :: Uni
 
 getTrackingEvent_impl :: UnitLayer -> IO (TrackingEvent.TrackingEvent)
 getTrackingEvent_impl this = do
-        pure ((jget (this).trackingEvent))
+        jpure ((jget (this).trackingEvent))
 
 
 getCaptionAnimationHelper :: (JavaObjectClass this_) => this_ -> IO (CaptionAnimationHelperBase.CaptionAnimationHelperBase)
@@ -1396,7 +1494,7 @@ getCaptionAnimationHelper_super object_ = (getCaptionAnimationHelper_impl (javaC
 
 getCaptionAnimationHelper_impl :: UnitLayer -> IO (CaptionAnimationHelperBase.CaptionAnimationHelperBase)
 getCaptionAnimationHelper_impl this = do
-        pure ((jget (this).captionAnimationHelper))
+        jpure ((jget (this).captionAnimationHelper))
 
 
 isSelfUpgradeable :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1407,7 +1505,7 @@ isSelfUpgradeable_super object_ = (isSelfUpgradeable_impl (javaCast object_ :: U
 
 isSelfUpgradeable_impl :: UnitLayer -> IO (Bool)
 isSelfUpgradeable_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getMaxResourceLoad :: (JavaObjectClass this_) => this_ -> IO (Int16)
@@ -1418,11 +1516,11 @@ getMaxResourceLoad_super object_ = (getMaxResourceLoad_impl (javaCast object_ ::
 
 getMaxResourceLoad_impl :: UnitLayer -> IO (Int16)
 getMaxResourceLoad_impl this = do
-        pure ((jget (this).maxResourceLoad))
+        jpure ((jget (this).maxResourceLoad))
 
 
 getPartialpositionlist :: IO (BasicArrayList.BasicArrayList)
 getPartialpositionlist = do
-        pure (UnitLayer.partialPositionList)
+        jpure (UnitLayer.partialPositionList)
 
 

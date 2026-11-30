@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module StoreFrontsRequestHelper (module StoreFrontsRequestHelper, module ModifyTable) where
 
-import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getFormData, getFormData_super, getFormData_impl, update, update_super, update_impl, sendStoreCreatedEmails, sendStoreCreatedEmails_super, sendStoreCreatedEmails_impl, install, install_super, install_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, logUtil, abeClientInformation, pageContext, request, weblisketSession, storeName, modifyingStoreFrontInterface, portion)
+import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getFormData, getFormData_super, getFormData_impl, update, update_super, update_impl, sendStoreCreatedEmails, sendStoreCreatedEmails_super, sendStoreCreatedEmails_impl, install, install_super, install_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, logUtil, abeClientInformation, pageContext, request, weblisketSession, storeName, modifyingStoreFrontInterface, portion)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified StoreFrontsEntity -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -56,7 +59,11 @@ import qualified StoreEmailInfo -- org.allbinary.logic.communication.smtp.info.S
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified ServiceClientInformationInterfaceFactory -- org.allbinary.logic.system.security.licensing.ServiceClientInformationInterfaceFactory
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ModifyTable
+
+default (Int, Int64, Double)
 
 data StoreFrontsRequestHelper = StoreFrontsRequestHelper
     { header_ :: JavaHeader
@@ -83,6 +90,34 @@ instance Eq StoreFrontsRequestHelper where
 instance JavaObjectClass StoreFrontsRequestHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.StoreFrontsRequestHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ModifyTable.ModifyTable) a => JavaFieldOf.JFieldOf n StoreFrontsRequestHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreFrontsRequestHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" StoreFrontsRequestHelper a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (PageContext.PageContext)) => JavaFieldOf.JFieldOf "pageContext" StoreFrontsRequestHelper a where
+    jfieldOf object = object.pageContext
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" StoreFrontsRequestHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" StoreFrontsRequestHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" StoreFrontsRequestHelper a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "modifyingStoreFrontInterface" StoreFrontsRequestHelper a where
+    jfieldOf object = object.modifyingStoreFrontInterface
+
+instance (a ~ (Portion.Portion)) => JavaFieldOf.JFieldOf "portion" StoreFrontsRequestHelper a where
+    jfieldOf object = object.portion
 
 newRecord_ :: IO StoreFrontsRequestHelper
 newRecord_ = do
@@ -110,12 +145,6 @@ initFields_ :: StoreFrontsRequestHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.pageContext (javaNull)
-    jset this.request (javaNull)
-    jset this.weblisketSession (javaNull)
-    jset this.storeName ("")
-    jset this.modifyingStoreFrontInterface (javaNull)
-    jset this.portion (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO StoreFrontsRequestHelper
@@ -161,18 +190,19 @@ update_super object_ = (update_impl (javaCast object_ :: StoreFrontsRequestHelpe
 
 update_impl :: StoreFrontsRequestHelper -> IO (String)
 update_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to update storefronts table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "update()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to update storefronts table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "update()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Updated Successfully"
+            success <- jpure ("Updated Successfully")
             hashMapData <- (StoreFrontInterface.toHashMap ((jget (this).modifyingStoreFrontInterface)))
             Control.Monad.void (StoreFrontsEntity.update ((jio (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance)))))) hashMapData)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "update()")
-            pure (success)
+            javaReturn (success)
 
 
 -- throws Exception
@@ -184,8 +214,8 @@ sendStoreCreatedEmails_super object_ = (sendStoreCreatedEmails_impl (javaCast ob
 
 sendStoreCreatedEmails_impl :: StoreFrontsRequestHelper -> IO (())
 sendStoreCreatedEmails_impl this = do
-        let storeManagerEmailSubject = ("Store Manager Nofification For Store: " ++ (jio (StoreFrontInterface.getName ((jget (this).modifyingStoreFrontInterface)))))
-        let adminEmailSubject = ("Admin Notification For Store: " ++ (jio (StoreFrontInterface.getName ((jget (this).modifyingStoreFrontInterface)))))
+        storeManagerEmailSubject <- jpure (("Store Manager Nofification For Store: " ++ (jio (StoreFrontInterface.getName ((jget (this).modifyingStoreFrontInterface))))))
+        adminEmailSubject <- jpure (("Admin Notification For Store: " ++ (jio (StoreFrontInterface.getName ((jget (this).modifyingStoreFrontInterface))))))
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "Store Created: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (StoreFrontInterface.getName ((jget (this).modifyingStoreFrontInterface)))))
@@ -201,12 +231,12 @@ sendStoreCreatedEmails_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer "UserName: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))))
         adminEmailTextBody <- (StringMaker.toString stringBuffer)
-        let adminBasicEmailInfo = (javaCast (jio (AdminEmailInfo.new_2 adminEmailSubject adminEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo)
-        let storeAdminBasicEmailInfo = (javaCast (jio (StoreEmailInfo.new_3 (jget (this).modifyingStoreFrontInterface) storeManagerEmailSubject adminEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo)
+        adminBasicEmailInfo <- jpure ((javaCast (jio (AdminEmailInfo.new_2 adminEmailSubject adminEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo))
+        storeAdminBasicEmailInfo <- jpure ((javaCast (jio (StoreEmailInfo.new_3 (jget (this).modifyingStoreFrontInterface) storeManagerEmailSubject adminEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo))
         storeAdminEmailInfo <- (EmailInfo.new_1 storeAdminBasicEmailInfo)
         adminEmailInfo <- (EmailInfo.new_1 adminBasicEmailInfo)
-        adminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (AdminUserEmailEventHandlerSingletons.getInstance_2 ((jio (AdminUserEmailEventHandlerSingletons.getInstance))) (jget (this).abeClientInformation) (UserEmailEventNameData.sTORECREATED)))
-        storeAdminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (StoreAdminUserEmailEventHandlerSingletons.getInstance_3 ((jio (StoreAdminUserEmailEventHandlerSingletons.getInstance))) (UserEmailEventNameData.sTORECREATED) (jget (this).abeClientInformation) (jget (this).modifyingStoreFrontInterface)))
+        adminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (AdminUserEmailEventHandlerSingletons.getInstance_j2 ((jio (AdminUserEmailEventHandlerSingletons.getInstance_j0))) (jget (this).abeClientInformation) (UserEmailEventNameData.sTORECREATED)))
+        storeAdminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (StoreAdminUserEmailEventHandlerSingletons.getInstance_j3 ((jio (StoreAdminUserEmailEventHandlerSingletons.getInstance_j0))) (UserEmailEventNameData.sTORECREATED) (jget (this).abeClientInformation) (jget (this).modifyingStoreFrontInterface)))
         Control.Monad.void (UserEmailEventHandler.receiveEmailInfo storeAdminUserEmailEventHandler (UserEmailEventNameData.sTORECREATED) storeAdminEmailInfo)
         Control.Monad.void (UserEmailEventHandler.receiveEmailInfo adminUserEmailEventHandler (UserEmailEventNameData.sTORECREATED) adminEmailInfo)
         pure ()
@@ -220,11 +250,12 @@ install_super object_ = (install_impl (javaCast object_ :: StoreFrontsRequestHel
 
 install_impl :: StoreFrontsRequestHelper -> IO (String)
 install_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to Install storefront"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "install()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to Install storefront")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "install()" e)
+            javaReturn (error)
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Intall StoreFront Successfully: ")
@@ -233,9 +264,9 @@ install_impl this = do
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (Portion.getTotal ((jget (this).portion)))))
             success <- (StringMaker.toString stringBuffer)
             Control.Monad.void (StoreFrontInterface.install ((jget (this).modifyingStoreFrontInterface)) (jio (Portion.getCurrent ((jget (this).portion)))) (jio (Portion.getTotal ((jget (this).portion)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "install()")
-            pure (success)
+            javaReturn (success)
 
 
 insert :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -246,18 +277,19 @@ insert_super object_ = (insert_impl (javaCast object_ :: StoreFrontsRequestHelpe
 
 insert_impl :: StoreFrontsRequestHelper -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to add storefront"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "insert()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to add storefront")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "insert()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Added Successfully"
+            success <- jpure ("Added Successfully")
             values <- (StoreFrontInterface.toVector ((jget (this).modifyingStoreFrontInterface)))
             Control.Monad.void (StoreFrontsEntity.insert ((jio (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance)))))) values)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "insert()")
-            pure (success)
+            javaReturn (success)
 
 
 delete :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -268,16 +300,17 @@ delete_super object_ = (delete_impl (javaCast object_ :: StoreFrontsRequestHelpe
 
 delete_impl :: StoreFrontsRequestHelper -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to delete storefronts table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "delete()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to delete storefronts table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "delete()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Delete Successfully"
+            success <- jpure ("Delete Successfully")
             Control.Monad.void (StoreFrontsEntity.delete ((jio (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance)))))) (jget (this).storeName))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "delete()")
-            pure (success)
+            javaReturn (success)
 
 

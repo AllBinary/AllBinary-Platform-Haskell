@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageColorResults where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ColorRange -- same package or java.lang
 import qualified ColorAverage -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ImageColorResults = ImageColorResults
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq ImageColorResults where
 instance JavaObjectClass ImageColorResults where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.analysis.ImageColorResults"
+
+instance (a ~ (ColorRange.ColorRange)) => JavaFieldOf.JFieldOf "colorRange" ImageColorResults a where
+    jfieldOf object = object.colorRange
+
+instance (a ~ (ColorAverage.ColorAverage)) => JavaFieldOf.JFieldOf "colorAverage" ImageColorResults a where
+    jfieldOf object = object.colorAverage
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -74,8 +85,6 @@ newRecord_ = do
 
 initFields_ :: ImageColorResults -> IO ()
 initFields_ this = do
-    jset this.colorRange (javaNull)
-    jset this.colorAverage (javaNull)
     pure ()
 
 new_ :: IO ImageColorResults
@@ -106,7 +115,7 @@ getColorRange_super object_ = (getColorRange_impl (javaCast object_ :: ImageColo
 
 getColorRange_impl :: ImageColorResults -> IO (ColorRange.ColorRange)
 getColorRange_impl this = do
-        pure ((jget (this).colorRange))
+        jpure ((jget (this).colorRange))
 
 
 setColorRange :: (JavaObjectClass this_) => this_ -> ColorRange.ColorRange -> IO (())
@@ -129,7 +138,7 @@ getColorAverage_super object_ = (getColorAverage_impl (javaCast object_ :: Image
 
 getColorAverage_impl :: ImageColorResults -> IO (ColorAverage.ColorAverage)
 getColorAverage_impl this = do
-        pure ((jget (this).colorAverage))
+        jpure ((jget (this).colorAverage))
 
 
 setColorAverage :: (JavaObjectClass this_) => this_ -> ColorAverage.ColorAverage -> IO (())

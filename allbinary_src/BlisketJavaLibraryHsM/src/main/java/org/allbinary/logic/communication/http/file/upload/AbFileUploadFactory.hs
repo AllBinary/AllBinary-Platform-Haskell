@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbFileUploadFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,8 +36,9 @@ import qualified GHC.Float
 import qualified AbFileUpload -- same package or java.lang
 import qualified HttpFileUploadUtil -- same package or java.lang
 import qualified AbFileItem -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified ArrayList -- java.util.ArrayList
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified AbFileItemFactory -- org.allbinary.logic.communication.http.AbFileItemFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -43,6 +46,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified FileItemIterator -- org.apache.commons.fileupload.FileItemIterator
 import qualified FileItemStream -- org.apache.commons.fileupload.FileItemStream
 import qualified FileItemUtil -- org.apache.commons.fileupload.FileItemUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AbFileUploadFactory = AbFileUploadFactory
     { header_ :: JavaHeader
@@ -61,6 +68,10 @@ instance Eq AbFileUploadFactory where
 instance JavaObjectClass AbFileUploadFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.file.upload.AbFileUploadFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbFileUploadFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: AbFileUploadFactory
 {-# NOINLINE instance_ #-}
@@ -90,7 +101,7 @@ initFields_ this = do
 
 getInstance :: IO (AbFileUploadFactory)
 getInstance = do
-        pure (AbFileUploadFactory.instance_)
+        jpure (AbFileUploadFactory.instance_)
 
 new_ :: IO AbFileUploadFactory
 new_ = do
@@ -106,47 +117,49 @@ init_ this = do
 
 
 -- throws Exception
-getFileItemStreamList :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (List.List)
+getFileItemStreamList :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (JavaList.JavaList)
 getFileItemStreamList object_ a1 = jmethod object_ "getFileItemStreamList" (\() -> (getFileItemStreamList_impl (javaCast object_ :: AbFileUploadFactory))) () a1
 
-getFileItemStreamList_super :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (List.List)
+getFileItemStreamList_super :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (JavaList.JavaList)
 getFileItemStreamList_super object_ a1 = (getFileItemStreamList_impl (javaCast object_ :: AbFileUploadFactory)) a1
 
-getFileItemStreamList_impl :: AbFileUploadFactory -> HttpServletRequest.HttpServletRequest -> IO (List.List)
+getFileItemStreamList_impl :: AbFileUploadFactory -> HttpServletRequest.HttpServletRequest -> IO (JavaList.JavaList)
 getFileItemStreamList_impl this httpServletRequest = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "get()" e)
             javaThrow (e)
             ) $ do
             fileUpload <- (AbFileUpload.new_1 (javaCast (jio (AbFileItemFactory.new_))))
             iterator <- (AbFileUpload.getItemIterator fileUpload httpServletRequest)
-            items <- (fmap (\value_ -> javaCast value_ :: List.List) (ArrayList.new_))
-            fix $ \loop -> when (jio (FileItemIterator.hasNext iterator)) $ javaIteration (loop) $ do
-                fileItemStream <- (FileItemIterator.next iterator)
+            items <- (fmap (\value_ -> javaCast value_ :: JavaList.JavaList) (ArrayList.new_))
+            fix $ \loop -> pure () >>= \() -> when (jio (FileItemIterator.hasNext iterator)) $ javaIteration (loop) $ do
+                fileItemStream <- (fmap (\value_ -> javaCast value_ :: FileItemStream.FileItemStream) (FileItemIterator.next iterator))
                 Control.Monad.void (HttpFileUploadUtil.log fileItemStream)
                 fileItem <- (AbFileItem.new_3 (jio (FileItemStream.getName fileItemStream)) (jio (FileItemStream.getFieldName fileItemStream)) (jio (FileItemUtil.getBytes ((jio (FileItemUtil.getInstance))) fileItemStream)))
-                Control.Monad.void (List.add items fileItem)
-            pure (items)
+                Control.Monad.void (JavaList.add items fileItem)
+            javaReturn (items)
 
 
 -- throws Exception
-getFileItemList :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (List.List)
+getFileItemList :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (JavaList.JavaList)
 getFileItemList object_ a1 = jmethod object_ "getFileItemList" (\() -> (getFileItemList_impl (javaCast object_ :: AbFileUploadFactory))) () a1
 
-getFileItemList_super :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (List.List)
+getFileItemList_super :: (JavaObjectClass this_) => this_ -> HttpServletRequest.HttpServletRequest -> IO (JavaList.JavaList)
 getFileItemList_super object_ a1 = (getFileItemList_impl (javaCast object_ :: AbFileUploadFactory)) a1
 
-getFileItemList_impl :: AbFileUploadFactory -> HttpServletRequest.HttpServletRequest -> IO (List.List)
+getFileItemList_impl :: AbFileUploadFactory -> HttpServletRequest.HttpServletRequest -> IO (JavaList.JavaList)
 getFileItemList_impl this httpServletRequest = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "get()" e)
             javaThrow (e)
             ) $ do
             abFileUpload <- (AbFileUpload.new_1 (javaCast (jio (AbFileItemFactory.new_))))
-            (AbFileUpload.parseRequest abFileUpload httpServletRequest)
+            javaReturn =<< (AbFileUpload.parseRequest abFileUpload httpServletRequest)
 
 

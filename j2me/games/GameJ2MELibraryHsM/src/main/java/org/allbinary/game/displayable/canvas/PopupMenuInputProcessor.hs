@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module PopupMenuInputProcessor (module PopupMenuInputProcessor, module BasicMenuInputProcessor) where
 
-import BasicMenuInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, processInput, processInput_super, processInput_impl, processInputList, processInputList_super, processInputList_impl, processMotionInputs, processMotionInputs_super, processMotionInputs_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, rectangleCollisionUtil, cLICK_DELAY, clickTimeHelper, rectangle)
+import BasicMenuInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, processInput, processInput_super, processInput_impl, processInputList, processInputList_super, processInputList_impl, processMotionInputs, processMotionInputs_super, processMotionInputs_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, rectangleCollisionUtil, cLICK_DELAY, clickTimeHelper, rectangle)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,9 @@ import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified PlayerGameInput -- same package or java.lang
 import qualified GameInput -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified GameInputStrings -- org.allbinary.game.input.GameInputStrings
 import qualified GameKeyEvent -- org.allbinary.game.input.event.GameKeyEvent
@@ -53,6 +58,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicMenuInputProcessor
+
+default (Int, Int64, Double)
 
 data PopupMenuInputProcessor = PopupMenuInputProcessor
     { header_ :: JavaHeader
@@ -75,6 +82,22 @@ instance Eq PopupMenuInputProcessor where
 instance JavaObjectClass PopupMenuInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.PopupMenuInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicMenuInputProcessor.BasicMenuInputProcessor) a => JavaFieldOf.JFieldOf n PopupMenuInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (RectangleCollisionUtil.RectangleCollisionUtil)) => JavaFieldOf.JFieldOf "rectangleCollisionUtil" PopupMenuInputProcessor a where
+    jfieldOf object = object.rectangleCollisionUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cLICK_DELAY" PopupMenuInputProcessor a where
+    jfieldOf object = object.cLICK_DELAY
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "clickTimeHelper" PopupMenuInputProcessor a where
+    jfieldOf object = object.clickTimeHelper
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rectangle" PopupMenuInputProcessor a where
+    jfieldOf object = object.rectangle
 
 newRecord_ :: IO PopupMenuInputProcessor
 newRecord_ = do
@@ -98,7 +121,6 @@ initFields_ this = do
     jset this.rectangleCollisionUtil =<< (RectangleCollisionUtil.getInstance)
     jset this.cLICK_DELAY (120)
     jset this.clickTimeHelper =<< (TimeDelayHelper.new_1 (jget (this).cLICK_DELAY))
-    jset this.rectangle (javaNull)
     pure ()
 
 new_4 :: BasicArrayList.BasicArrayList -> Int -> MyCanvas.MyCanvas -> Rectangle.Rectangle -> IO PopupMenuInputProcessor
@@ -139,10 +161,10 @@ processInput_impl :: PopupMenuInputProcessor -> Int -> IO (Int)
 processInput_impl this key = do
     javaCatchReturn $ do
         when (key == Canvas.kEY_STAR) $ do
-            let gameCanvas = (javaCast (jio (BasicMenuInputProcessor.getCanvas this)) :: AllBinaryGameCanvas.AllBinaryGameCanvas)
+            gameCanvas <- jpure ((javaCast (jio (BasicMenuInputProcessor.getCanvas this)) :: AllBinaryGameCanvas.AllBinaryGameCanvas))
             Control.Monad.void (AllBinaryGameCanvas.toggleMenu gameCanvas)
-            javaReturn (1)
-        pure (0)
+            javaReturn (1 :: Int)
+        jpure (0)
 
 
 -- throws Exception
@@ -155,16 +177,16 @@ processInputList_super object_ = (processInputList_impl (javaCast object_ :: Pop
 processInputList_impl :: PopupMenuInputProcessor -> IO (Int)
 processInputList_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jio (GameInputStrings.getInstance))).pROCESS_INPUT) e)
-            pure ((Prelude.negate 1))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jio (GameInputStrings.getInstance))).pROCESS_INPUT) e)
+            javaReturn ((Prelude.negate 1) :: Int)
             ) $ do
             motionInputsIndex <- (PopupMenuInputProcessor.processMotionInputs this)
             list <- (BasicMenuInputProcessor.getGameKeyEventList this)
             size <- (BasicArrayList.size list)
-            key <- newIORef (0 :: Int)
-            gameKeyEvent <- newIORef (javaNull)
-            forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+            key <- newIORef =<< jpure (0 :: Int)
+            gameKeyEvent <- newIORef =<< jpure (javaNull)
+            Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset gameKeyEvent ((javaCast (jindex ((jget (list).objectArray)) (index)) :: GameKeyEvent.GameKeyEvent))
                 when ((jget gameKeyEvent) /= javaNull) $ do
                     assignedValue <- (GameKeyEvent.getKey ((jget gameKeyEvent)))
@@ -173,9 +195,9 @@ processInputList_impl this = do
                         throwIO JavaBreak
             Control.Monad.void (BasicMenuInputProcessor.clear this)
             if ((size > 0) || (motionInputsIndex >= 0)) then do
-                javaReturn (1)
+                javaReturn (1 :: Int)
             else do
-                javaReturn ((Prelude.negate 1))
+                javaReturn ((Prelude.negate 1) :: Int)
 
 
 -- throws Exception
@@ -187,12 +209,12 @@ processMotionInputs_super object_ = (processMotionInputs_impl (javaCast object_ 
 
 processMotionInputs_impl :: PopupMenuInputProcessor -> IO (Int)
 processMotionInputs_impl this = do
-        let lastIndex = ((jio (BasicArrayList.size ((jget (this).base.motionGestureEventList)))) - 1)
+        lastIndex <- jpure (((jio (BasicArrayList.size ((jget (JavaFieldOf.jfieldOf @"motionGestureEventList" (this)))))) - 1))
         when (lastIndex >= 0) $ do
-            let motionGestureEvent = (javaCast (jindex ((jget ((jget (this).base.motionGestureEventList)).objectArray)) (lastIndex)) :: MotionGestureEvent.MotionGestureEvent)
+            motionGestureEvent <- jpure ((javaCast (jindex ((jget ((jget (JavaFieldOf.jfieldOf @"motionGestureEventList" (this)))).objectArray)) (lastIndex)) :: MotionGestureEvent.MotionGestureEvent))
             Control.Monad.void (PopupMenuInputProcessor.processMotionInput this motionGestureEvent)
-        Control.Monad.void (BasicArrayList.clear ((jget (this).base.motionGestureEventList)))
-        pure (lastIndex)
+        Control.Monad.void (BasicArrayList.clear ((jget (JavaFieldOf.jfieldOf @"motionGestureEventList" (this)))))
+        jpure (lastIndex)
 
 
 -- throws Exception
@@ -206,7 +228,7 @@ processMotionInput_impl :: PopupMenuInputProcessor -> MotionGestureEvent.MotionG
 processMotionInput_impl this motionGestureEvent = do
     javaCatchReturn $ do
         when (motionGestureEvent == javaNull) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) "Exception: Bug" this (jget ((jget (this).base.base.gameInputStrings)).pROCESS_MOTION_INPUT))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Exception: Bug" this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).pROCESS_MOTION_INPUT))
             javaReturn (())
         touchMotionGestureFactory <- (TouchMotionGestureFactory.getInstance)
         motionGestureInput <- (MotionGestureEvent.getMotionGesture motionGestureEvent)
@@ -215,7 +237,7 @@ processMotionInput_impl this motionGestureEvent = do
             rectPoint <- (Rectangle.getPoint ((jget (this).rectangle)))
             when (jio (RectangleCollisionUtil.isInside ((jget (this).rectangleCollisionUtil)) (jio (GPoint.getX rectPoint)) (jio (GPoint.getY rectPoint)) ((jio (Rectangle.getMaxX ((jget (this).rectangle)))) + 20) (jio (Rectangle.getMaxY ((jget (this).rectangle)))) (jio (GPoint.getX point)) (jio (GPoint.getY point)))) $ do
                 when (jio (TimeDelayHelper.isTimeTNT ((jget (this).clickTimeHelper)))) $ do
-                    let gameCanvas = (javaCast (jio (BasicMenuInputProcessor.getCanvas this)) :: AllBinaryGameCanvas.AllBinaryGameCanvas)
+                    gameCanvas <- jpure ((javaCast (jio (BasicMenuInputProcessor.getCanvas this)) :: AllBinaryGameCanvas.AllBinaryGameCanvas))
                     Control.Monad.void (AllBinaryGameCanvas.toggleMenu gameCanvas)
     pure ()
 

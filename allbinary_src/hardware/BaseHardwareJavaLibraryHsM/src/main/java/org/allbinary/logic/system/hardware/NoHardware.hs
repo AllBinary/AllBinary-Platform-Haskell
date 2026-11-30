@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NoHardware where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified NoHardwareComponent -- org.allbinary.logic.system.hardware.comp
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified HardwareInterface
 
+default (Int, Int64, Double)
+
 -- implements HardwareInterface
 data NoHardware = NoHardware
     { header_ :: JavaHeader
@@ -55,6 +59,7 @@ instance Eq NoHardware where
 instance JavaObjectClass NoHardware where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.NoHardware"
 
 instance_ :: HardwareInterface.HardwareInterface
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (HardwareInterface.HardwareInterface)
 getInstance = do
-        pure (NoHardware.instance_)
+        jpure (NoHardware.instance_)
 
 
 getComponent :: (JavaObjectClass this_) => this_ -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
@@ -111,7 +116,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: NoHardware))
 
 toString_impl :: NoHardware -> IO (String)
 toString_impl this = do
-        pure ("No Hardware")
+        jpure ("No Hardware")
 
 
 compareTo :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (Bool)
@@ -122,7 +127,7 @@ compareTo_super object_ a1 = (compareTo_impl (javaCast object_ :: NoHardware)) a
 
 compareTo_impl :: NoHardware -> HardwareInterface.HardwareInterface -> IO (Bool)
 compareTo_impl this hardwareInterface = do
-        pure (True)
+        jpure (True)
 
 
 difference :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
@@ -133,6 +138,6 @@ difference_super object_ a1 = (difference_impl (javaCast object_ :: NoHardware))
 
 difference_impl :: NoHardware -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
 difference_impl this hardwareInterface = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 

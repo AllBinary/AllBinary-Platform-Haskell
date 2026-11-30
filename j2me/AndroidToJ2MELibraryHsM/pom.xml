@@ -305,7 +305,6 @@
                                 <argument>../input/android/MotionInputAndroidDynamicJavaLibraryHsM/src/main/java</argument>
                                 <argument>../AndroidBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../android/AndroidAPI3AndUpJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-midpHs/src/main/java</argument>
                                 <argument>../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-android-abHs/src/main/java</argument>
                                 <argument>../TempBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../allbinary_src/LogHsM/src/main/java</argument>
@@ -345,7 +344,6 @@
                                 <argument>../input/android/MotionInputAPI5AndUpAndroidJavaLibraryHsM/src/main/java</argument>
                                 <argument>../android/AndroidUtilJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../allbinary_src/ThreadLibraryHsM/src/main/java</argument>
-                                <argument>../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-cldcHs/src/main/java</argument>
                                 <argument>../J2MEWindowingJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../graphics/opengl/OpenGLESNullImageJavaLibraryHsM/src/main/java</argument>
                                 <argument>../media/graphics/PlatformNullImageJavaLibraryHsM/src/main/java</argument>
@@ -396,7 +394,7 @@
                                 <argument>../games/GameConfigurationJ2MEJavaLibraryHsM/src/main/java</argument>
                                 <argument>../media/sound/NoPlayerJavaLibraryHsM/src/main/java</argument>
                                 <argument>../media/sound/BasicPlayerJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-extensions/microemu-jsr-135Hs/src/main/java</argument>
+                                <argument>../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-extensions/microemu-jsr-135-no-javaxHs/src/main/java</argument>
                                 <argument>../../graphics/opengl/SWTWithoutJOGLJavaLibraryHsM/src/main/java</argument>
                                 <argument>../media/graphics/animation/GameAnimationJavaLibraryHsM/src/main/java</argument>
                                 <argument>../games/licensing/GameLicensingNullJavaLibraryHsM/src/main/java</argument>

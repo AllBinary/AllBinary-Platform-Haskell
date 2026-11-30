@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGatewayPrimaryKey where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,11 +33,14 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Class
 import qualified PaymentGateway -- same package or java.lang
 import qualified StoreFront -- org.allbinary.business.context.modules.storefront.StoreFront
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
-import qualified Serializable
+import qualified Serializable -- java.io.Serializable
+
+default (Int, Int64, Double)
 
 -- implements Serializable
 data PaymentGatewayPrimaryKey = PaymentGatewayPrimaryKey
@@ -56,6 +61,13 @@ instance Eq PaymentGatewayPrimaryKey where
 instance JavaObjectClass PaymentGatewayPrimaryKey where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayPrimaryKey"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" PaymentGatewayPrimaryKey a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" PaymentGatewayPrimaryKey a where
+    jfieldOf object = object.name
 
 newRecord_ :: IO PaymentGatewayPrimaryKey
 newRecord_ = do
@@ -74,8 +86,6 @@ newRecord_ = do
 
 initFields_ :: PaymentGatewayPrimaryKey -> IO ()
 initFields_ this = do
-    jset this.storeName ("")
-    jset this.name ("")
     pure ()
 
 new_2 :: String -> String -> IO PaymentGatewayPrimaryKey
@@ -100,7 +110,7 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: PaymentGate
 
 getStoreName_impl :: PaymentGatewayPrimaryKey -> IO (String)
 getStoreName_impl this = do
-        pure ((jget (this).storeName))
+        jpure ((jget (this).storeName))
 
 
 setStoreName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -123,7 +133,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: PaymentGatewayPrimary
 
 getName_impl :: PaymentGatewayPrimaryKey -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -147,12 +157,12 @@ toString_super object_ = (toString_impl (javaCast object_ :: PaymentGatewayPrima
 toString_impl :: PaymentGatewayPrimaryKey -> IO (String)
 toString_impl this = do
         stringBuffer <- (StringMaker.new_)
-        Control.Monad.void (StringMaker.append stringBuffer (jio (getName ((JavaClass "PaymentGatewayPrimaryKey")))))
-        Control.Monad.void (StringMaker.append stringBuffer (jio (getName ((JavaClass "StoreFront")))))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (Class.getName ((JavaClass "PaymentGatewayPrimaryKey")))))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (Class.getName ((JavaClass "StoreFront")))))
         Control.Monad.void (StringMaker.append stringBuffer " =")
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayPrimaryKey.getStoreName this)))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
-        Control.Monad.void (StringMaker.append stringBuffer (jio (getName ((JavaClass "PaymentGateway")))))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (Class.getName ((JavaClass "PaymentGateway")))))
         Control.Monad.void (StringMaker.append stringBuffer "=")
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayPrimaryKey.getName this)))
         (StringMaker.toString stringBuffer)

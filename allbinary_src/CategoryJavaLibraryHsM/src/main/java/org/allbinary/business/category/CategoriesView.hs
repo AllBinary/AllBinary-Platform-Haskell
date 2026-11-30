@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoriesView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterfac
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data CategoriesView = CategoriesView
     { header_ :: JavaHeader
@@ -57,6 +61,10 @@ instance Eq CategoriesView where
 instance JavaObjectClass CategoriesView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.CategoriesView"
+
+instance (a ~ (CategoryInterface.CategoryInterface)) => JavaFieldOf.JFieldOf "categoryInterface" CategoriesView a where
+    jfieldOf object = object.categoryInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -76,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: CategoriesView -> IO ()
 initFields_ this = do
-    jset this.categoryInterface (javaNull)
     pure ()
 
 new_1 :: CategoryInterface.CategoryInterface -> IO CategoriesView
@@ -103,11 +110,11 @@ toXmlNode_impl :: CategoriesView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (CategoryView.toXmlNode ((jio (CategoryView.new_1 (jget (this).categoryInterface)))) document)
         childArray <- (BasicArrayList.toArray ((jio (CategoryInterface.getChildNodes ((jget (this).categoryInterface))))))
-        let size = (jlength childArray)
+        size <- jpure ((jlength childArray))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let childCategoryInterface = (javaCast (jindex childArray (i)) :: CategoryInterface.CategoryInterface)
+            childCategoryInterface <- jpure ((javaCast (jindex childArray (i)) :: CategoryInterface.CategoryInterface))
             childCategoryNode <- (CategoriesView.toXmlNode ((jio (new_1 childCategoryInterface))) document)
             Control.Monad.void (Node.appendChild node childCategoryNode)
-        pure (node)
+        jpure (node)
 
 

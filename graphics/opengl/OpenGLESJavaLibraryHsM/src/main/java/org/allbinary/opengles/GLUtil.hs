@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GLUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified ByteBuffer -- java.nio.ByteBuffer
 import qualified ByteOrder -- java.nio.ByteOrder
 import qualified FloatBuffer -- java.nio.FloatBuffer
 
+default (Int, Int64, Double)
+
 data GLUtil = GLUtil
     { header_ :: JavaHeader
     , bYTES_PER_FLOAT :: IORef (Int)
@@ -54,6 +58,13 @@ instance Eq GLUtil where
 instance JavaObjectClass GLUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.opengles.GLUtil"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bYTES_PER_FLOAT" GLUtil a where
+    jfieldOf object = object.bYTES_PER_FLOAT
+
+instance (a ~ (FloatBuffer.FloatBuffer)) => JavaFieldOf.JFieldOf "nULL_FLOAT_BUFFER" GLUtil a where
+    jfieldOf object = object.nULL_FLOAT_BUFFER
 
 instance_ :: GLUtil
 {-# NOINLINE instance_ #-}
@@ -98,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (GLUtil)
 getInstance = do
-        pure (GLUtil.instance_)
+        jpure (GLUtil.instance_)
 
 
 makeFloatBuffer3 :: (JavaObjectClass this_) => this_ -> Float -> Float -> Float -> IO (FloatBuffer.FloatBuffer)
@@ -116,7 +127,7 @@ makeFloatBuffer3_impl this p_a p_b p_c = do
         Control.Monad.void (FloatBuffer.put buffer p_b)
         Control.Monad.void (FloatBuffer.put buffer p_c)
         Control.Monad.void (GLUtil.position this (javaCast buffer) 0)
-        pure (buffer)
+        jpure (buffer)
 
 
 makeFloatBuffer4 :: (JavaObjectClass this_) => this_ -> Float -> Float -> Float -> Float -> IO (FloatBuffer.FloatBuffer)
@@ -135,7 +146,7 @@ makeFloatBuffer4_impl this p_a p_b p_c p_d = do
         Control.Monad.void (FloatBuffer.put buffer p_c)
         Control.Monad.void (FloatBuffer.put buffer p_d)
         Control.Monad.void (GLUtil.position this (javaCast buffer) 0)
-        pure (buffer)
+        jpure (buffer)
 
 
 makeFloatBuffer :: (JavaObjectClass this_) => this_ -> ByteBuffer.ByteBuffer -> IO (FloatBuffer.FloatBuffer)
@@ -149,14 +160,14 @@ makeFloatBuffer_impl this byteBuffer = do
         b <- (ByteBuffer.allocateDirect ((jio (ByteBuffer.limit byteBuffer)) * (jget (this).bYTES_PER_FLOAT)))
         Control.Monad.void (ByteBuffer.order b (jio (ByteOrder.nativeOrder)))
         buffer <- (ByteBuffer.asFloatBuffer b)
-        unsigned <- newIORef (0 :: Int)
-        v <- newIORef (0.0 :: Float)
-        fix $ \loop -> when (jio (ByteBuffer.hasRemaining byteBuffer)) $ javaIteration (loop) $ do
+        unsigned <- newIORef =<< jpure (0 :: Int)
+        v <- newIORef =<< jpure (0.0 :: Float)
+        fix $ \loop -> pure () >>= \() -> when (jio (ByteBuffer.hasRemaining byteBuffer)) $ javaIteration (loop) $ do
             jset unsigned ((((Prelude.fromInteger (jnumericInteger (jio (ByteBuffer.get byteBuffer))))) Data.Bits..&. 0xFF))
             jset v ((((Prelude.fromIntegral (jget unsigned))) / 255.0))
             Control.Monad.void (FloatBuffer.put buffer (jget v))
         Control.Monad.void (GLUtil.position this (javaCast buffer) 0)
-        pure (buffer)
+        jpure (buffer)
 
 
 position :: (JavaObjectClass this_) => this_ -> Buffer.Buffer -> Int -> IO (Buffer.Buffer)
@@ -178,16 +189,16 @@ rotateUVs_super object_ a1 a2 a3 a4 = (rotateUVs_impl (javaCast object_ :: GLUti
 
 rotateUVs_impl :: GLUtil -> JavaArray (Float) -> Float -> Float -> Float -> IO (())
 rotateUVs_impl this uvs angleDegrees pivotU pivotV = do
-        let angleRad = ((Prelude.realToFrac angleDegrees) * pi / 180)
-        let cosA = (Prelude.cos angleRad)
-        let sinA = (Prelude.sin angleRad)
+        angleRad <- jpure (((Prelude.realToFrac angleDegrees) * pi / 180))
+        cosA <- jpure ((Prelude.cos angleRad))
+        sinA <- jpure ((Prelude.sin angleRad))
         forM_ [0, 0 + (2) .. (jlength uvs) - 1] $ \i -> javaIteration (pure ()) $ do
-            let u = (jindex uvs (i))
-            let v = (jindex uvs ((i + 1)))
-            let du = (u - pivotU)
-            let dv = (v - pivotV)
-            let ru = ((Prelude.realToFrac ((((Prelude.realToFrac du) * cosA) - ((Prelude.realToFrac dv) * sinA)))) + pivotU)
-            let rv = ((Prelude.realToFrac ((((Prelude.realToFrac du) * sinA) + ((Prelude.realToFrac dv) * cosA)))) + pivotV)
+            u <- jpure ((jindex uvs (i)))
+            v <- jpure ((jindex uvs ((i + 1))))
+            du <- jpure ((u - pivotU))
+            dv <- jpure ((v - pivotV))
+            ru <- jpure (((Prelude.realToFrac ((((Prelude.realToFrac du) * cosA) - ((Prelude.realToFrac dv) * sinA)))) + pivotU))
+            rv <- jpure (((Prelude.realToFrac ((((Prelude.realToFrac du) * sinA) + ((Prelude.realToFrac dv) * cosA)))) + pivotV))
             jsetIndex uvs (i) (ru)
             jsetIndex uvs ((i + 1)) (rv)
         pure ()

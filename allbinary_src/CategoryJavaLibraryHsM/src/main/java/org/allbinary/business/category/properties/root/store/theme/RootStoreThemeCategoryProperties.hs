@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.category.properties.root.store.theme
 module RootStoreThemeCategoryProperties (module RootStoreThemeCategoryProperties, module RootStoreCategoryProperties) where
 
-import RootStoreCategoryProperties hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initPath, initPath_super, initPath_impl)
+import RootStoreCategoryProperties hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initPath, initPath_super, initPath_impl, new_2_overload1, init_2_overload1, new_2_overload2, init_2_overload2, new_2_overload3, init_2_overload3)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified TransformInfoHttpStoreInterface -- org.allbinary.logic.visual.t
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data RootStoreThemeCategoryProperties = RootStoreThemeCategoryProperties
     { header_ :: JavaHeader
     , base :: RootStoreCategoryProperties.RootStoreCategoryProperties
@@ -65,6 +69,10 @@ instance Eq RootStoreThemeCategoryProperties where
 instance JavaObjectClass RootStoreThemeCategoryProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.properties.root.store.theme.RootStoreThemeCategoryProperties"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RootStoreCategoryProperties.RootStoreCategoryProperties) a => JavaFieldOf.JFieldOf n RootStoreThemeCategoryProperties a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO RootStoreThemeCategoryProperties
 newRecord_ = do
@@ -157,7 +165,7 @@ initPath_super object_ = (initPath_impl (javaCast object_ :: RootStoreThemeCateg
 
 initPath_impl :: RootStoreThemeCategoryProperties -> IO (())
 initPath_impl this = do
-        let transformInfoHttpStoreInterface = (javaCast (jget (this).base.transformInfoInterface) :: TransformInfoHttpStoreInterface.TransformInfoHttpStoreInterface)
+        transformInfoHttpStoreInterface <- jpure ((javaCast (jget (this).base.transformInfoInterface) :: TransformInfoHttpStoreInterface.TransformInfoHttpStoreInterface))
         storeFrontInterface <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance (jio (TransformInfoHttpStoreInterface.getStoreName transformInfoHttpStoreInterface))))
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).sEPARATOR))
@@ -166,7 +174,7 @@ initPath_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).sEPARATOR))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).tHEMEPATH))
         abPath <- (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        let httpServletRequest = (javaCast (jio (PageContext.getRequest ((jio (TransformInfoHttpStoreInterface.getPageContext transformInfoHttpStoreInterface))))) :: HttpServletRequest.HttpServletRequest)
+        httpServletRequest <- jpure ((javaCast (jio (PageContext.getRequest ((jio (TransformInfoHttpStoreInterface.getPageContext transformInfoHttpStoreInterface))))) :: HttpServletRequest.HttpServletRequest))
         assignedValue <- (AbPath.new_2 (javaToString (jio (HttpServletRequest.getContextPath httpServletRequest)) ++ (jio (AbPath.toString abPath))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         jset (this).base.webAppAbPath (assignedValue)
         Control.Monad.void (RootStoreCategoryProperties.setRootFilePath this (jio (AbPath.new_2 ((jio (URLGLOBALS.getMainPath)) ++ (jio (AbPath.toString abPath))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameType -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data GameTypeFactory = GameTypeFactory
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq GameTypeFactory where
 instance JavaObjectClass GameTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.GameTypeFactory"
+
+instance (a ~ (JavaArray (GameType.GameType))) => JavaFieldOf.JFieldOf "nULL_GAME_TYPE_ARRAY" GameTypeFactory a where
+    jfieldOf object = object.nULL_GAME_TYPE_ARRAY
+
+instance (a ~ (GameType.GameType)) => JavaFieldOf.JFieldOf "nONE" GameTypeFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (GameType.GameType)) => JavaFieldOf.JFieldOf "sINGLE_PLAYER" GameTypeFactory a where
+    jfieldOf object = object.sINGLE_PLAYER
+
+instance (a ~ (GameType.GameType)) => JavaFieldOf.JFieldOf "mULTI_PLAYER" GameTypeFactory a where
+    jfieldOf object = object.mULTI_PLAYER
+
+instance (a ~ (GameType.GameType)) => JavaFieldOf.JFieldOf "bOT" GameTypeFactory a where
+    jfieldOf object = object.bOT
 
 instance_ :: GameTypeFactory
 {-# NOINLINE instance_ #-}
@@ -100,6 +120,6 @@ init_ this = do
 
 getInstance :: IO (GameTypeFactory)
 getInstance = do
-        pure (GameTypeFactory.instance_)
+        jpure (GameTypeFactory.instance_)
 
 

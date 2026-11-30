@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerDistanceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified MathUtil -- org.allbinary.logic.math.MathUtil
 
+default (Int, Int64, Double)
+
 data LayerDistanceUtil = LayerDistanceUtil
     { header_ :: JavaHeader
     , mathUtil :: IORef (MathUtil.MathUtil)
@@ -52,6 +56,10 @@ instance Eq LayerDistanceUtil where
 instance JavaObjectClass LayerDistanceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.LayerDistanceUtil"
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" LayerDistanceUtil a where
+    jfieldOf object = object.mathUtil
 
 instance_ :: LayerDistanceUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +100,7 @@ init_ this = do
 
 getInstance :: IO (LayerDistanceUtil)
 getInstance = do
-        pure (LayerDistanceUtil.instance_)
+        jpure (LayerDistanceUtil.instance_)
 
 
 getDistance :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> AllBinaryLayer.AllBinaryLayer -> IO (Int)
@@ -103,9 +111,9 @@ getDistance_super object_ a1 a2 = (getDistance_impl (javaCast object_ :: LayerDi
 
 getDistance_impl :: LayerDistanceUtil -> AllBinaryLayer.AllBinaryLayer -> AllBinaryLayer.AllBinaryLayer -> IO (Int)
 getDistance_impl this layerInterface layerInterface2 = do
-        let dx = ((((jio (AllBinaryLayer.getXP layerInterface)) + (jio (AllBinaryLayer.getHalfWidth layerInterface)))) - (((jio (AllBinaryLayer.getXP layerInterface2)) + (jio (AllBinaryLayer.getHalfWidth layerInterface2)))))
-        let dy = ((((jio (AllBinaryLayer.getYP layerInterface)) + (jio (AllBinaryLayer.getHalfHeight layerInterface)))) - (((jio (AllBinaryLayer.getYP layerInterface2)) + (jio (AllBinaryLayer.getHalfHeight layerInterface2)))))
-        pure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) (((dx * dx)) + ((dy * dy))))))
+        dx <- jpure (((((jio (AllBinaryLayer.getXP layerInterface)) + (jio (AllBinaryLayer.getHalfWidth layerInterface)))) - (((jio (AllBinaryLayer.getXP layerInterface2)) + (jio (AllBinaryLayer.getHalfWidth layerInterface2))))))
+        dy <- jpure (((((jio (AllBinaryLayer.getYP layerInterface)) + (jio (AllBinaryLayer.getHalfHeight layerInterface)))) - (((jio (AllBinaryLayer.getYP layerInterface2)) + (jio (AllBinaryLayer.getHalfHeight layerInterface2))))))
+        jpure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) (((dx * dx)) + ((dy * dy))))))
 
 
 getDistance3D :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> AllBinaryLayer.AllBinaryLayer -> IO (Int)
@@ -116,10 +124,10 @@ getDistance3D_super object_ a1 a2 = (getDistance3D_impl (javaCast object_ :: Lay
 
 getDistance3D_impl :: LayerDistanceUtil -> AllBinaryLayer.AllBinaryLayer -> AllBinaryLayer.AllBinaryLayer -> IO (Int)
 getDistance3D_impl this layerInterface layerInterface2 = do
-        let dx = ((((jio (AllBinaryLayer.getXP layerInterface)) + (jio (AllBinaryLayer.getHalfWidth layerInterface)))) - (((jio (AllBinaryLayer.getXP layerInterface2)) + (jio (AllBinaryLayer.getHalfWidth layerInterface2)))))
-        let dy = ((((jio (AllBinaryLayer.getYP layerInterface)) + (jio (AllBinaryLayer.getHalfHeight layerInterface)))) - (((jio (AllBinaryLayer.getYP layerInterface2)) + (jio (AllBinaryLayer.getHalfHeight layerInterface2)))))
-        let dz = ((((jio (AllBinaryLayer.getZP layerInterface)) + (jio (AllBinaryLayer.getHalfDepth layerInterface)))) - (((jio (AllBinaryLayer.getZP layerInterface2)) + (jio (AllBinaryLayer.getHalfDepth layerInterface2)))))
-        pure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) ((((dx * dx)) + ((dy * dy))) + ((dz * dz))))))
+        dx <- jpure (((((jio (AllBinaryLayer.getXP layerInterface)) + (jio (AllBinaryLayer.getHalfWidth layerInterface)))) - (((jio (AllBinaryLayer.getXP layerInterface2)) + (jio (AllBinaryLayer.getHalfWidth layerInterface2))))))
+        dy <- jpure (((((jio (AllBinaryLayer.getYP layerInterface)) + (jio (AllBinaryLayer.getHalfHeight layerInterface)))) - (((jio (AllBinaryLayer.getYP layerInterface2)) + (jio (AllBinaryLayer.getHalfHeight layerInterface2))))))
+        dz <- jpure (((((jio (AllBinaryLayer.getZP layerInterface)) + (jio (AllBinaryLayer.getHalfDepth layerInterface)))) - (((jio (AllBinaryLayer.getZP layerInterface2)) + (jio (AllBinaryLayer.getHalfDepth layerInterface2))))))
+        jpure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) ((((dx * dx)) + ((dy * dy))) + ((dz * dz))))))
 
 
 getDistanceAt :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> GPoint.GPoint -> IO (Int)
@@ -130,8 +138,8 @@ getDistanceAt_super object_ a1 a2 = (getDistanceAt_impl (javaCast object_ :: Lay
 
 getDistanceAt_impl :: LayerDistanceUtil -> AllBinaryLayer.AllBinaryLayer -> GPoint.GPoint -> IO (Int)
 getDistanceAt_impl this layerInterface point = do
-        let dx = ((jio (AllBinaryLayer.getXP layerInterface)) - (jio (GPoint.getX point)))
-        let dy = ((jio (AllBinaryLayer.getYP layerInterface)) - (jio (GPoint.getY point)))
-        pure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) (((dx * dx)) + ((dy * dy))))))
+        dx <- jpure (((jio (AllBinaryLayer.getXP layerInterface)) - (jio (GPoint.getX point))))
+        dy <- jpure (((jio (AllBinaryLayer.getYP layerInterface)) - (jio (GPoint.getY point))))
+        jpure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) (((dx * dx)) + ((dy * dy))))))
 
 

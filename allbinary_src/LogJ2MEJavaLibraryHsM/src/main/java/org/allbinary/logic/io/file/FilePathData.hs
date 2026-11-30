@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FilePathData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data FilePathData = FilePathData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq FilePathData where
 instance JavaObjectClass FilePathData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FilePathData"
+
+instance (a ~ (Char)) => JavaFieldOf.JFieldOf "sEPARATORCHAR" FilePathData a where
+    jfieldOf object = object.sEPARATORCHAR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pATH_START" FilePathData a where
+    jfieldOf object = object.pATH_START
 
 instance_ :: FilePathData
 {-# NOINLINE instance_ #-}
@@ -79,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (FilePathData)
 getInstance = do
-        pure (FilePathData.instance_)
+        jpure (FilePathData.instance_)
 
 new_ :: IO FilePathData
 new_ = do

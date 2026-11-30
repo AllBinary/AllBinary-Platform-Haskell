@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module FullScreenPaintableFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified FullScreenPaintable -- org.allbinary.game.paint.FullScreenPaintable
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
+
+default (Int, Int64, Double)
 
 data FullScreenPaintableFactory = FullScreenPaintableFactory
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq FullScreenPaintableFactory where
 instance JavaObjectClass FullScreenPaintableFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.FullScreenPaintableFactory"
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "paintable" FullScreenPaintableFactory a where
+    jfieldOf object = object.paintable
 
 instance_ :: FullScreenPaintableFactory
 {-# NOINLINE instance_ #-}
@@ -88,6 +96,6 @@ init_ this = do
 
 getInstance :: IO (FullScreenPaintableFactory)
 getInstance = do
-        pure (FullScreenPaintableFactory.instance_)
+        jpure (FullScreenPaintableFactory.instance_)
 
 

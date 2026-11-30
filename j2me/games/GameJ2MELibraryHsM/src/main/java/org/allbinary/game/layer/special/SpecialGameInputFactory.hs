@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SpecialGameInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SpecialGameInput -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data SpecialGameInputFactory = SpecialGameInputFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq SpecialGameInputFactory where
 instance JavaObjectClass SpecialGameInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.special.SpecialGameInputFactory"
 
 nO_SPECIAL_GAME_INPUT :: SpecialGameInput.SpecialGameInput
 {-# NOINLINE nO_SPECIAL_GAME_INPUT #-}

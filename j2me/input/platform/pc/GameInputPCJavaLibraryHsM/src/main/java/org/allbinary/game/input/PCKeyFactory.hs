@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PCKeyFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Input -- same package or java.lang
 import qualified PositionStrings -- org.allbinary.math.PositionStrings
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data PCKeyFactory = PCKeyFactory
     { header_ :: JavaHeader
@@ -135,6 +139,250 @@ instance Eq PCKeyFactory where
 instance JavaObjectClass PCKeyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.PCKeyFactory"
+
+instance (a ~ (ABKeyEventWrapper.ABKeyEventWrapper)) => JavaFieldOf.JFieldOf "keyEventWrapper" PCKeyFactory a where
+    jfieldOf object = object.keyEventWrapper
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "uNKNOWN" PCKeyFactory a where
+    jfieldOf object = object.uNKNOWN
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "eNTER" PCKeyFactory a where
+    jfieldOf object = object.eNTER
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_A" PCKeyFactory a where
+    jfieldOf object = object._A
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_B" PCKeyFactory a where
+    jfieldOf object = object._B
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_C" PCKeyFactory a where
+    jfieldOf object = object._C
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_D" PCKeyFactory a where
+    jfieldOf object = object._D
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_E" PCKeyFactory a where
+    jfieldOf object = object._E
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_F" PCKeyFactory a where
+    jfieldOf object = object._F
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_G" PCKeyFactory a where
+    jfieldOf object = object._G
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_H" PCKeyFactory a where
+    jfieldOf object = object._H
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_I" PCKeyFactory a where
+    jfieldOf object = object._I
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_J" PCKeyFactory a where
+    jfieldOf object = object._J
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_K" PCKeyFactory a where
+    jfieldOf object = object._K
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_L" PCKeyFactory a where
+    jfieldOf object = object._L
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_M" PCKeyFactory a where
+    jfieldOf object = object._M
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_N" PCKeyFactory a where
+    jfieldOf object = object._N
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_O" PCKeyFactory a where
+    jfieldOf object = object._O
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_P" PCKeyFactory a where
+    jfieldOf object = object._P
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_Q" PCKeyFactory a where
+    jfieldOf object = object._Q
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_R" PCKeyFactory a where
+    jfieldOf object = object._R
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_S" PCKeyFactory a where
+    jfieldOf object = object._S
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_T" PCKeyFactory a where
+    jfieldOf object = object._T
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_U" PCKeyFactory a where
+    jfieldOf object = object._U
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_V" PCKeyFactory a where
+    jfieldOf object = object._V
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_W" PCKeyFactory a where
+    jfieldOf object = object._W
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_X" PCKeyFactory a where
+    jfieldOf object = object._X
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_Y" PCKeyFactory a where
+    jfieldOf object = object._Y
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "_Z" PCKeyFactory a where
+    jfieldOf object = object._Z
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "a" PCKeyFactory a where
+    jfieldOf object = object.a
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "b" PCKeyFactory a where
+    jfieldOf object = object.b
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "c" PCKeyFactory a where
+    jfieldOf object = object.c
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "d" PCKeyFactory a where
+    jfieldOf object = object.d
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "e" PCKeyFactory a where
+    jfieldOf object = object.e
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "f" PCKeyFactory a where
+    jfieldOf object = object.f
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "g" PCKeyFactory a where
+    jfieldOf object = object.g
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "h" PCKeyFactory a where
+    jfieldOf object = object.h
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "i" PCKeyFactory a where
+    jfieldOf object = object.i
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "j" PCKeyFactory a where
+    jfieldOf object = object.j
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "k" PCKeyFactory a where
+    jfieldOf object = object.k
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "l" PCKeyFactory a where
+    jfieldOf object = object.l
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "m" PCKeyFactory a where
+    jfieldOf object = object.m
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "n" PCKeyFactory a where
+    jfieldOf object = object.n
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "o" PCKeyFactory a where
+    jfieldOf object = object.o
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "p" PCKeyFactory a where
+    jfieldOf object = object.p
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "q" PCKeyFactory a where
+    jfieldOf object = object.q
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "r" PCKeyFactory a where
+    jfieldOf object = object.r
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "s" PCKeyFactory a where
+    jfieldOf object = object.s
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "t" PCKeyFactory a where
+    jfieldOf object = object.t
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "u" PCKeyFactory a where
+    jfieldOf object = object.u
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "v" PCKeyFactory a where
+    jfieldOf object = object.v
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "w" PCKeyFactory a where
+    jfieldOf object = object.w
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "x" PCKeyFactory a where
+    jfieldOf object = object.x
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "y" PCKeyFactory a where
+    jfieldOf object = object.y
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "z" PCKeyFactory a where
+    jfieldOf object = object.z
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "zERO" PCKeyFactory a where
+    jfieldOf object = object.zERO
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "oNE" PCKeyFactory a where
+    jfieldOf object = object.oNE
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "tWO" PCKeyFactory a where
+    jfieldOf object = object.tWO
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "tHREE" PCKeyFactory a where
+    jfieldOf object = object.tHREE
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "fOUR" PCKeyFactory a where
+    jfieldOf object = object.fOUR
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "fIVE" PCKeyFactory a where
+    jfieldOf object = object.fIVE
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "sIX" PCKeyFactory a where
+    jfieldOf object = object.sIX
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "sEVEN" PCKeyFactory a where
+    jfieldOf object = object.sEVEN
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "eIGHT" PCKeyFactory a where
+    jfieldOf object = object.eIGHT
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "nINE" PCKeyFactory a where
+    jfieldOf object = object.nINE
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_UP" PCKeyFactory a where
+    jfieldOf object = object.dPAD_UP
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_DOWN" PCKeyFactory a where
+    jfieldOf object = object.dPAD_DOWN
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_LEFT" PCKeyFactory a where
+    jfieldOf object = object.dPAD_LEFT
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_RIGHT" PCKeyFactory a where
+    jfieldOf object = object.dPAD_RIGHT
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_UP2" PCKeyFactory a where
+    jfieldOf object = object.dPAD_UP2
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_DOWN2" PCKeyFactory a where
+    jfieldOf object = object.dPAD_DOWN2
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_LEFT2" PCKeyFactory a where
+    jfieldOf object = object.dPAD_LEFT2
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dPAD_RIGHT2" PCKeyFactory a where
+    jfieldOf object = object.dPAD_RIGHT2
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "cOMMA" PCKeyFactory a where
+    jfieldOf object = object.cOMMA
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "sPACE" PCKeyFactory a where
+    jfieldOf object = object.sPACE
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "dEL" PCKeyFactory a where
+    jfieldOf object = object.dEL
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "sTAR" PCKeyFactory a where
+    jfieldOf object = object.sTAR
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "qUESTION" PCKeyFactory a where
+    jfieldOf object = object.qUESTION
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "pERIOD" PCKeyFactory a where
+    jfieldOf object = object.pERIOD
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "eSCAPE" PCKeyFactory a where
+    jfieldOf object = object.eSCAPE
+
+instance (a ~ (PCGameKey.PCGameKey)) => JavaFieldOf.JFieldOf "bACK_SPACE" PCKeyFactory a where
+    jfieldOf object = object.bACK_SPACE
 
 sINGLETON :: PCKeyFactory
 {-# NOINLINE sINGLETON #-}
@@ -340,7 +588,7 @@ init_ this = do
 
 getInstance :: IO (PCKeyFactory)
 getInstance = do
-        pure (PCKeyFactory.sINGLETON)
+        jpure (PCKeyFactory.sINGLETON)
 
 
 isSubmission :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -353,8 +601,8 @@ isSubmission_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isSubmission_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).eNTER))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isDelete :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -367,8 +615,8 @@ isDelete_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isDelete_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).dEL))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isBackSpace :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -381,8 +629,8 @@ isBackSpace_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isBackSpace_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).bACK_SPACE))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isUp :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -395,8 +643,8 @@ isUp_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isUp_impl this input = do
     javaCatchReturn $ do
         when (((jtoObject input) == (jtoObject (jget (this).dPAD_UP))) || ((jtoObject input) == (jtoObject (jget (this).dPAD_UP2)))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isDown :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -409,8 +657,8 @@ isDown_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isDown_impl this input = do
     javaCatchReturn $ do
         when (((jtoObject input) == (jtoObject (jget (this).dPAD_DOWN))) || ((jtoObject input) == (jtoObject (jget (this).dPAD_DOWN2)))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isLeft :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -423,8 +671,8 @@ isLeft_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isLeft_impl this input = do
     javaCatchReturn $ do
         when (((jtoObject input) == (jtoObject (jget (this).dPAD_LEFT))) || ((jtoObject input) == (jtoObject (jget (this).dPAD_LEFT2)))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isRight :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -437,8 +685,8 @@ isRight_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isRight_impl this input = do
     javaCatchReturn $ do
         when (((jtoObject input) == (jtoObject (jget (this).dPAD_RIGHT))) || ((jtoObject input) == (jtoObject (jget (this).dPAD_RIGHT2)))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isEnter :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -451,7 +699,7 @@ isEnter_impl :: PCKeyFactory -> Input.Input -> IO (Bool)
 isEnter_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).eNTER))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

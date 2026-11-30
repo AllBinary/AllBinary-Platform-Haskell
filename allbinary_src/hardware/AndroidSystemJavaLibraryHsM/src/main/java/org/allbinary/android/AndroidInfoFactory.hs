@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Build -- android.os.Build
+
+default (Int, Int64, Double)
 
 data AndroidInfoFactory = AndroidInfoFactory
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq AndroidInfoFactory where
 instance JavaObjectClass AndroidInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.AndroidInfoFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "version" AndroidInfoFactory a where
+    jfieldOf object = object.version
 
 instance_ :: AndroidInfoFactory
 {-# NOINLINE instance_ #-}
@@ -88,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (AndroidInfoFactory)
 getInstance = do
-        pure (AndroidInfoFactory.instance_)
+        jpure (AndroidInfoFactory.instance_)
 
 
 getVersion :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -99,6 +107,6 @@ getVersion_super object_ = (getVersion_impl (javaCast object_ :: AndroidInfoFact
 
 getVersion_impl :: AndroidInfoFactory -> IO (Int)
 getVersion_impl this = do
-        pure ((jget (this).version))
+        jpure ((jget (this).version))
 
 

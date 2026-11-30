@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorCacheable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified Color -- same package or java.lang
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 -- import java.awt.*
+
+default (Int, Int64, Double)
 
 -- implements CacheableInterface
 data ColorCacheable = ColorCacheable
@@ -55,6 +59,13 @@ instance Eq ColorCacheable where
 instance JavaObjectClass ColorCacheable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.ColorCacheable"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "key" ColorCacheable a where
+    jfieldOf object = object.key
+
+instance (a ~ (Color.Color)) => JavaFieldOf.JFieldOf "color" ColorCacheable a where
+    jfieldOf object = object.color
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,8 +88,6 @@ newRecord_ = do
 
 initFields_ :: ColorCacheable -> IO ()
 initFields_ this = do
-    jset this.key (javaNull)
-    jset this.color (javaNull)
     pure ()
 
 new_1 :: (JavaObjectClass o1) => o1 -> IO ColorCacheable
@@ -105,7 +114,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: ColorCacheable))
 
 getKey_impl :: ColorCacheable -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget (this).key)))
+        jpure ((jtoObject (jget (this).key)))
 
 
 getColor :: (JavaObjectClass this_) => this_ -> IO (Color.Color)
@@ -116,7 +125,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: ColorCacheable))
 
 getColor_impl :: ColorCacheable -> IO (Color.Color)
 getColor_impl this = do
-        pure ((jget (this).color))
+        jpure ((jget (this).color))
 
 
 setColor :: (JavaObjectClass this_) => this_ -> Color.Color -> IO (())

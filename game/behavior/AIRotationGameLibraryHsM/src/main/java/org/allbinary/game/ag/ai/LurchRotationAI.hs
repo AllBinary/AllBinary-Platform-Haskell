@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai
 module LurchRotationAI (module LurchRotationAI, module LurchAI) where
 
-import LurchAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, reverse, reverse_super, reverse_impl, update, update_super, update_impl, rotationAnimationInterface)
+import LurchAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, reverse, reverse_super, reverse_impl, update, update_super, update_impl, rotationAnimationInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified GameInput -- org.allbinary.game.input.GameInput
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified AngleIncrementInfo -- org.allbinary.math.AngleIncrementInfo
 
+default (Int, Int64, Double)
+
 data LurchRotationAI = LurchRotationAI
     { header_ :: JavaHeader
     , base :: LurchAI.LurchAI
@@ -59,6 +63,13 @@ instance Eq LurchRotationAI where
 instance JavaObjectClass LurchRotationAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.LurchRotationAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (LurchAI.LurchAI) a => JavaFieldOf.JFieldOf n LurchRotationAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "rotationAnimationInterface" LurchRotationAI a where
+    jfieldOf object = object.rotationAnimationInterface
 
 newRecord_ :: IO LurchRotationAI
 newRecord_ = do
@@ -73,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: LurchRotationAI -> IO ()
 initFields_ this = do
-    jset this.rotationAnimationInterface (javaNull)
     pure ()
 
 new_2 :: AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO LurchRotationAI
@@ -87,7 +97,7 @@ init_2 this ownerLayerInterface gameInput = do
         LurchAI.init_2 this.base (ownerLayerInterface) (gameInput)
         initFields_ this
         pure () -- super(...) is in the record above
-        let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (LurchAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+        rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (LurchAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: IndexedAnimation.IndexedAnimation) (RotationAnimationInterfaceCompositeInterface.getRotationAnimationInterface rotationAnimationInterfaceCompositeInterface))
         jset (this).rotationAnimationInterface (assignedValue)
         Control.Monad.void (LurchRotationAI.update this)
@@ -115,15 +125,15 @@ update_super object_ = (update_impl (javaCast object_ :: LurchRotationAI))
 
 update_impl :: LurchRotationAI -> IO (())
 update_impl this = do
-        if ((jget (this).base.currentRelativeAngle) == 0) then do
-            let rotationAnimationInterface = (javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface)
+        if ((jget (JavaFieldOf.jfieldOf @"currentRelativeAngle" (this))) == 0) then do
+            rotationAnimationInterface <- jpure ((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface))
             angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jio (RotationAnimationInterface.getAngleInfoP rotationAnimationInterface))))
-            let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (LurchAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+            rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (LurchAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
             Control.Monad.void (RotationAnimationInterfaceCompositeInterface.setFrame rotationAnimationInterfaceCompositeInterface (jget (angleIncrementInfo).rIGHT_FRAME))
-        else when ((jget (this).base.currentRelativeAngle) == 180) $ do
-            let rotationAnimationInterface = (javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface)
+        else when ((jget (JavaFieldOf.jfieldOf @"currentRelativeAngle" (this))) == 180) $ do
+            rotationAnimationInterface <- jpure ((javaCast (jget (this).rotationAnimationInterface) :: RotationAnimationInterface.RotationAnimationInterface))
             angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jio (RotationAnimationInterface.getAngleInfoP rotationAnimationInterface))))
-            let rotationAnimationInterfaceCompositeInterface = (javaCast (jio (LurchAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface)
+            rotationAnimationInterfaceCompositeInterface <- jpure ((javaCast (jio (LurchAI.getOwnerLayerInterface this)) :: RotationAnimationInterfaceCompositeInterface.RotationAnimationInterfaceCompositeInterface))
             Control.Monad.void (RotationAnimationInterfaceCompositeInterface.setFrame rotationAnimationInterfaceCompositeInterface (jget (angleIncrementInfo).lEFT_FRAME))
         pure ()
 

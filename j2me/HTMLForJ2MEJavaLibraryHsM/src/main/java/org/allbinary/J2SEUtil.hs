@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module J2SEUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified HashMap -- java.util.HashMap
 import qualified Map -- java.util.Map
 import qualified Set -- java.util.Set
 
+default (Int, Int64, Double)
+
 data J2SEUtil = J2SEUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq J2SEUtil where
 instance JavaObjectClass J2SEUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.J2SEUtil"
 
 instance_ :: J2SEUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +95,7 @@ init_ this = do
 
 getInstance :: IO (J2SEUtil)
 getInstance = do
-        pure (J2SEUtil.instance_)
+        jpure (J2SEUtil.instance_)
 
 
 getHashMapAsArray :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (JavaArray (Any.Any))
@@ -102,7 +107,7 @@ getHashMapAsArray_super object_ a1 = (getHashMapAsArray_impl (javaCast object_ :
 getHashMapAsArray_impl :: J2SEUtil -> HashMap.HashMap -> IO (JavaArray (Any.Any))
 getHashMapAsArray_impl this hashMap = do
         objectArray <- (Set.toArray ((jio (HashMap.keySet hashMap))))
-        pure (objectArray)
+        jpure (objectArray)
 
 
 getMapAsArray :: (JavaObjectClass this_) => this_ -> Map.Map -> IO (JavaArray (Any.Any))
@@ -114,7 +119,7 @@ getMapAsArray_super object_ a1 = (getMapAsArray_impl (javaCast object_ :: J2SEUt
 getMapAsArray_impl :: J2SEUtil -> Map.Map -> IO (JavaArray (Any.Any))
 getMapAsArray_impl this map = do
         objectArray <- (Set.toArray ((jio (Map.keySet map))))
-        pure (objectArray)
+        jpure (objectArray)
 
 
 getSetAsArray :: (JavaObjectClass this_) => this_ -> Set.Set -> IO (JavaArray (Any.Any))
@@ -126,6 +131,6 @@ getSetAsArray_super object_ a1 = (getSetAsArray_impl (javaCast object_ :: J2SEUt
 getSetAsArray_impl :: J2SEUtil -> Set.Set -> IO (JavaArray (Any.Any))
 getSetAsArray_impl this set = do
         objectArray <- (Set.toArray set)
-        pure (objectArray)
+        jpure (objectArray)
 
 

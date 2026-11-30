@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorRange where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 -- import java.awt.*
 import qualified ColorRangeInterface
+
+default (Int, Int64, Double)
 
 -- implements ColorRangeInterface
 data ColorRange = ColorRange
@@ -60,6 +64,25 @@ instance Eq ColorRange where
 instance JavaObjectClass ColorRange where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.analysis.ColorRange"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minRed" ColorRange a where
+    jfieldOf object = object.minRed
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxRed" ColorRange a where
+    jfieldOf object = object.maxRed
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minGreen" ColorRange a where
+    jfieldOf object = object.minGreen
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxGreen" ColorRange a where
+    jfieldOf object = object.maxGreen
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minBlue" ColorRange a where
+    jfieldOf object = object.minBlue
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxBlue" ColorRange a where
+    jfieldOf object = object.maxBlue
 
 newRecord_ :: IO ColorRange
 newRecord_ = do
@@ -91,12 +114,6 @@ newRecord_ = do
 
 initFields_ :: ColorRange -> IO ()
 initFields_ this = do
-    jset this.minRed (0)
-    jset this.maxRed (0)
-    jset this.minGreen (0)
-    jset this.maxGreen (0)
-    jset this.minBlue (0)
-    jset this.maxBlue (0)
     pure ()
 
 new_ :: IO ColorRange
@@ -125,7 +142,7 @@ getMinRed_super object_ = (getMinRed_impl (javaCast object_ :: ColorRange))
 
 getMinRed_impl :: ColorRange -> IO (Int)
 getMinRed_impl this = do
-        pure ((jget (this).minRed))
+        jpure ((jget (this).minRed))
 
 
 setMinRed :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -148,7 +165,7 @@ getMaxRed_super object_ = (getMaxRed_impl (javaCast object_ :: ColorRange))
 
 getMaxRed_impl :: ColorRange -> IO (Int)
 getMaxRed_impl this = do
-        pure ((jget (this).maxRed))
+        jpure ((jget (this).maxRed))
 
 
 setMaxRed :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -171,7 +188,7 @@ getMinGreen_super object_ = (getMinGreen_impl (javaCast object_ :: ColorRange))
 
 getMinGreen_impl :: ColorRange -> IO (Int)
 getMinGreen_impl this = do
-        pure ((jget (this).minGreen))
+        jpure ((jget (this).minGreen))
 
 
 setMinGreen :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -194,7 +211,7 @@ getMaxGreen_super object_ = (getMaxGreen_impl (javaCast object_ :: ColorRange))
 
 getMaxGreen_impl :: ColorRange -> IO (Int)
 getMaxGreen_impl this = do
-        pure ((jget (this).maxGreen))
+        jpure ((jget (this).maxGreen))
 
 
 setMaxGreen :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -217,7 +234,7 @@ getMinBlue_super object_ = (getMinBlue_impl (javaCast object_ :: ColorRange))
 
 getMinBlue_impl :: ColorRange -> IO (Int)
 getMinBlue_impl this = do
-        pure ((jget (this).minBlue))
+        jpure ((jget (this).minBlue))
 
 
 setMinBlue :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -240,7 +257,7 @@ getMaxBlue_super object_ = (getMaxBlue_impl (javaCast object_ :: ColorRange))
 
 getMaxBlue_impl :: ColorRange -> IO (Int)
 getMaxBlue_impl this = do
-        pure ((jget (this).maxBlue))
+        jpure ((jget (this).maxBlue))
 
 
 setMaxBlue :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -265,9 +282,9 @@ isInRange_impl :: ColorRange -> Color.Color -> IO (Bool)
 isInRange_impl this color = do
     javaCatchReturn $ do
         if (((((((jio (Color.getRed color)) >= (jio (ColorRange.getMinRed this))) && ((jio (Color.getRed color)) <= (jio (ColorRange.getMaxRed this)))) && ((jio (Color.getGreen color)) >= (jio (ColorRange.getMinGreen this)))) && ((jio (Color.getGreen color)) <= (jio (ColorRange.getMaxGreen this)))) && ((jio (Color.getBlue color)) >= (jio (ColorRange.getMinBlue this)))) && ((jio (Color.getBlue color)) <= (jio (ColorRange.getMaxBlue this)))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

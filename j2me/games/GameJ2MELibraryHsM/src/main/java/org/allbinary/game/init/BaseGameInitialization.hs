@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseGameInitialization where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,6 +57,8 @@ import qualified CancelTouchButtonInputFactory -- org.allbinary.input.motion.but
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified GameInitializationInterface
 
+default (Int, Int64, Double)
+
 -- implements GameInitializationInterface
 data BaseGameInitialization = BaseGameInitialization
     { header_ :: JavaHeader
@@ -81,6 +85,34 @@ instance Eq BaseGameInitialization where
 instance JavaObjectClass BaseGameInitialization where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.init.BaseGameInitialization"
+
+instance (a ~ (JavaArray (ResourceInitialization.ResourceInitialization))) => JavaFieldOf.JFieldOf "resourceInitializationArray" BaseGameInitialization a where
+    jfieldOf object = object.resourceInitializationArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "portion" BaseGameInitialization a where
+    jfieldOf object = object.portion
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" BaseGameInitialization a where
+    jfieldOf object = object.initialized
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "eARLY_RESOURCES" BaseGameInitialization a where
+    jfieldOf object = object.eARLY_RESOURCES
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gAME_RESOURCES" BaseGameInitialization a where
+    jfieldOf object = object.gAME_RESOURCES
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "eARLY_CHANGABLE_RESOURCES" BaseGameInitialization a where
+    jfieldOf object = object.eARLY_CHANGABLE_RESOURCES
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gAME_CHANGABLE_RESOURCES" BaseGameInitialization a where
+    jfieldOf object = object.gAME_CHANGABLE_RESOURCES
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "gameInitialized" BaseGameInitialization a where
+    jfieldOf object = object.gameInitialized
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "allLoaded" BaseGameInitialization a where
+    jfieldOf object = object.allLoaded
 
 nULL_BASE_GAME_INITIALIZATION :: BaseGameInitialization
 {-# NOINLINE nULL_BASE_GAME_INITIALIZATION #-}
@@ -122,15 +154,10 @@ newRecord_ = do
 
 initFields_ :: BaseGameInitialization -> IO ()
 initFields_ this = do
-    jset this.resourceInitializationArray (javaNull)
-    jset this.portion (0)
-    jset this.initialized (False)
     jset this.eARLY_RESOURCES (0)
     jset this.gAME_RESOURCES (1)
     jset this.eARLY_CHANGABLE_RESOURCES (2)
     jset this.gAME_CHANGABLE_RESOURCES (3)
-    jset this.gameInitialized (False)
-    jset this.allLoaded (False)
     pure ()
 
 new_2 :: JavaArray (ResourceInitialization.ResourceInitialization) -> Int -> IO BaseGameInitialization
@@ -186,7 +213,7 @@ init_impl :: BaseGameInitialization -> AbeClientInformationInterface.AbeClientIn
 init_impl this abeClientInformation commandListener level = do
         resourceLoadingLevelFactory <- (ResourceLoadingLevelFactory.getInstance)
         when ((Prelude.not (jio (BaseGameInitialization.isInitialized this))) && (((level == (jio (ResourceLoadingLevel.getLevel ((jget (resourceLoadingLevelFactory).lOAD_ALL))))) || (level == (jio (ResourceLoadingLevel.getLevel ((jget (resourceLoadingLevelFactory).lOAD_EARLY)))))))) $ do
-            localPortion <- newIORef (40 :: Int)
+            localPortion <- newIORef =<< jpure (40 :: Int)
             when (level == (jio (ResourceLoadingLevel.getLevel ((jget (resourceLoadingLevelFactory).lOAD_EARLY))))) $ do
                 jset localPortion (8)
             Control.Monad.void (BaseGameInitialization.setInitialized this True)
@@ -241,10 +268,10 @@ resourceAnimationChange_impl this = do
         changedGameFeatureListener <- (ChangedGameFeatureListener.getInstance)
         gameConfigurationCentral <- (GameConfigurationCentral.getInstance)
         when (jio (ChangedGameFeatureListener.isChangedGameConfiguration changedGameFeatureListener (jget (gameConfigurationCentral).sCALE))) $ do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         when (jio (ChangedGameFeatureListener.isChangedFeature ((jio (ChangedGameFeatureListener.getInstance))) (jget ((jio (MainFeatureFactory.getInstance))).sTATIC))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 clearResources :: (JavaObjectClass this_) => this_ -> IO (())
@@ -283,7 +310,7 @@ isGameInitialized_super object_ = (isGameInitialized_impl (javaCast object_ :: B
 
 isGameInitialized_impl :: BaseGameInitialization -> IO (Bool)
 isGameInitialized_impl this = do
-        pure ((jget (this).gameInitialized))
+        jpure ((jget (this).gameInitialized))
 
 
 getPortion :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -294,7 +321,7 @@ getPortion_super object_ = (getPortion_impl (javaCast object_ :: BaseGameInitial
 
 getPortion_impl :: BaseGameInitialization -> IO (Int)
 getPortion_impl this = do
-        pure ((jget (this).portion))
+        jpure ((jget (this).portion))
 
 
 setInitialized :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -317,6 +344,6 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: BaseGameI
 
 isInitialized_impl :: BaseGameInitialization -> IO (Bool)
 isInitialized_impl this = do
-        pure ((jget (this).initialized))
+        jpure ((jget (this).initialized))
 
 

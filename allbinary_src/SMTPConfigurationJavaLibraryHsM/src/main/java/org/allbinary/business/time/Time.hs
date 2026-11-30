@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Time where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data Time = Time
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq Time where
 instance JavaObjectClass Time where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.time.Time"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "timeLong" Time a where
+    jfieldOf object = object.timeLong
 
 newRecord_ :: IO Time
 newRecord_ = do
@@ -63,7 +71,6 @@ newRecord_ = do
 
 initFields_ :: Time -> IO ()
 initFields_ this = do
-    jset this.timeLong (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -114,7 +121,7 @@ getLong_super object_ = (getLong_impl (javaCast object_ :: Time))
 
 getLong_impl :: Time -> IO (Int64)
 getLong_impl this = do
-        pure ((jget (this).timeLong))
+        jpure ((jget (this).timeLong))
 
 
 getlong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -125,7 +132,7 @@ getlong_super object_ = (getlong_impl (javaCast object_ :: Time))
 
 getlong_impl :: Time -> IO (Int64)
 getlong_impl this = do
-        pure ((jget (this).timeLong))
+        jpure ((jget (this).timeLong))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -136,6 +143,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: Time))
 
 toString_impl :: Time -> IO (String)
 toString_impl this = do
-        pure ((javaToString (jio (Time.getLong this))))
+        jpure ((javaToString (jio (Time.getLong this))))
 
 

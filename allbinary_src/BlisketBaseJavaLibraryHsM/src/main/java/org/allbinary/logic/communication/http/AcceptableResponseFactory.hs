@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AcceptableResponseFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AcceptableResponse -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data AcceptableResponseFactory = AcceptableResponseFactory
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq AcceptableResponseFactory where
 instance JavaObjectClass AcceptableResponseFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.AcceptableResponseFactory"
+
+instance (a ~ (AcceptableResponse.AcceptableResponse)) => JavaFieldOf.JFieldOf "hTML" AcceptableResponseFactory a where
+    jfieldOf object = object.hTML
+
+instance (a ~ (AcceptableResponse.AcceptableResponse)) => JavaFieldOf.JFieldOf "wML" AcceptableResponseFactory a where
+    jfieldOf object = object.wML
+
+instance (a ~ (AcceptableResponse.AcceptableResponse)) => JavaFieldOf.JFieldOf "vXML" AcceptableResponseFactory a where
+    jfieldOf object = object.vXML
 
 instance_ :: AcceptableResponseFactory
 {-# NOINLINE instance_ #-}
@@ -93,6 +107,6 @@ init_ this = do
 
 getInstance :: IO (AcceptableResponseFactory)
 getInstance = do
-        pure (AcceptableResponseFactory.instance_)
+        jpure (AcceptableResponseFactory.instance_)
 
 

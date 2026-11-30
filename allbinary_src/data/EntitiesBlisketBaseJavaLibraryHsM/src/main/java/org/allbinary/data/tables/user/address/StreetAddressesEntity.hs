@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.data.tables.user.address
 module StreetAddressesEntity (module StreetAddressesEntity, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, remove, remove_super, remove_impl, add, add_super, add_impl, add_2, add_2_super, add_2_impl, add, update, update_super, update_impl, getLastId, getLastId_super, getLastId_impl, get, get_super, get_impl, get_1, get_1_super, get_1_impl, get, getDefault, getDefault_super, getDefault_impl, setDefault, setDefault_super, setDefault_impl, getUserName, getUserName_super, getUserName_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, drop, drop_super, drop_impl, dropTable, dropTable_super, dropTable_impl, logUtil, userName)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, remove, remove_super, remove_impl, add_j1, add_j1_super, add_j1_impl, add, add_j2, add_j2_super, add_j2_impl, add, update, update_super, update_impl, getLastId, getLastId_super, getLastId_impl, get_j0, get_j0_super, get_j0_impl, get, get_j1, get_j1_super, get_j1_impl, get, getDefault, getDefault_super, getDefault_impl, setDefault, setDefault_super, setDefault_impl, getUserName, getUserName_super, getUserName_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, drop, drop_super, drop_impl, dropTable, dropTable_super, dropTable_impl, logUtil, userName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,7 +56,11 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbSqlBean -- org.allbinary.logic.communication.sql.AbSqlBean
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified StreetAddressesEntityInterface
+
+default (Int, Int64, Double)
 
 -- implements StreetAddressesEntityInterface
 data StreetAddressesEntity = StreetAddressesEntity
@@ -76,6 +82,16 @@ instance Eq StreetAddressesEntity where
 instance JavaObjectClass StreetAddressesEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.address.StreetAddressesEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n StreetAddressesEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StreetAddressesEntity a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" StreetAddressesEntity a where
+    jfieldOf object = object.userName
 
 newRecord_ :: IO StreetAddressesEntity
 newRecord_ = do
@@ -87,17 +103,17 @@ newRecord_ = do
     jregisterLevel header_ this
     StreetAddressesEntityInterface.registerInterface_ header_
     jregisterMethod header_ "remove" (\() -> remove_impl this)
-    jregisterMethod header_ "add" (\() -> add_impl this)
-    jregisterMethod header_ "add_2" (\() -> add_2_impl this)
+    jregisterMethod header_ "add" (\() -> add_j1_impl this)
+    jregisterMethod header_ "add_2" (\() -> add_j2_impl this)
     jregisterMethod header_ "update" (\() -> update_impl this)
     jregisterMethod header_ "getLastId" (\() -> getLastId_impl this)
-    jregisterMethod header_ "get" (\() -> get_impl this)
-    jregisterMethod header_ "get_1" (\() -> get_1_impl this)
+    jregisterMethod header_ "get" (\() -> get_j0_impl this)
+    jregisterMethod header_ "get_1" (\() -> get_j1_impl this)
     jregisterMethod header_ "getDefault" (\() -> getDefault_impl this)
     jregisterMethod header_ "setDefault" (\() -> setDefault_impl this)
     jregisterMethod header_ "getUserName" (\() -> getUserName_impl this)
     jregisterMethod header_ "createTableStatement" (\() -> createTableStatement_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     jregisterMethod header_ "drop" (\() -> drop_impl this)
     jregisterMethod header_ "dropTable" (\() -> dropTable_impl this)
     pure this
@@ -105,7 +121,6 @@ newRecord_ = do
 initFields_ :: StreetAddressesEntity -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.userName (javaNull)
     pure ()
 
 new_ :: IO StreetAddressesEntity
@@ -144,42 +159,42 @@ remove_super object_ a1 = (remove_impl (javaCast object_ :: StreetAddressesEntit
 
 remove_impl :: StreetAddressesEntity -> Int -> IO (())
 remove_impl this index = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "remove" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "remove" e)
             ) $ do
             whereHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put whereHashMap (UserData.uSERNAME) (jget (this).userName))
             Control.Monad.void (HashMap.put whereHashMap (StreetAddressData.iD) (javaCast (javaToString index) :: String))
-            Control.Monad.void (AbSqlBean.deleteWhere_1_super this.base whereHashMap)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "remove")
+            Control.Monad.void (AbSqlBean.deleteWhere_j1_super this.base whereHashMap)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "remove")
         pure ()
 
 
-add :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> IO (())
-add object_ a1 = jmethod object_ "add" (\() -> (add_impl (javaCast object_ :: StreetAddressesEntity))) () a1
+add_j1 :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> IO (())
+add_j1 object_ a1 = jmethod object_ "add" (\() -> (add_j1_impl (javaCast object_ :: StreetAddressesEntity))) () a1
 
-add_super :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> IO (())
-add_super object_ a1 = (add_impl (javaCast object_ :: StreetAddressesEntity)) a1
+add_j1_super :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> IO (())
+add_j1_super object_ a1 = (add_j1_impl (javaCast object_ :: StreetAddressesEntity)) a1
 
-add_impl :: StreetAddressesEntity -> StreetAddress.StreetAddress -> IO (())
-add_impl this address = do
-        Control.Monad.void (StreetAddressesEntity.add_2 this address (jget ((jio (TableDataFactory.getInstance))).iNTEGER_MAX_VALUE_STRING))
+add_j1_impl :: StreetAddressesEntity -> StreetAddress.StreetAddress -> IO (())
+add_j1_impl this address = do
+        Control.Monad.void (StreetAddressesEntity.add_j2 this address (jget ((jio (TableDataFactory.getInstance))).iNTEGER_MAX_VALUE_STRING))
         pure ()
 
 
-add_2 :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> String -> IO (())
-add_2 object_ a1 a2 = jmethod object_ "add_2" (\() -> (add_2_impl (javaCast object_ :: StreetAddressesEntity))) () a1 a2
+add_j2 :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> String -> IO (())
+add_j2 object_ a1 a2 = jmethod object_ "add_2" (\() -> (add_j2_impl (javaCast object_ :: StreetAddressesEntity))) () a1 a2
 
-add_2_super :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> String -> IO (())
-add_2_super object_ a1 a2 = (add_2_impl (javaCast object_ :: StreetAddressesEntity)) a1 a2
+add_j2_super :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> String -> IO (())
+add_j2_super object_ a1 a2 = (add_j2_impl (javaCast object_ :: StreetAddressesEntity)) a1 a2
 
-add_2_impl :: StreetAddressesEntity -> StreetAddress.StreetAddress -> String -> IO (())
-add_2_impl this address index = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "add" e)
+add_j2_impl :: StreetAddressesEntity -> StreetAddress.StreetAddress -> String -> IO (())
+add_j2_impl this address index = do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "add" e)
             ) $ do
             values <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (BasicArrayList.add values index)
@@ -196,9 +211,17 @@ add_2_impl this address index = do
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (AbSqlBean.insert_super this.base values)
             Control.Monad.void (StreetAddressesEntity.setDefault this (jio (StreetAddressesEntity.getLastId this)))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "add")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "add")
         pure ()
+
+-- The Java overloads of add by their parameter count
+class JArity_StreetAddressesEntity_add f_ where
+    add :: f_
+instance (JavaObjectClass this_, a1 ~ (StreetAddress.StreetAddress), r_ ~ (())) => JArity_StreetAddressesEntity_add (this_ -> a1 -> IO r_) where
+    add = add_j1
+instance (JavaObjectClass this_, a1 ~ (StreetAddress.StreetAddress), a2 ~ (String), r_ ~ (())) => JArity_StreetAddressesEntity_add (this_ -> a1 -> a2 -> IO r_) where
+    add = add_j2
 
 
 update :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> IO (())
@@ -209,18 +232,18 @@ update_super object_ a1 = (update_impl (javaCast object_ :: StreetAddressesEntit
 
 update_impl :: StreetAddressesEntity -> StreetAddress.StreetAddress -> IO (())
 update_impl this address = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "add" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "add" e)
             ) $ do
             addressHashMap <- (StreetAddress.toHashMap address)
             whereKeyValuePairs <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put whereKeyValuePairs (StreetAddressData.iD) (jio (StreetAddress.getId address)))
             Control.Monad.void (HashMap.put whereKeyValuePairs (UserData.uSERNAME) (jget (this).userName))
-            Control.Monad.void (AbSqlBean.updateWhere_2_super this.base whereKeyValuePairs addressHashMap)
+            Control.Monad.void (AbSqlBean.updateWhere_j2_super this.base whereKeyValuePairs addressHashMap)
             Control.Monad.void (StreetAddressesEntity.setDefault this (jio (StreetAddress.getId address)))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "update")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "update")
         pure ()
 
 
@@ -235,45 +258,46 @@ getLastId_impl this = do
         (AbSqlBean.getLargestIntegerInColumnWhere_super this.base (StreetAddressData.iD) (UserData.uSERNAME) (jget this.userName))
 
 
-get :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
-get object_ = jmethod object_ "get" (\() -> (get_impl (javaCast object_ :: StreetAddressesEntity))) ()
+get_j0 :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
+get_j0 object_ = jmethod object_ "get" (\() -> (get_j0_impl (javaCast object_ :: StreetAddressesEntity))) ()
 
-get_super :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
-get_super object_ = (get_impl (javaCast object_ :: StreetAddressesEntity))
+get_j0_super :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
+get_j0_super object_ = (get_j0_impl (javaCast object_ :: StreetAddressesEntity))
 
-get_impl :: StreetAddressesEntity -> IO (BasicArrayList.BasicArrayList)
-get_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this (jget ((jget (this).base.base.base.base.base.commonStrings)).gET) e)
-            pure (javaNull)
+get_j0_impl :: StreetAddressesEntity -> IO (BasicArrayList.BasicArrayList)
+get_j0_impl this = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET) e)
+            javaReturn ((javaNull :: BasicArrayList.BasicArrayList))
             ) $ do
             streetAddressVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             keyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put keyAndValue (UserData.uSERNAME) (jget (this).userName))
-            addressList <- (AbSqlBean.getRows_super this.base keyAndValue)
+            addressList <- (AbSqlBean.getRows_j1_super this.base keyAndValue)
             size <- (BasicArrayList.size addressList)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let addressHashMap = (javaCast (jio (BasicArrayList.get addressList index)) :: HashMap.HashMap)
+                addressHashMap <- jpure ((javaCast (jio (BasicArrayList.get addressList index)) :: HashMap.HashMap))
                 streetAddress <- (StreetAddress.new_1 addressHashMap)
                 when (streetAddress /= javaNull) $ do
                     Control.Monad.void (BasicArrayList.add streetAddressVector streetAddress)
-            pure (streetAddressVector)
+            javaReturn (streetAddressVector)
 
 
-get_1 :: (JavaObjectClass this_) => this_ -> Int -> IO (StreetAddress.StreetAddress)
-get_1 object_ a1 = jmethod object_ "get_1" (\() -> (get_1_impl (javaCast object_ :: StreetAddressesEntity))) () a1
+get_j1 :: (JavaObjectClass this_) => this_ -> Int -> IO (StreetAddress.StreetAddress)
+get_j1 object_ a1 = jmethod object_ "get_1" (\() -> (get_j1_impl (javaCast object_ :: StreetAddressesEntity))) () a1
 
-get_1_super :: (JavaObjectClass this_) => this_ -> Int -> IO (StreetAddress.StreetAddress)
-get_1_super object_ a1 = (get_1_impl (javaCast object_ :: StreetAddressesEntity)) a1
+get_j1_super :: (JavaObjectClass this_) => this_ -> Int -> IO (StreetAddress.StreetAddress)
+get_j1_super object_ a1 = (get_j1_impl (javaCast object_ :: StreetAddressesEntity)) a1
 
-get_1_impl :: StreetAddressesEntity -> Int -> IO (StreetAddress.StreetAddress)
-get_1_impl this index = do
+get_j1_impl :: StreetAddressesEntity -> Int -> IO (StreetAddress.StreetAddress)
+get_j1_impl this index = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this (jget ((jget (this).base.base.base.base.base.commonStrings)).gET) e)
-            pure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET) e)
+            javaReturn ((javaNull :: StreetAddress.StreetAddress))
             ) $ do
             keyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put keyAndValue (UserData.uSERNAME) (jget (this).userName))
@@ -282,7 +306,15 @@ get_1_impl this index = do
             if (addressHashMap /= javaNull) then do
                 javaReturn =<< (StreetAddress.new_1 addressHashMap)
             else do
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: StreetAddress.StreetAddress))
+
+-- The Java overloads of get by their parameter count
+class JArity_StreetAddressesEntity_get f_ where
+    get :: f_
+instance (JavaObjectClass this_, r_ ~ (BasicArrayList.BasicArrayList)) => JArity_StreetAddressesEntity_get (this_ -> IO r_) where
+    get = get_j0
+instance (JavaObjectClass this_, a1 ~ (Int), r_ ~ (StreetAddress.StreetAddress)) => JArity_StreetAddressesEntity_get (this_ -> a1 -> IO r_) where
+    get = get_j1
 
 
 getDefault :: (JavaObjectClass this_) => this_ -> IO (StreetAddress.StreetAddress)
@@ -294,10 +326,10 @@ getDefault_super object_ = (getDefault_impl (javaCast object_ :: StreetAddresses
 getDefault_impl :: StreetAddressesEntity -> IO (StreetAddress.StreetAddress)
 getDefault_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "getDefault" e)
-            pure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "getDefault" e)
+            javaReturn ((javaNull :: StreetAddress.StreetAddress))
             ) $ do
             addressHashMap <- newIORef =<< (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             updateKeyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
@@ -307,13 +339,13 @@ getDefault_impl this = do
             jset addressHashMap (assignedValue)
             if ((jget addressHashMap) /= javaNull) then do
                 streetAddress <- (StreetAddress.new_1 (jget addressHashMap))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "getDefault")
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "getDefault")
                 javaReturn (streetAddress)
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "No Default Address Found" this "getDefault")
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: StreetAddress.StreetAddress))
 
 
 setDefault :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -324,9 +356,9 @@ setDefault_super object_ a1 = (setDefault_impl (javaCast object_ :: StreetAddres
 
 setDefault_impl :: StreetAddressesEntity -> String -> IO (())
 setDefault_impl this value = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "setShippingAddress" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "setShippingAddress" e)
             ) $ do
             updateKeyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             whereKeyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
@@ -335,12 +367,12 @@ setDefault_impl this value = do
             when (streetAddress /= javaNull) $ do
                 Control.Monad.void (HashMap.put updateKeyAndValue (StreetAddressData.dEFAULT) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
                 Control.Monad.void (HashMap.put whereKeyAndValue (StreetAddressData.iD) (jio (StreetAddress.getId streetAddress)))
-                Control.Monad.void (AbSqlBean.updateWhere_2_super this.base whereKeyAndValue updateKeyAndValue)
+                Control.Monad.void (AbSqlBean.updateWhere_j2_super this.base whereKeyAndValue updateKeyAndValue)
             Control.Monad.void (HashMap.put whereKeyAndValue (StreetAddressData.iD) value)
             Control.Monad.void (HashMap.put updateKeyAndValue (StreetAddressData.dEFAULT) (StreetAddressData.dEFAULT))
-            Control.Monad.void (AbSqlBean.updateWhere_2_super this.base whereKeyAndValue updateKeyAndValue)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "setDefault")
+            Control.Monad.void (AbSqlBean.updateWhere_j2_super this.base whereKeyAndValue updateKeyAndValue)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "setDefault")
         pure ()
 
 
@@ -352,7 +384,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: StreetAddress
 
 getUserName_impl :: StreetAddressesEntity -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 createTableStatement :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -364,12 +396,12 @@ createTableStatement_super object_ = (createTableStatement_impl (javaCast object
 createTableStatement_impl :: StreetAddressesEntity -> IO (String)
 createTableStatement_impl this = do
         stringBuffer <- (StringMaker.new_)
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_TABLE)))) (jio (AbSqlBean.getTableName this))))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).sTART)))) (StreetAddressData.iD)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL)))) (UserData.uSERNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (StreetAddressData.dEFAULT)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (StreetAddressData.nAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (StreetAddressData.sTREET)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (StreetAddressData.cITY)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (StreetAddressData.sTATE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (StreetAddressData.cODE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (StreetAddressData.cOUNTRY)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (jget ((jio (EntryData.getInstance))).tIMECREATED)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).pRIMARY_KEY)))) (StreetAddressData.iD)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).eND))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).cREATE_TABLE)))) (jio (AbSqlBean.getTableName this))))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).sTART)))) (StreetAddressData.iD)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL)))) (UserData.uSERNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (StreetAddressData.dEFAULT)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (StreetAddressData.nAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (StreetAddressData.sTREET)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (StreetAddressData.cITY)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (StreetAddressData.sTATE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (StreetAddressData.cODE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (StreetAddressData.cOUNTRY)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (jget ((jio (EntryData.getInstance))).tIMECREATED)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).pRIMARY_KEY)))) (StreetAddressData.iD)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).eND))
         (StringMaker.toString stringBuffer)
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: StreetAddressesEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: StreetAddressesEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: StreetAddressesEntity))

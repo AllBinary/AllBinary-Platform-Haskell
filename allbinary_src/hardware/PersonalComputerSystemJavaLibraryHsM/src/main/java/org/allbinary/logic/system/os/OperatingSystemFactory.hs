@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OperatingSystemFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified SolarisOperatingSystemFactory -- org.allbinary.logic.system.os.
 import qualified WindowsOperatingSystemFactory -- org.allbinary.logic.system.os.windows.WindowsOperatingSystemFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data OperatingSystemFactory = OperatingSystemFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -68,6 +72,19 @@ instance Eq OperatingSystemFactory where
 instance JavaObjectClass OperatingSystemFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.OperatingSystemFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OperatingSystemFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" OperatingSystemFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GenericOperatingSystem.GenericOperatingSystem)) => JavaFieldOf.JFieldOf "genericOperatingSystem" OperatingSystemFactory a where
+    jfieldOf object = object.genericOperatingSystem
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasDetected" OperatingSystemFactory a where
+    jfieldOf object = object.hasDetected
 
 instance_ :: OperatingSystemFactory
 {-# NOINLINE instance_ #-}
@@ -102,7 +119,7 @@ initFields_ this = do
 
 getInstance :: IO (OperatingSystemFactory)
 getInstance = do
-        pure (OperatingSystemFactory.instance_)
+        jpure (OperatingSystemFactory.instance_)
 
 new_ :: IO OperatingSystemFactory
 new_ = do
@@ -125,10 +142,11 @@ getOperatingSystemInstance_super object_ = (getOperatingSystemInstance_impl (jav
 
 getOperatingSystemInstance_impl :: OperatingSystemFactory -> IO (GenericOperatingSystem.GenericOperatingSystem)
 getOperatingSystemInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).fACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).gET_INSTANCE) e)
-            pure (NoOperatingSystem.nO_OPERATING_SYSTEM)
+            javaReturn (NoOperatingSystem.nO_OPERATING_SYSTEM)
             ) $ do
             operatingSystems <- (OperatingSystems.getInstance)
             systemProperties <- (SystemProperties.getInstance)
@@ -158,6 +176,6 @@ getOperatingSystemInstance_impl this = do
                 log <- (LogFactory.getInstanceF (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "OperatingSystem Info: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget (this).genericOperatingSystem)))))))) this (jget ((jget (this).commonStrings)).gET_INSTANCE))
                 Control.Monad.void (putStrLn (javaToString (jio (Log.toString log))))
                 Control.Monad.void (LogUtil.putL ((jget (this).logUtil)) log)
-            pure ((jget (this).genericOperatingSystem))
+            javaReturn ((jget (this).genericOperatingSystem))
 
 

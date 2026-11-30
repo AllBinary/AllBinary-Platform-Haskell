@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Orientation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicDecimal -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data Orientation = Orientation
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq Orientation where
 instance JavaObjectClass Orientation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.Orientation"
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "yaw" Orientation a where
+    jfieldOf object = object.yaw
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "pitch" Orientation a where
+    jfieldOf object = object.pitch
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "roll" Orientation a where
+    jfieldOf object = object.roll
 
 nONE :: IORef (Orientation)
 {-# NOINLINE nONE #-}
@@ -75,9 +89,9 @@ newRecord_ = do
 
 initFields_ :: Orientation -> IO ()
 initFields_ this = do
-    jset this.yaw =<< (BasicDecimal.new_1 0)
-    jset this.pitch =<< (BasicDecimal.new_1 0)
-    jset this.roll =<< (BasicDecimal.new_1 0)
+    jset this.yaw =<< (BasicDecimal.new_1 (0 :: Int64))
+    jset this.pitch =<< (BasicDecimal.new_1 (0 :: Int64))
+    jset this.roll =<< (BasicDecimal.new_1 (0 :: Int64))
     pure ()
 
 
@@ -86,7 +100,7 @@ getInstance yaw pitch roll = do
         Control.Monad.void (BasicDecimal.setint ((jget ((jget Orientation.sINGLETON)).yaw)) yaw)
         Control.Monad.void (BasicDecimal.setint ((jget ((jget Orientation.sINGLETON)).pitch)) pitch)
         Control.Monad.void (BasicDecimal.setint ((jget ((jget Orientation.sINGLETON)).roll)) roll)
-        pure ((jget Orientation.sINGLETON))
+        jpure ((jget Orientation.sINGLETON))
 
 new_3 :: Int -> Int -> Int -> IO Orientation
 new_3 yaw pitch roll = do

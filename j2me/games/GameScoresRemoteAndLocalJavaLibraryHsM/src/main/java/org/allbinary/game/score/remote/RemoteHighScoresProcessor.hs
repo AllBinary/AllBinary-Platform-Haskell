@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RemoteHighScoresProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 import qualified RemoteHighScoresProcessorInterface
 
+default (Int, Int64, Double)
+
 -- implements RemoteHighScoresProcessorInterface
 data RemoteHighScoresProcessor = RemoteHighScoresProcessor
     { header_ :: JavaHeader
@@ -70,6 +74,16 @@ instance Eq RemoteHighScoresProcessor where
 instance JavaObjectClass RemoteHighScoresProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.remote.RemoteHighScoresProcessor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RemoteHighScoresProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" RemoteHighScoresProcessor a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (NoCrypt.NoCrypt)) => JavaFieldOf.JFieldOf "noCrypt" RemoteHighScoresProcessor a where
+    jfieldOf object = object.noCrypt
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -128,7 +142,7 @@ process_impl this remoteHighScores abeClientInformation gameInfo = do
         Control.Monad.void (ABHashtable.put hashtable (jget (displayInfoSingleton).oRIENTATION) (jio (BooleanFactory.toStringb ((jio (BooleanFactory.getInstance))) (jio (DisplayInfoSingleton.isPortrait displayInfoSingleton)))))
         Control.Monad.void (ABHashtable.put hashtable (jget ((jio (RemoteHighScoresData.getInstance))).gAME_CONFIGURATION) (jio (GameConfigurationCentral.toString ((jio (GameConfigurationCentral.getInstance))))))
         when (jget XmlRpcAbeClient.isOnline) $ do
-            let resultHashtable = (javaCast (jio (XmlRpcRemoteHighScoresClient.get ((jio (XmlRpcRemoteHighScoresClient.new_3 abeClientInformation "highscoresservicessl.php" "HighScoresService.process"))) hashtable (javaCast (jget (this).noCrypt)))) :: ABHashtable.ABHashtable)
+            resultHashtable <- jpure ((javaCast (jio (XmlRpcRemoteHighScoresClient.get ((jio (XmlRpcRemoteHighScoresClient.new_3 abeClientInformation "highscoresservicessl.php" "HighScoresService.process"))) hashtable (javaCast (jget (this).noCrypt)))) :: ABHashtable.ABHashtable))
             Control.Monad.void (RemoteHighScores.update remoteHighScores resultHashtable)
         pure ()
 

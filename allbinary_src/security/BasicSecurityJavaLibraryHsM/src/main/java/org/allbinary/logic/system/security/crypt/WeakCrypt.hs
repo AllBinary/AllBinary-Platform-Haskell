@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WeakCrypt where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AbCrypt -- org.allbinary.logic.system.security.crypt.jcehelper.
 import qualified KeySpecFactory -- org.allbinary.logic.system.security.crypt.jcehelper.KeySpecFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data WeakCrypt = WeakCrypt
     { header_ :: JavaHeader
     , tsUtil :: IORef (TsUtil.TsUtil)
@@ -57,6 +61,13 @@ instance Eq WeakCrypt where
 instance JavaObjectClass WeakCrypt where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.WeakCrypt"
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" WeakCrypt a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (AbCrypt.AbCrypt)) => JavaFieldOf.JFieldOf "abCrypt" WeakCrypt a where
+    jfieldOf object = object.abCrypt
 
 keys :: IORef (JavaArray (String))
 {-# NOINLINE keys #-}
@@ -86,7 +97,7 @@ newRecord_ = do
 initFields_ :: WeakCrypt -> IO ()
 initFields_ this = do
     jset this.tsUtil =<< (TsUtil.getInstance)
-    jset this.abCrypt =<< (AbCrypt.new_1 (jget ((jio (KeySpecFactory.getInstance))).dES))
+    jset this.abCrypt =<< (AbCrypt.new_1 (jget ((jio (KeySpecFactory.getInstance_j0))).dES))
     pure ()
 
 new_1 :: Int -> IO WeakCrypt
@@ -98,7 +109,7 @@ new_1 key = do
 init_1 :: WeakCrypt -> Int -> IO ()
 init_1 this key = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this "SuperCrypt(key)" e)
             ) $ do
@@ -114,12 +125,13 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: WeakCrypt)) a1
 
 encrypt_impl :: WeakCrypt -> String -> IO (String)
 encrypt_impl this value = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "Encrypt Failed" this "encrypt" e)
-            pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             ) $ do
             crypted <- (AbCrypt.encrypt ((jget (this).abCrypt)) (jio (TsUtil.getByteArray ((jget (this).tsUtil)) value)))
-            (DatabaseEncoder.encode crypted)
+            javaReturn =<< (DatabaseEncoder.encode crypted)
 
 
 decrypt :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -130,11 +142,12 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: WeakCrypt)) a1
 
 decrypt_impl :: WeakCrypt -> String -> IO (String)
 decrypt_impl this value = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "decrypt Failed" this "decrypt" e)
-            pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             ) $ do
             decrypted <- (AbCrypt.decrypt ((jget (this).abCrypt)) (jio (DatabaseEncoder.decode value)))
-            (jnewString decrypted)
+            javaReturn =<< (jnewString decrypted)
 
 

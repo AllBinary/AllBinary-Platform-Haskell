@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module BasicGroupItemsRequestHelper (module BasicGroupItemsRequestHelper, module ModifyTable) where
 
-import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getFormData, getFormData_super, getFormData_impl, getHashMap, getHashMap_super, getHashMap_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, update, update_super, update_impl, logUtil, basicItemData, request, id, itemOne, itemTwo, itemThree, itemFour, itemFive, itemSix, itemSeven, itemEight, itemNine, itemTen, timeEntered, lastModified)
+import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getFormData, getFormData_super, getFormData_impl, getHashMap, getHashMap_super, getHashMap_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, update, update_super, update_impl, logUtil, basicItemData, request, id, itemOne, itemTwo, itemThree, itemFour, itemFive, itemSix, itemSeven, itemEight, itemNine, itemTen, timeEntered, lastModified)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified BasicGroupItemsEntity -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -48,7 +51,11 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ModifyTable
+
+default (Int, Int64, Double)
 
 data BasicGroupItemsRequestHelper = BasicGroupItemsRequestHelper
     { header_ :: JavaHeader
@@ -83,6 +90,58 @@ instance Eq BasicGroupItemsRequestHelper where
 instance JavaObjectClass BasicGroupItemsRequestHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.BasicGroupItemsRequestHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ModifyTable.ModifyTable) a => JavaFieldOf.JFieldOf n BasicGroupItemsRequestHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemOne" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemOne
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemTwo" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemTwo
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemThree" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemThree
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemFour" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemFour
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemFive" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemFive
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemSix" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemSix
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemSeven" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemSeven
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemEight" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemEight
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemNine" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemNine
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "itemTen" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.itemTen
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeEntered" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.timeEntered
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastModified" BasicGroupItemsRequestHelper a where
+    jfieldOf object = object.lastModified
 
 newRecord_ :: IO BasicGroupItemsRequestHelper
 newRecord_ = do
@@ -117,20 +176,6 @@ initFields_ :: BasicGroupItemsRequestHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.request (javaNull)
-    jset this.id ("")
-    jset this.itemOne ("")
-    jset this.itemTwo ("")
-    jset this.itemThree ("")
-    jset this.itemFour ("")
-    jset this.itemFive ("")
-    jset this.itemSix ("")
-    jset this.itemSeven ("")
-    jset this.itemEight ("")
-    jset this.itemNine ("")
-    jset this.itemTen ("")
-    jset this.timeEntered ("")
-    jset this.lastModified ("")
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO BasicGroupItemsRequestHelper
@@ -208,7 +253,7 @@ getHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (values)
+        jpure (values)
 
 
 insert :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -219,11 +264,12 @@ insert_super object_ = (insert_impl (javaCast object_ :: BasicGroupItemsRequestH
 
 insert_impl :: BasicGroupItemsRequestHelper -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = (("Failed to insert " ++ (jget (this).id)) ++ " into items table")
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "inserts()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ((("Failed to insert " ++ (jget (this).id)) ++ " into items table"))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "inserts()" e)
+            javaReturn (error)
             ) $ do
             calendar <- (Calendar.getInstance)
             time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
@@ -242,10 +288,10 @@ insert_impl this = do
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (BasicGroupItemsEntity.insert ((jio (BasicGroupItemsEntityFactory.getBasicGroupItemsEntityInstance ((jio (BasicGroupItemsEntityFactory.getInstance)))))) values)
-            let success = (("Successfully inserted " ++ (jget (this).id)) ++ " into items table")
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ((("Successfully inserted " ++ (jget (this).id)) ++ " into items table"))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "insert()")
-            pure (success)
+            javaReturn (success)
 
 
 delete :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -256,17 +302,18 @@ delete_super object_ = (delete_impl (javaCast object_ :: BasicGroupItemsRequestH
 
 delete_impl :: BasicGroupItemsRequestHelper -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to delete"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "delete()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to delete")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "delete()" e)
+            javaReturn (error)
             ) $ do
             Control.Monad.void (BasicGroupItemsEntity.delete ((jio (BasicGroupItemsEntityFactory.getBasicGroupItemsEntityInstance ((jio (BasicGroupItemsEntityFactory.getInstance)))))) (jget (this).id))
-            let success = "Successfully deleted"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully deleted")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "delete()")
-            pure (success)
+            javaReturn (success)
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -277,17 +324,18 @@ update_super object_ = (update_impl (javaCast object_ :: BasicGroupItemsRequestH
 
 update_impl :: BasicGroupItemsRequestHelper -> IO (String)
 update_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = ("Failed to update: " ++ (jget (this).id))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "update()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure (("Failed to update: " ++ (jget (this).id)))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "update()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Update Pricing Successful"
+            success <- jpure ("Update Pricing Successful")
             values <- (BasicGroupItemsRequestHelper.getHashMap this)
             Control.Monad.void (BasicGroupItemsEntity.update ((jio (BasicGroupItemsEntityFactory.getBasicGroupItemsEntityInstance ((jio (BasicGroupItemsEntityFactory.getInstance)))))) values)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).id)))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) success))))) this "update()")
-            pure (success)
+            javaReturn (success)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BuildingPropertiesFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data BuildingPropertiesFactory = BuildingPropertiesFactory
     { header_ :: JavaHeader
     , damageFloatersPaintableInterface :: IORef (Paintable.Paintable)
@@ -64,6 +68,10 @@ instance Eq BuildingPropertiesFactory where
 instance JavaObjectClass BuildingPropertiesFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.building.BuildingPropertiesFactory"
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "damageFloatersPaintableInterface" BuildingPropertiesFactory a where
+    jfieldOf object = object.damageFloatersPaintableInterface
 
 instance_ :: BuildingPropertiesFactory
 {-# NOINLINE instance_ #-}
@@ -106,7 +114,7 @@ init_ this = do
 
 getInstance :: IO (BuildingPropertiesFactory)
 getInstance = do
-        pure (BuildingPropertiesFactory.instance_)
+        jpure (BuildingPropertiesFactory.instance_)
 
 
 getEfficiencyPerLevel :: (JavaObjectClass this_) => this_ -> BuildingLayer.BuildingLayer -> IO (Int)
@@ -117,7 +125,7 @@ getEfficiencyPerLevel_super object_ a1 = (getEfficiencyPerLevel_impl (javaCast o
 
 getEfficiencyPerLevel_impl :: BuildingPropertiesFactory -> BuildingLayer.BuildingLayer -> IO (Int)
 getEfficiencyPerLevel_impl this buildingLayer = do
-        pure (((10000 `quot` (jio (BuildingLayer.getMaxLevel buildingLayer))) + (10000 `rem` (jio (BuildingLayer.getMaxLevel buildingLayer)))))
+        jpure (((10000 `quot` (jio (BuildingLayer.getMaxLevel buildingLayer))) + (10000 `rem` (jio (BuildingLayer.getMaxLevel buildingLayer)))))
 
 
 getDamageFloaters :: (JavaObjectClass this_) => this_ -> BuildingLayer.BuildingLayer -> IO (DamageFloaters.DamageFloaters)
@@ -136,7 +144,7 @@ getDamageFloaters_impl this buildingLayer = do
         else do
             assignedValue <- (DamageFloaters.new_)
             jset damageFloaters (assignedValue)
-        pure ((jget damageFloaters))
+        jpure ((jget damageFloaters))
 
 
 -- throws Exception
@@ -152,7 +160,7 @@ getHealthBar_impl this buildingLayer = do
         when (jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (GameFeatureFactory.getInstance))).hEALTH_BARS)))) $ do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (HealthBar.new_4 (javaCast buildingLayer) (jio (BuildingLayer.getHealthInterface buildingLayer)) (javaCast (jio (HealthBarTwodAnimation.new_2 (javaCast buildingLayer :: AllBinaryLayer.AllBinaryLayer) (jget ((jio (BasicHudFactory.getInstance))).bOTTOMLEFT)))) (Prelude.negate 1)))
             jset healthBar (assignedValue)
-        pure ((jget healthBar))
+        jpure ((jget healthBar))
 
 
 getHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)

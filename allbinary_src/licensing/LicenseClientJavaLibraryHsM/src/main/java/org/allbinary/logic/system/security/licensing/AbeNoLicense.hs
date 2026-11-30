@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbeNoLicense where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified AbeLicenseInterface
 
+default (Int, Int64, Double)
+
 -- implements AbeLicenseInterface
 data AbeNoLicense = AbeNoLicense
     { header_ :: JavaHeader
@@ -56,6 +60,10 @@ instance Eq AbeNoLicense where
 instance JavaObjectClass AbeNoLicense where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.AbeNoLicense"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "serverVector" AbeNoLicense a where
+    jfieldOf object = object.serverVector
 
 abeNoLicense :: IORef (AbeNoLicense)
 {-# NOINLINE abeNoLicense #-}
@@ -103,7 +111,7 @@ init_ this = do
 
 getInstance :: IO (AbeNoLicense)
 getInstance = do
-        pure ((jget AbeNoLicense.abeNoLicense))
+        jpure ((jget AbeNoLicense.abeNoLicense))
 
 
 hasKey :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -114,7 +122,7 @@ hasKey_super object_ = (hasKey_impl (javaCast object_ :: AbeNoLicense))
 
 hasKey_impl :: AbeNoLicense -> IO (Bool)
 hasKey_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -125,7 +133,7 @@ getKey_super object_ a1 = (getKey_impl (javaCast object_ :: AbeNoLicense)) a1
 
 getKey_impl :: AbeNoLicense -> String -> IO (String)
 getKey_impl this keyName = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 getLicenseId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -136,7 +144,7 @@ getLicenseId_super object_ = (getLicenseId_impl (javaCast object_ :: AbeNoLicens
 
 getLicenseId_impl :: AbeNoLicense -> IO (String)
 getLicenseId_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 getSpecial :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -147,7 +155,7 @@ getSpecial_super object_ = (getSpecial_impl (javaCast object_ :: AbeNoLicense))
 
 getSpecial_impl :: AbeNoLicense -> IO (String)
 getSpecial_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 getServers :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -158,7 +166,7 @@ getServers_super object_ = (getServers_impl (javaCast object_ :: AbeNoLicense))
 
 getServers_impl :: AbeNoLicense -> IO (BasicArrayList.BasicArrayList)
 getServers_impl this = do
-        pure ((jget (this).serverVector))
+        jpure ((jget (this).serverVector))
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -169,7 +177,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: AbeNoLicense))
 
 isValid_impl :: AbeNoLicense -> IO (Bool)
 isValid_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getLicenseType :: (JavaObjectClass this_) => this_ -> IO (LicenseType.LicenseType)
@@ -180,6 +188,6 @@ getLicenseType_super object_ = (getLicenseType_impl (javaCast object_ :: AbeNoLi
 
 getLicenseType_impl :: AbeNoLicense -> IO (LicenseType.LicenseType)
 getLicenseType_impl this = do
-        pure ((jget ((jio (LicenseTypeFactory.getInstance))).uNKNOWN))
+        jpure ((jget ((jio (LicenseTypeFactory.getInstance_j0))).uNKNOWN))
 
 

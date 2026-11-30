@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicProbabilityAIDataFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallI
 import qualified NoTimeDelayHelper -- org.allbinary.time.NoTimeDelayHelper
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data BasicProbabilityAIDataFactory = BasicProbabilityAIDataFactory
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq BasicProbabilityAIDataFactory where
 instance JavaObjectClass BasicProbabilityAIDataFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.BasicProbabilityAIDataFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,7 +97,7 @@ getInstance_super object_ = (getInstance_impl (javaCast object_ :: BasicProbabil
 
 getInstance_impl :: BasicProbabilityAIDataFactory -> IO (ABHashtable.ABHashtable)
 getInstance_impl this = do
-        let likelyhoodIntegerArray = (jnewArray2 ((Canvas.kEY_NUM9 + 1)) (2) javaNull)
+        likelyhoodIntegerArray <- jpure ((jnewArray2 ((Canvas.kEY_NUM9 + 1)) (2) javaNull))
         smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
         assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory 0)
         jsetIndex ((jindex likelyhoodIntegerArray (Canvas.uP))) (0) (assignedValue)
@@ -122,7 +127,7 @@ getInstance_impl this = do
         jsetIndex ((jindex likelyhoodIntegerArray (Canvas.kEY_NUM1))) (0) (assignedValue)
         assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory 40)
         jsetIndex ((jindex likelyhoodIntegerArray (Canvas.kEY_NUM1))) (1) (assignedValue)
-        let repeatLikelyhoodIntegerArray = (jnewArray ((Canvas.kEY_NUM9 + 1)) javaNull)
+        repeatLikelyhoodIntegerArray <- jpure ((jnewArray ((Canvas.kEY_NUM9 + 1)) javaNull))
         assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory 0)
         jsetIndex repeatLikelyhoodIntegerArray (Canvas.uP) (assignedValue)
         assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory 0)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.paint
 module PressStartMenuPaintable (module PressStartMenuPaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paint, paint_super, paint_impl, setFlash, setFlash_super, setFlash_impl, isFlash, isFlash_super, isFlash_impl, displayInfo, pRESS_START, kEY_START, mENU_START, myFontProcessor, startString, timeDelayHelper, flash, anchor, beginWidth, line)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paint, paint_super, paint_impl, setFlash, setFlash_super, setFlash_impl, isFlash, isFlash_super, isFlash_impl, displayInfo, pRESS_START, kEY_START, mENU_START, myFontProcessor, startString, timeDelayHelper, flash, anchor, beginWidth, line)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified TouchScreenFactory -- org.allbinary.input.motion.button.TouchScreenFactory
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data PressStartMenuPaintable = PressStartMenuPaintable
@@ -74,6 +78,43 @@ instance Eq PressStartMenuPaintable where
 instance JavaObjectClass PressStartMenuPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.paint.PressStartMenuPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n PressStartMenuPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfo" PressStartMenuPaintable a where
+    jfieldOf object = object.displayInfo
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRESS_START" PressStartMenuPaintable a where
+    jfieldOf object = object.pRESS_START
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_START" PressStartMenuPaintable a where
+    jfieldOf object = object.kEY_START
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mENU_START" PressStartMenuPaintable a where
+    jfieldOf object = object.mENU_START
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" PressStartMenuPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "startString" PressStartMenuPaintable a where
+    jfieldOf object = object.startString
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" PressStartMenuPaintable a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "flash" PressStartMenuPaintable a where
+    jfieldOf object = object.flash
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" PressStartMenuPaintable a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "beginWidth" PressStartMenuPaintable a where
+    jfieldOf object = object.beginWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "line" PressStartMenuPaintable a where
+    jfieldOf object = object.line
 
 newRecord_ :: IO PressStartMenuPaintable
 newRecord_ = do
@@ -108,10 +149,7 @@ initFields_ this = do
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.startString ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 1100)
-    jset this.flash (False)
     jset this.anchor ((jget Anchor.tOP_LEFT))
-    jset this.beginWidth (0)
-    jset this.line (0)
     pure ()
 
 new_ :: IO PressStartMenuPaintable
@@ -188,6 +226,6 @@ isFlash_super object_ = (isFlash_impl (javaCast object_ :: PressStartMenuPaintab
 
 isFlash_impl :: PressStartMenuPaintable -> IO (Bool)
 isFlash_impl this = do
-        pure ((jget (this).flash))
+        jpure ((jget (this).flash))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbXslHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StreamSource -- javax.xml.transform.stream.StreamSource
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 
+default (Int, Int64, Double)
+
 data AbXslHelper = AbXslHelper
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq AbXslHelper where
 instance JavaObjectClass AbXslHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.AbXslHelper"
 
 instance_ :: AbXslHelper
 {-# NOINLINE instance_ #-}
@@ -93,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (AbXslHelper)
 getInstance = do
-        pure (AbXslHelper.instance_)
+        jpure (AbXslHelper.instance_)
 
 
 -- Java overloads of translate: calls the overload for the types of the arguments
@@ -137,10 +142,11 @@ translate_overload3_super object_ a1 a2 = (translate_overload3_impl (javaCast ob
 
 translate_overload3_impl :: AbXslHelper -> String -> String -> IO (String)
 translate_overload3_impl this xsltFilePath xmlFilePath = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             outputStream <- (ByteArrayOutputStream.new_)
-            (OutputStream.toString ((jio (XslHelper.translate ((jio (XslHelper.getInstance))) (jio (StreamSource.new_1 xsltFilePath)) (jio (StreamSource.new_1 xmlFilePath)) (jio (StreamResult.new_1 outputStream))))))
+            javaReturn =<< (OutputStream.toString ((jio (XslHelper.translate_j3 ((jio (XslHelper.getInstance))) (jio (StreamSource.new_1 xsltFilePath)) (jio (StreamSource.new_1 xmlFilePath)) (jio (StreamResult.new_1 outputStream))))))
 
 

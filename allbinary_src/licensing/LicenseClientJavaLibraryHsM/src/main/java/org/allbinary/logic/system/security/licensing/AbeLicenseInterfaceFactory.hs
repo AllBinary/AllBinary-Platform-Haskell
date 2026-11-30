@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbeLicenseInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbeLicenseClient -- org.allbinary.logic.system.security.licensing.client.AbeLicenseClient
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AbeLicenseInterfaceFactory = AbeLicenseInterfaceFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,25 @@ instance Eq AbeLicenseInterfaceFactory where
 instance JavaObjectClass AbeLicenseInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.AbeLicenseInterfaceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbeLicenseInterfaceFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbeLicenseInterfaceFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "time" AbeLicenseInterfaceFactory a where
+    jfieldOf object = object.time
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "check" AbeLicenseInterfaceFactory a where
+    jfieldOf object = object.check
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "checkPeriod" AbeLicenseInterfaceFactory a where
+    jfieldOf object = object.checkPeriod
+
+instance (a ~ (AbeLicenseInterface.AbeLicenseInterface)) => JavaFieldOf.JFieldOf "abeLicenseInterface" AbeLicenseInterfaceFactory a where
+    jfieldOf object = object.abeLicenseInterface
 
 sINGLETON :: AbeLicenseInterfaceFactory
 {-# NOINLINE sINGLETON #-}
@@ -106,7 +129,7 @@ initFields_ this = do
 
 getInstance :: IO (AbeLicenseInterfaceFactory)
 getInstance = do
-        pure (AbeLicenseInterfaceFactory.sINGLETON)
+        jpure (AbeLicenseInterfaceFactory.sINGLETON)
 
 new_ :: IO AbeLicenseInterfaceFactory
 new_ = do
@@ -146,7 +169,8 @@ get_super object_ a1 = (get_impl (javaCast object_ :: AbeLicenseInterfaceFactory
 
 get_impl :: AbeLicenseInterfaceFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (AbeLicenseInterface.AbeLicenseInterface)
 get_impl this abeClientInformation = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Licensing IO Error" this (jget ((jget (this).commonStrings)).gET) e)
             javaThrow ((JavaException "LicensingException" "License Server Connection Error"))
             ) $ do
@@ -158,7 +182,7 @@ get_impl this abeClientInformation = do
             jset (this).abeLicenseInterface (assignedValue)
             when ((jget (this).abeLicenseInterface) /= javaNull) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Default Key: " ++ (jio (AbeLicenseInterface.getKey ((jget (this).abeLicenseInterface)) (jget ((jio (AbeClientInformationData.getInstance))).kEY)))) this (jget ((jget (this).commonStrings)).gET))
-            pure ((jget (this).abeLicenseInterface))
+            javaReturn ((jget (this).abeLicenseInterface))
 
 
 isTimeToGetKey :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -175,9 +199,9 @@ isTimeToGetKey_impl this = do
         if ((((((jget (this).abeLicenseInterface) == javaNull) || ((jtoObject (jget (this).abeLicenseInterface)) == (jtoObject (jio (AbeNoLicense.getInstance))))) || (Prelude.not (jio (AbeLicenseInterface.hasKey ((jget (this).abeLicenseInterface)))))) || (jio (AbeLicenseInterfaceFactory.isCheck this))) || ((currentTime - (Prelude.fromIntegral (jget this.checkPeriod))) > (jget this.time))) then do
             jset (this).abeLicenseInterface (javaNull)
             jset (this).time (currentTime)
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 setCheck :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -200,6 +224,6 @@ isCheck_super object_ = (isCheck_impl (javaCast object_ :: AbeLicenseInterfaceFa
 
 isCheck_impl :: AbeLicenseInterfaceFactory -> IO (Bool)
 isCheck_impl this = do
-        pure ((jget (this).check))
+        jpure ((jget (this).check))
 
 

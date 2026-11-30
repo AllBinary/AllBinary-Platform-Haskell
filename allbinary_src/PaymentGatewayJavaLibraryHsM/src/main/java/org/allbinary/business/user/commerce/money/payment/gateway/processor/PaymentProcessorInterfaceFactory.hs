@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentProcessorInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PaymentProcessorInterfaceFactoryInterface -- same package or java.lang
 import qualified PaymentProcessorInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified OrderHistory -- same package or java.lang
 import qualified PaymentTransactionInterface -- org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterface
 import qualified PaymentTransactionInterfaceRequestFactory -- org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterfaceRequestFactory
@@ -42,6 +45,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data PaymentProcessorInterfaceFactory = PaymentProcessorInterfaceFactory
     { header_ :: JavaHeader
@@ -60,6 +67,10 @@ instance Eq PaymentProcessorInterfaceFactory where
 instance JavaObjectClass PaymentProcessorInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.processor.PaymentProcessorInterfaceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentProcessorInterfaceFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: PaymentProcessorInterfaceFactory
 {-# NOINLINE instance_ #-}
@@ -77,7 +88,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = PaymentProcessorInterfaceFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: PaymentProcessorInterfaceFactory -> IO ()
@@ -86,9 +97,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (PaymentProcessorInterfaceFactory)
-getInstance = do
-        pure (PaymentProcessorInterfaceFactory.instance_)
+getInstance_j0 :: IO (PaymentProcessorInterfaceFactory)
+getInstance_j0 = do
+        jpure (PaymentProcessorInterfaceFactory.instance_)
 
 new_ :: IO PaymentProcessorInterfaceFactory
 new_ = do
@@ -104,27 +115,35 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentProcessorInterface.PaymentProcessorInterface)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: PaymentProcessorInterfaceFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentProcessorInterface.PaymentProcessorInterface)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: PaymentProcessorInterfaceFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentProcessorInterface.PaymentProcessorInterface)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: PaymentProcessorInterfaceFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentProcessorInterface.PaymentProcessorInterface)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: PaymentProcessorInterfaceFactory)) a1
 
-getInstance_1_impl :: PaymentProcessorInterfaceFactory -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentProcessorInterface.PaymentProcessorInterface)
-getInstance_1_impl this transformInfoInterface = do
+getInstance_j1_impl :: PaymentProcessorInterfaceFactory -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentProcessorInterface.PaymentProcessorInterface)
+getInstance_j1_impl this transformInfoInterface = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENTERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENTERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
             javaThrow (e)
             ) $ do
-            paymentTransactionInterface <- (fmap (\value_ -> javaCast value_ :: PaymentTransactionInterface.PaymentTransactionInterface) (PaymentTransactionInterfaceRequestFactory.getInstance_1 ((jio (PaymentTransactionInterfaceRequestFactory.getInstance))) transformInfoInterface))
+            paymentTransactionInterface <- (fmap (\value_ -> javaCast value_ :: PaymentTransactionInterface.PaymentTransactionInterface) (PaymentTransactionInterfaceRequestFactory.getInstance_j1 ((jio (PaymentTransactionInterfaceRequestFactory.getInstance_j0))) transformInfoInterface))
             gatewayName <- (OrderHistory.getPaymentMethod ((jio (PaymentTransactionInterface.getOrderHistory paymentTransactionInterface))))
             when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) gatewayName))) $ do
-                paymentType <- (PaymentTypeUtil.get ((jio (PaymentTypeUtil.getInstance))) gatewayName)
+                paymentType <- (fmap (\value_ -> javaCast value_ :: PaymentType.PaymentType) (PaymentTypeUtil.get ((jio (PaymentTypeUtil.getInstance))) gatewayName))
                 paymentProcessorInterfaceFactoryInterface <- (PaymentType.getPaymentProcessorInterfaceFactoryInterface paymentType)
                 javaReturn ((javaCast (jio (PaymentProcessorInterfaceFactoryInterface.getInstance paymentProcessorInterfaceFactoryInterface transformInfoInterface paymentTransactionInterface)) :: PaymentProcessorInterface.PaymentProcessorInterface))
             javaThrow ((JavaException "Exception" "Error Getting PaymentProcessorInterface"))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_PaymentProcessorInterfaceFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (PaymentProcessorInterfaceFactory)) => JArity_PaymentProcessorInterfaceFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (TransformInfoInterface.TransformInfoInterface), r_ ~ (PaymentProcessorInterface.PaymentProcessorInterface)) => JArity_PaymentProcessorInterfaceFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

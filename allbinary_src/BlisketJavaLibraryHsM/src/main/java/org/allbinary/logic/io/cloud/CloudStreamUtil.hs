@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CloudStreamUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,9 +35,14 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AbFileInputStream -- same package or java.lang
 import qualified AbFileLocalInputStream -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified InputStream -- java.io.InputStream
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data CloudStreamUtil = CloudStreamUtil
     { header_ :: JavaHeader
@@ -54,6 +61,10 @@ instance Eq CloudStreamUtil where
 instance JavaObjectClass CloudStreamUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.CloudStreamUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CloudStreamUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: CloudStreamUtil
 {-# NOINLINE instance_ #-}
@@ -94,7 +105,7 @@ init_ this = do
 
 getInstance :: IO (CloudStreamUtil)
 getInstance = do
-        pure (CloudStreamUtil.instance_)
+        jpure (CloudStreamUtil.instance_)
 
 
 -- throws Exception
@@ -109,9 +120,9 @@ getFile_impl this file = do
         inputStream <- (AbFileInputStream.createFromAbFile file)
         available <- (InputStream.available inputStream)
         when (available > 0) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Cloud File Bytes: " ++ javaToString available) this "processRequest()")
-        pure (inputStream)
+        jpure (inputStream)
 
 
 -- throws Exception
@@ -126,7 +137,7 @@ getFileAnyWhere_impl this file = do
         inputStream <- newIORef =<< (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (AbFileLocalInputStream.new_1 file))
         available <- newIORef =<< (InputStream.available ((jget inputStream)))
         if ((jget available) > 0) then do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Local File Bytes: " ++ javaToString (jget available)) this "processRequest()")
         else do
             assignedValue <- (AbFileInputStream.createFromAbFile file)
@@ -134,9 +145,9 @@ getFileAnyWhere_impl this file = do
             assignedValue <- (InputStream.available ((jget inputStream)))
             jset available (assignedValue)
             when ((jget available) > 0) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Cloud File Bytes: " ++ javaToString (jget available)) this "processRequest()")
-        pure ((jget inputStream))
+        jpure ((jget inputStream))
 
 
 -- throws Exception
@@ -151,8 +162,8 @@ getFileLocal_impl this file = do
         inputStream <- (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (AbFileLocalInputStream.new_1 file))
         available <- (InputStream.available inputStream)
         when (available > 0) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Local File Bytes: " ++ javaToString available) this "processRequest()")
-        pure (inputStream)
+        jpure (inputStream)
 
 

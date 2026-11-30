@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LockedUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LockableFeature -- same package or java.lang
 import qualified LockedUtilInterface
+
+default (Int, Int64, Double)
 
 -- implements LockedUtilInterface
 data LockedUtil = LockedUtil
@@ -51,6 +55,7 @@ instance Eq LockedUtil where
 instance JavaObjectClass LockedUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LockedUtil"
 
 instance_ :: LockedUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (LockedUtil)
 getInstance = do
-        pure (LockedUtil.instance_)
+        jpure (LockedUtil.instance_)
 
 
 isLocked :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -100,7 +105,7 @@ isLocked_super object_ = (isLocked_impl (javaCast object_ :: LockedUtil))
 
 isLocked_impl :: LockedUtil -> IO (Bool)
 isLocked_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isLockedFeature :: (JavaObjectClass this_) => this_ -> LockableFeature.LockableFeature -> IO (Bool)
@@ -111,6 +116,6 @@ isLockedFeature_super object_ a1 = (isLockedFeature_impl (javaCast object_ :: Lo
 
 isLockedFeature_impl :: LockedUtil -> LockableFeature.LockableFeature -> IO (Bool)
 isLockedFeature_impl this lockableFeatrue = do
-        pure (False)
+        jpure (False)
 
 

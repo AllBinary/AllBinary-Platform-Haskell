@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlMetaAttributeDataFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified HtmlMetaAttributeData -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data HtmlMetaAttributeDataFactory = HtmlMetaAttributeDataFactory
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq HtmlMetaAttributeDataFactory where
 instance JavaObjectClass HtmlMetaAttributeDataFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.head.meta.HtmlMetaAttributeDataFactory"
+
+instance (a ~ (HtmlMetaAttributeData.HtmlMetaAttributeData)) => JavaFieldOf.JFieldOf "nAME" HtmlMetaAttributeDataFactory a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (HtmlMetaAttributeData.HtmlMetaAttributeData)) => JavaFieldOf.JFieldOf "hTTP_EQUIV" HtmlMetaAttributeDataFactory a where
+    jfieldOf object = object.hTTP_EQUIV
+
+instance (a ~ (HtmlMetaAttributeData.HtmlMetaAttributeData)) => JavaFieldOf.JFieldOf "cONTENT" HtmlMetaAttributeDataFactory a where
+    jfieldOf object = object.cONTENT
 
 instance_ :: HtmlMetaAttributeDataFactory
 {-# NOINLINE instance_ #-}
@@ -83,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (HtmlMetaAttributeDataFactory)
 getInstance = do
-        pure (HtmlMetaAttributeDataFactory.instance_)
+        jpure (HtmlMetaAttributeDataFactory.instance_)
 
 new_ :: IO HtmlMetaAttributeDataFactory
 new_ = do

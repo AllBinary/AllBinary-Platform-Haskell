@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ContextConfigurationData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonDataFileStrings -- org.allbinary.logic.io.file.CommonDataFileStrings
+
+default (Int, Int64, Double)
 
 data ContextConfigurationData = ContextConfigurationData
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq ContextConfigurationData where
 instance JavaObjectClass ContextConfigurationData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfigurationData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" ContextConfigurationData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNCRYPTED_EXTENSION" ContextConfigurationData a where
+    jfieldOf object = object.uNCRYPTED_EXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNCRYPTED_EXTENSION" ContextConfigurationData a where
+    jfieldOf object = object.eNCRYPTED_EXTENSION
 
 instance_ :: ContextConfigurationData
 {-# NOINLINE instance_ #-}
@@ -83,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (ContextConfigurationData)
 getInstance = do
-        pure (ContextConfigurationData.instance_)
+        jpure (ContextConfigurationData.instance_)
 
 new_ :: IO ContextConfigurationData
 new_ = do

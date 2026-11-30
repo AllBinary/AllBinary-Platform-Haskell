@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.generic.configuration.profile.actions
 module GenericProfileActionJPanel (module GenericProfileActionJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateProfileActionUI, updateProfileActionUI_super, updateProfileActionUI_impl, getGenericProfileAction, getGenericProfileAction_super, getGenericProfileAction_impl, setGenericProfileAction, setGenericProfileAction_super, setGenericProfileAction_impl, getGenericProfileActionScriptJPanel, getGenericProfileActionScriptJPanel_super, getGenericProfileActionScriptJPanel_impl, setGenericProfileActionScriptJPanel, setGenericProfileActionScriptJPanel_super, setGenericProfileActionScriptJPanel_impl, initComponents, initComponents_super, initComponents_impl, newTimeIntervalJButtonActionPerformed, newTimeIntervalJButtonActionPerformed_super, newTimeIntervalJButtonActionPerformed_impl, newAlwaysJButtonActionPerformed, newAlwaysJButtonActionPerformed_super, newAlwaysJButtonActionPerformed_impl, newColorAtJButtonActionPerformed, newColorAtJButtonActionPerformed_super, newColorAtJButtonActionPerformed_impl, logUtil, genericProfileAction, genericProfileActionScriptJPanel, blankProfileActionScriptJPanel, genericProfileActionScriptJScrollPane, ifJLabel, newAlwaysJButton, newColorAtJButton, newTimeIntervalJButton)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateProfileActionUI, updateProfileActionUI_super, updateProfileActionUI_impl, getGenericProfileAction, getGenericProfileAction_super, getGenericProfileAction_impl, setGenericProfileAction, setGenericProfileAction_super, setGenericProfileAction_impl, getGenericProfileActionScriptJPanel, getGenericProfileActionScriptJPanel_super, getGenericProfileActionScriptJPanel_impl, setGenericProfileActionScriptJPanel, setGenericProfileActionScriptJPanel_super, setGenericProfileActionScriptJPanel_impl, initComponents, initComponents_super, initComponents_impl, newTimeIntervalJButtonActionPerformed, newTimeIntervalJButtonActionPerformed_super, newTimeIntervalJButtonActionPerformed_impl, newAlwaysJButtonActionPerformed, newAlwaysJButtonActionPerformed_super, newAlwaysJButtonActionPerformed_impl, newColorAtJButtonActionPerformed, newColorAtJButtonActionPerformed_super, newColorAtJButtonActionPerformed_impl, logUtil, genericProfileAction, genericProfileActionScriptJPanel, blankProfileActionScriptJPanel, genericProfileActionScriptJScrollPane, ifJLabel, newAlwaysJButton, newColorAtJButton, newTimeIntervalJButton)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,13 +35,6 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GenericProfileAction -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified JScrollPane -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
 import qualified GenericProfileActionScript -- same package or java.lang
 import qualified JTreeInterfaceFactory -- org.allbinary.input.automation.actions.script.JTreeInterfaceFactory
 import qualified AlwaysActionScriptCondition -- org.allbinary.input.automation.actions.script.condition.AlwaysActionScriptCondition
@@ -48,7 +43,17 @@ import qualified ProfileActionScriptConditionInterface -- org.allbinary.input.au
 import qualified TimeIntervalActionScriptCondition -- org.allbinary.input.automation.actions.script.condition.TimeIntervalActionScriptCondition
 import qualified GenericProfileActionScriptJPanel -- org.allbinary.input.automation.module.generic.configuration.profile.actions.script.GenericProfileActionScriptJPanel
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
-import qualified JPanel
+import qualified Dimension -- java.awt.Dimension
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JScrollPane -- javax.swing.JScrollPane
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+
+default (Int, Int64, Double)
 
 data GenericProfileActionJPanel = GenericProfileActionJPanel
     { header_ :: JavaHeader
@@ -76,6 +81,37 @@ instance Eq GenericProfileActionJPanel where
 instance JavaObjectClass GenericProfileActionJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileActionJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n GenericProfileActionJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfileActionJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GenericProfileAction.GenericProfileAction)) => JavaFieldOf.JFieldOf "genericProfileAction" GenericProfileActionJPanel a where
+    jfieldOf object = object.genericProfileAction
+
+instance (a ~ (GenericProfileActionScriptJPanel.GenericProfileActionScriptJPanel)) => JavaFieldOf.JFieldOf "genericProfileActionScriptJPanel" GenericProfileActionJPanel a where
+    jfieldOf object = object.genericProfileActionScriptJPanel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "blankProfileActionScriptJPanel" GenericProfileActionJPanel a where
+    jfieldOf object = object.blankProfileActionScriptJPanel
+
+instance (a ~ (JScrollPane.JScrollPane)) => JavaFieldOf.JFieldOf "genericProfileActionScriptJScrollPane" GenericProfileActionJPanel a where
+    jfieldOf object = object.genericProfileActionScriptJScrollPane
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "ifJLabel" GenericProfileActionJPanel a where
+    jfieldOf object = object.ifJLabel
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "newAlwaysJButton" GenericProfileActionJPanel a where
+    jfieldOf object = object.newAlwaysJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "newColorAtJButton" GenericProfileActionJPanel a where
+    jfieldOf object = object.newColorAtJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "newTimeIntervalJButton" GenericProfileActionJPanel a where
+    jfieldOf object = object.newTimeIntervalJButton
 
 newRecord_ :: IO GenericProfileActionJPanel
 newRecord_ = do
@@ -106,14 +142,6 @@ newRecord_ = do
 initFields_ :: GenericProfileActionJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.genericProfileAction (javaNull)
-    jset this.genericProfileActionScriptJPanel (javaNull)
-    jset this.blankProfileActionScriptJPanel (javaNull)
-    jset this.genericProfileActionScriptJScrollPane (javaNull)
-    jset this.ifJLabel (javaNull)
-    jset this.newAlwaysJButton (javaNull)
-    jset this.newColorAtJButton (javaNull)
-    jset this.newTimeIntervalJButton (javaNull)
     pure ()
 
 new_ :: IO GenericProfileActionJPanel
@@ -144,9 +172,9 @@ updateProfileActionUI_impl this = do
         Control.Monad.void (GenericProfileActionJPanel.setGenericProfileActionScriptJPanel this genericProfileActionScriptJPanel)
         Control.Monad.void (GenericProfileActionScriptJPanel.setGenericProfileActionScript ((jio (GenericProfileActionJPanel.getGenericProfileActionScriptJPanel this))) (jio (GenericProfileAction.getGenericProfileActionScript ((jio (GenericProfileActionJPanel.getGenericProfileAction this))))))
         Control.Monad.void (GenericProfileActionScriptJPanel.updateJTree ((jio (GenericProfileActionJPanel.getGenericProfileActionScriptJPanel this))))
-        let layout = (javaCast (jio (JPanel.getLayout ((jget (this).blankProfileActionScriptJPanel)))) :: GroupLayout.GroupLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 395 (Prelude.maxBound :: Int16)))) (jio (GenericProfileActionJPanel.getGenericProfileActionScriptJPanel this)) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 256 (Prelude.maxBound :: Int16)))) (jio (GenericProfileActionJPanel.getGenericProfileActionScriptJPanel this)) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))
+        layout <- jpure ((javaCast (jio (JPanel.getLayout ((jget (this).blankProfileActionScriptJPanel)))) :: GroupLayout.GroupLayout))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) 0 395 (Prelude.maxBound :: Int16)))) (jio (GenericProfileActionJPanel.getGenericProfileActionScriptJPanel this)) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) 0 256 (Prelude.maxBound :: Int16)))) (jio (GenericProfileActionJPanel.getGenericProfileActionScriptJPanel this)) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Updated UI" this "updateUI")
         pure ()
 
@@ -159,7 +187,7 @@ getGenericProfileAction_super object_ = (getGenericProfileAction_impl (javaCast 
 
 getGenericProfileAction_impl :: GenericProfileActionJPanel -> IO (GenericProfileAction.GenericProfileAction)
 getGenericProfileAction_impl this = do
-        pure ((jget (this).genericProfileAction))
+        jpure ((jget (this).genericProfileAction))
 
 
 setGenericProfileAction :: (JavaObjectClass this_) => this_ -> GenericProfileAction.GenericProfileAction -> IO (())
@@ -182,7 +210,7 @@ getGenericProfileActionScriptJPanel_super object_ = (getGenericProfileActionScri
 
 getGenericProfileActionScriptJPanel_impl :: GenericProfileActionJPanel -> IO (GenericProfileActionScriptJPanel.GenericProfileActionScriptJPanel)
 getGenericProfileActionScriptJPanel_impl this = do
-        pure ((jget (this).genericProfileActionScriptJPanel))
+        jpure ((jget (this).genericProfileActionScriptJPanel))
 
 
 setGenericProfileActionScriptJPanel :: (JavaObjectClass this_) => this_ -> GenericProfileActionScriptJPanel.GenericProfileActionScriptJPanel -> IO (())
@@ -223,8 +251,8 @@ initComponents_impl this = do
         Control.Monad.void (JPanel.setMinimumSize ((jget (this).blankProfileActionScriptJPanel)) (jio (Dimension.new_2 400 200)))
         blankProfileActionScriptJPanelLayout <- (GroupLayout.new_1 (jget (this).blankProfileActionScriptJPanel))
         Control.Monad.void (JPanel.setLayout ((jget (this).blankProfileActionScriptJPanel)) blankProfileActionScriptJPanelLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup blankProfileActionScriptJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankProfileActionScriptJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 9996 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup blankProfileActionScriptJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankProfileActionScriptJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 9967 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup blankProfileActionScriptJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankProfileActionScriptJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 9996 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup blankProfileActionScriptJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankProfileActionScriptJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 9967 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JScrollPane.setViewportView ((jget (this).genericProfileActionScriptJScrollPane)) (jget (this).blankProfileActionScriptJPanel))
         Control.Monad.void (JLabel.setText ((jget (this).ifJLabel)) "Conditions:")
         Control.Monad.void (JButton.setText ((jget (this).newColorAtJButton)) "Color Range At")
@@ -235,8 +263,8 @@ initComponents_impl this = do
         Control.Monad.void (JButton.addActionListener ((jget (this).newAlwaysJButton)) (jio (ActionListener.new_ >>= anonymousGenericProfileActionJPanel2_ this)))
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.ifJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.newColorAtJButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.newTimeIntervalJButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.newAlwaysJButton)))) 61 (Prelude.maxBound :: Int16)))))) (jget this.genericProfileActionScriptJScrollPane) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 440 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.ifJLabel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 14 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.newColorAtJButton)))) (jget this.newTimeIntervalJButton)))) (jget this.newAlwaysJButton)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.genericProfileActionScriptJScrollPane) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 246 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.ifJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.newColorAtJButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.newTimeIntervalJButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.newAlwaysJButton)))) 61 (Prelude.maxBound :: Int16)))))) (jget this.genericProfileActionScriptJScrollPane) (GroupLayout.dEFAULT_SIZE) 440 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.ifJLabel) (GroupLayout.pREFERRED_SIZE) 14 (GroupLayout.pREFERRED_SIZE)))) (jget this.newColorAtJButton)))) (jget this.newTimeIntervalJButton)))) (jget this.newAlwaysJButton)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.genericProfileActionScriptJScrollPane) (GroupLayout.dEFAULT_SIZE) 246 (Prelude.maxBound :: Int16))))))
         pure ()
 
 

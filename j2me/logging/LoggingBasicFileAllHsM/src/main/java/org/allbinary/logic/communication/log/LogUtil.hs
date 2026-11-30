@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 
+default (Int, Int64, Double)
+
 data LogUtil = LogUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq LogUtil where
 instance JavaObjectClass LogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogUtil"
 
 instance_ :: LogUtil
 {-# NOINLINE instance_ #-}
@@ -83,7 +88,7 @@ initFields_ this = do
 
 getInstance :: IO (LogUtil)
 getInstance = do
-        pure (LogUtil.instance_)
+        jpure (LogUtil.instance_)
 
 new_ :: IO LogUtil
 new_ = do
@@ -123,7 +128,7 @@ putF_super object_ a1 a2 a3 = (putF_impl (javaCast object_ :: LogUtil)) a1 (jtoO
 putF_impl :: LogUtil -> String -> JavaObject -> String -> IO (())
 putF_impl this specialMessage anyTypeObject_ functionName = do
         let anyType = jtoObject anyTypeObject_
-        Control.Monad.void (FileLog.put specialMessage anyType functionName)
+        Control.Monad.void (FileLog.put_j3 specialMessage anyType functionName)
         pure ()
 
 
@@ -135,7 +140,7 @@ putFS_super object_ a1 a2 a3 = (putFS_impl (javaCast object_ :: LogUtil)) a1 a2 
 
 putFS_impl :: LogUtil -> String -> String -> String -> IO (())
 putFS_impl this specialMessage className functionName = do
-        Control.Monad.void (FileLog.put specialMessage className functionName)
+        Control.Monad.void (FileLog.put_j3 specialMessage className functionName)
         pure ()
 
 
@@ -149,7 +154,7 @@ put_impl :: LogUtil -> String -> JavaObject -> String -> JavaObject -> IO (())
 put_impl this specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
-        Control.Monad.void (FileLog.put_4 specialMessage anyType functionName (javaCast exception :: JavaException))
+        Control.Monad.void (FileLog.put_j4 specialMessage anyType functionName (javaCast exception :: JavaException))
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CompleteMotionGestureInputToGameMotionGestureInput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data CompleteMotionGestureInputToGameMotionGestureInput = CompleteMotionGestureInputToGameMotionGestureInput
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq CompleteMotionGestureInputToGameMotionGestureInput where
 instance JavaObjectClass CompleteMotionGestureInputToGameMotionGestureInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.CompleteMotionGestureInputToGameMotionGestureInput"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CompleteMotionGestureInputToGameMotionGestureInput a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: CompleteMotionGestureInputToGameMotionGestureInput
 {-# NOINLINE instance_ #-}
@@ -89,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (CompleteMotionGestureInputToGameMotionGestureInput)
 getInstance = do
-        pure (CompleteMotionGestureInputToGameMotionGestureInput.instance_)
+        jpure (CompleteMotionGestureInputToGameMotionGestureInput.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())

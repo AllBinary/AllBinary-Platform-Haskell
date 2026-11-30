@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorDelta where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 -- implements CacheableInterface
 data ColorDelta = ColorDelta
@@ -57,6 +61,16 @@ instance Eq ColorDelta where
 instance JavaObjectClass ColorDelta where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.color.ColorDelta"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rgb1" ColorDelta a where
+    jfieldOf object = object.rgb1
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rgb2" ColorDelta a where
+    jfieldOf object = object.rgb2
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "key" ColorDelta a where
+    jfieldOf object = object.key
 
 newRecord_ :: IO ColorDelta
 newRecord_ = do
@@ -67,7 +81,7 @@ newRecord_ = do
     let this = ColorDelta header_ rgb1 rgb2 key
     jregisterLevel header_ this
     CacheableInterface.registerInterface_ header_
-    jregisterMethod header_ "getKey" (\() -> getKey_impl this)
+    jregisterMethod header_ "getKey" (\() -> getKey_j0_impl this)
     jregisterMethod header_ "getRgb1" (\() -> getRgb1_impl this)
     jregisterMethod header_ "setRgb1" (\() -> setRgb1_impl this)
     jregisterMethod header_ "getRgb2" (\() -> getRgb2_impl this)
@@ -77,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: ColorDelta -> IO ()
 initFields_ this = do
-    jset this.rgb1 (0)
-    jset this.rgb2 (0)
-    jset this.key (javaNull)
     pure ()
 
 new_2 :: Int -> Int -> IO ColorDelta
@@ -93,25 +104,33 @@ init_2 this rgb1 rgb2 = do
         initFields_ this
         Control.Monad.void (ColorDelta.setRgb1 this rgb1)
         Control.Monad.void (ColorDelta.setRgb2 this rgb2)
-        assignedValue <- (ColorDelta.getKey_2 rgb1 rgb2)
+        assignedValue <- (ColorDelta.getKey_j2 rgb1 rgb2)
         jset (this).key (assignedValue)
         pure ()
 
 
-getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
-getKey object_ = jmethod object_ "getKey" (\() -> (getKey_impl (javaCast object_ :: ColorDelta))) ()
+getKey_j0 :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
+getKey_j0 object_ = jmethod object_ "getKey" (\() -> (getKey_j0_impl (javaCast object_ :: ColorDelta))) ()
 
-getKey_super :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
-getKey_super object_ = (getKey_impl (javaCast object_ :: ColorDelta))
+getKey_j0_super :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
+getKey_j0_super object_ = (getKey_j0_impl (javaCast object_ :: ColorDelta))
 
-getKey_impl :: ColorDelta -> IO (Any.Any)
-getKey_impl this = do
-        pure ((jtoObject (jget (this).key)))
+getKey_j0_impl :: ColorDelta -> IO (Any.Any)
+getKey_j0_impl this = do
+        jpure ((jtoObject (jget (this).key)))
 
 
-getKey_2 :: Int -> Int -> IO (Any.Any)
-getKey_2 rgb1 rgb2 = do
+getKey_j2 :: Int -> Int -> IO (Any.Any)
+getKey_j2 rgb1 rgb2 = do
         (fmap jtoObject (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (javaToString rgb1)))) (jget ((jio (CommonSeps.getInstance))).uNDERSCORE)))) (javaToString rgb2))))))
+
+-- The Java overloads of getKey by their parameter count
+class JArity_ColorDelta_getKey f_ where
+    getKey :: f_
+instance (JavaObjectClass this_, r_ ~ (Any.Any)) => JArity_ColorDelta_getKey (this_ -> IO r_) where
+    getKey = getKey_j0
+instance (a1 ~ (Int), a2 ~ (Int), r_ ~ (Any.Any)) => JArity_ColorDelta_getKey (a1 -> a2 -> IO r_) where
+    getKey = getKey_j2
 
 
 getRgb1 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -122,7 +141,7 @@ getRgb1_super object_ = (getRgb1_impl (javaCast object_ :: ColorDelta))
 
 getRgb1_impl :: ColorDelta -> IO (Int)
 getRgb1_impl this = do
-        pure ((jget (this).rgb1))
+        jpure ((jget (this).rgb1))
 
 
 setRgb1 :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -145,7 +164,7 @@ getRgb2_super object_ = (getRgb2_impl (javaCast object_ :: ColorDelta))
 
 getRgb2_impl :: ColorDelta -> IO (Int)
 getRgb2_impl this = do
-        pure ((jget (this).rgb2))
+        jpure ((jget (this).rgb2))
 
 
 setRgb2 :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -168,6 +187,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: ColorDelta))
 
 toString_impl :: ColorDelta -> IO (String)
 toString_impl this = do
-        (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "ColorDelta: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jio (ColorDelta.getKey this))))))) " RGB1: "))) (jio (ColorDelta.getRgb1 this))))) " RGB2: "))) (jio (ColorDelta.getRgb2 this))))))
+        (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "ColorDelta: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jio (ColorDelta.getKey_j0 this))))))) " RGB1: "))) (jio (ColorDelta.getRgb1 this))))) " RGB2: "))) (jio (ColorDelta.getRgb2 this))))))
 
 

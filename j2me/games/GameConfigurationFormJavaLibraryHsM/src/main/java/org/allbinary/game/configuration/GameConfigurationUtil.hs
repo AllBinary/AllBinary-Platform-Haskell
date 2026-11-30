@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameConfigurationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,11 +38,14 @@ import qualified GameConfiguration -- same package or java.lang
 import qualified GameOptionsForm -- same package or java.lang
 import qualified GameConfigurationGauge -- same package or java.lang
 import qualified GameConfigurationCentral -- same package or java.lang
+import qualified CommandForm -- same package or java.lang
 import qualified LcduiItem -- javax.microedition.lcdui.LcduiItem
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data GameConfigurationUtil = GameConfigurationUtil
     { header_ :: JavaHeader
@@ -64,6 +69,25 @@ instance Eq GameConfigurationUtil where
 instance JavaObjectClass GameConfigurationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameConfigurationUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameConfigurationUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GameConfigurationUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAUGE_UPDATE" GameConfigurationUtil a where
+    jfieldOf object = object.gAUGE_UPDATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fROM" GameConfigurationUtil a where
+    jfieldOf object = object.fROM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tO" GameConfigurationUtil a where
+    jfieldOf object = object.tO
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cOMPETITION_VALUE" GameConfigurationUtil a where
+    jfieldOf object = object.cOMPETITION_VALUE
 
 instance_ :: GameConfigurationUtil
 {-# NOINLINE instance_ #-}
@@ -117,7 +141,7 @@ init_ this = do
 
 getInstance :: IO (GameConfigurationUtil)
 getInstance = do
-        pure (GameConfigurationUtil.instance_)
+        jpure (GameConfigurationUtil.instance_)
 
 
 -- throws Exception
@@ -202,9 +226,9 @@ updateChallange_impl this gameOptionsForm gameConfiguration = do
             Control.Monad.void (GameConfiguration.setValue ((jget (gameConfigurationCentral).sPEED_CHALLENGE_LEVEL)) (jio (GameConfiguration.getValue gameConfiguration)))
             size <- (GameOptionsForm.size gameOptionsForm)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                item <- (GameOptionsForm.get gameOptionsForm index)
+                item <- (fmap (\value_ -> javaCast value_ :: LcduiItem.LcduiItem) (GameOptionsForm.get gameOptionsForm index))
                 when (javaInstanceOf item "GameConfigurationGauge") $ do
-                    let gauge = (javaCast item :: GameConfigurationGauge.GameConfigurationGauge)
+                    gauge <- jpure ((javaCast item :: GameConfigurationGauge.GameConfigurationGauge))
                     name <- (LcduiItem.getLabel item)
                     nextGameConfiguration <- (GameConfigurationSingleton.getInstanceByName gameConfigurationSingleton name)
                     if (nextGameConfiguration == (jget (gameConfigurationCentral).cOLLIDE_DAMAGE)) then do
@@ -241,6 +265,6 @@ getCompetitionValue_super object_ = (getCompetitionValue_impl (javaCast object_ 
 
 getCompetitionValue_impl :: GameConfigurationUtil -> IO (Int)
 getCompetitionValue_impl this = do
-        pure ((jget (this).cOMPETITION_VALUE))
+        jpure ((jget (this).cOMPETITION_VALUE))
 
 

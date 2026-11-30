@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchScreenFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data TouchScreenFactory = TouchScreenFactory
     { header_ :: JavaHeader
@@ -59,6 +63,22 @@ instance Eq TouchScreenFactory where
 instance JavaObjectClass TouchScreenFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchScreenFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TouchScreenFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "touch" TouchScreenFactory a where
+    jfieldOf object = object.touch
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "multiTouch" TouchScreenFactory a where
+    jfieldOf object = object.multiTouch
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "multiTouchDistinct" TouchScreenFactory a where
+    jfieldOf object = object.multiTouchDistinct
+
+instance (a ~ (TouchScreenType.TouchScreenType)) => JavaFieldOf.JFieldOf "touchScreenType" TouchScreenFactory a where
+    jfieldOf object = object.touchScreenType
 
 sINGLETON :: TouchScreenFactory
 {-# NOINLINE sINGLETON #-}
@@ -88,9 +108,6 @@ newRecord_ = do
 initFields_ :: TouchScreenFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.touch (False)
-    jset this.multiTouch (False)
-    jset this.multiTouchDistinct (False)
     jset this.touchScreenType ((jget ((jio (TouchScreenTypesFactory.getInstance))).nOTOUCH))
     pure ()
 
@@ -103,7 +120,7 @@ new_ = do
 init_ :: TouchScreenFactory -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) (TouchScreenFactory.sINGLETON) (jget (commonStrings).gET_INSTANCE) e)
             ) $ do
@@ -114,7 +131,7 @@ init_ this = do
 
 getInstance :: IO (TouchScreenFactory)
 getInstance = do
-        pure (TouchScreenFactory.sINGLETON)
+        jpure (TouchScreenFactory.sINGLETON)
 
 
 setMultiTouch :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -137,7 +154,7 @@ isMultiTouch_super object_ = (isMultiTouch_impl (javaCast object_ :: TouchScreen
 
 isMultiTouch_impl :: TouchScreenFactory -> IO (Bool)
 isMultiTouch_impl this = do
-        pure ((jget (this).multiTouch))
+        jpure ((jget (this).multiTouch))
 
 
 setTouch :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -160,7 +177,7 @@ isTouch_super object_ = (isTouch_impl (javaCast object_ :: TouchScreenFactory))
 
 isTouch_impl :: TouchScreenFactory -> IO (Bool)
 isTouch_impl this = do
-        pure ((jget (this).touch))
+        jpure ((jget (this).touch))
 
 
 setMultiTouchDistinct :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -183,7 +200,7 @@ isMultiTouchDistinct_super object_ = (isMultiTouchDistinct_impl (javaCast object
 
 isMultiTouchDistinct_impl :: TouchScreenFactory -> IO (Bool)
 isMultiTouchDistinct_impl this = do
-        pure ((jget (this).multiTouchDistinct))
+        jpure ((jget (this).multiTouchDistinct))
 
 
 setTouchScreenType :: (JavaObjectClass this_) => this_ -> TouchScreenType.TouchScreenType -> IO (())
@@ -206,7 +223,7 @@ getTouchScreenType_super object_ = (getTouchScreenType_impl (javaCast object_ ::
 
 getTouchScreenType_impl :: TouchScreenFactory -> IO (TouchScreenType.TouchScreenType)
 getTouchScreenType_impl this = do
-        pure ((jget (this).touchScreenType))
+        jpure ((jget (this).touchScreenType))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

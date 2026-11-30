@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition.processors.input
 module KeyboardActionScriptInputJPanel (module KeyboardActionScriptInputJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, updateInputType, updateInputType_super, updateInputType_impl, getSelectedKey, getSelectedKey_super, getSelectedKey_impl, updateKeys, updateKeys_super, updateKeys_impl, update, update_super, update_impl, getKeyActionJDialog, getKeyActionJDialog_super, getKeyActionJDialog_impl, setKeyActionJDialog, setKeyActionJDialog_super, setKeyActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, prependText, prependText_super, prependText_impl, keyIntegerJComboBoxActionPerformed, keyIntegerJComboBoxActionPerformed_super, keyIntegerJComboBoxActionPerformed_impl, sequenceJRadioButtonActionPerformed, sequenceJRadioButtonActionPerformed_super, sequenceJRadioButtonActionPerformed_impl, simultaneousJRadioButtonActionPerformed, simultaneousJRadioButtonActionPerformed_super, simultaneousJRadioButtonActionPerformed_impl, keyNameJComboBoxActionPerformed, keyNameJComboBoxActionPerformed_super, keyNameJComboBoxActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, keyActionJButtonActionPerformed, keyActionJButtonActionPerformed_super, keyActionJButtonActionPerformed_impl, normalJRadioButtonActionPerformed, normalJRadioButtonActionPerformed_super, normalJRadioButtonActionPerformed_impl, releaseJRadioButtonActionPerformed, releaseJRadioButtonActionPerformed_super, releaseJRadioButtonActionPerformed_impl, pressJRadioButtonActionPerformed, pressJRadioButtonActionPerformed_super, pressJRadioButtonActionPerformed_impl, logUtil, commonStrings, keyActionScriptInputInterface, addKeyJLabel, delayBetweenJLabel, delayJTextField, holdTimeJLabel, inputAutomationTypeJComboBox, inputTypeJLabel, jLabel1, jPanel1, keyActionJButton, keyActionJDialog, keyIntegerJComboBox, keyNameJComboBox, normalJRadioButton, okJButton, pressJRadioButton, releaseJRadioButton, sequenceJRadioButton, simultaneousJRadioButton, testJLabel, textJTextField, timeJTextField, titleJLabel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, updateInputType, updateInputType_super, updateInputType_impl, getSelectedKey, getSelectedKey_super, getSelectedKey_impl, updateKeys, updateKeys_super, updateKeys_impl, update, update_super, update_impl, getKeyActionJDialog, getKeyActionJDialog_super, getKeyActionJDialog_impl, setKeyActionJDialog, setKeyActionJDialog_super, setKeyActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, prependText, prependText_super, prependText_impl, keyIntegerJComboBoxActionPerformed, keyIntegerJComboBoxActionPerformed_super, keyIntegerJComboBoxActionPerformed_impl, sequenceJRadioButtonActionPerformed, sequenceJRadioButtonActionPerformed_super, sequenceJRadioButtonActionPerformed_impl, simultaneousJRadioButtonActionPerformed, simultaneousJRadioButtonActionPerformed_super, simultaneousJRadioButtonActionPerformed_impl, keyNameJComboBoxActionPerformed, keyNameJComboBoxActionPerformed_super, keyNameJComboBoxActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, keyActionJButtonActionPerformed, keyActionJButtonActionPerformed_super, keyActionJButtonActionPerformed_impl, normalJRadioButtonActionPerformed, normalJRadioButtonActionPerformed_super, normalJRadioButtonActionPerformed_impl, releaseJRadioButtonActionPerformed, releaseJRadioButtonActionPerformed_super, releaseJRadioButtonActionPerformed_impl, pressJRadioButtonActionPerformed, pressJRadioButtonActionPerformed_super, pressJRadioButtonActionPerformed_impl, logUtil, commonStrings, keyActionScriptInputInterface, addKeyJLabel, delayBetweenJLabel, delayJTextField, holdTimeJLabel, inputAutomationTypeJComboBox, inputTypeJLabel, jLabel1, jPanel1, keyActionJButton, keyActionJDialog, keyIntegerJComboBox, keyNameJComboBox, normalJRadioButton, okJButton, pressJRadioButton, releaseJRadioButton, sequenceJRadioButton, simultaneousJRadioButton, testJLabel, textJTextField, timeJTextField, titleJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,17 +39,6 @@ import qualified DefaultComboBoxModel -- same package or java.lang
 import qualified KeyNameDefaultComboBoxModelFactory -- same package or java.lang
 import qualified KeyCharDefaultComboBoxModelFactory -- same package or java.lang
 import qualified ComboBoxModel -- same package or java.lang
-import qualified JDialog -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JComboBox -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified JRadioButton -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified Insets -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
 import qualified InputRobotInterface -- same package or java.lang
 import qualified ABHashtable -- same package or java.lang
 import qualified KeySingletonFactory -- org.allbinary.input.KeySingletonFactory
@@ -58,8 +49,24 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified Dimension -- java.awt.Dimension
+import qualified Insets -- java.awt.Insets
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified BorderFactory -- javax.swing.BorderFactory
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JComboBox -- javax.swing.JComboBox
+import qualified JDialog -- javax.swing.JDialog
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JRadioButton -- javax.swing.JRadioButton
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+import qualified SwingConstants -- javax.swing.SwingConstants
 -- import javax.swing.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 data KeyboardActionScriptInputJPanel = KeyboardActionScriptInputJPanel
     { header_ :: JavaHeader
@@ -103,6 +110,85 @@ instance Eq KeyboardActionScriptInputJPanel where
 instance JavaObjectClass KeyboardActionScriptInputJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.KeyboardActionScriptInputJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n KeyboardActionScriptInputJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (KeyboardActionScriptInputInterface.KeyboardActionScriptInputInterface)) => JavaFieldOf.JFieldOf "keyActionScriptInputInterface" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.keyActionScriptInputInterface
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "addKeyJLabel" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.addKeyJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "delayBetweenJLabel" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.delayBetweenJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "delayJTextField" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.delayJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "holdTimeJLabel" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.holdTimeJLabel
+
+instance (a ~ (JComboBox.JComboBox)) => JavaFieldOf.JFieldOf "inputAutomationTypeJComboBox" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.inputAutomationTypeJComboBox
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "inputTypeJLabel" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.inputTypeJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel1" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.jPanel1
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "keyActionJButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.keyActionJButton
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "keyActionJDialog" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.keyActionJDialog
+
+instance (a ~ (JComboBox.JComboBox)) => JavaFieldOf.JFieldOf "keyIntegerJComboBox" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.keyIntegerJComboBox
+
+instance (a ~ (JComboBox.JComboBox)) => JavaFieldOf.JFieldOf "keyNameJComboBox" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.keyNameJComboBox
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "normalJRadioButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.normalJRadioButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okJButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.okJButton
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "pressJRadioButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.pressJRadioButton
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "releaseJRadioButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.releaseJRadioButton
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "sequenceJRadioButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.sequenceJRadioButton
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "simultaneousJRadioButton" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.simultaneousJRadioButton
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "testJLabel" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.testJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "textJTextField" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.textJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "timeJTextField" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.timeJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "titleJLabel" KeyboardActionScriptInputJPanel a where
+    jfieldOf object = object.titleJLabel
 
 newRecord_ :: IO KeyboardActionScriptInputJPanel
 newRecord_ = do
@@ -159,29 +245,6 @@ initFields_ :: KeyboardActionScriptInputJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.keyActionScriptInputInterface (javaNull)
-    jset this.addKeyJLabel (javaNull)
-    jset this.delayBetweenJLabel (javaNull)
-    jset this.delayJTextField (javaNull)
-    jset this.holdTimeJLabel (javaNull)
-    jset this.inputAutomationTypeJComboBox (javaNull)
-    jset this.inputTypeJLabel (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.jPanel1 (javaNull)
-    jset this.keyActionJButton (javaNull)
-    jset this.keyActionJDialog (javaNull)
-    jset this.keyIntegerJComboBox (javaNull)
-    jset this.keyNameJComboBox (javaNull)
-    jset this.normalJRadioButton (javaNull)
-    jset this.okJButton (javaNull)
-    jset this.pressJRadioButton (javaNull)
-    jset this.releaseJRadioButton (javaNull)
-    jset this.sequenceJRadioButton (javaNull)
-    jset this.simultaneousJRadioButton (javaNull)
-    jset this.testJLabel (javaNull)
-    jset this.textJTextField (javaNull)
-    jset this.timeJTextField (javaNull)
-    jset this.titleJLabel (javaNull)
     pure ()
 
 new_1 :: KeyboardActionScriptInputInterface.KeyboardActionScriptInputInterface -> IO KeyboardActionScriptInputJPanel
@@ -246,9 +309,9 @@ updateInputType_super object_ = (updateInputType_impl (javaCast object_ :: Keybo
 updateInputType_impl :: KeyboardActionScriptInputJPanel -> IO (())
 updateInputType_impl this = do
         comboBoxModel <- (JComboBox.getModel ((jget (this).inputAutomationTypeJComboBox)))
-        let selectedItem = (javaCast (jio (ComboBoxModel.getSelectedItem comboBoxModel)) :: String)
+        selectedItem <- jpure ((javaCast (jio (ComboBoxModel.getSelectedItem comboBoxModel)) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) selectedItem))) $ do
-            Control.Monad.void (KeyboardActionScriptInputInterface.setInputRobotInterface ((jget (this).keyActionScriptInputInterface)) (javaCast (jio (InputRobotFactory.get_1 ((jio (InputRobotFactory.getInstance))) selectedItem))))
+            Control.Monad.void (KeyboardActionScriptInputInterface.setInputRobotInterface ((jget (this).keyActionScriptInputInterface)) (javaCast (jio (InputRobotFactory.get_j1 ((jio (InputRobotFactory.getInstance))) selectedItem))))
         pure ()
 
 
@@ -262,10 +325,10 @@ getSelectedKey_impl :: KeyboardActionScriptInputJPanel -> IO (Int)
 getSelectedKey_impl this = do
     javaCatchReturn $ do
         comboBoxModel <- (JComboBox.getModel ((jget (this).keyNameJComboBox)))
-        let selectedItem = (javaCast (jio (ComboBoxModel.getSelectedItem comboBoxModel)) :: String)
+        selectedItem <- jpure ((javaCast (jio (ComboBoxModel.getSelectedItem comboBoxModel)) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) selectedItem))) $ do
             javaReturn ((javaCast (jio (ABHashtable.get ((jio (KeySingletonFactory.getHashtable))) selectedItem)) :: Int))
-        pure (javaNull)
+        jpure (javaNull)
 
 
 updateKeys :: (JavaObjectClass this_) => this_ -> IO (())
@@ -305,7 +368,7 @@ getKeyActionJDialog_super object_ = (getKeyActionJDialog_impl (javaCast object_ 
 
 getKeyActionJDialog_impl :: KeyboardActionScriptInputJPanel -> IO (JDialog.JDialog)
 getKeyActionJDialog_impl this = do
-        pure ((jget (this).keyActionJDialog))
+        jpure ((jget (this).keyActionJDialog))
 
 
 setKeyActionJDialog :: (JavaObjectClass this_) => this_ -> JDialog.JDialog -> IO (())
@@ -373,7 +436,7 @@ initComponents_impl this = do
         assignedValue <- (JLabel.new_)
         jset (this).jLabel1 (assignedValue)
         Control.Monad.void (JDialog.setMinimumSize ((jget (this).keyActionJDialog)) (jio (Dimension.new_2 255 280)))
-        Control.Monad.void (JLabel.setHorizontalAlignment ((jget (this).titleJLabel)) (jget ((jget (javax.swing).swingConstants)).cENTER))
+        Control.Monad.void (JLabel.setHorizontalAlignment ((jget (this).titleJLabel)) (SwingConstants.cENTER))
         Control.Monad.void (JLabel.setText ((jget (this).titleJLabel)) "Keyboard Input Options")
         Control.Monad.void (JLabel.setText ((jget (this).addKeyJLabel)) "Add Key:")
         Control.Monad.void (JComboBox.addActionListener ((jget (this).keyNameJComboBox)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel0_ this)))
@@ -385,44 +448,44 @@ initComponents_impl this = do
         Control.Monad.void (JLabel.setText ((jget (this).testJLabel)) "Text:")
         Control.Monad.void (JTextField.setText ((jget (this).textJTextField)) (jget ((jio (CommonPhoneStrings.getInstance))).zERO))
         Control.Monad.void (JRadioButton.setText ((jget (this).pressJRadioButton)) "Press")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).pressJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).pressJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).pressJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).pressJRadioButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel1_ this)))
         Control.Monad.void (JRadioButton.setText ((jget (this).releaseJRadioButton)) "Release")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).releaseJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).releaseJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).releaseJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).releaseJRadioButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel2_ this)))
         Control.Monad.void (JRadioButton.setSelected ((jget (this).normalJRadioButton)) True)
         Control.Monad.void (JRadioButton.setText ((jget (this).normalJRadioButton)) "Normal")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).normalJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).normalJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).normalJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).normalJRadioButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel3_ this)))
         Control.Monad.void (JRadioButton.setSelected ((jget (this).simultaneousJRadioButton)) True)
         Control.Monad.void (JRadioButton.setText ((jget (this).simultaneousJRadioButton)) "Simultaneous")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).simultaneousJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).simultaneousJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).simultaneousJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).simultaneousJRadioButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel4_ this)))
         Control.Monad.void (JRadioButton.setText ((jget (this).sequenceJRadioButton)) "Sequence")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).sequenceJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).sequenceJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).sequenceJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).sequenceJRadioButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel5_ this)))
         Control.Monad.void (JButton.setText ((jget (this).okJButton)) "OK")
-        Control.Monad.void (JButton.setHorizontalTextPosition ((jget (this).okJButton)) (jget ((jget (javax.swing).swingConstants)).cENTER))
+        Control.Monad.void (JButton.setHorizontalTextPosition ((jget (this).okJButton)) (SwingConstants.cENTER))
         Control.Monad.void (JButton.addActionListener ((jget (this).okJButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel6_ this)))
         Control.Monad.void (JPanel.add ((jget (this).jPanel1)) (jget (this).okJButton))
         Control.Monad.void (JComboBox.addActionListener ((jget (this).keyIntegerJComboBox)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel7_ this)))
         keyActionJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).keyActionJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).keyActionJDialog))))) keyActionJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup keyActionJDialogLayout (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) False))) (jget this.addKeyJLabel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.inputTypeJLabel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))) (jget this.inputAutomationTypeJComboBox) 0 148 (Prelude.maxBound :: Int16)))) (jget this.textJTextField) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 148 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.keyNameJComboBox) 0 101 (Prelude.maxBound :: Int16)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.keyIntegerJComboBox) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 41 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))))))) (jget this.testJLabel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 60 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.normalJRadioButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.pressJRadioButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.releaseJRadioButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 48 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.holdTimeJLabel)))) 22 22 22))) (jget this.timeJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 113 (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.delayBetweenJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 15 (Prelude.maxBound :: Int16)))) (jget this.delayJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 68 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.simultaneousJRadioButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.sequenceJRadioButton))))))))))))) (jget this.titleJLabel) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16)))) (jget this.jPanel1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup keyActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.titleJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.inputTypeJLabel)))) (jget this.inputAutomationTypeJComboBox) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.addKeyJLabel)))) (jget this.keyIntegerJComboBox) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.keyNameJComboBox) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.testJLabel)))) (jget this.textJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.pressJRadioButton)))) (jget this.normalJRadioButton)))) (jget this.releaseJRadioButton)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.holdTimeJLabel)))) (jget this.timeJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.delayBetweenJLabel)))) (jget this.delayJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.simultaneousJRadioButton)))) (jget this.sequenceJRadioButton)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jPanel1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup keyActionJDialogLayout (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).lEADING) False))) (jget this.addKeyJLabel) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.inputTypeJLabel) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).tRAILING)))) (jget this.inputAutomationTypeJComboBox) 0 148 (Prelude.maxBound :: Int16)))) (jget this.textJTextField) (jget (GroupLayout.alignment).lEADING) (GroupLayout.dEFAULT_SIZE) 148 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.keyNameJComboBox) 0 101 (Prelude.maxBound :: Int16)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.keyIntegerJComboBox) (GroupLayout.pREFERRED_SIZE) 41 (GroupLayout.pREFERRED_SIZE)))))))))) (jget this.testJLabel) (GroupLayout.pREFERRED_SIZE) 60 (GroupLayout.pREFERRED_SIZE)))) (jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.normalJRadioButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.pressJRadioButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.releaseJRadioButton)))) (jget (LayoutStyle.componentPlacement).rELATED) 48 (GroupLayout.pREFERRED_SIZE)))))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.holdTimeJLabel)))) 22 22 22))) (jget this.timeJTextField) (GroupLayout.dEFAULT_SIZE) 113 (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.delayBetweenJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED) 15 (Prelude.maxBound :: Int16)))) (jget this.delayJTextField) (GroupLayout.pREFERRED_SIZE) 68 (GroupLayout.pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.simultaneousJRadioButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.sequenceJRadioButton))))))))))))) (jget this.titleJLabel) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16)))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup keyActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup keyActionJDialogLayout))) (jget this.titleJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.inputTypeJLabel)))) (jget this.inputAutomationTypeJComboBox) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.addKeyJLabel)))) (jget this.keyIntegerJComboBox) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.keyNameJComboBox) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.testJLabel)))) (jget this.textJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.pressJRadioButton)))) (jget this.normalJRadioButton)))) (jget this.releaseJRadioButton)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.holdTimeJLabel)))) (jget this.timeJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.delayBetweenJLabel)))) (jget this.delayJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup keyActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.simultaneousJRadioButton)))) (jget this.sequenceJRadioButton)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jPanel1) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))))))
         Control.Monad.void (JPanel.setMinimumSize this (jio (Dimension.new_2 100 0)))
         Control.Monad.void (JButton.setText ((jget (this).keyActionJButton)) "Edit")
         Control.Monad.void (JButton.addActionListener ((jget (this).keyActionJButton)) (jio (ActionListener.new_ >>= anonymousKeyboardActionScriptInputJPanel8_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel1)) "Key:")
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 49 (Prelude.maxBound :: Int16)))) (jget this.keyActionJButton))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel1)))) (jget this.keyActionJButton))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget (LayoutStyle.componentPlacement).rELATED) 49 (Prelude.maxBound :: Int16)))) (jget this.keyActionJButton))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel1)))) (jget this.keyActionJButton))))))
         pure ()
 
 
@@ -435,7 +498,7 @@ prependText_super object_ a1 = (prependText_impl (javaCast object_ :: KeyboardAc
 prependText_impl :: KeyboardActionScriptInputJPanel -> Int -> IO (())
 prependText_impl this integer = do
         when (integer /= javaNull) $ do
-            let newKey = (("&#" ++ (javaToString integer)) ++ ";")
+            newKey <- jpure ((("&#" ++ (javaToString integer)) ++ ";"))
             Control.Monad.void (JTextField.setText ((jget (this).textJTextField)) (newKey ++ javaToString (jio (JTextField.getText ((jget (this).textJTextField))))))
         pure ()
 
@@ -503,7 +566,7 @@ okJButtonActionPerformed_super object_ a1 = (okJButtonActionPerformed_impl (java
 
 okJButtonActionPerformed_impl :: KeyboardActionScriptInputJPanel -> ActionEvent.ActionEvent -> IO (())
 okJButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "okButtonActionPerformed" e)
             ) $ do
             Control.Monad.void (KeyboardActionScriptInputJPanel.update this)

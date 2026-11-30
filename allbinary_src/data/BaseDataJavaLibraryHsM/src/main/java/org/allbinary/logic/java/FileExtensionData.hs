@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module FileExtensionData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data FileExtensionData = FileExtensionData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq FileExtensionData where
 instance JavaObjectClass FileExtensionData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.FileExtensionData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOT_JAVA_SOURCE" FileExtensionData a where
+    jfieldOf object = object.dOT_JAVA_SOURCE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jAVA_SOURCE" FileExtensionData a where
+    jfieldOf object = object.jAVA_SOURCE
 
 instance_ :: FileExtensionData
 {-# NOINLINE instance_ #-}
@@ -79,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (FileExtensionData)
 getInstance = do
-        pure (FileExtensionData.instance_)
+        jpure (FileExtensionData.instance_)
 
 new_ :: IO FileExtensionData
 new_ = do

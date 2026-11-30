@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BottomLimiter where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GameAdStateFactory -- same package or java.lang
 import qualified GameAdState -- org.allbinary.game.GameAdState
 import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.DisplayInfoSingleton
+
+default (Int, Int64, Double)
 
 data BottomLimiter = BottomLimiter
     { header_ :: JavaHeader
@@ -55,6 +59,19 @@ instance Eq BottomLimiter where
 instance JavaObjectClass BottomLimiter where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.BottomLimiter"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bottom" BottomLimiter a where
+    jfieldOf object = object.bottom
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "deltaY" BottomLimiter a where
+    jfieldOf object = object.deltaY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lower" BottomLimiter a where
+    jfieldOf object = object.lower
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "higher" BottomLimiter a where
+    jfieldOf object = object.higher
 
 instance_ :: BottomLimiter
 {-# NOINLINE instance_ #-}
@@ -83,16 +100,12 @@ newRecord_ = do
 
 initFields_ :: BottomLimiter -> IO ()
 initFields_ this = do
-    jset this.bottom (0)
-    jset this.deltaY (0)
-    jset this.lower (0)
-    jset this.higher (0)
     pure ()
 
 
 getInstance :: IO (BottomLimiter)
 getInstance = do
-        pure (BottomLimiter.instance_)
+        jpure (BottomLimiter.instance_)
 
 new_ :: IO BottomLimiter
 new_ = do
@@ -146,7 +159,7 @@ getDeltaY_super object_ = (getDeltaY_impl (javaCast object_ :: BottomLimiter))
 
 getDeltaY_impl :: BottomLimiter -> IO (Int)
 getDeltaY_impl this = do
-        pure ((jget (this).deltaY))
+        jpure ((jget (this).deltaY))
 
 
 getBottom :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -157,6 +170,6 @@ getBottom_super object_ = (getBottom_impl (javaCast object_ :: BottomLimiter))
 
 getBottom_impl :: BottomLimiter -> IO (Int)
 getBottom_impl this = do
-        pure ((jget (this).bottom))
+        jpure ((jget (this).bottom))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinarySensorManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data AllBinarySensorManager = AllBinarySensorManager
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq AllBinarySensorManager where
 instance JavaObjectClass AllBinarySensorManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.AllBinarySensorManager"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION_SENSOR_INPUT" AllBinarySensorManager a where
+    jfieldOf object = object.oRIENTATION_SENSOR_INPUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION_TYPE" AllBinarySensorManager a where
+    jfieldOf object = object.oRIENTATION_TYPE
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" AllBinarySensorManager a where
+    jfieldOf object = object.list
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -91,7 +105,7 @@ getInstance = do
         when ((jget AllBinarySensorManager.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset AllBinarySensorManager.instance_ (assignedValue)
-        pure ((javaCast (jget AllBinarySensorManager.instance_) :: AllBinarySensorManager))
+        jpure ((javaCast (jget AllBinarySensorManager.instance_) :: AllBinarySensorManager))
 
 new_ :: IO AllBinarySensorManager
 new_ = do
@@ -125,7 +139,7 @@ getSensorNamesList_super object_ = (getSensorNamesList_impl (javaCast object_ ::
 
 getSensorNamesList_impl :: AllBinarySensorManager -> IO (BasicArrayList.BasicArrayList)
 getSensorNamesList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 
 shutdown :: (JavaObjectClass this_) => this_ -> IO (())

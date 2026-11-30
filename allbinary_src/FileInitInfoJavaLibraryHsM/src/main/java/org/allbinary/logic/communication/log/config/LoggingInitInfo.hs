@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LoggingInitInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data LoggingInitInfo = LoggingInitInfo
     { header_ :: JavaHeader
     }
@@ -64,6 +68,7 @@ instance Eq LoggingInitInfo where
 instance JavaObjectClass LoggingInitInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.config.LoggingInitInfo"
 
 iNITFILENAME :: String
 iNITFILENAME = "logConfig.xml"
@@ -109,17 +114,17 @@ init_ this = do
 -- throws Exception
 getDoc :: IO (Document.Document)
 getDoc = do
-        let path = ((jio (URLGLOBALS.getWebappPath)) ++ LoggingInitInfo.pACKAGE)
+        path <- jpure (((jio (URLGLOBALS.getWebappPath)) ++ LoggingInitInfo.pACKAGE))
         fILEABPATH <- (AbPath.new_2 path iNITFILENAME)
         file <- (AbFile.createAbFileFromAbPath fILEABPATH)
-        document <- (DomDocumentHelper.create_1 (jio (AbFileLocalInputStream.new_1 file)))
-        pure (document)
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (jio (AbFileLocalInputStream.new_1 file))))
+        jpure (document)
 
 
 -- throws Exception
 write :: IO (())
 write = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             jset LoggingInitInfo.hasRead (False)
@@ -129,7 +134,7 @@ write = do
 -- throws Exception
 read :: IO (())
 read = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             document <- (LoggingInitInfo.getDoc)
@@ -140,7 +145,7 @@ read = do
             jset LoggingInitInfo.logConfigInfoList (assignedValue)
             size <- (BasicArrayList.size logConfigNodeVector)
             forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-                let node = (javaCast (jio (BasicArrayList.get logConfigNodeVector i)) :: Node.Node)
+                node <- jpure ((javaCast (jio (BasicArrayList.get logConfigNodeVector i)) :: Node.Node))
                 logConfigInfo <- (LogConfig.new_1 node)
                 Control.Monad.void (BasicArrayList.add ((jget LoggingInitInfo.logConfigInfoList)) logConfigInfo)
         pure ()
@@ -171,10 +176,11 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: LoggingInitInfo))
 
 isValid_impl :: LoggingInitInfo -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 set :: BasicArrayList.BasicArrayList -> IO (())
@@ -187,7 +193,7 @@ set logConfigInfoVector = do
 get :: IO (BasicArrayList.BasicArrayList)
 get = do
         Control.Monad.void (LoggingInitInfo.updateIfNeeded)
-        pure ((jget LoggingInitInfo.logConfigInfoList))
+        jpure ((jget LoggingInitInfo.logConfigInfoList))
 
 
 -- throws Exception
@@ -197,11 +203,11 @@ getTypeNameList = do
         allLogTypeVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size ((jget LoggingInitInfo.logConfigInfoList)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let logConfigInfo = (javaCast (jindex ((jget ((jget LoggingInitInfo.logConfigInfoList)).objectArray)) (index)) :: LogConfig.LogConfig)
+            logConfigInfo <- jpure ((javaCast (jindex ((jget ((jget LoggingInitInfo.logConfigInfoList)).objectArray)) (index)) :: LogConfig.LogConfig))
             logTypeVector <- (LogConfig.getTypeVector logConfigInfo)
             when (jio (LogConfig.isEnabled logConfigInfo)) $ do
                 Control.Monad.void (BasicArrayList.addAllList allLogTypeVector logTypeVector)
-        pure (allLogTypeVector)
+        jpure (allLogTypeVector)
 
 
 -- throws Exception
@@ -211,11 +217,11 @@ getTypeList = do
         allLogTypeVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size ((jget LoggingInitInfo.logConfigInfoList)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let logConfigInfo = (javaCast (jindex ((jget ((jget LoggingInitInfo.logConfigInfoList)).objectArray)) (index)) :: LogConfig.LogConfig)
+            logConfigInfo <- jpure ((javaCast (jindex ((jget ((jget LoggingInitInfo.logConfigInfoList)).objectArray)) (index)) :: LogConfig.LogConfig))
             logTypeVector <- (LogConfig.getTypeVector logConfigInfo)
             when (jio (LogConfig.isEnabled logConfigInfo)) $ do
                 Control.Monad.void (BasicArrayList.addAllList allLogTypeVector logTypeVector)
-        pure (allLogTypeVector)
+        jpure (allLogTypeVector)
 
 
 -- throws Exception
@@ -238,10 +244,11 @@ toString_super object_ = (toString_impl (javaCast object_ :: LoggingInitInfo))
 
 toString_impl :: LoggingInitInfo -> IO (String)
 toString_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure ("Error")
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn ("Error")
             ) $ do
             document <- (LoggingInitInfo.getDoc)
-            (XmlDocumentHelper.toString document)
+            javaReturn =<< (XmlDocumentHelper.toString document)
 
 

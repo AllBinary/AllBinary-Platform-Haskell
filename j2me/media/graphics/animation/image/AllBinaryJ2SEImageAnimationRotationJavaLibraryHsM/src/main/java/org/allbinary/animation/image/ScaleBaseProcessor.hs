@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ScaleBaseProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
+
+default (Int, Int64, Double)
 
 data ScaleBaseProcessor = ScaleBaseProcessor
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq ScaleBaseProcessor where
 instance JavaObjectClass ScaleBaseProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ScaleBaseProcessor"
 
 instance_ :: ScaleBaseProcessor
 {-# NOINLINE instance_ #-}
@@ -85,7 +90,7 @@ init_ this = do
 
 getInstance :: IO (ScaleBaseProcessor)
 getInstance = do
-        pure (ScaleBaseProcessor.instance_)
+        jpure (ScaleBaseProcessor.instance_)
 
 
 update :: (JavaObjectClass this_) => this_ -> Image.Image -> JavaArray (Image.Image) -> JavaArray (Image.Image) -> Int -> Float -> Float -> Float -> Float -> IO (())

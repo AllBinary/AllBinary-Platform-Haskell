@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CustomItemUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ABCustomItem -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data CustomItemUtil = CustomItemUtil
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq CustomItemUtil where
 instance JavaObjectClass CustomItemUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.CustomItemUtil"
+
+instance (a ~ (JavaArray (ABCustomItem.ABCustomItem))) => JavaFieldOf.JFieldOf "cUSTOM_ITEM_ARRAY" CustomItemUtil a where
+    jfieldOf object = object.cUSTOM_ITEM_ARRAY
 
 instance_ :: CustomItemUtil
 {-# NOINLINE instance_ #-}
@@ -87,6 +95,6 @@ init_ this = do
 
 getInstance :: IO (CustomItemUtil)
 getInstance = do
-        pure (CustomItemUtil.instance_)
+        jpure (CustomItemUtil.instance_)
 
 

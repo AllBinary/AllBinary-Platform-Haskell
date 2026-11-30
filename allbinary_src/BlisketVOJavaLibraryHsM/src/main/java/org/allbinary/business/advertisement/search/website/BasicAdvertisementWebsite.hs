@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicAdvertisementWebsite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AdvertisementWebsiteInterface
+
+default (Int, Int64, Double)
 
 -- implements AdvertisementWebsiteInterface
 data BasicAdvertisementWebsite = BasicAdvertisementWebsite
@@ -51,6 +55,10 @@ instance Eq BasicAdvertisementWebsite where
 instance JavaObjectClass BasicAdvertisementWebsite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.search.website.BasicAdvertisementWebsite"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "websiteId" BasicAdvertisementWebsite a where
+    jfieldOf object = object.websiteId
 
 newRecord_ :: IO BasicAdvertisementWebsite
 newRecord_ = do
@@ -64,7 +72,6 @@ newRecord_ = do
 
 initFields_ :: BasicAdvertisementWebsite -> IO ()
 initFields_ this = do
-    jset this.websiteId (javaNull)
     pure ()
 
 new_1 :: String -> IO BasicAdvertisementWebsite
@@ -88,6 +95,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicAdvertisementW
 
 toString_impl :: BasicAdvertisementWebsite -> IO (String)
 toString_impl this = do
-        pure ((jget (this).websiteId))
+        jpure ((jget (this).websiteId))
 
 

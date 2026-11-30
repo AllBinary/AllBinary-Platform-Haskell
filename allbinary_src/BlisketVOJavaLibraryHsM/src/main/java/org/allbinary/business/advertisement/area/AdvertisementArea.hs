@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementArea where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified DomDocumentHelper -- org.allbinary.data.tree.dom.document.DomDo
 import qualified Document -- org.w3c.dom.Document
 import qualified AdvertisementAreaInterface
 
+default (Int, Int64, Double)
+
 -- implements AdvertisementAreaInterface
 data AdvertisementArea = AdvertisementArea
     { header_ :: JavaHeader
@@ -63,6 +67,22 @@ instance Eq AdvertisementArea where
 instance JavaObjectClass AdvertisementArea where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.area.AdvertisementArea"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" AdvertisementArea a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" AdvertisementArea a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" AdvertisementArea a where
+    jfieldOf object = object.description
+
+instance (a ~ (AdvertisementAreaConstraintsInterface.AdvertisementAreaConstraintsInterface)) => JavaFieldOf.JFieldOf "advertisementAreaConstraintsInterface" AdvertisementArea a where
+    jfieldOf object = object.advertisementAreaConstraintsInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "campaign" AdvertisementArea a where
+    jfieldOf object = object.campaign
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -95,11 +115,6 @@ newRecord_ = do
 
 initFields_ :: AdvertisementArea -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.storeName (javaNull)
-    jset this.description (javaNull)
-    jset this.advertisementAreaConstraintsInterface (javaNull)
-    jset this.campaign (javaNull)
     pure ()
 
 new_1 :: HashMap.HashMap -> IO AdvertisementArea
@@ -114,8 +129,8 @@ init_1 this hashMap = do
         jset (this).name ((javaCast (jio (HashMap.get hashMap (jget ((jio (AdvertisementAreaData.getInstance))).nAME))) :: String))
         jset (this).storeName ((javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
         jset (this).description ((javaCast (jio (HashMap.get hashMap (jget ((jio (AdvertisementAreaData.getInstance))).dESCRIPTION))) :: String))
-        let constraintsDomString = (javaCast (jio (HashMap.get hashMap (jget ((jio (AdvertisementAreaData.getInstance))).cONSTRAINTS))) :: String)
-        document <- (DomDocumentHelper.create_1 constraintsDomString)
+        constraintsDomString <- jpure ((javaCast (jio (HashMap.get hashMap (jget ((jio (AdvertisementAreaData.getInstance))).cONSTRAINTS))) :: String))
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 constraintsDomString))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: AdvertisementAreaConstraintsInterface.AdvertisementAreaConstraintsInterface) (AdvertisementAreaConstraints.new_1 document))
         jset (this).advertisementAreaConstraintsInterface (assignedValue)
         jset (this).campaign ((javaCast (jio (HashMap.get hashMap (jget ((jio (AdvertisementCampaignData.getInstance))).nAME))) :: String))
@@ -130,7 +145,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: AdvertisementArea))
 
 getName_impl :: AdvertisementArea -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getStoreName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -141,7 +156,7 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: Advertiseme
 
 getStoreName_impl :: AdvertisementArea -> IO (String)
 getStoreName_impl this = do
-        pure ((jget (this).storeName))
+        jpure ((jget (this).storeName))
 
 
 getDescription :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -152,7 +167,7 @@ getDescription_super object_ = (getDescription_impl (javaCast object_ :: Adverti
 
 getDescription_impl :: AdvertisementArea -> IO (String)
 getDescription_impl this = do
-        pure ((jget (this).description))
+        jpure ((jget (this).description))
 
 
 getConstraints :: (JavaObjectClass this_) => this_ -> IO (AdvertisementAreaConstraintsInterface.AdvertisementAreaConstraintsInterface)
@@ -163,7 +178,7 @@ getConstraints_super object_ = (getConstraints_impl (javaCast object_ :: Adverti
 
 getConstraints_impl :: AdvertisementArea -> IO (AdvertisementAreaConstraintsInterface.AdvertisementAreaConstraintsInterface)
 getConstraints_impl this = do
-        pure ((jget (this).advertisementAreaConstraintsInterface))
+        jpure ((jget (this).advertisementAreaConstraintsInterface))
 
 
 getCampaign :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -174,7 +189,7 @@ getCampaign_super object_ = (getCampaign_impl (javaCast object_ :: Advertisement
 
 getCampaign_impl :: AdvertisementArea -> IO (String)
 getCampaign_impl this = do
-        pure ((jget (this).campaign))
+        jpure ((jget (this).campaign))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())

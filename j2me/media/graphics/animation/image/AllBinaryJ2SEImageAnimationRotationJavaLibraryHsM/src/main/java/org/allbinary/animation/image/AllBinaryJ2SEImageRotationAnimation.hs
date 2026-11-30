@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module AllBinaryJ2SEImageRotationAnimation (module AllBinaryJ2SEImageRotationAnimation, module ImageBaseRotationAnimation) where
 
-import ImageBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, changeBasicColor, changeBasicColor_super, changeBasicColor_impl, setAlpha, setAlpha_super, setAlpha_impl, setScale, setScale_super, setScale_impl, setMaxScale, setMaxScale_super, setMaxScale_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, updateImage, updateImage_super, updateImage_impl, setFrame, setFrame_super, setFrame_impl, swap, swap_super, swap_impl, paintXY, paintXY_super, paintXY_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, imageRotationUtil, imageModifierUtil, realOriginalImage, originalImageArray, twoImages, imageToShow, bufferedImageIndex, lastScaleX, lastScaleY, scaleX, scaleY, maxScaleX, maxScaleY, alphaProcessor, setColorProcessor, changeColorProcessor, scaleProcessor)
+import ImageBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, changeBasicColor, changeBasicColor_super, changeBasicColor_impl, setAlpha, setAlpha_super, setAlpha_impl, setScale, setScale_super, setScale_impl, setMaxScale, setMaxScale_super, setMaxScale_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, updateImage, updateImage_super, updateImage_impl, setFrame, setFrame_super, setFrame_impl, swap, swap_super, swap_impl, paintXY, paintXY_super, paintXY_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, imageRotationUtil, imageModifierUtil, realOriginalImage, originalImageArray, twoImages, imageToShow, bufferedImageIndex, lastScaleX, lastScaleY, scaleX, scaleY, maxScaleX, maxScaleY, alphaProcessor, setColorProcessor, changeColorProcessor, scaleProcessor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,8 @@ import qualified ImageModifierUtil -- org.allbinary.media.image.ImageModifierUti
 import qualified ImageRotationUtil -- org.allbinary.media.image.ImageRotationUtil
 import qualified ImageBaseRotationAnimation
 
+default (Int, Int64, Double)
+
 data AllBinaryJ2SEImageRotationAnimation = AllBinaryJ2SEImageRotationAnimation
     { header_ :: JavaHeader
     , base :: ImageBaseRotationAnimation.ImageBaseRotationAnimation
@@ -87,6 +91,61 @@ instance Eq AllBinaryJ2SEImageRotationAnimation where
 instance JavaObjectClass AllBinaryJ2SEImageRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AllBinaryJ2SEImageRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageBaseRotationAnimation.ImageBaseRotationAnimation) a => JavaFieldOf.JFieldOf n AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ImageRotationUtil.ImageRotationUtil)) => JavaFieldOf.JFieldOf "imageRotationUtil" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.imageRotationUtil
+
+instance (a ~ (ImageModifierUtil.ImageModifierUtil)) => JavaFieldOf.JFieldOf "imageModifierUtil" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.imageModifierUtil
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "realOriginalImage" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.realOriginalImage
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "originalImageArray" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.originalImageArray
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "twoImages" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.twoImages
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imageToShow" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.imageToShow
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bufferedImageIndex" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.bufferedImageIndex
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "lastScaleX" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.lastScaleX
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "lastScaleY" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.lastScaleY
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleX" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.scaleX
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleY" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.scaleY
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "maxScaleX" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.maxScaleX
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "maxScaleY" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.maxScaleY
+
+instance (a ~ (ModifierBaseProcessor.ModifierBaseProcessor)) => JavaFieldOf.JFieldOf "alphaProcessor" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.alphaProcessor
+
+instance (a ~ (ModifierBaseProcessor.ModifierBaseProcessor)) => JavaFieldOf.JFieldOf "setColorProcessor" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.setColorProcessor
+
+instance (a ~ (ModifierBaseProcessor.ModifierBaseProcessor)) => JavaFieldOf.JFieldOf "changeColorProcessor" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.changeColorProcessor
+
+instance (a ~ (ScaleBaseProcessor.ScaleBaseProcessor)) => JavaFieldOf.JFieldOf "scaleProcessor" AllBinaryJ2SEImageRotationAnimation a where
+    jfieldOf object = object.scaleProcessor
 
 newRecord_ :: IO AllBinaryJ2SEImageRotationAnimation
 newRecord_ = do
@@ -130,17 +189,12 @@ initFields_ :: AllBinaryJ2SEImageRotationAnimation -> IO ()
 initFields_ this = do
     jset this.imageRotationUtil =<< (ImageRotationUtil.getInstance)
     jset this.imageModifierUtil =<< (ImageModifierUtil.getInstanceOrCreate)
-    jset this.realOriginalImage (javaNull)
     jset this.originalImageArray ((jnewArray (1) javaNull))
     jset this.twoImages ((jnewArray (2) javaNull))
-    jset this.imageToShow (javaNull)
-    jset this.bufferedImageIndex (0)
     jset this.lastScaleX (1.0)
     jset this.lastScaleY (1.0)
     jset this.scaleX (1.0)
     jset this.scaleY (1.0)
-    jset this.maxScaleX (0.0)
-    jset this.maxScaleY (0.0)
     jset this.alphaProcessor =<< (ModifierBaseProcessor.getInstance)
     jset this.setColorProcessor =<< (ModifierBaseProcessor.getInstance)
     jset this.changeColorProcessor =<< (ModifierBaseProcessor.getInstance)
@@ -175,7 +229,7 @@ setBasicColorP_super object_ a1 = (setBasicColorP_impl (javaCast object_ :: AllB
 
 setBasicColorP_impl :: AllBinaryJ2SEImageRotationAnimation -> BasicColor.BasicColor -> IO (())
 setBasicColorP_impl this basicColor = do
-        changed <- newIORef (False :: Bool)
+        changed <- newIORef =<< jpure (False :: Bool)
         when (((jio (ImageBaseRotationAnimation.getBasicColorP this)) == javaNull) || ((jio (BasicColor.intValue ((jio (ImageBaseRotationAnimation.getBasicColorP this))))) /= (jio (BasicColor.intValue basicColor)))) $ do
             jset changed (True)
         Control.Monad.void (ImageBaseRotationAnimation.setBasicColorP_super this.base basicColor)
@@ -194,7 +248,7 @@ changeBasicColor_super object_ a1 = (changeBasicColor_impl (javaCast object_ :: 
 
 changeBasicColor_impl :: AllBinaryJ2SEImageRotationAnimation -> BasicColor.BasicColor -> IO (())
 changeBasicColor_impl this basicColor = do
-        changed <- newIORef (False :: Bool)
+        changed <- newIORef =<< jpure (False :: Bool)
         when (((jio (ImageBaseRotationAnimation.getChangeBasicColor this)) == javaNull) || ((jio (BasicColor.intValue ((jio (ImageBaseRotationAnimation.getChangeBasicColor this))))) /= (jio (BasicColor.intValue basicColor)))) $ do
             jset changed (True)
         Control.Monad.void (ImageBaseRotationAnimation.changeBasicColor_super this.base basicColor)
@@ -213,8 +267,8 @@ setAlpha_super object_ a1 = (setAlpha_impl (javaCast object_ :: AllBinaryJ2SEIma
 
 setAlpha_impl :: AllBinaryJ2SEImageRotationAnimation -> Int -> IO (())
 setAlpha_impl this alpha = do
-        changed <- newIORef (False :: Bool)
-        when ((jget (this).base.base.base.base.alphaP) /= alpha) $ do
+        changed <- newIORef =<< jpure (False :: Bool)
+        when ((jget (JavaFieldOf.jfieldOf @"alphaP" (this))) /= alpha) $ do
             jset changed (True)
         Control.Monad.void (ImageBaseRotationAnimation.setAlpha_super this.base alpha)
         when (jget changed) $ do
@@ -291,10 +345,10 @@ updateImage_super object_ = (updateImage_impl (javaCast object_ :: AllBinaryJ2SE
 
 updateImage_impl :: AllBinaryJ2SEImageRotationAnimation -> IO (())
 updateImage_impl this = do
-        Control.Monad.void (ImageRotationUtil.rotateImage ((jget (this).imageRotationUtil)) (jindex ((jget (this).originalImageArray)) (0)) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) ((Prelude.fromIntegral (jio (AngleInfo.getAngle ((jget (this).base.base.angleInfo))))) + 90))
-        Control.Monad.void (ModifierBaseProcessor.updateAlpha ((jget (this).alphaProcessor)) (jget (this).imageModifierUtil) (NullImage.nULL_IMAGE) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) 0 (jget (this).base.base.base.base.alphaP))
-        Control.Monad.void (ModifierBaseProcessor.updateColor ((jget (this).setColorProcessor)) (jget (this).imageModifierUtil) (NullImage.nULL_IMAGE) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) 0 (jget (this).base.base.base.base.basicColor))
-        Control.Monad.void (ModifierBaseProcessor.updateColor ((jget (this).changeColorProcessor)) (jget (this).imageModifierUtil) (NullImage.nULL_IMAGE) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) 0 (jget (this).base.base.base.base.changeBasicColorP))
+        Control.Monad.void (ImageRotationUtil.rotateImage ((jget (this).imageRotationUtil)) (jindex ((jget (this).originalImageArray)) (0)) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) ((Prelude.fromIntegral (jio (AngleInfo.getAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))))) :: Int) + 90))
+        Control.Monad.void (ModifierBaseProcessor.updateAlpha ((jget (this).alphaProcessor)) (jget (this).imageModifierUtil) (NullImage.nULL_IMAGE) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) 0 (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
+        Control.Monad.void (ModifierBaseProcessor.updateColor ((jget (this).setColorProcessor)) (jget (this).imageModifierUtil) (NullImage.nULL_IMAGE) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) 0 (jget (JavaFieldOf.jfieldOf @"basicColor" (this))))
+        Control.Monad.void (ModifierBaseProcessor.updateColor ((jget (this).changeColorProcessor)) (jget (this).imageModifierUtil) (NullImage.nULL_IMAGE) (jindex ((jget (this).twoImages)) ((jget (this).bufferedImageIndex))) 0 (jget (JavaFieldOf.jfieldOf @"changeBasicColorP" (this))))
         Control.Monad.void (AllBinaryJ2SEImageRotationAnimation.swap this)
         pure ()
 
@@ -336,7 +390,7 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: AllBinaryJ2S
 
 paintXY_impl :: AllBinaryJ2SEImageRotationAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        Control.Monad.void (Graphics.drawImage graphics (jget (this).imageToShow) x y (jget (this).base.anchor))
+        Control.Monad.void (Graphics.drawImage graphics (jget (this).imageToShow) x y (jget (JavaFieldOf.jfieldOf @"anchor" (this))))
         pure ()
 
 
@@ -351,10 +405,10 @@ close_impl :: AllBinaryJ2SEImageRotationAnimation -> IO (())
 close_impl this = do
         Control.Monad.void (ImageBaseRotationAnimation.close_super this.base)
         disposalUtil <- (DisposalUtil.getInstance)
-        let size2 = (jlength (jget (this).twoImages))
+        size2 <- jpure ((jlength (jget (this).twoImages)))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).twoImages)) (index)))
-        let size = (jlength (jget (this).originalImageArray))
+        size <- jpure ((jlength (jget (this).originalImageArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).originalImageArray)) (index)))
         Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jget (this).realOriginalImage))
@@ -373,10 +427,10 @@ finalize_impl :: AllBinaryJ2SEImageRotationAnimation -> IO (())
 finalize_impl this = do
         Control.Monad.void (ImageBaseRotationAnimation.finalize_super this.base)
         disposalUtil <- (DisposalUtil.getInstance)
-        let size2 = (jlength (jget (this).twoImages))
+        size2 <- jpure ((jlength (jget (this).twoImages)))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).twoImages)) (index)))
-        let size = (jlength (jget (this).originalImageArray))
+        size <- jpure ((jlength (jget (this).originalImageArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).originalImageArray)) (index)))
         Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jget (this).realOriginalImage))

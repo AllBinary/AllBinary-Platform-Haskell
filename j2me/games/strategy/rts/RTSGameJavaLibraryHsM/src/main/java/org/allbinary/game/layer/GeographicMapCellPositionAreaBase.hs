@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GeographicMapCellPositionAreaBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified GeographicMapCellPositionAreaInterface
 
+default (Int, Int64, Double)
+
 -- implements GeographicMapCellPositionAreaInterface
 data GeographicMapCellPositionAreaBase = GeographicMapCellPositionAreaBase
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq GeographicMapCellPositionAreaBase where
 instance JavaObjectClass GeographicMapCellPositionAreaBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.GeographicMapCellPositionAreaBase"
 
 nULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE :: GeographicMapCellPositionAreaBase
 {-# NOINLINE nULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE #-}

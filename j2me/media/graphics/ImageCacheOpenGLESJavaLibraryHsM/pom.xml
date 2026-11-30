@@ -239,7 +239,6 @@
                                 <argument>../../../ProgressJ2MEJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../graphics/opengl/OpenGLESBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../graphics/opengl/OpenGLESFileConfigurationJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-midpHs/src/main/java</argument>
                                 <argument>../../../TempBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../allbinary_src/LogJ2MEJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../allbinary_src/LogHsM/src/main/java</argument>
@@ -271,7 +270,6 @@
                                 <argument>../../../lib/TrigBaseLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../AllBinary-Platform-Integrationhaskell/graphics/opengl/min3d/Min3dBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../allbinary_src/logic/data/file/FileJ2SEJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-cldcHs/src/main/java</argument>
                                 <argument>../../../../allbinary_src/hardware/NoHardwareJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../allbinary_src/logic/BasePreloaderJ2MEJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../allbinary_src/hardware/BaseHardwareJavaLibraryHsM/src/main/java</argument>
@@ -293,7 +291,7 @@
                                 <argument>../NullCustomUIPreJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../games/ScreenCaptureJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../allbinary_src/logic/data/file/FileJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-extensions/microemu-jsr-135Hs/src/main/java</argument>
+                                <argument>../../../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-extensions/microemu-jsr-135-no-javaxHs/src/main/java</argument>
                                 <argument>../../../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-midpHs/src/main/java</argument>
                                 <argument>../../../../allbinary_src/logic/BasePreloaderFileJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../sound/NoPlayerJavaLibraryHsM/src/main/java</argument>

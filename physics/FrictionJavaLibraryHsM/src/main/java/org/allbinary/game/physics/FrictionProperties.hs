@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FrictionProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified FrictionData -- org.allbinary.game.physics.friction.FrictionDat
 import qualified DragVelocityBehavior -- org.allbinary.game.physics.velocity.DragVelocityBehavior
 import qualified VelocityProperties -- org.allbinary.game.physics.velocity.VelocityProperties
 
+default (Int, Int64, Double)
+
 data FrictionProperties = FrictionProperties
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq FrictionProperties where
 instance JavaObjectClass FrictionProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.physics.FrictionProperties"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.util.cache
 module PoolTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -21,6 +23,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PoolType -- same package or java.lang
 import qualified CacheTypeFactory -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data PoolTypeFactory = PoolTypeFactory
     { header_ :: JavaHeader
@@ -39,6 +43,10 @@ instance Eq PoolTypeFactory where
 instance JavaObjectClass PoolTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.PoolTypeFactory"
+
+instance (a ~ (PoolType.PoolType)) => JavaFieldOf.JFieldOf "vECTOR_POOL" PoolTypeFactory a where
+    jfieldOf object = object.vECTOR_POOL
 
 instance_ :: PoolTypeFactory
 {-# NOINLINE instance_ #-}
@@ -76,6 +84,6 @@ init_ this = do
 
 getInstance :: IO (PoolTypeFactory)
 getInstance = do
-        pure (PoolTypeFactory.instance_)
+        jpure (PoolTypeFactory.instance_)
 
 

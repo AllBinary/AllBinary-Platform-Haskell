@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SelectionToolFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GraphicItemInterface -- same package or java.lang
 import qualified CanvasJPanel -- org.allbinary.graphics.j2me.workarea.canvas.CanvasJPanel
 import qualified GraphicsItemInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements GraphicsItemInterfaceFactoryInterface
 data SelectionToolFactory = SelectionToolFactory
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq SelectionToolFactory where
 instance JavaObjectClass SelectionToolFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.SelectionToolFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.admin.payment.gateway
 module PaymentGatewayComponent (module PaymentGatewayComponent, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, logUtil, paymentGatewayInterface)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, logUtil, paymentGatewayInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified PaymentGatewayInterface -- org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayInterface
 import qualified PaymentGatewayDomNodeFactoryInterface -- org.allbinary.business.user.commerce.money.payment.gateway.modules.gateway.PaymentGatewayDomNodeFactoryInterface
 import qualified BasicPaymentType -- org.allbinary.business.user.commerce.money.payment.types.BasicPaymentType
@@ -41,6 +44,10 @@ import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterfac
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data PaymentGatewayComponent = PaymentGatewayComponent
     { header_ :: JavaHeader
@@ -61,6 +68,16 @@ instance Eq PaymentGatewayComponent where
 instance JavaObjectClass PaymentGatewayComponent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.payment.gateway.PaymentGatewayComponent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n PaymentGatewayComponent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentGatewayComponent a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (PaymentGatewayInterface.PaymentGatewayInterface)) => JavaFieldOf.JFieldOf "paymentGatewayInterface" PaymentGatewayComponent a where
+    jfieldOf object = object.paymentGatewayInterface
 
 newRecord_ :: IO PaymentGatewayComponent
 newRecord_ = do
@@ -77,7 +94,6 @@ newRecord_ = do
 initFields_ :: PaymentGatewayComponent -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.paymentGatewayInterface (javaNull)
     pure ()
 
 new_2 :: TransformInfoInterface.TransformInfoInterface -> PaymentGatewayInterface.PaymentGatewayInterface -> IO PaymentGatewayComponent
@@ -104,9 +120,9 @@ addDomNodeInterfaces_super object_ = (addDomNodeInterfaces_impl (javaCast object
 
 addDomNodeInterfaces_impl :: PaymentGatewayComponent -> IO (())
 addDomNodeInterfaces_impl this = do
-        paymentType <- (BasicPaymentTypeUtil.get ((jio (BasicPaymentTypeUtil.getInstance))) (jio (PaymentGatewayInterface.getName ((jget (this).paymentGatewayInterface)))))
+        paymentType <- (fmap (\value_ -> javaCast value_ :: BasicPaymentType.BasicPaymentType) (BasicPaymentTypeUtil.get ((jio (BasicPaymentTypeUtil.getInstance))) (jio (PaymentGatewayInterface.getName ((jget (this).paymentGatewayInterface))))))
         paymentGatewayDomNodeFactoryInterface <- (BasicPaymentType.getPaymentGatewayDomNodeFactoryInterface paymentType)
-        let domNodeInterface = (javaCast (jio (PaymentGatewayDomNodeFactoryInterface.getInstance paymentGatewayDomNodeFactoryInterface (jget (this).paymentGatewayInterface))) :: DomNodeInterface.DomNodeInterface)
+        domNodeInterface <- jpure ((javaCast (jio (PaymentGatewayDomNodeFactoryInterface.getInstance paymentGatewayDomNodeFactoryInterface (jget (this).paymentGatewayInterface))) :: DomNodeInterface.DomNodeInterface))
         Control.Monad.void (HttpStoreComponentView.addDomNodeInterface this domNodeInterface)
         pure ()
 
@@ -119,13 +135,14 @@ view_super object_ = (view_impl (javaCast object_ :: PaymentGatewayComponent))
 
 view_impl :: PaymentGatewayComponent -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to view payment gateway"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to view payment gateway")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             Control.Monad.void (PaymentGatewayComponent.addDomNodeInterfaces this)
-            (HttpStoreComponentView.view_super this.base)
+            javaReturn =<< (HttpStoreComponentView.view_super this.base)
 
 

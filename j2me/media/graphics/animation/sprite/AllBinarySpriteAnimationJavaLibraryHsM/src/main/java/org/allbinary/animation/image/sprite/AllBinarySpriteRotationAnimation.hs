@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image.sprite
 module AllBinarySpriteRotationAnimation (module AllBinarySpriteRotationAnimation, module HackRotationSpriteIndexedAnimation) where
 
-import HackRotationSpriteIndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, setFrameByDirection, setFrameByDirection_super, setFrameByDirection_impl, setFrameToAngle, setFrameToAngle_super, setFrameToAngle_impl, setFrame, setFrame_super, setFrame_impl, adjustFrameToAngle, adjustFrameToAngle_super, adjustFrameToAngle_impl, adjustFrame, adjustFrame_super, adjustFrame_impl)
+import HackRotationSpriteIndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, setFrameByDirection, setFrameByDirection_super, setFrameByDirection_impl, setFrameToAngle, setFrameToAngle_super, setFrameToAngle_impl, setFrame, setFrame_super, setFrame_impl, adjustFrameToAngle, adjustFrameToAngle_super, adjustFrameToAngle_impl, adjustFrame, adjustFrame_super, adjustFrame_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified HackRotationSpriteIndexedAnimation
 
+default (Int, Int64, Double)
+
 data AllBinarySpriteRotationAnimation = AllBinarySpriteRotationAnimation
     { header_ :: JavaHeader
     , base :: HackRotationSpriteIndexedAnimation.HackRotationSpriteIndexedAnimation
@@ -62,6 +66,10 @@ instance Eq AllBinarySpriteRotationAnimation where
 instance JavaObjectClass AllBinarySpriteRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.sprite.AllBinarySpriteRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HackRotationSpriteIndexedAnimation.HackRotationSpriteIndexedAnimation) a => JavaFieldOf.JFieldOf n AllBinarySpriteRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO AllBinarySpriteRotationAnimation
 newRecord_ = do
@@ -90,10 +98,10 @@ new_3 sprite image animationBehavior = do
 
 init_3 :: AllBinarySpriteRotationAnimation -> Sprite.Sprite -> Image.Image -> AnimationBehavior.AnimationBehavior -> IO ()
 init_3 this sprite image animationBehavior = do
-        HackRotationSpriteIndexedAnimation.init_4 this.base (sprite) (image) (jio (AngleInfo.getInstance (Prelude.fromIntegral (((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)) `quot` (jio (Sprite.getRawFrameCount sprite))))))) (animationBehavior)
+        HackRotationSpriteIndexedAnimation.init_4 this.base (sprite) (image) (jio (AngleInfo.getInstance (Prelude.fromIntegral (((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int) `quot` (jio (Sprite.getRawFrameCount sprite))))))) (animationBehavior)
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) (jio (Sprite.getFrame ((jget (this).base.sprite)))))
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) (jio (Sprite.getFrame ((jget (this).base.sprite)))))
         pure ()
 
 
@@ -106,7 +114,7 @@ nextRotation_super object_ = (nextRotation_impl (javaCast object_ :: AllBinarySp
 nextRotation_impl :: AllBinarySpriteRotationAnimation -> IO (())
 nextRotation_impl this = do
         Control.Monad.void (Sprite.nextFrame ((jget (this).base.sprite)))
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) (jio (Sprite.getFrame ((jget (this).base.sprite)))))
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) (jio (Sprite.getFrame ((jget (this).base.sprite)))))
         pure ()
 
 
@@ -119,7 +127,7 @@ previousRotation_super object_ = (previousRotation_impl (javaCast object_ :: All
 previousRotation_impl :: AllBinarySpriteRotationAnimation -> IO (())
 previousRotation_impl this = do
         Control.Monad.void (Sprite.prevFrame ((jget (this).base.sprite)))
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) (jio (Sprite.getFrame ((jget (this).base.sprite)))))
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) (jio (Sprite.getFrame ((jget (this).base.sprite)))))
         pure ()
 
 
@@ -131,7 +139,7 @@ setFrameByDirection_super object_ a1 = (setFrameByDirection_impl (javaCast objec
 
 setFrameByDirection_impl :: AllBinarySpriteRotationAnimation -> Direction.Direction -> IO (())
 setFrameByDirection_impl this direction = do
-        angle <- (DirectionUtil.getFrameAngle ((jget (this).base.base.directionUtil)) direction)
+        angle <- (DirectionUtil.getFrameAngle ((jget (JavaFieldOf.jfieldOf @"directionUtil" (this)))) direction)
         Control.Monad.void (AllBinarySpriteRotationAnimation.adjustFrameToAngle this angle)
         pure ()
 
@@ -157,7 +165,7 @@ setFrame_super object_ a1 = (setFrame_impl (javaCast object_ :: AllBinarySpriteR
 setFrame_impl :: AllBinarySpriteRotationAnimation -> Int -> IO (())
 setFrame_impl this index = do
         Control.Monad.void (Sprite.setFrame ((jget (this).base.sprite)) index)
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) (jio (HackRotationSpriteIndexedAnimation.getFrame this)))
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) (jio (HackRotationSpriteIndexedAnimation.getFrame this)))
         pure ()
 
 
@@ -181,7 +189,7 @@ adjustFrame_super object_ a1 = (adjustFrame_impl (javaCast object_ :: AllBinaryS
 
 adjustFrame_impl :: AllBinarySpriteRotationAnimation -> Int16 -> IO (())
 adjustFrame_impl this angle = do
-        Control.Monad.void (AllBinarySpriteRotationAnimation.setFrame this (jio (FrameUtil.getFrameForAngle ((jget (this).base.base.frameUtil)) angle (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).base.base.angleInfo)))))))))))
+        Control.Monad.void (AllBinarySpriteRotationAnimation.setFrame this (jio (FrameUtil.getFrameForAngle ((jget (JavaFieldOf.jfieldOf @"frameUtil" (this)))) angle (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this))))))))) :: Int))))
         pure ()
 
 

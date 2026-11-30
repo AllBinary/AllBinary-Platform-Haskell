@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module MultipassState where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data MultipassState = MultipassState
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq MultipassState where
 instance JavaObjectClass MultipassState where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.MultipassState"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "step" MultipassState a where
+    jfieldOf object = object.step
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "iteration" MultipassState a where
+    jfieldOf object = object.iteration
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "iteration2" MultipassState a where
+    jfieldOf object = object.iteration2
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -70,9 +84,6 @@ newRecord_ = do
 
 initFields_ :: MultipassState -> IO ()
 initFields_ this = do
-    jset this.step (0)
-    jset this.iteration (0)
-    jset this.iteration2 (0)
     pure ()
 
 new_ :: IO MultipassState

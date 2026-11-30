@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.pickup
 module FallingPickupLayer (module FallingPickupLayer, module PickupLayer) where
 
-import PickupLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processTick, processTick_super, processTick_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, nAME)
+import PickupLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processTick, processTick_super, processTick_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified Rectangle -- org.allbinary.graphics.Rectangle
 import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerManager
 import qualified ViewPosition -- org.allbinary.view.ViewPosition
 
+default (Int, Int64, Double)
+
 -- implements TickableInterface
 data FallingPickupLayer = FallingPickupLayer
     { header_ :: JavaHeader
@@ -66,6 +70,10 @@ instance Eq FallingPickupLayer where
 instance JavaObjectClass FallingPickupLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.pickup.FallingPickupLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PickupLayer.PickupLayer) a => JavaFieldOf.JFieldOf n FallingPickupLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 nAME :: String
 nAME = "FallingPickupLayer"
@@ -107,7 +115,7 @@ processTick_super object_ a1 = (processTick_impl (javaCast object_ :: FallingPic
 
 processTick_impl :: FallingPickupLayer -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processTick_impl this allBinaryLayerManager = do
-        Control.Monad.void (PickupLayer.setPosition this (jget (this).base.base.base.base.base.base.base.x) ((jget (this).base.base.base.base.base.base.base.y) + 1) (jget (this).base.base.base.base.base.base.base.z))
+        Control.Monad.void (PickupLayer.setPosition this (jget (JavaFieldOf.jfieldOf @"x" (this))) ((jget (JavaFieldOf.jfieldOf @"y" (this))) + 1) (jget (JavaFieldOf.jfieldOf @"z" (this))))
         pure ()
 
 
@@ -119,6 +127,6 @@ implmentsTickableInterface_super object_ = (implmentsTickableInterface_impl (jav
 
 implmentsTickableInterface_impl :: FallingPickupLayer -> IO (Bool)
 implmentsTickableInterface_impl this = do
-        pure (True)
+        jpure (True)
 
 

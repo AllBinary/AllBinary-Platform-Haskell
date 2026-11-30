@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified TsUtil -- org.allbinary.TsUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data LogUtil = LogUtil
     { header_ :: JavaHeader
     , commonSeps :: IORef (CommonSeps.CommonSeps)
@@ -59,6 +63,16 @@ instance Eq LogUtil where
 instance JavaObjectClass LogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogUtil"
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" LogUtil a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (LogFormatUtil.LogFormatUtil)) => JavaFieldOf.JFieldOf "logFormatUtil" LogUtil a where
+    jfieldOf object = object.logFormatUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lABEL" LogUtil a where
+    jfieldOf object = object.lABEL
 
 instance_ :: LogUtil
 {-# NOINLINE instance_ #-}
@@ -95,7 +109,7 @@ initFields_ this = do
 
 getInstance :: IO (LogUtil)
 getInstance = do
-        pure (LogUtil.instance_)
+        jpure (LogUtil.instance_)
 
 new_ :: IO LogUtil
 new_ = do
@@ -161,11 +175,11 @@ put_impl :: LogUtil -> String -> JavaObject -> String -> JavaObject -> IO (())
 put_impl this specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
-        className <- newIORef ((jget (this).lABEL))
+        className <- newIORef =<< jpure ((jget (this).lABEL))
         assignedValue <- (jnewString (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (Class.getName ((jio (jobjectGetClass anyType)))))))) (jget ((jget (this).commonSeps)).cOLON)))) (Numeric.showHex (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) anyType)) "")))))))
         jset className (assignedValue)
         message <- (LogFormatUtil.get ((jget (this).logFormatUtil)) (jget className) functionName specialMessage exception)
-        Control.Monad.void (i ((jget (android.util).log)) (jget (this).lABEL) message)
+        Control.Monad.void (Log.i (jget (this).lABEL) message)
         pure ()
 
 
@@ -178,11 +192,11 @@ putS_super object_ a1 a2 a3 a4 = (putS_impl (javaCast object_ :: LogUtil)) a1 a2
 putS_impl :: LogUtil -> String -> String -> String -> JavaObject -> IO (())
 putS_impl this specialMessage string functionName exceptionObject_ = do
         let exception = jtoObject exceptionObject_
-        className <- newIORef ((jget (this).lABEL))
+        className <- newIORef =<< jpure ((jget (this).lABEL))
         assignedValue <- (jnewString (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) string))) (jget ((jget (this).commonSeps)).cOLON)))) (Numeric.showHex (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) string)) "")))))))
         jset className (assignedValue)
         message <- (LogFormatUtil.get ((jget (this).logFormatUtil)) (jget className) functionName specialMessage exception)
-        Control.Monad.void (i ((jget (android.util).log)) (jget (this).lABEL) message)
+        Control.Monad.void (Log.i (jget (this).lABEL) message)
         pure ()
 
 

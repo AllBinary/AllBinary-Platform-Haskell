@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Life where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LifeInterface
+
+default (Int, Int64, Double)
 
 -- implements LifeInterface
 data Life = Life
@@ -53,6 +57,16 @@ instance Eq Life where
 instance JavaObjectClass Life where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.life.Life"
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "lives" Life a where
+    jfieldOf object = object.lives
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "startLives" Life a where
+    jfieldOf object = object.startLives
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "maxlives" Life a where
+    jfieldOf object = object.maxlives
 
 nO_LIFE :: Life
 {-# NOINLINE nO_LIFE #-}
@@ -87,18 +101,16 @@ newRecord_ = do
 
 initFields_ :: Life -> IO ()
 initFields_ this = do
-    jset this.lives (0)
-    jset this.startLives (0)
-    jset this.maxlives (0)
     pure ()
 
 
 createLife :: IO (Life)
 createLife = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow ((JavaException "RuntimeException" ""))
             ) $ do
-            (new_2 (Prelude.fromIntegral (0 :: Int)) (Prelude.fromIntegral (0 :: Int)))
+            javaReturn =<< (new_2 (Prelude.fromIntegral (0 :: Int)) (Prelude.fromIntegral (0 :: Int)))
 
 new_2 :: Int16 -> Int16 -> IO Life
 new_2 lives maxlives = do
@@ -125,7 +137,7 @@ get_super object_ = (get_impl (javaCast object_ :: Life))
 
 get_impl :: Life -> IO (Int16)
 get_impl this = do
-        pure ((jget (this).lives))
+        jpure ((jget (this).lives))
 
 
 set :: (JavaObjectClass this_) => this_ -> Int16 -> IO (())
@@ -161,8 +173,8 @@ add_super object_ a1 = (add_impl (javaCast object_ :: Life)) a1
 add_impl :: Life -> Int16 -> IO (())
 add_impl this lives = do
         when (Prelude.not (jio (Life.reachedLimit this))) $ do
-            if ((((Prelude.fromIntegral (jget (this).lives)) + (Prelude.fromIntegral lives)) :: Int) <= (Prelude.fromIntegral (jio (Life.getMaxlives this)))) then do
-                jset (this).lives ((Prelude.fromIntegral ((((Prelude.fromIntegral (jget (this).lives)) + (Prelude.fromIntegral lives)) :: Int))))
+            if ((((Prelude.fromIntegral (jget (this).lives) :: Int) + (Prelude.fromIntegral lives :: Int)) :: Int) <= (Prelude.fromIntegral (jio (Life.getMaxlives this)) :: Int)) then do
+                jset (this).lives ((Prelude.fromIntegral ((((Prelude.fromIntegral (jget (this).lives) :: Int) + (Prelude.fromIntegral lives :: Int)) :: Int))))
             else do
                 assignedValue <- (Life.getMaxlives this)
                 jset (this).lives (assignedValue)
@@ -178,10 +190,10 @@ isAlive_super object_ = (isAlive_impl (javaCast object_ :: Life))
 isAlive_impl :: Life -> IO (Bool)
 isAlive_impl this = do
     javaCatchReturn $ do
-        if ((Prelude.fromIntegral (jget (this).lives)) <= 0) then do
-            javaReturn (False)
+        if ((Prelude.fromIntegral (jget (this).lives) :: Int) <= 0) then do
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 getMaxlives :: (JavaObjectClass this_) => this_ -> IO (Int16)
@@ -192,7 +204,7 @@ getMaxlives_super object_ = (getMaxlives_impl (javaCast object_ :: Life))
 
 getMaxlives_impl :: Life -> IO (Int16)
 getMaxlives_impl this = do
-        pure ((jget (this).maxlives))
+        jpure ((jget (this).maxlives))
 
 
 reachedLimit :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -204,10 +216,10 @@ reachedLimit_super object_ = (reachedLimit_impl (javaCast object_ :: Life))
 reachedLimit_impl :: Life -> IO (Bool)
 reachedLimit_impl this = do
     javaCatchReturn $ do
-        if (((jget (this).lives) > (jget (this).maxlives)) || ((Prelude.fromIntegral (jget (this).lives)) < 0)) then do
-            javaReturn (True)
+        if (((jget (this).lives) > (jget (this).maxlives)) || ((Prelude.fromIntegral (jget (this).lives) :: Int) < 0)) then do
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 deaths :: (JavaObjectClass this_) => this_ -> Int16 -> IO (())
@@ -219,8 +231,8 @@ deaths_super object_ a1 = (deaths_impl (javaCast object_ :: Life)) a1
 deaths_impl :: Life -> Int16 -> IO (())
 deaths_impl this lives = do
         when (Prelude.not (jio (Life.reachedLimit this))) $ do
-            if ((((Prelude.fromIntegral (jget (this).lives)) - (Prelude.fromIntegral lives)) :: Int) >= 0) then do
-                jset (this).lives ((Prelude.fromIntegral ((((Prelude.fromIntegral (jget (this).lives)) - (Prelude.fromIntegral lives)) :: Int))))
+            if ((((Prelude.fromIntegral (jget (this).lives) :: Int) - (Prelude.fromIntegral lives :: Int)) :: Int) >= 0) then do
+                jset (this).lives ((Prelude.fromIntegral ((((Prelude.fromIntegral (jget (this).lives) :: Int) - (Prelude.fromIntegral lives :: Int)) :: Int))))
             else do
                 jset (this).lives (0)
         pure ()
@@ -234,7 +246,7 @@ getStartLives_super object_ = (getStartLives_impl (javaCast object_ :: Life))
 
 getStartLives_impl :: Life -> IO (Int16)
 getStartLives_impl this = do
-        pure ((jget (this).startLives))
+        jpure ((jget (this).startLives))
 
 
 setStartLives :: (JavaObjectClass this_) => this_ -> Int16 -> IO (())

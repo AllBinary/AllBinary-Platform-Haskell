@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameConfigurationTextInput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data GameConfigurationTextInput = GameConfigurationTextInput
     { header_ :: JavaHeader
     , label :: IORef (String)
@@ -55,6 +59,13 @@ instance Eq GameConfigurationTextInput where
 instance JavaObjectClass GameConfigurationTextInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameConfigurationTextInput"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "label" GameConfigurationTextInput a where
+    jfieldOf object = object.label
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "text" GameConfigurationTextInput a where
+    jfieldOf object = object.text
 
 hashtable :: IORef (ABHashtable.ABHashtable)
 {-# NOINLINE hashtable #-}
@@ -110,8 +121,8 @@ init_2 this label text = do
 
 update :: TextField.TextField -> IO (())
 update textField = do
-        let anyType = (javaCast (jio (TextField.getLabel textField)) :: Any.Any)
-        let gameConfigurationTextInput = (javaCast (jio (ABHashtable.get ((jget GameConfigurationTextInput.hashtable)) anyType)) :: GameConfigurationTextInput)
+        anyType <- jpure ((javaCast (jio (TextField.getLabel textField)) :: Any.Any))
+        gameConfigurationTextInput <- jpure ((javaCast (jio (ABHashtable.get ((jget GameConfigurationTextInput.hashtable)) anyType)) :: GameConfigurationTextInput))
         Control.Monad.void (GameConfigurationTextInput.setText gameConfigurationTextInput (jio (TextField.getString textField)))
         pure ()
 
@@ -136,7 +147,7 @@ getText_super object_ = (getText_impl (javaCast object_ :: GameConfigurationText
 
 getText_impl :: GameConfigurationTextInput -> IO (String)
 getText_impl this = do
-        pure ((jget (this).text))
+        jpure ((jget (this).text))
 
 
 setLabel :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -159,11 +170,11 @@ getLabel_super object_ = (getLabel_impl (javaCast object_ :: GameConfigurationTe
 
 getLabel_impl :: GameConfigurationTextInput -> IO (String)
 getLabel_impl this = do
-        pure ((jget (this).label))
+        jpure ((jget (this).label))
 
 
 getHashtable :: IO (ABHashtable.ABHashtable)
 getHashtable = do
-        pure ((jget GameConfigurationTextInput.hashtable))
+        jpure ((jget GameConfigurationTextInput.hashtable))
 
 

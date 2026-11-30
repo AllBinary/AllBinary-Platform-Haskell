@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ShippingMethodsInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified ShippingInterface -- org.allbinary.business.user.commerce.shipping.modules.ShippingInterface
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data ShippingMethodsInterface = ShippingMethodsInterface
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq ShippingMethodsInterface where
 instance JavaObjectClass ShippingMethodsInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.shipping.ShippingMethodsInterface"
 
 fromHeader_ :: JavaHeader -> ShippingMethodsInterface
 fromHeader_ header = ShippingMethodsInterface header

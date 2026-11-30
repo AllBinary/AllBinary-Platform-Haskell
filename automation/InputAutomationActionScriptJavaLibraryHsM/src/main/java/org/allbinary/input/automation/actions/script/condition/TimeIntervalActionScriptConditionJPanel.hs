@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition
 module TimeIntervalActionScriptConditionJPanel (module TimeIntervalActionScriptConditionJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, update, update_super, update_impl, getTimeIntervalJTextField, getTimeIntervalJTextField_super, getTimeIntervalJTextField_impl, setTimeIntervalJTextField, setTimeIntervalJTextField_super, setTimeIntervalJTextField_impl, getTimeIntervalActionJDialog, getTimeIntervalActionJDialog_super, getTimeIntervalActionJDialog_impl, setTimeIntervalActionJDialog, setTimeIntervalActionJDialog_super, setTimeIntervalActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, timeIntervalActionJButtonActionPerformed, timeIntervalActionJButtonActionPerformed_super, timeIntervalActionJButtonActionPerformed_impl, logUtil, commonStrings, timeIntervalActionScriptConditionInterface, jLabel1, jLabel2, okJButton, timeIntervalActionJButton, timeIntervalActionJDialog, timeIntervalJTextField, titleJLabel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, update, update_super, update_impl, getTimeIntervalJTextField, getTimeIntervalJTextField_super, getTimeIntervalJTextField_impl, setTimeIntervalJTextField, setTimeIntervalJTextField_super, setTimeIntervalJTextField_impl, getTimeIntervalActionJDialog, getTimeIntervalActionJDialog_super, getTimeIntervalActionJDialog_impl, setTimeIntervalActionJDialog, setTimeIntervalActionJDialog_super, setTimeIntervalActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, timeIntervalActionJButtonActionPerformed, timeIntervalActionJButtonActionPerformed_super, timeIntervalActionJButtonActionPerformed_impl, logUtil, commonStrings, timeIntervalActionScriptConditionInterface, jLabel1, jLabel2, okJButton, timeIntervalActionJButton, timeIntervalActionJDialog, timeIntervalJTextField, titleJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,18 +35,21 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TimeIntervalActionScriptConditionInterface -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified JDialog -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
 import qualified TimeDelayHelper -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
-import qualified JPanel
+import qualified Dimension -- java.awt.Dimension
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JDialog -- javax.swing.JDialog
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+
+default (Int, Int64, Double)
 
 data TimeIntervalActionScriptConditionJPanel = TimeIntervalActionScriptConditionJPanel
     { header_ :: JavaHeader
@@ -73,6 +78,40 @@ instance Eq TimeIntervalActionScriptConditionJPanel where
 instance JavaObjectClass TimeIntervalActionScriptConditionJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.TimeIntervalActionScriptConditionJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (TimeIntervalActionScriptConditionInterface.TimeIntervalActionScriptConditionInterface)) => JavaFieldOf.JFieldOf "timeIntervalActionScriptConditionInterface" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.timeIntervalActionScriptConditionInterface
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel2" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.jLabel2
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okJButton" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.okJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "timeIntervalActionJButton" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.timeIntervalActionJButton
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "timeIntervalActionJDialog" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.timeIntervalActionJDialog
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "timeIntervalJTextField" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.timeIntervalJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "titleJLabel" TimeIntervalActionScriptConditionJPanel a where
+    jfieldOf object = object.titleJLabel
 
 newRecord_ :: IO TimeIntervalActionScriptConditionJPanel
 newRecord_ = do
@@ -105,14 +144,6 @@ initFields_ :: TimeIntervalActionScriptConditionJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.timeIntervalActionScriptConditionInterface (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.jLabel2 (javaNull)
-    jset this.okJButton (javaNull)
-    jset this.timeIntervalActionJButton (javaNull)
-    jset this.timeIntervalActionJDialog (javaNull)
-    jset this.timeIntervalJTextField (javaNull)
-    jset this.titleJLabel (javaNull)
     pure ()
 
 new_1 :: TimeIntervalActionScriptConditionInterface.TimeIntervalActionScriptConditionInterface -> IO TimeIntervalActionScriptConditionJPanel
@@ -166,7 +197,7 @@ getTimeIntervalJTextField_super object_ = (getTimeIntervalJTextField_impl (javaC
 
 getTimeIntervalJTextField_impl :: TimeIntervalActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getTimeIntervalJTextField_impl this = do
-        pure ((jget (this).timeIntervalJTextField))
+        jpure ((jget (this).timeIntervalJTextField))
 
 
 setTimeIntervalJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -189,7 +220,7 @@ getTimeIntervalActionJDialog_super object_ = (getTimeIntervalActionJDialog_impl 
 
 getTimeIntervalActionJDialog_impl :: TimeIntervalActionScriptConditionJPanel -> IO (JDialog.JDialog)
 getTimeIntervalActionJDialog_impl this = do
-        pure ((jget (this).timeIntervalActionJDialog))
+        jpure ((jget (this).timeIntervalActionJDialog))
 
 
 setTimeIntervalActionJDialog :: (JavaObjectClass this_) => this_ -> JDialog.JDialog -> IO (())
@@ -233,16 +264,16 @@ initComponents_impl this = do
         Control.Monad.void (JLabel.setText ((jget (this).jLabel2)) "Time (ms):")
         timeIntervalActionJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).timeIntervalActionJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).timeIntervalActionJDialog))))) timeIntervalActionJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup timeIntervalActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) 82 82 82))) (jget this.okJButton)))))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) 32 32 32))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) (jget this.jLabel2)))) 16 16 16))) (jget this.timeIntervalJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 85 (Prelude.maxBound :: Int16)))))) (jget this.titleJLabel)))))))))) 36 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup timeIntervalActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout)))))) (jget this.titleJLabel)))) 20 20 20))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel2)))) (jget this.timeIntervalJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) 15 15 15))) (jget this.okJButton)))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup timeIntervalActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget (GroupLayout.alignment).tRAILING)))) (jget (GroupLayout.alignment).lEADING) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) 82 82 82))) (jget this.okJButton)))))) (jget (GroupLayout.alignment).lEADING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) 32 32 32))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout))) (jget this.jLabel2)))) 16 16 16))) (jget this.timeIntervalJTextField) (GroupLayout.dEFAULT_SIZE) 85 (Prelude.maxBound :: Int16)))))) (jget this.titleJLabel)))))))))) 36 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup timeIntervalActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup timeIntervalActionJDialogLayout)))))) (jget this.titleJLabel)))) 20 20 20))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup timeIntervalActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel2)))) (jget this.timeIntervalJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) 15 15 15))) (jget this.okJButton)))))))))
         Control.Monad.void (JPanel.setMinimumSize this (jio (Dimension.new_2 100 0)))
         Control.Monad.void (JButton.setText ((jget (this).timeIntervalActionJButton)) "Edit")
         Control.Monad.void (JButton.addActionListener ((jget (this).timeIntervalActionJButton)) (jio (ActionListener.new_ >>= anonymousTimeIntervalActionScriptConditionJPanel1_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel1)) "Time Interval:")
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.timeIntervalActionJButton))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel1)))) (jget this.timeIntervalActionJButton))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget (LayoutStyle.componentPlacement).rELATED) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.timeIntervalActionJButton))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel1)))) (jget this.timeIntervalActionJButton))))))
         pure ()
 
 

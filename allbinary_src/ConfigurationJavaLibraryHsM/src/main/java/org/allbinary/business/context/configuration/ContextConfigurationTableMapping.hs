@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ContextConfigurationTableMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TableMappingInterface -- org.allbinary.data.tables.TableMappingInterface
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 -- implements TableMappingInterface
 data ContextConfigurationTableMapping = ContextConfigurationTableMapping
     { header_ :: JavaHeader
@@ -58,6 +62,10 @@ instance Eq ContextConfigurationTableMapping where
 instance JavaObjectClass ContextConfigurationTableMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfigurationTableMapping"
+
+instance (a ~ (ContextConfigurationInterface.ContextConfigurationInterface)) => JavaFieldOf.JFieldOf "contextConfigurationInterface" ContextConfigurationTableMapping a where
+    jfieldOf object = object.contextConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: ContextConfigurationTableMapping -> IO ()
 initFields_ this = do
-    jset this.contextConfigurationInterface (javaNull)
     pure ()
 
 new_1 :: ContextConfigurationInterface.ContextConfigurationInterface -> IO ContextConfigurationTableMapping
@@ -104,7 +111,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: ContextConfigurat
 toHashMap_impl :: ContextConfigurationTableMapping -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -116,7 +123,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: ContextConfigurationTab
 
 getKey_impl :: ContextConfigurationTableMapping -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget ((jio (ContextConfigurationData.getInstance))).nAME)))
+        jpure ((jtoObject (jget ((jio (ContextConfigurationData.getInstance))).nAME)))
 
 
 -- throws Exception
@@ -129,6 +136,6 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: ContextConfiguratio
 toVector_impl :: ContextConfigurationTableMapping -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        pure (vector)
+        jpure (vector)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.form
 module ScrollSelectionForm (module ScrollSelectionForm, module PaintableForm) where
 
-import PaintableForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createForm, createForm_super, createForm_impl, getNullScrollSelectionForm, getNullScrollSelectionForm_super, getNullScrollSelectionForm_impl, getNullScrollSelectionFormHorizontal, getNullScrollSelectionFormHorizontal_super, getNullScrollSelectionFormHorizontal_impl, init, init_super, init_impl, paintItemHorizontal, paintItemHorizontal_super, paintItemHorizontal_impl, paintItemVertical, paintItemVertical_super, paintItemVertical_impl, paintItemTempHorizontal, paintItemTempHorizontal_super, paintItemTempHorizontal_impl, getSelectedIndexForPointHorizontalDx, getSelectedIndexForPointHorizontalDx_super, getSelectedIndexForPointHorizontalDx_impl, getSelectedIndexForPointVerticalDx, getSelectedIndexForPointVerticalDx_super, getSelectedIndexForPointVerticalDx_impl, getSelectedIndexForPointTempHorizontalDx, getSelectedIndexForPointTempHorizontalDx_super, getSelectedIndexForPointTempHorizontalDx_impl, append, append_super, append_impl, getSelectedItem, getSelectedItem_super, getSelectedItem_impl, getItemIndex, getItemIndex_super, getItemIndex_impl, getStartIndex, getStartIndex_super, getStartIndex_impl, getSelectedIndexForPoint, getSelectedIndexForPoint_super, getSelectedIndexForPoint_impl, processInputKey, processInputKey_super, processInputKey_impl, isInForm, isInForm_super, isInForm_impl, paintItem, paintItem_super, paintItem_impl, paintUnselectedItem, paintUnselectedItem_super, paintUnselectedItem_impl, getDiffX, getDiffX_super, getDiffX_impl, getDx, getDx_super, getDx_impl, getDy, getDy_super, getDy_impl, setButtonBasicColor, setButtonBasicColor_super, setButtonBasicColor_impl, getButtonBasicColor, getButtonBasicColor_super, getButtonBasicColor_impl, nULL_SCROLL_SELECTION_FORM, nULL_SCROLL_SELECTION_HORIZONTAL_FORM, iNSIDE_FORM, iS_IN_FORM, rectangleCollisionUtil, border, halfBorder, buttonBasicColor, scrollSelectionFormFormTypeItemIndexPaintable, formTypeItemIndexDx, paintable, adjustedExtraBorder, gET_SELECTED_INDEX)
+import PaintableForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createForm, createForm_super, createForm_impl, getNullScrollSelectionForm, getNullScrollSelectionForm_super, getNullScrollSelectionForm_impl, getNullScrollSelectionFormHorizontal, getNullScrollSelectionFormHorizontal_super, getNullScrollSelectionFormHorizontal_impl, init, init_super, init_impl, paintItemHorizontal, paintItemHorizontal_super, paintItemHorizontal_impl, paintItemVertical, paintItemVertical_super, paintItemVertical_impl, paintItemTempHorizontal, paintItemTempHorizontal_super, paintItemTempHorizontal_impl, getSelectedIndexForPointHorizontalDx, getSelectedIndexForPointHorizontalDx_super, getSelectedIndexForPointHorizontalDx_impl, getSelectedIndexForPointVerticalDx, getSelectedIndexForPointVerticalDx_super, getSelectedIndexForPointVerticalDx_impl, getSelectedIndexForPointTempHorizontalDx, getSelectedIndexForPointTempHorizontalDx_super, getSelectedIndexForPointTempHorizontalDx_impl, append, append_super, append_impl, getSelectedItem, getSelectedItem_super, getSelectedItem_impl, getItemIndex, getItemIndex_super, getItemIndex_impl, getStartIndex, getStartIndex_super, getStartIndex_impl, getSelectedIndexForPoint, getSelectedIndexForPoint_super, getSelectedIndexForPoint_impl, processInputKey, processInputKey_super, processInputKey_impl, isInForm, isInForm_super, isInForm_impl, paintItem, paintItem_super, paintItem_impl, paintUnselectedItem, paintUnselectedItem_super, paintUnselectedItem_impl, getDiffX, getDiffX_super, getDiffX_impl, getDx, getDx_super, getDx_impl, getDy, getDy_super, getDy_impl, setButtonBasicColor, setButtonBasicColor_super, setButtonBasicColor_impl, getButtonBasicColor, getButtonBasicColor_super, getButtonBasicColor_impl, nULL_SCROLL_SELECTION_FORM, nULL_SCROLL_SELECTION_HORIZONTAL_FORM, iNSIDE_FORM, iS_IN_FORM, rectangleCollisionUtil, border, halfBorder, buttonBasicColor, scrollSelectionFormFormTypeItemIndexPaintable, formTypeItemIndexDx, paintable, adjustedExtraBorder, gET_SELECTED_INDEX)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -63,6 +65,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified PaintableForm
 
+default (Int, Int64, Double)
+
 data ScrollSelectionForm = ScrollSelectionForm
     { header_ :: JavaHeader
     , base :: PaintableForm.PaintableForm
@@ -88,6 +92,34 @@ instance Eq ScrollSelectionForm where
 instance JavaObjectClass ScrollSelectionForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.ScrollSelectionForm"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PaintableForm.PaintableForm) a => JavaFieldOf.JFieldOf n ScrollSelectionForm a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (RectangleCollisionUtil.RectangleCollisionUtil)) => JavaFieldOf.JFieldOf "rectangleCollisionUtil" ScrollSelectionForm a where
+    jfieldOf object = object.rectangleCollisionUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "border" ScrollSelectionForm a where
+    jfieldOf object = object.border
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfBorder" ScrollSelectionForm a where
+    jfieldOf object = object.halfBorder
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "buttonBasicColor" ScrollSelectionForm a where
+    jfieldOf object = object.buttonBasicColor
+
+instance (a ~ (ItemIndexPaintable.ItemIndexPaintable)) => JavaFieldOf.JFieldOf "scrollSelectionFormFormTypeItemIndexPaintable" ScrollSelectionForm a where
+    jfieldOf object = object.scrollSelectionFormFormTypeItemIndexPaintable
+
+instance (a ~ (ItemIndexDx.ItemIndexDx)) => JavaFieldOf.JFieldOf "formTypeItemIndexDx" ScrollSelectionForm a where
+    jfieldOf object = object.formTypeItemIndexDx
+
+instance (a ~ (ItemPaintable.ItemPaintable)) => JavaFieldOf.JFieldOf "paintable" ScrollSelectionForm a where
+    jfieldOf object = object.paintable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "adjustedExtraBorder" ScrollSelectionForm a where
+    jfieldOf object = object.adjustedExtraBorder
 
 {-# NOINLINE nULL_SCROLL_SELECTION_FORM #-}
 nULL_SCROLL_SELECTION_FORM = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -144,24 +176,20 @@ newRecord_ = do
 initFields_ :: ScrollSelectionForm -> IO ()
 initFields_ this = do
     jset this.rectangleCollisionUtil =<< (RectangleCollisionUtil.getInstance)
-    jset this.border (0)
-    jset this.halfBorder (0)
-    jset this.buttonBasicColor (javaNull)
     jset this.scrollSelectionFormFormTypeItemIndexPaintable =<< (ItemIndexPaintable.getInstance)
     jset this.formTypeItemIndexDx =<< (ItemIndexDx.getInstance)
     jset this.paintable =<< (fmap (\value_ -> javaCast value_ :: ItemPaintable.ItemPaintable) (ItemPaintableFactory.getInstance))
-    jset this.adjustedExtraBorder (0)
     pure ()
 
 
 createForm :: String -> JavaArray (ABCustomItem.ABCustomItem) -> ItemPaintableFactory.ItemPaintableFactory -> Int -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO (PaintableForm.PaintableForm)
 createForm title items formPaintableFactory border backgroundBasicColor foregroundBasicColor = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             logUtil <- (LogUtil.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) logUtil (jget (commonStrings).eXCEPTION) e)
-            (PaintableForm.getNullPaintableForm)
+            javaReturn =<< (PaintableForm.getNullPaintableForm)
             ) $ do
             if (formPaintableFactory == (jio (ItemPaintableFactory.getInstance))) then do
                 javaReturn =<< (fmap (\value_ -> javaCast value_ :: PaintableForm.PaintableForm) (new_7 title items formPaintableFactory border (Prelude.negate 3) backgroundBasicColor foregroundBasicColor))
@@ -177,7 +205,7 @@ getNullScrollSelectionForm = do
         when ((jget ScrollSelectionForm.nULL_SCROLL_SELECTION_FORM) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (ScrollSelectionForm.createForm (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jnewArray (0) javaNull) (jio (ItemPaintableFactory.getInstance)) 0 (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset ScrollSelectionForm.nULL_SCROLL_SELECTION_FORM (assignedValue)
-        pure ((javaCast (jget ScrollSelectionForm.nULL_SCROLL_SELECTION_FORM) :: ScrollSelectionForm))
+        jpure ((javaCast (jget ScrollSelectionForm.nULL_SCROLL_SELECTION_FORM) :: ScrollSelectionForm))
 
 
 getNullScrollSelectionFormHorizontal :: IO (ScrollSelectionForm)
@@ -185,7 +213,7 @@ getNullScrollSelectionFormHorizontal = do
         when ((jget ScrollSelectionForm.nULL_SCROLL_SELECTION_HORIZONTAL_FORM) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (ScrollSelectionForm.createForm (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jnewArray (0) javaNull) (jio (ItemPaintableFactory.getInstance)) 0 (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset ScrollSelectionForm.nULL_SCROLL_SELECTION_HORIZONTAL_FORM (assignedValue)
-        pure ((javaCast (jget ScrollSelectionForm.nULL_SCROLL_SELECTION_HORIZONTAL_FORM) :: ScrollSelectionForm))
+        jpure ((javaCast (jget ScrollSelectionForm.nULL_SCROLL_SELECTION_HORIZONTAL_FORM) :: ScrollSelectionForm))
 
 new_7 :: String -> JavaArray (ABCustomItem.ABCustomItem) -> ItemPaintableFactory.ItemPaintableFactory -> Int -> Int -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO ScrollSelectionForm
 new_7 title items formPaintableFactory border adjustedExtraBorder backgroundBasicColor foregroundBasicColor = do
@@ -249,7 +277,7 @@ paintItemHorizontal_super object_ a1 a2 a3 a4 a5 = (paintItemHorizontal_impl (ja
 paintItemHorizontal_impl :: ScrollSelectionForm -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 paintItemHorizontal_impl this graphics index item x y = do
         width <- (ABCustomItem.getMinimumWidth item)
-        pure (((x + width) + (jget (this).border)))
+        jpure (((x + width) + (jget (this).border)))
 
 
 paintItemVertical :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
@@ -261,7 +289,7 @@ paintItemVertical_super object_ a1 a2 a3 a4 a5 = (paintItemVertical_impl (javaCa
 paintItemVertical_impl :: ScrollSelectionForm -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 paintItemVertical_impl this graphics index item x y = do
         height <- (ABCustomItem.getMinimumHeight item)
-        pure (((y + height) + (jget (this).border)))
+        jpure (((y + height) + (jget (this).border)))
 
 
 paintItemTempHorizontal :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
@@ -272,7 +300,7 @@ paintItemTempHorizontal_super object_ a1 a2 a3 a4 a5 = (paintItemTempHorizontal_
 
 paintItemTempHorizontal_impl :: ScrollSelectionForm -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 paintItemTempHorizontal_impl this graphics index item x y = do
-        pure (0)
+        jpure (0)
 
 
 getSelectedIndexForPointHorizontalDx :: (JavaObjectClass this_) => this_ -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
@@ -283,7 +311,7 @@ getSelectedIndexForPointHorizontalDx_super object_ a1 a2 a3 a4 = (getSelectedInd
 
 getSelectedIndexForPointHorizontalDx_impl :: ScrollSelectionForm -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 getSelectedIndexForPointHorizontalDx_impl this index item dx dy = do
-        pure ((dx - (jget (this).halfBorder)))
+        jpure ((dx - (jget (this).halfBorder)))
 
 
 getSelectedIndexForPointVerticalDx :: (JavaObjectClass this_) => this_ -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
@@ -294,7 +322,7 @@ getSelectedIndexForPointVerticalDx_super object_ a1 a2 a3 a4 = (getSelectedIndex
 
 getSelectedIndexForPointVerticalDx_impl :: ScrollSelectionForm -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 getSelectedIndexForPointVerticalDx_impl this index item dx dy = do
-        pure ((dx + (jio (ScrollSelectionForm.getDiffX this item))))
+        jpure ((dx + (jio (ScrollSelectionForm.getDiffX this item))))
 
 
 getSelectedIndexForPointTempHorizontalDx :: (JavaObjectClass this_) => this_ -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
@@ -305,7 +333,7 @@ getSelectedIndexForPointTempHorizontalDx_super object_ a1 a2 a3 a4 = (getSelecte
 
 getSelectedIndexForPointTempHorizontalDx_impl :: ScrollSelectionForm -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 getSelectedIndexForPointTempHorizontalDx_impl this index item dx dy = do
-        pure ((dx + (jio (ScrollSelectionForm.getDiffX this item))))
+        jpure ((dx + (jio (ScrollSelectionForm.getDiffX this item))))
 
 
 append :: (JavaObjectClass this_) => this_ -> ABCustomItem.ABCustomItem -> IO (Int)
@@ -346,13 +374,13 @@ getItemIndex_super object_ a1 = (getItemIndex_impl (javaCast object_ :: ScrollSe
 getItemIndex_impl :: ScrollSelectionForm -> ABCustomItem.ABCustomItem -> IO (Int)
 getItemIndex_impl this item = do
     javaCatchReturn $ do
-        nextItem <- newIORef (javaNull)
+        nextItem <- newIORef =<< jpure (javaNull)
         size <- (PaintableForm.size this)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextItem ((javaCast (jio (PaintableForm.get this index)) :: ABCustomItem.ABCustomItem))
             when ((jget nextItem) == item) $ do
-                javaReturn (index)
-        pure ((Prelude.negate 1))
+                javaReturn (index :: Int)
+        jpure ((Prelude.negate 1))
 
 
 getStartIndex :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -363,7 +391,7 @@ getStartIndex_super object_ = (getStartIndex_impl (javaCast object_ :: ScrollSel
 
 getStartIndex_impl :: ScrollSelectionForm -> IO (Int)
 getStartIndex_impl this = do
-        pure (0)
+        jpure (0)
 
 
 -- throws Exception
@@ -388,12 +416,12 @@ getSelectedIndexForPoint_impl this point = do
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonLabels).tOTAL_LABEL))
         Control.Monad.void (StringMaker.appendint stringBuffer size)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (ScrollSelectionForm.gET_SELECTED_INDEX))
-        item <- newIORef (javaNull)
-        width <- newIORef (0 :: Int)
-        height <- newIORef (0 :: Int)
-        diffX <- newIORef (0 :: Int)
-        forM_ [start .. size - 1] $ \index -> javaIteration (pure ()) $ do
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (ScrollSelectionForm.gET_SELECTED_INDEX))
+        item <- newIORef =<< jpure (javaNull)
+        width <- newIORef =<< jpure (0 :: Int)
+        height <- newIORef =<< jpure (0 :: Int)
+        diffX <- newIORef =<< jpure (0 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [start .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (PaintableForm.get this index)
             jset item (assignedValue)
             assignedValue <- (ABCustomItem.getMinimumWidth ((jget item)))
@@ -409,8 +437,8 @@ getSelectedIndexForPoint_impl this point = do
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
                 Control.Monad.void (StringMaker.append stringBuffer (jget (commonLabels).iNDEX_LABEL))
                 Control.Monad.void (StringMaker.appendint stringBuffer index)
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (ScrollSelectionForm.gET_SELECTED_INDEX))
-                javaReturn (index)
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (ScrollSelectionForm.gET_SELECTED_INDEX))
+                javaReturn (index :: Int)
             if ((jget (this).base.formType) == (jget (formTypeFactory).hORIZONTAL_FORM)) then do
                 jset dx ((((jget dx) + (jget width)) + (jget (this).border)))
                 when ((jget dx) > (jio (Rectangle.getMaxX ((jget (this).base.rectangle))))) $ do
@@ -423,7 +451,7 @@ getSelectedIndexForPoint_impl this point = do
                 pure ()
             else do
                 javaThrow ((JavaException "Exception" (jget (formTypeFactory).uNK)))
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 -- throws Exception
@@ -438,7 +466,7 @@ processInputKey_impl this gameKeyCode = do
     javaCatchReturn $ do
         formTypeFactory <- (FormTypeFactory.getInstance)
         when ((jio (PaintableForm.size this)) == 0) $ do
-            javaReturn ((Prelude.negate 1))
+            javaReturn ((Prelude.negate 1) :: Int)
         index <- newIORef =<< (PaintableForm.getSelectedIndex this)
         if (((jget (this).base.formType) == (jget (formTypeFactory).hORIZONTAL_FORM)) || ((jget (this).base.formType) == (jget (formTypeFactory).tEMP_HORIZONTAL_FORM))) then do
             if (gameKeyCode == Canvas.rIGHT) then do
@@ -454,14 +482,14 @@ processInputKey_impl this gameKeyCode = do
             pure ()
         else do
             javaThrow ((JavaException "Exception" (jget (formTypeFactory).uNK)))
-        let max = ((jio (PaintableForm.size this)) - 1)
+        max <- jpure (((jio (PaintableForm.size this)) - 1))
         if ((jget index) < 0) then do
             Control.Monad.void (PaintableForm.setSelectedIndex this 0)
         else if ((jget index) > max) then do
             Control.Monad.void (PaintableForm.setSelectedIndex this max)
         else do
             Control.Monad.void (PaintableForm.setSelectedIndex this (jget index))
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 isInForm :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (Bool)
@@ -474,9 +502,9 @@ isInForm_impl :: ScrollSelectionForm -> GPoint.GPoint -> IO (Bool)
 isInForm_impl this point = do
     javaCatchReturn $ do
         when (jio (RectangleCollisionUtil.isInside ((jget (this).rectangleCollisionUtil)) (jget (this).base.x) ((jget (this).base.y) - (jget (this).halfBorder)) ((jio (Rectangle.getMaxX ((jget (this).base.rectangle)))) + (jget (this).border)) ((jio (Rectangle.getMaxY ((jget (this).base.rectangle)))) + (jget (this).border)) (jio (GPoint.getX point)) (jio (GPoint.getY point)))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) point))))) (ScrollSelectionForm.iNSIDE_FORM)))))) this (ScrollSelectionForm.iS_IN_FORM))
-            javaReturn (True)
-        pure (False)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) point))))) (ScrollSelectionForm.iNSIDE_FORM)))))) this (ScrollSelectionForm.iS_IN_FORM))
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -492,7 +520,7 @@ paintItem_impl this graphics index item x y = do
         width <- (ABCustomItem.getMinimumWidth item)
         height <- (ABCustomItem.getMinimumHeight item)
         Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jio (ScrollSelectionForm.getButtonBasicColor this))))))
-        let adjustedBorder = 3
+        adjustedBorder <- jpure (3)
         Control.Monad.void (Graphics.drawRect graphics ((x - (jget (this).halfBorder)) - adjustedBorder) ((y - (jget (this).halfBorder)) - adjustedBorder) ((width + (jget (this).border)) + (jget (this).adjustedExtraBorder)) ((height + (jget (this).border)) + (jget (this).adjustedExtraBorder)))
         (ItemIndexPaintable.paint ((jget (this).scrollSelectionFormFormTypeItemIndexPaintable)) graphics index item x y)
 
@@ -519,7 +547,7 @@ getDiffX_super object_ a1 = (getDiffX_impl (javaCast object_ :: ScrollSelectionF
 
 getDiffX_impl :: ScrollSelectionForm -> ABCustomItem.ABCustomItem -> IO (Int)
 getDiffX_impl this item = do
-        pure (0)
+        jpure (0)
 
 
 getDx :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -530,7 +558,7 @@ getDx_super object_ = (getDx_impl (javaCast object_ :: ScrollSelectionForm))
 
 getDx_impl :: ScrollSelectionForm -> IO (Int)
 getDx_impl this = do
-        pure ((jget (this).base.x))
+        jpure ((jget (this).base.x))
 
 
 getDy :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -541,7 +569,7 @@ getDy_super object_ = (getDy_impl (javaCast object_ :: ScrollSelectionForm))
 
 getDy_impl :: ScrollSelectionForm -> IO (Int)
 getDy_impl this = do
-        pure ((jget (this).base.y))
+        jpure ((jget (this).base.y))
 
 
 setButtonBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -564,6 +592,6 @@ getButtonBasicColor_super object_ = (getButtonBasicColor_impl (javaCast object_ 
 
 getButtonBasicColor_impl :: ScrollSelectionForm -> IO (BasicColor.BasicColor)
 getButtonBasicColor_impl this = do
-        pure ((jget (this).buttonBasicColor))
+        jpure ((jget (this).buttonBasicColor))
 
 

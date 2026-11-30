@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementImage where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TwoDimensionalConstraintInterface -- org.allbinary.logic.control.contraints.size.TwoDimensionalConstraintInterface
 import qualified AdvertisementImageInterface
+
+default (Int, Int64, Double)
 
 -- implements AdvertisementImageInterface
 data AdvertisementImage = AdvertisementImage
@@ -54,6 +58,16 @@ instance Eq AdvertisementImage where
 instance JavaObjectClass AdvertisementImage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.image.AdvertisementImage"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "imageFileName" AdvertisementImage a where
+    jfieldOf object = object.imageFileName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "imageUrl" AdvertisementImage a where
+    jfieldOf object = object.imageUrl
+
+instance (a ~ (TwoDimensionalConstraintInterface.TwoDimensionalConstraintInterface)) => JavaFieldOf.JFieldOf "constraint" AdvertisementImage a where
+    jfieldOf object = object.constraint
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: AdvertisementImage -> IO ()
 initFields_ this = do
-    jset this.imageFileName ("")
-    jset this.imageUrl ("")
-    jset this.constraint (javaNull)
     pure ()
 
 new_ :: IO AdvertisementImage
@@ -103,7 +114,7 @@ getFileName_super object_ = (getFileName_impl (javaCast object_ :: Advertisement
 
 getFileName_impl :: AdvertisementImage -> IO (String)
 getFileName_impl this = do
-        pure ((jget (this).imageFileName))
+        jpure ((jget (this).imageFileName))
 
 
 getUrl :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -114,7 +125,7 @@ getUrl_super object_ = (getUrl_impl (javaCast object_ :: AdvertisementImage))
 
 getUrl_impl :: AdvertisementImage -> IO (String)
 getUrl_impl this = do
-        pure ((jget (this).imageUrl))
+        jpure ((jget (this).imageUrl))
 
 
 getTwoDimensionalConstraint :: (JavaObjectClass this_) => this_ -> IO (TwoDimensionalConstraintInterface.TwoDimensionalConstraintInterface)
@@ -125,6 +136,6 @@ getTwoDimensionalConstraint_super object_ = (getTwoDimensionalConstraint_impl (j
 
 getTwoDimensionalConstraint_impl :: AdvertisementImage -> IO (TwoDimensionalConstraintInterface.TwoDimensionalConstraintInterface)
 getTwoDimensionalConstraint_impl this = do
-        pure ((jget (this).constraint))
+        jpure ((jget (this).constraint))
 
 

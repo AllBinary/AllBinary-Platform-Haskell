@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.motion.action
 module SingleKeyPressGameKeyFromMotionGestureEventListener (module SingleKeyPressGameKeyFromMotionGestureEventListener, module CompleteMotionGestureInputEventListener) where
 
-import CompleteMotionGestureInputEventListener hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onEvent, onEvent_super, onEvent_impl, onCompleteMotionGestureInputEvent, onCompleteMotionGestureInputEvent_super, onCompleteMotionGestureInputEvent_impl, logUtil)
+import CompleteMotionGestureInputEventListener hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onEvent, onEvent_super, onEvent_impl, onCompleteMotionGestureInputEvent, onCompleteMotionGestureInputEvent_super, onCompleteMotionGestureInputEvent_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameKeyCompleteMotionGestureInputEvent -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified CompleteMotionGestureInputEvent -- org.allbinary.game.input.CompleteMotionGestureInputEvent
 import qualified CompleteMotionGestureInputEventListener -- org.allbinary.game.input.CompleteMotionGestureInputEventListener
 import qualified GameKeyEvent -- org.allbinary.game.input.event.GameKeyEvent
@@ -42,6 +45,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data SingleKeyPressGameKeyFromMotionGestureEventListener = SingleKeyPressGameKeyFromMotionGestureEventListener
     { header_ :: JavaHeader
@@ -61,6 +66,13 @@ instance Eq SingleKeyPressGameKeyFromMotionGestureEventListener where
 instance JavaObjectClass SingleKeyPressGameKeyFromMotionGestureEventListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.motion.action.SingleKeyPressGameKeyFromMotionGestureEventListener"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CompleteMotionGestureInputEventListener.CompleteMotionGestureInputEventListener) a => JavaFieldOf.JFieldOf n SingleKeyPressGameKeyFromMotionGestureEventListener a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SingleKeyPressGameKeyFromMotionGestureEventListener a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO SingleKeyPressGameKeyFromMotionGestureEventListener
 newRecord_ = do
@@ -110,11 +122,11 @@ onCompleteMotionGestureInputEvent_super object_ a1 = (onCompleteMotionGestureInp
 
 onCompleteMotionGestureInputEvent_impl :: SingleKeyPressGameKeyFromMotionGestureEventListener -> CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent -> IO (())
 onCompleteMotionGestureInputEvent_impl this completeMotionGestureInputEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "onCompleteMotionGestureInputEvent" e)
             ) $ do
-            let gameKeyCompleteMotionGestureInputEvent = (javaCast completeMotionGestureInputEvent :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent)
+            gameKeyCompleteMotionGestureInputEvent <- jpure ((javaCast completeMotionGestureInputEvent :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent))
             gameKeyEvent <- (GameKeyCompleteMotionGestureInputEvent.getGameKeyEvent gameKeyCompleteMotionGestureInputEvent)
             Control.Monad.void (PressGameKeyEventHandler.fireEvent ((jio (PressGameKeyEventHandler.getInstance))) (javaCast gameKeyEvent))
         pure ()

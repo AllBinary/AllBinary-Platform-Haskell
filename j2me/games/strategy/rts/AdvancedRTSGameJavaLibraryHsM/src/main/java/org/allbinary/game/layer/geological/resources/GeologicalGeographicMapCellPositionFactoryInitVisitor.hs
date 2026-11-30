@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GeologicalGeographicMapCellPositionFactoryInitVisitor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledL
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified GeographicMapCellPositionFactoryInitVisitorInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCellPositionFactoryInitVisitorInterface
 
+default (Int, Int64, Double)
+
 -- implements GeographicMapCellPositionFactoryInitVisitorInterface
 data GeologicalGeographicMapCellPositionFactoryInitVisitor = GeologicalGeographicMapCellPositionFactoryInitVisitor
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq GeologicalGeographicMapCellPositionFactoryInitVisitor where
 instance JavaObjectClass GeologicalGeographicMapCellPositionFactoryInitVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.geological.resources.GeologicalGeographicMapCellPositionFactoryInitVisitor"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,7 +99,7 @@ visit_super object_ a1 a2 = (visit_impl (javaCast object_ :: GeologicalGeographi
 
 visit_impl :: GeologicalGeographicMapCellPositionFactoryInitVisitor -> AllBinaryTiledLayer.AllBinaryTiledLayer -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 visit_impl this tiledLayer cellPosition = do
-        let geologicalGeographicMapCellPosition = ((javaCast cellPosition :: GeologicalGeographicMapCellPosition.GeologicalGeographicMapCellPosition))
+        geologicalGeographicMapCellPosition <- jpure (((javaCast cellPosition :: GeologicalGeographicMapCellPosition.GeologicalGeographicMapCellPosition)))
         Control.Monad.void (GeologicalResource.init ((jio (GeologicalGeographicMapCellPosition.getGeologicalResource geologicalGeographicMapCellPosition))))
         pure ()
 

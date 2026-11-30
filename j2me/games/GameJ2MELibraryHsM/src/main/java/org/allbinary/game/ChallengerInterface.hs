@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- To change this license header, choose License Headers in Project Properties. 
@@ -9,6 +10,7 @@
 module ChallengerInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -23,6 +25,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data ChallengerInterface = ChallengerInterface
@@ -41,6 +45,7 @@ instance Eq ChallengerInterface where
 instance JavaObjectClass ChallengerInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ChallengerInterface"
 
 fromHeader_ :: JavaHeader -> ChallengerInterface
 fromHeader_ header = ChallengerInterface header

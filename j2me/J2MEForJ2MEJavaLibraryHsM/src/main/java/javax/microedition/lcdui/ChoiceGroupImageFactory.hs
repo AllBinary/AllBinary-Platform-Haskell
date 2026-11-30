@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ChoiceGroupImageFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Image -- same package or java.lang
 import qualified MIDPUtil -- org.allbinary.MIDPUtil
+
+default (Int, Int64, Double)
 
 data ChoiceGroupImageFactory = ChoiceGroupImageFactory
     { header_ :: JavaHeader
@@ -64,6 +68,49 @@ instance Eq ChoiceGroupImageFactory where
 instance JavaObjectClass ChoiceGroupImageFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "javax.microedition.lcdui.ChoiceGroupImageFactory"
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "multiOff" ChoiceGroupImageFactory a where
+    jfieldOf object = object.multiOff
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "multiOn" ChoiceGroupImageFactory a where
+    jfieldOf object = object.multiOn
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "radioOff" ChoiceGroupImageFactory a where
+    jfieldOf object = object.radioOff
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "radioOn" ChoiceGroupImageFactory a where
+    jfieldOf object = object.radioOn
+
+instance (a ~ (MIDPUtil.MIDPUtil)) => JavaFieldOf.JFieldOf "midpUtil" ChoiceGroupImageFactory a where
+    jfieldOf object = object.midpUtil
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgMultiOffO" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgMultiOffO
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgMultiOnO" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgMultiOnO
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgRadioOffO" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgRadioOffO
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgRadioOnO" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgRadioOnO
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgMultiOff" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgMultiOff
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgMultiOn" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgMultiOn
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgRadioOff" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgRadioOff
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imgRadioOn" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imgRadioOn
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "imageArray" ChoiceGroupImageFactory a where
+    jfieldOf object = object.imageArray
 
 instance_ :: ChoiceGroupImageFactory
 {-# NOINLINE instance_ #-}
@@ -129,7 +176,7 @@ init_ this = do
 
 getInstance :: IO (ChoiceGroupImageFactory)
 getInstance = do
-        pure (ChoiceGroupImageFactory.instance_)
+        jpure (ChoiceGroupImageFactory.instance_)
 
 
 getImageArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Image.Image))
@@ -140,7 +187,7 @@ getImageArray_super object_ = (getImageArray_impl (javaCast object_ :: ChoiceGro
 
 getImageArray_impl :: ChoiceGroupImageFactory -> IO (JavaArray (Image.Image))
 getImageArray_impl this = do
-        pure ((jget (this).imageArray))
+        jpure ((jget (this).imageArray))
 
 
 init :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> IO (())

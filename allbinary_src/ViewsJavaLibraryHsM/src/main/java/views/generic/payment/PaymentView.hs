@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.generic.payment
 module PaymentView (module PaymentView, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, toXmlNode, toXmlNode_super, toXmlNode_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, logUtil)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, toXmlNode, toXmlNode_super, toXmlNode_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified PaymentEntity -- same package or java.lang
 import qualified WeblisketSession -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Payment -- org.allbinary.business.user.commerce.money.payment.Payment
@@ -46,6 +49,10 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data PaymentView = PaymentView
@@ -66,6 +73,13 @@ instance Eq PaymentView where
 instance JavaObjectClass PaymentView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.payment.PaymentView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n PaymentView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentView a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO PaymentView
 newRecord_ = do
@@ -108,19 +122,20 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: PaymentView)) 
 
 toXmlNode_impl :: PaymentView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).fAILURE) this "toXmlNode" e)
             javaThrow (e)
             ) $ do
             paymentNode <- (Document.createElement document (PaymentData.pAYMENT))
             Control.Monad.void (Document.appendChild document paymentNode)
-            paymentVector <- (PaymentEntity.get ((jio (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance)))))) (jio (WeblisketSession.getUserName ((jio (HttpStoreComponentView.getWeblisketSession this))))))
+            paymentVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (PaymentEntity.get ((jio (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance)))))) (jio (WeblisketSession.getUserName ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
             size <- (BasicArrayList.size paymentVector)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let payment = (javaCast (jio (BasicArrayList.get paymentVector index)) :: Payment.Payment)
+                payment <- jpure ((javaCast (jio (BasicArrayList.get paymentVector index)) :: Payment.Payment))
                 Control.Monad.void (Node.appendChild paymentNode (jio (Payment.toXmlNode payment document)))
-            pure (paymentNode)
+            javaReturn (paymentNode)
 
 
 addDomNodeInterfaces :: (JavaObjectClass this_) => this_ -> IO (())
@@ -143,13 +158,14 @@ view_super object_ = (view_impl (javaCast object_ :: PaymentView))
 
 view_impl :: PaymentView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to view Payment"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to view Payment")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             Control.Monad.void (PaymentView.addDomNodeInterfaces this)
-            (HttpStoreComponentView.view_super this.base)
+            javaReturn =<< (HttpStoreComponentView.view_super this.base)
 
 

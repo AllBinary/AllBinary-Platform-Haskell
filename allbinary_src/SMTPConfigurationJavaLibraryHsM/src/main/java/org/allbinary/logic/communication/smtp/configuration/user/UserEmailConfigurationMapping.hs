@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailConfigurationMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TableMappingInterface -- org.allbinary.data.tables.TableMappingInterface
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 -- implements TableMappingInterface
 data UserEmailConfigurationMapping = UserEmailConfigurationMapping
     { header_ :: JavaHeader
@@ -58,6 +62,10 @@ instance Eq UserEmailConfigurationMapping where
 instance JavaObjectClass UserEmailConfigurationMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.user.UserEmailConfigurationMapping"
+
+instance (a ~ (UserEmailConfigurationInterface.UserEmailConfigurationInterface)) => JavaFieldOf.JFieldOf "userEmailConfigurationInterface" UserEmailConfigurationMapping a where
+    jfieldOf object = object.userEmailConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: UserEmailConfigurationMapping -> IO ()
 initFields_ this = do
-    jset this.userEmailConfigurationInterface (javaNull)
     pure ()
 
 new_1 :: UserEmailConfigurationInterface.UserEmailConfigurationInterface -> IO UserEmailConfigurationMapping
@@ -104,7 +111,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: UserEmailConfigur
 toHashMap_impl :: UserEmailConfigurationMapping -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -116,7 +123,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: UserEmailConfigurationM
 
 getKey_impl :: UserEmailConfigurationMapping -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject UserEmailConfigurationData.nAME))
+        jpure ((jtoObject UserEmailConfigurationData.nAME))
 
 
 -- throws Exception
@@ -129,6 +136,6 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: UserEmailConfigurat
 toVector_impl :: UserEmailConfigurationMapping -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        pure (vector)
+        jpure (vector)
 
 

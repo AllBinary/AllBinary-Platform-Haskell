@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -65,7 +67,11 @@ import qualified TransformInfoObjectData -- org.allbinary.logic.visual.transform
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformInfoInterface
+
+default (Int, Int64, Double)
 
 -- implements TransformInfoInterface
 data TransformInfo = TransformInfo
@@ -73,7 +79,7 @@ data TransformInfo = TransformInfo
     , logUtil :: IORef (LogUtil.LogUtil)
     , commonStrings :: IORef (CommonStrings.CommonStrings)
     , abeClientInformation :: IORef (AbeClientInformationInterface.AbeClientInformationInterface)
-    , isChild :: IORef (Bool)
+    , isChildField :: IORef (Bool)
     , name :: IORef (String)
     , storeName :: IORef (String)
     , objectFileName :: IORef (String)
@@ -98,6 +104,49 @@ instance Eq TransformInfo where
 instance JavaObjectClass TransformInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfo"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfo a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TransformInfo a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" TransformInfo a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isChildField" TransformInfo a where
+    jfieldOf object = object.isChildField
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" TransformInfo a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" TransformInfo a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "objectFileName" TransformInfo a where
+    jfieldOf object = object.objectFileName
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "anyType" TransformInfo a where
+    jfieldOf object = object.anyType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "objectConfigFileName" TransformInfo a where
+    jfieldOf object = object.objectConfigFileName
+
+instance (a ~ (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)) => JavaFieldOf.JFieldOf "objectConfigInterface" TransformInfo a where
+    jfieldOf object = object.objectConfigInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "template" TransformInfo a where
+    jfieldOf object = object.template
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "templateFileName" TransformInfo a where
+    jfieldOf object = object.templateFileName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dataFileName" TransformInfo a where
+    jfieldOf object = object.dataFileName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "data_" TransformInfo a where
+    jfieldOf object = object.data_
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -111,7 +160,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     commonStrings <- newIORef javaNull
     abeClientInformation <- newIORef javaNull
-    isChild <- newIORef False
+    isChildField <- newIORef False
     name <- newIORef ""
     storeName <- newIORef ""
     objectFileName <- newIORef ""
@@ -122,7 +171,7 @@ newRecord_ = do
     templateFileName <- newIORef ""
     dataFileName <- newIORef ""
     data_ <- newIORef ""
-    let this = TransformInfo header_ logUtil commonStrings abeClientInformation isChild name storeName objectFileName anyType objectConfigFileName objectConfigInterface template templateFileName dataFileName data_
+    let this = TransformInfo header_ logUtil commonStrings abeClientInformation isChildField name storeName objectFileName anyType objectConfigFileName objectConfigInterface template templateFileName dataFileName data_
     jregisterLevel header_ this
     TransformInfoInterface.registerInterface_ header_
     jregisterMethod header_ "override" (\() -> override_impl this)
@@ -165,16 +214,7 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.isChild (False)
-    jset this.name ("")
-    jset this.storeName ("")
-    jset this.objectFileName ("")
-    jset this.anyType (javaNull)
-    jset this.objectConfigFileName ("")
-    jset this.objectConfigInterface (javaNull)
-    jset this.template ("")
-    jset this.templateFileName ("")
-    jset this.dataFileName ("")
+    jset this.isChildField (False)
     jset this.data_ ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     pure ()
 
@@ -230,20 +270,20 @@ override_impl :: TransformInfo -> HashMap.HashMap -> IO (())
 override_impl this hashMap = do
         transformInfoData <- (TransformInfoData.getInstance)
         stringValidationUtil <- (StringValidationUtil.getInstance)
-        let aName = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).nAME))) :: String)
+        aName <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).nAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aName))) $ do
             jset (this).name (aName)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             stringBuffer <- newIORef =<< (StringMaker.new_)
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) "TransformInfo properties overridden for: ")
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jio (TransformInfo.getName this)))
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) "\n properties: ")
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jio (HashMap.toString hashMap)))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jget stringBuffer)))) this "override(HashMap hashMap)")
-        let aStoreName = (javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String)
+        aStoreName <- jpure ((javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aStoreName))) $ do
             jset (this).storeName (aStoreName)
-        let aObjectFileName = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTFILENAME))) :: String)
+        aObjectFileName <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTFILENAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aObjectFileName))) $ do
             jset (this).objectFileName (aObjectFileName)
         stringBuffer <- newIORef =<< (StringMaker.new_)
@@ -252,48 +292,48 @@ override_impl this hashMap = do
         Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jget (this).storeName))
         Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jget ((jio (AbPathData.getInstance))).sEPARATOR))
         fileAbPath <- (AbPath.new_2 (jio (StringMaker.toString ((jget stringBuffer)))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        let aObject = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECT))) :: String)
+        aObject <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECT))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aObject))) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TransformInfo override view Object for: " ++ (jio (TransformInfo.getName this))) this "override(HashMap hashMap)")
             fileDataString <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoObjectData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoObjectData.getInstance))).eNCRYPTED_EXTENSION)))) (jio (AbPath.new_2 (jio (AbPath.toString fileAbPath)) aObject)))
             when (fileDataString /= javaNull) $ do
                 jset (this).anyType (fileDataString)
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIG))) :: String)))) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TransformInfo override ObjectConfig for: " ++ (jio (TransformInfo.getName this))) this "override(HashMap hashMap)")
             Control.Monad.void (TransformInfo.setObjectConfig this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIG))) :: String))
-        let objectConfigFileName = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIGFILENAME))) :: String)
+        objectConfigFileName <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIGFILENAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil objectConfigFileName))) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TransformInfo override ObjectConfig File for: " ++ (jio (TransformInfo.getName this))) this "override(HashMap hashMap)")
             Control.Monad.void (TransformInfo.setObjectConfigFile this objectConfigFileName)
-        let type_ = (javaCast (jio (HashMap.get hashMap (jget ((jio (OutputTypeData.getInstance))).nAME))) :: String)
+        type_ <- jpure ((javaCast (jio (HashMap.get hashMap (jget ((jio (OutputTypeData.getInstance))).nAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil type_))) $ do
             when ((jio (TransformInfo.getObjectConfigInterface this)) == javaNull) $ do
                 Control.Monad.void (TransformInfo.setObjectConfigInterface this (javaCast (jio (TransformInfoObjectConfig.new_1 (javaCast this)))))
             Control.Monad.void (TransformInfoObjectConfigInterface.setOutputTypeName ((jio (TransformInfo.getObjectConfigInterface this))) type_)
-        let aTemplateFileName = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).tEMPLATEFILENAME))) :: String)
+        aTemplateFileName <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).tEMPLATEFILENAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aTemplateFileName))) $ do
             jset (this).templateFileName (aTemplateFileName)
-        let aTemplate = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).tEMPLATE))) :: String)
+        aTemplate <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).tEMPLATE))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aTemplate))) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TransformInfo override Template for: " ++ (jio (TransformInfo.getName this))) this "override(HashMap hashMap)")
             fileDataString <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoTemplateData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION)))) (jio (AbPath.new_2 (jio (AbPath.toString fileAbPath)) aTemplate)))
             when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil fileDataString))) $ do
                 jset (this).template (fileDataString)
-        let aDataFileName = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).dATAFILENAME))) :: String)
+        aDataFileName <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).dATAFILENAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aDataFileName))) $ do
             jset (this).dataFileName (aDataFileName)
-        let aData = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).dATA))) :: String)
+        aData <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).dATA))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil aData))) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TransformInfo override Data for: " ++ (jio (TransformInfo.getName this))) this "override(HashMap hashMap)")
             fileDataString <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoDataData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoDataData.getInstance))).eNCRYPTED_EXTENSION)))) (jio (AbPath.new_2 (jio (AbPath.toString fileAbPath)) aData)))
             when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil fileDataString))) $ do
                 jset (this).data_ (fileDataString)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             assignedValue <- (StringMaker.new_)
             jset stringBuffer (assignedValue)
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) "Name: ")
@@ -312,7 +352,7 @@ override_impl this hashMap = do
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jio (TransformInfo.getObjectFile this)))
             Control.Monad.void (StringMaker.append ((jget stringBuffer)) "->TransformInfo")
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jget stringBuffer)))) this "TransformInfoInterface(HashMap)")
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformInfo.log this)) this "override")
         pure ()
 
@@ -377,7 +417,7 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: TransformIn
 
 getStoreName_impl :: TransformInfo -> IO (String)
 getStoreName_impl this = do
-        pure ((jget (this).storeName))
+        jpure ((jget (this).storeName))
 
 
 setObject :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())
@@ -452,7 +492,7 @@ setObjectConfigFile_super object_ a1 = (setObjectConfigFile_impl (javaCast objec
 setObjectConfigFile_impl :: TransformInfo -> String -> IO (())
 setObjectConfigFile_impl this value = do
         jset (this).objectConfigFileName (value)
-        Control.Monad.void (TransformInfo.setObjectConfigInterface this (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_3 ((jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance))) (jget (this).abeClientInformation) this (jio (TransformInfo.getObjectConfigFilePath this))))))
+        Control.Monad.void (TransformInfo.setObjectConfigInterface this (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j3 ((jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j0))) (jget (this).abeClientInformation) (javaCast this) (jio (TransformInfo.getObjectConfigFilePath this))))))
         pure ()
 
 
@@ -465,8 +505,8 @@ setObjectConfig_super object_ a1 = (setObjectConfig_impl (javaCast object_ :: Tr
 
 setObjectConfig_impl :: TransformInfo -> String -> IO (())
 setObjectConfig_impl this value = do
-        document <- (DomDocumentHelper.create_1 value)
-        Control.Monad.void (TransformInfo.setObjectConfigInterface this (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_3 ((jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance))) (jget (this).abeClientInformation) this document))))
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 value))
+        Control.Monad.void (TransformInfo.setObjectConfigInterface this (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j3 ((jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j0))) (jget (this).abeClientInformation) (javaCast this) document))))
         pure ()
 
 
@@ -502,7 +542,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: TransformInfo))
 
 getName_impl :: TransformInfo -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getObject :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -513,7 +553,7 @@ getObject_super object_ = (getObject_impl (javaCast object_ :: TransformInfo))
 
 getObject_impl :: TransformInfo -> IO (Any.Any)
 getObject_impl this = do
-        pure ((jtoObject (jget (this).anyType)))
+        jpure ((jtoObject (jget (this).anyType)))
 
 
 getObjectFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -524,7 +564,7 @@ getObjectFile_super object_ = (getObjectFile_impl (javaCast object_ :: Transform
 
 getObjectFile_impl :: TransformInfo -> IO (String)
 getObjectFile_impl this = do
-        pure ((jget (this).objectFileName))
+        jpure ((jget (this).objectFileName))
 
 
 getTemplate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -535,7 +575,7 @@ getTemplate_super object_ = (getTemplate_impl (javaCast object_ :: TransformInfo
 
 getTemplate_impl :: TransformInfo -> IO (String)
 getTemplate_impl this = do
-        pure ((jget (this).template))
+        jpure ((jget (this).template))
 
 
 getTemplateFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -546,7 +586,7 @@ getTemplateFile_super object_ = (getTemplateFile_impl (javaCast object_ :: Trans
 
 getTemplateFile_impl :: TransformInfo -> IO (String)
 getTemplateFile_impl this = do
-        pure ((jget (this).templateFileName))
+        jpure ((jget (this).templateFileName))
 
 
 -- throws Exception
@@ -593,7 +633,7 @@ getObjectConfigFile_super object_ = (getObjectConfigFile_impl (javaCast object_ 
 
 getObjectConfigFile_impl :: TransformInfo -> IO (String)
 getObjectConfigFile_impl this = do
-        pure ((jget (this).objectConfigFileName))
+        jpure ((jget (this).objectConfigFileName))
 
 
 getData :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -607,24 +647,24 @@ getData_impl this = do
         stringValidationUtil <- (StringValidationUtil.getInstance)
         dataFileString <- (TransformInfo.getDataFile this)
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil dataFileString))) $ do
-            handle (\(e :: JavaException) -> do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                     Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Could Not Load Data from: " ++ (jio (TransformInfo.getDataFile this))) this "getData()" e)
                 ) $ do
                 fileData <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoDataData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoDataData.getInstance))).eNCRYPTED_EXTENSION)))) (jio (TransformInfo.getDataFilePath this)))
                 when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil (jget (this).data_)))) $ do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Data File overriding existing data: " ++ jconcatObject AbPath.toString (jio (TransformInfo.getDataFilePath this))) this "getData()")
                 jset (this).data_ (fileData)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Could Not Preview Data: " ++ (jget (this).data_)) this "getData()" e)
             ) $ do
             if (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil (jget (this).data_)))) then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Data: " ++ (jio (XmlDocumentHelper.toString (jio (DomDocumentHelper.create_1 (jget this.data_)))))) this "getData()")
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Data: " ++ (jio (XmlDocumentHelper.toString (jio (DomDocumentHelper.create_j1 (jget this.data_)))))) this "getData()")
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer "Name: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).name))
@@ -632,9 +672,9 @@ getData_impl this = do
                     Control.Monad.void (StringMaker.append stringBuffer dataFileString)
                     Control.Monad.void (StringMaker.append stringBuffer "\nPath: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jio (AbPath.toFileSystemString ((jio (TransformInfo.getDataFilePath this))))))
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "getData()")
-        pure ((jget (this).data_))
+        jpure ((jget (this).data_))
 
 
 -- throws Exception
@@ -650,11 +690,11 @@ getDataDocument_impl this = do
         localData <- (TransformInfo.getData this)
         stringValidationUtil <- (StringValidationUtil.getInstance)
         if (jio (StringValidationUtil.isEmpty stringValidationUtil localData)) then do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "No Data So Creating New Document" this "getDataDocument()")
-            javaReturn =<< (DomDocumentHelper.create)
+            javaReturn =<< (DomDocumentHelper.create_j0)
         else do
-            document <- (DomDocumentHelper.create_1 localData)
+            document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 localData))
             javaReturn (document)
 
 
@@ -666,7 +706,7 @@ getDataFile_super object_ = (getDataFile_impl (javaCast object_ :: TransformInfo
 
 getDataFile_impl :: TransformInfo -> IO (String)
 getDataFile_impl this = do
-        pure ((jget (this).dataFileName))
+        jpure ((jget (this).dataFileName))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -692,7 +732,7 @@ toHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -718,7 +758,7 @@ toVector_impl this = do
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (BasicArrayList.add vector time)
         Control.Monad.void (BasicArrayList.add vector time)
-        pure (vector)
+        jpure (vector)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -729,7 +769,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: TransformInfo))
 
 getKey_impl :: TransformInfo -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (TransformInfo.getName this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (TransformInfo.getName this)) :: Any.Any)))
 
 
 setChild :: (JavaObjectClass this_) => this_ -> IO (())
@@ -740,7 +780,7 @@ setChild_super object_ = (setChild_impl (javaCast object_ :: TransformInfo))
 
 setChild_impl :: TransformInfo -> IO (())
 setChild_impl this = do
-        jset (this).isChild (True)
+        jset (this).isChildField (True)
         pure ()
 
 
@@ -752,7 +792,7 @@ isChild_super object_ = (isChild_impl (javaCast object_ :: TransformInfo))
 
 isChild_impl :: TransformInfo -> IO (Bool)
 isChild_impl this = do
-        pure ((jget (this).isChild))
+        jpure ((jget (this).isChildField))
 
 
 getObjectConfigInterface :: (JavaObjectClass this_) => this_ -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
@@ -763,7 +803,7 @@ getObjectConfigInterface_super object_ = (getObjectConfigInterface_impl (javaCas
 
 getObjectConfigInterface_impl :: TransformInfo -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
 getObjectConfigInterface_impl this = do
-        pure ((jget (this).objectConfigInterface))
+        jpure ((jget (this).objectConfigInterface))
 
 
 setObjectConfigInterface :: (JavaObjectClass this_) => this_ -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RemoteHighScoresData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data RemoteHighScoresData = RemoteHighScoresData
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq RemoteHighScoresData where
 instance JavaObjectClass RemoteHighScoresData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.remote.RemoteHighScoresData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hIGH_SCORES" RemoteHighScoresData a where
+    jfieldOf object = object.hIGH_SCORES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMER_USER_NAME" RemoteHighScoresData a where
+    jfieldOf object = object.cUSTOMER_USER_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dISPLAY_NAME" RemoteHighScoresData a where
+    jfieldOf object = object.dISPLAY_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCORE" RemoteHighScoresData a where
+    jfieldOf object = object.sCORE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_INFO" RemoteHighScoresData a where
+    jfieldOf object = object.gAME_INFO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_CONFIGURATION" RemoteHighScoresData a where
+    jfieldOf object = object.gAME_CONFIGURATION
 
 sINGLETON :: RemoteHighScoresData
 {-# NOINLINE sINGLETON #-}
@@ -101,6 +124,6 @@ init_ this = do
 
 getInstance :: IO (RemoteHighScoresData)
 getInstance = do
-        pure (RemoteHighScoresData.sINGLETON)
+        jpure (RemoteHighScoresData.sINGLETON)
 
 

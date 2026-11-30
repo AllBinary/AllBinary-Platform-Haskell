@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformRecordIdUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data PlatformRecordIdUtil = PlatformRecordIdUtil
     { header_ :: JavaHeader
     , pLATFORM_SHORT_NAME :: IORef (String)
@@ -52,6 +56,10 @@ instance Eq PlatformRecordIdUtil where
 instance JavaObjectClass PlatformRecordIdUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.persistance.PlatformRecordIdUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLATFORM_SHORT_NAME" PlatformRecordIdUtil a where
+    jfieldOf object = object.pLATFORM_SHORT_NAME
 
 instance_ :: PlatformRecordIdUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (PlatformRecordIdUtil)
 getInstance = do
-        pure (PlatformRecordIdUtil.instance_)
+        jpure (PlatformRecordIdUtil.instance_)
 
 
 getRecordId :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> IO (String)

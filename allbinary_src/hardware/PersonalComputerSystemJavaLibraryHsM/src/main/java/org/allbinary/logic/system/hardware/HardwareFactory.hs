@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module HardwareFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified OperatingSystems -- org.allbinary.logic.system.os.OperatingSyst
 import qualified LinuxHardware -- org.allbinary.logic.system.hardware.linux.LinuxHardware
 import qualified WindowsHardware -- org.allbinary.logic.system.hardware.windows.WindowsHardware
 
+default (Int, Int64, Double)
+
 data HardwareFactory = HardwareFactory
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq HardwareFactory where
 instance JavaObjectClass HardwareFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.HardwareFactory"
 
 instance_ :: HardwareFactory
 {-# NOINLINE instance_ #-}
@@ -76,9 +81,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (HardwareFactory)
-getInstance = do
-        pure (HardwareFactory.instance_)
+getInstance_j0 :: IO (HardwareFactory)
+getInstance_j0 = do
+        jpure (HardwareFactory.instance_)
 
 new_ :: IO HardwareFactory
 new_ = do
@@ -94,10 +99,10 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
-getInstance_1 os = do
+getInstance_j1 :: GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1 os = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             operatingSystems <- (OperatingSystems.getInstance)
@@ -106,5 +111,13 @@ getInstance_1 os = do
             else when ((jstringIndexOf (jio (GenericOperatingSystem.getName os)) (jget (operatingSystems).wINDOWS) 0) >= 0) $ do
                 javaReturn ((javaCast (jio (WindowsHardware.new_)) :: HardwareInterface.HardwareInterface))
             javaThrow ((JavaException "Exception" ("No Hardware Imp for: " ++ (jio (GenericOperatingSystem.getName os)))))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_HardwareFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (HardwareFactory)) => JArity_HardwareFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (a1 ~ (GenericOperatingSystem.GenericOperatingSystem), r_ ~ (HardwareInterface.HardwareInterface)) => JArity_HardwareFactory_getInstance (a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

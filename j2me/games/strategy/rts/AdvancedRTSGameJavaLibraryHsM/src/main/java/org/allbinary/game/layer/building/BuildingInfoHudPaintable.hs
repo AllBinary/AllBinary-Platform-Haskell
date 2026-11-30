@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.building
 module BuildingInfoHudPaintable (module BuildingInfoHudPaintable, module SelectionHudPaintable) where
 
-import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, paint, paint_super, paint_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, logUtil, instance_, hEALTH, productivityHud, efficiencyHud, healthHud, maxHealthHud, rtsLayer, currentHealth)
+import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, paint, paint_super, paint_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, logUtil, instance_, hEALTH, productivityHud, efficiencyHud, healthHud, maxHealthHud, rtsLayer, currentHealth)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,9 +34,17 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BuildingNumberHud -- same package or java.lang
 import qualified BuildingLayer -- same package or java.lang
 import qualified Animation -- same package or java.lang
 import qualified Health -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified NumberStringHud -- org.allbinary.game.ag.layer.hud.basic.NumberStringHud
@@ -48,6 +58,8 @@ import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindi
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified MathUtil -- org.allbinary.logic.math.MathUtil
+
+default (Int, Int64, Double)
 
 data BuildingInfoHudPaintable = BuildingInfoHudPaintable
     { header_ :: JavaHeader
@@ -74,6 +86,34 @@ instance Eq BuildingInfoHudPaintable where
 instance JavaObjectClass BuildingInfoHudPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.building.BuildingInfoHudPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SelectionHudPaintable.SelectionHudPaintable) a => JavaFieldOf.JFieldOf n BuildingInfoHudPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BuildingInfoHudPaintable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hEALTH" BuildingInfoHudPaintable a where
+    jfieldOf object = object.hEALTH
+
+instance (a ~ (NumberStringHud.NumberStringHud)) => JavaFieldOf.JFieldOf "productivityHud" BuildingInfoHudPaintable a where
+    jfieldOf object = object.productivityHud
+
+instance (a ~ (NumberStringHud.NumberStringHud)) => JavaFieldOf.JFieldOf "efficiencyHud" BuildingInfoHudPaintable a where
+    jfieldOf object = object.efficiencyHud
+
+instance (a ~ (NumberStringHud.NumberStringHud)) => JavaFieldOf.JFieldOf "healthHud" BuildingInfoHudPaintable a where
+    jfieldOf object = object.healthHud
+
+instance (a ~ (NumberStringHud.NumberStringHud)) => JavaFieldOf.JFieldOf "maxHealthHud" BuildingInfoHudPaintable a where
+    jfieldOf object = object.maxHealthHud
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "rtsLayer" BuildingInfoHudPaintable a where
+    jfieldOf object = object.rtsLayer
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentHealth" BuildingInfoHudPaintable a where
+    jfieldOf object = object.currentHealth
 
 instance_ :: BuildingInfoHudPaintable
 {-# NOINLINE instance_ #-}
@@ -104,10 +144,6 @@ initFields_ :: BuildingInfoHudPaintable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.hEALTH ("Health:")
-    jset this.productivityHud (javaNull)
-    jset this.efficiencyHud (javaNull)
-    jset this.healthHud (javaNull)
-    jset this.maxHealthHud (javaNull)
     jset this.rtsLayer ((javaCast NullPathFindingLayer.nULL_PATH_FINDING_LAYER :: PathFindingLayerInterface.PathFindingLayerInterface))
     jset this.currentHealth (0)
     pure ()
@@ -115,7 +151,7 @@ initFields_ this = do
 
 getInstance :: IO (BuildingInfoHudPaintable)
 getInstance = do
-        pure (BuildingInfoHudPaintable.instance_)
+        jpure (BuildingInfoHudPaintable.instance_)
 
 new_ :: IO BuildingInfoHudPaintable
 new_ = do
@@ -128,42 +164,25 @@ init_ this = do
         SelectionHudPaintable.init_ this.base
         initFields_ this
         numberStringHudFactory <- (NumberStringHudFactory.getInstance)
-        productivityHud <- newIORef ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
-        efficiencyHud <- newIORef ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
-        healthHud <- newIORef ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
-        maxHealthHud <- newIORef ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
-        handle (\(e :: JavaException) -> do
+        productivityHud <- newIORef =<< jpure ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
+        efficiencyHud <- newIORef =<< jpure ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
+        healthHud <- newIORef =<< jpure ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
+        maxHealthHud <- newIORef =<< jpure ((jget (numberStringHudFactory).nULL_NUMBER_STRING_HUD))
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
-            index <- newIORef (0 :: Int)
             basicHudFactory <- (BasicHudFactory.getInstance)
             basicColor <- (SelectionHudPaintable.getBasicColorP this)
-            let textX = (jget (this).base.textX)
-            let y = (jget (this).base.y)
-            let firstIndex = (jget index)
-            -- Java nested class ProductivityNumberStringHud: move it to its own module
-
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (ProductivityNumberStringHud.new_))
+            textX <- jpure ((jget (JavaFieldOf.jfieldOf @"textX" (this))))
+            y <- jpure ((jget (JavaFieldOf.jfieldOf @"y" (this))))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (BuildingNumberHud.new_9 "Productivity:" 999 basicHudFactory basicColor textX y 1 0 True))
             jset productivityHud (assignedValue)
-            jset index ((jget index) + 1)
-            let secondIndex = (jget index)
-            -- Java nested class EfficiencyNumberStringHud: move it to its own module
-
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (EfficiencyNumberStringHud.new_))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (BuildingNumberHud.new_9 "Efficiency:" 999 basicHudFactory basicColor textX y 2 0 False))
             jset efficiencyHud (assignedValue)
-            jset index ((jget index) + 1)
-            let hEALTH = (jget (this).hEALTH)
-            let thirdIndex = (jget index)
-            -- Java nested class HealthNumberStringHud: move it to its own module
-
-            let totalLength = ((Prelude.length hEALTH) + 1)
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (HealthNumberStringHud.new_))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (BuildingNumberHud.new_9 (jget (this).hEALTH) 99999 basicHudFactory basicColor textX y 3 0 True))
             jset healthHud (assignedValue)
-            let fourthIndex = (jget index)
-            -- Java nested class MaxHealthNumberStringHud: move it to its own module
-
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (MaxHealthNumberStringHud.new_))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: NumberStringHud.NumberStringHud) (BuildingNumberHud.new_9 "/ " 99999 basicHudFactory basicColor textX y 3 ((Prelude.length (jget (this).hEALTH)) + 1) False))
             jset maxHealthHud (assignedValue)
         jset (this).productivityHud ((jget productivityHud))
         jset (this).efficiencyHud ((jget efficiencyHud))
@@ -181,10 +200,10 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 updateMeasurement_impl :: BuildingInfoHudPaintable -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
         font <- (Graphics.getFont graphics)
-        let totalLength = ((Prelude.length (jget (this).hEALTH)) + (jio (MathUtil.getTotalDigits ((jio (MathUtil.getInstance))) (jget (this).currentHealth))))
-        Control.Monad.void (NumberStringHud.setX ((jget (this).maxHealthHud)) ((jget (this).base.textX) + (jio (MyFontProcessor.defaultStringWidth font totalLength))))
+        totalLength <- jpure (((Prelude.length (jget (this).hEALTH)) + (jio (MathUtil.getTotalDigits ((jio (MathUtil.getInstance))) (jget (this).currentHealth)))))
+        Control.Monad.void (NumberStringHud.setX ((jget (this).maxHealthHud)) ((jget (JavaFieldOf.jfieldOf @"textX" (this))) + (jio (MyFontProcessor.defaultStringWidth font totalLength))))
         assignedValue <- (MyFontProcessor.getInstance)
-        jset (this).base.myFontProcessor (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"myFontProcessor" (this)) (assignedValue)
         pure ()
 
 
@@ -213,12 +232,12 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: BuildingInfoHudPaintab
 paint_impl :: BuildingInfoHudPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         Control.Monad.void (SelectionHudPaintable.paint_super this.base graphics)
-        Control.Monad.void (MyFontProcessor.process ((jget (this).base.myFontProcessor)) graphics)
+        Control.Monad.void (MyFontProcessor.process ((jget (JavaFieldOf.jfieldOf @"myFontProcessor" (this)))) graphics)
         Control.Monad.void (NumberStringHud.paint ((jget (this).productivityHud)) graphics)
         Control.Monad.void (NumberStringHud.paint ((jget (this).efficiencyHud)) graphics)
         Control.Monad.void (NumberStringHud.paint ((jget (this).healthHud)) graphics)
         Control.Monad.void (NumberStringHud.paint ((jget (this).maxHealthHud)) graphics)
-        Control.Monad.void (Animation.paintXY ((jio (SelectionHudPaintable.getAnimationInterface this))) graphics (jget (this).base.imageX) (jget (this).base.y))
+        Control.Monad.void (Animation.paintXY ((jio (SelectionHudPaintable.getAnimationInterface this))) graphics (jget (JavaFieldOf.jfieldOf @"imageX" (this))) (jget (JavaFieldOf.jfieldOf @"y" (this))))
         pure ()
 
 
@@ -230,7 +249,7 @@ updateSelectionInfo_super object_ = (updateSelectionInfo_impl (javaCast object_ 
 
 updateSelectionInfo_impl :: BuildingInfoHudPaintable -> IO (())
 updateSelectionInfo_impl this = do
-        let buildingLayer = (javaCast (jget (this).rtsLayer) :: BuildingLayer.BuildingLayer)
+        buildingLayer <- jpure ((javaCast (jget (this).rtsLayer) :: BuildingLayer.BuildingLayer))
         Control.Monad.void (SelectionHudPaintable.setName this (jio (BuildingLayer.getName buildingLayer)))
         Control.Monad.void (SelectionHudPaintable.setAnimationInterface this (jio (BuildingLayer.getVerticleBuildAnimationInterface buildingLayer)))
         Control.Monad.void (NumberStringHud.set ((jget (this).productivityHud)) (jio (BuildingLayer.getProductivity buildingLayer)))
@@ -238,7 +257,7 @@ updateSelectionInfo_impl this = do
         assignedValue <- (Health.getHealth ((jio (BuildingLayer.getHealthInterface buildingLayer))))
         jset (this).currentHealth (assignedValue)
         Control.Monad.void (NumberStringHud.set ((jget (this).healthHud)) (jget (this).currentHealth))
-        jset (this).base.myFontProcessor ((jget (this).base.updateMyFontProcessor))
+        jset (JavaFieldOf.jfieldOf @"myFontProcessor" (this)) ((jget (JavaFieldOf.jfieldOf @"updateMyFontProcessor" (this))))
         Control.Monad.void (NumberStringHud.set ((jget (this).maxHealthHud)) (jio (Health.getMaxHealth ((jio (BuildingLayer.getHealthInterface buildingLayer))))))
         pure ()
 
@@ -254,4 +273,5 @@ setRtsLayer_impl this rtsLayer = do
         jset (this).rtsLayer (rtsLayer)
         pure ()
 
+-- Java nested class BuildingNumberHud: move it to its own module BuildingNumberHud
 

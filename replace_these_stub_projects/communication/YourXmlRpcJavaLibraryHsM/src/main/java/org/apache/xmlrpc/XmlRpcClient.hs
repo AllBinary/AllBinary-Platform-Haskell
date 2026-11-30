@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.apache.xmlrpc
 module XmlRpcClient where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -29,6 +31,8 @@ import qualified CryptInterface -- org.allbinary.init.crypt.jcehelper.CryptInter
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified XmlRpcHandler
 
+default (Int, Int64, Double)
+
 -- implements XmlRpcHandler
 data XmlRpcClient = XmlRpcClient
     { header_ :: JavaHeader
@@ -47,6 +51,10 @@ instance Eq XmlRpcClient where
 instance JavaObjectClass XmlRpcClient where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.apache.xmlrpc.XmlRpcClient"
+
+instance (a ~ (URL.URL)) => JavaFieldOf.JFieldOf "url" XmlRpcClient a where
+    jfieldOf object = object.url
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -69,7 +77,6 @@ newRecord_ = do
 
 initFields_ :: XmlRpcClient -> IO ()
 initFields_ this = do
-    jset this.url (javaNull)
     pure ()
 
 new_1 :: String -> IO XmlRpcClient
@@ -94,7 +101,7 @@ getURL_super object_ = (getURL_impl (javaCast object_ :: XmlRpcClient))
 
 getURL_impl :: XmlRpcClient -> IO (URL.URL)
 getURL_impl this = do
-        pure ((jget (this).url))
+        jpure ((jget (this).url))
 
 
 setBasicAuthentication :: (JavaObjectClass this_) => this_ -> String -> String -> IO (())
@@ -117,7 +124,7 @@ execute_super object_ a1 a2 = (execute_impl (javaCast object_ :: XmlRpcClient)) 
 
 execute_impl :: XmlRpcClient -> String -> BasicArrayList.BasicArrayList -> IO (Any.Any)
 execute_impl this method params = do
-        pure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
+        jpure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
 
 
 -- throws XmlRpcException, IOException
@@ -129,6 +136,6 @@ executeWithCrypt_super object_ a1 a2 a3 = (executeWithCrypt_impl (javaCast objec
 
 executeWithCrypt_impl :: XmlRpcClient -> String -> BasicArrayList.BasicArrayList -> CryptInterface.CryptInterface -> IO (Any.Any)
 executeWithCrypt_impl this method params cryptInterface = do
-        pure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
+        jpure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
 
 

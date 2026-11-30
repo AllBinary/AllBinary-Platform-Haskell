@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me.workarea.canvas
 module CanvasJPanel (module CanvasJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initMyComponents, initMyComponents_super, initMyComponents_impl, getTreeNode, getTreeNode_super, getTreeNode_impl, initComponents, initComponents_super, initComponents_impl, setCanvasSize, setCanvasSize_super, setCanvasSize_impl, setGrid, setGrid_super, setGrid_impl, setGrid_2, setGrid_2_super, setGrid_2_impl, setGrid, setDefaultGrid, setDefaultGrid_super, setDefaultGrid_impl, getAngle, getAngle_super, getAngle_impl, setAngle, setAngle_super, setAngle_impl, addAngle, addAngle_super, addAngle_impl, explodeAll, explodeAll_super, explodeAll_impl, explode, explode_super, explode_impl, mirror, mirror_super, mirror_impl, center, center_super, center_impl, setNewTool, setNewTool_super, setNewTool_impl, duplicateGraphicItem, duplicateGraphicItem_super, duplicateGraphicItem_impl, duplicateGraphicItemHashMap, duplicateGraphicItemHashMap_super, duplicateGraphicItemHashMap_impl, getGraphicItemHashMap, getGraphicItemHashMap_super, getGraphicItemHashMap_impl, getXPixelsPerWorkAreaPixel, getXPixelsPerWorkAreaPixel_super, getXPixelsPerWorkAreaPixel_impl, getYPixelsPerWorkAreaPixel, getYPixelsPerWorkAreaPixel_super, getYPixelsPerWorkAreaPixel_impl, getSelectedTool, getSelectedTool_super, getSelectedTool_impl, drawItems, drawItems_super, drawItems_impl, drawGrid, drawGrid_super, drawGrid_impl, paint, paint_super, paint_impl, repaint, repaint_super, repaint_impl, toDom, toDom_super, toDom_impl, changed, changed_super, changed_impl, mouseClicked, mouseClicked_super, mouseClicked_impl, mouseEntered, mouseEntered_super, mouseEntered_impl, mouseExited, mouseExited_super, mouseExited_impl, mousePressed, mousePressed_super, mousePressed_impl, mouseReleased, mouseReleased_super, mouseReleased_impl, mouseDragged, mouseDragged_super, mouseDragged_impl, mouseMoved, mouseMoved_super, mouseMoved_impl, logMouseEvent, logMouseEvent_super, logMouseEvent_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyTyped, keyTyped_super, keyTyped_impl, delete, delete_super, delete_impl, deselect, deselect_super, deselect_impl, highlight, highlight_super, highlight_impl, duplicate, duplicate_super, duplicate_impl, duplicate_1, duplicate_1_super, duplicate_1_impl, duplicate, rotate, rotate_super, rotate_impl, getCanvasDimension, getCanvasDimension_super, getCanvasDimension_impl, setCanvasDimension, setCanvasDimension_super, setCanvasDimension_impl, getGrid, getGrid_super, getGrid_impl, logUtil, frame, guiLog, gameInputStrings, selectedTool, graphicItemHashMap, canvasDimension, angle, canvasTreeNode, frameLabel, workAreaJTreeJPanel, gridColor, backgroundColor, grid)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initMyComponents, initMyComponents_super, initMyComponents_impl, getTreeNode, getTreeNode_super, getTreeNode_impl, initComponents, initComponents_super, initComponents_impl, setCanvasSize, setCanvasSize_super, setCanvasSize_impl, setGrid_j1, setGrid_j1_super, setGrid_j1_impl, setGrid, setGrid_j2, setGrid_j2_super, setGrid_j2_impl, setGrid, setDefaultGrid, setDefaultGrid_super, setDefaultGrid_impl, getAngle, getAngle_super, getAngle_impl, setAngle, setAngle_super, setAngle_impl, addAngle, addAngle_super, addAngle_impl, explodeAll, explodeAll_super, explodeAll_impl, explode, explode_super, explode_impl, mirror, mirror_super, mirror_impl, center, center_super, center_impl, setNewTool, setNewTool_super, setNewTool_impl, duplicateGraphicItem, duplicateGraphicItem_super, duplicateGraphicItem_impl, duplicateGraphicItemHashMap, duplicateGraphicItemHashMap_super, duplicateGraphicItemHashMap_impl, getGraphicItemHashMap, getGraphicItemHashMap_super, getGraphicItemHashMap_impl, getXPixelsPerWorkAreaPixel, getXPixelsPerWorkAreaPixel_super, getXPixelsPerWorkAreaPixel_impl, getYPixelsPerWorkAreaPixel, getYPixelsPerWorkAreaPixel_super, getYPixelsPerWorkAreaPixel_impl, getSelectedTool, getSelectedTool_super, getSelectedTool_impl, drawItems, drawItems_super, drawItems_impl, drawGrid, drawGrid_super, drawGrid_impl, paint, paint_super, paint_impl, repaint, repaint_super, repaint_impl, toDom, toDom_super, toDom_impl, changed, changed_super, changed_impl, mouseClicked, mouseClicked_super, mouseClicked_impl, mouseEntered, mouseEntered_super, mouseEntered_impl, mouseExited, mouseExited_super, mouseExited_impl, mousePressed, mousePressed_super, mousePressed_impl, mouseReleased, mouseReleased_super, mouseReleased_impl, mouseDragged, mouseDragged_super, mouseDragged_impl, mouseMoved, mouseMoved_super, mouseMoved_impl, logMouseEvent, logMouseEvent_super, logMouseEvent_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyTyped, keyTyped_super, keyTyped_impl, delete, delete_super, delete_impl, deselect, deselect_super, deselect_impl, highlight, highlight_super, highlight_impl, duplicate_j0, duplicate_j0_super, duplicate_j0_impl, duplicate, duplicate_j1, duplicate_j1_super, duplicate_j1_impl, duplicate, rotate, rotate_super, rotate_impl, getCanvasDimension, getCanvasDimension_super, getCanvasDimension_impl, setCanvasDimension, setCanvasDimension_super, setCanvasDimension_impl, getGrid, getGrid_super, getGrid_impl, logUtil, frame, guiLog, gameInputStrings, selectedTool, graphicItemHashMap, canvasDimension, angle, canvasTreeNode, frameLabel, workAreaJTreeJPanel, gridColor, backgroundColor, grid)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,10 +41,7 @@ import qualified Grid -- same package or java.lang
 import qualified Dimension -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified CanvasDom -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
 import qualified Graphics -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
-import qualified KeyEvent -- same package or java.lang
 import qualified BasicColor -- same package or java.lang
 import qualified Set -- same package or java.lang
 import qualified GraphicsItemInterfaceFactoryInterface -- same package or java.lang
@@ -80,11 +79,16 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Node -- org.w3c.dom.Node
+import qualified GridLayout -- java.awt.GridLayout
+import qualified KeyEvent -- java.awt.event.KeyEvent
+import qualified KeyListener -- java.awt.event.KeyListener
+import qualified MouseEvent -- java.awt.event.MouseEvent
+import qualified MouseListener -- java.awt.event.MouseListener
+import qualified MouseMotionListener -- java.awt.event.MouseMotionListener
+import qualified JPanel -- javax.swing.JPanel
 -- import java.awt.*
-import qualified JPanel
-import qualified MouseListener
-import qualified MouseMotionListener
-import qualified KeyListener
+
+default (Int, Int64, Double)
 
 -- implements MouseListener
 -- implements MouseMotionListener
@@ -118,6 +122,43 @@ instance Eq CanvasJPanel where
 instance JavaObjectClass CanvasJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.canvas.CanvasJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n CanvasJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CanvasJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GuiLog.GuiLog)) => JavaFieldOf.JFieldOf "guiLog" CanvasJPanel a where
+    jfieldOf object = object.guiLog
+
+instance (a ~ (GameInputStrings.GameInputStrings)) => JavaFieldOf.JFieldOf "gameInputStrings" CanvasJPanel a where
+    jfieldOf object = object.gameInputStrings
+
+instance (a ~ (GraphicItemInterface.GraphicItemInterface)) => JavaFieldOf.JFieldOf "selectedTool" CanvasJPanel a where
+    jfieldOf object = object.selectedTool
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "graphicItemHashMap" CanvasJPanel a where
+    jfieldOf object = object.graphicItemHashMap
+
+instance (a ~ (IntegerDimension.IntegerDimension)) => JavaFieldOf.JFieldOf "canvasDimension" CanvasJPanel a where
+    jfieldOf object = object.canvasDimension
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "angle" CanvasJPanel a where
+    jfieldOf object = object.angle
+
+instance (a ~ (DefaultMutableTreeNode.DefaultMutableTreeNode)) => JavaFieldOf.JFieldOf "canvasTreeNode" CanvasJPanel a where
+    jfieldOf object = object.canvasTreeNode
+
+instance (a ~ (CanvasTreeLabel.CanvasTreeLabel)) => JavaFieldOf.JFieldOf "frameLabel" CanvasJPanel a where
+    jfieldOf object = object.frameLabel
+
+instance (a ~ (WorkAreaJTreeJPanel.WorkAreaJTreeJPanel)) => JavaFieldOf.JFieldOf "workAreaJTreeJPanel" CanvasJPanel a where
+    jfieldOf object = object.workAreaJTreeJPanel
+
+instance (a ~ (Grid.Grid)) => JavaFieldOf.JFieldOf "grid" CanvasJPanel a where
+    jfieldOf object = object.grid
 
 frame :: IORef (Int)
 {-# NOINLINE frame #-}
@@ -156,8 +197,8 @@ newRecord_ = do
     jregisterMethod header_ "getTreeNode" (\() -> getTreeNode_impl this)
     jregisterMethod header_ "initComponents" (\() -> initComponents_impl this)
     jregisterMethod header_ "setCanvasSize" (\() -> setCanvasSize_impl this)
-    jregisterMethod header_ "setGrid" (\() -> setGrid_impl this)
-    jregisterMethod header_ "setGrid_2" (\() -> setGrid_2_impl this)
+    jregisterMethod header_ "setGrid" (\() -> setGrid_j1_impl this)
+    jregisterMethod header_ "setGrid_2" (\() -> setGrid_j2_impl this)
     jregisterMethod header_ "setDefaultGrid" (\() -> setDefaultGrid_impl this)
     jregisterMethod header_ "getAngle" (\() -> getAngle_impl this)
     jregisterMethod header_ "setAngle" (\() -> setAngle_impl this)
@@ -193,8 +234,8 @@ newRecord_ = do
     jregisterMethod header_ "delete" (\() -> delete_impl this)
     jregisterMethod header_ "deselect" (\() -> deselect_impl this)
     jregisterMethod header_ "highlight" (\() -> highlight_impl this)
-    jregisterMethod header_ "duplicate" (\() -> duplicate_impl this)
-    jregisterMethod header_ "duplicate_1" (\() -> duplicate_1_impl this)
+    jregisterMethod header_ "duplicate" (\() -> duplicate_j0_impl this)
+    jregisterMethod header_ "duplicate_1" (\() -> duplicate_j1_impl this)
     jregisterMethod header_ "rotate" (\() -> rotate_impl this)
     jregisterMethod header_ "getCanvasDimension" (\() -> getCanvasDimension_impl this)
     jregisterMethod header_ "setCanvasDimension" (\() -> setCanvasDimension_impl this)
@@ -207,13 +248,7 @@ initFields_ this = do
     jset this.guiLog =<< (GuiLog.getInstance)
     jset this.gameInputStrings =<< (GameInputStrings.getInstance)
     jset this.selectedTool (javaNull)
-    jset this.graphicItemHashMap (javaNull)
-    jset this.canvasDimension (javaNull)
     jset this.angle (0.0)
-    jset this.canvasTreeNode (javaNull)
-    jset this.frameLabel (javaNull)
-    jset this.workAreaJTreeJPanel (javaNull)
-    jset this.grid (javaNull)
     pure ()
 
 new_4 :: WorkAreaJTreeJPanel.WorkAreaJTreeJPanel -> Dimension.Dimension -> Int -> Int -> IO CanvasJPanel
@@ -228,9 +263,9 @@ init_4 this workAreaJTreeJPanel dimension x y = do
         initFields_ this
         assignedValue <- (Grid.new_)
         jset (this).grid (assignedValue)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.gRAPHICSCREATION))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) "Constructor Error" this "contructor" e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) "Constructor Error" this "contructor" e)
             ) $ do
             jset (this).workAreaJTreeJPanel (workAreaJTreeJPanel)
             Control.Monad.void (CanvasJPanel.initComponents this)
@@ -251,9 +286,9 @@ init_3 this workAreaJTreeJPanel dimension canvasDom = do
         initFields_ this
         assignedValue <- (Grid.new_1 (jio (CanvasDom.getGrid canvasDom)))
         jset (this).grid (assignedValue)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.gRAPHICSCREATION))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) "Constructor Error" this "contructor" e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) "Constructor Error" this "contructor" e)
             ) $ do
             jset (this).workAreaJTreeJPanel (workAreaJTreeJPanel)
             Control.Monad.void (CanvasJPanel.initComponents this)
@@ -263,14 +298,14 @@ init_3 this workAreaJTreeJPanel dimension canvasDom = do
             assignedValue <- (CanvasDom.getGraphicItemHashMap canvasDom)
             jset (this).graphicItemHashMap (assignedValue)
             graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jget (this).graphicItemHashMap))))))
-            let size = (jlength graphicItemArray)
+            size <- jpure ((jlength graphicItemArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let graphicItemTreeNode = (javaCast (jindex graphicItemArray (index)) :: MutableTreeNode.MutableTreeNode)
+                graphicItemTreeNode <- jpure ((javaCast (jindex graphicItemArray (index)) :: MutableTreeNode.MutableTreeNode))
                 Control.Monad.void (DefaultMutableTreeNode.add ((jget (this).canvasTreeNode)) graphicItemTreeNode)
             Control.Monad.void (CanvasJPanel.repaint this)
             Control.Monad.void (CanvasJPanel.setAngle this (jio (CanvasDom.getAngle canvasDom)))
             Control.Monad.void (WorkAreaJTreeJPanel.updateTree ((jget (this).workAreaJTreeJPanel)))
-            Control.Monad.void (WorkAreaJTreeJPanel.expand ((jget (this).workAreaJTreeJPanel)))
+            Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 ((jget (this).workAreaJTreeJPanel)))
             Control.Monad.void (WorkAreaJTreeJPanel.repaint ((jget (this).workAreaJTreeJPanel)))
         pure ()
 
@@ -311,7 +346,7 @@ getTreeNode_super object_ = (getTreeNode_impl (javaCast object_ :: CanvasJPanel)
 
 getTreeNode_impl :: CanvasJPanel -> IO (MutableTreeNode.MutableTreeNode)
 getTreeNode_impl this = do
-        pure ((javaCast (jget (this).canvasTreeNode) :: MutableTreeNode.MutableTreeNode))
+        jpure ((javaCast (jget (this).canvasTreeNode) :: MutableTreeNode.MutableTreeNode))
 
 
 initComponents :: (JavaObjectClass this_) => this_ -> IO (())
@@ -338,10 +373,10 @@ setCanvasSize_impl this x y = do
         jset ((jget (this).grid)).isGridPossible (True)
         when (x <= 0) $ do
             jset ((jget (this).grid)).isGridPossible (False)
-            javaThrow ((JavaException "GraphicsException" ("X Size Error: " ++ javaToString x) this "setWorkAreaSize"))
+            javaThrow ((JavaException "GraphicsException" (("X Size Error: " ++ javaToString x))))
         when (y <= 0) $ do
             jset ((jget (this).grid)).isGridPossible (False)
-            javaThrow ((JavaException "GraphicsException" ("Y Size Error: " ++ javaToString y) this "setWorkAreaSize"))
+            javaThrow ((JavaException "GraphicsException" (("Y Size Error: " ++ javaToString y))))
         when (x > (jio (JPanel.getWidth this))) $ do
             jset ((jget (this).grid)).isGridPossible (False)
         when (y > (jio (JPanel.getHeight this))) $ do
@@ -351,37 +386,45 @@ setCanvasSize_impl this x y = do
         pure ()
 
 
-setGrid :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
-setGrid object_ a1 = jmethod object_ "setGrid" (\() -> (setGrid_impl (javaCast object_ :: CanvasJPanel))) () a1
+setGrid_j1 :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
+setGrid_j1 object_ a1 = jmethod object_ "setGrid" (\() -> (setGrid_j1_impl (javaCast object_ :: CanvasJPanel))) () a1
 
-setGrid_super :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
-setGrid_super object_ a1 = (setGrid_impl (javaCast object_ :: CanvasJPanel)) a1
+setGrid_j1_super :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
+setGrid_j1_super object_ a1 = (setGrid_j1_impl (javaCast object_ :: CanvasJPanel)) a1
 
-setGrid_impl :: CanvasJPanel -> GPoint.GPoint -> IO (())
-setGrid_impl this point = do
-        Control.Monad.void (CanvasJPanel.setGrid_2 this (jio (GPoint.getX point)) (jio (GPoint.getY point)))
+setGrid_j1_impl :: CanvasJPanel -> GPoint.GPoint -> IO (())
+setGrid_j1_impl this point = do
+        Control.Monad.void (CanvasJPanel.setGrid_j2 this (jio (GPoint.getX point)) (jio (GPoint.getY point)))
         pure ()
 
 
-setGrid_2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-setGrid_2 object_ a1 a2 = jmethod object_ "setGrid_2" (\() -> (setGrid_2_impl (javaCast object_ :: CanvasJPanel))) () a1 a2
+setGrid_j2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+setGrid_j2 object_ a1 a2 = jmethod object_ "setGrid_2" (\() -> (setGrid_j2_impl (javaCast object_ :: CanvasJPanel))) () a1 a2
 
-setGrid_2_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-setGrid_2_super object_ a1 a2 = (setGrid_2_impl (javaCast object_ :: CanvasJPanel)) a1 a2
+setGrid_j2_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+setGrid_j2_super object_ a1 a2 = (setGrid_j2_impl (javaCast object_ :: CanvasJPanel)) a1 a2
 
-setGrid_2_impl :: CanvasJPanel -> Int -> Int -> IO (())
-setGrid_2_impl this xSize ySize = do
-        handle (\(e :: JavaException) -> do
+setGrid_j2_impl :: CanvasJPanel -> Int -> Int -> IO (())
+setGrid_j2_impl this xSize ySize = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             when ((xSize >= ((jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this))))) `quot` 2)) || (xSize < 1)) $ do
-                javaThrow ((JavaException "GraphicsException" ((("X Size Error: " ++ javaToString xSize) ++ " WorkArea X: ") ++ javaToString (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this)))))) this "setGrid"))
+                javaThrow ((JavaException "GraphicsException" (((("X Size Error: " ++ javaToString xSize) ++ " WorkArea X: ") ++ javaToString (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this)))))))))
             when ((ySize >= ((jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this))))) `quot` 2)) || (ySize < 1)) $ do
-                javaThrow ((JavaException "GraphicsException" ((("Y Size Error" ++ javaToString ySize) ++ " WorkArea Y: ") ++ javaToString (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this)))))) this "setGrid"))
+                javaThrow ((JavaException "GraphicsException" (((("Y Size Error" ++ javaToString ySize) ++ " WorkArea Y: ") ++ javaToString (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this)))))))))
             assignedValue <- (PointFactory.createXY ((jio (PointFactory.getInstance))) xSize ySize)
             jset ((jget (this).grid)).grid (assignedValue)
             jset ((jget (this).grid)).isChanged (True)
         pure ()
+
+-- The Java overloads of setGrid by their parameter count
+class JArity_CanvasJPanel_setGrid f_ where
+    setGrid :: f_
+instance (JavaObjectClass this_, a1 ~ (GPoint.GPoint), r_ ~ (())) => JArity_CanvasJPanel_setGrid (this_ -> a1 -> IO r_) where
+    setGrid = setGrid_j1
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), r_ ~ (())) => JArity_CanvasJPanel_setGrid (this_ -> a1 -> a2 -> IO r_) where
+    setGrid = setGrid_j2
 
 
 -- throws Exception
@@ -393,9 +436,9 @@ setDefaultGrid_super object_ = (setDefaultGrid_impl (javaCast object_ :: CanvasJ
 
 setDefaultGrid_impl :: CanvasJPanel -> IO (())
 setDefaultGrid_impl this = do
-        let xPixelsPerWorkAreaPixel = ((jio (JPanel.getWidth this)) / (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this))))))
-        let yPixelsPerWorkAreaPixel = ((jio (JPanel.getHeight this)) / (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this))))))
-        Control.Monad.void (CanvasJPanel.setGrid_2 this 1 1)
+        xPixelsPerWorkAreaPixel <- jpure (((jio (JPanel.getWidth this)) `quot` (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this)))))))
+        yPixelsPerWorkAreaPixel <- jpure (((jio (JPanel.getHeight this)) `quot` (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this)))))))
+        Control.Monad.void (CanvasJPanel.setGrid_j2 this 1 1)
         jset ((jget (this).grid)).isChanged (True)
         pure ()
 
@@ -408,7 +451,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: CanvasJPanel))
 
 getAngle_impl :: CanvasJPanel -> IO (Double)
 getAngle_impl this = do
-        pure ((jget (this).angle))
+        jpure ((jget (this).angle))
 
 
 setAngle :: (JavaObjectClass this_) => this_ -> Double -> IO (())
@@ -445,13 +488,13 @@ explodeAll_impl :: CanvasJPanel -> IO (())
 explodeAll_impl this = do
         newPoints <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jio (CanvasJPanel.getGraphicItemHashMap this)))))))
-        let size = (jlength graphicItemArray)
+        size <- jpure ((jlength graphicItemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let graphicItemNode = (javaCast (jindex graphicItemArray (index)) :: MutableTreeNode.MutableTreeNode)
-            let graphicItem = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) graphicItemNode)) :: GraphicItemInterface.GraphicItemInterface)
+            graphicItemNode <- jpure ((javaCast (jindex graphicItemArray (index)) :: MutableTreeNode.MutableTreeNode))
+            graphicItem <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) graphicItemNode)) :: GraphicItemInterface.GraphicItemInterface))
             when ((jio (GraphicItemInterface.getName graphicItem)) == (jio (LinesGraphicItem.getStaticName))) $ do
-                fix $ \loop -> when ((jio (Points.getSize ((jio (GraphicItemInterface.getPointsInterface graphicItem))))) > 2) $ javaIteration (loop) $ do
-                    newGraphicItem <- (fmap (\value_ -> javaCast value_ :: GraphicItemInterface.GraphicItemInterface) (GraphicItemFactory.getInstance_1 ((jio (GraphicItemFactory.getInstance_1 ((jio (GraphicItemFactory.getInstance))) (jio (GraphicItemInterface.getName graphicItem))))) this))
+                fix $ \loop -> pure () >>= \() -> when ((jio (Points.getSize ((jio (GraphicItemInterface.getPointsInterface graphicItem))))) > 2) $ javaIteration (loop) $ do
+                    newGraphicItem <- (fmap (\value_ -> javaCast value_ :: GraphicItemInterface.GraphicItemInterface) (GraphicItemFactory.getInstance_j1 ((jio (GraphicItemFactory.getInstance_j1 ((jio (GraphicItemFactory.getInstance_j0))) (jio (GraphicItemInterface.getName graphicItem))))) this))
                     pointOne <- (GPoint.getInstance (jio (GraphicItemInterface.removePoint graphicItem)))
                     pointTwo <- (GPoint.getInstance (jio (GraphicItemInterface.removePoint graphicItem)))
                     when ((pointOne /= javaNull) && (pointTwo /= javaNull)) $ do
@@ -460,11 +503,11 @@ explodeAll_impl this = do
                     Control.Monad.void (BasicArrayList.add newPoints newGraphicItem)
         size2 <- (BasicArrayList.size newPoints)
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
-            let newGraphicItem = (javaCast (jio (BasicArrayList.get newPoints index)) :: GraphicItemInterface.GraphicItemInterface)
+            newGraphicItem <- jpure ((javaCast (jio (BasicArrayList.get newPoints index)) :: GraphicItemInterface.GraphicItemInterface))
             Control.Monad.void (DefaultMutableTreeNode.add ((jget (this).canvasTreeNode)) (jio (GraphicItemInterface.getTreeNode newGraphicItem)))
             Control.Monad.void (HashMap.put ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jio (GraphicItemInterface.getTreeNode newGraphicItem)) newGraphicItem)
         Control.Monad.void (WorkAreaJTreeJPanel.updateTree ((jget (this).workAreaJTreeJPanel)))
-        Control.Monad.void (WorkAreaJTreeJPanel.expand ((jget (this).workAreaJTreeJPanel)))
+        Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 ((jget (this).workAreaJTreeJPanel)))
         Control.Monad.void (WorkAreaJTreeJPanel.repaint ((jget (this).workAreaJTreeJPanel)))
         pure ()
 
@@ -479,15 +522,15 @@ explode_super object_ a1 a2 = (explode_impl (javaCast object_ :: CanvasJPanel)) 
 explode_impl :: CanvasJPanel -> Int -> Int -> IO (())
 explode_impl this howMuch explosionType = do
         graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jio (CanvasJPanel.getGraphicItemHashMap this)))))))
-        let size = (jlength graphicItemArray)
+        size <- jpure ((jlength graphicItemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface)
-            basicArrayList <- (VectorExplosionGenerator.createList ((jio (VectorExplosionGenerator.getInstance))) (jio (Points.getPoints ((jio (GraphicItemInterface.getPointsInterface item))))) howMuch (jget ((jio (VectorExplosionGenerator.getInstance))).rANDOM))
+            item <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface))
+            basicArrayList <- (VectorExplosionGenerator.createList ((jio (VectorExplosionGenerator.getInstance_j0))) (jio (Points.getPoints ((jio (GraphicItemInterface.getPointsInterface item))))) howMuch (jget ((jio (VectorExplosionGenerator.getInstance_j0))).rANDOM))
             newPoints <- (Points.new_)
             Control.Monad.void (Points.addPoints newPoints basicArrayList)
             Control.Monad.void (GraphicItemInterface.setPointsInterface item newPoints)
             angleDelta <- (RandomRotationFactory.getNextRandomAngle ((jio (RandomRotationFactory.getInstance))) howMuch)
-            Control.Monad.void (GraphicItemInterface.setAngle item angleDelta)
+            Control.Monad.void (GraphicItemInterface.setAngle item (Prelude.fromIntegral angleDelta))
         Control.Monad.void (CanvasJPanel.repaint this)
         pure ()
 
@@ -503,10 +546,10 @@ mirror_impl :: CanvasJPanel -> IO (())
 mirror_impl this = do
         width <- (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this))))
         graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jio (CanvasJPanel.getGraphicItemHashMap this)))))))
-        let size = (jlength graphicItemArray)
+        size <- jpure ((jlength graphicItemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface)
-            basicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (VectorMirrorGenerator.getInstance_2 ((jio (VectorMirrorGenerator.getInstance))) (jio (Points.getPoints ((jio (GraphicItemInterface.getPointsInterface item))))) width))
+            item <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface))
+            basicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (VectorMirrorGenerator.getInstance_j2 ((jio (VectorMirrorGenerator.getInstance_j0))) (jio (Points.getPoints ((jio (GraphicItemInterface.getPointsInterface item))))) width))
             newPoints <- (Points.new_)
             Control.Monad.void (Points.addPoints newPoints basicArrayList)
             Control.Monad.void (GraphicItemInterface.setPointsInterface item newPoints)
@@ -536,7 +579,7 @@ setNewTool_super object_ = (setNewTool_impl (javaCast object_ :: CanvasJPanel))
 
 setNewTool_impl :: CanvasJPanel -> IO (())
 setNewTool_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             Control.Monad.void (StatusFactory.setStatus ((jio (StatusFactory.getInstance))) "Tool Selected")
@@ -546,7 +589,7 @@ setNewTool_impl this = do
             Control.Monad.void (HashMap.put ((jio (CanvasJPanel.getGraphicItemHashMap this))) newNode (jget (this).selectedTool))
             Control.Monad.void (DefaultMutableTreeNode.add ((jget (this).canvasTreeNode)) newNode)
             when ((jio (CanvasJPanel.getSelectedTool this)) == javaNull) $ do
-                javaThrow ((JavaException "GraphicsException" "No Tool Selected" this "setSelectedTool"))
+                javaThrow ((JavaException "GraphicsException" ("No Tool Selected")))
         pure ()
 
 
@@ -575,10 +618,10 @@ duplicateGraphicItemHashMap_super object_ a1 = (duplicateGraphicItemHashMap_impl
 duplicateGraphicItemHashMap_impl :: CanvasJPanel -> HashMap.HashMap -> IO (())
 duplicateGraphicItemHashMap_impl this hashMap = do
         mutableTreeNodeArray <- (Set.toArray ((jio (HashMap.keySet hashMap))))
-        let size = (jlength mutableTreeNodeArray)
+        size <- jpure ((jlength mutableTreeNodeArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let treeNode = (javaCast (jindex mutableTreeNodeArray (index)) :: MutableTreeNode.MutableTreeNode)
-            let graphicItem = (javaCast (jio (HashMap.get hashMap treeNode)) :: GraphicItemInterface.GraphicItemInterface)
+            treeNode <- jpure ((javaCast (jindex mutableTreeNodeArray (index)) :: MutableTreeNode.MutableTreeNode))
+            graphicItem <- jpure ((javaCast (jio (HashMap.get hashMap treeNode)) :: GraphicItemInterface.GraphicItemInterface))
             Control.Monad.void (CanvasJPanel.duplicateGraphicItem this graphicItem)
         pure ()
 
@@ -591,7 +634,7 @@ getGraphicItemHashMap_super object_ = (getGraphicItemHashMap_impl (javaCast obje
 
 getGraphicItemHashMap_impl :: CanvasJPanel -> IO (HashMap.HashMap)
 getGraphicItemHashMap_impl this = do
-        pure ((jget (this).graphicItemHashMap))
+        jpure ((jget (this).graphicItemHashMap))
 
 
 getXPixelsPerWorkAreaPixel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -603,11 +646,11 @@ getXPixelsPerWorkAreaPixel_super object_ = (getXPixelsPerWorkAreaPixel_impl (jav
 getXPixelsPerWorkAreaPixel_impl :: CanvasJPanel -> IO (Int)
 getXPixelsPerWorkAreaPixel_impl this = do
     javaCatchReturn $ do
-        let x = (((jio (GPoint.getX ((jget ((jio (CanvasJPanel.getGrid this))).grid)))) * (((jio (JPanel.getWidth this)) - 10))) / (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this))))))
+        x <- jpure ((((jio (GPoint.getX ((jget ((jio (CanvasJPanel.getGrid this))).grid)))) * (((jio (JPanel.getWidth this)) - 10))) `quot` (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this)))))))
         if ((jio (Grid.getZoom ((jio (CanvasJPanel.getGrid this))))) == 1) then do
-            javaReturn (1)
+            javaReturn (1 :: Int)
         else do
-            javaReturn (x)
+            javaReturn (x :: Int)
 
 
 getYPixelsPerWorkAreaPixel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -619,11 +662,11 @@ getYPixelsPerWorkAreaPixel_super object_ = (getYPixelsPerWorkAreaPixel_impl (jav
 getYPixelsPerWorkAreaPixel_impl :: CanvasJPanel -> IO (Int)
 getYPixelsPerWorkAreaPixel_impl this = do
     javaCatchReturn $ do
-        let y = (((jio (GPoint.getY ((jget ((jio (CanvasJPanel.getGrid this))).grid)))) * (((jio (JPanel.getHeight this)) - 10))) / (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this))))))
+        y <- jpure ((((jio (GPoint.getY ((jget ((jio (CanvasJPanel.getGrid this))).grid)))) * (((jio (JPanel.getHeight this)) - 10))) `quot` (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this)))))))
         if ((jio (Grid.getZoom ((jio (CanvasJPanel.getGrid this))))) == 1) then do
-            javaReturn (1)
+            javaReturn (1 :: Int)
         else do
-            javaReturn (y)
+            javaReturn (y :: Int)
 
 
 getSelectedTool :: (JavaObjectClass this_) => this_ -> IO (GraphicItemInterface.GraphicItemInterface)
@@ -634,7 +677,7 @@ getSelectedTool_super object_ = (getSelectedTool_impl (javaCast object_ :: Canva
 
 getSelectedTool_impl :: CanvasJPanel -> IO (GraphicItemInterface.GraphicItemInterface)
 getSelectedTool_impl this = do
-        pure ((jget (this).selectedTool))
+        jpure ((jget (this).selectedTool))
 
 
 drawItems :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())
@@ -645,11 +688,11 @@ drawItems_super object_ a1 = (drawItems_impl (javaCast object_ :: CanvasJPanel))
 
 drawItems_impl :: CanvasJPanel -> Graphics.Graphics -> IO (())
 drawItems_impl this graphics = do
-        let angleDouble = (jget (this).angle)
+        angleDouble <- jpure ((jget (this).angle))
         graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jio (CanvasJPanel.getGraphicItemHashMap this)))))))
-        let size = (jlength graphicItemArray)
+        size <- jpure ((jlength graphicItemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface)
+            item <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface))
             Control.Monad.void (GraphicItemInterface.paint item graphics angleDouble (jio (CanvasJPanel.getCanvasDimension this)) (jio (CanvasJPanel.getXPixelsPerWorkAreaPixel this)) (jio (CanvasJPanel.getYPixelsPerWorkAreaPixel this)))
         pure ()
 
@@ -662,12 +705,12 @@ drawGrid_super object_ a1 = (drawGrid_impl (javaCast object_ :: CanvasJPanel)) a
 
 drawGrid_impl :: CanvasJPanel -> Graphics.Graphics -> IO (())
 drawGrid_impl this graphics = do
-        let xAdjust = ((((jio (JPanel.getWidth this)) `rem` (jio (CanvasJPanel.getXPixelsPerWorkAreaPixel this)))) / 2)
-        let yAdjust = ((((jio (JPanel.getHeight this)) `rem` (jio (CanvasJPanel.getYPixelsPerWorkAreaPixel this)))) / 2)
-        let xLeft = xAdjust
-        let yUpper = yAdjust
-        let xRight = ((jio (JPanel.getWidth this)) - xAdjust)
-        let yLower = ((jio (JPanel.getHeight this)) - yAdjust)
+        xAdjust <- jpure (((((jio (JPanel.getWidth this)) `rem` (jio (CanvasJPanel.getXPixelsPerWorkAreaPixel this)))) / 2))
+        yAdjust <- jpure (((((jio (JPanel.getHeight this)) `rem` (jio (CanvasJPanel.getYPixelsPerWorkAreaPixel this)))) / 2))
+        xLeft <- jpure (xAdjust)
+        yUpper <- jpure (yAdjust)
+        xRight <- jpure (((jio (JPanel.getWidth this)) - xAdjust))
+        yLower <- jpure (((jio (JPanel.getHeight this)) - yAdjust))
         Control.Monad.void (Graphics.setColor graphics (CanvasJPanel.gridColor))
         forM_ [yAdjust, yAdjust + ((jio (CanvasJPanel.getYPixelsPerWorkAreaPixel this))) .. ((jio (JPanel.getHeight this)) - yAdjust)] $ \value -> javaIteration (pure ()) $ do
             Control.Monad.void (Graphics.drawLine graphics xLeft value xRight value)
@@ -684,7 +727,7 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: CanvasJPanel)) a1
 
 paint_impl :: CanvasJPanel -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             when (jget ((jio (CanvasJPanel.getGrid this))).isChanged) $ do
@@ -757,7 +800,7 @@ mouseClicked_impl this mouseEvent = do
         jset ((jget (this).grid)).isChanged (True)
         Control.Monad.void (CanvasJPanel.repaint this)
         Control.Monad.void (WorkAreaJTreeJPanel.updateTree ((jget (this).workAreaJTreeJPanel)))
-        Control.Monad.void (WorkAreaJTreeJPanel.expand ((jget (this).workAreaJTreeJPanel)))
+        Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 ((jget (this).workAreaJTreeJPanel)))
         Control.Monad.void (WorkAreaJTreeJPanel.repaint ((jget (this).workAreaJTreeJPanel)))
         pure ()
 
@@ -868,10 +911,10 @@ logMouseEvent_impl :: CanvasJPanel -> MouseEvent.MouseEvent -> IO (String)
 logMouseEvent_impl this mouseEvent = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (PositionStrings.getInstance))).x_LABEL))
-        Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger ((jio (MouseEvent.getX mouseEvent)) / (jio (CanvasJPanel.getXPixelsPerWorkAreaPixel this))))))
+        Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger ((jio (MouseEvent.getX mouseEvent)) `quot` (jio (CanvasJPanel.getXPixelsPerWorkAreaPixel this))))))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (PositionStrings.getInstance))).y_LABEL))
-        Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger ((jio (MouseEvent.getY mouseEvent)) / (jio (CanvasJPanel.getYPixelsPerWorkAreaPixel this))))))
+        Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger ((jio (MouseEvent.getY mouseEvent)) `quot` (jio (CanvasJPanel.getYPixelsPerWorkAreaPixel this))))))
         (StringMaker.toString stringBuffer)
 
 
@@ -884,14 +927,14 @@ keyPressed_super object_ a1 = (keyPressed_impl (javaCast object_ :: CanvasJPanel
 keyPressed_impl :: CanvasJPanel -> KeyEvent.KeyEvent -> IO (())
 keyPressed_impl this keyEvent = do
         Control.Monad.void (StatusFactory.setStatus ((jio (StatusFactory.getInstance))) "Key Pressed")
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget ((jget (this).gameInputStrings)).kEY_PRESSED) e)
             ) $ do
             graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jget (this).graphicItemHashMap))))))
-            let size = (jlength graphicItemArray)
+            size <- jpure ((jlength graphicItemArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let graphicItemInterface = (javaCast (jio (HashMap.get ((jget (this).graphicItemHashMap)) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface)
+                graphicItemInterface <- jpure ((javaCast (jio (HashMap.get ((jget (this).graphicItemHashMap)) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface))
                 keyCode <- (KeyEvent.getKeyCode keyEvent)
                 when (jio (GraphicItemInterface.isActive graphicItemInterface)) $ do
                     if (keyCode == (jget (keyEvent).vK_UP)) then do
@@ -945,7 +988,7 @@ delete_impl :: CanvasJPanel -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
 delete_impl this evt = do
         Control.Monad.void (HashMap.remove ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jio (MyGraphicItemEvent.getTreeNode evt)))
         Control.Monad.void (WorkAreaJTreeJPanel.updateTree ((jget (this).workAreaJTreeJPanel)))
-        Control.Monad.void (WorkAreaJTreeJPanel.expand ((jget (this).workAreaJTreeJPanel)))
+        Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 ((jget (this).workAreaJTreeJPanel)))
         Control.Monad.void (WorkAreaJTreeJPanel.repaint ((jget (this).workAreaJTreeJPanel)))
         pure ()
 
@@ -958,7 +1001,7 @@ deselect_super object_ a1 = (deselect_impl (javaCast object_ :: CanvasJPanel)) a
 
 deselect_impl :: CanvasJPanel -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
 deselect_impl this evt = do
-        let graphicItemInterface = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jio (MyGraphicItemEvent.getTreeNode evt)))) :: GraphicItemInterface.GraphicItemInterface)
+        graphicItemInterface <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jio (MyGraphicItemEvent.getTreeNode evt)))) :: GraphicItemInterface.GraphicItemInterface))
         when (graphicItemInterface /= javaNull) $ do
             Control.Monad.void (GraphicItemInterface.setColor graphicItemInterface (Color.wHITE))
             Control.Monad.void (GraphicItemInterface.deactivate graphicItemInterface)
@@ -974,7 +1017,7 @@ highlight_super object_ a1 = (highlight_impl (javaCast object_ :: CanvasJPanel))
 
 highlight_impl :: CanvasJPanel -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
 highlight_impl this evt = do
-        let graphicItemInterface = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jio (MyGraphicItemEvent.getTreeNode evt)))) :: GraphicItemInterface.GraphicItemInterface)
+        graphicItemInterface <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) (jio (MyGraphicItemEvent.getTreeNode evt)))) :: GraphicItemInterface.GraphicItemInterface))
         when (graphicItemInterface /= javaNull) $ do
             Control.Monad.void (GraphicItemInterface.setColor graphicItemInterface (Color.yELLOW))
             Control.Monad.void (GraphicItemInterface.activate graphicItemInterface)
@@ -983,41 +1026,49 @@ highlight_impl this evt = do
 
 
 -- throws Exception
-duplicate :: (JavaObjectClass this_) => this_ -> IO (CanvasJPanel)
-duplicate object_ = jmethod object_ "duplicate" (\() -> (duplicate_impl (javaCast object_ :: CanvasJPanel))) ()
+duplicate_j0 :: (JavaObjectClass this_) => this_ -> IO (CanvasJPanel)
+duplicate_j0 object_ = jmethod object_ "duplicate" (\() -> (duplicate_j0_impl (javaCast object_ :: CanvasJPanel))) ()
 
-duplicate_super :: (JavaObjectClass this_) => this_ -> IO (CanvasJPanel)
-duplicate_super object_ = (duplicate_impl (javaCast object_ :: CanvasJPanel))
+duplicate_j0_super :: (JavaObjectClass this_) => this_ -> IO (CanvasJPanel)
+duplicate_j0_super object_ = (duplicate_j0_impl (javaCast object_ :: CanvasJPanel))
 
-duplicate_impl :: CanvasJPanel -> IO (CanvasJPanel)
-duplicate_impl this = do
+duplicate_j0_impl :: CanvasJPanel -> IO (CanvasJPanel)
+duplicate_j0_impl this = do
         newCanvasJPanel <- (new_4 (jget (this).workAreaJTreeJPanel) (jio (JPanel.getSize this)) (jio (IntegerDimension.getWidth ((jio (CanvasJPanel.getCanvasDimension this))))) (jio (IntegerDimension.getHeight ((jio (CanvasJPanel.getCanvasDimension this))))))
-        Control.Monad.void (CanvasJPanel.setGrid newCanvasJPanel (jio (Grid.getGrid ((jio (CanvasJPanel.getGrid this))))))
+        Control.Monad.void (CanvasJPanel.setGrid_j1 newCanvasJPanel (jio (Grid.getGrid ((jio (CanvasJPanel.getGrid this))))))
         Control.Monad.void (CanvasJPanel.setAngle newCanvasJPanel (jio (CanvasJPanel.getAngle this)))
         Control.Monad.void (CanvasJPanel.duplicateGraphicItemHashMap newCanvasJPanel (jio (CanvasJPanel.getGraphicItemHashMap this)))
         Control.Monad.void (WorkAreaJTreeJPanel.updateTree ((jget (this).workAreaJTreeJPanel)))
-        Control.Monad.void (WorkAreaJTreeJPanel.expand ((jget (this).workAreaJTreeJPanel)))
+        Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 ((jget (this).workAreaJTreeJPanel)))
         Control.Monad.void (WorkAreaJTreeJPanel.repaint ((jget (this).workAreaJTreeJPanel)))
-        pure (newCanvasJPanel)
+        jpure (newCanvasJPanel)
 
 
 -- throws Exception
-duplicate_1 :: (JavaObjectClass this_) => this_ -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
-duplicate_1 object_ a1 = jmethod object_ "duplicate_1" (\() -> (duplicate_1_impl (javaCast object_ :: CanvasJPanel))) () a1
+duplicate_j1 :: (JavaObjectClass this_) => this_ -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
+duplicate_j1 object_ a1 = jmethod object_ "duplicate_1" (\() -> (duplicate_j1_impl (javaCast object_ :: CanvasJPanel))) () a1
 
-duplicate_1_super :: (JavaObjectClass this_) => this_ -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
-duplicate_1_super object_ a1 = (duplicate_1_impl (javaCast object_ :: CanvasJPanel)) a1
+duplicate_j1_super :: (JavaObjectClass this_) => this_ -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
+duplicate_j1_super object_ a1 = (duplicate_j1_impl (javaCast object_ :: CanvasJPanel)) a1
 
-duplicate_1_impl :: CanvasJPanel -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
-duplicate_1_impl this event = do
+duplicate_j1_impl :: CanvasJPanel -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
+duplicate_j1_impl this event = do
         treeNode <- (MyGraphicItemEvent.getTreeNode event)
-        let graphicItem = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) treeNode)) :: GraphicItemInterface.GraphicItemInterface)
+        graphicItem <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) treeNode)) :: GraphicItemInterface.GraphicItemInterface))
         when (graphicItem /= javaNull) $ do
             Control.Monad.void (CanvasJPanel.duplicateGraphicItem this graphicItem)
             Control.Monad.void (WorkAreaJTreeJPanel.updateTree ((jget (this).workAreaJTreeJPanel)))
-            Control.Monad.void (WorkAreaJTreeJPanel.expand ((jget (this).workAreaJTreeJPanel)))
+            Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 ((jget (this).workAreaJTreeJPanel)))
             Control.Monad.void (WorkAreaJTreeJPanel.repaint ((jget (this).workAreaJTreeJPanel)))
         pure ()
+
+-- The Java overloads of duplicate by their parameter count
+class JArity_CanvasJPanel_duplicate f_ where
+    duplicate :: f_
+instance (JavaObjectClass this_, r_ ~ (CanvasJPanel)) => JArity_CanvasJPanel_duplicate (this_ -> IO r_) where
+    duplicate = duplicate_j0
+instance (JavaObjectClass this_, a1 ~ (MyGraphicItemEvent.MyGraphicItemEvent), r_ ~ (())) => JArity_CanvasJPanel_duplicate (this_ -> a1 -> IO r_) where
+    duplicate = duplicate_j1
 
 
 rotate :: (JavaObjectClass this_) => this_ -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
@@ -1029,7 +1080,7 @@ rotate_super object_ a1 = (rotate_impl (javaCast object_ :: CanvasJPanel)) a1
 rotate_impl :: CanvasJPanel -> MyGraphicItemEvent.MyGraphicItemEvent -> IO (())
 rotate_impl this event = do
         treeNode <- (MyGraphicItemEvent.getTreeNode event)
-        let graphicItem = (javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) treeNode)) :: GraphicItemInterface.GraphicItemInterface)
+        graphicItem <- jpure ((javaCast (jio (HashMap.get ((jio (CanvasJPanel.getGraphicItemHashMap this))) treeNode)) :: GraphicItemInterface.GraphicItemInterface))
         when (graphicItem /= javaNull) $ do
             Control.Monad.void (GraphicItemInterface.addAngle graphicItem (jio (MyGraphicItemEvent.getAngle event)))
         pure ()
@@ -1043,7 +1094,7 @@ getCanvasDimension_super object_ = (getCanvasDimension_impl (javaCast object_ ::
 
 getCanvasDimension_impl :: CanvasJPanel -> IO (IntegerDimension.IntegerDimension)
 getCanvasDimension_impl this = do
-        pure ((jget (this).canvasDimension))
+        jpure ((jget (this).canvasDimension))
 
 
 setCanvasDimension :: (JavaObjectClass this_) => this_ -> IntegerDimension.IntegerDimension -> IO (())
@@ -1066,6 +1117,6 @@ getGrid_super object_ = (getGrid_impl (javaCast object_ :: CanvasJPanel))
 
 getGrid_impl :: CanvasJPanel -> IO (Grid.Grid)
 getGrid_impl this = do
-        pure ((jget (this).grid))
+        jpure ((jget (this).grid))
 
 

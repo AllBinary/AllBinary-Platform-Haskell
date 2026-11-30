@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ScaleProcessor (module ScaleProcessor, module ScaleBaseProcessor) where
 
-import ScaleBaseProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, update, update_super, update_impl, logUtil, instanceC, commonStrings, imageScaleUtil)
+import ScaleBaseProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, update, update_super, update_impl, logUtil, instanceC, commonStrings, imageScaleUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ImageScaleUtil -- org.allbinary.media.image.ImageScaleUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ScaleBaseProcessor
+
+default (Int, Int64, Double)
 
 data ScaleProcessor = ScaleProcessor
     { header_ :: JavaHeader
@@ -58,6 +62,19 @@ instance Eq ScaleProcessor where
 instance JavaObjectClass ScaleProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ScaleProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ScaleBaseProcessor.ScaleBaseProcessor) a => JavaFieldOf.JFieldOf n ScaleProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ScaleProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ScaleProcessor a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageScaleUtil.ImageScaleUtil)) => JavaFieldOf.JFieldOf "imageScaleUtil" ScaleProcessor a where
+    jfieldOf object = object.imageScaleUtil
 
 instanceC :: ScaleProcessor
 {-# NOINLINE instanceC #-}
@@ -96,7 +113,7 @@ init_ this = do
 
 getInstance :: IO (ScaleBaseProcessor.ScaleBaseProcessor)
 getInstance = do
-        pure ((javaCast ScaleProcessor.instanceC :: ScaleBaseProcessor.ScaleBaseProcessor))
+        jpure ((javaCast ScaleProcessor.instanceC :: ScaleBaseProcessor.ScaleBaseProcessor))
 
 
 update :: (JavaObjectClass this_) => this_ -> Image.Image -> JavaArray (Image.Image) -> JavaArray (Image.Image) -> Int -> Float -> Float -> Float -> Float -> IO (())
@@ -107,10 +124,10 @@ update_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (update_impl (javaCast object_ ::
 
 update_impl :: ScaleProcessor -> Image.Image -> JavaArray (Image.Image) -> JavaArray (Image.Image) -> Int -> Float -> Float -> Float -> Float -> IO (())
 update_impl this originalImage originalImageArray ximageToShowArray unused scaleX scaleY maxScaleX maxScaleY = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).uPDATE) e)
             ) $ do
-            Control.Monad.void (ImageScaleUtil.scale2 ((jget (this).imageScaleUtil)) originalImage originalImageArray ximageToShowArray unused scaleX scaleY maxScaleX maxScaleY)
+            Control.Monad.void (ImageScaleUtil.scale2 ((jget (this).imageScaleUtil)) originalImage originalImageArray ximageToShowArray unused (scaleX) (scaleY) (maxScaleX) (maxScaleY))
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameDifficultyFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameDifficultyFactory = GameDifficultyFactory
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq GameDifficultyFactory where
 instance JavaObjectClass GameDifficultyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.GameDifficultyFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "level" GameDifficultyFactory a where
+    jfieldOf object = object.level
 
 instance_ :: GameDifficultyFactory
 {-# NOINLINE instance_ #-}
@@ -88,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (GameDifficultyFactory)
 getInstance = do
-        pure (GameDifficultyFactory.instance_)
+        jpure (GameDifficultyFactory.instance_)
 
 
 setLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -111,6 +119,6 @@ getLevel_super object_ = (getLevel_impl (javaCast object_ :: GameDifficultyFacto
 
 getLevel_impl :: GameDifficultyFactory -> IO (Int)
 getLevel_impl this = do
-        pure ((jget (this).level))
+        jpure ((jget (this).level))
 
 

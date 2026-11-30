@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputRobotInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified HelpSet -- javax.help.HelpSet
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data InputRobotInterface = InputRobotInterface
     { header_ :: JavaHeader
@@ -55,6 +59,7 @@ instance Eq InputRobotInterface where
 instance JavaObjectClass InputRobotInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.InputRobotInterface"
 
 fromHeader_ :: JavaHeader -> InputRobotInterface
 fromHeader_ header = InputRobotInterface header
@@ -164,14 +169,14 @@ getMousePoint_impl :: InputRobotInterface -> IO (Point.Point)
 getMousePoint_impl this = javaAbstractMethod "getMousePoint"
 
 
-mouseMove :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove object_ a1 a2 = jmethod object_ "mouseMove" (\() -> (mouseMove_impl (javaCast object_ :: InputRobotInterface))) () a1 a2
+mouseMove_j2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2 object_ a1 a2 = jmethod object_ "mouseMove" (\() -> (mouseMove_j2_impl (javaCast object_ :: InputRobotInterface))) () a1 a2
 
-mouseMove_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_super object_ a1 a2 = (mouseMove_impl (javaCast object_ :: InputRobotInterface)) a1 a2
+mouseMove_j2_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2_super object_ a1 a2 = (mouseMove_j2_impl (javaCast object_ :: InputRobotInterface)) a1 a2
 
-mouseMove_impl :: InputRobotInterface -> Int -> Int -> IO (())
-mouseMove_impl this x y = javaAbstractMethod "mouseMove"
+mouseMove_j2_impl :: InputRobotInterface -> Int -> Int -> IO (())
+mouseMove_j2_impl this x y = javaAbstractMethod "mouseMove"
 
 
 mousePress :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -244,35 +249,51 @@ waitForIdle_impl :: InputRobotInterface -> IO (())
 waitForIdle_impl this = javaAbstractMethod "waitForIdle"
 
 
-mouseMove_1 :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
-mouseMove_1 object_ a1 = jmethod object_ "mouseMove_1" (\() -> (mouseMove_1_impl (javaCast object_ :: InputRobotInterface))) () a1
+mouseMove_j1 :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
+mouseMove_j1 object_ a1 = jmethod object_ "mouseMove_1" (\() -> (mouseMove_j1_impl (javaCast object_ :: InputRobotInterface))) () a1
 
-mouseMove_1_super :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
-mouseMove_1_super object_ a1 = (mouseMove_1_impl (javaCast object_ :: InputRobotInterface)) a1
+mouseMove_j1_super :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
+mouseMove_j1_super object_ a1 = (mouseMove_j1_impl (javaCast object_ :: InputRobotInterface)) a1
 
-mouseMove_1_impl :: InputRobotInterface -> Point.Point -> IO (())
-mouseMove_1_impl this point = javaAbstractMethod "mouseMove"
+mouseMove_j1_impl :: InputRobotInterface -> Point.Point -> IO (())
+mouseMove_j1_impl this point = javaAbstractMethod "mouseMove"
 
-
--- throws Exception
-mouseMoveToTarget :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget object_ a1 = jmethod object_ "mouseMoveToTarget" (\() -> (mouseMoveToTarget_impl (javaCast object_ :: InputRobotInterface))) () a1
-
-mouseMoveToTarget_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_super object_ a1 = (mouseMoveToTarget_impl (javaCast object_ :: InputRobotInterface)) a1
-
-mouseMoveToTarget_impl :: InputRobotInterface -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_impl this rectangle = javaAbstractMethod "mouseMoveToTarget"
+-- The Java overloads of mouseMove by their parameter count
+class JArity_InputRobotInterface_mouseMove f_ where
+    mouseMove :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), r_ ~ (())) => JArity_InputRobotInterface_mouseMove (this_ -> a1 -> a2 -> IO r_) where
+    mouseMove = mouseMove_j2
+instance (JavaObjectClass this_, a1 ~ (Point.Point), r_ ~ (())) => JArity_InputRobotInterface_mouseMove (this_ -> a1 -> IO r_) where
+    mouseMove = mouseMove_j1
 
 
 -- throws Exception
-mouseMoveToTarget_3 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_3 object_ a1 a2 a3 = jmethod object_ "mouseMoveToTarget_3" (\() -> (mouseMoveToTarget_3_impl (javaCast object_ :: InputRobotInterface))) () a1 a2 a3
+mouseMoveToTarget_j1 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1 object_ a1 = jmethod object_ "mouseMoveToTarget" (\() -> (mouseMoveToTarget_j1_impl (javaCast object_ :: InputRobotInterface))) () a1
 
-mouseMoveToTarget_3_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_3_super object_ a1 a2 a3 = (mouseMoveToTarget_3_impl (javaCast object_ :: InputRobotInterface)) a1 a2 a3
+mouseMoveToTarget_j1_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1_super object_ a1 = (mouseMoveToTarget_j1_impl (javaCast object_ :: InputRobotInterface)) a1
 
-mouseMoveToTarget_3_impl :: InputRobotInterface -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_3_impl this rectangle x y = javaAbstractMethod "mouseMoveToTarget"
+mouseMoveToTarget_j1_impl :: InputRobotInterface -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1_impl this rectangle = javaAbstractMethod "mouseMoveToTarget"
+
+
+-- throws Exception
+mouseMoveToTarget_j3 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3 object_ a1 a2 a3 = jmethod object_ "mouseMoveToTarget_3" (\() -> (mouseMoveToTarget_j3_impl (javaCast object_ :: InputRobotInterface))) () a1 a2 a3
+
+mouseMoveToTarget_j3_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3_super object_ a1 a2 a3 = (mouseMoveToTarget_j3_impl (javaCast object_ :: InputRobotInterface)) a1 a2 a3
+
+mouseMoveToTarget_j3_impl :: InputRobotInterface -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3_impl this rectangle x y = javaAbstractMethod "mouseMoveToTarget"
+
+-- The Java overloads of mouseMoveToTarget by their parameter count
+class JArity_InputRobotInterface_mouseMoveToTarget f_ where
+    mouseMoveToTarget :: f_
+instance (JavaObjectClass this_, a1 ~ (Rectangle.Rectangle), r_ ~ (())) => JArity_InputRobotInterface_mouseMoveToTarget (this_ -> a1 -> IO r_) where
+    mouseMoveToTarget = mouseMoveToTarget_j1
+instance (JavaObjectClass this_, a1 ~ (Rectangle.Rectangle), a2 ~ (Int), a3 ~ (Int), r_ ~ (())) => JArity_InputRobotInterface_mouseMoveToTarget (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    mouseMoveToTarget = mouseMoveToTarget_j3
 
 

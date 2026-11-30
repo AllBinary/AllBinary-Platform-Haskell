@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseChangedGameFeatureListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified GameFeatureListenerInterface
 
+default (Int, Int64, Double)
+
 -- implements GameFeatureListenerInterface
 data BaseChangedGameFeatureListener = BaseChangedGameFeatureListener
     { header_ :: JavaHeader
@@ -66,6 +70,19 @@ instance Eq BaseChangedGameFeatureListener where
 instance JavaObjectClass BaseChangedGameFeatureListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.event.BaseChangedGameFeatureListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BaseChangedGameFeatureListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameFeatureUtil.GameFeatureUtil)) => JavaFieldOf.JFieldOf "gameFeatureUtil" BaseChangedGameFeatureListener a where
+    jfieldOf object = object.gameFeatureUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" BaseChangedGameFeatureListener a where
+    jfieldOf object = object.list
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "changed" BaseChangedGameFeatureListener a where
+    jfieldOf object = object.changed
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -192,7 +209,7 @@ isChangedFeature_impl this gameFeature = do
         Control.Monad.void (StringMaker.append stringBuffer " isChanged: ")
         Control.Monad.void (StringMaker.appendboolean stringBuffer isChanged)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "isChanged")
-        pure (isChanged)
+        jpure (isChanged)
 
 
 isChanged :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -203,6 +220,6 @@ isChanged_super object_ = (isChanged_impl (javaCast object_ :: BaseChangedGameFe
 
 isChanged_impl :: BaseChangedGameFeatureListener -> IO (Bool)
 isChanged_impl this = do
-        pure ((jget (this).changed))
+        jpure ((jget (this).changed))
 
 

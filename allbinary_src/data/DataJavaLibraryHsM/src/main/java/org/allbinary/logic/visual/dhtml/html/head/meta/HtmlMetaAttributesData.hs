@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlMetaAttributesData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HtmlMetaAttributesData = HtmlMetaAttributesData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq HtmlMetaAttributesData where
 instance JavaObjectClass HtmlMetaAttributesData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.head.meta.HtmlMetaAttributesData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME_VALUE" HtmlMetaAttributesData a where
+    jfieldOf object = object.nAME_VALUE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hTTP_EQUIV_VALUE" HtmlMetaAttributesData a where
+    jfieldOf object = object.hTTP_EQUIV_VALUE
 
 instance_ :: HtmlMetaAttributesData
 {-# NOINLINE instance_ #-}
@@ -79,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (HtmlMetaAttributesData)
 getInstance = do
-        pure (HtmlMetaAttributesData.instance_)
+        jpure (HtmlMetaAttributesData.instance_)
 
 new_ :: IO HtmlMetaAttributesData
 new_ = do

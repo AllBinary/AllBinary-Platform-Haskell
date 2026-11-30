@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform
 module BasicTransformer (module BasicTransformer, module AbTransformer) where
 
-import AbTransformer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setEncryptedTemplateFileAsInputStream, setEncryptedTemplateFileAsInputStream_super, setEncryptedTemplateFileAsInputStream_impl, setEncryptedTemplateAsInputStream, setEncryptedTemplateAsInputStream_super, setEncryptedTemplateAsInputStream_impl, setTemplateAsInputStream, setTemplateAsInputStream_super, setTemplateAsInputStream_impl, logUtil, streamUtil, abeClientInformation)
+import AbTransformer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setEncryptedTemplateFileAsInputStream, setEncryptedTemplateFileAsInputStream_super, setEncryptedTemplateFileAsInputStream_impl, setEncryptedTemplateAsInputStream, setEncryptedTemplateAsInputStream_super, setEncryptedTemplateAsInputStream_impl, setTemplateAsInputStream, setTemplateAsInputStream_super, setTemplateAsInputStream_impl, logUtil, streamUtil, abeClientInformation)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified ByteArrayInputStream -- java.io.ByteArrayInputStream
 import qualified ByteArrayOutputStream -- java.io.ByteArrayOutputStream
 import qualified InputStream -- java.io.InputStream
@@ -50,7 +53,11 @@ import qualified AbKeys -- org.allbinary.logic.system.security.AbKeys
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfoTemplateData -- org.allbinary.logic.visual.transform.info.template.TransformInfoTemplateData
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified AbTransformer
+
+default (Int, Int64, Double)
 
 data BasicTransformer = BasicTransformer
     { header_ :: JavaHeader
@@ -72,6 +79,19 @@ instance Eq BasicTransformer where
 instance JavaObjectClass BasicTransformer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.BasicTransformer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbTransformer.AbTransformer) a => JavaFieldOf.JFieldOf n BasicTransformer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicTransformer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StreamUtil.StreamUtil)) => JavaFieldOf.JFieldOf "streamUtil" BasicTransformer a where
+    jfieldOf object = object.streamUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" BasicTransformer a where
+    jfieldOf object = object.abeClientInformation
 
 newRecord_ :: IO BasicTransformer
 newRecord_ = do
@@ -91,7 +111,6 @@ initFields_ :: BasicTransformer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.streamUtil =<< (StreamUtil.getInstance)
-    jset this.abeClientInformation (javaNull)
     pure ()
 
 new_2 :: AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO BasicTransformer
@@ -119,13 +138,13 @@ setEncryptedTemplateFileAsInputStream_super object_ a1 = (setEncryptedTemplateFi
 
 setEncryptedTemplateFileAsInputStream_impl :: BasicTransformer -> AbFile.AbFile -> IO (())
 setEncryptedTemplateFileAsInputStream_impl this file = do
-        outputStream <- newIORef (javaNull)
-        inputStream <- newIORef (javaNull)
-        flip finally (do
+        outputStream <- newIORef =<< jpure (javaNull)
+        inputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget outputStream)))
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget inputStream)))
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Failed to get Encrypted File: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (AbFile.getPath file)))
@@ -138,11 +157,11 @@ setEncryptedTemplateFileAsInputStream_impl this file = do
             jset outputStream (assignedValue)
             assignedValue <- (AbFileInputStream.createFromAbFile file)
             jset inputStream (assignedValue)
-            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) (javaCast (jget inputStream)) (javaCast (jget outputStream)) (jnewArray (16384) 0))) :: ByteArrayOutputStream.ByteArrayOutputStream))
+            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) (javaCast (jget inputStream)) (javaCast (jget outputStream)) (jnewArray (16384) 0 :: JavaArray (Int8)))) :: ByteArrayOutputStream.ByteArrayOutputStream))
             abCrypt <- (AbCrypt.new_2 (KeySpecFactory.dESEDE) (jio (AbKeys.getKey ((jio (AbKeys.getInstance))) (jget (this).abeClientInformation) (jio (AbFile.getAbsolutePath file)))))
             decrypted <- (AbCrypt.decrypt abCrypt (jio (ByteArrayOutputStream.toByteArray ((jget outputStream)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Decrypted Template: \n" ++ javaToString (jio (jnewString decrypted))) this "setEncryptedTemplateFileAsInputStream(file)")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Decrypted Template: \n" ++ (jio (jnewString decrypted))) this "setEncryptedTemplateFileAsInputStream(file)")
             Control.Monad.void (AbTransformer.setInputStream this (javaCast (jio (ByteArrayInputStream.new_1 decrypted)) :: InputStream.InputStream))
             Control.Monad.void (AbTransformer.setURIResolver this (javaCast (jio (BasicUriResolver.new_1 (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION))) :: URIResolver.URIResolver))
         pure ()
@@ -157,13 +176,13 @@ setEncryptedTemplateAsInputStream_super object_ = (setEncryptedTemplateAsInputSt
 
 setEncryptedTemplateAsInputStream_impl :: BasicTransformer -> IO (())
 setEncryptedTemplateAsInputStream_impl this = do
-        outputStream <- newIORef (javaNull)
-        inputStream <- newIORef (javaNull)
-        flip finally (do
+        outputStream <- newIORef =<< jpure (javaNull)
+        inputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget outputStream)))
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget inputStream)))
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Failed to set with template: " ++ jconcatObject AbPath.toString (jio (TransformInfoInterface.getTemplateFilePath ((jio (AbTransformer.getTransformInfoInterface this)))))) this "setEncryptedTemplateFileAsInputStream()" e)
             javaThrow (e)
             ) $ do
@@ -171,10 +190,10 @@ setEncryptedTemplateAsInputStream_impl this = do
             jset outputStream (assignedValue)
             assignedValue <- (ByteArrayInputStream.new_1 (jgetBytes (jio (TransformInfoInterface.getTemplate ((jio (AbTransformer.getTransformInfoInterface this)))))))
             jset inputStream (assignedValue)
-            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) (javaCast (jget inputStream)) (javaCast (jget outputStream)) (jnewArray (16384) 0))) :: ByteArrayOutputStream.ByteArrayOutputStream))
+            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) (javaCast (jget inputStream)) (javaCast (jget outputStream)) (jnewArray (16384) 0 :: JavaArray (Int8)))) :: ByteArrayOutputStream.ByteArrayOutputStream))
             abCrypt <- (AbCrypt.new_2 (KeySpecFactory.dESEDE) (jio (AbKeys.getKey ((jio (AbKeys.getInstance))) (jget (this).abeClientInformation) (jio (TransformInfoInterface.getName ((jio (AbTransformer.getTransformInfoInterface this))))))))
             decrypted <- (AbCrypt.decrypt abCrypt (jio (ByteArrayOutputStream.toByteArray ((jget outputStream)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Decrypted Template: \n" ++ (jio (toString decrypted))) this "setEncryptedTemplateAsInputStream()")
             Control.Monad.void (AbTransformer.setInputStream this (javaCast (jio (ByteArrayInputStream.new_1 decrypted)) :: InputStream.InputStream))
             Control.Monad.void (AbTransformer.setURIResolver this (javaCast (jio (BasicUriResolver.new_1 (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION))) :: URIResolver.URIResolver))
@@ -191,24 +210,24 @@ setTemplateAsInputStream_super object_ = (setTemplateAsInputStream_impl (javaCas
 setTemplateAsInputStream_impl :: BasicTransformer -> IO (())
 setTemplateAsInputStream_impl this = do
     javaCatchReturn $ do
-        inputStream <- newIORef (javaNull)
-        outputStream <- newIORef (javaNull)
-        flip finally (do
+        inputStream <- newIORef =<< jpure (javaNull)
+        outputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget outputStream)))
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget inputStream)))
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to get Template Data" this "setTemplateAsInputStream()" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformInfoInterface.log ((jio (AbTransformer.getTransformInfoInterface this))))) this "setTemplateAsInputStream()")
             transformInfoTemplateData <- (TransformInfoTemplateData.getInstance)
             pathUtil <- (PathUtil.getInstance)
             if ((jio (TransformInfoInterface.getTemplateFilePath ((jio (AbTransformer.getTransformInfoInterface this))))) /= javaNull) then do
                 extension <- (PathUtil.getExtensionWithAbPath pathUtil (jio (TransformInfoInterface.getTemplateFilePath ((jio (AbTransformer.getTransformInfoInterface this))))))
                 filePath <- (PathUtil.getWithoutExtensionWithAbPath pathUtil (jio (TransformInfoInterface.getTemplateFilePath ((jio (AbTransformer.getTransformInfoInterface this))))))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformInfoInterface.log ((jio (AbTransformer.getTransformInfoInterface this))))) this "setTemplateAsInputStream()")
                 if ((Prelude.fromEnum (Prelude.compare extension (jget (transformInfoTemplateData).uNCRYPTED_EXTENSION)) - 1) == 0) then do
                     stringBuffer <- newIORef =<< (StringMaker.new_)
@@ -216,9 +235,9 @@ setTemplateAsInputStream_impl this = do
                     Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP))
                     Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jget (transformInfoTemplateData).eNCRYPTED_EXTENSION))
                     encFile <- (AbFile.createAbFile (jio (StringMaker.toString ((jget stringBuffer)))))
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformInfoInterface.log ((jio (AbTransformer.getTransformInfoInterface this))))) this "setTemplateAsInputStream()")
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                         assignedValue <- (StringMaker.new_)
                         jset stringBuffer (assignedValue)
                         Control.Monad.void (StringMaker.append ((jget stringBuffer)) "Encrypted Template File isFile=")
@@ -231,17 +250,17 @@ setTemplateAsInputStream_impl this = do
                         javaReturn (())
                     else do
                         file <- (AbFile.createAbFileFromAbPath (jio (TransformInfoInterface.getTemplateFilePath ((jio (AbTransformer.getTransformInfoInterface this))))))
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformInfoInterface.log ((jio (AbTransformer.getTransformInfoInterface this))))) this "setTemplateAsInputStream()")
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Template File isFile=" ++ javaToString (jio (AbFile.isFile file))) this "setTemplateAsInputStream()")
                         when (jio (AbFile.isFile file)) $ do
                             assignedValue <- (AbFileInputStream.createFromAbFile file)
                             jset inputStream (assignedValue)
                             assignedValue <- (ByteArrayOutputStream.new_)
                             jset outputStream (assignedValue)
-                            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) (javaCast (jget inputStream)) (javaCast (jget outputStream)) (jnewArray (16384) 0))) :: ByteArrayOutputStream.ByteArrayOutputStream))
-                            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+                            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) (javaCast (jget inputStream)) (javaCast (jget outputStream)) (jnewArray (16384) 0 :: JavaArray (Int8)))) :: ByteArrayOutputStream.ByteArrayOutputStream))
+                            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Template: " ++ (jio (ByteArrayOutputStream.toString ((jget outputStream))))) this "getTemplateAsInputStream()")
                             Control.Monad.void (AbTransformer.setInputStream this (javaCast (jio (ByteArrayInputStream.new_1 (jio (ByteArrayOutputStream.toByteArray ((jget outputStream)))))) :: InputStream.InputStream))
                             Control.Monad.void (AbTransformer.setURIResolver this (javaCast (jio (BasicUriResolver.new_1 (jget (transformInfoTemplateData).uNCRYPTED_EXTENSION))) :: URIResolver.URIResolver))

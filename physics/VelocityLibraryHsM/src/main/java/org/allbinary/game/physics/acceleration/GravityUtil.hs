@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GravityUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicDecimal -- same package or java.lang
 import qualified BasicVelocityProperties -- org.allbinary.game.physics.velocity.BasicVelocityProperties
+
+default (Int, Int64, Double)
 
 data GravityUtil = GravityUtil
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq GravityUtil where
 instance JavaObjectClass GravityUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.physics.acceleration.GravityUtil"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gAME_GRAVITY_VELOCITY" GravityUtil a where
+    jfieldOf object = object.gAME_GRAVITY_VELOCITY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_GAME_VELOCITY" GravityUtil a where
+    jfieldOf object = object.mAX_GAME_VELOCITY
 
 instance_ :: GravityUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +103,7 @@ init_ this = do
 
 getInstance :: IO (GravityUtil)
 getInstance = do
-        pure (GravityUtil.instance_)
+        jpure (GravityUtil.instance_)
 
 
 process :: (JavaObjectClass this_) => this_ -> BasicVelocityProperties.BasicVelocityProperties -> Int -> IO (())

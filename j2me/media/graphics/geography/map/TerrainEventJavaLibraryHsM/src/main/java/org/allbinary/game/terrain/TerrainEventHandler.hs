@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.terrain
 module TerrainEventHandler (module TerrainEventHandler, module BasicEventHandler) where
 
-import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, getInstance, getInstance_super, getInstance_impl, addListener, addListener_super, addListener_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListener, removeListener_super, removeListener_impl, fireEvent, fireEvent_super, fireEvent_impl, process, process_super, process_impl, hashtable, list)
+import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, getInstance, getInstance_super, getInstance_impl, addListener, addListener_super, addListener_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListener, removeListener_super, removeListener_impl, fireEvent, fireEvent_super, fireEvent_impl, process, process_super, process_impl, hashtable, list)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data TerrainEventHandler = TerrainEventHandler
     { header_ :: JavaHeader
     , base :: BasicEventHandler.BasicEventHandler
@@ -65,6 +69,13 @@ instance Eq TerrainEventHandler where
 instance JavaObjectClass TerrainEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.terrain.TerrainEventHandler"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEventHandler.BasicEventHandler) a => JavaFieldOf.JFieldOf n TerrainEventHandler a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" TerrainEventHandler a where
+    jfieldOf object = object.list
 
 hashtable :: IORef (ABHashtable.ABHashtable)
 {-# NOINLINE hashtable #-}
@@ -105,7 +116,7 @@ getInstance anyTypeObject_ = do
             assignedValue <- (fmap jtoObject (new_))
             jset eventHandlerCanBeNull (assignedValue)
             Control.Monad.void (ABHashtable.put ((jget TerrainEventHandler.hashtable)) anyType (jget eventHandlerCanBeNull))
-        pure ((javaCast (jget eventHandlerCanBeNull) :: TerrainEventHandler))
+        jpure ((javaCast (jget eventHandlerCanBeNull) :: TerrainEventHandler))
 
 new_ :: IO TerrainEventHandler
 new_ = do
@@ -170,11 +181,11 @@ fireEvent_super object_ a1 = (fireEvent_impl (javaCast object_ :: TerrainEventHa
 fireEvent_impl :: TerrainEventHandler -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
 fireEvent_impl this eventObject = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).list)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            handle (\(e :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
                 ) $ do
-                let terrainEventListener = (javaCast (jio (BasicArrayList.get ((jget (this).list)) (jget index))) :: TerrainEventListener.TerrainEventListener)
+                terrainEventListener <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).list)) (jget index))) :: TerrainEventListener.TerrainEventListener))
                 Control.Monad.void (TerrainEventListener.onTerrainEvent terrainEventListener (javaCast eventObject :: TerrainEvent.TerrainEvent))
         Control.Monad.void (BasicEventHandler.fireEvent_super this.base eventObject)
         pure ()
@@ -189,7 +200,7 @@ process_super object_ a1 a2 = (process_impl (javaCast object_ :: TerrainEventHan
 
 process_impl :: TerrainEventHandler -> AllBinaryEventObject.AllBinaryEventObject -> EventListenerInterface.EventListenerInterface -> IO (())
 process_impl this eventObject eventListenerInterface = do
-        let terrainEventListenerInterface = (javaCast eventListenerInterface :: TerrainEventListenerInterface.TerrainEventListenerInterface)
+        terrainEventListenerInterface <- jpure ((javaCast eventListenerInterface :: TerrainEventListenerInterface.TerrainEventListenerInterface))
         Control.Monad.void (TerrainEventListenerInterface.onTerrainEvent terrainEventListenerInterface (javaCast eventObject :: TerrainEvent.TerrainEvent))
         pure ()
 

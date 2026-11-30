@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.input
 module AndroidKeyFactory (module AndroidKeyFactory, module ActivityFractureUtil) where
 
-import ActivityFractureUtil hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, isSubmission, isSubmission_super, isSubmission_impl, isDelete, isDelete_super, isDelete_impl, isBackSpace, isBackSpace_super, isBackSpace_impl, isLeft, isLeft_super, isLeft_impl, isRight, isRight_super, isRight_impl, isUp, isUp_super, isUp_impl, isDown, isDown_super, isDown_impl, isEnter, isEnter_super, isEnter_impl, logUtil, uNKNOWN, kEYCODE_BUTTON_L1, kEYCODE_BUTTON_R1, kEYCODE_BUTTON_THUMBR, kEYCODE_BUTTON_THUMBL, kEYCODE_BUTTON_START, kEYCODE_BUTTON_MODE, kEYCODE_BUTTON_B, kEYCODE_BUTTON_A, kEYCODE_BUTTON_X, kEYCODE_BUTTON_Y, kEYCODE_BUTTON_L2, kEYCODE_BUTTON_R2, kEYCODE_BUTTON_SELECT, kEYCODE_BUTTON_C, kEYCODE_BUTTON_Z, kEYCODE_BUTTON_1, kEYCODE_BUTTON_10, kEYCODE_BUTTON_11, kEYCODE_BUTTON_12, kEYCODE_BUTTON_13, kEYCODE_BUTTON_14, kEYCODE_BUTTON_15, kEYCODE_BUTTON_16, kEYCODE_BUTTON_2, kEYCODE_BUTTON_3, kEYCODE_BUTTON_4, kEYCODE_BUTTON_5, kEYCODE_BUTTON_6, kEYCODE_BUTTON_7, kEYCODE_BUTTON_8, kEYCODE_BUTTON_9, sOFT_LEFT, sOFT_RIGHT, hOME, bACK, cALL, eNDCALL, zERO, oNE, tWO, tHREE, fOUR, fIVE, sIX, sEVEN, eIGHT, nINE, sTAR, pOUND, dPAD_UP, dPAD_DOWN, dPAD_LEFT, dPAD_RIGHT, dPAD_CENTER, vOLUME_UP, vOLUME_DOWN, pOWER, cAMERA, cLEAR, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, cOMMA, pERIOD, aLT_LEFT, aLT_RIGHT, sHIFT_LEFT, sHIFT_RIGHT, tAB, sPACE, sYM, eXPLORER, eNVELOPE, eNTER, dEL, gRAVE, mINUS, eQUALS, lEFT_BRACKET, rIGHT_BRACKET, bACKSLASH, sEMICOLON, aPOSTROPHE, sLASH, aT, nUM, hEADSETHOOK, fOCUS, pLUS, mENU, nOTIFICATION, sEARCH)
+import ActivityFractureUtil hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, isSubmission, isSubmission_super, isSubmission_impl, isDelete, isDelete_super, isDelete_impl, isBackSpace, isBackSpace_super, isBackSpace_impl, isLeft, isLeft_super, isLeft_impl, isRight, isRight_super, isRight_impl, isUp, isUp_super, isUp_impl, isDown, isDown_super, isDown_impl, isEnter, isEnter_super, isEnter_impl, logUtil, uNKNOWN, kEYCODE_BUTTON_L1, kEYCODE_BUTTON_R1, kEYCODE_BUTTON_THUMBR, kEYCODE_BUTTON_THUMBL, kEYCODE_BUTTON_START, kEYCODE_BUTTON_MODE, kEYCODE_BUTTON_B, kEYCODE_BUTTON_A, kEYCODE_BUTTON_X, kEYCODE_BUTTON_Y, kEYCODE_BUTTON_L2, kEYCODE_BUTTON_R2, kEYCODE_BUTTON_SELECT, kEYCODE_BUTTON_C, kEYCODE_BUTTON_Z, kEYCODE_BUTTON_1, kEYCODE_BUTTON_10, kEYCODE_BUTTON_11, kEYCODE_BUTTON_12, kEYCODE_BUTTON_13, kEYCODE_BUTTON_14, kEYCODE_BUTTON_15, kEYCODE_BUTTON_16, kEYCODE_BUTTON_2, kEYCODE_BUTTON_3, kEYCODE_BUTTON_4, kEYCODE_BUTTON_5, kEYCODE_BUTTON_6, kEYCODE_BUTTON_7, kEYCODE_BUTTON_8, kEYCODE_BUTTON_9, sOFT_LEFT, sOFT_RIGHT, hOME, bACK, cALL, eNDCALL, zERO, oNE, tWO, tHREE, fOUR, fIVE, sIX, sEVEN, eIGHT, nINE, sTAR, pOUND, dPAD_UP, dPAD_DOWN, dPAD_LEFT, dPAD_RIGHT, dPAD_CENTER, vOLUME_UP, vOLUME_DOWN, pOWER, cAMERA, cLEAR, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, cOMMA, pERIOD, aLT_LEFT, aLT_RIGHT, sHIFT_LEFT, sHIFT_RIGHT, tAB, sPACE, sYM, eXPLORER, eNVELOPE, eNTER, dEL, gRAVE, mINUS, eQUALS, lEFT_BRACKET, rIGHT_BRACKET, bACKSLASH, sEMICOLON, aPOSTROPHE, sLASH, aT, nUM, hEADSETHOOK, fOCUS, pLUS, mENU, nOTIFICATION, sEARCH)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -28,6 +30,8 @@ import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data AndroidKeyFactory = AndroidKeyFactory
     { header_ :: JavaHeader
@@ -163,6 +167,361 @@ instance Eq AndroidKeyFactory where
 instance JavaObjectClass AndroidKeyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.AndroidKeyFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ActivityFractureUtil.ActivityFractureUtil) a => JavaFieldOf.JFieldOf n AndroidKeyFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AndroidKeyFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "uNKNOWN" AndroidKeyFactory a where
+    jfieldOf object = object.uNKNOWN
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_L1" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_L1
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_R1" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_R1
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_THUMBR" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_THUMBR
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_THUMBL" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_THUMBL
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_START" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_START
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_MODE" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_MODE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_B" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_B
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_A" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_A
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_X" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_X
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_Y" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_Y
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_L2" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_L2
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_R2" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_R2
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_SELECT" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_SELECT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_C" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_C
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_Z" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_Z
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_1" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_1
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_10" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_10
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_11" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_11
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_12" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_12
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_13" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_13
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_14" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_14
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_15" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_15
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_16" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_16
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_2" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_2
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_3" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_3
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_4" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_4
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_5" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_5
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_6" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_6
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_7" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_7
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_8" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_8
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "kEYCODE_BUTTON_9" AndroidKeyFactory a where
+    jfieldOf object = object.kEYCODE_BUTTON_9
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sOFT_LEFT" AndroidKeyFactory a where
+    jfieldOf object = object.sOFT_LEFT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sOFT_RIGHT" AndroidKeyFactory a where
+    jfieldOf object = object.sOFT_RIGHT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "hOME" AndroidKeyFactory a where
+    jfieldOf object = object.hOME
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "bACK" AndroidKeyFactory a where
+    jfieldOf object = object.bACK
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "cALL" AndroidKeyFactory a where
+    jfieldOf object = object.cALL
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "eNDCALL" AndroidKeyFactory a where
+    jfieldOf object = object.eNDCALL
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "zERO" AndroidKeyFactory a where
+    jfieldOf object = object.zERO
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "oNE" AndroidKeyFactory a where
+    jfieldOf object = object.oNE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "tWO" AndroidKeyFactory a where
+    jfieldOf object = object.tWO
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "tHREE" AndroidKeyFactory a where
+    jfieldOf object = object.tHREE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "fOUR" AndroidKeyFactory a where
+    jfieldOf object = object.fOUR
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "fIVE" AndroidKeyFactory a where
+    jfieldOf object = object.fIVE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sIX" AndroidKeyFactory a where
+    jfieldOf object = object.sIX
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sEVEN" AndroidKeyFactory a where
+    jfieldOf object = object.sEVEN
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "eIGHT" AndroidKeyFactory a where
+    jfieldOf object = object.eIGHT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "nINE" AndroidKeyFactory a where
+    jfieldOf object = object.nINE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sTAR" AndroidKeyFactory a where
+    jfieldOf object = object.sTAR
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "pOUND" AndroidKeyFactory a where
+    jfieldOf object = object.pOUND
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "dPAD_UP" AndroidKeyFactory a where
+    jfieldOf object = object.dPAD_UP
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "dPAD_DOWN" AndroidKeyFactory a where
+    jfieldOf object = object.dPAD_DOWN
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "dPAD_LEFT" AndroidKeyFactory a where
+    jfieldOf object = object.dPAD_LEFT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "dPAD_RIGHT" AndroidKeyFactory a where
+    jfieldOf object = object.dPAD_RIGHT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "dPAD_CENTER" AndroidKeyFactory a where
+    jfieldOf object = object.dPAD_CENTER
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "vOLUME_UP" AndroidKeyFactory a where
+    jfieldOf object = object.vOLUME_UP
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "vOLUME_DOWN" AndroidKeyFactory a where
+    jfieldOf object = object.vOLUME_DOWN
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "pOWER" AndroidKeyFactory a where
+    jfieldOf object = object.pOWER
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "cAMERA" AndroidKeyFactory a where
+    jfieldOf object = object.cAMERA
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "cLEAR" AndroidKeyFactory a where
+    jfieldOf object = object.cLEAR
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "a" AndroidKeyFactory a where
+    jfieldOf object = object.a
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "b" AndroidKeyFactory a where
+    jfieldOf object = object.b
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "c" AndroidKeyFactory a where
+    jfieldOf object = object.c
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "d" AndroidKeyFactory a where
+    jfieldOf object = object.d
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "e" AndroidKeyFactory a where
+    jfieldOf object = object.e
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "f" AndroidKeyFactory a where
+    jfieldOf object = object.f
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "g" AndroidKeyFactory a where
+    jfieldOf object = object.g
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "h" AndroidKeyFactory a where
+    jfieldOf object = object.h
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "i" AndroidKeyFactory a where
+    jfieldOf object = object.i
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "j" AndroidKeyFactory a where
+    jfieldOf object = object.j
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "k" AndroidKeyFactory a where
+    jfieldOf object = object.k
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "l" AndroidKeyFactory a where
+    jfieldOf object = object.l
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "m" AndroidKeyFactory a where
+    jfieldOf object = object.m
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "n" AndroidKeyFactory a where
+    jfieldOf object = object.n
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "o" AndroidKeyFactory a where
+    jfieldOf object = object.o
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "p" AndroidKeyFactory a where
+    jfieldOf object = object.p
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "q" AndroidKeyFactory a where
+    jfieldOf object = object.q
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "r" AndroidKeyFactory a where
+    jfieldOf object = object.r
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "s" AndroidKeyFactory a where
+    jfieldOf object = object.s
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "t" AndroidKeyFactory a where
+    jfieldOf object = object.t
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "u" AndroidKeyFactory a where
+    jfieldOf object = object.u
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "v" AndroidKeyFactory a where
+    jfieldOf object = object.v
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "w" AndroidKeyFactory a where
+    jfieldOf object = object.w
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "x" AndroidKeyFactory a where
+    jfieldOf object = object.x
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "y" AndroidKeyFactory a where
+    jfieldOf object = object.y
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "z" AndroidKeyFactory a where
+    jfieldOf object = object.z
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "cOMMA" AndroidKeyFactory a where
+    jfieldOf object = object.cOMMA
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "pERIOD" AndroidKeyFactory a where
+    jfieldOf object = object.pERIOD
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "aLT_LEFT" AndroidKeyFactory a where
+    jfieldOf object = object.aLT_LEFT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "aLT_RIGHT" AndroidKeyFactory a where
+    jfieldOf object = object.aLT_RIGHT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sHIFT_LEFT" AndroidKeyFactory a where
+    jfieldOf object = object.sHIFT_LEFT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sHIFT_RIGHT" AndroidKeyFactory a where
+    jfieldOf object = object.sHIFT_RIGHT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "tAB" AndroidKeyFactory a where
+    jfieldOf object = object.tAB
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sPACE" AndroidKeyFactory a where
+    jfieldOf object = object.sPACE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sYM" AndroidKeyFactory a where
+    jfieldOf object = object.sYM
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "eXPLORER" AndroidKeyFactory a where
+    jfieldOf object = object.eXPLORER
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "eNVELOPE" AndroidKeyFactory a where
+    jfieldOf object = object.eNVELOPE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "eNTER" AndroidKeyFactory a where
+    jfieldOf object = object.eNTER
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "dEL" AndroidKeyFactory a where
+    jfieldOf object = object.dEL
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "gRAVE" AndroidKeyFactory a where
+    jfieldOf object = object.gRAVE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "mINUS" AndroidKeyFactory a where
+    jfieldOf object = object.mINUS
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "eQUALS" AndroidKeyFactory a where
+    jfieldOf object = object.eQUALS
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "lEFT_BRACKET" AndroidKeyFactory a where
+    jfieldOf object = object.lEFT_BRACKET
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "rIGHT_BRACKET" AndroidKeyFactory a where
+    jfieldOf object = object.rIGHT_BRACKET
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "bACKSLASH" AndroidKeyFactory a where
+    jfieldOf object = object.bACKSLASH
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sEMICOLON" AndroidKeyFactory a where
+    jfieldOf object = object.sEMICOLON
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "aPOSTROPHE" AndroidKeyFactory a where
+    jfieldOf object = object.aPOSTROPHE
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sLASH" AndroidKeyFactory a where
+    jfieldOf object = object.sLASH
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "aT" AndroidKeyFactory a where
+    jfieldOf object = object.aT
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "nUM" AndroidKeyFactory a where
+    jfieldOf object = object.nUM
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "hEADSETHOOK" AndroidKeyFactory a where
+    jfieldOf object = object.hEADSETHOOK
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "fOCUS" AndroidKeyFactory a where
+    jfieldOf object = object.fOCUS
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "pLUS" AndroidKeyFactory a where
+    jfieldOf object = object.pLUS
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "mENU" AndroidKeyFactory a where
+    jfieldOf object = object.mENU
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "nOTIFICATION" AndroidKeyFactory a where
+    jfieldOf object = object.nOTIFICATION
+
+instance (a ~ (AndroidGameKey.AndroidGameKey)) => JavaFieldOf.JFieldOf "sEARCH" AndroidKeyFactory a where
+    jfieldOf object = object.sEARCH
 
 newRecord_ :: IO AndroidKeyFactory
 newRecord_ = do
@@ -454,10 +813,10 @@ isSubmission_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isSubmission_impl this input = do
     javaCatchReturn $ do
         if ((jtoObject input) == (jtoObject (jget (this).eNTER))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else when ((jtoObject input) == (jtoObject (jget (this).dPAD_CENTER))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isDelete :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -468,7 +827,7 @@ isDelete_super object_ a1 = (isDelete_impl (javaCast object_ :: AndroidKeyFactor
 
 isDelete_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isDelete_impl this input = do
-        pure (False)
+        jpure (False)
 
 
 isBackSpace :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -481,8 +840,8 @@ isBackSpace_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isBackSpace_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).dEL))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isLeft :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -495,8 +854,8 @@ isLeft_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isLeft_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).dPAD_LEFT))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isRight :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -509,8 +868,8 @@ isRight_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isRight_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).dPAD_RIGHT))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isUp :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -523,8 +882,8 @@ isUp_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isUp_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).dPAD_UP))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isDown :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -537,8 +896,8 @@ isDown_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isDown_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget (this).dPAD_DOWN))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isEnter :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -551,11 +910,11 @@ isEnter_impl :: AndroidKeyFactory -> Input.Input -> IO (Bool)
 isEnter_impl this input = do
     javaCatchReturn $ do
         if ((jtoObject input) == (jtoObject (jget (this).dPAD_CENTER))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else if ((jtoObject input) == (jtoObject (jget (this).eNTER))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else when ((jtoObject input) == (jtoObject (jget (this).cALL))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

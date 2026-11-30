@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.game
 module HitPointGameObject (module HitPointGameObject, module MeteredGameObject) where
 
-import MeteredGameObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isMoreThan, isMoreThan_super, isMoreThan_impl, isCloseDeath, isCloseDeath_super, isCloseDeath_impl, setCloseDeath, setCloseDeath_super, setCloseDeath_impl, isDamaged, isDamaged_super, isDamaged_impl, setDamaged, setDamaged_super, setDamaged_impl, toString, toString_super, toString_impl, damaged, closeDeath, hP_LABEL, iS_DAMAGED_LABEL, iS_CLOSE_DEATH_LABEL)
+import MeteredGameObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isMoreThan, isMoreThan_super, isMoreThan_impl, isCloseDeath, isCloseDeath_super, isCloseDeath_impl, setCloseDeath, setCloseDeath_super, setCloseDeath_impl, isDamaged, isDamaged_super, isDamaged_impl, setDamaged, setDamaged_super, setDamaged_impl, toString, toString_super, toString_impl, damaged, closeDeath, hP_LABEL, iS_DAMAGED_LABEL, iS_CLOSE_DEATH_LABEL)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified MeteredGameObject
 import qualified HitPointGameObjectInterface
+
+default (Int, Int64, Double)
 
 -- implements HitPointGameObjectInterface
 data HitPointGameObject = HitPointGameObject
@@ -62,6 +66,25 @@ instance Eq HitPointGameObject where
 instance JavaObjectClass HitPointGameObject where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.HitPointGameObject"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MeteredGameObject.MeteredGameObject) a => JavaFieldOf.JFieldOf n HitPointGameObject a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "damaged" HitPointGameObject a where
+    jfieldOf object = object.damaged
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "closeDeath" HitPointGameObject a where
+    jfieldOf object = object.closeDeath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hP_LABEL" HitPointGameObject a where
+    jfieldOf object = object.hP_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_DAMAGED_LABEL" HitPointGameObject a where
+    jfieldOf object = object.iS_DAMAGED_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_CLOSE_DEATH_LABEL" HitPointGameObject a where
+    jfieldOf object = object.iS_CLOSE_DEATH_LABEL
 
 newRecord_ :: IO HitPointGameObject
 newRecord_ = do
@@ -103,11 +126,11 @@ init_4 this bufferedImage minX maxX y = do
         MeteredGameObject.init_4 this.base (bufferedImage) (minX) (maxX) (y)
         initFields_ this
         pure () -- super(...) is in the record above
-        if ((jio (doubleValue ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1)))))) < (Prelude.realToFrac (1.0 :: Float))) then do
+        if ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1))) < (Prelude.realToFrac (1.0 :: Float))) then do
             Control.Monad.void (HitPointGameObject.setDamaged this True)
         else do
             Control.Monad.void (HitPointGameObject.setDamaged this False)
-        if ((jio (doubleValue ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1)))))) > (Prelude.realToFrac (0.25 :: Float))) then do
+        if ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1))) > (Prelude.realToFrac (0.25 :: Float))) then do
             jset (this).closeDeath (False)
         else do
             jset (this).closeDeath (True)
@@ -123,10 +146,10 @@ isMoreThan_super object_ a1 = (isMoreThan_impl (javaCast object_ :: HitPointGame
 isMoreThan_impl :: HitPointGameObject -> Float -> IO (Bool)
 isMoreThan_impl this aFloat = do
     javaCatchReturn $ do
-        if ((jio (doubleValue ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength (jio (MeteredGameObject.getRatios this))) - 1)))))) > (Prelude.realToFrac aFloat)) then do
-            javaReturn (True)
+        if ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength (jio (MeteredGameObject.getRatios this))) - 1))) > (Prelude.realToFrac aFloat)) then do
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isCloseDeath :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -137,7 +160,7 @@ isCloseDeath_super object_ = (isCloseDeath_impl (javaCast object_ :: HitPointGam
 
 isCloseDeath_impl :: HitPointGameObject -> IO (Bool)
 isCloseDeath_impl this = do
-        pure ((jget (this).closeDeath))
+        jpure ((jget (this).closeDeath))
 
 
 setCloseDeath :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -160,7 +183,7 @@ isDamaged_super object_ = (isDamaged_impl (javaCast object_ :: HitPointGameObjec
 
 isDamaged_impl :: HitPointGameObject -> IO (Bool)
 isDamaged_impl this = do
-        pure ((jget (this).damaged))
+        jpure ((jget (this).damaged))
 
 
 setDamaged :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

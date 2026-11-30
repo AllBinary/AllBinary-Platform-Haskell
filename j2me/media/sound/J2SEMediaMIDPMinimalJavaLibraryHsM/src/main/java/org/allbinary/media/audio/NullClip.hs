@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullClip where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,11 +41,13 @@ import qualified AudioFormat -- javax.sound.sampled.AudioFormat
 import qualified AudioInputStream -- javax.sound.sampled.AudioInputStream
 import qualified BooleanControl -- javax.sound.sampled.BooleanControl
 import qualified Clip -- javax.sound.sampled.Clip
-import qualified Control -- javax.sound.sampled.Control
-import qualified Type -- javax.sound.sampled.Control.Type
-import qualified Info -- javax.sound.sampled.Line.Info
+import qualified SampledControl -- javax.sound.sampled.SampledControl
+import qualified Type -- javax.sound.sampled.SampledControl.Type
+import qualified Info -- javax.sound.sampled.DataLine.Info
 import qualified LineListener -- javax.sound.sampled.LineListener
 import qualified LineUnavailableException -- javax.sound.sampled.LineUnavailableException
+
+default (Int, Int64, Double)
 
 -- implements Clip
 data NullClip = NullClip
@@ -62,6 +66,7 @@ instance Eq NullClip where
 instance JavaObjectClass NullClip where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.NullClip"
 
 nULL_CONTROL :: NullJ2SEControl.NullJ2SEControl
 {-# NOINLINE nULL_CONTROL #-}
@@ -79,8 +84,8 @@ newRecord_ = do
     let this = NullClip header_
     jregisterLevel header_ this
     Clip.registerInterface_ header_
-    jregisterMethod header_ "open" (\() -> open_impl this)
-    jregisterMethod header_ "open_1" (\() -> open_1_impl this)
+    jregisterMethod header_ "open" (\() -> open_j4_impl this)
+    jregisterMethod header_ "open_1" (\() -> open_j1_impl this)
     jregisterMethod header_ "getFrameLength" (\() -> getFrameLength_impl this)
     jregisterMethod header_ "getMicrosecondLength" (\() -> getMicrosecondLength_impl this)
     jregisterMethod header_ "setFramePosition" (\() -> setFramePosition_impl this)
@@ -101,7 +106,7 @@ newRecord_ = do
     jregisterMethod header_ "getMicrosecondPosition" (\() -> getMicrosecondPosition_impl this)
     jregisterMethod header_ "getLevel" (\() -> getLevel_impl this)
     jregisterMethod header_ "getLineInfo" (\() -> getLineInfo_impl this)
-    jregisterMethod header_ "open_0" (\() -> open_0_impl this)
+    jregisterMethod header_ "open_0" (\() -> open_j0_impl this)
     jregisterMethod header_ "close" (\() -> close_impl this)
     jregisterMethod header_ "isOpen" (\() -> isOpen_impl this)
     jregisterMethod header_ "getControls" (\() -> getControls_impl this)
@@ -127,26 +132,26 @@ init_ this = do
 
 
 -- throws LineUnavailableException
-open :: (JavaObjectClass this_) => this_ -> AudioFormat.AudioFormat -> JavaArray (Int8) -> Int -> Int -> IO (())
-open object_ a1 a2 a3 a4 = jmethod object_ "open" (\() -> (open_impl (javaCast object_ :: NullClip))) () a1 a2 a3 a4
+open_j4 :: (JavaObjectClass this_) => this_ -> AudioFormat.AudioFormat -> JavaArray (Int8) -> Int -> Int -> IO (())
+open_j4 object_ a1 a2 a3 a4 = jmethod object_ "open" (\() -> (open_j4_impl (javaCast object_ :: NullClip))) () a1 a2 a3 a4
 
-open_super :: (JavaObjectClass this_) => this_ -> AudioFormat.AudioFormat -> JavaArray (Int8) -> Int -> Int -> IO (())
-open_super object_ a1 a2 a3 a4 = (open_impl (javaCast object_ :: NullClip)) a1 a2 a3 a4
+open_j4_super :: (JavaObjectClass this_) => this_ -> AudioFormat.AudioFormat -> JavaArray (Int8) -> Int -> Int -> IO (())
+open_j4_super object_ a1 a2 a3 a4 = (open_j4_impl (javaCast object_ :: NullClip)) a1 a2 a3 a4
 
-open_impl :: NullClip -> AudioFormat.AudioFormat -> JavaArray (Int8) -> Int -> Int -> IO (())
-open_impl this format data_ offset bufferSize = do
+open_j4_impl :: NullClip -> AudioFormat.AudioFormat -> JavaArray (Int8) -> Int -> Int -> IO (())
+open_j4_impl this format data_ offset bufferSize = do
         pure ()
 
 
 -- throws LineUnavailableException, IOException
-open_1 :: (JavaObjectClass this_) => this_ -> AudioInputStream.AudioInputStream -> IO (())
-open_1 object_ a1 = jmethod object_ "open_1" (\() -> (open_1_impl (javaCast object_ :: NullClip))) () a1
+open_j1 :: (JavaObjectClass this_) => this_ -> AudioInputStream.AudioInputStream -> IO (())
+open_j1 object_ a1 = jmethod object_ "open_1" (\() -> (open_j1_impl (javaCast object_ :: NullClip))) () a1
 
-open_1_super :: (JavaObjectClass this_) => this_ -> AudioInputStream.AudioInputStream -> IO (())
-open_1_super object_ a1 = (open_1_impl (javaCast object_ :: NullClip)) a1
+open_j1_super :: (JavaObjectClass this_) => this_ -> AudioInputStream.AudioInputStream -> IO (())
+open_j1_super object_ a1 = (open_j1_impl (javaCast object_ :: NullClip)) a1
 
-open_1_impl :: NullClip -> AudioInputStream.AudioInputStream -> IO (())
-open_1_impl this stream = do
+open_j1_impl :: NullClip -> AudioInputStream.AudioInputStream -> IO (())
+open_j1_impl this stream = do
         pure ()
 
 
@@ -158,7 +163,7 @@ getFrameLength_super object_ = (getFrameLength_impl (javaCast object_ :: NullCli
 
 getFrameLength_impl :: NullClip -> IO (Int)
 getFrameLength_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getMicrosecondLength :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -169,7 +174,7 @@ getMicrosecondLength_super object_ = (getMicrosecondLength_impl (javaCast object
 
 getMicrosecondLength_impl :: NullClip -> IO (Int64)
 getMicrosecondLength_impl this = do
-        pure (0)
+        jpure (0)
 
 
 setFramePosition :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -268,7 +273,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: NullClip))
 
 isRunning_impl :: NullClip -> IO (Bool)
 isRunning_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isActive :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -279,7 +284,7 @@ isActive_super object_ = (isActive_impl (javaCast object_ :: NullClip))
 
 isActive_impl :: NullClip -> IO (Bool)
 isActive_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getFormat :: (JavaObjectClass this_) => this_ -> IO (AudioFormat.AudioFormat)
@@ -290,7 +295,7 @@ getFormat_super object_ = (getFormat_impl (javaCast object_ :: NullClip))
 
 getFormat_impl :: NullClip -> IO (AudioFormat.AudioFormat)
 getFormat_impl this = do
-        pure (NullAudioFormat.nULL_AUDIO_FORMAT)
+        jpure (NullAudioFormat.nULL_AUDIO_FORMAT)
 
 
 getBufferSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -301,7 +306,7 @@ getBufferSize_super object_ = (getBufferSize_impl (javaCast object_ :: NullClip)
 
 getBufferSize_impl :: NullClip -> IO (Int)
 getBufferSize_impl this = do
-        pure (0)
+        jpure (0)
 
 
 available :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -312,7 +317,7 @@ available_super object_ = (available_impl (javaCast object_ :: NullClip))
 
 available_impl :: NullClip -> IO (Int)
 available_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getFramePosition :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -323,7 +328,7 @@ getFramePosition_super object_ = (getFramePosition_impl (javaCast object_ :: Nul
 
 getFramePosition_impl :: NullClip -> IO (Int)
 getFramePosition_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getLongFramePosition :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -334,7 +339,7 @@ getLongFramePosition_super object_ = (getLongFramePosition_impl (javaCast object
 
 getLongFramePosition_impl :: NullClip -> IO (Int64)
 getLongFramePosition_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getMicrosecondPosition :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -345,7 +350,7 @@ getMicrosecondPosition_super object_ = (getMicrosecondPosition_impl (javaCast ob
 
 getMicrosecondPosition_impl :: NullClip -> IO (Int64)
 getMicrosecondPosition_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getLevel :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -356,7 +361,7 @@ getLevel_super object_ = (getLevel_impl (javaCast object_ :: NullClip))
 
 getLevel_impl :: NullClip -> IO (Float)
 getLevel_impl this = do
-        pure (0.0)
+        jpure (0.0)
 
 
 getLineInfo :: (JavaObjectClass this_) => this_ -> IO (Info.Info)
@@ -371,15 +376,25 @@ getLineInfo_impl this = do
 
 
 -- throws LineUnavailableException
-open_0 :: (JavaObjectClass this_) => this_ -> IO (())
-open_0 object_ = jmethod object_ "open_0" (\() -> (open_0_impl (javaCast object_ :: NullClip))) ()
+open_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+open_j0 object_ = jmethod object_ "open_0" (\() -> (open_j0_impl (javaCast object_ :: NullClip))) ()
 
-open_0_super :: (JavaObjectClass this_) => this_ -> IO (())
-open_0_super object_ = (open_0_impl (javaCast object_ :: NullClip))
+open_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+open_j0_super object_ = (open_j0_impl (javaCast object_ :: NullClip))
 
-open_0_impl :: NullClip -> IO (())
-open_0_impl this = do
+open_j0_impl :: NullClip -> IO (())
+open_j0_impl this = do
         pure ()
+
+-- The Java overloads of open by their parameter count
+class JArity_NullClip_open f_ where
+    open :: f_
+instance (JavaObjectClass this_, a1 ~ (AudioFormat.AudioFormat), a2 ~ (JavaArray (Int8)), a3 ~ (Int), a4 ~ (Int), r_ ~ (())) => JArity_NullClip_open (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    open = open_j4
+instance (JavaObjectClass this_, a1 ~ (AudioInputStream.AudioInputStream), r_ ~ (())) => JArity_NullClip_open (this_ -> a1 -> IO r_) where
+    open = open_j1
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_NullClip_open (this_ -> IO r_) where
+    open = open_j0
 
 
 close :: (JavaObjectClass this_) => this_ -> IO (())
@@ -401,18 +416,18 @@ isOpen_super object_ = (isOpen_impl (javaCast object_ :: NullClip))
 
 isOpen_impl :: NullClip -> IO (Bool)
 isOpen_impl this = do
-        pure (False)
+        jpure (False)
 
 
-getControls :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Control.Control))
+getControls :: (JavaObjectClass this_) => this_ -> IO (JavaArray (SampledControl.SampledControl))
 getControls object_ = jmethod object_ "getControls" (\() -> (getControls_impl (javaCast object_ :: NullClip))) ()
 
-getControls_super :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Control.Control))
+getControls_super :: (JavaObjectClass this_) => this_ -> IO (JavaArray (SampledControl.SampledControl))
 getControls_super object_ = (getControls_impl (javaCast object_ :: NullClip))
 
-getControls_impl :: NullClip -> IO (JavaArray (Control.Control))
+getControls_impl :: NullClip -> IO (JavaArray (SampledControl.SampledControl))
 getControls_impl this = do
-        pure ((jnewArray (0) javaNull))
+        jpure ((jnewArray (0) javaNull :: JavaArray (SampledControl.SampledControl)))
 
 
 isControlSupported :: (JavaObjectClass this_) => this_ -> Type.Type -> IO (Bool)
@@ -423,18 +438,18 @@ isControlSupported_super object_ a1 = (isControlSupported_impl (javaCast object_
 
 isControlSupported_impl :: NullClip -> Type.Type -> IO (Bool)
 isControlSupported_impl this control = do
-        pure (False)
+        jpure (False)
 
 
-getControl :: (JavaObjectClass this_) => this_ -> Type.Type -> IO (Control.Control)
+getControl :: (JavaObjectClass this_) => this_ -> Type.Type -> IO (SampledControl.SampledControl)
 getControl object_ a1 = jmethod object_ "getControl" (\() -> (getControl_impl (javaCast object_ :: NullClip))) () a1
 
-getControl_super :: (JavaObjectClass this_) => this_ -> Type.Type -> IO (Control.Control)
+getControl_super :: (JavaObjectClass this_) => this_ -> Type.Type -> IO (SampledControl.SampledControl)
 getControl_super object_ a1 = (getControl_impl (javaCast object_ :: NullClip)) a1
 
-getControl_impl :: NullClip -> Type.Type -> IO (Control.Control)
+getControl_impl :: NullClip -> Type.Type -> IO (SampledControl.SampledControl)
 getControl_impl this control = do
-        pure ((javaCast NullClip.nULL_CONTROL :: Control.Control))
+        jpure ((javaCast NullClip.nULL_CONTROL :: SampledControl.SampledControl))
 
 
 addLineListener :: (JavaObjectClass this_) => this_ -> LineListener.LineListener -> IO (())

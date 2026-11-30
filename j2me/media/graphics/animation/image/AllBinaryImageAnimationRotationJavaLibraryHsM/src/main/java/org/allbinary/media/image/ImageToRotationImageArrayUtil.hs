@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageToRotationImageArrayUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified ImageRotationUtil -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 
+default (Int, Int64, Double)
+
 data ImageToRotationImageArrayUtil = ImageToRotationImageArrayUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq ImageToRotationImageArrayUtil where
 instance JavaObjectClass ImageToRotationImageArrayUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageToRotationImageArrayUtil"
 
 instance_ :: ImageToRotationImageArrayUtil
 {-# NOINLINE instance_ #-}
@@ -76,7 +81,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageToRotationImageArrayUtil)
 getInstance = do
-        pure (ImageToRotationImageArrayUtil.instance_)
+        jpure (ImageToRotationImageArrayUtil.instance_)
 
 new_ :: IO ImageToRotationImageArrayUtil
 new_ = do
@@ -101,12 +106,12 @@ generate_super object_ a1 a2 a3 = (generate_impl (javaCast object_ :: ImageToRot
 generate_impl :: ImageToRotationImageArrayUtil -> Image.Image -> Int -> Int -> IO (JavaArray (Image.Image))
 generate_impl this image angleIncrement totalAngle = do
         imageRotationUtil <- (ImageRotationUtil.getInstance)
-        let totalFrames = (totalAngle `quot` angleIncrement)
-        let imageArray = (jnewArray (totalFrames) javaNull)
+        totalFrames <- jpure ((totalAngle `quot` angleIncrement))
+        imageArray <- jpure ((jnewArray (totalFrames) javaNull))
         jsetIndex imageArray (0) (image)
         forM_ [1 .. totalFrames - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (ImageRotationUtil.createRotatedImage imageRotationUtil image (index * angleIncrement))
             jsetIndex imageArray (index) (assignedValue)
-        pure (imageArray)
+        jpure (imageArray)
 
 

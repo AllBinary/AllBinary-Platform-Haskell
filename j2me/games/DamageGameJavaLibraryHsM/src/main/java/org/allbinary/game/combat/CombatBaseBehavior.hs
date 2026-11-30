@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CombatBaseBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified DamageableBaseBehavior -- org.allbinary.game.combat.damage.DamageableBaseBehavior
 import qualified DestroyableBaseBehavior -- org.allbinary.game.combat.destroy.DestroyableBaseBehavior
+
+default (Int, Int64, Double)
 
 data CombatBaseBehavior = CombatBaseBehavior
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq CombatBaseBehavior where
 instance JavaObjectClass CombatBaseBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.CombatBaseBehavior"
+
+instance (a ~ (DamageableBaseBehavior.DamageableBaseBehavior)) => JavaFieldOf.JFieldOf "damageableBaseBehavior" CombatBaseBehavior a where
+    jfieldOf object = object.damageableBaseBehavior
+
+instance (a ~ (DestroyableBaseBehavior.DestroyableBaseBehavior)) => JavaFieldOf.JFieldOf "destroyableBaseBehavior" CombatBaseBehavior a where
+    jfieldOf object = object.destroyableBaseBehavior
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "readyForExplosion" CombatBaseBehavior a where
+    jfieldOf object = object.readyForExplosion
 
 nULL_COMBAT_BEHAVIOR :: CombatBaseBehavior
 {-# NOINLINE nULL_COMBAT_BEHAVIOR #-}
@@ -80,9 +94,6 @@ newRecord_ = do
 
 initFields_ :: CombatBaseBehavior -> IO ()
 initFields_ this = do
-    jset this.damageableBaseBehavior (javaNull)
-    jset this.destroyableBaseBehavior (javaNull)
-    jset this.readyForExplosion (False)
     pure ()
 
 new_2 :: DamageableBaseBehavior.DamageableBaseBehavior -> DestroyableBaseBehavior.DestroyableBaseBehavior -> IO CombatBaseBehavior
@@ -107,7 +118,7 @@ getDamageableBaseBehavior_super object_ = (getDamageableBaseBehavior_impl (javaC
 
 getDamageableBaseBehavior_impl :: CombatBaseBehavior -> IO (DamageableBaseBehavior.DamageableBaseBehavior)
 getDamageableBaseBehavior_impl this = do
-        pure ((jget (this).damageableBaseBehavior))
+        jpure ((jget (this).damageableBaseBehavior))
 
 
 getDestroyableBaseBehavior :: (JavaObjectClass this_) => this_ -> IO (DestroyableBaseBehavior.DestroyableBaseBehavior)
@@ -118,7 +129,7 @@ getDestroyableBaseBehavior_super object_ = (getDestroyableBaseBehavior_impl (jav
 
 getDestroyableBaseBehavior_impl :: CombatBaseBehavior -> IO (DestroyableBaseBehavior.DestroyableBaseBehavior)
 getDestroyableBaseBehavior_impl this = do
-        pure ((jget (this).destroyableBaseBehavior))
+        jpure ((jget (this).destroyableBaseBehavior))
 
 
 isReadyForExplosion :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -129,7 +140,7 @@ isReadyForExplosion_super object_ = (isReadyForExplosion_impl (javaCast object_ 
 
 isReadyForExplosion_impl :: CombatBaseBehavior -> IO (Bool)
 isReadyForExplosion_impl this = do
-        pure ((jget (this).readyForExplosion))
+        jpure ((jget (this).readyForExplosion))
 
 
 setReadyForExplosion :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

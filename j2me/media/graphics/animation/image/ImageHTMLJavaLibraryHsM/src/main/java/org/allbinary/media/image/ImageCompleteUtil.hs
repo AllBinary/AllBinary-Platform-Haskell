@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCompleteUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,12 +36,15 @@ import qualified GHC.Float
 import qualified Hashtable -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified ImageCache -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified GameFeatureImageCacheFactory -- org.allbinary.image.GameFeatureImageCacheFactory
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 import qualified PlaynImage -- org.microemu.device.playn.PlaynImage
+
+default (Int, Int64, Double)
 
 data ImageCompleteUtil = ImageCompleteUtil
     { header_ :: JavaHeader
@@ -59,6 +64,13 @@ instance Eq ImageCompleteUtil where
 instance JavaObjectClass ImageCompleteUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageCompleteUtil"
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" ImageCompleteUtil a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "allTimeDelayHelper" ImageCompleteUtil a where
+    jfieldOf object = object.allTimeDelayHelper
 
 instance_ :: ImageCompleteUtil
 {-# NOINLINE instance_ #-}
@@ -102,7 +114,7 @@ init_ this = do
 
 getInstance :: IO (ImageCompleteUtil)
 getInstance = do
-        pure (ImageCompleteUtil.instance_)
+        jpure (ImageCompleteUtil.instance_)
 
 
 -- throws Exception
@@ -129,12 +141,12 @@ isReady_super object_ a1 a2 a3 = (isReady_impl (javaCast object_ :: ImageComplet
 isReady_impl :: ImageCompleteUtil -> Image.Image -> String -> TimeDelayHelper.TimeDelayHelper -> IO (Bool)
 isReady_impl this image name timeDelayHelper = do
     javaCatchReturn $ do
-        let playnImage = (javaCast image :: PlaynImage.PlaynImage)
+        playnImage <- jpure ((javaCast image :: PlaynImage.PlaynImage))
         when ((Prelude.not (jio (PlaynImage.isReady ((jio (PlaynImage.getImage playnImage)))))) && (((jio (PlaynImage.width ((jio (PlaynImage.getImage playnImage))))) + (jio (PlaynImage.height ((jio (PlaynImage.getImage playnImage)))))) == 0)) $ do
             when (jio (TimeDelayHelper.isTime timeDelayHelper)) $ do
                 javaThrow ((JavaException "Exception" ("isReady: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: " ++ name)))
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 -- throws Exception
@@ -146,8 +158,8 @@ waitForATime_super object_ a1 a2 a3 = (waitForATime_impl (javaCast object_ :: Im
 
 waitForATime_impl :: ImageCompleteUtil -> Image.Image -> String -> TimeDelayHelper.TimeDelayHelper -> IO (())
 waitForATime_impl this image name timeDelayHelper = do
-        let playnImage = (javaCast image :: PlaynImage.PlaynImage)
-        fix $ \loop -> when ((Prelude.not (jio (PlaynImage.isReady ((jio (PlaynImage.getImage playnImage)))))) && (((jio (PlaynImage.width ((jio (PlaynImage.getImage playnImage))))) + (jio (PlaynImage.height ((jio (PlaynImage.getImage playnImage)))))) == 0)) $ javaIteration (loop) $ do
+        playnImage <- jpure ((javaCast image :: PlaynImage.PlaynImage))
+        fix $ \loop -> pure () >>= \() -> when ((Prelude.not (jio (PlaynImage.isReady ((jio (PlaynImage.getImage playnImage)))))) && (((jio (PlaynImage.width ((jio (PlaynImage.getImage playnImage))))) + (jio (PlaynImage.height ((jio (PlaynImage.getImage playnImage)))))) == 0)) $ javaIteration (loop) $ do
             when (jio (TimeDelayHelper.isTime timeDelayHelper)) $ do
                 javaThrow ((JavaException "Exception" ("waitFor: Timeout Waiting or GameHtmlHasLoadedResourcesProcessor does not have this Image: " ++ name)))
         pure ()
@@ -165,7 +177,7 @@ waitForAll_impl this = do
         Control.Monad.void (TimeDelayHelper.setStartTime ((jget (this).allTimeDelayHelper)))
         hashtable <- (ImageCache.getHashtable ((jio (GameFeatureImageCacheFactory.getInstance))))
         objectArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) (javaCast hashtable))
-        let size = (jlength objectArray)
+        size <- jpure ((jlength objectArray))
         Control.Monad.void (PreLogUtil.put ("Total: " ++ javaToString size) this "waitForAll")
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (ImageCompleteUtil.waitForATime this (javaCast (jio (Hashtable.get hashtable (jindex objectArray (index)))) :: Image.Image) (javaCast (jindex objectArray (index)) :: String) (jget (this).allTimeDelayHelper))

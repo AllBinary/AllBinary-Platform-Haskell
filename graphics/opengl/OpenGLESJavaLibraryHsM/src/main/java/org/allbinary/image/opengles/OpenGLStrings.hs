@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.image.opengles
 module OpenGLStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,6 +21,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data OpenGLStrings = OpenGLStrings
     { header_ :: JavaHeader
@@ -38,6 +42,13 @@ instance Eq OpenGLStrings where
 instance JavaObjectClass OpenGLStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gL_ERROR_LABEL" OpenGLStrings a where
+    jfieldOf object = object.gL_ERROR_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET" OpenGLStrings a where
+    jfieldOf object = object.sET
 
 instance_ :: OpenGLStrings
 {-# NOINLINE instance_ #-}
@@ -77,6 +88,6 @@ init_ this = do
 
 getInstance :: IO (OpenGLStrings)
 getInstance = do
-        pure (OpenGLStrings.instance_)
+        jpure (OpenGLStrings.instance_)
 
 

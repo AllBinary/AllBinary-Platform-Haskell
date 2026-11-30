@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.data.tables.user
 module UserEntity (module UserEntity, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, insert, insert_super, insert_impl, getAdministrators, getAdministrators_super, getAdministrators_impl, getStoreManagers, getStoreManagers_super, getStoreManagers_impl, getCustomers, getCustomers_super, getCustomers_impl, getUsersWithRole, getUsersWithRole_super, getUsersWithRole_impl, getUsers, getUsers_super, getUsers_impl, getUser, getUser_super, getUser_impl, deleteWhere, deleteWhere_super, deleteWhere_impl, login, login_super, login_impl, update, update_super, update_impl, dropTables, dropTables_super, dropTables_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName, cOMMAND_SUCCESS_FOR_USER, pASSWORD_LABEL, eQUALS, cOMMAND_SUCCESS_BUT_LOGIN_FAILED, iNVALID_PASSWORD_LABEL, nOT_EQUAL, eND_QUOTES)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, insert, insert_super, insert_impl, getAdministrators, getAdministrators_super, getAdministrators_impl, getStoreManagers, getStoreManagers_super, getStoreManagers_impl, getCustomers, getCustomers_super, getCustomers_impl, getUsersWithRole, getUsersWithRole_super, getUsersWithRole_impl, getUsers, getUsers_super, getUsers_impl, getUser, getUser_super, getUser_impl, deleteWhere, deleteWhere_super, deleteWhere_impl, login, login_super, login_impl, update, update_super, update_impl, dropTables, dropTables_super, dropTables_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName, cOMMAND_SUCCESS_FOR_USER, pASSWORD_LABEL, eQUALS, cOMMAND_SUCCESS_BUT_LOGIN_FAILED, iNVALID_PASSWORD_LABEL, nOT_EQUAL, eND_QUOTES)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -61,7 +63,11 @@ import qualified AbSqlBean -- org.allbinary.logic.communication.sql.AbSqlBean
 import qualified SuperCrypt -- org.allbinary.logic.control.crypt.SuperCrypt
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified UserEntityInterface
+
+default (Int, Int64, Double)
 
 -- implements UserEntityInterface
 data UserEntity = UserEntity
@@ -90,6 +96,37 @@ instance Eq UserEntity where
 instance JavaObjectClass UserEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.UserEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n UserEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UserEntity a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" UserEntity a where
+    jfieldOf object = object.tableName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMAND_SUCCESS_FOR_USER" UserEntity a where
+    jfieldOf object = object.cOMMAND_SUCCESS_FOR_USER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pASSWORD_LABEL" UserEntity a where
+    jfieldOf object = object.pASSWORD_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUALS" UserEntity a where
+    jfieldOf object = object.eQUALS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMAND_SUCCESS_BUT_LOGIN_FAILED" UserEntity a where
+    jfieldOf object = object.cOMMAND_SUCCESS_BUT_LOGIN_FAILED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVALID_PASSWORD_LABEL" UserEntity a where
+    jfieldOf object = object.iNVALID_PASSWORD_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_EQUAL" UserEntity a where
+    jfieldOf object = object.nOT_EQUAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND_QUOTES" UserEntity a where
+    jfieldOf object = object.eND_QUOTES
 
 newRecord_ :: IO UserEntity
 newRecord_ = do
@@ -119,7 +156,7 @@ newRecord_ = do
     jregisterMethod header_ "update" (\() -> update_impl this)
     jregisterMethod header_ "dropTables" (\() -> dropTables_impl this)
     jregisterMethod header_ "createTableStatement" (\() -> createTableStatement_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     jregisterMethod header_ "dropTable" (\() -> dropTable_impl this)
     pure this
 
@@ -159,13 +196,13 @@ insert_super object_ a1 = (insert_impl (javaCast object_ :: UserEntity)) a1
 
 insert_impl :: UserEntity -> BasicArrayList.BasicArrayList -> IO (())
 insert_impl this values = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this (jget this.base.base.base.base.base.iNSERT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this (jget (JavaFieldOf.jfieldOf @"iNSERT" this)) e)
             ) $ do
             Control.Monad.void (AbSqlBean.insert_super this.base values)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this (jget this.base.base.base.base.base.iNSERT))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this (jget (JavaFieldOf.jfieldOf @"iNSERT" this)))
         pure ()
 
 
@@ -194,13 +231,13 @@ getStoreManagers_impl this storeFrontInterface = do
         usersVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (HashMap.put keysAndValues (UserRoleData.nAME) (jio (UserRole.toString ((jget ((jio (UserRoleFactory.getInstance))).sTOREMANAGER)))))
         Control.Monad.void (HashMap.put keysAndValues (UserData.pERMISSIONS) (jio (StoreFrontInterface.getName storeFrontInterface)))
-        usersHashMapVector <- (AbSqlBean.getRows_super this.base keysAndValues)
+        usersHashMapVector <- (AbSqlBean.getRows_j1_super this.base keysAndValues)
         size <- (BasicArrayList.size usersHashMapVector)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let userHashMap = (javaCast (jio (BasicArrayList.get usersHashMapVector i)) :: HashMap.HashMap)
+            userHashMap <- jpure ((javaCast (jio (BasicArrayList.get usersHashMapVector i)) :: HashMap.HashMap))
             when (userHashMap /= javaNull) $ do
                 Control.Monad.void (BasicArrayList.add usersVector (jio (User.new_1 userHashMap)))
-        pure (usersVector)
+        jpure (usersVector)
 
 
 -- throws Exception
@@ -227,13 +264,13 @@ getUsersWithRole_impl this userRole = do
         keysAndValues <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         usersVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (HashMap.put keysAndValues (UserRoleData.nAME) (jio (UserRole.toString userRole)))
-        usersHashMapVector <- (AbSqlBean.getRows_super this.base keysAndValues)
+        usersHashMapVector <- (AbSqlBean.getRows_j1_super this.base keysAndValues)
         size <- (BasicArrayList.size usersHashMapVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let userHashMap = (javaCast (jio (BasicArrayList.get usersHashMapVector index)) :: HashMap.HashMap)
+            userHashMap <- jpure ((javaCast (jio (BasicArrayList.get usersHashMapVector index)) :: HashMap.HashMap))
             when (userHashMap /= javaNull) $ do
                 Control.Monad.void (BasicArrayList.add usersVector (jio (User.new_1 userHashMap)))
-        pure (usersVector)
+        jpure (usersVector)
 
 
 -- throws Exception
@@ -248,13 +285,13 @@ getUsers_impl this storeFrontInterface = do
         keysAndValues <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         usersVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (HashMap.put keysAndValues (jget ((jio (StoreFrontData.getInstance))).nAME) (jio (StoreFrontInterface.getName storeFrontInterface)))
-        usersHashMapVector <- (AbSqlBean.getRows_super this.base keysAndValues)
+        usersHashMapVector <- (AbSqlBean.getRows_j1_super this.base keysAndValues)
         size <- (BasicArrayList.size usersHashMapVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let userHashMap = (javaCast (jio (BasicArrayList.get usersHashMapVector index)) :: HashMap.HashMap)
+            userHashMap <- jpure ((javaCast (jio (BasicArrayList.get usersHashMapVector index)) :: HashMap.HashMap))
             when (userHashMap /= javaNull) $ do
                 Control.Monad.void (BasicArrayList.add usersVector (jio (User.new_1 userHashMap)))
-        pure (usersVector)
+        jpure (usersVector)
 
 
 -- throws Exception
@@ -273,7 +310,7 @@ getUser_impl this userName = do
         if (userHashMap /= javaNull) then do
             javaReturn =<< (CreateUserFactory.getInstance userHashMap)
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: UserInterface.UserInterface))
 
 
 deleteWhere :: (JavaObjectClass this_) => this_ -> String -> String -> IO (())
@@ -284,13 +321,13 @@ deleteWhere_super object_ a1 a2 = (deleteWhere_impl (javaCast object_ :: UserEnt
 
 deleteWhere_impl :: UserEntity -> String -> String -> IO (())
 deleteWhere_impl this key value = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "deleteWhere" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "deleteWhere" e)
             ) $ do
-            Control.Monad.void (AbSqlBean.deleteWhere_super this.base key value)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "deleteWhere")
+            Control.Monad.void (AbSqlBean.deleteWhere_j2_super this.base key value)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "deleteWhere")
         pure ()
 
 
@@ -303,22 +340,22 @@ login_super object_ a1 a2 = (login_impl (javaCast object_ :: UserEntity)) a1 a2
 login_impl :: UserEntity -> String -> String -> IO (String)
 login_impl this userName password = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "login" e)
-            pure ("Error")
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "login" e)
+            javaReturn ("Error")
             ) $ do
-            isUserNameAndPasswordCorrect <- newIORef (0 :: Int)
-            result <- (AbSqlBean.getField_super this.base (UserData.uSERNAME) userName (UserData.pASSWORD))
-            encryption <- (AbSqlBean.getField_super this.base (UserData.uSERNAME) userName (jget ((jio (EntryData.getInstance))).eNCRYPTION))
-            if ((encryption /= javaNull) && ((Prelude.fromEnum (Prelude.compare encryption (jget ((jget (this).base.base.base.base.base.stringUtil)).eMPTY_STRING)) - 1) /= 0)) then do
+            isUserNameAndPasswordCorrect <- newIORef =<< jpure (0 :: Int)
+            result <- (AbSqlBean.getField_j3_super this.base (UserData.uSERNAME) userName (UserData.pASSWORD))
+            encryption <- (AbSqlBean.getField_j3_super this.base (UserData.uSERNAME) userName (jget ((jio (EntryData.getInstance))).eNCRYPTION))
+            if ((encryption /= javaNull) && ((Prelude.fromEnum (Prelude.compare encryption (jget ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))).eMPTY_STRING)) - 1) /= 0)) then do
                 jset isUserNameAndPasswordCorrect ((Prelude.fromEnum (Prelude.compare result (jio (SuperCrypt.encrypt ((jio (SuperCrypt.new_1 (jio (jparseInt encryption))))) password))) - 1))
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("Command Success but login failed for user: " ++ userName) ++ " because user did not exist") this "login")
                 javaReturn (GLOBALS2.lOGINFAILED)
             if ((jget isUserNameAndPasswordCorrect) == 0) then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).cOMMAND_SUCCESS_FOR_USER))
                     Control.Monad.void (StringMaker.append stringBuffer userName)
@@ -329,7 +366,7 @@ login_impl this userName password = do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "login")
                 javaReturn (GLOBALS2.lOGINSUCCESS)
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).cOMMAND_SUCCESS_BUT_LOGIN_FAILED))
                     Control.Monad.void (StringMaker.append stringBuffer userName)
@@ -350,7 +387,7 @@ update_super object_ a1 a2 = (update_impl (javaCast object_ :: UserEntity)) a1 a
 
 update_impl :: UserEntity -> String -> HashMap.HashMap -> IO (())
 update_impl this userName updatedValues = do
-        Control.Monad.void (AbSqlBean.updateWhere_super this.base (UserData.uSERNAME) userName updatedValues)
+        Control.Monad.void (AbSqlBean.updateWhere_j3_super this.base (UserData.uSERNAME) userName updatedValues)
         pure ()
 
 
@@ -375,12 +412,12 @@ createTableStatement_impl :: UserEntity -> IO (String)
 createTableStatement_impl this = do
         entryData <- (EntryData.getInstance)
         stringBuffer <- (StringMaker.new_)
-        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_TABLE)))) (jget this.tableName)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).sTART)))) (UserData.uSERNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.pREFIXNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.fIRSTNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.lASTNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.mIDDLENAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.sUFFIXNAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.cOMPANY)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.pOSITIONATCOMPANY)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.mAINEMAIL)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.sECONDARYEMAIL)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.hOMEPHONE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.cELLPHONE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.wORKPHONE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.oTHERCONTACT)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.eLECTRONICDEVICE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.fAX)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserRoleData.nAME)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.cONFIGURATION)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL)))) (UserData.pERMISSIONS)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (jget (entryData).eNCRYPTION)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (UserData.sECRET)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (UserData.pASSWORD)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL)))) (jget (entryData).eNABLE)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN)))) (jget (entryData).tIMECREATED)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget (entryData).lASTMODIFIED)))) (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).pRIMARY_KEY)))) (UserData.uSERNAME)))) (jget ((jget (this).base.base.base.base.base.sqlStrings)).eND))
+        Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).cREATE_TABLE)))) (jget this.tableName)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).sTART)))) (UserData.uSERNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.pREFIXNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.fIRSTNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.lASTNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.mIDDLENAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.sUFFIXNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.cOMPANY)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.pOSITIONATCOMPANY)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.mAINEMAIL)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.sECONDARYEMAIL)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.hOMEPHONE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.cELLPHONE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.wORKPHONE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.oTHERCONTACT)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.eLECTRONICDEVICE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.fAX)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserRoleData.nAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (UserData.cONFIGURATION)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL)))) (UserData.pERMISSIONS)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (jget (entryData).eNCRYPTION)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (UserData.sECRET)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (UserData.pASSWORD)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL)))) (jget (entryData).eNABLE)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN)))) (jget (entryData).tIMECREATED)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget (entryData).lASTMODIFIED)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).pRIMARY_KEY)))) (UserData.uSERNAME)))) (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).eND))
         (StringMaker.toString stringBuffer)
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: UserEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: UserEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: UserEntity))

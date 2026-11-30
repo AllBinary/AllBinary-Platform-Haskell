@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.pickup.life
 module LifeLayerCircularStaticPool (module LifeLayerCircularStaticPool, module AllBinaryLayerCircularPool) where
 
-import AllBinaryLayerCircularPool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, visit, visit_super, visit_impl)
+import AllBinaryLayerCircularPool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, visit, visit_super, visit_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified AllBinaryLayerCircularPool -- org.allbinary.layer.AllBinaryLayerCircularPool
 import qualified AllBinaryLayerFactoryInterface -- org.allbinary.layer.AllBinaryLayerFactoryInterface
 
+default (Int, Int64, Double)
+
 data LifeLayerCircularStaticPool = LifeLayerCircularStaticPool
     { header_ :: JavaHeader
     , base :: AllBinaryLayerCircularPool.AllBinaryLayerCircularPool
@@ -56,6 +60,10 @@ instance Eq LifeLayerCircularStaticPool where
 instance JavaObjectClass LifeLayerCircularStaticPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.pickup.life.LifeLayerCircularStaticPool"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryLayerCircularPool.AllBinaryLayerCircularPool) a => JavaFieldOf.JFieldOf n LifeLayerCircularStaticPool a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO LifeLayerCircularStaticPool
 newRecord_ = do
@@ -93,8 +101,8 @@ visit_super object_ a1 = (visit_impl (javaCast object_ :: LifeLayerCircularStati
 
 visit_impl :: LifeLayerCircularStaticPool -> AllBinaryLayer.AllBinaryLayer -> IO (())
 visit_impl this sourceLayerInterface = do
-        let lifeLayer = (javaCast (jio (AllBinaryLayerCircularPool.getNextInstance this)) :: LifeLayer.LifeLayer)
-        let lifeInterfaceCompositeInterface = (javaCast sourceLayerInterface :: LifeInterfaceCompositeInterface.LifeInterfaceCompositeInterface)
+        lifeLayer <- jpure ((javaCast (jio (AllBinaryLayerCircularPool.getNextInstance this)) :: LifeLayer.LifeLayer))
+        lifeInterfaceCompositeInterface <- jpure ((javaCast sourceLayerInterface :: LifeInterfaceCompositeInterface.LifeInterfaceCompositeInterface))
         lifeInterface <- (LifeInterfaceCompositeInterface.getLifeInterface lifeInterfaceCompositeInterface)
         Control.Monad.void (LifeLayer.visit lifeLayer lifeInterface)
         pure ()

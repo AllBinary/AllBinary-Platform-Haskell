@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HorizontalScreenPatrolFiringAIFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified GameInput -- org.allbinary.game.input.GameInput
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements ArtificialIntelligenceInterfaceFactoryInterface
 data HorizontalScreenPatrolFiringAIFactory = HorizontalScreenPatrolFiringAIFactory
     { header_ :: JavaHeader
@@ -56,6 +60,7 @@ instance Eq HorizontalScreenPatrolFiringAIFactory where
 instance JavaObjectClass HorizontalScreenPatrolFiringAIFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.scroller.HorizontalScreenPatrolFiringAIFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

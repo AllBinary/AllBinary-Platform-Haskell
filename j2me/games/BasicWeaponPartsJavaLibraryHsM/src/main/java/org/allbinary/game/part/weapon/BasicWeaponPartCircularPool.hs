@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicWeaponPartCircularPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified ScoreableInterface -- org.allbinary.game.score.ScoreableInterfa
 import qualified RelativeRelationship -- org.allbinary.graphics.RelativeRelationship
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data BasicWeaponPartCircularPool = BasicWeaponPartCircularPool
     { header_ :: JavaHeader
     , basicWeaponPart :: IORef (BasicWeaponPart.BasicWeaponPart)
@@ -55,6 +59,10 @@ instance Eq BasicWeaponPartCircularPool where
 instance JavaObjectClass BasicWeaponPartCircularPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.part.weapon.BasicWeaponPartCircularPool"
+
+instance (a ~ (BasicWeaponPart.BasicWeaponPart)) => JavaFieldOf.JFieldOf "basicWeaponPart" BasicWeaponPartCircularPool a where
+    jfieldOf object = object.basicWeaponPart
 
 nULL_BASIC_WEAPON_PART_CIRCULAR_POOL :: BasicWeaponPartCircularPool
 {-# NOINLINE nULL_BASIC_WEAPON_PART_CIRCULAR_POOL #-}
@@ -116,6 +124,6 @@ getInstance_super object_ a1 a2 a3 a4 = (getInstance_impl (javaCast object_ :: B
 getInstance_impl :: BasicWeaponPartCircularPool -> AllBinaryLayer.AllBinaryLayer -> WeaponProperties.WeaponProperties -> ScoreableInterface.ScoreableInterface -> RelativeRelationship.RelativeRelationship -> IO (BasicWeaponPart.BasicWeaponPart)
 getInstance_impl this sourceLayerInterface weaponProperties scoreableInterface relativeRelationship = do
         Control.Monad.void (BasicWeaponPart.init ((jget (this).basicWeaponPart)) sourceLayerInterface weaponProperties scoreableInterface relativeRelationship)
-        pure ((jget (this).basicWeaponPart))
+        jpure ((jget (this).basicWeaponPart))
 
 

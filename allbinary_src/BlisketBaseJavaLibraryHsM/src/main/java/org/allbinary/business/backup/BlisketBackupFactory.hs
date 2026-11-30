@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BlisketBackupFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified AbSqlBasic -- same package or java.lang
 import qualified StoreFrontInterface -- org.allbinary.business.context.modules.storefront.StoreFrontInterface
 import qualified StoreFrontsEntity -- org.allbinary.data.tables.context.module.storefronts.StoreFrontsEntity
 import qualified StoreFrontsEntityFactory -- org.allbinary.data.tables.context.module.storefronts.StoreFrontsEntityFactory
@@ -47,6 +50,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data BlisketBackupFactory = BlisketBackupFactory
     { header_ :: JavaHeader
@@ -68,6 +73,19 @@ instance Eq BlisketBackupFactory where
 instance JavaObjectClass BlisketBackupFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.backup.BlisketBackupFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BlisketBackupFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" BlisketBackupFactory a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BlisketBackupFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Directory.Directory)) => JavaFieldOf.JFieldOf "directory" BlisketBackupFactory a where
+    jfieldOf object = object.directory
 
 instance_ :: BlisketBackupFactory
 {-# NOINLINE instance_ #-}
@@ -89,11 +107,11 @@ newRecord_ = do
     let this = BlisketBackupFactory header_ logUtil stringUtil commonStrings directory
     jregisterLevel header_ this
     jregisterMethod header_ "getFileBasicArrayList" (\() -> getFileBasicArrayList_impl this)
-    jregisterMethod header_ "backup" (\() -> backup_impl this)
+    jregisterMethod header_ "backup" (\() -> backup_j0_impl this)
     jregisterMethod header_ "backupViews" (\() -> backupViews_impl this)
     jregisterMethod header_ "backupResources" (\() -> backupResources_impl this)
     jregisterMethod header_ "backupJsps" (\() -> backupJsps_impl this)
-    jregisterMethod header_ "backup_2" (\() -> backup_2_impl this)
+    jregisterMethod header_ "backup_2" (\() -> backup_j2_impl this)
     pure this
 
 initFields_ :: BlisketBackupFactory -> IO ()
@@ -117,7 +135,7 @@ init_ this = do
 
 getInstance :: IO (BlisketBackupFactory)
 getInstance = do
-        pure (BlisketBackupFactory.instance_)
+        jpure (BlisketBackupFactory.instance_)
 
 
 -- throws Exception
@@ -131,18 +149,18 @@ getFileBasicArrayList_impl :: BlisketBackupFactory -> String -> IO (BasicArrayLi
 getFileBasicArrayList_impl this pathString = do
         path <- (AbPath.new_2 pathString (jget ((jget (this).stringUtil)).eMPTY_STRING))
         file <- (AbFile.createAbFileFromAbPath path)
-        (Directory.search ((jget (this).directory)) file True)
+        (Directory.search_j2 ((jget (this).directory)) file True)
 
 
-backup :: (JavaObjectClass this_) => this_ -> IO (())
-backup object_ = jmethod object_ "backup" (\() -> (backup_impl (javaCast object_ :: BlisketBackupFactory))) ()
+backup_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+backup_j0 object_ = jmethod object_ "backup" (\() -> (backup_j0_impl (javaCast object_ :: BlisketBackupFactory))) ()
 
-backup_super :: (JavaObjectClass this_) => this_ -> IO (())
-backup_super object_ = (backup_impl (javaCast object_ :: BlisketBackupFactory))
+backup_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+backup_j0_super object_ = (backup_j0_impl (javaCast object_ :: BlisketBackupFactory))
 
-backup_impl :: BlisketBackupFactory -> IO (())
-backup_impl this = do
-        handle (\(e :: JavaException) -> do
+backup_j0_impl :: BlisketBackupFactory -> IO (())
+backup_j0_impl this = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "backup()" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "backup()")
@@ -152,7 +170,7 @@ backup_impl this = do
             backupPath <- (StringMaker.toString stringBuffer)
             path <- (AbPath.new_2 backupPath (jget ((jget (this).stringUtil)).eMPTY_STRING))
             fileBasicArrayList <- (BlisketBackupFactory.getFileBasicArrayList this backupPath)
-            Control.Monad.void (BlisketBackupFactory.backup_2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backup.zip"))
+            Control.Monad.void (BlisketBackupFactory.backup_j2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backup.zip"))
         pure ()
 
 
@@ -164,7 +182,7 @@ backupViews_super object_ = (backupViews_impl (javaCast object_ :: BlisketBackup
 
 backupViews_impl :: BlisketBackupFactory -> IO (())
 backupViews_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "backupViews()" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "backupViews()")
@@ -177,8 +195,8 @@ backupViews_impl this = do
             storeFrontsEntity <- (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance))))
             storeFrontNamesBasicArrayList <- (StoreFrontsEntity.getStoreFrontNames storeFrontsEntity)
             size <- (BasicArrayList.size storeFrontNamesBasicArrayList)
-            nextStore <- newIORef ("")
-            viewsPath <- newIORef ("")
+            nextStore <- newIORef =<< jpure ("")
+            viewsPath <- newIORef =<< jpure ("")
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset nextStore ((javaCast (jio (BasicArrayList.get storeFrontNamesBasicArrayList index)) :: String))
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
@@ -194,7 +212,7 @@ backupViews_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (jget viewsPath))
                 Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this "backupViews()")
                 Control.Monad.void (BasicArrayList.addAllList fileBasicArrayList (jio (BlisketBackupFactory.getFileBasicArrayList this (jget viewsPath))))
-            Control.Monad.void (BlisketBackupFactory.backup_2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backupViews.zip"))
+            Control.Monad.void (BlisketBackupFactory.backup_j2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backupViews.zip"))
         pure ()
 
 
@@ -206,7 +224,7 @@ backupResources_super object_ = (backupResources_impl (javaCast object_ :: Blisk
 
 backupResources_impl :: BlisketBackupFactory -> IO (())
 backupResources_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "backupResources()" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "backupResources()")
@@ -219,9 +237,9 @@ backupResources_impl this = do
             storeFrontsEntity <- (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance))))
             storeFrontNamesBasicArrayList <- (StoreFrontsEntity.getStoreFrontNames storeFrontsEntity)
             size <- (BasicArrayList.size storeFrontNamesBasicArrayList)
-            nextStore <- newIORef ("")
-            storeFrontInterface <- newIORef (javaNull)
-            resourcesPath <- newIORef ("")
+            nextStore <- newIORef =<< jpure ("")
+            storeFrontInterface <- newIORef =<< jpure (javaNull)
+            resourcesPath <- newIORef =<< jpure ("")
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset nextStore ((javaCast (jio (BasicArrayList.get storeFrontNamesBasicArrayList index)) :: String))
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontsEntity.getStoreFrontInterface storeFrontsEntity (jget nextStore)))
@@ -239,7 +257,7 @@ backupResources_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (jget resourcesPath))
                 Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this "backupResources()")
                 Control.Monad.void (BasicArrayList.addAllList fileBasicArrayList (jio (BlisketBackupFactory.getFileBasicArrayList this (jget resourcesPath))))
-            Control.Monad.void (BlisketBackupFactory.backup_2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backupResources.zip"))
+            Control.Monad.void (BlisketBackupFactory.backup_j2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backupResources.zip"))
         pure ()
 
 
@@ -251,7 +269,7 @@ backupJsps_super object_ = (backupJsps_impl (javaCast object_ :: BlisketBackupFa
 
 backupJsps_impl :: BlisketBackupFactory -> IO (())
 backupJsps_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "backupJsps()" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "backupJsps()")
@@ -264,7 +282,7 @@ backupJsps_impl this = do
             storeFrontsEntity <- (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance))))
             storeFrontNamesBasicArrayList <- (StoreFrontsEntity.getStoreFrontNames storeFrontsEntity)
             size <- (BasicArrayList.size storeFrontNamesBasicArrayList)
-            nextStore <- newIORef ("")
+            nextStore <- newIORef =<< jpure ("")
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset nextStore ((javaCast (jio (BasicArrayList.get storeFrontNamesBasicArrayList index)) :: String))
                 Control.Monad.void (PreLogUtil.put ("Backup Store Jsps: " ++ (jget nextStore)) this "backupJsps()")
@@ -272,19 +290,19 @@ backupJsps_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (URLGLOBALS.getWebappPath)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget nextStore))
                 Control.Monad.void (BasicArrayList.addAllList fileBasicArrayList (jio (BlisketBackupFactory.getFileBasicArrayList this (jio (StringMaker.toString stringBuffer)))))
-            Control.Monad.void (BlisketBackupFactory.backup_2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backupJsps.zip"))
+            Control.Monad.void (BlisketBackupFactory.backup_j2 this fileBasicArrayList ((jio (AbPath.toFileSystemString path)) ++ "backupJsps.zip"))
         pure ()
 
 
-backup_2 :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> String -> IO (())
-backup_2 object_ a1 a2 = jmethod object_ "backup_2" (\() -> (backup_2_impl (javaCast object_ :: BlisketBackupFactory))) () a1 a2
+backup_j2 :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> String -> IO (())
+backup_j2 object_ a1 a2 = jmethod object_ "backup_2" (\() -> (backup_j2_impl (javaCast object_ :: BlisketBackupFactory))) () a1 a2
 
-backup_2_super :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> String -> IO (())
-backup_2_super object_ a1 a2 = (backup_2_impl (javaCast object_ :: BlisketBackupFactory)) a1 a2
+backup_j2_super :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> String -> IO (())
+backup_j2_super object_ a1 a2 = (backup_j2_impl (javaCast object_ :: BlisketBackupFactory)) a1 a2
 
-backup_2_impl :: BlisketBackupFactory -> BasicArrayList.BasicArrayList -> String -> IO (())
-backup_2_impl this fileBasicArrayList zipFile = do
-        handle (\(e :: JavaException) -> do
+backup_j2_impl :: BlisketBackupFactory -> BasicArrayList.BasicArrayList -> String -> IO (())
+backup_j2_impl this fileBasicArrayList zipFile = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "backup()" e)
             ) $ do
             stringBuffer <- (StringMaker.new_)
@@ -297,5 +315,13 @@ backup_2_impl this fileBasicArrayList zipFile = do
             Control.Monad.void (ZipFileUtil.create ((jio (ZipFileUtil.getInstance))) zipFile fileBasicArrayList)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Created Backup Zip File" this "backup()")
         pure ()
+
+-- The Java overloads of backup by their parameter count
+class JArity_BlisketBackupFactory_backup f_ where
+    backup :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_BlisketBackupFactory_backup (this_ -> IO r_) where
+    backup = backup_j0
+instance (JavaObjectClass this_, a1 ~ (BasicArrayList.BasicArrayList), a2 ~ (String), r_ ~ (())) => JArity_BlisketBackupFactory_backup (this_ -> a1 -> a2 -> IO r_) where
+    backup = backup_j2
 
 

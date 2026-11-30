@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreUriResolver where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified URIResolverStrings -- same package or java.lang
 import qualified BasicUriResolver -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified Source -- javax.xml.transform.Source
 import qualified TransformerException -- javax.xml.transform.TransformerException
 import qualified URIResolver -- javax.xml.transform.URIResolver
@@ -48,6 +51,10 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified TransformInfoHttpStoreInterface -- org.allbinary.logic.visual.transform.info.TransformInfoHttpStoreInterface
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfoTemplateData -- org.allbinary.logic.visual.transform.info.template.TransformInfoTemplateData
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements URIResolver
 data StoreUriResolver = StoreUriResolver
@@ -70,6 +77,19 @@ instance Eq StoreUriResolver where
 instance JavaObjectClass StoreUriResolver where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.StoreUriResolver"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreUriResolver a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (URIResolverStrings.URIResolverStrings)) => JavaFieldOf.JFieldOf "uriResolverStrings" StoreUriResolver a where
+    jfieldOf object = object.uriResolverStrings
+
+instance (a ~ (BasicUriResolver.BasicUriResolver)) => JavaFieldOf.JFieldOf "basicURIResolver" StoreUriResolver a where
+    jfieldOf object = object.basicURIResolver
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "parentTransformInfoInterface" StoreUriResolver a where
+    jfieldOf object = object.parentTransformInfoInterface
 
 newRecord_ :: IO StoreUriResolver
 newRecord_ = do
@@ -89,8 +109,6 @@ initFields_ :: StoreUriResolver -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.uriResolverStrings =<< (URIResolverStrings.getInstance)
-    jset this.basicURIResolver (javaNull)
-    jset this.parentTransformInfoInterface (javaNull)
     pure ()
 
 new_2 :: TransformInfoInterface.TransformInfoInterface -> BasicUriResolver.BasicUriResolver -> IO StoreUriResolver
@@ -116,14 +134,15 @@ resolve_super object_ a1 a2 = (resolve_impl (javaCast object_ :: StoreUriResolve
 
 resolve_impl :: StoreUriResolver -> String -> String -> IO (Source.Source)
 resolve_impl this href base_ = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             stringBuffer <- (StringMaker.new_)
-            let transformInfoHttpStoreInterface = (javaCast (jget (this).parentTransformInfoInterface) :: TransformInfoHttpStoreInterface.TransformInfoHttpStoreInterface)
+            transformInfoHttpStoreInterface <- jpure ((javaCast (jget (this).parentTransformInfoInterface) :: TransformInfoHttpStoreInterface.TransformInfoHttpStoreInterface))
             Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jio (URLGLOBALS.getMainPath))))) (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)))) (jio (TransformInfoHttpStoreInterface.getStoreName transformInfoHttpStoreInterface))))) (jget ((jio (AbPathData.getInstance))).sEPARATOR)))) href)
-            let fileAbPath = (javaCast (jio (AbFilePath.new_1 (jio (StringMaker.toString stringBuffer)))) :: AbPath.AbPath)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).xMLLOGGING))) $ do
+            fileAbPath <- jpure ((javaCast (jio (AbFilePath.new_1 (jio (StringMaker.toString stringBuffer)))) :: AbPath.AbPath))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).xMLLOGGING))) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).uriResolverStrings)).aTTEMPT))
                 Control.Monad.void (StringMaker.append stringBuffer href)
@@ -137,7 +156,7 @@ resolve_impl this href base_ = do
                 Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).uriResolverStrings)).rEQUIRED_EXTENSION))
                 Control.Monad.void (StringMaker.append stringBuffer (jio (BasicUriResolver.getExtension ((jget (this).basicURIResolver)))))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).uriResolverStrings)).rESOLVE))
-            (fmap (\value_ -> javaCast value_ :: Source.Source) (StreamSource.new_1 (jio (CryptFileReader.getInputStream ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoTemplateData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION)))) fileAbPath))))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Source.Source) (StreamSource.new_1 (jio (CryptFileReader.getInputStream ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoTemplateData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoTemplateData.getInstance))).eNCRYPTED_EXTENSION)))) fileAbPath))))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -148,9 +167,10 @@ toString_super object_ = (toString_impl (javaCast object_ :: StoreUriResolver))
 
 toString_impl :: StoreUriResolver -> IO (String)
 toString_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure ("StoreUriResolver - Does not work without webapp path should be changed")
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn ("StoreUriResolver - Does not work without webapp path should be changed")
             ) $ do
-            pure ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)) ++ "{Store Name if Any}/{import url}"))
+            javaReturn ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)) ++ "{Store Name if Any}/{import url}"))
 
 

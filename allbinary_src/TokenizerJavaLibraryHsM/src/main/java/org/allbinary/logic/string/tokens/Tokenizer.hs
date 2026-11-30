@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Tokenizer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data Tokenizer = Tokenizer
     { header_ :: JavaHeader
     , sep :: IORef (String)
@@ -57,6 +61,13 @@ instance Eq Tokenizer where
 instance JavaObjectClass Tokenizer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.string.tokens.Tokenizer"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sep" Tokenizer a where
+    jfieldOf object = object.sep
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "endSep" Tokenizer a where
+    jfieldOf object = object.endSep
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +91,6 @@ newRecord_ = do
 
 initFields_ :: Tokenizer -> IO ()
 initFields_ this = do
-    jset this.sep (javaNull)
     jset this.endSep ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     pure ()
 
@@ -132,12 +142,12 @@ getInsideSep_super object_ a1 = (getInsideSep_impl (javaCast object_ :: Tokenize
 getInsideSep_impl :: Tokenizer -> String -> IO (BasicArrayList.BasicArrayList)
 getInsideSep_impl this string = do
         tokenList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        index <- newIORef (0 :: Int)
-        let size = (Prelude.length string)
-        fix $ \loop -> when ((jget index) < size) $ javaIteration (loop) $ do
+        index <- newIORef =<< jpure (0 :: Int)
+        size <- jpure ((Prelude.length string))
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jget index) < size) $ javaIteration (loop) $ do
             jset index ((jstringIndexOf string (jget (this).sep) (jget index)))
             if ((jget index) /= (Prelude.negate 1)) then do
-                let end = (jstringIndexOf string (jget (this).endSep) ((jget index) + (Prelude.length (jget (this).sep))))
+                end <- jpure ((jstringIndexOf string (jget (this).endSep) ((jget index) + (Prelude.length (jget (this).sep)))))
                 if (end /= (Prelude.negate 1)) then do
                     Control.Monad.void (BasicArrayList.add tokenList (Prelude.take (((end - (((Prelude.length (jget (this).endSep)) - 1)))) - (((jget index) + (Prelude.length (jget (this).sep))))) (Prelude.drop (((jget index) + (Prelude.length (jget (this).sep)))) string)))
                     jset index ((end + (Prelude.length (jget (this).endSep))))
@@ -145,7 +155,7 @@ getInsideSep_impl this string = do
                     pure ()
             else do
                 throwIO JavaBreak
-        pure (tokenList)
+        jpure (tokenList)
 
 
 getTokensFromString :: (JavaObjectClass this_) => this_ -> String -> BasicArrayList.BasicArrayList -> IO (BasicArrayList.BasicArrayList)
@@ -156,9 +166,9 @@ getTokensFromString_super object_ a1 a2 = (getTokensFromString_impl (javaCast ob
 
 getTokensFromString_impl :: Tokenizer -> String -> BasicArrayList.BasicArrayList -> IO (BasicArrayList.BasicArrayList)
 getTokensFromString_impl this string tokenVector = do
-        index <- newIORef (0 :: Int)
-        end <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < (Prelude.length string)) $ javaIteration (loop) $ do
+        index <- newIORef =<< jpure (0 :: Int)
+        end <- newIORef =<< jpure (0 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jget index) < (Prelude.length string)) $ javaIteration (loop) $ do
             jset end ((jstringIndexOf string (jget (this).sep) (jget index)))
             if ((jget end) /= (Prelude.negate 1)) then do
                 Control.Monad.void (BasicArrayList.add tokenVector (Prelude.take (((jget end)) - ((jget index))) (Prelude.drop ((jget index)) string)))
@@ -166,7 +176,7 @@ getTokensFromString_impl this string tokenVector = do
             else do
                 Control.Monad.void (BasicArrayList.add tokenVector (Prelude.take (((Prelude.length string)) - ((jget index))) (Prelude.drop ((jget index)) string)))
                 throwIO JavaBreak
-        pure (tokenVector)
+        jpure (tokenVector)
 
 
 getTokens :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (ABHashtable.ABHashtable)
@@ -178,14 +188,14 @@ getTokens_super object_ a1 = (getTokens_impl (javaCast object_ :: Tokenizer)) a1
 getTokens_impl :: Tokenizer -> BasicArrayList.BasicArrayList -> IO (ABHashtable.ABHashtable)
 getTokens_impl this stringVector = do
         tokenHashtable <- (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
-        string <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        end <- newIORef (0 :: Int)
+        string <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        end <- newIORef =<< jpure (0 :: Int)
         size <- (BasicArrayList.size stringVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset string ((javaCast (jindex ((jget (stringVector).objectArray)) (index)) :: String))
             jset end ((jstringIndexOf (jget string) (jget (this).sep) 0))
             when ((jget end) >= 0) $ do
                 Control.Monad.void (ABHashtable.put tokenHashtable (Prelude.take (((jget end)) - (0)) (Prelude.drop (0) (jget string))) (Prelude.take (((Prelude.length (jget string))) - (((jget end) + 1))) (Prelude.drop (((jget end) + 1)) (jget string))))
-        pure (tokenHashtable)
+        jpure (tokenHashtable)
 
 

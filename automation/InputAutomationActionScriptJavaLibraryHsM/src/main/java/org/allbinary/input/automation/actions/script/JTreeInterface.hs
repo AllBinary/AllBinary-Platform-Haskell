@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.input.automation.actions.script
 module JTreeInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,7 +21,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified JTree -- same package or java.lang
+import qualified JTree -- javax.swing.JTree
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data JTreeInterface = JTreeInterface
@@ -38,6 +42,7 @@ instance Eq JTreeInterface where
 instance JavaObjectClass JTreeInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.JTreeInterface"
 
 fromHeader_ :: JavaHeader -> JTreeInterface
 fromHeader_ header = JTreeInterface header

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.midlet
 module DemoGameMidlet (module DemoGameMidlet, module GameMidlet) where
 
-import GameMidlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isContinue, isContinue_super, isContinue_impl, getHighestLevel, getHighestLevel_super, getHighestLevel_impl, createDemoGameCanvasRunnableInterface, createDemoGameCanvasRunnableInterface_super, createDemoGameCanvasRunnableInterface_impl, createGameCanvasRunnable, createGameCanvasRunnable_super, createGameCanvasRunnable_impl, createGameCanvasRunnableInterface, createGameCanvasRunnableInterface_super, createGameCanvasRunnableInterface_impl, demoSetup, demoSetup_super, demoSetup_impl, postDemoSetup, postDemoSetup_super, postDemoSetup_impl, setDemo, setDemo_super, setDemo_impl, createGame, createGame_super, createGame_impl, isReady, isReady_super, isReady_impl)
+import GameMidlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isContinue, isContinue_super, isContinue_impl, getHighestLevel, getHighestLevel_super, getHighestLevel_impl, createDemoGameCanvasRunnableInterface, createDemoGameCanvasRunnableInterface_super, createDemoGameCanvasRunnableInterface_impl, createGameCanvasRunnable, createGameCanvasRunnable_super, createGameCanvasRunnable_impl, createGameCanvasRunnableInterface, createGameCanvasRunnableInterface_super, createGameCanvasRunnableInterface_impl, demoSetup, demoSetup_super, demoSetup_impl, postDemoSetup, postDemoSetup_super, postDemoSetup_impl, setDemo, setDemo_super, setDemo_impl, createGame, createGame_super, createGame_impl, isReady, isReady_super, isReady_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,11 @@ import qualified CommonStrings -- same package or java.lang
 import qualified ThreadPool -- same package or java.lang
 import qualified ProgressMidlet -- same package or java.lang
 import qualified AllBinaryMidlet -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified GameCanvasRunnableInterface -- org.allbinary.game.displayable.canvas.GameCanvasRunnableInterface
 import qualified AllBinaryGameLayerManager -- org.allbinary.game.layer.AllBinaryGameLayerManager
 import qualified ProgressCanvas -- org.allbinary.graphics.canvas.transition.progress.ProgressCanvas
@@ -50,6 +57,8 @@ import qualified PrimaryThreadPool -- org.allbinary.thread.PrimaryThreadPool
 import qualified NullGameCanvasRunnable -- org.allbinary.game.displayable.canvas.NullGameCanvasRunnable
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified GameMidlet
+
+default (Int, Int64, Double)
 
 data DemoGameMidlet = DemoGameMidlet
     { header_ :: JavaHeader
@@ -68,6 +77,10 @@ instance Eq DemoGameMidlet where
 instance JavaObjectClass DemoGameMidlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.DemoGameMidlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameMidlet.GameMidlet) a => JavaFieldOf.JFieldOf n DemoGameMidlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO DemoGameMidlet
 newRecord_ = do
@@ -117,9 +130,9 @@ isContinue_impl this = do
     javaCatchReturn $ do
         hashtable <- (GameMidlet.getStartStateHashtable this)
         if ((hashtable /= javaNull) && ((jio (ABHashtable.size hashtable)) > 0)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getHighestLevel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -130,7 +143,7 @@ getHighestLevel_super object_ = (getHighestLevel_impl (javaCast object_ :: DemoG
 
 getHighestLevel_impl :: DemoGameMidlet -> IO (Int)
 getHighestLevel_impl this = do
-        pure (1)
+        jpure (1)
 
 
 -- throws Exception
@@ -142,8 +155,8 @@ createDemoGameCanvasRunnableInterface_super object_ = (createDemoGameCanvasRunna
 
 createDemoGameCanvasRunnableInterface_impl :: DemoGameMidlet -> IO (GameCanvasRunnableInterface.GameCanvasRunnableInterface)
 createDemoGameCanvasRunnableInterface_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).nOT_IMPLEMENTED) this (jget ((jget (this).base.base.base.commonStrings)).cREATE))
-        pure ((javaCast NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE :: GameCanvasRunnableInterface.GameCanvasRunnableInterface))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cREATE))
+        jpure ((javaCast NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE :: GameCanvasRunnableInterface.GameCanvasRunnableInterface))
 
 
 -- throws Exception
@@ -155,7 +168,7 @@ createGameCanvasRunnable_super object_ a1 = (createGameCanvasRunnable_impl (java
 
 createGameCanvasRunnable_impl :: DemoGameMidlet -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (GameCanvasRunnableInterface.GameCanvasRunnableInterface)
 createGameCanvasRunnable_impl this allBinaryGameLayerManager = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -201,7 +214,7 @@ setDemo_super object_ = (setDemo_impl (javaCast object_ :: DemoGameMidlet))
 
 setDemo_impl :: DemoGameMidlet -> IO (())
 setDemo_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this "setDemo")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "setDemo")
         progressCanvas <- (ProgressCanvasFactory.getInstance)
         Control.Monad.void (ProgressCanvas.start progressCanvas)
         Control.Monad.void (ThreadPool.runTask ((jio (PrimaryThreadPool.getInstance))) (javaCast (jio (DemoRunnable.new_1 this))))
@@ -217,14 +230,14 @@ createGame_super object_ = (createGame_impl (javaCast object_ :: DemoGameMidlet)
 
 createGame_impl :: DemoGameMidlet -> IO (())
 createGame_impl this = do
-        let cREATE_GAME = "createGame"
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this cREATE_GAME)
+        cREATE_GAME <- jpure ("createGame")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this cREATE_GAME)
         progressCanvas <- (ProgressCanvasFactory.getInstance)
         Control.Monad.void (ProgressCanvas.start progressCanvas)
         hashtable <- (GameMidlet.getStartStateHashtable this)
         Control.Monad.void (GameMidlet.setStartStateHashtable this (jget ((jio (StdUtil.getInstance))).nULL_TABLE))
         Control.Monad.void (ThreadPool.runTask ((jio (PrimaryThreadPool.getInstance))) (javaCast (jio (CreateGameRunnable.new_2 this hashtable))))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eND) this cREATE_GAME)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND) this cREATE_GAME)
         pure ()
 
 
@@ -236,6 +249,6 @@ isReady_super object_ = (isReady_impl (javaCast object_ :: DemoGameMidlet))
 
 isReady_impl :: DemoGameMidlet -> IO (Bool)
 isReady_impl this = do
-        pure (True)
+        jpure (True)
 
 

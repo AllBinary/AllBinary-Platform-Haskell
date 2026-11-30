@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformStoreDocumentFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified WeblisketSession -- org.allbinary.logic.communication.http.request.session.WeblisketSession
 import qualified SearchRequest -- org.allbinary.logic.control.search.SearchRequest
 
+default (Int, Int64, Double)
+
 data TransformStoreDocumentFactory = TransformStoreDocumentFactory
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq TransformStoreDocumentFactory where
 instance JavaObjectClass TransformStoreDocumentFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.data.TransformStoreDocumentFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,14 +90,22 @@ init_ this = do
 
 
 -- throws Exception
-getInstance :: PageContext.PageContext -> WeblisketSession.WeblisketSession -> IO (TransformDocumentInterface.TransformDocumentInterface)
-getInstance pageContext weblisketSession = do
-        pure ((javaCast (jio (TransformStoreDocument.new_2 pageContext weblisketSession)) :: TransformDocumentInterface.TransformDocumentInterface))
+getInstance_j2 :: PageContext.PageContext -> WeblisketSession.WeblisketSession -> IO (TransformDocumentInterface.TransformDocumentInterface)
+getInstance_j2 pageContext weblisketSession = do
+        jpure ((javaCast (jio (TransformStoreDocument.new_2 pageContext weblisketSession)) :: TransformDocumentInterface.TransformDocumentInterface))
 
 
 -- throws Exception
-getInstance_1 :: SearchRequest.SearchRequest -> IO (TransformDocumentInterface.TransformDocumentInterface)
-getInstance_1 searchRequest = do
-        pure ((javaCast (jio (TransformStoreDocument.new_1 searchRequest)) :: TransformDocumentInterface.TransformDocumentInterface))
+getInstance_j1 :: SearchRequest.SearchRequest -> IO (TransformDocumentInterface.TransformDocumentInterface)
+getInstance_j1 searchRequest = do
+        jpure ((javaCast (jio (TransformStoreDocument.new_1 searchRequest)) :: TransformDocumentInterface.TransformDocumentInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformStoreDocumentFactory_getInstance f_ where
+    getInstance :: f_
+instance (a1 ~ (PageContext.PageContext), a2 ~ (WeblisketSession.WeblisketSession), r_ ~ (TransformDocumentInterface.TransformDocumentInterface)) => JArity_TransformStoreDocumentFactory_getInstance (a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
+instance (a1 ~ (SearchRequest.SearchRequest), r_ ~ (TransformDocumentInterface.TransformDocumentInterface)) => JArity_TransformStoreDocumentFactory_getInstance (a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

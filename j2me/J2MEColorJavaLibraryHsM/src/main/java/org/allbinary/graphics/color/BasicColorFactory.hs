@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicColorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data BasicColorFactory = BasicColorFactory
     { header_ :: JavaHeader
@@ -83,6 +87,94 @@ instance Eq BasicColorFactory where
 instance JavaObjectClass BasicColorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.BasicColorFactory"
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "nULL_COLOR" BasicColorFactory a where
+    jfieldOf object = object.nULL_COLOR
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "tAN" BasicColorFactory a where
+    jfieldOf object = object.tAN
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "sKIN_PINK" BasicColorFactory a where
+    jfieldOf object = object.sKIN_PINK
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "rED" BasicColorFactory a where
+    jfieldOf object = object.rED
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "lIGHT_RED" BasicColorFactory a where
+    jfieldOf object = object.lIGHT_RED
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "dARK_GREEN" BasicColorFactory a where
+    jfieldOf object = object.dARK_GREEN
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "gREEN" BasicColorFactory a where
+    jfieldOf object = object.gREEN
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "lIGHT_GREEN" BasicColorFactory a where
+    jfieldOf object = object.lIGHT_GREEN
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "pURPLE" BasicColorFactory a where
+    jfieldOf object = object.pURPLE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "bLUE" BasicColorFactory a where
+    jfieldOf object = object.bLUE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "lIGHT_BLUE" BasicColorFactory a where
+    jfieldOf object = object.lIGHT_BLUE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "vERY_LIGHT_BLUE" BasicColorFactory a where
+    jfieldOf object = object.vERY_LIGHT_BLUE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "pUCE" BasicColorFactory a where
+    jfieldOf object = object.pUCE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "aQUA" BasicColorFactory a where
+    jfieldOf object = object.aQUA
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "yELLOW" BasicColorFactory a where
+    jfieldOf object = object.yELLOW
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "pINK" BasicColorFactory a where
+    jfieldOf object = object.pINK
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "bLACK" BasicColorFactory a where
+    jfieldOf object = object.bLACK
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "gREY" BasicColorFactory a where
+    jfieldOf object = object.gREY
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "lIGHT_GREY" BasicColorFactory a where
+    jfieldOf object = object.lIGHT_GREY
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "dARK_GREY" BasicColorFactory a where
+    jfieldOf object = object.dARK_GREY
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "oRANGE" BasicColorFactory a where
+    jfieldOf object = object.oRANGE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "bROWN" BasicColorFactory a where
+    jfieldOf object = object.bROWN
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "wHITE" BasicColorFactory a where
+    jfieldOf object = object.wHITE
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "tRANSPARENT_COLOR" BasicColorFactory a where
+    jfieldOf object = object.tRANSPARENT_COLOR
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "tRANSPARENT_GREY" BasicColorFactory a where
+    jfieldOf object = object.tRANSPARENT_GREY
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "tRANSPARENT_BLACK" BasicColorFactory a where
+    jfieldOf object = object.tRANSPARENT_BLACK
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "tRANSPARENT_RED" BasicColorFactory a where
+    jfieldOf object = object.tRANSPARENT_RED
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "cLEAR_COLOR" BasicColorFactory a where
+    jfieldOf object = object.cLEAR_COLOR
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "bORDER_COLOR" BasicColorFactory a where
+    jfieldOf object = object.bORDER_COLOR
 
 instance_ :: BasicColorFactory
 {-# NOINLINE instance_ #-}
@@ -180,7 +272,7 @@ init_ this = do
 
 getInstance :: IO (BasicColorFactory)
 getInstance = do
-        pure (BasicColorFactory.instance_)
+        jpure (BasicColorFactory.instance_)
 
 
 createInstance :: (JavaObjectClass this_) => this_ -> Int -> IO (BasicColor.BasicColor)
@@ -224,7 +316,7 @@ createInstanceARGB_super object_ a1 a2 a3 a4 a5 = (createInstanceARGB_impl (java
 
 createInstanceARGB_impl :: BasicColorFactory -> Int -> Int -> Int -> Int -> String -> IO (BasicColor.BasicColor)
 createInstanceARGB_impl this alphaValue r g b name = do
-        let aLPHA_MASK = 0xFF000000
+        aLPHA_MASK <- jpure (0xFF000000)
         (BasicColor.new_3 alphaValue (((((((alphaValue `Data.Bits.shiftL` 24)) Data.Bits..&. aLPHA_MASK)) + ((((r `Data.Bits.shiftL` 16)) Data.Bits..&. 0x00FF0000))) + ((((g `Data.Bits.shiftL` 8)) Data.Bits..&. 0x0000FF00))) + ((b Data.Bits..&. 0x000000FF))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

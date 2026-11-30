@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.gui
 module ImageToolJFrame (module ImageToolJFrame, module JFrame) where
 
-import JFrame hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initComponents, initComponents_super, initComponents_impl, createStripImageJMenuItemActionPerformed, createStripImageJMenuItemActionPerformed_super, createStripImageJMenuItemActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, processingJMenuActionPerformed, processingJMenuActionPerformed_super, processingJMenuActionPerformed_impl, openImageJMenuItemActionPerformed, openImageJMenuItemActionPerformed_super, openImageJMenuItemActionPerformed_impl, onFiles, onFiles_super, onFiles_impl, fileJMenuActionPerformed, fileJMenuActionPerformed_super, fileJMenuActionPerformed_impl, analyzeJMenuItemActionPerformed, analyzeJMenuItemActionPerformed_super, analyzeJMenuItemActionPerformed_impl, generateRotationSpriteJMenuItemActionPerformed, generateRotationSpriteJMenuItemActionPerformed_super, generateRotationSpriteJMenuItemActionPerformed_impl, generateSpriteSplitterMenuItemActionPerformed, generateSpriteSplitterMenuItemActionPerformed_super, generateSpriteSplitterMenuItemActionPerformed_impl, generateRotationMenuItemActionPerformed, generateRotationMenuItemActionPerformed_super, generateRotationMenuItemActionPerformed_impl, scaleImagesJMenuItemActionPerformed, scaleImagesJMenuItemActionPerformed_super, scaleImagesJMenuItemActionPerformed_impl, createIconsJMenuItemActionPerformed, createIconsJMenuItemActionPerformed_super, createIconsJMenuItemActionPerformed_impl, canvasImagesJMenuItemActionPerformed, canvasImagesJMenuItemActionPerformed_super, canvasImagesJMenuItemActionPerformed_impl, generateMirrorSpriteMenuItemActionPerformed, generateMirrorSpriteMenuItemActionPerformed_super, generateMirrorSpriteMenuItemActionPerformed_impl, mirrorJMenuItemActionPerformed, mirrorJMenuItemActionPerformed_super, mirrorJMenuItemActionPerformed_impl, getColorRangeInterface, getColorRangeInterface_super, getColorRangeInterface_impl, getMaxBlueJTextField, getMaxBlueJTextField_super, getMaxBlueJTextField_impl, setMaxBlueJTextField, setMaxBlueJTextField_super, setMaxBlueJTextField_impl, getMaxGreenJTextField, getMaxGreenJTextField_super, getMaxGreenJTextField_impl, setMaxGreenJTextField, setMaxGreenJTextField_super, setMaxGreenJTextField_impl, getMaxRedJTextField, getMaxRedJTextField_super, getMaxRedJTextField_impl, setMaxRedJTextField, setMaxRedJTextField_super, setMaxRedJTextField_impl, getMinBlueJTextField, getMinBlueJTextField_super, getMinBlueJTextField_impl, setMinBlueJTextField, setMinBlueJTextField_super, setMinBlueJTextField_impl, getMinGreenJTextField, getMinGreenJTextField_super, getMinGreenJTextField_impl, setMinGreenJTextField, setMinGreenJTextField_super, setMinGreenJTextField_impl, getMinRedJTextField, getMinRedJTextField_super, getMinRedJTextField_impl, setMinRedJTextField, setMinRedJTextField_super, setMinRedJTextField_impl, logUtil, commonStrings, imageProcessorInputCompositeInterface, fileJDialog, imageProcessorInput, analysisActionJDialog, analyzeJMenuItem, blueJLabel, colorRangeJLabel, createStripImageJMenuItem, fileJMenu, generateSpriteSplitterMenuItem, generateRotationMenuItem, generateMirrorSpriteMenuItem, generateRotationSpriteJMenuItem, greenJLabel, jPanel1, mainJMenuBar, maxBlueJTextField, maxGreenJTextField, maxJLabel, maxRedJTextField, minBlueJTextField, minGreenJTextField, minJLabel, minRedJTextField, mirrorJMenuItem, okJButton, openImageJMenuItem, processingJMenu, redJLabel, scaleImagesJMenuItem, canvasImagesJMenuItem, createIconImagesJMenuItem, titleJLabel)
+import JFrame hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initComponents, initComponents_super, initComponents_impl, createStripImageJMenuItemActionPerformed, createStripImageJMenuItemActionPerformed_super, createStripImageJMenuItemActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, processingJMenuActionPerformed, processingJMenuActionPerformed_super, processingJMenuActionPerformed_impl, openImageJMenuItemActionPerformed, openImageJMenuItemActionPerformed_super, openImageJMenuItemActionPerformed_impl, onFiles, onFiles_super, onFiles_impl, fileJMenuActionPerformed, fileJMenuActionPerformed_super, fileJMenuActionPerformed_impl, analyzeJMenuItemActionPerformed, analyzeJMenuItemActionPerformed_super, analyzeJMenuItemActionPerformed_impl, generateRotationSpriteJMenuItemActionPerformed, generateRotationSpriteJMenuItemActionPerformed_super, generateRotationSpriteJMenuItemActionPerformed_impl, generateSpriteSplitterMenuItemActionPerformed, generateSpriteSplitterMenuItemActionPerformed_super, generateSpriteSplitterMenuItemActionPerformed_impl, generateRotationMenuItemActionPerformed, generateRotationMenuItemActionPerformed_super, generateRotationMenuItemActionPerformed_impl, scaleImagesJMenuItemActionPerformed, scaleImagesJMenuItemActionPerformed_super, scaleImagesJMenuItemActionPerformed_impl, createIconsJMenuItemActionPerformed, createIconsJMenuItemActionPerformed_super, createIconsJMenuItemActionPerformed_impl, canvasImagesJMenuItemActionPerformed, canvasImagesJMenuItemActionPerformed_super, canvasImagesJMenuItemActionPerformed_impl, generateMirrorSpriteMenuItemActionPerformed, generateMirrorSpriteMenuItemActionPerformed_super, generateMirrorSpriteMenuItemActionPerformed_impl, mirrorJMenuItemActionPerformed, mirrorJMenuItemActionPerformed_super, mirrorJMenuItemActionPerformed_impl, getColorRangeInterface, getColorRangeInterface_super, getColorRangeInterface_impl, getMaxBlueJTextField, getMaxBlueJTextField_super, getMaxBlueJTextField_impl, setMaxBlueJTextField, setMaxBlueJTextField_super, setMaxBlueJTextField_impl, getMaxGreenJTextField, getMaxGreenJTextField_super, getMaxGreenJTextField_impl, setMaxGreenJTextField, setMaxGreenJTextField_super, setMaxGreenJTextField_impl, getMaxRedJTextField, getMaxRedJTextField_super, getMaxRedJTextField_impl, setMaxRedJTextField, setMaxRedJTextField_super, setMaxRedJTextField_impl, getMinBlueJTextField, getMinBlueJTextField_super, getMinBlueJTextField_impl, setMinBlueJTextField, setMinBlueJTextField_super, setMinBlueJTextField_impl, getMinGreenJTextField, getMinGreenJTextField_super, getMinGreenJTextField_impl, setMinGreenJTextField, setMinGreenJTextField_super, setMinGreenJTextField_impl, getMinRedJTextField, getMinRedJTextField_super, getMinRedJTextField_impl, setMinRedJTextField, setMinRedJTextField_super, setMinRedJTextField_impl, logUtil, commonStrings, imageProcessorInputCompositeInterface, fileJDialog, imageProcessorInput, analysisActionJDialog, analyzeJMenuItem, blueJLabel, colorRangeJLabel, createStripImageJMenuItem, fileJMenu, generateSpriteSplitterMenuItem, generateRotationMenuItem, generateMirrorSpriteMenuItem, generateRotationSpriteJMenuItem, greenJLabel, jPanel1, mainJMenuBar, maxBlueJTextField, maxGreenJTextField, maxJLabel, maxRedJTextField, minBlueJTextField, minGreenJTextField, minJLabel, minRedJTextField, mirrorJMenuItem, okJButton, openImageJMenuItem, processingJMenu, redJLabel, scaleImagesJMenuItem, canvasImagesJMenuItem, createIconImagesJMenuItem, titleJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,19 +34,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified JDialog -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JPanel -- same package or java.lang
-import qualified JMenuBar -- same package or java.lang
-import qualified JMenu -- same package or java.lang
-import qualified JMenuItem -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
 import qualified GroupLayout -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
+import qualified LayoutStyle -- same package or java.lang
 import qualified ImageUnifierJPanel -- same package or java.lang
 import qualified ImageAnalysisResultsJPanel -- same package or java.lang
 import qualified RotationSpriteImageJPanel -- same package or java.lang
@@ -71,7 +62,22 @@ import qualified ImageAnalysis -- org.allbinary.media.image.analysis.ImageAnalys
 import qualified ImageAnalysisResults -- org.allbinary.media.image.analysis.ImageAnalysisResults
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
-import qualified JFrame
+import qualified Dimension -- java.awt.Dimension
+import qualified GridLayout -- java.awt.GridLayout
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified JButton -- javax.swing.JButton
+import qualified JDialog -- javax.swing.JDialog
+import qualified JFrame -- javax.swing.JFrame
+import qualified JLabel -- javax.swing.JLabel
+import qualified JMenu -- javax.swing.JMenu
+import qualified JMenuBar -- javax.swing.JMenuBar
+import qualified JMenuItem -- javax.swing.JMenuItem
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
+import qualified WindowConstants -- javax.swing.WindowConstants
+
+default (Int, Int64, Double)
 
 -- implements FileJDialogListenerInterface
 data ImageToolJFrame = ImageToolJFrame
@@ -125,6 +131,112 @@ instance Eq ImageToolJFrame where
 instance JavaObjectClass ImageToolJFrame where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.gui.ImageToolJFrame"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JFrame.JFrame) a => JavaFieldOf.JFieldOf n ImageToolJFrame a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageToolJFrame a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageToolJFrame a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (FileJDialog.FileJDialog)) => JavaFieldOf.JFieldOf "fileJDialog" ImageToolJFrame a where
+    jfieldOf object = object.fileJDialog
+
+instance (a ~ (ImageProcessorInput.ImageProcessorInput)) => JavaFieldOf.JFieldOf "imageProcessorInput" ImageToolJFrame a where
+    jfieldOf object = object.imageProcessorInput
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "analysisActionJDialog" ImageToolJFrame a where
+    jfieldOf object = object.analysisActionJDialog
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "analyzeJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.analyzeJMenuItem
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "blueJLabel" ImageToolJFrame a where
+    jfieldOf object = object.blueJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "colorRangeJLabel" ImageToolJFrame a where
+    jfieldOf object = object.colorRangeJLabel
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "createStripImageJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.createStripImageJMenuItem
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "fileJMenu" ImageToolJFrame a where
+    jfieldOf object = object.fileJMenu
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "generateSpriteSplitterMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.generateSpriteSplitterMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "generateRotationMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.generateRotationMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "generateMirrorSpriteMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.generateMirrorSpriteMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "generateRotationSpriteJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.generateRotationSpriteJMenuItem
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "greenJLabel" ImageToolJFrame a where
+    jfieldOf object = object.greenJLabel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel1" ImageToolJFrame a where
+    jfieldOf object = object.jPanel1
+
+instance (a ~ (JMenuBar.JMenuBar)) => JavaFieldOf.JFieldOf "mainJMenuBar" ImageToolJFrame a where
+    jfieldOf object = object.mainJMenuBar
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "maxBlueJTextField" ImageToolJFrame a where
+    jfieldOf object = object.maxBlueJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "maxGreenJTextField" ImageToolJFrame a where
+    jfieldOf object = object.maxGreenJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "maxJLabel" ImageToolJFrame a where
+    jfieldOf object = object.maxJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "maxRedJTextField" ImageToolJFrame a where
+    jfieldOf object = object.maxRedJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "minBlueJTextField" ImageToolJFrame a where
+    jfieldOf object = object.minBlueJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "minGreenJTextField" ImageToolJFrame a where
+    jfieldOf object = object.minGreenJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "minJLabel" ImageToolJFrame a where
+    jfieldOf object = object.minJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "minRedJTextField" ImageToolJFrame a where
+    jfieldOf object = object.minRedJTextField
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "mirrorJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.mirrorJMenuItem
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okJButton" ImageToolJFrame a where
+    jfieldOf object = object.okJButton
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "openImageJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.openImageJMenuItem
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "processingJMenu" ImageToolJFrame a where
+    jfieldOf object = object.processingJMenu
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "redJLabel" ImageToolJFrame a where
+    jfieldOf object = object.redJLabel
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "scaleImagesJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.scaleImagesJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "canvasImagesJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.canvasImagesJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "createIconImagesJMenuItem" ImageToolJFrame a where
+    jfieldOf object = object.createIconImagesJMenuItem
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "titleJLabel" ImageToolJFrame a where
+    jfieldOf object = object.titleJLabel
 
 imageProcessorInputCompositeInterface :: IORef (ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface)
 {-# NOINLINE imageProcessorInputCompositeInterface #-}
@@ -206,38 +318,6 @@ initFields_ :: ImageToolJFrame -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.fileJDialog (javaNull)
-    jset this.imageProcessorInput (javaNull)
-    jset this.analysisActionJDialog (javaNull)
-    jset this.analyzeJMenuItem (javaNull)
-    jset this.blueJLabel (javaNull)
-    jset this.colorRangeJLabel (javaNull)
-    jset this.createStripImageJMenuItem (javaNull)
-    jset this.fileJMenu (javaNull)
-    jset this.generateSpriteSplitterMenuItem (javaNull)
-    jset this.generateRotationMenuItem (javaNull)
-    jset this.generateMirrorSpriteMenuItem (javaNull)
-    jset this.generateRotationSpriteJMenuItem (javaNull)
-    jset this.greenJLabel (javaNull)
-    jset this.jPanel1 (javaNull)
-    jset this.mainJMenuBar (javaNull)
-    jset this.maxBlueJTextField (javaNull)
-    jset this.maxGreenJTextField (javaNull)
-    jset this.maxJLabel (javaNull)
-    jset this.maxRedJTextField (javaNull)
-    jset this.minBlueJTextField (javaNull)
-    jset this.minGreenJTextField (javaNull)
-    jset this.minJLabel (javaNull)
-    jset this.minRedJTextField (javaNull)
-    jset this.mirrorJMenuItem (javaNull)
-    jset this.okJButton (javaNull)
-    jset this.openImageJMenuItem (javaNull)
-    jset this.processingJMenu (javaNull)
-    jset this.redJLabel (javaNull)
-    jset this.scaleImagesJMenuItem (javaNull)
-    jset this.canvasImagesJMenuItem (javaNull)
-    jset this.createIconImagesJMenuItem (javaNull)
-    jset this.titleJLabel (javaNull)
     pure ()
 
 new_ :: IO ImageToolJFrame
@@ -345,9 +425,9 @@ initComponents_impl this = do
         Control.Monad.void (JButton.addActionListener ((jget (this).okJButton)) (jio (ActionListener.new_ >>= anonymousImageToolJFrame0_ this)))
         analysisActionJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).analysisActionJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).analysisActionJDialog))))) analysisActionJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup analysisActionJDialogLayout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout)))))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jget this.blueJLabel)))) (jget this.greenJLabel)))) (jget this.redJLabel)))) (jget this.colorRangeJLabel)))))) 29 29 29))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING) (jget this.minJLabel) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) 58 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING) False))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jget this.minBlueJTextField)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jget this.minGreenJTextField)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jget this.minRedJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) 42 (Prelude.maxBound :: Int16)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jget this.okJButton)))))))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING) False))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jget this.maxRedJTextField)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) 1 1 1))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jget this.maxBlueJTextField)))) (jget this.maxGreenJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) 43 (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))))))))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED) 17 (Prelude.maxBound :: Int16)))))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING) (jget this.maxJLabel) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) 61 (Prelude.maxBound :: Int16))))))))))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jget this.titleJLabel)))) 25 25 25)))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup analysisActionJDialogLayout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jget this.titleJLabel)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).bASELINE)))) (jget this.minJLabel)))) (jget this.colorRangeJLabel)))) (jget this.maxJLabel)))))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING)))) (jget this.redJLabel)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).bASELINE)))) (jget this.minRedJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget this.maxRedJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))))))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING)))) (jget this.greenJLabel)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).bASELINE)))) (jget this.minGreenJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget this.maxGreenJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))))))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING)))) (jget this.blueJLabel)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).bASELINE)))) (jget this.minBlueJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget this.maxBlueJTextField) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))))))) 16 16 16))) (jget this.okJButton)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (JFrame.setDefaultCloseOperation this (jget ((jget (javax.swing).windowConstants)).eXIT_ON_CLOSE))
+        Control.Monad.void (GroupLayout.setHorizontalGroup analysisActionJDialogLayout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.lEADING)))) (jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout)))))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.lEADING)))) (jget this.blueJLabel)))) (jget this.greenJLabel)))) (jget this.redJLabel)))) (jget this.colorRangeJLabel)))))) 29 29 29))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.lEADING)))) (GroupLayout.tRAILING) (jget this.minJLabel) (GroupLayout.dEFAULT_SIZE) 58 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.tRAILING) False))) (GroupLayout.lEADING) (jget this.minBlueJTextField)))) (GroupLayout.lEADING) (jget this.minGreenJTextField)))) (GroupLayout.lEADING) (jget this.minRedJTextField) (GroupLayout.dEFAULT_SIZE) 42 (Prelude.maxBound :: Int16)))) (GroupLayout.lEADING) (jget this.okJButton)))))))) (LayoutStyle.rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.tRAILING)))) (GroupLayout.lEADING) (jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.tRAILING) False))) (GroupLayout.lEADING) (jget this.maxRedJTextField)))) (GroupLayout.lEADING) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) 1 1 1))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.lEADING)))) (jget this.maxBlueJTextField)))) (jget this.maxGreenJTextField) (GroupLayout.pREFERRED_SIZE) 43 (GroupLayout.pREFERRED_SIZE)))))))))) (LayoutStyle.rELATED) 17 (Prelude.maxBound :: Int16)))))) (GroupLayout.lEADING) (jget this.maxJLabel) (GroupLayout.dEFAULT_SIZE) 61 (Prelude.maxBound :: Int16))))))))))) (GroupLayout.tRAILING) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jget this.titleJLabel)))) 25 25 25)))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup analysisActionJDialogLayout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup analysisActionJDialogLayout))) (jget this.titleJLabel)))) (LayoutStyle.rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.bASELINE)))) (jget this.minJLabel)))) (jget this.colorRangeJLabel)))) (jget this.maxJLabel)))))) (LayoutStyle.rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.tRAILING)))) (jget this.redJLabel)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.bASELINE)))) (jget this.minRedJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.maxRedJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))))) (LayoutStyle.rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.tRAILING)))) (jget this.greenJLabel)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.bASELINE)))) (jget this.minGreenJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.maxGreenJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))))) (LayoutStyle.rELATED)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.tRAILING)))) (jget this.blueJLabel)))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup analysisActionJDialogLayout (GroupLayout.bASELINE)))) (jget this.minBlueJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.maxBlueJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))))) 16 16 16))) (jget this.okJButton)))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (JFrame.setDefaultCloseOperation this (WindowConstants.eXIT_ON_CLOSE))
         Control.Monad.void (setLayout ((jio (JFrame.getContentPane this))) (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel1)) (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).jPanel1))
@@ -403,14 +483,14 @@ createStripImageJMenuItemActionPerformed_super object_ a1 = (createStripImageJMe
 
 createStripImageJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 createStripImageJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "createStripImageJMenuItemActionPerformed" e)
             ) $ do
             imageUnifierJPanel <- (ImageUnifierJPanel.new_1 (jget (this).imageProcessorInput))
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) imageUnifierJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast imageUnifierJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast imageUnifierJPanel))
         pure ()
 
 
@@ -422,7 +502,7 @@ okJButtonActionPerformed_super object_ a1 = (okJButtonActionPerformed_impl (java
 
 okJButtonActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 okJButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "okJButtonActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "okJButtonActionPerformed")
@@ -454,7 +534,7 @@ openImageJMenuItemActionPerformed_super object_ a1 = (openImageJMenuItemActionPe
 
 openImageJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 openImageJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "openImageJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "openImageJMenuItemActionPerformed")
@@ -470,12 +550,12 @@ onFiles_super object_ a1 = (onFiles_impl (javaCast object_ :: ImageToolJFrame)) 
 
 onFiles_impl :: ImageToolJFrame -> JavaArray (File.File) -> IO (())
 onFiles_impl this files = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "onFiles" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("Reading " ++ javaToString (jlength files)) ++ " files.") this "onFiles")
             Control.Monad.void (Arrays.sort files (jio (jnewInterfaceObject Comparator.registerInterface_ Comparator.fromHeader_ >>= anonymousImageToolJFrame14_ this)))
-            let bufferedImageArray = (jnewArray ((jlength files)) javaNull)
+            bufferedImageArray <- jpure ((jnewArray ((jlength files)) javaNull))
             forM_ [0 .. (jlength files) - 1] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (ImageIO.read (jindex files (index)))
                 jsetIndex bufferedImageArray (index) (assignedValue)
@@ -508,7 +588,7 @@ analyzeJMenuItemActionPerformed_super object_ a1 = (analyzeJMenuItemActionPerfor
 
 analyzeJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 analyzeJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "analyzeJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "analyzeJMenuItemActionPerformed")
@@ -524,7 +604,7 @@ generateRotationSpriteJMenuItemActionPerformed_super object_ a1 = (generateRotat
 
 generateRotationSpriteJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 generateRotationSpriteJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "generateRotationSpriteJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "generateRotationSpriteJMenuItemActionPerformed")
@@ -532,7 +612,7 @@ generateRotationSpriteJMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) spriteImageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast spriteImageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast spriteImageJPanel))
         pure ()
 
 
@@ -544,7 +624,7 @@ generateSpriteSplitterMenuItemActionPerformed_super object_ a1 = (generateSprite
 
 generateSpriteSplitterMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 generateSpriteSplitterMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "generateRotationMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "generateRotationSpriteJMenuItemActionPerformed")
@@ -552,7 +632,7 @@ generateSpriteSplitterMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) imageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast imageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast imageJPanel))
         pure ()
 
 
@@ -564,7 +644,7 @@ generateRotationMenuItemActionPerformed_super object_ a1 = (generateRotationMenu
 
 generateRotationMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 generateRotationMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "generateRotationMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "generateRotationSpriteJMenuItemActionPerformed")
@@ -572,7 +652,7 @@ generateRotationMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) rotationImageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast rotationImageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast rotationImageJPanel))
         pure ()
 
 
@@ -584,7 +664,7 @@ scaleImagesJMenuItemActionPerformed_super object_ a1 = (scaleImagesJMenuItemActi
 
 scaleImagesJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 scaleImagesJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "scaleImagesJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "scaleImagesJMenuItemActionPerformed")
@@ -592,7 +672,7 @@ scaleImagesJMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) resizeImageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast resizeImageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast resizeImageJPanel))
         pure ()
 
 
@@ -604,7 +684,7 @@ createIconsJMenuItemActionPerformed_super object_ a1 = (createIconsJMenuItemActi
 
 createIconsJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 createIconsJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "scaleImagesJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "createIconsJMenuItemActionPerformed")
@@ -612,7 +692,7 @@ createIconsJMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) createIconImagesJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast createIconImagesJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast createIconImagesJPanel))
         pure ()
 
 
@@ -624,7 +704,7 @@ canvasImagesJMenuItemActionPerformed_super object_ a1 = (canvasImagesJMenuItemAc
 
 canvasImagesJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 canvasImagesJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "scaleImagesJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "canvasImagesJMenuItemActionPerformed")
@@ -632,7 +712,7 @@ canvasImagesJMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) resizeImageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast resizeImageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast resizeImageJPanel))
         pure ()
 
 
@@ -644,7 +724,7 @@ generateMirrorSpriteMenuItemActionPerformed_super object_ a1 = (generateMirrorSp
 
 generateMirrorSpriteMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 generateMirrorSpriteMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "generateMirrorSpriteJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "generateMirrorSpriteJMenuItemActionPerformed")
@@ -652,7 +732,7 @@ generateMirrorSpriteMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) spriteImageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast spriteImageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast spriteImageJPanel))
         pure ()
 
 
@@ -664,7 +744,7 @@ mirrorJMenuItemActionPerformed_super object_ a1 = (mirrorJMenuItemActionPerforme
 
 mirrorJMenuItemActionPerformed_impl :: ImageToolJFrame -> ActionEvent.ActionEvent -> IO (())
 mirrorJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "generateMirrorJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "generateMirrorJMenuItemActionPerformed")
@@ -672,7 +752,7 @@ mirrorJMenuItemActionPerformed_impl this evt = do
             Control.Monad.void (JPanel.removeAll ((jget (this).jPanel1)))
             Control.Monad.void (JPanel.add ((jget (this).jPanel1)) mirrorImageJPanel)
             Control.Monad.void (JPanel.updateUI ((jget (this).jPanel1)))
-            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast mirrorImageJPanel :: ImageProcessorInputCompositeInterface.ImageProcessorInputCompositeInterface))
+            jset ImageToolJFrame.imageProcessorInputCompositeInterface ((javaCast mirrorImageJPanel))
         pure ()
 
 
@@ -684,14 +764,14 @@ getColorRangeInterface_super object_ = (getColorRangeInterface_impl (javaCast ob
 
 getColorRangeInterface_impl :: ImageToolJFrame -> IO (ColorRangeInterface.ColorRangeInterface)
 getColorRangeInterface_impl this = do
-        let colorRangeInterface = (javaCast (jio (ColorRange.new_)) :: ColorRangeInterface.ColorRangeInterface)
+        colorRangeInterface <- jpure ((javaCast (jio (ColorRange.new_)) :: ColorRangeInterface.ColorRangeInterface))
         Control.Monad.void (ColorRangeInterface.setMinRed colorRangeInterface (Prelude.fromIntegral ((jio (JTextField.getText ((jio (ImageToolJFrame.getMinRedJTextField this)))))) :: Int))
         Control.Monad.void (ColorRangeInterface.setMaxRed colorRangeInterface (Prelude.fromIntegral ((jio (JTextField.getText ((jio (ImageToolJFrame.getMaxRedJTextField this)))))) :: Int))
         Control.Monad.void (ColorRangeInterface.setMinGreen colorRangeInterface (Prelude.fromIntegral ((jio (JTextField.getText ((jio (ImageToolJFrame.getMinGreenJTextField this)))))) :: Int))
         Control.Monad.void (ColorRangeInterface.setMaxGreen colorRangeInterface (Prelude.fromIntegral ((jio (JTextField.getText ((jio (ImageToolJFrame.getMaxGreenJTextField this)))))) :: Int))
         Control.Monad.void (ColorRangeInterface.setMinBlue colorRangeInterface (Prelude.fromIntegral ((jio (JTextField.getText ((jio (ImageToolJFrame.getMinBlueJTextField this)))))) :: Int))
         Control.Monad.void (ColorRangeInterface.setMaxBlue colorRangeInterface (Prelude.fromIntegral ((jio (JTextField.getText ((jio (ImageToolJFrame.getMaxBlueJTextField this)))))) :: Int))
-        pure (colorRangeInterface)
+        jpure (colorRangeInterface)
 
 
 getMaxBlueJTextField :: (JavaObjectClass this_) => this_ -> IO (JTextField.JTextField)
@@ -702,7 +782,7 @@ getMaxBlueJTextField_super object_ = (getMaxBlueJTextField_impl (javaCast object
 
 getMaxBlueJTextField_impl :: ImageToolJFrame -> IO (JTextField.JTextField)
 getMaxBlueJTextField_impl this = do
-        pure ((jget (this).maxBlueJTextField))
+        jpure ((jget (this).maxBlueJTextField))
 
 
 setMaxBlueJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -725,7 +805,7 @@ getMaxGreenJTextField_super object_ = (getMaxGreenJTextField_impl (javaCast obje
 
 getMaxGreenJTextField_impl :: ImageToolJFrame -> IO (JTextField.JTextField)
 getMaxGreenJTextField_impl this = do
-        pure ((jget (this).maxGreenJTextField))
+        jpure ((jget (this).maxGreenJTextField))
 
 
 setMaxGreenJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -748,7 +828,7 @@ getMaxRedJTextField_super object_ = (getMaxRedJTextField_impl (javaCast object_ 
 
 getMaxRedJTextField_impl :: ImageToolJFrame -> IO (JTextField.JTextField)
 getMaxRedJTextField_impl this = do
-        pure ((jget (this).maxRedJTextField))
+        jpure ((jget (this).maxRedJTextField))
 
 
 setMaxRedJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -771,7 +851,7 @@ getMinBlueJTextField_super object_ = (getMinBlueJTextField_impl (javaCast object
 
 getMinBlueJTextField_impl :: ImageToolJFrame -> IO (JTextField.JTextField)
 getMinBlueJTextField_impl this = do
-        pure ((jget (this).minBlueJTextField))
+        jpure ((jget (this).minBlueJTextField))
 
 
 setMinBlueJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -794,7 +874,7 @@ getMinGreenJTextField_super object_ = (getMinGreenJTextField_impl (javaCast obje
 
 getMinGreenJTextField_impl :: ImageToolJFrame -> IO (JTextField.JTextField)
 getMinGreenJTextField_impl this = do
-        pure ((jget (this).minGreenJTextField))
+        jpure ((jget (this).minGreenJTextField))
 
 
 setMinGreenJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -817,7 +897,7 @@ getMinRedJTextField_super object_ = (getMinRedJTextField_impl (javaCast object_ 
 
 getMinRedJTextField_impl :: ImageToolJFrame -> IO (JTextField.JTextField)
 getMinRedJTextField_impl this = do
-        pure ((jget (this).minRedJTextField))
+        jpure ((jget (this).minRedJTextField))
 
 
 setMinRedJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -979,21 +1059,23 @@ anonymousImageToolJFrame14_ (this :: ImageToolJFrame) (anonymous_ :: Comparator.
     pure anonymous_
 
 anonymousImageToolJFrame14_compare (this :: ImageToolJFrame) (anonymous_ :: Comparator.Comparator) (file1 :: File.File) (file2 :: File.File) = ( do
+                javaCatchReturn $ do
                     fileNameIndexValue1 <- (anonymousImageToolJFrame14_extractIndexNumberIfAnyFromFileName this anonymous_ (jio (File.getName file1)))
                     fileNameIndexValue2 <- (anonymousImageToolJFrame14_extractIndexNumberIfAnyFromFileName this anonymous_ (jio (File.getName file2)))
-                    pure ((fileNameIndexValue1 - fileNameIndexValue2))
+                    javaReturn ((fileNameIndexValue1 - fileNameIndexValue2))
  ) :: IO (Int)
 
 anonymousImageToolJFrame14_extractIndexNumberIfAnyFromFileName (this :: ImageToolJFrame) (anonymous_ :: Comparator.Comparator) (name :: String) = ( do
-                    i <- newIORef (0 :: Int)
-                    handle (\(e :: JavaException) -> do
+                javaCatchReturn $ do
+                    i <- newIORef =<< jpure (0 :: Int)
+                    Control.Exception.handle (\(e :: JavaException) -> do
                         jset i (0)
                         ) $ do
-                        let start = ((jstringLastIndexOf name '_') + 1)
-                        let end = (jstringLastIndexOf name '.')
-                        let number = (Prelude.take ((end) - (start)) (Prelude.drop (start) name))
+                        start <- jpure (((jstringLastIndexOf name '_') + 1))
+                        end <- jpure ((jstringLastIndexOf name '.'))
+                        number <- jpure ((Prelude.take ((end) - (start)) (Prelude.drop (start) name)))
                         assignedValue <- (jparseInt number)
                         jset i (assignedValue)
-                    pure ((jget i))
+                    javaReturn ((jget i))
  ) :: IO (Int)
 

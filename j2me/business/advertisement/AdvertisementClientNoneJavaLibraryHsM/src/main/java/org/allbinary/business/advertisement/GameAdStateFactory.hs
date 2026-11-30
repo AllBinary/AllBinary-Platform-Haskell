@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.business.advertisement
 module GameAdStateFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -25,6 +27,8 @@ import qualified GameAdState -- org.allbinary.game.GameAdState
 import qualified SoftwareInformation -- org.allbinary.logic.system.SoftwareInformation
 import qualified GameAdStateFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements GameAdStateFactoryInterface
 data GameAdStateFactory = GameAdStateFactory
     { header_ :: JavaHeader
@@ -44,6 +48,13 @@ instance Eq GameAdStateFactory where
 instance JavaObjectClass GameAdStateFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.GameAdStateFactory"
+
+instance (a ~ (JavaArray (GameAdState.GameAdState))) => JavaFieldOf.JFieldOf "gameAdStateArray" GameAdStateFactory a where
+    jfieldOf object = object.gameAdStateArray
+
+instance (a ~ (GameAdState.GameAdState)) => JavaFieldOf.JFieldOf "gameAdState" GameAdStateFactory a where
+    jfieldOf object = object.gameAdState
 
 instance_ :: GameAdStateFactory
 {-# NOINLINE instance_ #-}
@@ -87,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (GameAdStateFactory)
 getInstance = do
-        pure (GameAdStateFactory.instance_)
+        jpure (GameAdStateFactory.instance_)
 
 
 getCurrentInstance :: (JavaObjectClass this_) => this_ -> IO (GameAdState.GameAdState)
@@ -98,7 +109,7 @@ getCurrentInstance_super object_ = (getCurrentInstance_impl (javaCast object_ ::
 
 getCurrentInstance_impl :: GameAdStateFactory -> IO (GameAdState.GameAdState)
 getCurrentInstance_impl this = do
-        pure ((jget (this).gameAdState))
+        jpure ((jget (this).gameAdState))
 
 
 -- throws Exception
@@ -111,7 +122,7 @@ getInstanceForApp_super object_ a1 = (getInstanceForApp_impl (javaCast object_ :
 getInstanceForApp_impl :: GameAdStateFactory -> SoftwareInformation.SoftwareInformation -> IO (GameAdStateBase.GameAdStateBase)
 getInstanceForApp_impl this softwareInformation = do
         jset (this).gameAdState ((jindex ((jget (this).gameAdStateArray)) (0)))
-        pure ((javaCast (jindex ((jget (this).gameAdStateArray)) (0)) :: GameAdStateBase.GameAdStateBase))
+        jpure ((javaCast (jindex ((jget (this).gameAdStateArray)) (0)) :: GameAdStateBase.GameAdStateBase))
 
 
 isEnabled :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -122,6 +133,6 @@ isEnabled_super object_ = (isEnabled_impl (javaCast object_ :: GameAdStateFactor
 
 isEnabled_impl :: GameAdStateFactory -> IO (Bool)
 isEnabled_impl this = do
-        pure (False)
+        jpure (False)
 
 

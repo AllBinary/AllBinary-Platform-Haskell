@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontUsersStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified UserEntityInterface -- org.allbinary.data.tables.user.UserEntit
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StoreFrontUsersStatisticsInterface
 
+default (Int, Int64, Double)
+
 -- implements StoreFrontUsersStatisticsInterface
 data StoreFrontUsersStatistics = StoreFrontUsersStatistics
     { header_ :: JavaHeader
@@ -64,6 +68,13 @@ instance Eq StoreFrontUsersStatistics where
 instance JavaObjectClass StoreFrontUsersStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.users.StoreFrontUsersStatistics"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalNumberOfUsers" StoreFrontUsersStatistics a where
+    jfieldOf object = object.totalNumberOfUsers
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "totalUsersByRoleHashMap" StoreFrontUsersStatistics a where
+    jfieldOf object = object.totalUsersByRoleHashMap
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,8 +100,6 @@ newRecord_ = do
 
 initFields_ :: StoreFrontUsersStatistics -> IO ()
 initFields_ this = do
-    jset this.totalNumberOfUsers (javaNull)
-    jset this.totalUsersByRoleHashMap (javaNull)
     pure ()
 
 new_1 :: StoreFrontInterface.StoreFrontInterface -> IO StoreFrontUsersStatistics
@@ -109,7 +118,7 @@ init_1 this storeFrontInterface = do
         jset (this).totalNumberOfUsers ((Prelude.fromIntegral ((jio (BasicArrayList.size userVector))) :: Int64))
         size <- (BasicArrayList.size userVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let userInterface = (javaCast (jio (BasicArrayList.get userVector index)) :: UserInterface.UserInterface)
+            userInterface <- jpure ((javaCast (jio (BasicArrayList.get userVector index)) :: UserInterface.UserInterface))
             nextUserRole <- (UserInterface.getRole userInterface)
             currentNumberOfUsersForRole <- (StoreFrontUsersStatistics.getNewTotal this nextUserRole)
             Control.Monad.void (HashMap.put ((jget (this).totalUsersByRoleHashMap)) nextUserRole currentNumberOfUsersForRole)
@@ -124,10 +133,10 @@ getNewTotal_super object_ a1 = (getNewTotal_impl (javaCast object_ :: StoreFront
 
 getNewTotal_impl :: StoreFrontUsersStatistics -> UserRole.UserRole -> IO (Int64)
 getNewTotal_impl this userRole = do
-        numberOfUsersForRoleLong <- newIORef ((javaCast (jio (HashMap.get ((jget (this).totalUsersByRoleHashMap)) userRole)) :: Int64))
+        numberOfUsersForRoleLong <- newIORef =<< jpure ((javaCast (jio (HashMap.get ((jget (this).totalUsersByRoleHashMap)) userRole)) :: Int64))
         when ((jget numberOfUsersForRoleLong) == javaNull) $ do
             jset numberOfUsersForRoleLong ((Prelude.fromIntegral (0) :: Int64))
-        pure ((Prelude.fromIntegral (((jget numberOfUsersForRoleLong) + 1)) :: Int64))
+        jpure ((Prelude.fromIntegral (((jget numberOfUsersForRoleLong) + 1)) :: Int64))
 
 
 getNumberOfUsers :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -138,7 +147,7 @@ getNumberOfUsers_super object_ = (getNumberOfUsers_impl (javaCast object_ :: Sto
 
 getNumberOfUsers_impl :: StoreFrontUsersStatistics -> IO (Int64)
 getNumberOfUsers_impl this = do
-        pure ((jget (this).totalNumberOfUsers))
+        jpure ((jget (this).totalNumberOfUsers))
 
 
 getNumberOfUsersByRole :: (JavaObjectClass this_) => this_ -> String -> IO (Int64)
@@ -149,8 +158,8 @@ getNumberOfUsersByRole_super object_ a1 = (getNumberOfUsersByRole_impl (javaCast
 
 getNumberOfUsersByRole_impl :: StoreFrontUsersStatistics -> String -> IO (Int64)
 getNumberOfUsersByRole_impl this role = do
-        let totalForRole = (javaCast (jio (HashMap.get ((jget (this).totalUsersByRoleHashMap)) role)) :: Int64)
-        pure (totalForRole)
+        totalForRole <- jpure ((javaCast (jio (HashMap.get ((jget (this).totalUsersByRoleHashMap)) role)) :: Int64))
+        jpure (totalForRole)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -164,14 +173,14 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (StoreFrontUsersStatisticsData.getInstance))).nUMBEROFUSERS) (javaToString (jio (StoreFrontUsersStatistics.getNumberOfUsers this))))
         setOfUserRoles <- (HashMap.keySet ((jget (this).totalUsersByRoleHashMap)))
-        nextUserRole <- newIORef (javaNull)
+        nextUserRole <- newIORef =<< jpure (javaNull)
         userRoleArray <- (Set.toArray setOfUserRoles)
-        let size = (jlength userRoleArray)
+        size <- jpure ((jlength userRoleArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextUserRole ((javaCast (jindex userRoleArray (index)) :: UserRole.UserRole))
-            let totalForRole = (javaCast (jio (HashMap.get ((jget (this).totalUsersByRoleHashMap)) (jget nextUserRole))) :: Int64)
+            totalForRole <- jpure ((javaCast (jio (HashMap.get ((jget (this).totalUsersByRoleHashMap)) (jget nextUserRole))) :: Int64))
             Control.Monad.void (HashMap.put hashMap (jio (UserRole.toString ((jget nextUserRole)))) (javaToString totalForRole))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -182,7 +191,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: StoreFrontUsersStat
 
 toVector_impl :: StoreFrontUsersStatistics -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -193,6 +202,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: StoreFrontUsersStatisti
 
 getKey_impl :: StoreFrontUsersStatistics -> IO (Any.Any)
 getKey_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 

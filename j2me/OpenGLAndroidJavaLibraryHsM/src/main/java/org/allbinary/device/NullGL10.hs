@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullGL10 where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified FloatBuffer -- java.nio.FloatBuffer
 import qualified IntBuffer -- java.nio.IntBuffer
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 -- implements GL10
 data NullGL10 = NullGL10
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq NullGL10 where
 instance JavaObjectClass NullGL10 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.device.NullGL10"
 
 nULL_GL10 :: NullGL10
 {-# NOINLINE nULL_GL10 #-}
@@ -92,8 +97,8 @@ newRecord_ = do
     jregisterMethod header_ "glCopyTexImage2D" (\() -> glCopyTexImage2D_impl this)
     jregisterMethod header_ "glCopyTexSubImage2D" (\() -> glCopyTexSubImage2D_impl this)
     jregisterMethod header_ "glCullFace" (\() -> glCullFace_impl this)
-    jregisterMethod header_ "glDeleteTextures" (\() -> glDeleteTextures_impl this)
-    jregisterMethod header_ "glDeleteTextures_2" (\() -> glDeleteTextures_2_impl this)
+    jregisterMethod header_ "glDeleteTextures" (\() -> glDeleteTextures_j3_impl this)
+    jregisterMethod header_ "glDeleteTextures_2" (\() -> glDeleteTextures_j2_impl this)
     jregisterMethod header_ "glDepthFunc" (\() -> glDepthFunc_impl this)
     jregisterMethod header_ "glDepthMask" (\() -> glDepthMask_impl this)
     jregisterMethod header_ "glDepthRangef" (\() -> glDepthRangef_impl this)
@@ -107,52 +112,52 @@ newRecord_ = do
     jregisterMethod header_ "glFinish" (\() -> glFinish_impl this)
     jregisterMethod header_ "glFlush" (\() -> glFlush_impl this)
     jregisterMethod header_ "glFogf" (\() -> glFogf_impl this)
-    jregisterMethod header_ "glFogfv" (\() -> glFogfv_impl this)
-    jregisterMethod header_ "glFogfv_2" (\() -> glFogfv_2_impl this)
+    jregisterMethod header_ "glFogfv" (\() -> glFogfv_j3_impl this)
+    jregisterMethod header_ "glFogfv_2" (\() -> glFogfv_j2_impl this)
     jregisterMethod header_ "glFogx" (\() -> glFogx_impl this)
-    jregisterMethod header_ "glFogxv" (\() -> glFogxv_impl this)
-    jregisterMethod header_ "glFogxv_2" (\() -> glFogxv_2_impl this)
+    jregisterMethod header_ "glFogxv" (\() -> glFogxv_j3_impl this)
+    jregisterMethod header_ "glFogxv_2" (\() -> glFogxv_j2_impl this)
     jregisterMethod header_ "glFrontFace" (\() -> glFrontFace_impl this)
     jregisterMethod header_ "glFrustumf" (\() -> glFrustumf_impl this)
     jregisterMethod header_ "glFrustumx" (\() -> glFrustumx_impl this)
-    jregisterMethod header_ "glGenTextures" (\() -> glGenTextures_impl this)
-    jregisterMethod header_ "glGenTextures_2" (\() -> glGenTextures_2_impl this)
+    jregisterMethod header_ "glGenTextures" (\() -> glGenTextures_j3_impl this)
+    jregisterMethod header_ "glGenTextures_2" (\() -> glGenTextures_j2_impl this)
     jregisterMethod header_ "glGetError" (\() -> glGetError_impl this)
-    jregisterMethod header_ "glGetIntegerv" (\() -> glGetIntegerv_impl this)
-    jregisterMethod header_ "glGetIntegerv_2" (\() -> glGetIntegerv_2_impl this)
+    jregisterMethod header_ "glGetIntegerv" (\() -> glGetIntegerv_j3_impl this)
+    jregisterMethod header_ "glGetIntegerv_2" (\() -> glGetIntegerv_j2_impl this)
     jregisterMethod header_ "glGetString" (\() -> glGetString_impl this)
     jregisterMethod header_ "glHint" (\() -> glHint_impl this)
     jregisterMethod header_ "glLightModelf" (\() -> glLightModelf_impl this)
-    jregisterMethod header_ "glLightModelfv" (\() -> glLightModelfv_impl this)
-    jregisterMethod header_ "glLightModelfv_2" (\() -> glLightModelfv_2_impl this)
+    jregisterMethod header_ "glLightModelfv" (\() -> glLightModelfv_j3_impl this)
+    jregisterMethod header_ "glLightModelfv_2" (\() -> glLightModelfv_j2_impl this)
     jregisterMethod header_ "glLightModelx" (\() -> glLightModelx_impl this)
-    jregisterMethod header_ "glLightModelxv" (\() -> glLightModelxv_impl this)
-    jregisterMethod header_ "glLightModelxv_2" (\() -> glLightModelxv_2_impl this)
+    jregisterMethod header_ "glLightModelxv" (\() -> glLightModelxv_j3_impl this)
+    jregisterMethod header_ "glLightModelxv_2" (\() -> glLightModelxv_j2_impl this)
     jregisterMethod header_ "glLightf" (\() -> glLightf_impl this)
-    jregisterMethod header_ "glLightfv" (\() -> glLightfv_impl this)
-    jregisterMethod header_ "glLightfv_3" (\() -> glLightfv_3_impl this)
+    jregisterMethod header_ "glLightfv" (\() -> glLightfv_j4_impl this)
+    jregisterMethod header_ "glLightfv_3" (\() -> glLightfv_j3_impl this)
     jregisterMethod header_ "glLightx" (\() -> glLightx_impl this)
-    jregisterMethod header_ "glLightxv" (\() -> glLightxv_impl this)
-    jregisterMethod header_ "glLightxv_3" (\() -> glLightxv_3_impl this)
+    jregisterMethod header_ "glLightxv" (\() -> glLightxv_j4_impl this)
+    jregisterMethod header_ "glLightxv_3" (\() -> glLightxv_j3_impl this)
     jregisterMethod header_ "glLineWidth" (\() -> glLineWidth_impl this)
     jregisterMethod header_ "glLineWidthx" (\() -> glLineWidthx_impl this)
     jregisterMethod header_ "glLoadIdentity" (\() -> glLoadIdentity_impl this)
-    jregisterMethod header_ "glLoadMatrixf" (\() -> glLoadMatrixf_impl this)
-    jregisterMethod header_ "glLoadMatrixf_1" (\() -> glLoadMatrixf_1_impl this)
-    jregisterMethod header_ "glLoadMatrixx" (\() -> glLoadMatrixx_impl this)
-    jregisterMethod header_ "glLoadMatrixx_1" (\() -> glLoadMatrixx_1_impl this)
+    jregisterMethod header_ "glLoadMatrixf" (\() -> glLoadMatrixf_j2_impl this)
+    jregisterMethod header_ "glLoadMatrixf_1" (\() -> glLoadMatrixf_j1_impl this)
+    jregisterMethod header_ "glLoadMatrixx" (\() -> glLoadMatrixx_j2_impl this)
+    jregisterMethod header_ "glLoadMatrixx_1" (\() -> glLoadMatrixx_j1_impl this)
     jregisterMethod header_ "glLogicOp" (\() -> glLogicOp_impl this)
     jregisterMethod header_ "glMaterialf" (\() -> glMaterialf_impl this)
-    jregisterMethod header_ "glMaterialfv" (\() -> glMaterialfv_impl this)
-    jregisterMethod header_ "glMaterialfv_3" (\() -> glMaterialfv_3_impl this)
+    jregisterMethod header_ "glMaterialfv" (\() -> glMaterialfv_j4_impl this)
+    jregisterMethod header_ "glMaterialfv_3" (\() -> glMaterialfv_j3_impl this)
     jregisterMethod header_ "glMaterialx" (\() -> glMaterialx_impl this)
-    jregisterMethod header_ "glMaterialxv" (\() -> glMaterialxv_impl this)
-    jregisterMethod header_ "glMaterialxv_3" (\() -> glMaterialxv_3_impl this)
+    jregisterMethod header_ "glMaterialxv" (\() -> glMaterialxv_j4_impl this)
+    jregisterMethod header_ "glMaterialxv_3" (\() -> glMaterialxv_j3_impl this)
     jregisterMethod header_ "glMatrixMode" (\() -> glMatrixMode_impl this)
-    jregisterMethod header_ "glMultMatrixf" (\() -> glMultMatrixf_impl this)
-    jregisterMethod header_ "glMultMatrixf_1" (\() -> glMultMatrixf_1_impl this)
-    jregisterMethod header_ "glMultMatrixx" (\() -> glMultMatrixx_impl this)
-    jregisterMethod header_ "glMultMatrixx_1" (\() -> glMultMatrixx_1_impl this)
+    jregisterMethod header_ "glMultMatrixf" (\() -> glMultMatrixf_j2_impl this)
+    jregisterMethod header_ "glMultMatrixf_1" (\() -> glMultMatrixf_j1_impl this)
+    jregisterMethod header_ "glMultMatrixx" (\() -> glMultMatrixx_j2_impl this)
+    jregisterMethod header_ "glMultMatrixx_1" (\() -> glMultMatrixx_j1_impl this)
     jregisterMethod header_ "glMultiTexCoord4f" (\() -> glMultiTexCoord4f_impl this)
     jregisterMethod header_ "glMultiTexCoord4x" (\() -> glMultiTexCoord4x_impl this)
     jregisterMethod header_ "glNormal3f" (\() -> glNormal3f_impl this)
@@ -181,11 +186,11 @@ newRecord_ = do
     jregisterMethod header_ "glStencilOp" (\() -> glStencilOp_impl this)
     jregisterMethod header_ "glTexCoordPointer" (\() -> glTexCoordPointer_impl this)
     jregisterMethod header_ "glTexEnvf" (\() -> glTexEnvf_impl this)
-    jregisterMethod header_ "glTexEnvfv" (\() -> glTexEnvfv_impl this)
-    jregisterMethod header_ "glTexEnvfv_3" (\() -> glTexEnvfv_3_impl this)
+    jregisterMethod header_ "glTexEnvfv" (\() -> glTexEnvfv_j4_impl this)
+    jregisterMethod header_ "glTexEnvfv_3" (\() -> glTexEnvfv_j3_impl this)
     jregisterMethod header_ "glTexEnvx" (\() -> glTexEnvx_impl this)
-    jregisterMethod header_ "glTexEnvxv" (\() -> glTexEnvxv_impl this)
-    jregisterMethod header_ "glTexEnvxv_3" (\() -> glTexEnvxv_3_impl this)
+    jregisterMethod header_ "glTexEnvxv" (\() -> glTexEnvxv_j4_impl this)
+    jregisterMethod header_ "glTexEnvxv_3" (\() -> glTexEnvxv_j3_impl this)
     jregisterMethod header_ "glTexImage2D" (\() -> glTexImage2D_impl this)
     jregisterMethod header_ "glTexParameterf" (\() -> glTexParameterf_impl this)
     jregisterMethod header_ "glTexParameterx" (\() -> glTexParameterx_impl this)
@@ -442,26 +447,34 @@ glCullFace_impl this mode = do
         pure (())
 
 
-glDeleteTextures :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glDeleteTextures object_ a1 a2 a3 = jmethod object_ "glDeleteTextures" (\() -> (glDeleteTextures_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glDeleteTextures_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glDeleteTextures_j3 object_ a1 a2 a3 = jmethod object_ "glDeleteTextures" (\() -> (glDeleteTextures_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glDeleteTextures_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glDeleteTextures_super object_ a1 a2 a3 = (glDeleteTextures_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glDeleteTextures_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glDeleteTextures_j3_super object_ a1 a2 a3 = (glDeleteTextures_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glDeleteTextures_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
-glDeleteTextures_impl this n textures offset = do
+glDeleteTextures_j3_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
+glDeleteTextures_j3_impl this n textures offset = do
         pure (())
 
 
-glDeleteTextures_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glDeleteTextures_2 object_ a1 a2 = jmethod object_ "glDeleteTextures_2" (\() -> (glDeleteTextures_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glDeleteTextures_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glDeleteTextures_j2 object_ a1 a2 = jmethod object_ "glDeleteTextures_2" (\() -> (glDeleteTextures_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glDeleteTextures_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glDeleteTextures_2_super object_ a1 a2 = (glDeleteTextures_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glDeleteTextures_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glDeleteTextures_j2_super object_ a1 a2 = (glDeleteTextures_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glDeleteTextures_2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
-glDeleteTextures_2_impl this n textures = do
+glDeleteTextures_j2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
+glDeleteTextures_j2_impl this n textures = do
         pure (())
+
+-- The Java overloads of glDeleteTextures by their parameter count
+class JArity_NullGL10_glDeleteTextures f_ where
+    glDeleteTextures :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glDeleteTextures (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glDeleteTextures = glDeleteTextures_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glDeleteTextures (this_ -> a1 -> a2 -> IO r_) where
+    glDeleteTextures = glDeleteTextures_j2
 
 
 glDepthFunc :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -607,26 +620,34 @@ glFogf_impl this pname param = do
         pure (())
 
 
-glFogfv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glFogfv object_ a1 a2 a3 = jmethod object_ "glFogfv" (\() -> (glFogfv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glFogfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glFogfv_j3 object_ a1 a2 a3 = jmethod object_ "glFogfv" (\() -> (glFogfv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glFogfv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glFogfv_super object_ a1 a2 a3 = (glFogfv_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glFogfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glFogfv_j3_super object_ a1 a2 a3 = (glFogfv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glFogfv_impl :: NullGL10 -> Int -> JavaArray (Float) -> Int -> IO (())
-glFogfv_impl this pname params offset = do
+glFogfv_j3_impl :: NullGL10 -> Int -> JavaArray (Float) -> Int -> IO (())
+glFogfv_j3_impl this pname params offset = do
         pure (())
 
 
-glFogfv_2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glFogfv_2 object_ a1 a2 = jmethod object_ "glFogfv_2" (\() -> (glFogfv_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glFogfv_j2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glFogfv_j2 object_ a1 a2 = jmethod object_ "glFogfv_2" (\() -> (glFogfv_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glFogfv_2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glFogfv_2_super object_ a1 a2 = (glFogfv_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glFogfv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glFogfv_j2_super object_ a1 a2 = (glFogfv_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glFogfv_2_impl :: NullGL10 -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glFogfv_2_impl this pname params = do
+glFogfv_j2_impl :: NullGL10 -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glFogfv_j2_impl this pname params = do
         pure (())
+
+-- The Java overloads of glFogfv by their parameter count
+class JArity_NullGL10_glFogfv f_ where
+    glFogfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Float)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glFogfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glFogfv = glFogfv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glFogfv (this_ -> a1 -> a2 -> IO r_) where
+    glFogfv = glFogfv_j2
 
 
 glFogx :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -640,26 +661,34 @@ glFogx_impl this pname param = do
         pure ()
 
 
-glFogxv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glFogxv object_ a1 a2 a3 = jmethod object_ "glFogxv" (\() -> (glFogxv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glFogxv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glFogxv_j3 object_ a1 a2 a3 = jmethod object_ "glFogxv" (\() -> (glFogxv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glFogxv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glFogxv_super object_ a1 a2 a3 = (glFogxv_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glFogxv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glFogxv_j3_super object_ a1 a2 a3 = (glFogxv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glFogxv_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
-glFogxv_impl this pname params offset = do
+glFogxv_j3_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
+glFogxv_j3_impl this pname params offset = do
         pure ()
 
 
-glFogxv_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glFogxv_2 object_ a1 a2 = jmethod object_ "glFogxv_2" (\() -> (glFogxv_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glFogxv_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glFogxv_j2 object_ a1 a2 = jmethod object_ "glFogxv_2" (\() -> (glFogxv_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glFogxv_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glFogxv_2_super object_ a1 a2 = (glFogxv_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glFogxv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glFogxv_j2_super object_ a1 a2 = (glFogxv_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glFogxv_2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
-glFogxv_2_impl this pname params = do
+glFogxv_j2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
+glFogxv_j2_impl this pname params = do
         pure ()
+
+-- The Java overloads of glFogxv by their parameter count
+class JArity_NullGL10_glFogxv f_ where
+    glFogxv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glFogxv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glFogxv = glFogxv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glFogxv (this_ -> a1 -> a2 -> IO r_) where
+    glFogxv = glFogxv_j2
 
 
 glFrontFace :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -695,26 +724,34 @@ glFrustumx_impl this left right bottom top zNear zFar = do
         pure ()
 
 
-glGenTextures :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glGenTextures object_ a1 a2 a3 = jmethod object_ "glGenTextures" (\() -> (glGenTextures_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glGenTextures_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glGenTextures_j3 object_ a1 a2 a3 = jmethod object_ "glGenTextures" (\() -> (glGenTextures_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glGenTextures_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glGenTextures_super object_ a1 a2 a3 = (glGenTextures_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glGenTextures_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glGenTextures_j3_super object_ a1 a2 a3 = (glGenTextures_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glGenTextures_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
-glGenTextures_impl this n textures offset = do
+glGenTextures_j3_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
+glGenTextures_j3_impl this n textures offset = do
         pure (())
 
 
-glGenTextures_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glGenTextures_2 object_ a1 a2 = jmethod object_ "glGenTextures_2" (\() -> (glGenTextures_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glGenTextures_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glGenTextures_j2 object_ a1 a2 = jmethod object_ "glGenTextures_2" (\() -> (glGenTextures_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glGenTextures_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glGenTextures_2_super object_ a1 a2 = (glGenTextures_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glGenTextures_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glGenTextures_j2_super object_ a1 a2 = (glGenTextures_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glGenTextures_2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
-glGenTextures_2_impl this n textures = do
+glGenTextures_j2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
+glGenTextures_j2_impl this n textures = do
         pure (())
+
+-- The Java overloads of glGenTextures by their parameter count
+class JArity_NullGL10_glGenTextures f_ where
+    glGenTextures :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glGenTextures (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGenTextures = glGenTextures_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glGenTextures (this_ -> a1 -> a2 -> IO r_) where
+    glGenTextures = glGenTextures_j2
 
 
 glGetError :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -725,29 +762,37 @@ glGetError_super object_ = (glGetError_impl (javaCast object_ :: NullGL10))
 
 glGetError_impl :: NullGL10 -> IO (Int)
 glGetError_impl this = do
-        pure (0)
+        jpure (0)
 
 
-glGetIntegerv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetIntegerv object_ a1 a2 a3 = jmethod object_ "glGetIntegerv" (\() -> (glGetIntegerv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glGetIntegerv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetIntegerv_j3 object_ a1 a2 a3 = jmethod object_ "glGetIntegerv" (\() -> (glGetIntegerv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glGetIntegerv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetIntegerv_super object_ a1 a2 a3 = (glGetIntegerv_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glGetIntegerv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetIntegerv_j3_super object_ a1 a2 a3 = (glGetIntegerv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glGetIntegerv_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetIntegerv_impl this pname params offset = do
+glGetIntegerv_j3_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetIntegerv_j3_impl this pname params offset = do
         pure (())
 
 
-glGetIntegerv_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetIntegerv_2 object_ a1 a2 = jmethod object_ "glGetIntegerv_2" (\() -> (glGetIntegerv_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glGetIntegerv_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetIntegerv_j2 object_ a1 a2 = jmethod object_ "glGetIntegerv_2" (\() -> (glGetIntegerv_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glGetIntegerv_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetIntegerv_2_super object_ a1 a2 = (glGetIntegerv_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glGetIntegerv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetIntegerv_j2_super object_ a1 a2 = (glGetIntegerv_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glGetIntegerv_2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetIntegerv_2_impl this pname params = do
+glGetIntegerv_j2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetIntegerv_j2_impl this pname params = do
         pure (())
+
+-- The Java overloads of glGetIntegerv by their parameter count
+class JArity_NullGL10_glGetIntegerv f_ where
+    glGetIntegerv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glGetIntegerv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetIntegerv = glGetIntegerv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glGetIntegerv (this_ -> a1 -> a2 -> IO r_) where
+    glGetIntegerv = glGetIntegerv_j2
 
 
 glGetString :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -758,7 +803,7 @@ glGetString_super object_ a1 = (glGetString_impl (javaCast object_ :: NullGL10))
 
 glGetString_impl :: NullGL10 -> Int -> IO (String)
 glGetString_impl this name = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 glHint :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -783,26 +828,34 @@ glLightModelf_impl this pname param = do
         pure (())
 
 
-glLightModelfv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glLightModelfv object_ a1 a2 a3 = jmethod object_ "glLightModelfv" (\() -> (glLightModelfv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glLightModelfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glLightModelfv_j3 object_ a1 a2 a3 = jmethod object_ "glLightModelfv" (\() -> (glLightModelfv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glLightModelfv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glLightModelfv_super object_ a1 a2 a3 = (glLightModelfv_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glLightModelfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glLightModelfv_j3_super object_ a1 a2 a3 = (glLightModelfv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glLightModelfv_impl :: NullGL10 -> Int -> JavaArray (Float) -> Int -> IO (())
-glLightModelfv_impl this pname params offset = do
+glLightModelfv_j3_impl :: NullGL10 -> Int -> JavaArray (Float) -> Int -> IO (())
+glLightModelfv_j3_impl this pname params offset = do
         pure (())
 
 
-glLightModelfv_2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glLightModelfv_2 object_ a1 a2 = jmethod object_ "glLightModelfv_2" (\() -> (glLightModelfv_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glLightModelfv_j2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glLightModelfv_j2 object_ a1 a2 = jmethod object_ "glLightModelfv_2" (\() -> (glLightModelfv_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glLightModelfv_2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glLightModelfv_2_super object_ a1 a2 = (glLightModelfv_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glLightModelfv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glLightModelfv_j2_super object_ a1 a2 = (glLightModelfv_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glLightModelfv_2_impl :: NullGL10 -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glLightModelfv_2_impl this pname params = do
+glLightModelfv_j2_impl :: NullGL10 -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glLightModelfv_j2_impl this pname params = do
         pure (())
+
+-- The Java overloads of glLightModelfv by their parameter count
+class JArity_NullGL10_glLightModelfv f_ where
+    glLightModelfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Float)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glLightModelfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glLightModelfv = glLightModelfv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glLightModelfv (this_ -> a1 -> a2 -> IO r_) where
+    glLightModelfv = glLightModelfv_j2
 
 
 glLightModelx :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -816,26 +869,34 @@ glLightModelx_impl this pname param = do
         pure ()
 
 
-glLightModelxv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glLightModelxv object_ a1 a2 a3 = jmethod object_ "glLightModelxv" (\() -> (glLightModelxv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glLightModelxv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glLightModelxv_j3 object_ a1 a2 a3 = jmethod object_ "glLightModelxv" (\() -> (glLightModelxv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glLightModelxv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glLightModelxv_super object_ a1 a2 a3 = (glLightModelxv_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glLightModelxv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glLightModelxv_j3_super object_ a1 a2 a3 = (glLightModelxv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glLightModelxv_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
-glLightModelxv_impl this pname params offset = do
+glLightModelxv_j3_impl :: NullGL10 -> Int -> JavaArray (Int) -> Int -> IO (())
+glLightModelxv_j3_impl this pname params offset = do
         pure ()
 
 
-glLightModelxv_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glLightModelxv_2 object_ a1 a2 = jmethod object_ "glLightModelxv_2" (\() -> (glLightModelxv_2_impl (javaCast object_ :: NullGL10))) () a1 a2
+glLightModelxv_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glLightModelxv_j2 object_ a1 a2 = jmethod object_ "glLightModelxv_2" (\() -> (glLightModelxv_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glLightModelxv_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glLightModelxv_2_super object_ a1 a2 = (glLightModelxv_2_impl (javaCast object_ :: NullGL10)) a1 a2
+glLightModelxv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glLightModelxv_j2_super object_ a1 a2 = (glLightModelxv_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glLightModelxv_2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
-glLightModelxv_2_impl this pname params = do
+glLightModelxv_j2_impl :: NullGL10 -> Int -> IntBuffer.IntBuffer -> IO (())
+glLightModelxv_j2_impl this pname params = do
         pure ()
+
+-- The Java overloads of glLightModelxv by their parameter count
+class JArity_NullGL10_glLightModelxv f_ where
+    glLightModelxv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_NullGL10_glLightModelxv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glLightModelxv = glLightModelxv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glLightModelxv (this_ -> a1 -> a2 -> IO r_) where
+    glLightModelxv = glLightModelxv_j2
 
 
 glLightf :: (JavaObjectClass this_) => this_ -> Int -> Int -> Float -> IO (())
@@ -849,26 +910,34 @@ glLightf_impl this light pname param = do
         pure (())
 
 
-glLightfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glLightfv object_ a1 a2 a3 a4 = jmethod object_ "glLightfv" (\() -> (glLightfv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
+glLightfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glLightfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glLightfv" (\() -> (glLightfv_j4_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
 
-glLightfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glLightfv_super object_ a1 a2 a3 a4 = (glLightfv_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
+glLightfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glLightfv_j4_super object_ a1 a2 a3 a4 = (glLightfv_j4_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
 
-glLightfv_impl :: NullGL10 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glLightfv_impl this light pname params offset = do
+glLightfv_j4_impl :: NullGL10 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glLightfv_j4_impl this light pname params offset = do
         pure (())
 
 
-glLightfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glLightfv_3 object_ a1 a2 a3 = jmethod object_ "glLightfv_3" (\() -> (glLightfv_3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glLightfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glLightfv_j3 object_ a1 a2 a3 = jmethod object_ "glLightfv_3" (\() -> (glLightfv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glLightfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glLightfv_3_super object_ a1 a2 a3 = (glLightfv_3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glLightfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glLightfv_j3_super object_ a1 a2 a3 = (glLightfv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glLightfv_3_impl :: NullGL10 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glLightfv_3_impl this light pname params = do
+glLightfv_j3_impl :: NullGL10 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glLightfv_j3_impl this light pname params = do
         pure (())
+
+-- The Java overloads of glLightfv by their parameter count
+class JArity_NullGL10_glLightfv f_ where
+    glLightfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_NullGL10_glLightfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glLightfv = glLightfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glLightfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glLightfv = glLightfv_j3
 
 
 glLightx :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (())
@@ -882,26 +951,34 @@ glLightx_impl this light pname param = do
         pure ()
 
 
-glLightxv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glLightxv object_ a1 a2 a3 a4 = jmethod object_ "glLightxv" (\() -> (glLightxv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
+glLightxv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glLightxv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glLightxv" (\() -> (glLightxv_j4_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
 
-glLightxv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glLightxv_super object_ a1 a2 a3 a4 = (glLightxv_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
+glLightxv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glLightxv_j4_super object_ a1 a2 a3 a4 = (glLightxv_j4_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
 
-glLightxv_impl :: NullGL10 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glLightxv_impl this light pname params offset = do
+glLightxv_j4_impl :: NullGL10 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glLightxv_j4_impl this light pname params offset = do
         pure ()
 
 
-glLightxv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glLightxv_3 object_ a1 a2 a3 = jmethod object_ "glLightxv_3" (\() -> (glLightxv_3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glLightxv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glLightxv_j3 object_ a1 a2 a3 = jmethod object_ "glLightxv_3" (\() -> (glLightxv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glLightxv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glLightxv_3_super object_ a1 a2 a3 = (glLightxv_3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glLightxv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glLightxv_j3_super object_ a1 a2 a3 = (glLightxv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glLightxv_3_impl :: NullGL10 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glLightxv_3_impl this light pname params = do
+glLightxv_j3_impl :: NullGL10 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glLightxv_j3_impl this light pname params = do
         pure ()
+
+-- The Java overloads of glLightxv by their parameter count
+class JArity_NullGL10_glLightxv f_ where
+    glLightxv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_NullGL10_glLightxv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glLightxv = glLightxv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glLightxv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glLightxv = glLightxv_j3
 
 
 glLineWidth :: (JavaObjectClass this_) => this_ -> Float -> IO (())
@@ -937,48 +1014,64 @@ glLoadIdentity_impl this = do
         pure (())
 
 
-glLoadMatrixf :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
-glLoadMatrixf object_ a1 a2 = jmethod object_ "glLoadMatrixf" (\() -> (glLoadMatrixf_impl (javaCast object_ :: NullGL10))) () a1 a2
+glLoadMatrixf_j2 :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
+glLoadMatrixf_j2 object_ a1 a2 = jmethod object_ "glLoadMatrixf" (\() -> (glLoadMatrixf_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glLoadMatrixf_super :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
-glLoadMatrixf_super object_ a1 a2 = (glLoadMatrixf_impl (javaCast object_ :: NullGL10)) a1 a2
+glLoadMatrixf_j2_super :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
+glLoadMatrixf_j2_super object_ a1 a2 = (glLoadMatrixf_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glLoadMatrixf_impl :: NullGL10 -> JavaArray (Float) -> Int -> IO (())
-glLoadMatrixf_impl this m offset = do
+glLoadMatrixf_j2_impl :: NullGL10 -> JavaArray (Float) -> Int -> IO (())
+glLoadMatrixf_j2_impl this m offset = do
         pure (())
 
 
-glLoadMatrixf_1 :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
-glLoadMatrixf_1 object_ a1 = jmethod object_ "glLoadMatrixf_1" (\() -> (glLoadMatrixf_1_impl (javaCast object_ :: NullGL10))) () a1
+glLoadMatrixf_j1 :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
+glLoadMatrixf_j1 object_ a1 = jmethod object_ "glLoadMatrixf_1" (\() -> (glLoadMatrixf_j1_impl (javaCast object_ :: NullGL10))) () a1
 
-glLoadMatrixf_1_super :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
-glLoadMatrixf_1_super object_ a1 = (glLoadMatrixf_1_impl (javaCast object_ :: NullGL10)) a1
+glLoadMatrixf_j1_super :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
+glLoadMatrixf_j1_super object_ a1 = (glLoadMatrixf_j1_impl (javaCast object_ :: NullGL10)) a1
 
-glLoadMatrixf_1_impl :: NullGL10 -> FloatBuffer.FloatBuffer -> IO (())
-glLoadMatrixf_1_impl this m = do
+glLoadMatrixf_j1_impl :: NullGL10 -> FloatBuffer.FloatBuffer -> IO (())
+glLoadMatrixf_j1_impl this m = do
         pure (())
 
+-- The Java overloads of glLoadMatrixf by their parameter count
+class JArity_NullGL10_glLoadMatrixf f_ where
+    glLoadMatrixf :: f_
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Float)), a2 ~ (Int), r_ ~ (())) => JArity_NullGL10_glLoadMatrixf (this_ -> a1 -> a2 -> IO r_) where
+    glLoadMatrixf = glLoadMatrixf_j2
+instance (JavaObjectClass this_, a1 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glLoadMatrixf (this_ -> a1 -> IO r_) where
+    glLoadMatrixf = glLoadMatrixf_j1
 
-glLoadMatrixx :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
-glLoadMatrixx object_ a1 a2 = jmethod object_ "glLoadMatrixx" (\() -> (glLoadMatrixx_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glLoadMatrixx_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
-glLoadMatrixx_super object_ a1 a2 = (glLoadMatrixx_impl (javaCast object_ :: NullGL10)) a1 a2
+glLoadMatrixx_j2 :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
+glLoadMatrixx_j2 object_ a1 a2 = jmethod object_ "glLoadMatrixx" (\() -> (glLoadMatrixx_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glLoadMatrixx_impl :: NullGL10 -> JavaArray (Int) -> Int -> IO (())
-glLoadMatrixx_impl this m offset = do
+glLoadMatrixx_j2_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
+glLoadMatrixx_j2_super object_ a1 a2 = (glLoadMatrixx_j2_impl (javaCast object_ :: NullGL10)) a1 a2
+
+glLoadMatrixx_j2_impl :: NullGL10 -> JavaArray (Int) -> Int -> IO (())
+glLoadMatrixx_j2_impl this m offset = do
         pure ()
 
 
-glLoadMatrixx_1 :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
-glLoadMatrixx_1 object_ a1 = jmethod object_ "glLoadMatrixx_1" (\() -> (glLoadMatrixx_1_impl (javaCast object_ :: NullGL10))) () a1
+glLoadMatrixx_j1 :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
+glLoadMatrixx_j1 object_ a1 = jmethod object_ "glLoadMatrixx_1" (\() -> (glLoadMatrixx_j1_impl (javaCast object_ :: NullGL10))) () a1
 
-glLoadMatrixx_1_super :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
-glLoadMatrixx_1_super object_ a1 = (glLoadMatrixx_1_impl (javaCast object_ :: NullGL10)) a1
+glLoadMatrixx_j1_super :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
+glLoadMatrixx_j1_super object_ a1 = (glLoadMatrixx_j1_impl (javaCast object_ :: NullGL10)) a1
 
-glLoadMatrixx_1_impl :: NullGL10 -> IntBuffer.IntBuffer -> IO (())
-glLoadMatrixx_1_impl this m = do
+glLoadMatrixx_j1_impl :: NullGL10 -> IntBuffer.IntBuffer -> IO (())
+glLoadMatrixx_j1_impl this m = do
         pure ()
+
+-- The Java overloads of glLoadMatrixx by their parameter count
+class JArity_NullGL10_glLoadMatrixx f_ where
+    glLoadMatrixx :: f_
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Int)), a2 ~ (Int), r_ ~ (())) => JArity_NullGL10_glLoadMatrixx (this_ -> a1 -> a2 -> IO r_) where
+    glLoadMatrixx = glLoadMatrixx_j2
+instance (JavaObjectClass this_, a1 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glLoadMatrixx (this_ -> a1 -> IO r_) where
+    glLoadMatrixx = glLoadMatrixx_j1
 
 
 glLogicOp :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -1003,26 +1096,34 @@ glMaterialf_impl this face pname param = do
         pure (())
 
 
-glMaterialfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glMaterialfv object_ a1 a2 a3 a4 = jmethod object_ "glMaterialfv" (\() -> (glMaterialfv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
+glMaterialfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glMaterialfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glMaterialfv" (\() -> (glMaterialfv_j4_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
 
-glMaterialfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glMaterialfv_super object_ a1 a2 a3 a4 = (glMaterialfv_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
+glMaterialfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glMaterialfv_j4_super object_ a1 a2 a3 a4 = (glMaterialfv_j4_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
 
-glMaterialfv_impl :: NullGL10 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glMaterialfv_impl this face pname params offset = do
+glMaterialfv_j4_impl :: NullGL10 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glMaterialfv_j4_impl this face pname params offset = do
         pure (())
 
 
-glMaterialfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glMaterialfv_3 object_ a1 a2 a3 = jmethod object_ "glMaterialfv_3" (\() -> (glMaterialfv_3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glMaterialfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glMaterialfv_j3 object_ a1 a2 a3 = jmethod object_ "glMaterialfv_3" (\() -> (glMaterialfv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glMaterialfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glMaterialfv_3_super object_ a1 a2 a3 = (glMaterialfv_3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glMaterialfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glMaterialfv_j3_super object_ a1 a2 a3 = (glMaterialfv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glMaterialfv_3_impl :: NullGL10 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glMaterialfv_3_impl this face pname params = do
+glMaterialfv_j3_impl :: NullGL10 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glMaterialfv_j3_impl this face pname params = do
         pure (())
+
+-- The Java overloads of glMaterialfv by their parameter count
+class JArity_NullGL10_glMaterialfv f_ where
+    glMaterialfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_NullGL10_glMaterialfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glMaterialfv = glMaterialfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glMaterialfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glMaterialfv = glMaterialfv_j3
 
 
 glMaterialx :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (())
@@ -1036,26 +1137,34 @@ glMaterialx_impl this face pname param = do
         pure ()
 
 
-glMaterialxv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glMaterialxv object_ a1 a2 a3 a4 = jmethod object_ "glMaterialxv" (\() -> (glMaterialxv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
+glMaterialxv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glMaterialxv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glMaterialxv" (\() -> (glMaterialxv_j4_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
 
-glMaterialxv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glMaterialxv_super object_ a1 a2 a3 a4 = (glMaterialxv_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
+glMaterialxv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glMaterialxv_j4_super object_ a1 a2 a3 a4 = (glMaterialxv_j4_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
 
-glMaterialxv_impl :: NullGL10 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glMaterialxv_impl this face pname params offset = do
+glMaterialxv_j4_impl :: NullGL10 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glMaterialxv_j4_impl this face pname params offset = do
         pure ()
 
 
-glMaterialxv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glMaterialxv_3 object_ a1 a2 a3 = jmethod object_ "glMaterialxv_3" (\() -> (glMaterialxv_3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glMaterialxv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glMaterialxv_j3 object_ a1 a2 a3 = jmethod object_ "glMaterialxv_3" (\() -> (glMaterialxv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glMaterialxv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glMaterialxv_3_super object_ a1 a2 a3 = (glMaterialxv_3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glMaterialxv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glMaterialxv_j3_super object_ a1 a2 a3 = (glMaterialxv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glMaterialxv_3_impl :: NullGL10 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glMaterialxv_3_impl this face pname params = do
+glMaterialxv_j3_impl :: NullGL10 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glMaterialxv_j3_impl this face pname params = do
         pure ()
+
+-- The Java overloads of glMaterialxv by their parameter count
+class JArity_NullGL10_glMaterialxv f_ where
+    glMaterialxv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_NullGL10_glMaterialxv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glMaterialxv = glMaterialxv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glMaterialxv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glMaterialxv = glMaterialxv_j3
 
 
 glMatrixMode :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -1069,48 +1178,64 @@ glMatrixMode_impl this mode = do
         pure (())
 
 
-glMultMatrixf :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
-glMultMatrixf object_ a1 a2 = jmethod object_ "glMultMatrixf" (\() -> (glMultMatrixf_impl (javaCast object_ :: NullGL10))) () a1 a2
+glMultMatrixf_j2 :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
+glMultMatrixf_j2 object_ a1 a2 = jmethod object_ "glMultMatrixf" (\() -> (glMultMatrixf_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glMultMatrixf_super :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
-glMultMatrixf_super object_ a1 a2 = (glMultMatrixf_impl (javaCast object_ :: NullGL10)) a1 a2
+glMultMatrixf_j2_super :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (())
+glMultMatrixf_j2_super object_ a1 a2 = (glMultMatrixf_j2_impl (javaCast object_ :: NullGL10)) a1 a2
 
-glMultMatrixf_impl :: NullGL10 -> JavaArray (Float) -> Int -> IO (())
-glMultMatrixf_impl this m offset = do
+glMultMatrixf_j2_impl :: NullGL10 -> JavaArray (Float) -> Int -> IO (())
+glMultMatrixf_j2_impl this m offset = do
         pure (())
 
 
-glMultMatrixf_1 :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
-glMultMatrixf_1 object_ a1 = jmethod object_ "glMultMatrixf_1" (\() -> (glMultMatrixf_1_impl (javaCast object_ :: NullGL10))) () a1
+glMultMatrixf_j1 :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
+glMultMatrixf_j1 object_ a1 = jmethod object_ "glMultMatrixf_1" (\() -> (glMultMatrixf_j1_impl (javaCast object_ :: NullGL10))) () a1
 
-glMultMatrixf_1_super :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
-glMultMatrixf_1_super object_ a1 = (glMultMatrixf_1_impl (javaCast object_ :: NullGL10)) a1
+glMultMatrixf_j1_super :: (JavaObjectClass this_) => this_ -> FloatBuffer.FloatBuffer -> IO (())
+glMultMatrixf_j1_super object_ a1 = (glMultMatrixf_j1_impl (javaCast object_ :: NullGL10)) a1
 
-glMultMatrixf_1_impl :: NullGL10 -> FloatBuffer.FloatBuffer -> IO (())
-glMultMatrixf_1_impl this m = do
+glMultMatrixf_j1_impl :: NullGL10 -> FloatBuffer.FloatBuffer -> IO (())
+glMultMatrixf_j1_impl this m = do
         pure (())
 
+-- The Java overloads of glMultMatrixf by their parameter count
+class JArity_NullGL10_glMultMatrixf f_ where
+    glMultMatrixf :: f_
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Float)), a2 ~ (Int), r_ ~ (())) => JArity_NullGL10_glMultMatrixf (this_ -> a1 -> a2 -> IO r_) where
+    glMultMatrixf = glMultMatrixf_j2
+instance (JavaObjectClass this_, a1 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glMultMatrixf (this_ -> a1 -> IO r_) where
+    glMultMatrixf = glMultMatrixf_j1
 
-glMultMatrixx :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
-glMultMatrixx object_ a1 a2 = jmethod object_ "glMultMatrixx" (\() -> (glMultMatrixx_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glMultMatrixx_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
-glMultMatrixx_super object_ a1 a2 = (glMultMatrixx_impl (javaCast object_ :: NullGL10)) a1 a2
+glMultMatrixx_j2 :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
+glMultMatrixx_j2 object_ a1 a2 = jmethod object_ "glMultMatrixx" (\() -> (glMultMatrixx_j2_impl (javaCast object_ :: NullGL10))) () a1 a2
 
-glMultMatrixx_impl :: NullGL10 -> JavaArray (Int) -> Int -> IO (())
-glMultMatrixx_impl this m offset = do
+glMultMatrixx_j2_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (())
+glMultMatrixx_j2_super object_ a1 a2 = (glMultMatrixx_j2_impl (javaCast object_ :: NullGL10)) a1 a2
+
+glMultMatrixx_j2_impl :: NullGL10 -> JavaArray (Int) -> Int -> IO (())
+glMultMatrixx_j2_impl this m offset = do
         pure ()
 
 
-glMultMatrixx_1 :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
-glMultMatrixx_1 object_ a1 = jmethod object_ "glMultMatrixx_1" (\() -> (glMultMatrixx_1_impl (javaCast object_ :: NullGL10))) () a1
+glMultMatrixx_j1 :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
+glMultMatrixx_j1 object_ a1 = jmethod object_ "glMultMatrixx_1" (\() -> (glMultMatrixx_j1_impl (javaCast object_ :: NullGL10))) () a1
 
-glMultMatrixx_1_super :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
-glMultMatrixx_1_super object_ a1 = (glMultMatrixx_1_impl (javaCast object_ :: NullGL10)) a1
+glMultMatrixx_j1_super :: (JavaObjectClass this_) => this_ -> IntBuffer.IntBuffer -> IO (())
+glMultMatrixx_j1_super object_ a1 = (glMultMatrixx_j1_impl (javaCast object_ :: NullGL10)) a1
 
-glMultMatrixx_1_impl :: NullGL10 -> IntBuffer.IntBuffer -> IO (())
-glMultMatrixx_1_impl this m = do
+glMultMatrixx_j1_impl :: NullGL10 -> IntBuffer.IntBuffer -> IO (())
+glMultMatrixx_j1_impl this m = do
         pure ()
+
+-- The Java overloads of glMultMatrixx by their parameter count
+class JArity_NullGL10_glMultMatrixx f_ where
+    glMultMatrixx :: f_
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Int)), a2 ~ (Int), r_ ~ (())) => JArity_NullGL10_glMultMatrixx (this_ -> a1 -> a2 -> IO r_) where
+    glMultMatrixx = glMultMatrixx_j2
+instance (JavaObjectClass this_, a1 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glMultMatrixx (this_ -> a1 -> IO r_) where
+    glMultMatrixx = glMultMatrixx_j1
 
 
 glMultiTexCoord4f :: (JavaObjectClass this_) => this_ -> Int -> Float -> Float -> Float -> Float -> IO (())
@@ -1421,26 +1546,34 @@ glTexEnvf_impl this target pname param = do
         pure (())
 
 
-glTexEnvfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glTexEnvfv object_ a1 a2 a3 a4 = jmethod object_ "glTexEnvfv" (\() -> (glTexEnvfv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
+glTexEnvfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glTexEnvfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glTexEnvfv" (\() -> (glTexEnvfv_j4_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
 
-glTexEnvfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glTexEnvfv_super object_ a1 a2 a3 a4 = (glTexEnvfv_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
+glTexEnvfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glTexEnvfv_j4_super object_ a1 a2 a3 a4 = (glTexEnvfv_j4_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
 
-glTexEnvfv_impl :: NullGL10 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glTexEnvfv_impl this target pname params offset = do
+glTexEnvfv_j4_impl :: NullGL10 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glTexEnvfv_j4_impl this target pname params offset = do
         pure (())
 
 
-glTexEnvfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glTexEnvfv_3 object_ a1 a2 a3 = jmethod object_ "glTexEnvfv_3" (\() -> (glTexEnvfv_3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glTexEnvfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glTexEnvfv_j3 object_ a1 a2 a3 = jmethod object_ "glTexEnvfv_3" (\() -> (glTexEnvfv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glTexEnvfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glTexEnvfv_3_super object_ a1 a2 a3 = (glTexEnvfv_3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glTexEnvfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glTexEnvfv_j3_super object_ a1 a2 a3 = (glTexEnvfv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glTexEnvfv_3_impl :: NullGL10 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glTexEnvfv_3_impl this target pname params = do
+glTexEnvfv_j3_impl :: NullGL10 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glTexEnvfv_j3_impl this target pname params = do
         pure (())
+
+-- The Java overloads of glTexEnvfv by their parameter count
+class JArity_NullGL10_glTexEnvfv f_ where
+    glTexEnvfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_NullGL10_glTexEnvfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glTexEnvfv = glTexEnvfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_NullGL10_glTexEnvfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glTexEnvfv = glTexEnvfv_j3
 
 
 glTexEnvx :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (())
@@ -1454,26 +1587,34 @@ glTexEnvx_impl this target pname param = do
         pure ()
 
 
-glTexEnvxv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexEnvxv object_ a1 a2 a3 a4 = jmethod object_ "glTexEnvxv" (\() -> (glTexEnvxv_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
+glTexEnvxv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexEnvxv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glTexEnvxv" (\() -> (glTexEnvxv_j4_impl (javaCast object_ :: NullGL10))) () a1 a2 a3 a4
 
-glTexEnvxv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexEnvxv_super object_ a1 a2 a3 a4 = (glTexEnvxv_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
+glTexEnvxv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexEnvxv_j4_super object_ a1 a2 a3 a4 = (glTexEnvxv_j4_impl (javaCast object_ :: NullGL10)) a1 a2 a3 a4
 
-glTexEnvxv_impl :: NullGL10 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexEnvxv_impl this target pname params offset = do
+glTexEnvxv_j4_impl :: NullGL10 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexEnvxv_j4_impl this target pname params offset = do
         pure ()
 
 
-glTexEnvxv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexEnvxv_3 object_ a1 a2 a3 = jmethod object_ "glTexEnvxv_3" (\() -> (glTexEnvxv_3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
+glTexEnvxv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexEnvxv_j3 object_ a1 a2 a3 = jmethod object_ "glTexEnvxv_3" (\() -> (glTexEnvxv_j3_impl (javaCast object_ :: NullGL10))) () a1 a2 a3
 
-glTexEnvxv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexEnvxv_3_super object_ a1 a2 a3 = (glTexEnvxv_3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
+glTexEnvxv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexEnvxv_j3_super object_ a1 a2 a3 = (glTexEnvxv_j3_impl (javaCast object_ :: NullGL10)) a1 a2 a3
 
-glTexEnvxv_3_impl :: NullGL10 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexEnvxv_3_impl this target pname params = do
+glTexEnvxv_j3_impl :: NullGL10 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexEnvxv_j3_impl this target pname params = do
         pure ()
+
+-- The Java overloads of glTexEnvxv by their parameter count
+class JArity_NullGL10_glTexEnvxv f_ where
+    glTexEnvxv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_NullGL10_glTexEnvxv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glTexEnvxv = glTexEnvxv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_NullGL10_glTexEnvxv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glTexEnvxv = glTexEnvxv_j3
 
 
 glTexImage2D :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Buffer.Buffer -> IO (())

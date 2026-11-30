@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NotificationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Command -- javax.microedition.lcdui.Command
+
+default (Int, Int64, Double)
 
 data NotificationUtil = NotificationUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq NotificationUtil where
 instance JavaObjectClass NotificationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.content.NotificationUtil"
 
 sINGLETON :: NotificationUtil
 {-# NOINLINE sINGLETON #-}
@@ -85,7 +90,7 @@ init_ this = do
 
 getInstance :: IO (NotificationUtil)
 getInstance = do
-        pure (NotificationUtil.sINGLETON)
+        jpure (NotificationUtil.sINGLETON)
 
 
 notify :: (JavaObjectClass this_) => this_ -> Command.Command -> String -> String -> IO (())

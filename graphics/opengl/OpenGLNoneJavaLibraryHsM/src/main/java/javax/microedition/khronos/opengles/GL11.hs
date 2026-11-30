@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package javax.microedition.khronos.opengles
 module GL11 (module GL11, module GL10) where
 
-import GL10 hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, glBindBuffer, glBindBuffer_super, glBindBuffer_impl, glBufferData, glBufferData_super, glBufferData_impl, glBufferSubData, glBufferSubData_super, glBufferSubData_impl, glClipPlanef, glClipPlanef_super, glClipPlanef_impl, glClipPlanef_2, glClipPlanef_2_super, glClipPlanef_2_impl, glClipPlanef, glColor4ub, glColor4ub_super, glColor4ub_impl, glColorPointer, glColorPointer_super, glColorPointer_impl, glDeleteBuffers, glDeleteBuffers_super, glDeleteBuffers_impl, glDeleteBuffers_2, glDeleteBuffers_2_super, glDeleteBuffers_2_impl, glDeleteBuffers, glDrawElements, glDrawElements_super, glDrawElements_impl, glGenBuffers, glGenBuffers_super, glGenBuffers_impl, glGenBuffers_2, glGenBuffers_2_super, glGenBuffers_2_impl, glGenBuffers, glGetBufferParameteriv, glGetBufferParameteriv_super, glGetBufferParameteriv_impl, glGetBufferParameteriv_3, glGetBufferParameteriv_3_super, glGetBufferParameteriv_3_impl, glGetBufferParameteriv, glGetClipPlanef, glGetClipPlanef_super, glGetClipPlanef_impl, glGetClipPlanef_2, glGetClipPlanef_2_super, glGetClipPlanef_2_impl, glGetClipPlanef, glGetFloatv, glGetFloatv_super, glGetFloatv_impl, glGetFloatv_2, glGetFloatv_2_super, glGetFloatv_2_impl, glGetFloatv, glGetLightfv, glGetLightfv_super, glGetLightfv_impl, glGetLightfv_3, glGetLightfv_3_super, glGetLightfv_3_impl, glGetLightfv, glGetMaterialfv, glGetMaterialfv_super, glGetMaterialfv_impl, glGetMaterialfv_3, glGetMaterialfv_3_super, glGetMaterialfv_3_impl, glGetMaterialfv, glGetTexEnviv, glGetTexEnviv_super, glGetTexEnviv_impl, glGetTexEnviv_3, glGetTexEnviv_3_super, glGetTexEnviv_3_impl, glGetTexEnviv, glGetTexParameterfv, glGetTexParameterfv_super, glGetTexParameterfv_impl, glGetTexParameterfv_3, glGetTexParameterfv_3_super, glGetTexParameterfv_3_impl, glGetTexParameterfv, glGetTexParameteriv, glGetTexParameteriv_super, glGetTexParameteriv_impl, glGetTexParameteriv_3, glGetTexParameteriv_3_super, glGetTexParameteriv_3_impl, glGetTexParameteriv, glIsBuffer, glIsBuffer_super, glIsBuffer_impl, glIsEnabled, glIsEnabled_super, glIsEnabled_impl, glIsTexture, glIsTexture_super, glIsTexture_impl, glNormalPointer, glNormalPointer_super, glNormalPointer_impl, glPointParameterf, glPointParameterf_super, glPointParameterf_impl, glPointParameterfv, glPointParameterfv_super, glPointParameterfv_impl, glPointParameterfv_2, glPointParameterfv_2_super, glPointParameterfv_2_impl, glPointParameterfv, glTexCoordPointer, glTexCoordPointer_super, glTexCoordPointer_impl, glTexEnvi, glTexEnvi_super, glTexEnvi_impl, glTexEnviv, glTexEnviv_super, glTexEnviv_impl, glTexEnviv_3, glTexEnviv_3_super, glTexEnviv_3_impl, glTexEnviv, glTexParameterfv, glTexParameterfv_super, glTexParameterfv_impl, glTexParameterfv_3, glTexParameterfv_3_super, glTexParameterfv_3_impl, glTexParameterfv, glTexParameteriv, glTexParameteriv_super, glTexParameteriv_impl, glTexParameteriv_3, glTexParameteriv_3_super, glTexParameteriv_3_impl, glTexParameteriv, glVertexPointer, glVertexPointer_super, glVertexPointer_impl, gL_ACTIVE_TEXTURE, gL_ADD_SIGNED, gL_ALPHA_SCALE, gL_ALPHA_TEST_FUNC, gL_ALPHA_TEST_REF, gL_ARRAY_BUFFER, gL_ARRAY_BUFFER_BINDING, gL_BLEND_DST, gL_BLEND_SRC, gL_BUFFER_ACCESS, gL_BUFFER_SIZE, gL_BUFFER_USAGE, gL_CLIENT_ACTIVE_TEXTURE, gL_CLIP_PLANE0, gL_CLIP_PLANE1, gL_CLIP_PLANE2, gL_CLIP_PLANE3, gL_CLIP_PLANE4, gL_CLIP_PLANE5, gL_COLOR_ARRAY_BUFFER_BINDING, gL_COLOR_ARRAY_POINTER, gL_COLOR_ARRAY_SIZE, gL_COLOR_ARRAY_STRIDE, gL_COLOR_ARRAY_TYPE, gL_COLOR_CLEAR_VALUE, gL_COLOR_WRITEMASK, gL_COMBINE, gL_COMBINE_ALPHA, gL_COMBINE_RGB, gL_CONSTANT, gL_COORD_REPLACE_OES, gL_CULL_FACE_MODE, gL_CURRENT_COLOR, gL_CURRENT_NORMAL, gL_CURRENT_TEXTURE_COORDS, gL_DEPTH_CLEAR_VALUE, gL_DEPTH_FUNC, gL_DEPTH_RANGE, gL_DEPTH_WRITEMASK, gL_DOT3_RGB, gL_DOT3_RGBA, gL_DYNAMIC_DRAW, gL_ELEMENT_ARRAY_BUFFER, gL_ELEMENT_ARRAY_BUFFER_BINDING, gL_FRONT_FACE, gL_GENERATE_MIPMAP, gL_GENERATE_MIPMAP_HINT, gL_INTERPOLATE, gL_LINE_WIDTH, gL_LOGIC_OP_MODE, gL_MATRIX_MODE, gL_MAX_CLIP_PLANES, gL_MODELVIEW_MATRIX, gL_MODELVIEW_MATRIX_FLOAT_AS_INT_BITS_OES, gL_MODELVIEW_STACK_DEPTH, gL_NORMAL_ARRAY_BUFFER_BINDING, gL_NORMAL_ARRAY_POINTER, gL_NORMAL_ARRAY_STRIDE, gL_NORMAL_ARRAY_TYPE, gL_OPERAND0_ALPHA, gL_OPERAND0_RGB, gL_OPERAND1_ALPHA, gL_OPERAND1_RGB, gL_OPERAND2_ALPHA, gL_OPERAND2_RGB, gL_POINT_DISTANCE_ATTENUATION, gL_POINT_FADE_THRESHOLD_SIZE, gL_POINT_SIZE, gL_POINT_SIZE_ARRAY_BUFFER_BINDING_OES, gL_POINT_SIZE_ARRAY_OES, gL_POINT_SIZE_ARRAY_POINTER_OES, gL_POINT_SIZE_ARRAY_STRIDE_OES, gL_POINT_SIZE_ARRAY_TYPE_OES, gL_POINT_SIZE_MAX, gL_POINT_SIZE_MIN, gL_POINT_SPRITE_OES, gL_POLYGON_OFFSET_FACTOR, gL_POLYGON_OFFSET_UNITS, gL_PREVIOUS, gL_PRIMARY_COLOR, gL_PROJECTION_MATRIX, gL_PROJECTION_MATRIX_FLOAT_AS_INT_BITS_OES, gL_PROJECTION_STACK_DEPTH, gL_RGB_SCALE, gL_SAMPLE_BUFFERS, gL_SAMPLE_COVERAGE_INVERT, gL_SAMPLE_COVERAGE_VALUE, gL_SAMPLES, gL_SCISSOR_BOX, gL_SHADE_MODEL, gL_SRC0_ALPHA, gL_SRC0_RGB, gL_SRC1_ALPHA, gL_SRC1_RGB, gL_SRC2_ALPHA, gL_SRC2_RGB, gL_STATIC_DRAW, gL_STENCIL_CLEAR_VALUE, gL_STENCIL_FAIL, gL_STENCIL_FUNC, gL_STENCIL_PASS_DEPTH_FAIL, gL_STENCIL_PASS_DEPTH_PASS, gL_STENCIL_REF, gL_STENCIL_VALUE_MASK, gL_STENCIL_WRITEMASK, gL_SUBTRACT, gL_TEXTURE_BINDING_2D, gL_TEXTURE_COORD_ARRAY_BUFFER_BINDING, gL_TEXTURE_COORD_ARRAY_POINTER, gL_TEXTURE_COORD_ARRAY_SIZE, gL_TEXTURE_COORD_ARRAY_STRIDE, gL_TEXTURE_COORD_ARRAY_TYPE, gL_TEXTURE_MATRIX, gL_TEXTURE_MATRIX_FLOAT_AS_INT_BITS_OES, gL_TEXTURE_STACK_DEPTH, gL_VERTEX_ARRAY_BUFFER_BINDING, gL_VERTEX_ARRAY_POINTER, gL_VERTEX_ARRAY_SIZE, gL_VERTEX_ARRAY_STRIDE, gL_VERTEX_ARRAY_TYPE, gL_VIEWPORT, gL_WRITE_ONLY, toString)
+import GL10 hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, glBindBuffer, glBindBuffer_super, glBindBuffer_impl, glBufferData, glBufferData_super, glBufferData_impl, glBufferSubData, glBufferSubData_super, glBufferSubData_impl, glClipPlanef_j3, glClipPlanef_j3_super, glClipPlanef_j3_impl, glClipPlanef, glClipPlanef_j2, glClipPlanef_j2_super, glClipPlanef_j2_impl, glClipPlanef, glColor4ub, glColor4ub_super, glColor4ub_impl, glColorPointer, glColorPointer_super, glColorPointer_impl, glDeleteBuffers_j3, glDeleteBuffers_j3_super, glDeleteBuffers_j3_impl, glDeleteBuffers, glDeleteBuffers_j2, glDeleteBuffers_j2_super, glDeleteBuffers_j2_impl, glDeleteBuffers, glDrawElements, glDrawElements_super, glDrawElements_impl, glGenBuffers_j3, glGenBuffers_j3_super, glGenBuffers_j3_impl, glGenBuffers, glGenBuffers_j2, glGenBuffers_j2_super, glGenBuffers_j2_impl, glGenBuffers, glGetBufferParameteriv_j4, glGetBufferParameteriv_j4_super, glGetBufferParameteriv_j4_impl, glGetBufferParameteriv, glGetBufferParameteriv_j3, glGetBufferParameteriv_j3_super, glGetBufferParameteriv_j3_impl, glGetBufferParameteriv, glGetClipPlanef_j3, glGetClipPlanef_j3_super, glGetClipPlanef_j3_impl, glGetClipPlanef, glGetClipPlanef_j2, glGetClipPlanef_j2_super, glGetClipPlanef_j2_impl, glGetClipPlanef, glGetFloatv_j3, glGetFloatv_j3_super, glGetFloatv_j3_impl, glGetFloatv, glGetFloatv_j2, glGetFloatv_j2_super, glGetFloatv_j2_impl, glGetFloatv, glGetLightfv_j4, glGetLightfv_j4_super, glGetLightfv_j4_impl, glGetLightfv, glGetLightfv_j3, glGetLightfv_j3_super, glGetLightfv_j3_impl, glGetLightfv, glGetMaterialfv_j4, glGetMaterialfv_j4_super, glGetMaterialfv_j4_impl, glGetMaterialfv, glGetMaterialfv_j3, glGetMaterialfv_j3_super, glGetMaterialfv_j3_impl, glGetMaterialfv, glGetTexEnviv_j4, glGetTexEnviv_j4_super, glGetTexEnviv_j4_impl, glGetTexEnviv, glGetTexEnviv_j3, glGetTexEnviv_j3_super, glGetTexEnviv_j3_impl, glGetTexEnviv, glGetTexParameterfv_j4, glGetTexParameterfv_j4_super, glGetTexParameterfv_j4_impl, glGetTexParameterfv, glGetTexParameterfv_j3, glGetTexParameterfv_j3_super, glGetTexParameterfv_j3_impl, glGetTexParameterfv, glGetTexParameteriv_j4, glGetTexParameteriv_j4_super, glGetTexParameteriv_j4_impl, glGetTexParameteriv, glGetTexParameteriv_j3, glGetTexParameteriv_j3_super, glGetTexParameteriv_j3_impl, glGetTexParameteriv, glIsBuffer, glIsBuffer_super, glIsBuffer_impl, glIsEnabled, glIsEnabled_super, glIsEnabled_impl, glIsTexture, glIsTexture_super, glIsTexture_impl, glNormalPointer, glNormalPointer_super, glNormalPointer_impl, glPointParameterf, glPointParameterf_super, glPointParameterf_impl, glPointParameterfv_j3, glPointParameterfv_j3_super, glPointParameterfv_j3_impl, glPointParameterfv, glPointParameterfv_j2, glPointParameterfv_j2_super, glPointParameterfv_j2_impl, glPointParameterfv, glTexCoordPointer, glTexCoordPointer_super, glTexCoordPointer_impl, glTexEnvi, glTexEnvi_super, glTexEnvi_impl, glTexEnviv_j4, glTexEnviv_j4_super, glTexEnviv_j4_impl, glTexEnviv, glTexEnviv_j3, glTexEnviv_j3_super, glTexEnviv_j3_impl, glTexEnviv, glTexParameterfv_j4, glTexParameterfv_j4_super, glTexParameterfv_j4_impl, glTexParameterfv, glTexParameterfv_j3, glTexParameterfv_j3_super, glTexParameterfv_j3_impl, glTexParameterfv, glTexParameteriv_j4, glTexParameteriv_j4_super, glTexParameteriv_j4_impl, glTexParameteriv, glTexParameteriv_j3, glTexParameteriv_j3_super, glTexParameteriv_j3_impl, glTexParameteriv, glVertexPointer, glVertexPointer_super, glVertexPointer_impl, gL_ACTIVE_TEXTURE, gL_ADD_SIGNED, gL_ALPHA_SCALE, gL_ALPHA_TEST_FUNC, gL_ALPHA_TEST_REF, gL_ARRAY_BUFFER, gL_ARRAY_BUFFER_BINDING, gL_BLEND_DST, gL_BLEND_SRC, gL_BUFFER_ACCESS, gL_BUFFER_SIZE, gL_BUFFER_USAGE, gL_CLIENT_ACTIVE_TEXTURE, gL_CLIP_PLANE0, gL_CLIP_PLANE1, gL_CLIP_PLANE2, gL_CLIP_PLANE3, gL_CLIP_PLANE4, gL_CLIP_PLANE5, gL_COLOR_ARRAY_BUFFER_BINDING, gL_COLOR_ARRAY_POINTER, gL_COLOR_ARRAY_SIZE, gL_COLOR_ARRAY_STRIDE, gL_COLOR_ARRAY_TYPE, gL_COLOR_CLEAR_VALUE, gL_COLOR_WRITEMASK, gL_COMBINE, gL_COMBINE_ALPHA, gL_COMBINE_RGB, gL_CONSTANT, gL_COORD_REPLACE_OES, gL_CULL_FACE_MODE, gL_CURRENT_COLOR, gL_CURRENT_NORMAL, gL_CURRENT_TEXTURE_COORDS, gL_DEPTH_CLEAR_VALUE, gL_DEPTH_FUNC, gL_DEPTH_RANGE, gL_DEPTH_WRITEMASK, gL_DOT3_RGB, gL_DOT3_RGBA, gL_DYNAMIC_DRAW, gL_ELEMENT_ARRAY_BUFFER, gL_ELEMENT_ARRAY_BUFFER_BINDING, gL_FRONT_FACE, gL_GENERATE_MIPMAP, gL_GENERATE_MIPMAP_HINT, gL_INTERPOLATE, gL_LINE_WIDTH, gL_LOGIC_OP_MODE, gL_MATRIX_MODE, gL_MAX_CLIP_PLANES, gL_MODELVIEW_MATRIX, gL_MODELVIEW_MATRIX_FLOAT_AS_INT_BITS_OES, gL_MODELVIEW_STACK_DEPTH, gL_NORMAL_ARRAY_BUFFER_BINDING, gL_NORMAL_ARRAY_POINTER, gL_NORMAL_ARRAY_STRIDE, gL_NORMAL_ARRAY_TYPE, gL_OPERAND0_ALPHA, gL_OPERAND0_RGB, gL_OPERAND1_ALPHA, gL_OPERAND1_RGB, gL_OPERAND2_ALPHA, gL_OPERAND2_RGB, gL_POINT_DISTANCE_ATTENUATION, gL_POINT_FADE_THRESHOLD_SIZE, gL_POINT_SIZE, gL_POINT_SIZE_ARRAY_BUFFER_BINDING_OES, gL_POINT_SIZE_ARRAY_OES, gL_POINT_SIZE_ARRAY_POINTER_OES, gL_POINT_SIZE_ARRAY_STRIDE_OES, gL_POINT_SIZE_ARRAY_TYPE_OES, gL_POINT_SIZE_MAX, gL_POINT_SIZE_MIN, gL_POINT_SPRITE_OES, gL_POLYGON_OFFSET_FACTOR, gL_POLYGON_OFFSET_UNITS, gL_PREVIOUS, gL_PRIMARY_COLOR, gL_PROJECTION_MATRIX, gL_PROJECTION_MATRIX_FLOAT_AS_INT_BITS_OES, gL_PROJECTION_STACK_DEPTH, gL_RGB_SCALE, gL_SAMPLE_BUFFERS, gL_SAMPLE_COVERAGE_INVERT, gL_SAMPLE_COVERAGE_VALUE, gL_SAMPLES, gL_SCISSOR_BOX, gL_SHADE_MODEL, gL_SRC0_ALPHA, gL_SRC0_RGB, gL_SRC1_ALPHA, gL_SRC1_RGB, gL_SRC2_ALPHA, gL_SRC2_RGB, gL_STATIC_DRAW, gL_STENCIL_CLEAR_VALUE, gL_STENCIL_FAIL, gL_STENCIL_FUNC, gL_STENCIL_PASS_DEPTH_FAIL, gL_STENCIL_PASS_DEPTH_PASS, gL_STENCIL_REF, gL_STENCIL_VALUE_MASK, gL_STENCIL_WRITEMASK, gL_SUBTRACT, gL_TEXTURE_BINDING_2D, gL_TEXTURE_COORD_ARRAY_BUFFER_BINDING, gL_TEXTURE_COORD_ARRAY_POINTER, gL_TEXTURE_COORD_ARRAY_SIZE, gL_TEXTURE_COORD_ARRAY_STRIDE, gL_TEXTURE_COORD_ARRAY_TYPE, gL_TEXTURE_MATRIX, gL_TEXTURE_MATRIX_FLOAT_AS_INT_BITS_OES, gL_TEXTURE_STACK_DEPTH, gL_VERTEX_ARRAY_BUFFER_BINDING, gL_VERTEX_ARRAY_POINTER, gL_VERTEX_ARRAY_SIZE, gL_VERTEX_ARRAY_STRIDE, gL_VERTEX_ARRAY_TYPE, gL_VIEWPORT, gL_WRITE_ONLY, toString)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -25,6 +27,8 @@ import qualified FloatBuffer -- java.nio.FloatBuffer
 import qualified IntBuffer -- java.nio.IntBuffer
 import qualified GL10
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data GL11 = GL11
     { header_ :: JavaHeader
@@ -42,6 +46,7 @@ instance Eq GL11 where
 instance JavaObjectClass GL11 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "javax.microedition.khronos.opengles.GL11"
 
 gL_ACTIVE_TEXTURE :: Int
 gL_ACTIVE_TEXTURE = 34016
@@ -451,24 +456,32 @@ glBufferSubData_impl :: GL11 -> Int -> Int -> Int -> Buffer.Buffer -> IO (())
 glBufferSubData_impl this target offset size data_ = javaAbstractMethod "glBufferSubData"
 
 
-glClipPlanef :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glClipPlanef object_ a1 a2 a3 = jmethod object_ "glClipPlanef" (\() -> (glClipPlanef_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glClipPlanef_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glClipPlanef_j3 object_ a1 a2 a3 = jmethod object_ "glClipPlanef" (\() -> (glClipPlanef_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glClipPlanef_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glClipPlanef_super object_ a1 a2 a3 = (glClipPlanef_impl (javaCast object_ :: GL11)) a1 a2 a3
+glClipPlanef_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glClipPlanef_j3_super object_ a1 a2 a3 = (glClipPlanef_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glClipPlanef_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
-glClipPlanef_impl this plane equation offset = javaAbstractMethod "glClipPlanef"
+glClipPlanef_j3_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
+glClipPlanef_j3_impl this plane equation offset = javaAbstractMethod "glClipPlanef"
 
 
-glClipPlanef_2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glClipPlanef_2 object_ a1 a2 = jmethod object_ "glClipPlanef_2" (\() -> (glClipPlanef_2_impl (javaCast object_ :: GL11))) () a1 a2
+glClipPlanef_j2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glClipPlanef_j2 object_ a1 a2 = jmethod object_ "glClipPlanef_2" (\() -> (glClipPlanef_j2_impl (javaCast object_ :: GL11))) () a1 a2
 
-glClipPlanef_2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glClipPlanef_2_super object_ a1 a2 = (glClipPlanef_2_impl (javaCast object_ :: GL11)) a1 a2
+glClipPlanef_j2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glClipPlanef_j2_super object_ a1 a2 = (glClipPlanef_j2_impl (javaCast object_ :: GL11)) a1 a2
 
-glClipPlanef_2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glClipPlanef_2_impl this plane equation = javaAbstractMethod "glClipPlanef"
+glClipPlanef_j2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glClipPlanef_j2_impl this plane equation = javaAbstractMethod "glClipPlanef"
+
+-- The Java overloads of glClipPlanef by their parameter count
+class JArity_GL11_glClipPlanef f_ where
+    glClipPlanef :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Float)), a3 ~ (Int), r_ ~ (())) => JArity_GL11_glClipPlanef (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glClipPlanef = glClipPlanef_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glClipPlanef (this_ -> a1 -> a2 -> IO r_) where
+    glClipPlanef = glClipPlanef_j2
 
 
 glColor4ub :: (JavaObjectClass this_) => this_ -> Int8 -> Int8 -> Int8 -> Int8 -> IO (())
@@ -491,24 +504,32 @@ glColorPointer_impl :: GL11 -> Int -> Int -> Int -> Int -> IO (())
 glColorPointer_impl this size type_ stride offset = javaAbstractMethod "glColorPointer"
 
 
-glDeleteBuffers :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glDeleteBuffers object_ a1 a2 a3 = jmethod object_ "glDeleteBuffers" (\() -> (glDeleteBuffers_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glDeleteBuffers_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glDeleteBuffers_j3 object_ a1 a2 a3 = jmethod object_ "glDeleteBuffers" (\() -> (glDeleteBuffers_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glDeleteBuffers_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glDeleteBuffers_super object_ a1 a2 a3 = (glDeleteBuffers_impl (javaCast object_ :: GL11)) a1 a2 a3
+glDeleteBuffers_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glDeleteBuffers_j3_super object_ a1 a2 a3 = (glDeleteBuffers_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glDeleteBuffers_impl :: GL11 -> Int -> JavaArray (Int) -> Int -> IO (())
-glDeleteBuffers_impl this n buffers offset = javaAbstractMethod "glDeleteBuffers"
+glDeleteBuffers_j3_impl :: GL11 -> Int -> JavaArray (Int) -> Int -> IO (())
+glDeleteBuffers_j3_impl this n buffers offset = javaAbstractMethod "glDeleteBuffers"
 
 
-glDeleteBuffers_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glDeleteBuffers_2 object_ a1 a2 = jmethod object_ "glDeleteBuffers_2" (\() -> (glDeleteBuffers_2_impl (javaCast object_ :: GL11))) () a1 a2
+glDeleteBuffers_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glDeleteBuffers_j2 object_ a1 a2 = jmethod object_ "glDeleteBuffers_2" (\() -> (glDeleteBuffers_j2_impl (javaCast object_ :: GL11))) () a1 a2
 
-glDeleteBuffers_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glDeleteBuffers_2_super object_ a1 a2 = (glDeleteBuffers_2_impl (javaCast object_ :: GL11)) a1 a2
+glDeleteBuffers_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glDeleteBuffers_j2_super object_ a1 a2 = (glDeleteBuffers_j2_impl (javaCast object_ :: GL11)) a1 a2
 
-glDeleteBuffers_2_impl :: GL11 -> Int -> IntBuffer.IntBuffer -> IO (())
-glDeleteBuffers_2_impl this n buffers = javaAbstractMethod "glDeleteBuffers"
+glDeleteBuffers_j2_impl :: GL11 -> Int -> IntBuffer.IntBuffer -> IO (())
+glDeleteBuffers_j2_impl this n buffers = javaAbstractMethod "glDeleteBuffers"
+
+-- The Java overloads of glDeleteBuffers by their parameter count
+class JArity_GL11_glDeleteBuffers f_ where
+    glDeleteBuffers :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_GL11_glDeleteBuffers (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glDeleteBuffers = glDeleteBuffers_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glDeleteBuffers (this_ -> a1 -> a2 -> IO r_) where
+    glDeleteBuffers = glDeleteBuffers_j2
 
 
 glDrawElements :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> IO (())
@@ -521,184 +542,256 @@ glDrawElements_impl :: GL11 -> Int -> Int -> Int -> Int -> IO (())
 glDrawElements_impl this mode count type_ offset = javaAbstractMethod "glDrawElements"
 
 
-glGenBuffers :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glGenBuffers object_ a1 a2 a3 = jmethod object_ "glGenBuffers" (\() -> (glGenBuffers_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glGenBuffers_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glGenBuffers_j3 object_ a1 a2 a3 = jmethod object_ "glGenBuffers" (\() -> (glGenBuffers_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGenBuffers_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
-glGenBuffers_super object_ a1 a2 a3 = (glGenBuffers_impl (javaCast object_ :: GL11)) a1 a2 a3
+glGenBuffers_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Int) -> Int -> IO (())
+glGenBuffers_j3_super object_ a1 a2 a3 = (glGenBuffers_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGenBuffers_impl :: GL11 -> Int -> JavaArray (Int) -> Int -> IO (())
-glGenBuffers_impl this n buffers offset = javaAbstractMethod "glGenBuffers"
+glGenBuffers_j3_impl :: GL11 -> Int -> JavaArray (Int) -> Int -> IO (())
+glGenBuffers_j3_impl this n buffers offset = javaAbstractMethod "glGenBuffers"
 
 
-glGenBuffers_2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glGenBuffers_2 object_ a1 a2 = jmethod object_ "glGenBuffers_2" (\() -> (glGenBuffers_2_impl (javaCast object_ :: GL11))) () a1 a2
+glGenBuffers_j2 :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glGenBuffers_j2 object_ a1 a2 = jmethod object_ "glGenBuffers_2" (\() -> (glGenBuffers_j2_impl (javaCast object_ :: GL11))) () a1 a2
 
-glGenBuffers_2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
-glGenBuffers_2_super object_ a1 a2 = (glGenBuffers_2_impl (javaCast object_ :: GL11)) a1 a2
+glGenBuffers_j2_super :: (JavaObjectClass this_) => this_ -> Int -> IntBuffer.IntBuffer -> IO (())
+glGenBuffers_j2_super object_ a1 a2 = (glGenBuffers_j2_impl (javaCast object_ :: GL11)) a1 a2
 
-glGenBuffers_2_impl :: GL11 -> Int -> IntBuffer.IntBuffer -> IO (())
-glGenBuffers_2_impl this n buffers = javaAbstractMethod "glGenBuffers"
+glGenBuffers_j2_impl :: GL11 -> Int -> IntBuffer.IntBuffer -> IO (())
+glGenBuffers_j2_impl this n buffers = javaAbstractMethod "glGenBuffers"
 
+-- The Java overloads of glGenBuffers by their parameter count
+class JArity_GL11_glGenBuffers f_ where
+    glGenBuffers :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Int)), a3 ~ (Int), r_ ~ (())) => JArity_GL11_glGenBuffers (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGenBuffers = glGenBuffers_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glGenBuffers (this_ -> a1 -> a2 -> IO r_) where
+    glGenBuffers = glGenBuffers_j2
 
-glGetBufferParameteriv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetBufferParameteriv object_ a1 a2 a3 a4 = jmethod object_ "glGetBufferParameteriv" (\() -> (glGetBufferParameteriv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glGetBufferParameteriv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetBufferParameteriv_super object_ a1 a2 a3 a4 = (glGetBufferParameteriv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glGetBufferParameteriv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetBufferParameteriv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glGetBufferParameteriv" (\() -> (glGetBufferParameteriv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glGetBufferParameteriv_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetBufferParameteriv_impl this target pname params offset = javaAbstractMethod "glGetBufferParameteriv"
+glGetBufferParameteriv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetBufferParameteriv_j4_super object_ a1 a2 a3 a4 = (glGetBufferParameteriv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
+glGetBufferParameteriv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetBufferParameteriv_j4_impl this target pname params offset = javaAbstractMethod "glGetBufferParameteriv"
 
-glGetBufferParameteriv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetBufferParameteriv_3 object_ a1 a2 a3 = jmethod object_ "glGetBufferParameteriv_3" (\() -> (glGetBufferParameteriv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetBufferParameteriv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetBufferParameteriv_3_super object_ a1 a2 a3 = (glGetBufferParameteriv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
+glGetBufferParameteriv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetBufferParameteriv_j3 object_ a1 a2 a3 = jmethod object_ "glGetBufferParameteriv_3" (\() -> (glGetBufferParameteriv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetBufferParameteriv_3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetBufferParameteriv_3_impl this target pname params = javaAbstractMethod "glGetBufferParameteriv"
+glGetBufferParameteriv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetBufferParameteriv_j3_super object_ a1 a2 a3 = (glGetBufferParameteriv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
+glGetBufferParameteriv_j3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetBufferParameteriv_j3_impl this target pname params = javaAbstractMethod "glGetBufferParameteriv"
 
-glGetClipPlanef :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetClipPlanef object_ a1 a2 a3 = jmethod object_ "glGetClipPlanef" (\() -> (glGetClipPlanef_impl (javaCast object_ :: GL11))) () a1 a2 a3
+-- The Java overloads of glGetBufferParameteriv by their parameter count
+class JArity_GL11_glGetBufferParameteriv f_ where
+    glGetBufferParameteriv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glGetBufferParameteriv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glGetBufferParameteriv = glGetBufferParameteriv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glGetBufferParameteriv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetBufferParameteriv = glGetBufferParameteriv_j3
 
-glGetClipPlanef_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetClipPlanef_super object_ a1 a2 a3 = (glGetClipPlanef_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetClipPlanef_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetClipPlanef_impl this pname eqn offset = javaAbstractMethod "glGetClipPlanef"
+glGetClipPlanef_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetClipPlanef_j3 object_ a1 a2 a3 = jmethod object_ "glGetClipPlanef" (\() -> (glGetClipPlanef_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
+glGetClipPlanef_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetClipPlanef_j3_super object_ a1 a2 a3 = (glGetClipPlanef_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetClipPlanef_2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetClipPlanef_2 object_ a1 a2 = jmethod object_ "glGetClipPlanef_2" (\() -> (glGetClipPlanef_2_impl (javaCast object_ :: GL11))) () a1 a2
+glGetClipPlanef_j3_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetClipPlanef_j3_impl this pname eqn offset = javaAbstractMethod "glGetClipPlanef"
 
-glGetClipPlanef_2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetClipPlanef_2_super object_ a1 a2 = (glGetClipPlanef_2_impl (javaCast object_ :: GL11)) a1 a2
 
-glGetClipPlanef_2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetClipPlanef_2_impl this pname eqn = javaAbstractMethod "glGetClipPlanef"
+glGetClipPlanef_j2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetClipPlanef_j2 object_ a1 a2 = jmethod object_ "glGetClipPlanef_2" (\() -> (glGetClipPlanef_j2_impl (javaCast object_ :: GL11))) () a1 a2
 
+glGetClipPlanef_j2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetClipPlanef_j2_super object_ a1 a2 = (glGetClipPlanef_j2_impl (javaCast object_ :: GL11)) a1 a2
 
-glGetFloatv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetFloatv object_ a1 a2 a3 = jmethod object_ "glGetFloatv" (\() -> (glGetFloatv_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glGetClipPlanef_j2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetClipPlanef_j2_impl this pname eqn = javaAbstractMethod "glGetClipPlanef"
 
-glGetFloatv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetFloatv_super object_ a1 a2 a3 = (glGetFloatv_impl (javaCast object_ :: GL11)) a1 a2 a3
+-- The Java overloads of glGetClipPlanef by their parameter count
+class JArity_GL11_glGetClipPlanef f_ where
+    glGetClipPlanef :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Float)), a3 ~ (Int), r_ ~ (())) => JArity_GL11_glGetClipPlanef (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetClipPlanef = glGetClipPlanef_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glGetClipPlanef (this_ -> a1 -> a2 -> IO r_) where
+    glGetClipPlanef = glGetClipPlanef_j2
 
-glGetFloatv_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetFloatv_impl this pname params offset = javaAbstractMethod "glGetFloatv"
 
+glGetFloatv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetFloatv_j3 object_ a1 a2 a3 = jmethod object_ "glGetFloatv" (\() -> (glGetFloatv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetFloatv_2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetFloatv_2 object_ a1 a2 = jmethod object_ "glGetFloatv_2" (\() -> (glGetFloatv_2_impl (javaCast object_ :: GL11))) () a1 a2
+glGetFloatv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetFloatv_j3_super object_ a1 a2 a3 = (glGetFloatv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetFloatv_2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetFloatv_2_super object_ a1 a2 = (glGetFloatv_2_impl (javaCast object_ :: GL11)) a1 a2
+glGetFloatv_j3_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetFloatv_j3_impl this pname params offset = javaAbstractMethod "glGetFloatv"
 
-glGetFloatv_2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetFloatv_2_impl this pname params = javaAbstractMethod "glGetFloatv"
 
+glGetFloatv_j2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetFloatv_j2 object_ a1 a2 = jmethod object_ "glGetFloatv_2" (\() -> (glGetFloatv_j2_impl (javaCast object_ :: GL11))) () a1 a2
 
-glGetLightfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetLightfv object_ a1 a2 a3 a4 = jmethod object_ "glGetLightfv" (\() -> (glGetLightfv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glGetFloatv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetFloatv_j2_super object_ a1 a2 = (glGetFloatv_j2_impl (javaCast object_ :: GL11)) a1 a2
 
-glGetLightfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetLightfv_super object_ a1 a2 a3 a4 = (glGetLightfv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glGetFloatv_j2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetFloatv_j2_impl this pname params = javaAbstractMethod "glGetFloatv"
 
-glGetLightfv_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetLightfv_impl this light pname params offset = javaAbstractMethod "glGetLightfv"
+-- The Java overloads of glGetFloatv by their parameter count
+class JArity_GL11_glGetFloatv f_ where
+    glGetFloatv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Float)), a3 ~ (Int), r_ ~ (())) => JArity_GL11_glGetFloatv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetFloatv = glGetFloatv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glGetFloatv (this_ -> a1 -> a2 -> IO r_) where
+    glGetFloatv = glGetFloatv_j2
 
 
-glGetLightfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetLightfv_3 object_ a1 a2 a3 = jmethod object_ "glGetLightfv_3" (\() -> (glGetLightfv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glGetLightfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetLightfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glGetLightfv" (\() -> (glGetLightfv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glGetLightfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetLightfv_3_super object_ a1 a2 a3 = (glGetLightfv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
+glGetLightfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetLightfv_j4_super object_ a1 a2 a3 a4 = (glGetLightfv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
-glGetLightfv_3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetLightfv_3_impl this light pname params = javaAbstractMethod "glGetLightfv"
+glGetLightfv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetLightfv_j4_impl this light pname params offset = javaAbstractMethod "glGetLightfv"
 
 
-glGetMaterialfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetMaterialfv object_ a1 a2 a3 a4 = jmethod object_ "glGetMaterialfv" (\() -> (glGetMaterialfv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glGetLightfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetLightfv_j3 object_ a1 a2 a3 = jmethod object_ "glGetLightfv_3" (\() -> (glGetLightfv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetMaterialfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetMaterialfv_super object_ a1 a2 a3 a4 = (glGetMaterialfv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glGetLightfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetLightfv_j3_super object_ a1 a2 a3 = (glGetLightfv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetMaterialfv_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetMaterialfv_impl this face pname params offset = javaAbstractMethod "glGetMaterialfv"
+glGetLightfv_j3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetLightfv_j3_impl this light pname params = javaAbstractMethod "glGetLightfv"
 
+-- The Java overloads of glGetLightfv by their parameter count
+class JArity_GL11_glGetLightfv f_ where
+    glGetLightfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glGetLightfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glGetLightfv = glGetLightfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glGetLightfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetLightfv = glGetLightfv_j3
 
-glGetMaterialfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetMaterialfv_3 object_ a1 a2 a3 = jmethod object_ "glGetMaterialfv_3" (\() -> (glGetMaterialfv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetMaterialfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetMaterialfv_3_super object_ a1 a2 a3 = (glGetMaterialfv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
+glGetMaterialfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetMaterialfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glGetMaterialfv" (\() -> (glGetMaterialfv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glGetMaterialfv_3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetMaterialfv_3_impl this face pname params = javaAbstractMethod "glGetMaterialfv"
+glGetMaterialfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetMaterialfv_j4_super object_ a1 a2 a3 a4 = (glGetMaterialfv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
+glGetMaterialfv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetMaterialfv_j4_impl this face pname params offset = javaAbstractMethod "glGetMaterialfv"
 
-glGetTexEnviv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetTexEnviv object_ a1 a2 a3 a4 = jmethod object_ "glGetTexEnviv" (\() -> (glGetTexEnviv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glGetTexEnviv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetTexEnviv_super object_ a1 a2 a3 a4 = (glGetTexEnviv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glGetMaterialfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetMaterialfv_j3 object_ a1 a2 a3 = jmethod object_ "glGetMaterialfv_3" (\() -> (glGetMaterialfv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetTexEnviv_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetTexEnviv_impl this env pname params offset = javaAbstractMethod "glGetTexEnviv"
+glGetMaterialfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetMaterialfv_j3_super object_ a1 a2 a3 = (glGetMaterialfv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
+glGetMaterialfv_j3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetMaterialfv_j3_impl this face pname params = javaAbstractMethod "glGetMaterialfv"
 
-glGetTexEnviv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetTexEnviv_3 object_ a1 a2 a3 = jmethod object_ "glGetTexEnviv_3" (\() -> (glGetTexEnviv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+-- The Java overloads of glGetMaterialfv by their parameter count
+class JArity_GL11_glGetMaterialfv f_ where
+    glGetMaterialfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glGetMaterialfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glGetMaterialfv = glGetMaterialfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glGetMaterialfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetMaterialfv = glGetMaterialfv_j3
 
-glGetTexEnviv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetTexEnviv_3_super object_ a1 a2 a3 = (glGetTexEnviv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetTexEnviv_3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetTexEnviv_3_impl this env pname params = javaAbstractMethod "glGetTexEnviv"
+glGetTexEnviv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetTexEnviv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glGetTexEnviv" (\() -> (glGetTexEnviv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
+glGetTexEnviv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetTexEnviv_j4_super object_ a1 a2 a3 a4 = (glGetTexEnviv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
-glGetTexParameterfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetTexParameterfv object_ a1 a2 a3 a4 = jmethod object_ "glGetTexParameterfv" (\() -> (glGetTexParameterfv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glGetTexEnviv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetTexEnviv_j4_impl this env pname params offset = javaAbstractMethod "glGetTexEnviv"
 
-glGetTexParameterfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetTexParameterfv_super object_ a1 a2 a3 a4 = (glGetTexParameterfv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
-glGetTexParameterfv_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glGetTexParameterfv_impl this target pname params offset = javaAbstractMethod "glGetTexParameterfv"
+glGetTexEnviv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetTexEnviv_j3 object_ a1 a2 a3 = jmethod object_ "glGetTexEnviv_3" (\() -> (glGetTexEnviv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
+glGetTexEnviv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetTexEnviv_j3_super object_ a1 a2 a3 = (glGetTexEnviv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetTexParameterfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetTexParameterfv_3 object_ a1 a2 a3 = jmethod object_ "glGetTexParameterfv_3" (\() -> (glGetTexParameterfv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glGetTexEnviv_j3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetTexEnviv_j3_impl this env pname params = javaAbstractMethod "glGetTexEnviv"
 
-glGetTexParameterfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetTexParameterfv_3_super object_ a1 a2 a3 = (glGetTexParameterfv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
+-- The Java overloads of glGetTexEnviv by their parameter count
+class JArity_GL11_glGetTexEnviv f_ where
+    glGetTexEnviv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glGetTexEnviv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glGetTexEnviv = glGetTexEnviv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glGetTexEnviv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetTexEnviv = glGetTexEnviv_j3
 
-glGetTexParameterfv_3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glGetTexParameterfv_3_impl this target pname params = javaAbstractMethod "glGetTexParameterfv"
 
+glGetTexParameterfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetTexParameterfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glGetTexParameterfv" (\() -> (glGetTexParameterfv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glGetTexParameteriv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetTexParameteriv object_ a1 a2 a3 a4 = jmethod object_ "glGetTexParameteriv" (\() -> (glGetTexParameteriv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glGetTexParameterfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetTexParameterfv_j4_super object_ a1 a2 a3 a4 = (glGetTexParameterfv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
-glGetTexParameteriv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetTexParameteriv_super object_ a1 a2 a3 a4 = (glGetTexParameteriv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glGetTexParameterfv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glGetTexParameterfv_j4_impl this target pname params offset = javaAbstractMethod "glGetTexParameterfv"
 
-glGetTexParameteriv_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glGetTexParameteriv_impl this target pname params offset = javaAbstractMethod "glGetTexParameteriv"
 
+glGetTexParameterfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetTexParameterfv_j3 object_ a1 a2 a3 = jmethod object_ "glGetTexParameterfv_3" (\() -> (glGetTexParameterfv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glGetTexParameteriv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetTexParameteriv_3 object_ a1 a2 a3 = jmethod object_ "glGetTexParameteriv_3" (\() -> (glGetTexParameteriv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glGetTexParameterfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetTexParameterfv_j3_super object_ a1 a2 a3 = (glGetTexParameterfv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glGetTexParameteriv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetTexParameteriv_3_super object_ a1 a2 a3 = (glGetTexParameteriv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
+glGetTexParameterfv_j3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glGetTexParameterfv_j3_impl this target pname params = javaAbstractMethod "glGetTexParameterfv"
 
-glGetTexParameteriv_3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glGetTexParameteriv_3_impl this target pname params = javaAbstractMethod "glGetTexParameteriv"
+-- The Java overloads of glGetTexParameterfv by their parameter count
+class JArity_GL11_glGetTexParameterfv f_ where
+    glGetTexParameterfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glGetTexParameterfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glGetTexParameterfv = glGetTexParameterfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glGetTexParameterfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetTexParameterfv = glGetTexParameterfv_j3
+
+
+glGetTexParameteriv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetTexParameteriv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glGetTexParameteriv" (\() -> (glGetTexParameteriv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+
+glGetTexParameteriv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetTexParameteriv_j4_super object_ a1 a2 a3 a4 = (glGetTexParameteriv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+
+glGetTexParameteriv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glGetTexParameteriv_j4_impl this target pname params offset = javaAbstractMethod "glGetTexParameteriv"
+
+
+glGetTexParameteriv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetTexParameteriv_j3 object_ a1 a2 a3 = jmethod object_ "glGetTexParameteriv_3" (\() -> (glGetTexParameteriv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+
+glGetTexParameteriv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetTexParameteriv_j3_super object_ a1 a2 a3 = (glGetTexParameteriv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
+
+glGetTexParameteriv_j3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glGetTexParameteriv_j3_impl this target pname params = javaAbstractMethod "glGetTexParameteriv"
+
+-- The Java overloads of glGetTexParameteriv by their parameter count
+class JArity_GL11_glGetTexParameteriv f_ where
+    glGetTexParameteriv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glGetTexParameteriv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glGetTexParameteriv = glGetTexParameteriv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glGetTexParameteriv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glGetTexParameteriv = glGetTexParameteriv_j3
 
 
 glIsBuffer :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -751,24 +844,32 @@ glPointParameterf_impl :: GL11 -> Int -> Float -> IO (())
 glPointParameterf_impl this pname param = javaAbstractMethod "glPointParameterf"
 
 
-glPointParameterfv :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glPointParameterfv object_ a1 a2 a3 = jmethod object_ "glPointParameterfv" (\() -> (glPointParameterfv_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glPointParameterfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glPointParameterfv_j3 object_ a1 a2 a3 = jmethod object_ "glPointParameterfv" (\() -> (glPointParameterfv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glPointParameterfv_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
-glPointParameterfv_super object_ a1 a2 a3 = (glPointParameterfv_impl (javaCast object_ :: GL11)) a1 a2 a3
+glPointParameterfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> JavaArray (Float) -> Int -> IO (())
+glPointParameterfv_j3_super object_ a1 a2 a3 = (glPointParameterfv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glPointParameterfv_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
-glPointParameterfv_impl this pname params offset = javaAbstractMethod "glPointParameterfv"
+glPointParameterfv_j3_impl :: GL11 -> Int -> JavaArray (Float) -> Int -> IO (())
+glPointParameterfv_j3_impl this pname params offset = javaAbstractMethod "glPointParameterfv"
 
 
-glPointParameterfv_2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glPointParameterfv_2 object_ a1 a2 = jmethod object_ "glPointParameterfv_2" (\() -> (glPointParameterfv_2_impl (javaCast object_ :: GL11))) () a1 a2
+glPointParameterfv_j2 :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glPointParameterfv_j2 object_ a1 a2 = jmethod object_ "glPointParameterfv_2" (\() -> (glPointParameterfv_j2_impl (javaCast object_ :: GL11))) () a1 a2
 
-glPointParameterfv_2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glPointParameterfv_2_super object_ a1 a2 = (glPointParameterfv_2_impl (javaCast object_ :: GL11)) a1 a2
+glPointParameterfv_j2_super :: (JavaObjectClass this_) => this_ -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glPointParameterfv_j2_super object_ a1 a2 = (glPointParameterfv_j2_impl (javaCast object_ :: GL11)) a1 a2
 
-glPointParameterfv_2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glPointParameterfv_2_impl this pname params = javaAbstractMethod "glPointParameterfv"
+glPointParameterfv_j2_impl :: GL11 -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glPointParameterfv_j2_impl this pname params = javaAbstractMethod "glPointParameterfv"
+
+-- The Java overloads of glPointParameterfv by their parameter count
+class JArity_GL11_glPointParameterfv f_ where
+    glPointParameterfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (JavaArray (Float)), a3 ~ (Int), r_ ~ (())) => JArity_GL11_glPointParameterfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glPointParameterfv = glPointParameterfv_j3
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glPointParameterfv (this_ -> a1 -> a2 -> IO r_) where
+    glPointParameterfv = glPointParameterfv_j2
 
 
 glTexCoordPointer :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> IO (())
@@ -791,64 +892,88 @@ glTexEnvi_impl :: GL11 -> Int -> Int -> Int -> IO (())
 glTexEnvi_impl this target pname param = javaAbstractMethod "glTexEnvi"
 
 
-glTexEnviv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexEnviv object_ a1 a2 a3 a4 = jmethod object_ "glTexEnviv" (\() -> (glTexEnviv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glTexEnviv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexEnviv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glTexEnviv" (\() -> (glTexEnviv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glTexEnviv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexEnviv_super object_ a1 a2 a3 a4 = (glTexEnviv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glTexEnviv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexEnviv_j4_super object_ a1 a2 a3 a4 = (glTexEnviv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
-glTexEnviv_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexEnviv_impl this target pname params offset = javaAbstractMethod "glTexEnviv"
-
-
-glTexEnviv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexEnviv_3 object_ a1 a2 a3 = jmethod object_ "glTexEnviv_3" (\() -> (glTexEnviv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
-
-glTexEnviv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexEnviv_3_super object_ a1 a2 a3 = (glTexEnviv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
-
-glTexEnviv_3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexEnviv_3_impl this target pname params = javaAbstractMethod "glTexEnviv"
+glTexEnviv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexEnviv_j4_impl this target pname params offset = javaAbstractMethod "glTexEnviv"
 
 
-glTexParameterfv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glTexParameterfv object_ a1 a2 a3 a4 = jmethod object_ "glTexParameterfv" (\() -> (glTexParameterfv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glTexEnviv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexEnviv_j3 object_ a1 a2 a3 = jmethod object_ "glTexEnviv_3" (\() -> (glTexEnviv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glTexParameterfv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glTexParameterfv_super object_ a1 a2 a3 a4 = (glTexParameterfv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glTexEnviv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexEnviv_j3_super object_ a1 a2 a3 = (glTexEnviv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glTexParameterfv_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
-glTexParameterfv_impl this target pname params offset = javaAbstractMethod "glTexParameterfv"
+glTexEnviv_j3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexEnviv_j3_impl this target pname params = javaAbstractMethod "glTexEnviv"
 
-
-glTexParameterfv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glTexParameterfv_3 object_ a1 a2 a3 = jmethod object_ "glTexParameterfv_3" (\() -> (glTexParameterfv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
-
-glTexParameterfv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glTexParameterfv_3_super object_ a1 a2 a3 = (glTexParameterfv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
-
-glTexParameterfv_3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
-glTexParameterfv_3_impl this target pname params = javaAbstractMethod "glTexParameterfv"
+-- The Java overloads of glTexEnviv by their parameter count
+class JArity_GL11_glTexEnviv f_ where
+    glTexEnviv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glTexEnviv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glTexEnviv = glTexEnviv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glTexEnviv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glTexEnviv = glTexEnviv_j3
 
 
-glTexParameteriv :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexParameteriv object_ a1 a2 a3 a4 = jmethod object_ "glTexParameteriv" (\() -> (glTexParameteriv_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+glTexParameterfv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glTexParameterfv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glTexParameterfv" (\() -> (glTexParameterfv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
 
-glTexParameteriv_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexParameteriv_super object_ a1 a2 a3 a4 = (glTexParameteriv_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+glTexParameterfv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glTexParameterfv_j4_super object_ a1 a2 a3 a4 = (glTexParameterfv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
 
-glTexParameteriv_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
-glTexParameteriv_impl this target pname params offset = javaAbstractMethod "glTexParameteriv"
+glTexParameterfv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Float) -> Int -> IO (())
+glTexParameterfv_j4_impl this target pname params offset = javaAbstractMethod "glTexParameterfv"
 
 
-glTexParameteriv_3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexParameteriv_3 object_ a1 a2 a3 = jmethod object_ "glTexParameteriv_3" (\() -> (glTexParameteriv_3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+glTexParameterfv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glTexParameterfv_j3 object_ a1 a2 a3 = jmethod object_ "glTexParameterfv_3" (\() -> (glTexParameterfv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
 
-glTexParameteriv_3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexParameteriv_3_super object_ a1 a2 a3 = (glTexParameteriv_3_impl (javaCast object_ :: GL11)) a1 a2 a3
+glTexParameterfv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glTexParameterfv_j3_super object_ a1 a2 a3 = (glTexParameterfv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
 
-glTexParameteriv_3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
-glTexParameteriv_3_impl this target pname params = javaAbstractMethod "glTexParameteriv"
+glTexParameterfv_j3_impl :: GL11 -> Int -> Int -> FloatBuffer.FloatBuffer -> IO (())
+glTexParameterfv_j3_impl this target pname params = javaAbstractMethod "glTexParameterfv"
+
+-- The Java overloads of glTexParameterfv by their parameter count
+class JArity_GL11_glTexParameterfv f_ where
+    glTexParameterfv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Float)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glTexParameterfv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glTexParameterfv = glTexParameterfv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (FloatBuffer.FloatBuffer), r_ ~ (())) => JArity_GL11_glTexParameterfv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glTexParameterfv = glTexParameterfv_j3
+
+
+glTexParameteriv_j4 :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexParameteriv_j4 object_ a1 a2 a3 a4 = jmethod object_ "glTexParameteriv" (\() -> (glTexParameteriv_j4_impl (javaCast object_ :: GL11))) () a1 a2 a3 a4
+
+glTexParameteriv_j4_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexParameteriv_j4_super object_ a1 a2 a3 a4 = (glTexParameteriv_j4_impl (javaCast object_ :: GL11)) a1 a2 a3 a4
+
+glTexParameteriv_j4_impl :: GL11 -> Int -> Int -> JavaArray (Int) -> Int -> IO (())
+glTexParameteriv_j4_impl this target pname params offset = javaAbstractMethod "glTexParameteriv"
+
+
+glTexParameteriv_j3 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexParameteriv_j3 object_ a1 a2 a3 = jmethod object_ "glTexParameteriv_3" (\() -> (glTexParameteriv_j3_impl (javaCast object_ :: GL11))) () a1 a2 a3
+
+glTexParameteriv_j3_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexParameteriv_j3_super object_ a1 a2 a3 = (glTexParameteriv_j3_impl (javaCast object_ :: GL11)) a1 a2 a3
+
+glTexParameteriv_j3_impl :: GL11 -> Int -> Int -> IntBuffer.IntBuffer -> IO (())
+glTexParameteriv_j3_impl this target pname params = javaAbstractMethod "glTexParameteriv"
+
+-- The Java overloads of glTexParameteriv by their parameter count
+class JArity_GL11_glTexParameteriv f_ where
+    glTexParameteriv :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (JavaArray (Int)), a4 ~ (Int), r_ ~ (())) => JArity_GL11_glTexParameteriv (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    glTexParameteriv = glTexParameteriv_j4
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), a3 ~ (IntBuffer.IntBuffer), r_ ~ (())) => JArity_GL11_glTexParameteriv (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    glTexParameteriv = glTexParameteriv_j3
 
 
 glVertexPointer :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> IO (())

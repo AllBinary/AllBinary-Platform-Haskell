@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCreationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified ImageCache -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified GameFeatureImageCacheFactory -- org.allbinary.image.GameFeatureImageCacheFactory
 
+default (Int, Int64, Double)
+
 data ImageCreationUtil = ImageCreationUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq ImageCreationUtil where
 instance JavaObjectClass ImageCreationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageCreationUtil"
 
 instance_ :: ImageCreationUtil
 {-# NOINLINE instance_ #-}
@@ -79,7 +84,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageCreationUtil)
 getInstance = do
-        pure (ImageCreationUtil.instance_)
+        jpure (ImageCreationUtil.instance_)
 
 new_ :: IO ImageCreationUtil
 new_ = do
@@ -103,8 +108,8 @@ createImageWH_super object_ a1 a2 = (createImageWH_impl (javaCast object_ :: Ima
 
 createImageWH_impl :: ImageCreationUtil -> Int -> Int -> IO (Image.Image)
 createImageWH_impl this width height = do
-        image <- (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass this))))) width height)
-        pure (image)
+        image <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass this))))) width height))
+        jpure (image)
 
 
 -- throws Exception
@@ -116,7 +121,7 @@ createImage_super object_ a1 a2 a3 a4 = (createImage_impl (javaCast object_ :: I
 
 createImage_impl :: ImageCreationUtil -> Int -> Int -> Float -> Float -> IO (Image.Image)
 createImage_impl this width height maxScaleX maxScaleY = do
-        image <- (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass this))))) ((Prelude.truncate (((Prelude.fromIntegral width) * maxScaleX))) + 1) ((Prelude.truncate (((Prelude.fromIntegral height) * maxScaleY))) + 1))
-        pure (image)
+        image <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass this))))) ((Prelude.truncate (((Prelude.fromIntegral width) * maxScaleX))) + 1) ((Prelude.truncate (((Prelude.fromIntegral height) * maxScaleY))) + 1)))
+        jpure (image)
 
 

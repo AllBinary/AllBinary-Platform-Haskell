@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicAIProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified GeographicMapDirectionUtil -- org.allbinary.media.graphics.geography.map.GeographicMapDirectionUtil
 import qualified GeographicMapCellPathHistoryInfo -- org.allbinary.media.graphics.geography.pathfinding.GeographicMapCellPathHistoryInfo
 
+default (Int, Int64, Double)
+
 data BasicAIProcessor = BasicAIProcessor
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -64,6 +68,25 @@ instance Eq BasicAIProcessor where
 instance JavaObjectClass BasicAIProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ai.path.BasicAIProcessor"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BasicAIProcessor a where
+    jfieldOf object = object.name
+
+instance (a ~ (GeographicMapCellHistory.GeographicMapCellHistory)) => JavaFieldOf.JFieldOf "geographicMapCellHistory" BasicAIProcessor a where
+    jfieldOf object = object.geographicMapCellHistory
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "geographicMapCellPositionBasicArrayList" BasicAIProcessor a where
+    jfieldOf object = object.geographicMapCellPositionBasicArrayList
+
+instance (a ~ (GeographicMapCellPathHistoryInfo.GeographicMapCellPathHistoryInfo)) => JavaFieldOf.JFieldOf "geographicMapCellPathHistoryInfo" BasicAIProcessor a where
+    jfieldOf object = object.geographicMapCellPathHistoryInfo
+
+instance (a ~ (BasicDirectionAIHelper.BasicDirectionAIHelper)) => JavaFieldOf.JFieldOf "basicAI" BasicAIProcessor a where
+    jfieldOf object = object.basicAI
+
+instance (a ~ (GeographicMapDirectionUtil.GeographicMapDirectionUtil)) => JavaFieldOf.JFieldOf "geographicMapDirectionUtil" BasicAIProcessor a where
+    jfieldOf object = object.geographicMapDirectionUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -97,11 +120,6 @@ newRecord_ = do
 
 initFields_ :: BasicAIProcessor -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.geographicMapCellHistory (javaNull)
-    jset this.geographicMapCellPositionBasicArrayList (javaNull)
-    jset this.geographicMapCellPathHistoryInfo (javaNull)
-    jset this.basicAI (javaNull)
     jset this.geographicMapDirectionUtil =<< (GeographicMapDirectionUtil.getInstance)
     pure ()
 
@@ -164,7 +182,7 @@ goTowardNextChosenOnPathPosition_super object_ a1 = (goTowardNextChosenOnPathPos
 
 goTowardNextChosenOnPathPosition_impl :: BasicAIProcessor -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Int)
 goTowardNextChosenOnPathPosition_impl this currentGeographicMapCellPosition = do
-        keyDirection <- newIORef ((Prelude.negate 1) :: Int)
+        keyDirection <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
         goToGeographicMapCellPosition <- (GeographicMapCellPathHistoryInfo.getNextChosenOnPathGeographicMapCellPosition ((jget (this).geographicMapCellPathHistoryInfo)))
         geographicMapDirectionData <- newIORef =<< (GeographicMapDirectionUtil.getDirectionFromCellPositionToAdjacentCellPosition ((jget (this).geographicMapDirectionUtil)) currentGeographicMapCellPosition goToGeographicMapCellPosition)
         when ((jget geographicMapDirectionData) == (jget ((jio (DirectionFactory.getInstance))).nOT_BORDERED_WITH)) $ do
@@ -172,7 +190,7 @@ goTowardNextChosenOnPathPosition_impl this currentGeographicMapCellPosition = do
             jset geographicMapDirectionData (assignedValue)
         assignedValue <- (BasicDirectionAIHelper.getAIKeyPressedFromDirection ((jget (this).basicAI)) (jget geographicMapDirectionData))
         jset keyDirection (assignedValue)
-        pure ((jget keyDirection))
+        jpure ((jget keyDirection))
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -197,7 +215,7 @@ processAI_super object_ a1 a2 = (processAI_impl (javaCast object_ :: BasicAIProc
 
 processAI_impl :: BasicAIProcessor -> AllBinaryLayerManager.AllBinaryLayerManager -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Int)
 processAI_impl this myManager currentGeographicMapCellPosition = do
-        keyDirection <- newIORef ((Prelude.negate 1) :: Int)
+        keyDirection <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
         if (jio (BasicArrayList.contains ((jget (this).geographicMapCellPositionBasicArrayList)) currentGeographicMapCellPosition)) then do
             Control.Monad.void (BasicAIProcessor.update this)
             assignedValue <- (BasicAIProcessor.goTowardNextChosenOnPathPosition this currentGeographicMapCellPosition)
@@ -206,7 +224,7 @@ processAI_impl this myManager currentGeographicMapCellPosition = do
         else do
             assignedValue <- (BasicAIProcessor.goTowardNextChosenOnPathPosition this currentGeographicMapCellPosition)
             jset keyDirection (assignedValue)
-        pure ((jget keyDirection))
+        jpure ((jget keyDirection))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -217,7 +235,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: BasicAIProcessor))
 
 getName_impl :: BasicAIProcessor -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -240,7 +258,7 @@ getGeographicMapCellPathHistoryInfo_super object_ = (getGeographicMapCellPathHis
 
 getGeographicMapCellPathHistoryInfo_impl :: BasicAIProcessor -> IO (GeographicMapCellPathHistoryInfo.GeographicMapCellPathHistoryInfo)
 getGeographicMapCellPathHistoryInfo_impl this = do
-        pure ((jget (this).geographicMapCellPathHistoryInfo))
+        jpure ((jget (this).geographicMapCellPathHistoryInfo))
 
 
 setGeographicMapCellPathHistoryInfo :: (JavaObjectClass this_) => this_ -> GeographicMapCellPathHistoryInfo.GeographicMapCellPathHistoryInfo -> IO (())
@@ -263,7 +281,7 @@ getGeographicMapCellHistory_super object_ = (getGeographicMapCellHistory_impl (j
 
 getGeographicMapCellHistory_impl :: BasicAIProcessor -> IO (GeographicMapCellHistory.GeographicMapCellHistory)
 getGeographicMapCellHistory_impl this = do
-        pure ((jget (this).geographicMapCellHistory))
+        jpure ((jget (this).geographicMapCellHistory))
 
 
 setGeographicMapCellHistory :: (JavaObjectClass this_) => this_ -> GeographicMapCellHistory.GeographicMapCellHistory -> IO (())

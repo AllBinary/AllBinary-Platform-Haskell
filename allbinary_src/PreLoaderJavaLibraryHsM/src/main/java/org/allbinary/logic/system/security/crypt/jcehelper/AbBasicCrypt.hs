@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbBasicCrypt where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,7 +33,6 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified SunJCE -- same package or java.lang
 import qualified KeySpecFactory -- same package or java.lang
 import qualified Provider -- java.security.Provider
 import qualified Security -- java.security.Security
@@ -42,6 +43,9 @@ import qualified SecretKeyFactory -- javax.crypto.SecretKeyFactory
 import qualified CryptInterface -- org.allbinary.init.crypt.jcehelper.CryptInterface
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified SunJCE -- com.sun.crypto.provider.SunJCE
+
+default (Int, Int64, Double)
 
 -- implements CryptInterface
 data AbBasicCrypt = AbBasicCrypt
@@ -64,6 +68,19 @@ instance Eq AbBasicCrypt where
 instance JavaObjectClass AbBasicCrypt where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.jcehelper.AbBasicCrypt"
+
+instance (a ~ (Cipher.Cipher)) => JavaFieldOf.JFieldOf "cipher" AbBasicCrypt a where
+    jfieldOf object = object.cipher
+
+instance (a ~ (SecretKey.SecretKey)) => JavaFieldOf.JFieldOf "secretKey" AbBasicCrypt a where
+    jfieldOf object = object.secretKey
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "algorithm" AbBasicCrypt a where
+    jfieldOf object = object.algorithm
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "key" AbBasicCrypt a where
+    jfieldOf object = object.key
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,10 +105,6 @@ newRecord_ = do
 
 initFields_ :: AbBasicCrypt -> IO ()
 initFields_ this = do
-    jset this.cipher (javaNull)
-    jset this.secretKey (javaNull)
-    jset this.algorithm ("")
-    jset this.key (javaNull)
     pure ()
 
 new_2 :: String -> String -> IO AbBasicCrypt
@@ -103,7 +116,7 @@ new_2 algorithm key = do
 init_2 :: AbBasicCrypt -> String -> String -> IO ()
 init_2 this algorithm key = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this "AbCrypt(alg,key)" e)
             ) $ do
@@ -121,13 +134,13 @@ init_super object_ = (init_impl (javaCast object_ :: AbBasicCrypt))
 
 init_impl :: AbBasicCrypt -> IO (())
 init_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE "init Failed" this (jget (commonStrings).iNIT) e)
             ) $ do
             sunJce <- (fmap (\value_ -> javaCast value_ :: Provider.Provider) (SunJCE.new_))
             Control.Monad.void (Security.addProvider sunJce)
-            keySpec <- (fmap (\value_ -> javaCast value_ :: KeySpec.KeySpec) (KeySpecFactory.getInstance_2 ((jio (KeySpecFactory.getInstance))) (jget (this).algorithm) (jget (this).key)))
+            keySpec <- (fmap (\value_ -> javaCast value_ :: KeySpec.KeySpec) (KeySpecFactory.getInstance_j2 ((jio (KeySpecFactory.getInstance_j0))) (jget (this).algorithm) (jget (this).key)))
             keyFactory <- (SecretKeyFactory.getInstance (jget (this).algorithm))
             assignedValue <- (SecretKeyFactory.generateSecret keyFactory keySpec)
             jset (this).secretKey (assignedValue)
@@ -144,20 +157,21 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: AbBasicCrypt)) a1
 
 encrypt_impl :: AbBasicCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 encrypt_impl this array = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "Encrypt Failed" this "encrypt" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: JavaArray (Int8)))
             ) $ do
             Control.Monad.void (Cipher.init ((jget (this).cipher)) (Cipher.eNCRYPT_MODE) (jget this.secretKey))
             ivArray <- (SecretKey.getEncoded ((jget (this).secretKey)))
             encrypted <- (Cipher.doFinal ((jget (this).cipher)) array)
-            let result = (jnewArray (((jlength ivArray) + (jlength encrypted))) 0)
+            result <- jpure ((jnewArray (((jlength ivArray) + (jlength encrypted))) 0 :: JavaArray (Int8)))
             Control.Monad.void (PreLogUtil.put ("ivArray Length: " ++ javaToString (jlength ivArray)) this "encrypt")
             forM_ [0 .. (jlength ivArray) - 1] $ \index -> javaIteration (pure ()) $ do
                 jsetIndex result (index) ((jindex ivArray (index)))
             forM_ [0 .. (jlength encrypted) - 1] $ \index -> javaIteration (pure ()) $ do
                 jsetIndex result ((index + (jlength ivArray))) ((jindex encrypted (index)))
-            pure (result)
+            javaReturn (result)
 
 
 decrypt :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (JavaArray (Int8))
@@ -168,19 +182,20 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: AbBasicCrypt)) a1
 
 decrypt_impl :: AbBasicCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 decrypt_impl this array = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "decrypt Failed" this "decrypt" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: JavaArray (Int8)))
             ) $ do
             Control.Monad.void (Cipher.init ((jget (this).cipher)) (Cipher.dECRYPT_MODE) (jget this.secretKey))
-            let ivArray = (jnewArray (8) 0)
+            ivArray <- jpure ((jnewArray (8) 0 :: JavaArray (Int8)))
             forM_ [0 .. 8 - 1] $ \index -> javaIteration (pure ()) $ do
                 jsetIndex ivArray (index) ((jindex array (index)))
             Control.Monad.void (PreLogUtil.put ("ivArray Length: " ++ javaToString (jlength ivArray)) this "encrypt")
-            let result = (jnewArray (((jlength array) - (jlength ivArray))) 0)
+            result <- jpure ((jnewArray (((jlength array) - (jlength ivArray))) 0 :: JavaArray (Int8)))
             forM_ [(jlength ivArray) .. (jlength array) - 1] $ \index -> javaIteration (pure ()) $ do
                 jsetIndex result ((index - (jlength ivArray))) ((jindex array (index)))
             decrypted <- (Cipher.doFinal ((jget (this).cipher)) result)
-            pure (result)
+            javaReturn (result)
 
 

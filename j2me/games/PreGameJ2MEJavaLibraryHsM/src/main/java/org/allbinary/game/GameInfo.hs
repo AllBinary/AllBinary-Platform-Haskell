@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data GameInfo = GameInfo
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -72,6 +76,37 @@ instance Eq GameInfo where
 instance JavaObjectClass GameInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.GameInfo"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameInfo a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameInfoData.GameInfoData)) => JavaFieldOf.JFieldOf "gameInfoData" GameInfo a where
+    jfieldOf object = object.gameInfoData
+
+instance (a ~ (GameType.GameType)) => JavaFieldOf.JFieldOf "gameType" GameInfo a where
+    jfieldOf object = object.gameType
+
+instance (a ~ (GameMode.GameMode)) => JavaFieldOf.JFieldOf "gameMode" GameInfo a where
+    jfieldOf object = object.gameMode
+
+instance (a ~ (PlayerType.PlayerType)) => JavaFieldOf.JFieldOf "playerType" GameInfo a where
+    jfieldOf object = object.playerType
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "highestLevel" GameInfo a where
+    jfieldOf object = object.highestLevel
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentLevel" GameInfo a where
+    jfieldOf object = object.currentLevel
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEW_LEVEL" GameInfo a where
+    jfieldOf object = object.nEW_LEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_CURRENT_LEVEL" GameInfo a where
+    jfieldOf object = object.sET_CURRENT_LEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEXT_GAME_LEVEL" GameInfo a where
+    jfieldOf object = object.nEXT_GAME_LEVEL
 
 nONE :: GameInfo
 {-# NOINLINE nONE #-}
@@ -113,11 +148,6 @@ initFields_ :: GameInfo -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.gameInfoData =<< (GameInfoData.getInstance)
-    jset this.gameType (javaNull)
-    jset this.gameMode (javaNull)
-    jset this.playerType (javaNull)
-    jset this.highestLevel (0)
-    jset this.currentLevel (0)
     jset this.nEW_LEVEL ("New Level: ")
     jset this.sET_CURRENT_LEVEL ("setCurrentLevel")
     jset this.nEXT_GAME_LEVEL ("nextGameLevel")
@@ -148,7 +178,7 @@ getGameType_super object_ = (getGameType_impl (javaCast object_ :: GameInfo))
 
 getGameType_impl :: GameInfo -> IO (GameType.GameType)
 getGameType_impl this = do
-        pure ((jget (this).gameType))
+        jpure ((jget (this).gameType))
 
 
 getGameMode :: (JavaObjectClass this_) => this_ -> IO (GameMode.GameMode)
@@ -159,7 +189,7 @@ getGameMode_super object_ = (getGameMode_impl (javaCast object_ :: GameInfo))
 
 getGameMode_impl :: GameInfo -> IO (GameMode.GameMode)
 getGameMode_impl this = do
-        pure ((jget (this).gameMode))
+        jpure ((jget (this).gameMode))
 
 
 getPlayerType :: (JavaObjectClass this_) => this_ -> IO (PlayerType.PlayerType)
@@ -170,7 +200,7 @@ getPlayerType_super object_ = (getPlayerType_impl (javaCast object_ :: GameInfo)
 
 getPlayerType_impl :: GameInfo -> IO (PlayerType.PlayerType)
 getPlayerType_impl this = do
-        pure ((jget (this).playerType))
+        jpure ((jget (this).playerType))
 
 
 getHighestLevel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -181,7 +211,7 @@ getHighestLevel_super object_ = (getHighestLevel_impl (javaCast object_ :: GameI
 
 getHighestLevel_impl :: GameInfo -> IO (Int)
 getHighestLevel_impl this = do
-        pure ((jget (this).highestLevel))
+        jpure ((jget (this).highestLevel))
 
 
 setHighestLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -204,7 +234,7 @@ getCurrentLevel_super object_ = (getCurrentLevel_impl (javaCast object_ :: GameI
 
 getCurrentLevel_impl :: GameInfo -> IO (Int)
 getCurrentLevel_impl this = do
-        pure ((jget (this).currentLevel))
+        jpure ((jget (this).currentLevel))
 
 
 setCurrentLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -257,9 +287,9 @@ isLastLevel_impl :: GameInfo -> IO (Bool)
 isLastLevel_impl this = do
     javaCatchReturn $ do
         if ((jio (GameInfo.getCurrentLevel this)) >= (jio (GameInfo.getHighestLevel this))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 toHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -276,7 +306,7 @@ toHashtable_impl this = do
         Control.Monad.void (ABHashtable.put hashtable (jget ((jget (this).gameInfoData)).pLAYER_TYPE) (jio (PlayerType.toString ((jget (this).playerType)))))
         Control.Monad.void (ABHashtable.put hashtable (jget ((jget (this).gameInfoData)).hIGHEST_LEVEL) (javaToString (jio (GameInfo.getHighestLevel this))))
         Control.Monad.void (ABHashtable.put hashtable (jget ((jget (this).gameInfoData)).cURRENT_LEVEL) (javaToString (jget (this).currentLevel)))
-        pure (hashtable)
+        jpure (hashtable)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

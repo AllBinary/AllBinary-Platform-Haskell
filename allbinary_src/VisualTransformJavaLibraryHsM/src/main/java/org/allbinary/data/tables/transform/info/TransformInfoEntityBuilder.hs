@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoEntityBuilder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified TransformInfoHttpStoreFactory -- org.allbinary.logic.visual.tra
 import qualified TransformInfoObjectConfigAndManipulatorFactory -- org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigAndManipulatorFactory
 import qualified TransformInfoObjectConfigGeneratorFactory -- org.allbinary.logic.visual.transform.info.objectConfig.generator.TransformInfoObjectConfigGeneratorFactory
 
+default (Int, Int64, Double)
+
 data TransformInfoEntityBuilder = TransformInfoEntityBuilder
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq TransformInfoEntityBuilder where
 instance JavaObjectClass TransformInfoEntityBuilder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.transform.info.TransformInfoEntityBuilder"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,6 +89,6 @@ init_ this = do
 
 getInstance :: IO (TransformInfoEntity.TransformInfoEntity)
 getInstance = do
-        (TransformInfoEntityFactory.getInstance (javaCast (jio (TransformInfoObjectConfigGeneratorFactory.getInstance))) (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance))) (javaCast (jio (TransformInfoHttpStoreFactory.getInstance))))
+        (TransformInfoEntityFactory.getInstance (javaCast (jio (TransformInfoObjectConfigGeneratorFactory.getInstance_j0))) (javaCast (jio (TransformInfoObjectConfigAndManipulatorFactory.getInstance_j0))) (javaCast (jio (TransformInfoHttpStoreFactory.getInstance_j0))))
 
 

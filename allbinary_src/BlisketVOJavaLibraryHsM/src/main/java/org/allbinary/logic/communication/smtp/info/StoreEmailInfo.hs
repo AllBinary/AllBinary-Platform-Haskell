@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.communication.smtp.info
 module StoreEmailInfo (module StoreEmailInfo, module BasicEmailInfo) where
 
-import BasicEmailInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, logUtil, storeFrontInterface)
+import BasicEmailInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, logUtil, storeFrontInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,17 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified ContextConfigurationInterface -- org.allbinary.business.context.configuration.ContextConfigurationInterface
 import qualified StoreFrontInterface -- org.allbinary.business.context.modules.storefront.StoreFrontInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified EmailServerConfigurationInterface -- org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfigurationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified BasicEmailInfo
+
+default (Int, Int64, Double)
 
 data StoreEmailInfo = StoreEmailInfo
     { header_ :: JavaHeader
@@ -58,6 +65,16 @@ instance Eq StoreEmailInfo where
 instance JavaObjectClass StoreEmailInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.info.StoreEmailInfo"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEmailInfo.BasicEmailInfo) a => JavaFieldOf.JFieldOf n StoreEmailInfo a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreEmailInfo a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" StoreEmailInfo a where
+    jfieldOf object = object.storeFrontInterface
 
 newRecord_ :: IO StoreEmailInfo
 newRecord_ = do
@@ -73,7 +90,6 @@ newRecord_ = do
 initFields_ :: StoreEmailInfo -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.storeFrontInterface (javaNull)
     pure ()
 
 new_3 :: StoreFrontInterface.StoreFrontInterface -> String -> String -> IO StoreEmailInfo
@@ -87,7 +103,7 @@ init_3 this storeFrontInterface subject textBody = do
         BasicEmailInfo.init_2 this.base (subject) (textBody)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this (jget (commonStrings).cONSTRUCTOR))
         jset (this).storeFrontInterface (storeFrontInterface)

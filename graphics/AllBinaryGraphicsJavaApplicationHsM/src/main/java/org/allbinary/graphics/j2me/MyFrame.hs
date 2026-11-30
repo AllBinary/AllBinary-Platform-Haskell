@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me
 module MyFrame (module MyFrame, module JFrame) where
 
-import JFrame hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initComponents, initComponents_super, initComponents_impl, explodeAllJMenuItemMousePressed, explodeAllJMenuItemMousePressed_super, explodeAllJMenuItemMousePressed_impl, autoExplodeJMenuItemMousePressed, autoExplodeJMenuItemMousePressed_super, autoExplodeJMenuItemMousePressed_impl, stopJjButtonMousePressed, stopJjButtonMousePressed_super, stopJjButtonMousePressed_impl, playJButtonMousePressed, playJButtonMousePressed_super, playJButtonMousePressed_impl, autoRotateGenerationJMenuItemMousePressed, autoRotateGenerationJMenuItemMousePressed_super, autoRotateGenerationJMenuItemMousePressed_impl, zoomOutJMenuItemMousePressed, zoomOutJMenuItemMousePressed_super, zoomOutJMenuItemMousePressed_impl, zoomInJMenuItemMousePressed, zoomInJMenuItemMousePressed_super, zoomInJMenuItemMousePressed_impl, openJMenuItemActionPerformed, openJMenuItemActionPerformed_super, openJMenuItemActionPerformed_impl, exportJMenuItem1ActionPerformed, exportJMenuItem1ActionPerformed_super, exportJMenuItem1ActionPerformed_impl, saveJMenuItemMousePressed, saveJMenuItemMousePressed_super, saveJMenuItemMousePressed_impl, jTabbedPaneStateChanged, jTabbedPaneStateChanged_super, jTabbedPaneStateChanged_impl, frameJMenuActionPerformed, frameJMenuActionPerformed_super, frameJMenuActionPerformed_impl, exitJMenuItemActionPerformed, exitJMenuItemActionPerformed_super, exitJMenuItemActionPerformed_impl, newJMenuItemActionPerformed, newJMenuItemActionPerformed_super, newJMenuItemActionPerformed_impl, fileJMenuActionPerformed, fileJMenuActionPerformed_super, fileJMenuActionPerformed_impl, exitForm, exitForm_super, exitForm_impl, openJButtonActionPerformed, openJButtonActionPerformed_super, openJButtonActionPerformed_impl, jButton2ActionPerformed, jButton2ActionPerformed_super, jButton2ActionPerformed_impl, centerJMenuItemActionPerformed, centerJMenuItemActionPerformed_super, centerJMenuItemActionPerformed_impl, saveJButtonActionPerformed, saveJButtonActionPerformed_super, saveJButtonActionPerformed_impl, jButton1ActionPerformed, jButton1ActionPerformed_super, jButton1ActionPerformed_impl, jMenuItem1ActionPerformed, jMenuItem1ActionPerformed_super, jMenuItem1ActionPerformed_impl, onFiles, onFiles_super, onFiles_impl, newGraphics, newGraphics_super, newGraphics_impl, openGraphics, openGraphics_super, openGraphics_impl, export, export_super, export_impl, save, save_super, save_impl, onHashMap, onHashMap_super, onHashMap_impl, getSelectedWorkArea, getSelectedWorkArea_super, getSelectedWorkArea_impl, updateSelectedWorkArea, updateSelectedWorkArea_super, updateSelectedWorkArea_impl, add, add_super, add_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyTyped, keyTyped_super, keyTyped_impl, main, main_super, main_impl, logUtil, commonStrings, guiLog, xslHelper, mAXWORKAREAS, numberOfWorkAreas, jAVA_TEMPLATE, sAVEEXTENSION, jAVAEXTENSION, pATH, sAVE_PATH, tEMPLATE_EXPORT_PATH, fileJDialog, rotateJDialog, animateJButton, autoDamageJMenuItem, autoExplodeJMenuItem, autoGrowJMenuItem, autoRotateGenerationJMenuItem, autoSheildMenuItem, autoShrinkJMenuItem, centerJMenuItem, copyJMenuItem1, exitJMenuItem, explodeAllJMenuItem, exportJMenuItem1, fileJMenu, frameJMenu, generateJMenu, insertAfterJMenuItem, insertBeforeJMenuItem, jButton1, jButton2, jButton3, jButton4, jButton41, jButton5, jMenu1, jMenuItem1, jPanel1, jTabbedPane, jToolBar1, mainJPanel, menuJMenuBar, newJMenuItem, nextFrameJMenuItem, objectJMenu, openJButton, openJMenuItem, playJButton, previousFrameJMenuItem, removeJMenuItem, saveAsJMenuItem, saveJButton, saveJMenuItem, statusJLabel, statusJPanel, stopJjButton, viewJMenu, zoomInJMenuItem, zoomOutJMenuItem)
+import JFrame hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initComponents, initComponents_super, initComponents_impl, explodeAllJMenuItemMousePressed, explodeAllJMenuItemMousePressed_super, explodeAllJMenuItemMousePressed_impl, autoExplodeJMenuItemMousePressed, autoExplodeJMenuItemMousePressed_super, autoExplodeJMenuItemMousePressed_impl, stopJjButtonMousePressed, stopJjButtonMousePressed_super, stopJjButtonMousePressed_impl, playJButtonMousePressed, playJButtonMousePressed_super, playJButtonMousePressed_impl, autoRotateGenerationJMenuItemMousePressed, autoRotateGenerationJMenuItemMousePressed_super, autoRotateGenerationJMenuItemMousePressed_impl, zoomOutJMenuItemMousePressed, zoomOutJMenuItemMousePressed_super, zoomOutJMenuItemMousePressed_impl, zoomInJMenuItemMousePressed, zoomInJMenuItemMousePressed_super, zoomInJMenuItemMousePressed_impl, openJMenuItemActionPerformed, openJMenuItemActionPerformed_super, openJMenuItemActionPerformed_impl, exportJMenuItem1ActionPerformed, exportJMenuItem1ActionPerformed_super, exportJMenuItem1ActionPerformed_impl, saveJMenuItemMousePressed, saveJMenuItemMousePressed_super, saveJMenuItemMousePressed_impl, jTabbedPaneStateChanged, jTabbedPaneStateChanged_super, jTabbedPaneStateChanged_impl, frameJMenuActionPerformed, frameJMenuActionPerformed_super, frameJMenuActionPerformed_impl, exitJMenuItemActionPerformed, exitJMenuItemActionPerformed_super, exitJMenuItemActionPerformed_impl, newJMenuItemActionPerformed, newJMenuItemActionPerformed_super, newJMenuItemActionPerformed_impl, fileJMenuActionPerformed, fileJMenuActionPerformed_super, fileJMenuActionPerformed_impl, exitForm, exitForm_super, exitForm_impl, openJButtonActionPerformed, openJButtonActionPerformed_super, openJButtonActionPerformed_impl, jButton2ActionPerformed, jButton2ActionPerformed_super, jButton2ActionPerformed_impl, centerJMenuItemActionPerformed, centerJMenuItemActionPerformed_super, centerJMenuItemActionPerformed_impl, saveJButtonActionPerformed, saveJButtonActionPerformed_super, saveJButtonActionPerformed_impl, jButton1ActionPerformed, jButton1ActionPerformed_super, jButton1ActionPerformed_impl, jMenuItem1ActionPerformed, jMenuItem1ActionPerformed_super, jMenuItem1ActionPerformed_impl, onFiles, onFiles_super, onFiles_impl, newGraphics, newGraphics_super, newGraphics_impl, openGraphics, openGraphics_super, openGraphics_impl, export, export_super, export_impl, save, save_super, save_impl, onHashMap, onHashMap_super, onHashMap_impl, getSelectedWorkArea, getSelectedWorkArea_super, getSelectedWorkArea_impl, updateSelectedWorkArea, updateSelectedWorkArea_super, updateSelectedWorkArea_impl, add, add_super, add_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyTyped, keyTyped_super, keyTyped_impl, main, main_super, main_impl, logUtil, commonStrings, guiLog, xslHelper, mAXWORKAREAS, numberOfWorkAreas, jAVA_TEMPLATE, sAVEEXTENSION, jAVAEXTENSION, pATH, sAVE_PATH, tEMPLATE_EXPORT_PATH, fileJDialog, rotateJDialog, animateJButton, autoDamageJMenuItem, autoExplodeJMenuItem, autoGrowJMenuItem, autoRotateGenerationJMenuItem, autoSheildMenuItem, autoShrinkJMenuItem, centerJMenuItem, copyJMenuItem1, exitJMenuItem, explodeAllJMenuItem, exportJMenuItem1, fileJMenu, frameJMenu, generateJMenu, insertAfterJMenuItem, insertBeforeJMenuItem, jButton1, jButton2, jButton3, jButton4, jButton41, jButton5, jMenu1, jMenuItem1, jPanel1, jTabbedPane, jToolBar1, mainJPanel, menuJMenuBar, newJMenuItem, nextFrameJMenuItem, objectJMenu, openJButton, openJMenuItem, playJButton, previousFrameJMenuItem, removeJMenuItem, saveAsJMenuItem, saveJButton, saveJMenuItem, statusJLabel, statusJPanel, stopJjButton, viewJMenu, zoomInJMenuItem, zoomOutJMenuItem)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,28 +34,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified Dimension -- same package or java.lang
-import qualified JToolBar -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JPanel -- same package or java.lang
-import qualified JTabbedPane -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JMenuBar -- same package or java.lang
-import qualified JMenu -- same package or java.lang
-import qualified JMenuItem -- same package or java.lang
-import qualified WindowAdapter -- same package or java.lang
-import qualified WindowEvent -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified MouseAdapter -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
-import qualified ChangeListener -- same package or java.lang
-import qualified ChangeEvent -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified Thread -- same package or java.lang
 import qualified Runnable -- same package or java.lang
-import qualified KeyEvent -- same package or java.lang
 import qualified File -- java.io.File
 import qualified HashMap -- java.util.HashMap
 import qualified XslHelper -- org.allbinary.data.tree.dom.XslHelper
@@ -77,10 +60,32 @@ import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
+import qualified BorderLayout -- java.awt.BorderLayout
+import qualified Dimension -- java.awt.Dimension
+import qualified GridLayout -- java.awt.GridLayout
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified KeyEvent -- java.awt.event.KeyEvent
+import qualified KeyListener -- java.awt.event.KeyListener
+import qualified MouseAdapter -- java.awt.event.MouseAdapter
+import qualified MouseEvent -- java.awt.event.MouseEvent
+import qualified WindowAdapter -- java.awt.event.WindowAdapter
+import qualified WindowEvent -- java.awt.event.WindowEvent
+import qualified JButton -- javax.swing.JButton
+import qualified JFrame -- javax.swing.JFrame
+import qualified JLabel -- javax.swing.JLabel
+import qualified JMenu -- javax.swing.JMenu
+import qualified JMenuBar -- javax.swing.JMenuBar
+import qualified JMenuItem -- javax.swing.JMenuItem
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTabbedPane -- javax.swing.JTabbedPane
+import qualified JToolBar -- javax.swing.JToolBar
+import qualified ChangeEvent -- javax.swing.event.ChangeEvent
+import qualified ChangeListener -- javax.swing.event.ChangeListener
 -- import java.awt.*
 -- import javax.swing.*
-import qualified JFrame
-import qualified KeyListener
+
+default (Int, Int64, Double)
 
 -- implements FileJDialogListenerInterface
 -- implements HashMapJDialogListenerInterface
@@ -157,6 +162,175 @@ instance Eq MyFrame where
 instance JavaObjectClass MyFrame where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.MyFrame"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JFrame.JFrame) a => JavaFieldOf.JFieldOf n MyFrame a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MyFrame a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" MyFrame a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GuiLog.GuiLog)) => JavaFieldOf.JFieldOf "guiLog" MyFrame a where
+    jfieldOf object = object.guiLog
+
+instance (a ~ (XslHelper.XslHelper)) => JavaFieldOf.JFieldOf "xslHelper" MyFrame a where
+    jfieldOf object = object.xslHelper
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jAVA_TEMPLATE" MyFrame a where
+    jfieldOf object = object.jAVA_TEMPLATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVEEXTENSION" MyFrame a where
+    jfieldOf object = object.sAVEEXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jAVAEXTENSION" MyFrame a where
+    jfieldOf object = object.jAVAEXTENSION
+
+instance (a ~ (FileJDialog.FileJDialog)) => JavaFieldOf.JFieldOf "fileJDialog" MyFrame a where
+    jfieldOf object = object.fileJDialog
+
+instance (a ~ (RotateJDialog.RotateJDialog)) => JavaFieldOf.JFieldOf "rotateJDialog" MyFrame a where
+    jfieldOf object = object.rotateJDialog
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "animateJButton" MyFrame a where
+    jfieldOf object = object.animateJButton
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "autoDamageJMenuItem" MyFrame a where
+    jfieldOf object = object.autoDamageJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "autoExplodeJMenuItem" MyFrame a where
+    jfieldOf object = object.autoExplodeJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "autoGrowJMenuItem" MyFrame a where
+    jfieldOf object = object.autoGrowJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "autoRotateGenerationJMenuItem" MyFrame a where
+    jfieldOf object = object.autoRotateGenerationJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "autoSheildMenuItem" MyFrame a where
+    jfieldOf object = object.autoSheildMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "autoShrinkJMenuItem" MyFrame a where
+    jfieldOf object = object.autoShrinkJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "centerJMenuItem" MyFrame a where
+    jfieldOf object = object.centerJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "copyJMenuItem1" MyFrame a where
+    jfieldOf object = object.copyJMenuItem1
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "exitJMenuItem" MyFrame a where
+    jfieldOf object = object.exitJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "explodeAllJMenuItem" MyFrame a where
+    jfieldOf object = object.explodeAllJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "exportJMenuItem1" MyFrame a where
+    jfieldOf object = object.exportJMenuItem1
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "fileJMenu" MyFrame a where
+    jfieldOf object = object.fileJMenu
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "frameJMenu" MyFrame a where
+    jfieldOf object = object.frameJMenu
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "generateJMenu" MyFrame a where
+    jfieldOf object = object.generateJMenu
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "insertAfterJMenuItem" MyFrame a where
+    jfieldOf object = object.insertAfterJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "insertBeforeJMenuItem" MyFrame a where
+    jfieldOf object = object.insertBeforeJMenuItem
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton1" MyFrame a where
+    jfieldOf object = object.jButton1
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton2" MyFrame a where
+    jfieldOf object = object.jButton2
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton3" MyFrame a where
+    jfieldOf object = object.jButton3
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton4" MyFrame a where
+    jfieldOf object = object.jButton4
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton41" MyFrame a where
+    jfieldOf object = object.jButton41
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "jButton5" MyFrame a where
+    jfieldOf object = object.jButton5
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "jMenu1" MyFrame a where
+    jfieldOf object = object.jMenu1
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "jMenuItem1" MyFrame a where
+    jfieldOf object = object.jMenuItem1
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel1" MyFrame a where
+    jfieldOf object = object.jPanel1
+
+instance (a ~ (JTabbedPane.JTabbedPane)) => JavaFieldOf.JFieldOf "jTabbedPane" MyFrame a where
+    jfieldOf object = object.jTabbedPane
+
+instance (a ~ (JToolBar.JToolBar)) => JavaFieldOf.JFieldOf "jToolBar1" MyFrame a where
+    jfieldOf object = object.jToolBar1
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "mainJPanel" MyFrame a where
+    jfieldOf object = object.mainJPanel
+
+instance (a ~ (JMenuBar.JMenuBar)) => JavaFieldOf.JFieldOf "menuJMenuBar" MyFrame a where
+    jfieldOf object = object.menuJMenuBar
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "newJMenuItem" MyFrame a where
+    jfieldOf object = object.newJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "nextFrameJMenuItem" MyFrame a where
+    jfieldOf object = object.nextFrameJMenuItem
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "objectJMenu" MyFrame a where
+    jfieldOf object = object.objectJMenu
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "openJButton" MyFrame a where
+    jfieldOf object = object.openJButton
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "openJMenuItem" MyFrame a where
+    jfieldOf object = object.openJMenuItem
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "playJButton" MyFrame a where
+    jfieldOf object = object.playJButton
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "previousFrameJMenuItem" MyFrame a where
+    jfieldOf object = object.previousFrameJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "removeJMenuItem" MyFrame a where
+    jfieldOf object = object.removeJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "saveAsJMenuItem" MyFrame a where
+    jfieldOf object = object.saveAsJMenuItem
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "saveJButton" MyFrame a where
+    jfieldOf object = object.saveJButton
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "saveJMenuItem" MyFrame a where
+    jfieldOf object = object.saveJMenuItem
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "statusJPanel" MyFrame a where
+    jfieldOf object = object.statusJPanel
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "stopJjButton" MyFrame a where
+    jfieldOf object = object.stopJjButton
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "viewJMenu" MyFrame a where
+    jfieldOf object = object.viewJMenu
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "zoomInJMenuItem" MyFrame a where
+    jfieldOf object = object.zoomInJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "zoomOutJMenuItem" MyFrame a where
+    jfieldOf object = object.zoomOutJMenuItem
 
 mAXWORKAREAS :: Int
 mAXWORKAREAS = 10
@@ -288,54 +462,6 @@ initFields_ this = do
     jset this.jAVA_TEMPLATE ("svgExport.xsl")
     jset this.sAVEEXTENSION (".gxml")
     jset this.jAVAEXTENSION (".javax")
-    jset this.fileJDialog (javaNull)
-    jset this.rotateJDialog (javaNull)
-    jset this.animateJButton (javaNull)
-    jset this.autoDamageJMenuItem (javaNull)
-    jset this.autoExplodeJMenuItem (javaNull)
-    jset this.autoGrowJMenuItem (javaNull)
-    jset this.autoRotateGenerationJMenuItem (javaNull)
-    jset this.autoSheildMenuItem (javaNull)
-    jset this.autoShrinkJMenuItem (javaNull)
-    jset this.centerJMenuItem (javaNull)
-    jset this.copyJMenuItem1 (javaNull)
-    jset this.exitJMenuItem (javaNull)
-    jset this.explodeAllJMenuItem (javaNull)
-    jset this.exportJMenuItem1 (javaNull)
-    jset this.fileJMenu (javaNull)
-    jset this.frameJMenu (javaNull)
-    jset this.generateJMenu (javaNull)
-    jset this.insertAfterJMenuItem (javaNull)
-    jset this.insertBeforeJMenuItem (javaNull)
-    jset this.jButton1 (javaNull)
-    jset this.jButton2 (javaNull)
-    jset this.jButton3 (javaNull)
-    jset this.jButton4 (javaNull)
-    jset this.jButton41 (javaNull)
-    jset this.jButton5 (javaNull)
-    jset this.jMenu1 (javaNull)
-    jset this.jMenuItem1 (javaNull)
-    jset this.jPanel1 (javaNull)
-    jset this.jTabbedPane (javaNull)
-    jset this.jToolBar1 (javaNull)
-    jset this.mainJPanel (javaNull)
-    jset this.menuJMenuBar (javaNull)
-    jset this.newJMenuItem (javaNull)
-    jset this.nextFrameJMenuItem (javaNull)
-    jset this.objectJMenu (javaNull)
-    jset this.openJButton (javaNull)
-    jset this.openJMenuItem (javaNull)
-    jset this.playJButton (javaNull)
-    jset this.previousFrameJMenuItem (javaNull)
-    jset this.removeJMenuItem (javaNull)
-    jset this.saveAsJMenuItem (javaNull)
-    jset this.saveJButton (javaNull)
-    jset this.saveJMenuItem (javaNull)
-    jset this.statusJPanel (javaNull)
-    jset this.stopJjButton (javaNull)
-    jset this.viewJMenu (javaNull)
-    jset this.zoomInJMenuItem (javaNull)
-    jset this.zoomOutJMenuItem (javaNull)
     pure ()
 
 new_ :: IO MyFrame
@@ -355,7 +481,7 @@ init_ this = do
         assignedValue <- (FileJDialog.new_)
         jset (this).fileJDialog (assignedValue)
         Control.Monad.void (FileJDialog.addFinishedListener ((jget (this).fileJDialog)) (javaCast this))
-        assignedValue <- (RotateJDialog.new_2 this False)
+        assignedValue <- (RotateJDialog.new_2 (javaCast this) False)
         jset (this).rotateJDialog (assignedValue)
         pure ()
 
@@ -491,18 +617,18 @@ initComponents_impl this = do
         Control.Monad.void (JButton.setText ((jget (this).stopJjButton)) "Stop")
         Control.Monad.void (JButton.addMouseListener ((jget (this).stopJjButton)) (jio (MouseAdapter.new_ >>= anonymousMyFrame6_ this)))
         Control.Monad.void (JToolBar.add ((jget (this).jToolBar1)) (jget (this).stopJjButton))
-        Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).jToolBar1) (jget ((jget (java.awt).borderLayout)).nORTH))
+        Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).jToolBar1) (BorderLayout.nORTH))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel1)) (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (JPanel.setLayout ((jget (this).mainJPanel)) (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (JTabbedPane.setMinimumSize ((jget (this).jTabbedPane)) (jio (Dimension.new_2 550 400)))
         Control.Monad.void (JTabbedPane.addChangeListener ((jget (this).jTabbedPane)) (jio (ChangeListener.new_ >>= anonymousMyFrame7_ this)))
         Control.Monad.void (JPanel.add ((jget (this).mainJPanel)) (jget (this).jTabbedPane))
         Control.Monad.void (JPanel.add ((jget (this).jPanel1)) (jget (this).mainJPanel))
-        Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).jPanel1) (jget ((jget (java.awt).borderLayout)).cENTER))
+        Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).jPanel1) (BorderLayout.cENTER))
         Control.Monad.void (JPanel.setLayout ((jget (this).statusJPanel)) (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (JLabel.setText ((jget MyFrame.statusJLabel)) "Status Bar")
         Control.Monad.void (JPanel.add ((jget (this).statusJPanel)) (jget MyFrame.statusJLabel))
-        Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).statusJPanel) (jget ((jget (java.awt).borderLayout)).sOUTH))
+        Control.Monad.void (add ((jio (JFrame.getContentPane this))) (jget (this).statusJPanel) (BorderLayout.sOUTH))
         Control.Monad.void (JMenu.setText ((jget (this).fileJMenu)) "File")
         Control.Monad.void (JMenu.addActionListener ((jget (this).fileJMenu)) (jio (ActionListener.new_ >>= anonymousMyFrame8_ this)))
         Control.Monad.void (JMenuItem.setText ((jget (this).newJMenuItem)) "New")
@@ -588,7 +714,7 @@ explodeAllJMenuItemMousePressed_super object_ a1 = (explodeAllJMenuItemMousePres
 
 explodeAllJMenuItemMousePressed_impl :: MyFrame -> MouseEvent.MouseEvent -> IO (())
 explodeAllJMenuItemMousePressed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "explodeAllJMenuItemMousePressed" e)
             ) $ do
             Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_2 (jget MyCanvasEventService.eXPLODE) javaNull)) :: Any.Any))))
@@ -603,7 +729,7 @@ autoExplodeJMenuItemMousePressed_super object_ a1 = (autoExplodeJMenuItemMousePr
 
 autoExplodeJMenuItemMousePressed_impl :: MyFrame -> MouseEvent.MouseEvent -> IO (())
 autoExplodeJMenuItemMousePressed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "autoExplodeJMenuItemMousePressed" e)
             ) $ do
             Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_2 (jget MyCanvasEventService.aUTOEXPLODE) javaNull)) :: Any.Any))))
@@ -808,7 +934,7 @@ centerJMenuItemActionPerformed_super object_ a1 = (centerJMenuItemActionPerforme
 
 centerJMenuItemActionPerformed_impl :: MyFrame -> ActionEvent.ActionEvent -> IO (())
 centerJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "centerJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_2 (jget MyCanvasEventService.cENTER) javaNull)) :: Any.Any))))
@@ -847,7 +973,7 @@ jMenuItem1ActionPerformed_super object_ a1 = (jMenuItem1ActionPerformed_impl (ja
 
 jMenuItem1ActionPerformed_impl :: MyFrame -> ActionEvent.ActionEvent -> IO (())
 jMenuItem1ActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "centerJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (WorkAreaJPanelInterface.autoMirror ((jio (MyFrame.getSelectedWorkArea this))))
@@ -862,12 +988,12 @@ onFiles_super object_ a1 = (onFiles_impl (javaCast object_ :: MyFrame)) a1
 
 onFiles_impl :: MyFrame -> JavaArray (File.File) -> IO (())
 onFiles_impl this files = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "onFiles" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Reading: " ++ javaToString files) this "onFiles")
             forM_ [0 .. (jlength files) - 1] $ \index -> javaIteration (pure ()) $ do
-                document <- (DomHelper.createDocument_1 ((jio (DomHelper.getInstance))) (jindex files (index)))
+                document <- (DomHelper.createDocument_j1 ((jio (DomHelper.getInstance))) (jindex files (index)))
                 workAreaJPanel <- (WorkAreaJPanel.new_2 (jio (WorkAreaDom.new_1 document)) (jio (JFrame.getSize this)))
                 Control.Monad.void (WorkAreaJPanel.setLayout workAreaJPanel (jio (GridLayout.new_2 1 1)))
                 Control.Monad.void (MyFrame.add this (javaCast workAreaJPanel :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
@@ -883,11 +1009,11 @@ newGraphics_super object_ = (newGraphics_impl (javaCast object_ :: MyFrame))
 
 newGraphics_impl :: MyFrame -> IO (())
 newGraphics_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.mENUEVENT))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "newJMenuItemActionPerformed" e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "newJMenuItemActionPerformed" e)
             ) $ do
-            let newName = ("graphic" ++ javaToString (jget MyFrame.numberOfWorkAreas))
+            newName <- jpure (("graphic" ++ javaToString (jget MyFrame.numberOfWorkAreas)))
             dim <- (JFrame.getSize this)
             newDialog <- (NewWorkAreaJDialog.new_4 this False dim newName)
             pure ()
@@ -902,9 +1028,9 @@ openGraphics_super object_ = (openGraphics_impl (javaCast object_ :: MyFrame))
 
 openGraphics_impl :: MyFrame -> IO (())
 openGraphics_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.mENUEVENT))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "open" e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "open" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "openImageJMenuItemActionPerformed")
             Control.Monad.void (FileJDialog.setVisible ((jget (this).fileJDialog)) True)
@@ -919,11 +1045,11 @@ export_super object_ = (export_impl (javaCast object_ :: MyFrame))
 
 export_impl :: MyFrame -> IO (())
 export_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.mENUEVENT))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "export" e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "export" e)
             ) $ do
-            let workAreaJPanel = (javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface)
+            workAreaJPanel <- jpure ((javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
             file <- (File.new_1 (((sAVE_PATH ++ "/") ++ (jio (WorkAreaJPanelInterface.getName workAreaJPanel))) ++ (jget (this).jAVAEXTENSION)))
             document <- (WorkAreaJPanelInterface.toDocument workAreaJPanel)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Export: " ++ (jio (DomHelper.toString ((jio (DomHelper.getInstance))) document))) this "exportJMenuItem1ActionPerformed")
@@ -939,11 +1065,11 @@ save_super object_ = (save_impl (javaCast object_ :: MyFrame))
 
 save_impl :: MyFrame -> IO (())
 save_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.mENUEVENT))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sAVE) e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sAVE) e)
             ) $ do
-            let workAreaJPanel = (javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface)
+            workAreaJPanel <- jpure ((javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
             Control.Monad.void (DomHelper.save ((jio (DomHelper.getInstance))) (jio (File.new_1 (((sAVE_PATH ++ "/") ++ (jio (WorkAreaJPanelInterface.getName workAreaJPanel))) ++ (jget (this).sAVEEXTENSION)))) (jio (WorkAreaJPanelInterface.toDocument workAreaJPanel)))
         pure ()
 
@@ -957,8 +1083,8 @@ onHashMap_super object_ a1 = (onHashMap_impl (javaCast object_ :: MyFrame)) a1
 
 onHashMap_impl :: MyFrame -> HashMap.HashMap -> IO (())
 onHashMap_impl this hashMap = do
-        let angleIncrementInteger = (javaCast (jio (HashMap.get hashMap (0))) :: Int)
-        let totalRotationInteger = (javaCast (jio (HashMap.get hashMap (1))) :: Int)
+        angleIncrementInteger <- jpure ((javaCast (jio (HashMap.get hashMap (0))) :: Int))
+        totalRotationInteger <- jpure ((javaCast (jio (HashMap.get hashMap (1))) :: Int))
         Control.Monad.void (WorkAreaJPanelInterface.autoRotate ((jio (MyFrame.getSelectedWorkArea this))) (angleIncrementInteger) (totalRotationInteger))
         pure ()
 
@@ -971,7 +1097,7 @@ getSelectedWorkArea_super object_ = (getSelectedWorkArea_impl (javaCast object_ 
 
 getSelectedWorkArea_impl :: MyFrame -> IO (WorkAreaJPanelInterface.WorkAreaJPanelInterface)
 getSelectedWorkArea_impl this = do
-        pure ((javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
+        jpure ((javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
 
 
 updateSelectedWorkArea :: (JavaObjectClass this_) => this_ -> IO (())
@@ -984,9 +1110,9 @@ updateSelectedWorkArea_impl :: MyFrame -> IO (())
 updateSelectedWorkArea_impl this = do
         numberOfTabs <- (JTabbedPane.getTabCount ((jget (this).jTabbedPane)))
         forM_ [0 .. numberOfTabs - 1] $ \index -> javaIteration (pure ()) $ do
-            let workAreaJPanel = (javaCast (jio (JTabbedPane.getComponentAt ((jget (this).jTabbedPane)) index)) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface)
+            workAreaJPanel <- jpure ((javaCast (jio (JTabbedPane.getComponentAt ((jget (this).jTabbedPane)) index)) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
             Control.Monad.void (WorkAreaJPanelInterface.deselect workAreaJPanel)
-        let workAreaJPanel = (javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface)
+        workAreaJPanel <- jpure ((javaCast (jio (JTabbedPane.getSelectedComponent ((jget (this).jTabbedPane)))) :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
         when (workAreaJPanel /= javaNull) $ do
             Control.Monad.void (WorkAreaJPanelInterface.select workAreaJPanel)
         pure ()
@@ -1001,12 +1127,12 @@ add_super object_ a1 = (add_impl (javaCast object_ :: MyFrame)) a1
 
 add_impl :: MyFrame -> WorkAreaJPanelInterface.WorkAreaJPanelInterface -> IO (())
 add_impl this newCanvasInterface = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (LOGGING.contains (LOGGING.gRAPHICSCREATION))) $ do
-                Control.Monad.void (GuiLog.put_4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "addNewCanvas" e)
+                Control.Monad.void (GuiLog.put_j4 ((jget (this).guiLog)) (jget ((jget (this).commonStrings)).eXCEPTION) this "addNewCanvas" e)
             ) $ do
-            numberOfWorkAreas <- pure (numberOfWorkAreas + 1)
-            when (numberOfWorkAreas == MyFrame.mAXWORKAREAS) $ do
+            jset MyFrame.numberOfWorkAreas ((jget MyFrame.numberOfWorkAreas) + 1)
+            when ((jget MyFrame.numberOfWorkAreas) == MyFrame.mAXWORKAREAS) $ do
                 javaThrow ((JavaException "Exception" ""))
             Control.Monad.void (JTabbedPane.addTab ((jget (this).jTabbedPane)) (jio (WorkAreaJPanelInterface.getName newCanvasInterface)) (javaCast newCanvasInterface :: JPanel.JPanel))
             Control.Monad.void (JTabbedPane.setSelectedComponent ((jget (this).jTabbedPane)) (javaCast newCanvasInterface :: JPanel.JPanel))
@@ -1052,9 +1178,9 @@ keyTyped_impl this keyEvent = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             logUtil <- (LogUtil.getInstance)
-            Control.Monad.void (LogUtil.put logUtil (jget ((jio (CommonStrings.getInstance))).eXCEPTION) javaNull "main" e)
+            Control.Monad.void (LogUtil.put logUtil (jget ((jio (CommonStrings.getInstance))).eXCEPTION) (javaNull :: JavaObject) "main" e)
             ) $ do
             Control.Monad.void (AngleFactory.getInstance)
             Control.Monad.void (SmallIntegerSingletonFactory.init ((jio (SmallIntegerSingletonFactory.getInstance))))

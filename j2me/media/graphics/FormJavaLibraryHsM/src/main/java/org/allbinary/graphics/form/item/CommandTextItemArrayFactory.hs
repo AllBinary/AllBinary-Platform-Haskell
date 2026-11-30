@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommandTextItemArrayFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data CommandTextItemArrayFactory = CommandTextItemArrayFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -63,6 +67,13 @@ instance Eq CommandTextItemArrayFactory where
 instance JavaObjectClass CommandTextItemArrayFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.CommandTextItemArrayFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" CommandTextItemArrayFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (Visitor.Visitor)) => JavaFieldOf.JFieldOf "visitorInterface" CommandTextItemArrayFactory a where
+    jfieldOf object = object.visitorInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +94,6 @@ newRecord_ = do
 initFields_ :: CommandTextItemArrayFactory -> IO ()
 initFields_ this = do
     jset this.list =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.visitorInterface (javaNull)
     pure ()
 
 new_1 :: Visitor.Visitor -> IO CommandTextItemArrayFactory
@@ -111,25 +121,25 @@ getInstance_impl this vectorObject_ backgroundBasicColor foregroundBasicColor = 
         vectorUtil <- (VectorUtil.getInstance)
         size <- (VectorUtil.getSize vectorUtil vector)
         Control.Monad.void (BasicArrayList.clear ((jget (this).list)))
-        textItem <- newIORef (javaNull)
-        priorityLimit <- newIORef (7 :: Int)
+        textItem <- newIORef =<< jpure (javaNull)
+        priorityLimit <- newIORef =<< jpure (7 :: Int)
         displayInfo <- (DisplayInfoSingleton.getInstance)
-        let isLargeEnoughDisplayForBigMenu = ((((jio (DisplayInfoSingleton.isPortrait displayInfo)) && ((jio (DisplayInfoSingleton.getLastHeight displayInfo)) >= (jget ((jio (ScreenInfo.getInstance))).mEDIUM_WIDTH)))) || (((Prelude.not (jio (DisplayInfoSingleton.isPortrait displayInfo))) && ((jio (DisplayInfoSingleton.getLastWidth displayInfo)) >= (jget ((jio (ScreenInfo.getInstance))).mEDIUM_WIDTH)))))
+        isLargeEnoughDisplayForBigMenu <- jpure (((((jio (DisplayInfoSingleton.isPortrait displayInfo)) && ((jio (DisplayInfoSingleton.getLastHeight displayInfo)) >= (jget ((jio (ScreenInfo.getInstance))).mEDIUM_WIDTH)))) || (((Prelude.not (jio (DisplayInfoSingleton.isPortrait displayInfo))) && ((jio (DisplayInfoSingleton.getLastWidth displayInfo)) >= (jget ((jio (ScreenInfo.getInstance))).mEDIUM_WIDTH))))))
         when ((Prelude.not isLargeEnoughDisplayForBigMenu) && (size > 3)) $ do
             jset priorityLimit (3)
-        command <- newIORef (javaNull)
+        command <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset command ((javaCast (jio (VectorUtil.elementAt vectorUtil vector index)) :: Command.Command))
             when ((jio (Command.getPriority ((jget command)))) < (jget priorityLimit)) $ do
-                let aBoolean = (javaCast (jio (Visitor.visit ((jget (this).visitorInterface)) (jget command))) :: Bool)
+                aBoolean <- jpure ((javaCast (jio (Visitor.visit ((jget (this).visitorInterface)) (jget command))) :: Bool))
                 when aBoolean $ do
                     assignedValue <- (CommandTextItem.new_5 (jget command) (LcduiImageItem.lAYOUT_DEFAULT) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) backgroundBasicColor foregroundBasicColor)
                     jset textItem (assignedValue)
                     Control.Monad.void (BasicArrayList.add ((jget (this).list)) (jget textItem))
-        let textItemArray = (jnewArray ((jio (BasicArrayList.size ((jget (this).list))))) javaNull)
-        let size2 = (jlength textItemArray)
+        textItemArray <- jpure ((jnewArray ((jio (BasicArrayList.size ((jget (this).list))))) javaNull))
+        size2 <- jpure ((jlength textItemArray))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex textItemArray (index) ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: ABCustomItem.ABCustomItem))
-        pure (textItemArray)
+        jpure (textItemArray)
 
 

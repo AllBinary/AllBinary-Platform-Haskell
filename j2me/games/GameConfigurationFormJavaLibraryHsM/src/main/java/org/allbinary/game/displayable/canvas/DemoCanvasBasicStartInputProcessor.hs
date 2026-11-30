@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module DemoCanvasBasicStartInputProcessor (module DemoCanvasBasicStartInputProcessor, module BasicMenuInputProcessor) where
 
-import BasicMenuInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processInputList, processInputList_super, processInputList_impl)
+import BasicMenuInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processInputList, processInputList_super, processInputList_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicMenuInputProcessor
 
+default (Int, Int64, Double)
+
 data DemoCanvasBasicStartInputProcessor = DemoCanvasBasicStartInputProcessor
     { header_ :: JavaHeader
     , base :: BasicMenuInputProcessor.BasicMenuInputProcessor
@@ -64,6 +68,10 @@ instance Eq DemoCanvasBasicStartInputProcessor where
 instance JavaObjectClass DemoCanvasBasicStartInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.DemoCanvasBasicStartInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicMenuInputProcessor.BasicMenuInputProcessor) a => JavaFieldOf.JFieldOf n DemoCanvasBasicStartInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO DemoCanvasBasicStartInputProcessor
 newRecord_ = do
@@ -103,11 +111,11 @@ processInputList_impl :: DemoCanvasBasicStartInputProcessor -> IO (Int)
 processInputList_impl this = do
         list <- (BasicMenuInputProcessor.getGameKeyEventList this)
         size <- (BasicArrayList.size list)
-        gameKeyEvent <- newIORef (javaNull)
+        gameKeyEvent <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset gameKeyEvent ((javaCast (jindex ((jget (list).objectArray)) (index)) :: GameKeyEvent.GameKeyEvent))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Start GameKey: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget gameKeyEvent)))))))) this (jget ((jio (GameInputStrings.getInstance))).pROCESS_INPUT))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Start GameKey: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget gameKeyEvent)))))))) this (jget ((jio (GameInputStrings.getInstance))).pROCESS_INPUT))
         Control.Monad.void (CommandListener.commandAction ((jio (MyCanvas.getCustomCommandListener ((jio (BasicMenuInputProcessor.getCanvas this)))))) (jget ((jio (GameCommandsFactory.getInstance))).sTART_COMMAND) (javaCast NullCanvas.nULL_CANVAS))
-        pure (size)
+        jpure (size)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapDirectionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Direction -- org.allbinary.direction.Direction
 import qualified DirectionFactory -- org.allbinary.direction.DirectionFactory
 import qualified CellPosition -- org.allbinary.graphics.CellPosition
 
+default (Int, Int64, Double)
+
 data GeographicMapDirectionUtil = GeographicMapDirectionUtil
     { header_ :: JavaHeader
     , mESSAGE :: IORef (String)
@@ -56,6 +60,16 @@ instance Eq GeographicMapDirectionUtil where
 instance JavaObjectClass GeographicMapDirectionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapDirectionUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mESSAGE" GeographicMapDirectionUtil a where
+    jfieldOf object = object.mESSAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR" GeographicMapDirectionUtil a where
+    jfieldOf object = object.eRROR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUAL" GeographicMapDirectionUtil a where
+    jfieldOf object = object.eQUAL
 
 instance_ :: GeographicMapDirectionUtil
 {-# NOINLINE instance_ #-}
@@ -91,7 +105,7 @@ initFields_ this = do
 
 getInstance :: IO (GeographicMapDirectionUtil)
 getInstance = do
-        pure (GeographicMapDirectionUtil.instance_)
+        jpure (GeographicMapDirectionUtil.instance_)
 
 new_ :: IO GeographicMapDirectionUtil
 new_ = do
@@ -133,7 +147,7 @@ getDirectionFromCellPositionToAdjacentCellPosition_impl this fromGeographicMapCe
             javaReturn ((jget (directionFactory).nO_DIRECTION))
         else when ((fromRow == goRow) && (fromColumn == goColumn)) $ do
             javaThrow ((JavaException "Exception" (jget (this).mESSAGE)))
-        pure ((jget (directionFactory).nOT_BORDERED_WITH))
+        jpure ((jget (directionFactory).nOT_BORDERED_WITH))
 
 
 -- throws Exception
@@ -174,7 +188,7 @@ getEightDirectionFromCellPositionToAdjacentCellPosition_impl this fromGeographic
             javaReturn ((jget (directionFactory).nO_DIRECTION))
         else when ((fromRow == goRow) && (fromColumn == goColumn)) $ do
             javaThrow ((JavaException "Exception" (jget (this).mESSAGE)))
-        pure ((jget (directionFactory).nOT_BORDERED_WITH))
+        jpure ((jget (directionFactory).nOT_BORDERED_WITH))
 
 
 -- throws Exception

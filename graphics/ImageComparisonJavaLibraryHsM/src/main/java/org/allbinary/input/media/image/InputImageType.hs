@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputImageType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data InputImageType = InputImageType
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -54,6 +58,13 @@ instance Eq InputImageType where
 instance JavaObjectClass InputImageType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.media.image.InputImageType"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" InputImageType a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "index" InputImageType a where
+    jfieldOf object = object.index
 
 hashMap :: IORef (HashMap.HashMap)
 {-# NOINLINE hashMap #-}
@@ -89,8 +100,6 @@ newRecord_ = do
 
 initFields_ :: InputImageType -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.index (0)
     pure ()
 
 new_2 :: String -> Int -> IO InputImageType
@@ -117,7 +126,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: InputImageType))
 
 toString_impl :: InputImageType -> IO (String)
 toString_impl this = do
-        pure (("ImageType: " ++ (jio (InputImageType.getName this))))
+        jpure (("ImageType: " ++ (jio (InputImageType.getName this))))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -128,17 +137,17 @@ getName_super object_ = (getName_impl (javaCast object_ :: InputImageType))
 
 getName_impl :: InputImageType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getInstance :: String -> IO (InputImageType)
 getInstance imageTypeString = do
-        pure ((javaCast (jio (HashMap.get ((jget InputImageType.hashMap)) imageTypeString)) :: InputImageType))
+        jpure ((javaCast (jio (HashMap.get ((jget InputImageType.hashMap)) imageTypeString)) :: InputImageType))
 
 
 getAllAsVector :: IO (BasicArrayList.BasicArrayList)
 getAllAsVector = do
-        pure (InputImageType.tYPE_VECTOR)
+        jpure (InputImageType.tYPE_VECTOR)
 
 
 getIndex :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -149,6 +158,6 @@ getIndex_super object_ = (getIndex_impl (javaCast object_ :: InputImageType))
 
 getIndex_impl :: InputImageType -> IO (Int)
 getIndex_impl this = do
-        pure ((jget (this).index))
+        jpure ((jget (this).index))
 
 

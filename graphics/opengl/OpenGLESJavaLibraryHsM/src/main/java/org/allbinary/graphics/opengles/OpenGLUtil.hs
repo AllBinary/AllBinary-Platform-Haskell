@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.opengles
 module OpenGLUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,9 @@ import qualified GHC.Float
 import qualified OpenGLCapabilities -- same package or java.lang
 import qualified OpenGLLogUtil -- same package or java.lang
 import qualified Runnable -- same package or java.lang
+import qualified ImageCache -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified LoadTextures -- org.allbinary.device.LoadTextures
@@ -42,6 +47,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified SynchObject -- org.allbinary.thread.SynchObject
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data OpenGLUtil = OpenGLUtil
     { header_ :: JavaHeader
@@ -71,6 +78,43 @@ instance Eq OpenGLUtil where
 instance JavaObjectClass OpenGLUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OpenGLUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" OpenGLUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (RendererStrings.RendererStrings)) => JavaFieldOf.JFieldOf "renderStrings" OpenGLUtil a where
+    jfieldOf object = object.renderStrings
+
+instance (a ~ (CanvasStrings.CanvasStrings)) => JavaFieldOf.JFieldOf "canvasStrings" OpenGLUtil a where
+    jfieldOf object = object.canvasStrings
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" OpenGLUtil a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (PreResourceImageUtil.PreResourceImageUtil)) => JavaFieldOf.JFieldOf "preResourceImageUtil" OpenGLUtil a where
+    jfieldOf object = object.preResourceImageUtil
+
+instance (a ~ (SynchObject.SynchObject)) => JavaFieldOf.JFieldOf "lockObject" OpenGLUtil a where
+    jfieldOf object = object.lockObject
+
+instance (a ~ (SynchObject.SynchObject)) => JavaFieldOf.JFieldOf "anyType" OpenGLUtil a where
+    jfieldOf object = object.anyType
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" OpenGLUtil a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "runnableList" OpenGLUtil a where
+    jfieldOf object = object.runnableList
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "created" OpenGLUtil a where
+    jfieldOf object = object.created
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "surfaceCreatedAndInitialized" OpenGLUtil a where
+    jfieldOf object = object.surfaceCreatedAndInitialized
 
 instance_ :: OpenGLUtil
 {-# NOINLINE instance_ #-}
@@ -99,8 +143,8 @@ newRecord_ = do
     surfaceCreatedAndInitialized <- newIORef False
     let this = OpenGLUtil header_ logUtil commonStrings renderStrings canvasStrings displayInfoSingleton preResourceImageUtil lockObject anyType list runnableList created surfaceCreatedAndInitialized
     jregisterLevel header_ this
-    jregisterMethod header_ "onSurfaceCreated" (\() -> onSurfaceCreated_impl this)
-    jregisterMethod header_ "onSurfaceCreated_2" (\() -> onSurfaceCreated_2_impl this)
+    jregisterMethod header_ "onSurfaceCreated" (\() -> onSurfaceCreated_j1_impl this)
+    jregisterMethod header_ "onSurfaceCreated_2" (\() -> onSurfaceCreated_j2_impl this)
     jregisterMethod header_ "onSurfaceChanged" (\() -> onSurfaceChanged_impl this)
     jregisterMethod header_ "addImage" (\() -> addImage_impl this)
     jregisterMethod header_ "clear" (\() -> clear_impl this)
@@ -138,18 +182,18 @@ init_ this = do
 
 getInstance :: IO (OpenGLUtil)
 getInstance = do
-        pure (OpenGLUtil.instance_)
+        jpure (OpenGLUtil.instance_)
 
 
-onSurfaceCreated :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> IO (())
-onSurfaceCreated object_ a1 = jmethod object_ "onSurfaceCreated" (\() -> (onSurfaceCreated_impl (javaCast object_ :: OpenGLUtil))) () a1
+onSurfaceCreated_j1 :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> IO (())
+onSurfaceCreated_j1 object_ a1 = jmethod object_ "onSurfaceCreated" (\() -> (onSurfaceCreated_j1_impl (javaCast object_ :: OpenGLUtil))) () a1
 
-onSurfaceCreated_super :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> IO (())
-onSurfaceCreated_super object_ a1 = (onSurfaceCreated_impl (javaCast object_ :: OpenGLUtil)) a1
+onSurfaceCreated_j1_super :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> IO (())
+onSurfaceCreated_j1_super object_ a1 = (onSurfaceCreated_j1_impl (javaCast object_ :: OpenGLUtil)) a1
 
-onSurfaceCreated_impl :: OpenGLUtil -> GL10.GL10 -> IO (())
-onSurfaceCreated_impl this gl = do
-        handle (\(e :: JavaException) -> do
+onSurfaceCreated_j1_impl :: OpenGLUtil -> GL10.GL10 -> IO (())
+onSurfaceCreated_j1_impl this gl = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).renderStrings)).oN_SURFACE_CREATED) e)
             ) $ do
             when (Prelude.not (jget (this).created)) $ do
@@ -158,20 +202,28 @@ onSurfaceCreated_impl this gl = do
         pure ()
 
 
-onSurfaceCreated_2 :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> LoadTextures.LoadTextures -> IO (())
-onSurfaceCreated_2 object_ a1 a2 = jmethod object_ "onSurfaceCreated_2" (\() -> (onSurfaceCreated_2_impl (javaCast object_ :: OpenGLUtil))) () a1 a2
+onSurfaceCreated_j2 :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> LoadTextures.LoadTextures -> IO (())
+onSurfaceCreated_j2 object_ a1 a2 = jmethod object_ "onSurfaceCreated_2" (\() -> (onSurfaceCreated_j2_impl (javaCast object_ :: OpenGLUtil))) () a1 a2
 
-onSurfaceCreated_2_super :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> LoadTextures.LoadTextures -> IO (())
-onSurfaceCreated_2_super object_ a1 a2 = (onSurfaceCreated_2_impl (javaCast object_ :: OpenGLUtil)) a1 a2
+onSurfaceCreated_j2_super :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> LoadTextures.LoadTextures -> IO (())
+onSurfaceCreated_j2_super object_ a1 a2 = (onSurfaceCreated_j2_impl (javaCast object_ :: OpenGLUtil)) a1 a2
 
-onSurfaceCreated_2_impl :: OpenGLUtil -> GL10.GL10 -> LoadTextures.LoadTextures -> IO (())
-onSurfaceCreated_2_impl this gl loadTextures = do
-        handle (\(e :: JavaException) -> do
+onSurfaceCreated_j2_impl :: OpenGLUtil -> GL10.GL10 -> LoadTextures.LoadTextures -> IO (())
+onSurfaceCreated_j2_impl this gl loadTextures = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).renderStrings)).oN_SURFACE_CREATED) e)
             ) $ do
             Control.Monad.void (LoadTextures.load loadTextures gl)
-            Control.Monad.void (OpenGLLogUtil.logError ((jio (OpenGLLogUtil.getInstance))) gl)
+            Control.Monad.void (OpenGLLogUtil.logError_j1 ((jio (OpenGLLogUtil.getInstance))) gl)
         pure ()
+
+-- The Java overloads of onSurfaceCreated by their parameter count
+class JArity_OpenGLUtil_onSurfaceCreated f_ where
+    onSurfaceCreated :: f_
+instance (JavaObjectClass this_, a1 ~ (GL10.GL10), r_ ~ (())) => JArity_OpenGLUtil_onSurfaceCreated (this_ -> a1 -> IO r_) where
+    onSurfaceCreated = onSurfaceCreated_j1
+instance (JavaObjectClass this_, a1 ~ (GL10.GL10), a2 ~ (LoadTextures.LoadTextures), r_ ~ (())) => JArity_OpenGLUtil_onSurfaceCreated (this_ -> a1 -> a2 -> IO r_) where
+    onSurfaceCreated = onSurfaceCreated_j2
 
 
 -- throws Exception
@@ -209,7 +261,7 @@ addImage_impl this image = do
             do -- synchronized
                 Control.Monad.void (BasicArrayList.add ((jget (this).list)) encapsulateImage)
             javaReturn (encapsulateImage)
-        pure (image)
+        jpure (image)
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())
@@ -249,7 +301,7 @@ processRunnables_super object_ = (processRunnables_impl (javaCast object_ :: Ope
 processRunnables_impl :: OpenGLUtil -> IO (())
 processRunnables_impl this = do
         do -- synchronized
-            runnable <- newIORef (javaNull)
+            runnable <- newIORef =<< jpure (javaNull)
             size <- (BasicArrayList.size ((jget (this).runnableList)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset runnable ((javaCast (jio (BasicArrayList.get ((jget (this).runnableList)) index)) :: Runnable.Runnable))
@@ -268,7 +320,7 @@ set_super object_ a1 = (set_impl (javaCast object_ :: OpenGLUtil)) a1
 set_impl :: OpenGLUtil -> GL10.GL10 -> IO (())
 set_impl this gl = do
         size <- (BasicArrayList.size ((jget (this).list)))
-        image <- newIORef (javaNull)
+        image <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index2 -> javaIteration (pure ()) $ do
             jset image ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index2)) :: OpenGLESImage.OpenGLESImage))
             Control.Monad.void (OpenGLESImage.set ((jget image)) (javaCast gl))

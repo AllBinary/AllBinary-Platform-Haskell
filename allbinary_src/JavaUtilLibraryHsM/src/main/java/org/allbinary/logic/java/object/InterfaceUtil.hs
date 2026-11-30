@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InterfaceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Any -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data InterfaceUtil = InterfaceUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq InterfaceUtil where
 instance JavaObjectClass InterfaceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.anyType.InterfaceUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -104,7 +109,7 @@ getClass interfaceName interfaces = do
             forM_ [0 .. (jlength interfaces) - 1] $ \index -> javaIteration (pure ()) $ do
                 when ((jio (Class.indexOf ((jio (Class.getName ((jindex interfaces (index)))))) interfaceName)) >= 0) $ do
                     javaReturn ((jindex interfaces (index)))
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- Java overloads of isImplemented: calls the overload for the types of the arguments
@@ -121,8 +126,8 @@ isImplemented_overload1 clazz anyTypeObject_ = do
         classes <- (Class.getInterfaces ((jio (jobjectGetClass anyType))))
         forM_ [0 .. (jlength classes) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jio (Class.compareTo ((jio (Class.getName clazz))) (jio (Class.getName ((jindex classes (index))))))) == 0) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 isImplemented_overload2 :: (JavaObjectClass o2) => String -> o2 -> IO (Bool)
@@ -132,8 +137,8 @@ isImplemented_overload2 className anyTypeObject_ = do
         classes <- (Class.getInterfaces ((jio (jobjectGetClass anyType))))
         forM_ [0 .. (jlength classes) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jio (Class.indexOf ((jio (Class.getName ((jindex classes (index)))))) className)) == 0) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 isImplementedView :: (JavaObjectClass o2) => Class.Class -> o2 -> IO (String)

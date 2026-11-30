@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCacheable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data ImageCacheable = ImageCacheable
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq ImageCacheable where
 instance JavaObjectClass ImageCacheable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.ImageCacheable"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ImageCacheable a where
+    jfieldOf object = object.name
 
 newRecord_ :: IO ImageCacheable
 newRecord_ = do
@@ -89,7 +97,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: ImageCacheable))
 
 getKey_impl :: ImageCacheable -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget (this).name)))
+        jpure ((jtoObject (jget (this).name)))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -100,6 +108,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: ImageCacheable))
 
 toString_impl :: ImageCacheable -> IO (String)
 toString_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

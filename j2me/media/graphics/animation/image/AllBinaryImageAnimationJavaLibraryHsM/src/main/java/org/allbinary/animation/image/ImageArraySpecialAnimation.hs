@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageArraySpecialAnimation (module ImageArraySpecialAnimation, module ImageArrayAnimation) where
 
-import ImageArrayAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getLoopCount, getLoopCount_super, getLoopCount_impl, setLastFrame, setLastFrame_super, setLastFrame_impl, reset, reset_super, reset_impl, nextFrame, nextFrame_super, nextFrame_impl, isComplete, isComplete_super, isComplete_impl, paintXY, paintXY_super, paintXY_impl, timeDelayHelper, loopCount, loopCountTotal)
+import ImageArrayAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getLoopCount, getLoopCount_super, getLoopCount_impl, setLastFrame, setLastFrame_super, setLastFrame_impl, reset, reset_super, reset_impl, nextFrame, nextFrame_super, nextFrame_impl, isComplete, isComplete_super, isComplete_impl, paintXY, paintXY_super, paintXY_impl, timeDelayHelper, loopCount, loopCountTotal)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTi
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ImageArrayAnimation
 
+default (Int, Int64, Double)
+
 -- implements SpecialAnimationInterface
 data ImageArraySpecialAnimation = ImageArraySpecialAnimation
     { header_ :: JavaHeader
@@ -64,6 +68,19 @@ instance Eq ImageArraySpecialAnimation where
 instance JavaObjectClass ImageArraySpecialAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArraySpecialAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageArrayAnimation.ImageArrayAnimation) a => JavaFieldOf.JFieldOf n ImageArraySpecialAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" ImageArraySpecialAnimation a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "loopCount" ImageArraySpecialAnimation a where
+    jfieldOf object = object.loopCount
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "loopCountTotal" ImageArraySpecialAnimation a where
+    jfieldOf object = object.loopCountTotal
 
 newRecord_ :: IO ImageArraySpecialAnimation
 newRecord_ = do
@@ -113,7 +130,7 @@ getLoopCount_super object_ = (getLoopCount_impl (javaCast object_ :: ImageArrayS
 
 getLoopCount_impl :: ImageArraySpecialAnimation -> IO (Int)
 getLoopCount_impl this = do
-        pure ((jget (this).loopCount))
+        jpure ((jget (this).loopCount))
 
 
 setLastFrame :: (JavaObjectClass this_) => this_ -> IO (())
@@ -167,9 +184,9 @@ isComplete_impl :: ImageArraySpecialAnimation -> IO (Bool)
 isComplete_impl this = do
     javaCatchReturn $ do
         if (((jget (this).loopCount) < (jget (this).loopCountTotal)) || ((jio (ImageArrayAnimation.getFrame this)) /= 0)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 paintXY :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> Int -> IO (())

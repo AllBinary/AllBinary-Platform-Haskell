@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CancelTouchButtonInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicTouchInputFactory -- same package or java.lang
 import qualified InputFactory -- org.allbinary.game.input.InputFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data CancelTouchButtonInputFactory = CancelTouchButtonInputFactory
     { header_ :: JavaHeader
     , cancelInputArray :: IORef (JavaArray (TouchButtonInput.TouchButtonInput))
@@ -54,6 +58,10 @@ instance Eq CancelTouchButtonInputFactory where
 instance JavaObjectClass CancelTouchButtonInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.CancelTouchButtonInputFactory"
+
+instance (a ~ (JavaArray (TouchButtonInput.TouchButtonInput))) => JavaFieldOf.JFieldOf "cancelInputArray" CancelTouchButtonInputFactory a where
+    jfieldOf object = object.cancelInputArray
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -84,7 +92,7 @@ getInstance = do
         when ((jget CancelTouchButtonInputFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset CancelTouchButtonInputFactory.instance_ (assignedValue)
-        pure ((javaCast (jget CancelTouchButtonInputFactory.instance_) :: CancelTouchButtonInputFactory))
+        jpure ((javaCast (jget CancelTouchButtonInputFactory.instance_) :: CancelTouchButtonInputFactory))
 
 new_ :: IO CancelTouchButtonInputFactory
 new_ = do
@@ -113,6 +121,6 @@ getCancel_super object_ a1 = (getCancel_impl (javaCast object_ :: CancelTouchBut
 
 getCancel_impl :: CancelTouchButtonInputFactory -> TouchButtonInput.TouchButtonInput -> IO (TouchButtonInput.TouchButtonInput)
 getCancel_impl this touchButtonInput = do
-        pure ((jindex ((jget (this).cancelInputArray)) ((jio (TouchButtonInput.getId touchButtonInput)))))
+        jpure ((jindex ((jget (this).cancelInputArray)) ((jio (TouchButtonInput.getId touchButtonInput)))))
 
 

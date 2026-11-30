@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementCampaignData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data AdvertisementCampaignData = AdvertisementCampaignData
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq AdvertisementCampaignData where
 instance JavaObjectClass AdvertisementCampaignData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.campaign.AdvertisementCampaignData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" AdvertisementCampaignData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESCRIPTION" AdvertisementCampaignData a where
+    jfieldOf object = object.dESCRIPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONFIG" AdvertisementCampaignData a where
+    jfieldOf object = object.cONFIG
 
 instance_ :: AdvertisementCampaignData
 {-# NOINLINE instance_ #-}
@@ -82,7 +96,7 @@ initFields_ this = do
 
 getInstance :: IO (AdvertisementCampaignData)
 getInstance = do
-        pure (AdvertisementCampaignData.instance_)
+        jpure (AdvertisementCampaignData.instance_)
 
 new_ :: IO AdvertisementCampaignData
 new_ = do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AbFile -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data FileFactory = FileFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq FileFactory where
 instance JavaObjectClass FileFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FileFactory"
 
 instance_ :: FileFactory
 {-# NOINLINE instance_ #-}
@@ -65,8 +70,8 @@ newRecord_ = do
     header_ <- newJavaHeader
     let this = FileFactory header_
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
-    jregisterMethod header_ "getInstance_2" (\() -> getInstance_2_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
+    jregisterMethod header_ "getInstance_2" (\() -> getInstance_j2_impl this)
     jregisterMethod header_ "isFile" (\() -> isFile_impl this)
     pure this
 
@@ -85,33 +90,43 @@ init_ this = do
     initFields_ this
 
 
-getInstance :: IO (FileFactory)
-getInstance = do
-        pure (FileFactory.instance_)
+getInstance_j0 :: IO (FileFactory)
+getInstance_j0 = do
+        jpure (FileFactory.instance_)
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> String -> IO (AbFile.AbFile)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: FileFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (AbFile.AbFile)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: FileFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> String -> IO (AbFile.AbFile)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: FileFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (AbFile.AbFile)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: FileFactory)) a1
 
-getInstance_1_impl :: FileFactory -> String -> IO (AbFile.AbFile)
-getInstance_1_impl this filePath = do
+getInstance_j1_impl :: FileFactory -> String -> IO (AbFile.AbFile)
+getInstance_j1_impl this filePath = do
         (AbFile.createAbFileFromRawPath filePath)
 
 
 -- throws Exception
-getInstance_2 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> String -> IO (AbFile.AbFile)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: FileFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> String -> IO (AbFile.AbFile)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: FileFactory))) () a1 a2
 
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> String -> IO (AbFile.AbFile)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: FileFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> String -> IO (AbFile.AbFile)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: FileFactory)) a1 a2
 
-getInstance_2_impl :: FileFactory -> AbFile.AbFile -> String -> IO (AbFile.AbFile)
-getInstance_2_impl this file childFilePath = do
+getInstance_j2_impl :: FileFactory -> AbFile.AbFile -> String -> IO (AbFile.AbFile)
+getInstance_j2_impl this file childFilePath = do
         (AbFile.createAbFileWithChild file childFilePath)
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_FileFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (FileFactory)) => JArity_FileFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (AbFile.AbFile)) => JArity_FileFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
+instance (JavaObjectClass this_, a1 ~ (AbFile.AbFile), a2 ~ (String), r_ ~ (AbFile.AbFile)) => JArity_FileFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 
 -- throws Exception
@@ -126,8 +141,8 @@ isFile_impl this path = do
     javaCatchReturn $ do
         file <- (AbFile.createAbFile path)
         if (jio (AbFile.exists file)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 

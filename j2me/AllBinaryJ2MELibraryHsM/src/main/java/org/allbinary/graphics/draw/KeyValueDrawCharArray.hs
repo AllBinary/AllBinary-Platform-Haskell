@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module KeyValueDrawCharArray where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified CharArrayFactory -- org.allbinary.logic.java.character.CharArra
 import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFontInterface
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data KeyValueDrawCharArray = KeyValueDrawCharArray
@@ -61,6 +65,25 @@ instance Eq KeyValueDrawCharArray where
 instance JavaObjectClass KeyValueDrawCharArray where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.draw.KeyValueDrawCharArray"
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" KeyValueDrawCharArray a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lABEL" KeyValueDrawCharArray a where
+    jfieldOf object = object.lABEL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "labelX" KeyValueDrawCharArray a where
+    jfieldOf object = object.labelX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "valueX" KeyValueDrawCharArray a where
+    jfieldOf object = object.valueX
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "value" KeyValueDrawCharArray a where
+    jfieldOf object = object.value
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "len" KeyValueDrawCharArray a where
+    jfieldOf object = object.len
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,11 +111,7 @@ newRecord_ = do
 initFields_ :: KeyValueDrawCharArray -> IO ()
 initFields_ this = do
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
-    jset this.lABEL (javaNull)
-    jset this.labelX (0)
-    jset this.valueX (0)
     jset this.value =<< (CharArrayFactory.getZeroCharArray ((jio (CharArrayFactory.getInstance))))
-    jset this.len (0)
     pure ()
 
 new_2 :: String -> Int -> IO KeyValueDrawCharArray
@@ -117,7 +136,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 
 updateMeasurement_impl :: KeyValueDrawCharArray -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
-        let labelWidth = ((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).lABEL))) - (Prelude.length (jget (this).lABEL)))
+        labelWidth <- jpure (((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).lABEL))) - (Prelude.length (jget (this).lABEL))))
         jset (this).valueX ((labelWidth + (jget (this).labelX)))
         assignedValue <- (MyFontProcessor.getInstance)
         jset (this).myFontProcessor (assignedValue)

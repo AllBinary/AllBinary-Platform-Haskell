@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicColorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicColor -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data BasicColorUtil = BasicColorUtil
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq BasicColorUtil where
 instance JavaObjectClass BasicColorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.BasicColorUtil"
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "zERO_ARRAY" BasicColorUtil a where
+    jfieldOf object = object.zERO_ARRAY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "aLPHA" BasicColorUtil a where
+    jfieldOf object = object.aLPHA
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isAlpha" BasicColorUtil a where
+    jfieldOf object = object.isAlpha
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "ffOpaque" BasicColorUtil a where
+    jfieldOf object = object.ffOpaque
 
 instance_ :: BasicColorUtil
 {-# NOINLINE instance_ #-}
@@ -100,7 +117,7 @@ init_ this = do
 
 getInstance :: IO (BasicColorUtil)
 getInstance = do
-        pure (BasicColorUtil.instance_)
+        jpure (BasicColorUtil.instance_)
 
 
 getRGB :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (Int)
@@ -111,14 +128,14 @@ getRGB_super object_ a1 a2 a3 = (getRGB_impl (javaCast object_ :: BasicColorUtil
 
 getRGB_impl :: BasicColorUtil -> Int -> Int -> Int -> IO (Int)
 getRGB_impl this red green blue = do
-        value <- newIORef (0 :: Int)
+        value <- newIORef =<< jpure (0 :: Int)
         when (jget (this).isAlpha) $ do
             when (jget (this).ffOpaque) $ do
                 jset value ((jget (this).aLPHA))
         jset value ((((red `Data.Bits.shiftL` 16)) Data.Bits..|. (jget value)))
         jset value ((((green `Data.Bits.shiftL` 8)) Data.Bits..|. (jget value)))
         jset value ((blue Data.Bits..|. (jget value)))
-        pure ((jget value))
+        jpure ((jget value))
 
 
 getARGB :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> IO (Int)
@@ -129,7 +146,7 @@ getARGB_super object_ a1 a2 a3 a4 = (getARGB_impl (javaCast object_ :: BasicColo
 
 getARGB_impl :: BasicColorUtil -> Int -> Int -> Int -> Int -> IO (Int)
 getARGB_impl this alphaValue r g b = do
-        pure ((((((((alphaValue `Data.Bits.shiftL` 24)) Data.Bits..&. (jget (this).aLPHA))) + ((((r `Data.Bits.shiftL` 16)) Data.Bits..&. 0x00FF0000))) + ((((g `Data.Bits.shiftL` 8)) Data.Bits..&. 0x0000FF00))) + ((b Data.Bits..&. 0x000000FF))))
+        jpure ((((((((alphaValue `Data.Bits.shiftL` 24)) Data.Bits..&. (jget (this).aLPHA))) + ((((r `Data.Bits.shiftL` 16)) Data.Bits..&. 0x00FF0000))) + ((((g `Data.Bits.shiftL` 8)) Data.Bits..&. 0x0000FF00))) + ((b Data.Bits..&. 0x000000FF))))
 
 
 get :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -140,7 +157,7 @@ get_super object_ a1 a2 = (get_impl (javaCast object_ :: BasicColorUtil)) a1 a2
 
 get_impl :: BasicColorUtil -> Int -> Int -> IO (Int)
 get_impl this alphaValue color = do
-        pure ((((((alphaValue `Data.Bits.shiftL` 24)) Data.Bits..&. (jget (this).aLPHA))) + color))
+        jpure ((((((alphaValue `Data.Bits.shiftL` 24)) Data.Bits..&. (jget (this).aLPHA))) + color))
 
 
 invert :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -151,6 +168,6 @@ invert_super object_ a1 = (invert_impl (javaCast object_ :: BasicColorUtil)) a1
 
 invert_impl :: BasicColorUtil -> Int -> IO (Int)
 invert_impl this color = do
-        pure ((((0xFFFFFF - color)) Data.Bits..|. (jget (this).aLPHA)))
+        jpure ((((0xFFFFFF - color)) Data.Bits..|. (jget (this).aLPHA)))
 
 

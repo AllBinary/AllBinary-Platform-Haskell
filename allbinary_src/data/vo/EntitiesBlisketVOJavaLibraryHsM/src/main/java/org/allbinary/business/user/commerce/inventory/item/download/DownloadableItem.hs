@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DownloadableItem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified TimeUtil -- org.allbinary.time.TimeUtil
+
+default (Int, Int64, Double)
 
 data DownloadableItem = DownloadableItem
     { header_ :: JavaHeader
@@ -73,6 +77,46 @@ instance Eq DownloadableItem where
 instance JavaObjectClass DownloadableItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.download.DownloadableItem"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" DownloadableItem a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "basicItemId" DownloadableItem a where
+    jfieldOf object = object.basicItemId
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "enabled" DownloadableItem a where
+    jfieldOf object = object.enabled
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "system" DownloadableItem a where
+    jfieldOf object = object.system
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "platform" DownloadableItem a where
+    jfieldOf object = object.platform
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "specialName" DownloadableItem a where
+    jfieldOf object = object.specialName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "version" DownloadableItem a where
+    jfieldOf object = object.version
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "changes" DownloadableItem a where
+    jfieldOf object = object.changes
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "licenseFile" DownloadableItem a where
+    jfieldOf object = object.licenseFile
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "file" DownloadableItem a where
+    jfieldOf object = object.file
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "size" DownloadableItem a where
+    jfieldOf object = object.size
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "validTime" DownloadableItem a where
+    jfieldOf object = object.validTime
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "retries" DownloadableItem a where
+    jfieldOf object = object.retries
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -115,19 +159,6 @@ newRecord_ = do
 
 initFields_ :: DownloadableItem -> IO ()
 initFields_ this = do
-    jset this.id (javaNull)
-    jset this.basicItemId (javaNull)
-    jset this.enabled (javaNull)
-    jset this.system (javaNull)
-    jset this.platform (javaNull)
-    jset this.specialName (javaNull)
-    jset this.version (javaNull)
-    jset this.changes (javaNull)
-    jset this.licenseFile (javaNull)
-    jset this.file (javaNull)
-    jset this.size (javaNull)
-    jset this.validTime (javaNull)
-    jset this.retries (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -153,7 +184,7 @@ new_1_overload1 id = do
 init_1_overload1 :: DownloadableItem -> String -> IO ()
 init_1_overload1 this id = do
         initFields_ this
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         assignedValue <- (ProductIdGenerator.getNext ((jio (ProductIdGenerator.new_))))
         jset (this).id (assignedValue)
         jset (this).basicItemId (id)
@@ -189,23 +220,23 @@ init_1_overload2 this hashMap = do
         jset (this).changes ((javaCast (jio (HashMap.get hashMap (DownloadItemData.cHANGES))) :: String))
         jset (this).licenseFile ((javaCast (jio (HashMap.get hashMap (DownloadItemData.lICENSE_FILE))) :: String))
         jset (this).file ((javaCast (jio (HashMap.get hashMap (DownloadItemData.fILE))) :: String))
-        let value = (javaCast (jio (HashMap.get hashMap (DownloadItemData.sIZE))) :: String)
+        value <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.sIZE))) :: String))
         if (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) value))) then do
             assignedValue <- (jparseLong value)
             jset (this).size (assignedValue)
         else do
             jset (this).size ((Prelude.fromIntegral (0) :: Int64))
-        let validTime = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME))) :: String)
+        validTime <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME))) :: String))
         if (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) validTime))) then do
             assignedValue <- (jparseLong validTime)
             jset (this).validTime (assignedValue)
         else do
-            let totalYears = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_YEARS))) :: String)
-            let totalMonths = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_MONTHS))) :: String)
-            let totalDays = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_DAYS))) :: String)
-            let totalHours = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_HOURS))) :: String)
-            let totalMinutes = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_MINUTES))) :: String)
-            let totalSeconds = (javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_SECONDS))) :: String)
+            totalYears <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_YEARS))) :: String))
+            totalMonths <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_MONTHS))) :: String))
+            totalDays <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_DAYS))) :: String))
+            totalHours <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_HOURS))) :: String))
+            totalMinutes <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_MINUTES))) :: String))
+            totalSeconds <- jpure ((javaCast (jio (HashMap.get hashMap (DownloadItemData.vALID_TIME_SECONDS))) :: String))
             totalTime <- (TimeUtil.getTotalTime ((jio (TimeUtil.getInstance))) totalYears totalMonths totalDays totalHours totalMinutes totalSeconds)
             jset (this).validTime ((Prelude.fromIntegral (totalTime) :: Int64))
         jset (this).retries ((javaCast (jio (HashMap.get hashMap (DownloadItemData.rETRIES))) :: String))
@@ -221,7 +252,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: DownloadableItem))
 toVector_impl :: DownloadableItem -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
         calendar <- (Calendar.getInstance)
-        let time = (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64))
+        time <- jpure ((javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         values <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add values (jio (DownloadableItem.getId this)))
         Control.Monad.void (BasicArrayList.add values (jget (this).basicItemId))
@@ -238,7 +269,7 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add values (jio (DownloadableItem.getRetries this)))
         Control.Monad.void (BasicArrayList.add values time)
         Control.Monad.void (BasicArrayList.add values time)
-        pure (values)
+        jpure (values)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -266,7 +297,7 @@ toHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (values)
+        jpure (values)
 
 
 getId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -277,7 +308,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: DownloadableItem))
 
 getId_impl :: DownloadableItem -> IO (String)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getSystem :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -288,7 +319,7 @@ getSystem_super object_ = (getSystem_impl (javaCast object_ :: DownloadableItem)
 
 getSystem_impl :: DownloadableItem -> IO (String)
 getSystem_impl this = do
-        pure ((jget (this).system))
+        jpure ((jget (this).system))
 
 
 getPlatform :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -299,7 +330,7 @@ getPlatform_super object_ = (getPlatform_impl (javaCast object_ :: DownloadableI
 
 getPlatform_impl :: DownloadableItem -> IO (String)
 getPlatform_impl this = do
-        pure ((jget (this).platform))
+        jpure ((jget (this).platform))
 
 
 getSpecialName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -310,7 +341,7 @@ getSpecialName_super object_ = (getSpecialName_impl (javaCast object_ :: Downloa
 
 getSpecialName_impl :: DownloadableItem -> IO (String)
 getSpecialName_impl this = do
-        pure ((jget (this).specialName))
+        jpure ((jget (this).specialName))
 
 
 getVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -321,7 +352,7 @@ getVersion_super object_ = (getVersion_impl (javaCast object_ :: DownloadableIte
 
 getVersion_impl :: DownloadableItem -> IO (String)
 getVersion_impl this = do
-        pure ((jget (this).version))
+        jpure ((jget (this).version))
 
 
 getChanges :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -332,7 +363,7 @@ getChanges_super object_ = (getChanges_impl (javaCast object_ :: DownloadableIte
 
 getChanges_impl :: DownloadableItem -> IO (String)
 getChanges_impl this = do
-        pure ((jget (this).changes))
+        jpure ((jget (this).changes))
 
 
 getLicenseFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -343,7 +374,7 @@ getLicenseFile_super object_ = (getLicenseFile_impl (javaCast object_ :: Downloa
 
 getLicenseFile_impl :: DownloadableItem -> IO (String)
 getLicenseFile_impl this = do
-        pure ((jget (this).licenseFile))
+        jpure ((jget (this).licenseFile))
 
 
 getFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -354,7 +385,7 @@ getFile_super object_ = (getFile_impl (javaCast object_ :: DownloadableItem))
 
 getFile_impl :: DownloadableItem -> IO (String)
 getFile_impl this = do
-        pure ((jget (this).file))
+        jpure ((jget (this).file))
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -365,7 +396,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: DownloadableItem))
 
 getSize_impl :: DownloadableItem -> IO (Int64)
 getSize_impl this = do
-        pure ((jget (this).size))
+        jpure ((jget (this).size))
 
 
 getValidTime :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -376,7 +407,7 @@ getValidTime_super object_ = (getValidTime_impl (javaCast object_ :: Downloadabl
 
 getValidTime_impl :: DownloadableItem -> IO (Int64)
 getValidTime_impl this = do
-        pure ((jget (this).validTime))
+        jpure ((jget (this).validTime))
 
 
 getRetries :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -387,6 +418,6 @@ getRetries_super object_ = (getRetries_impl (javaCast object_ :: DownloadableIte
 
 getRetries_impl :: DownloadableItem -> IO (String)
 getRetries_impl this = do
-        pure ((jget (this).retries))
+        jpure ((jget (this).retries))
 
 

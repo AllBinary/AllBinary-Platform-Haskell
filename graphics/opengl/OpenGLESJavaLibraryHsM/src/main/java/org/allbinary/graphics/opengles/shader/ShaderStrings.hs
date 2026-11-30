@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShaderStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ShaderStrings = ShaderStrings
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq ShaderStrings where
 instance JavaObjectClass ShaderStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.ShaderStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_PROGRAM_HANDLE" ShaderStrings a where
+    jfieldOf object = object.nO_PROGRAM_HANDLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNIFORM_BLOCK_HANDLE" ShaderStrings a where
+    jfieldOf object = object.uNIFORM_BLOCK_HANDLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNIFORM_HANDLE" ShaderStrings a where
+    jfieldOf object = object.uNIFORM_HANDLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNIFORM_ATTRIBUTE_HANDLE" ShaderStrings a where
+    jfieldOf object = object.uNIFORM_ATTRIBUTE_HANDLE
 
 instance_ :: ShaderStrings
 {-# NOINLINE instance_ #-}
@@ -95,6 +112,6 @@ init_ this = do
 
 getInstance :: IO (ShaderStrings)
 getInstance = do
-        pure (ShaderStrings.instance_)
+        jpure (ShaderStrings.instance_)
 
 

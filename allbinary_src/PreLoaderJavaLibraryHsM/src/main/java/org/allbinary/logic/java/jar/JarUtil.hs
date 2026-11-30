@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module JarUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified URLConnection -- java.net.URLConnection
 import qualified JarEntry -- java.util.jar.JarEntry
 import qualified JarInputStream -- java.util.jar.JarInputStream
 
+default (Int, Int64, Double)
+
 data JarUtil = JarUtil
     { header_ :: JavaHeader
     , jarURL :: IORef (URL.URL)
@@ -54,6 +58,10 @@ instance Eq JarUtil where
 instance JavaObjectClass JarUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.jar.JarUtil"
+
+instance (a ~ (URL.URL)) => JavaFieldOf.JFieldOf "jarURL" JarUtil a where
+    jfieldOf object = object.jarURL
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,7 +80,6 @@ newRecord_ = do
 
 initFields_ :: JarUtil -> IO ()
 initFields_ this = do
-    jset this.jarURL (javaNull)
     pure ()
 
 new_1 :: URL.URL -> IO JarUtil
@@ -96,26 +103,26 @@ show_super object_ = (show_impl (javaCast object_ :: JarUtil))
 
 show_impl :: JarUtil -> IO (())
 show_impl this = do
-        cache <- newIORef ((jnewArray (1024) 0))
-        handle (\(ex :: JavaException) -> do
+        cache <- newIORef =<< jpure ((jnewArray (1024) 0 :: JavaArray (Int8)))
+        Control.Exception.handle (\(ex :: JavaException) -> do
             Control.Monad.void (putStrLn (javaToString ex))
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show ex))
             ) $ do
             conn <- (URL.openConnection ((jget (this).jarURL)))
             jis <- (JarInputStream.new_1 (jio (URLConnection.getInputStream conn)))
-            fix $ \loop -> when True $ javaIteration (loop) $ do
+            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when True $ javaIteration (loop) $ do
                 entry <- (JarInputStream.getNextJarEntry jis)
                 if (entry /= javaNull) then do
                     when (Prelude.not (jio (JarEntry.isDirectory entry))) $ do
-                        offset <- newIORef (0 :: Int)
-                        i <- newIORef (0 :: Int)
-                        fix $ \loop -> when (((jassign i ((jio (JarInputStream.read jis (jget cache) (jget offset) ((jlength (jget cache)) - (jget offset))))))) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
+                        offset <- newIORef =<< jpure (0 :: Int)
+                        i <- newIORef =<< jpure (0 :: Int)
+                        fix $ \loop -> pure () >>= \() -> when (((jassign i ((jio (JarInputStream.read jis (jget cache) (jget offset) ((jlength (jget cache)) - (jget offset))))))) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
                             jset offset (((jget offset) + (jget i)))
                             when ((jget offset) >= (jlength (jget cache))) $ do
-                                let newcache = (jnewArray (((jlength (jget cache)) + 1024)) 0)
+                                newcache <- jpure ((jnewArray (((jlength (jget cache)) + 1024)) 0 :: JavaArray (Int8)))
                                 Control.Monad.void (jarraycopy (jget cache) 0 newcache 0 (jlength (jget cache)))
                                 jset cache (newcache)
-                        let tmp = (jnewArray ((jget offset)) 0)
+                        tmp <- jpure ((jnewArray ((jget offset)) 0 :: JavaArray (Int8)))
                         Control.Monad.void (jarraycopy (jget cache) 0 tmp 0 (jget offset))
                         Control.Monad.void (putStrLn (javaToString (jio (JarEntry.getName entry))))
                 else do

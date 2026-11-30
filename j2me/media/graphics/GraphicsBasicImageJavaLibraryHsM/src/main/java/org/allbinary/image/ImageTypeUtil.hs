@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageTypeUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data ImageTypeUtil = ImageTypeUtil
     { header_ :: JavaHeader
@@ -54,6 +58,19 @@ instance Eq ImageTypeUtil where
 instance JavaObjectClass ImageTypeUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageTypeUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pNG" ImageTypeUtil a where
+    jfieldOf object = object.pNG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jPG" ImageTypeUtil a where
+    jfieldOf object = object.jPG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gIF" ImageTypeUtil a where
+    jfieldOf object = object.gIF
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" ImageTypeUtil a where
+    jfieldOf object = object.list
 
 sINGLETON :: IORef (ImageTypeUtil)
 {-# NOINLINE sINGLETON #-}
@@ -112,14 +129,14 @@ isSupported_impl this mediaFileType = do
     javaCatchReturn $ do
         jset mediaFileType ((Prelude.map Data.Char.toLower (jget mediaFileType)))
         forM_ [((jio (BasicArrayList.size ((jget (this).list)))) - 1), ((jio (BasicArrayList.size ((jget (this).list)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let name = (javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: String)
+            name <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: String))
             when ((Prelude.fromEnum (Prelude.compare (jget mediaFileType) name) - 1) == 0) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 getInstance :: IO (ImageTypeUtil)
 getInstance = do
-        pure ((jget ImageTypeUtil.sINGLETON))
+        jpure ((jget ImageTypeUtil.sINGLETON))
 
 

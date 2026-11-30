@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputFeature -- same package or java.lang
 import qualified Features -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data InputFeatureFactory = InputFeatureFactory
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq InputFeatureFactory where
 instance JavaObjectClass InputFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.InputFeatureFactory"
+
+instance (a ~ (InputFeature.InputFeature)) => JavaFieldOf.JFieldOf "rEMOVE_DUPLICATE_KEY_PRESSES" InputFeatureFactory a where
+    jfieldOf object = object.rEMOVE_DUPLICATE_KEY_PRESSES
+
+instance (a ~ (InputFeature.InputFeature)) => JavaFieldOf.JFieldOf "iNPUT_MAPPING" InputFeatureFactory a where
+    jfieldOf object = object.iNPUT_MAPPING
+
+instance (a ~ (InputFeature.InputFeature)) => JavaFieldOf.JFieldOf "mULTI_KEY_PRESS" InputFeatureFactory a where
+    jfieldOf object = object.mULTI_KEY_PRESS
+
+instance (a ~ (InputFeature.InputFeature)) => JavaFieldOf.JFieldOf "sINGLE_KEY_REPEAT_PRESS" InputFeatureFactory a where
+    jfieldOf object = object.sINGLE_KEY_REPEAT_PRESS
+
+instance (a ~ (InputFeature.InputFeature)) => JavaFieldOf.JFieldOf "sINGLE_KEY_PRESS" InputFeatureFactory a where
+    jfieldOf object = object.sINGLE_KEY_PRESS
 
 instance_ :: InputFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -91,7 +111,7 @@ initFields_ this = do
 
 getInstance :: IO (InputFeatureFactory)
 getInstance = do
-        pure (InputFeatureFactory.instance_)
+        jpure (InputFeatureFactory.instance_)
 
 new_ :: IO InputFeatureFactory
 new_ = do
@@ -117,8 +137,8 @@ isSingleKeyProcessing_impl this = do
     javaCatchReturn $ do
         features <- (Features.getInstance)
         if ((jio (Features.isFeature features (javaCast (jget (this).sINGLE_KEY_REPEAT_PRESS)))) || (jio (Features.isFeature features (javaCast (jget (this).sINGLE_KEY_PRESS))))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 

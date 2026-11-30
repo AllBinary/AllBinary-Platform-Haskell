@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TerrainEventCircularStaticPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified TerrainEvent -- same package or java.lang
 import qualified BasicTerrainInfo -- same package or java.lang
 import qualified AllBinaryEventCircularPool -- org.allbinary.logic.util.event.AllBinaryEventCircularPool
 
+default (Int, Int64, Double)
+
 data TerrainEventCircularStaticPool = TerrainEventCircularStaticPool
     { header_ :: JavaHeader
     , eVENT_POOL :: IORef (AllBinaryEventCircularPool.AllBinaryEventCircularPool)
@@ -53,6 +57,10 @@ instance Eq TerrainEventCircularStaticPool where
 instance JavaObjectClass TerrainEventCircularStaticPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.terrain.TerrainEventCircularStaticPool"
+
+instance (a ~ (AllBinaryEventCircularPool.AllBinaryEventCircularPool)) => JavaFieldOf.JFieldOf "eVENT_POOL" TerrainEventCircularStaticPool a where
+    jfieldOf object = object.eVENT_POOL
 
 instance_ :: TerrainEventCircularStaticPool
 {-# NOINLINE instance_ #-}
@@ -92,7 +100,7 @@ init_ this = do
 
 getInstance :: IO (TerrainEventCircularStaticPool)
 getInstance = do
-        pure (TerrainEventCircularStaticPool.instance_)
+        jpure (TerrainEventCircularStaticPool.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -116,8 +124,8 @@ getNext_super object_ a1 = (getNext_impl (javaCast object_ :: TerrainEventCircul
 
 getNext_impl :: TerrainEventCircularStaticPool -> BasicTerrainInfo.BasicTerrainInfo -> IO (TerrainEvent.TerrainEvent)
 getNext_impl this basicTerrainInfo = do
-        let trackingEvent = (javaCast (jio (AllBinaryEventCircularPool.getNextInstance ((jget (this).eVENT_POOL)))) :: TerrainEvent.TerrainEvent)
+        trackingEvent <- jpure ((javaCast (jio (AllBinaryEventCircularPool.getNextInstance ((jget (this).eVENT_POOL)))) :: TerrainEvent.TerrainEvent))
         Control.Monad.void (TerrainEvent.setBasicTerrainInfoForCircularStaticPool trackingEvent basicTerrainInfo)
-        pure (trackingEvent)
+        jpure (trackingEvent)
 
 

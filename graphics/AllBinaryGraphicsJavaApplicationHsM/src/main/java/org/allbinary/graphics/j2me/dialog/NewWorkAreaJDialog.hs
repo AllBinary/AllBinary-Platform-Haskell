@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me.dialog
 module NewWorkAreaJDialog (module NewWorkAreaJDialog, module JDialog) where
 
-import JDialog hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, disposeNewDialog, disposeNewDialog_super, disposeNewDialog_impl, initComponents, initComponents_super, initComponents_impl, closeDialog, closeDialog_super, closeDialog_impl, main, main_super, main_impl, parent, dimension, xSizeJTextField, ySizeJTextField, nameJTextField)
+import JDialog hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, disposeNewDialog, disposeNewDialog_super, disposeNewDialog_impl, initComponents, initComponents_super, initComponents_impl, closeDialog, closeDialog_super, closeDialog_impl, main, main_super, main_impl, parent, dimension, xSizeJTextField, ySizeJTextField, nameJTextField)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,22 +36,23 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Dimension -- same package or java.lang
 import qualified JTextField -- same package or java.lang
-import qualified Frame -- same package or java.lang
 import qualified JButton -- same package or java.lang
 import qualified GridLayout -- same package or java.lang
 import qualified JLabel -- same package or java.lang
-import qualified WindowAdapter -- same package or java.lang
-import qualified WindowEvent -- same package or java.lang
-import qualified JDialog -- same package or java.lang
 import qualified ActionEvent -- java.awt.event.ActionEvent
 import qualified ActionListener -- java.awt.event.ActionListener
 import qualified GraphicsException -- org.allbinary.graphics.j2me.GraphicsException
 import qualified MyFrame -- org.allbinary.graphics.j2me.MyFrame
 import qualified WorkAreaJPanel -- org.allbinary.graphics.j2me.workarea.WorkAreaJPanel
 import qualified WorkAreaJPanelInterface -- org.allbinary.graphics.j2me.workarea.WorkAreaJPanelInterface
+import qualified Frame -- java.awt.Frame
+import qualified WindowAdapter -- java.awt.event.WindowAdapter
+import qualified WindowEvent -- java.awt.event.WindowEvent
+import qualified JDialog -- javax.swing.JDialog
 -- import java.awt.*
 -- import javax.swing.*
-import qualified JDialog
+
+default (Int, Int64, Double)
 
 data NewWorkAreaJDialog = NewWorkAreaJDialog
     { header_ :: JavaHeader
@@ -73,6 +76,25 @@ instance Eq NewWorkAreaJDialog where
 instance JavaObjectClass NewWorkAreaJDialog where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.dialog.NewWorkAreaJDialog"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JDialog.JDialog) a => JavaFieldOf.JFieldOf n NewWorkAreaJDialog a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MyFrame.MyFrame)) => JavaFieldOf.JFieldOf "parent" NewWorkAreaJDialog a where
+    jfieldOf object = object.parent
+
+instance (a ~ (Dimension.Dimension)) => JavaFieldOf.JFieldOf "dimension" NewWorkAreaJDialog a where
+    jfieldOf object = object.dimension
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "xSizeJTextField" NewWorkAreaJDialog a where
+    jfieldOf object = object.xSizeJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "ySizeJTextField" NewWorkAreaJDialog a where
+    jfieldOf object = object.ySizeJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "nameJTextField" NewWorkAreaJDialog a where
+    jfieldOf object = object.nameJTextField
 
 newRecord_ :: IO NewWorkAreaJDialog
 newRecord_ = do
@@ -92,11 +114,6 @@ newRecord_ = do
 
 initFields_ :: NewWorkAreaJDialog -> IO ()
 initFields_ this = do
-    jset this.parent (javaNull)
-    jset this.dimension (javaNull)
-    jset this.xSizeJTextField (javaNull)
-    jset this.ySizeJTextField (javaNull)
-    jset this.nameJTextField (javaNull)
     pure ()
 
 new_4 :: MyFrame.MyFrame -> Bool -> Dimension.Dimension -> String -> IO NewWorkAreaJDialog
@@ -110,7 +127,7 @@ init_4 this parent modal dimension newName = do
         JDialog.init_2 this.base (javaCast parent :: Frame.Frame) (modal)
         initFields_ this
         pure () -- super(...) is in the record above
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (NewWorkAreaJDialog.initComponents this)
@@ -148,14 +165,14 @@ disposeNewDialog_super object_ = (disposeNewDialog_impl (javaCast object_ :: New
 
 disposeNewDialog_impl :: NewWorkAreaJDialog -> IO (())
 disposeNewDialog_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
-            let canvasWidth = (Prelude.fromIntegral ((jio (JTextField.getText ((jget (this).xSizeJTextField))))) :: Int)
-            let canvasHeight = (Prelude.fromIntegral ((jio (JTextField.getText ((jget (this).ySizeJTextField))))) :: Int)
+            canvasWidth <- jpure ((Prelude.fromIntegral ((jio (JTextField.getText ((jget (this).xSizeJTextField))))) :: Int))
+            canvasHeight <- jpure ((Prelude.fromIntegral ((jio (JTextField.getText ((jget (this).ySizeJTextField))))) :: Int))
             newName <- (JTextField.getText ((jget (this).nameJTextField)))
             when (newName == javaNull) $ do
-                javaThrow ((JavaException "GraphicsException" "No Name" this "disposeNewDialog"))
+                javaThrow ((JavaException "GraphicsException" ("No Name")))
             workAreaJPanel <- (WorkAreaJPanel.new_4 newName (jget (this).dimension) (canvasWidth) (canvasHeight))
             Control.Monad.void (WorkAreaJPanel.setLayout workAreaJPanel (jio (GridLayout.new_2 1 1)))
             Control.Monad.void (MyFrame.add ((jget (this).parent)) (javaCast workAreaJPanel :: WorkAreaJPanelInterface.WorkAreaJPanelInterface))
@@ -191,7 +208,7 @@ closeDialog_impl this evt = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             Control.Monad.void (JDialog.show ((jio (new_4 (jio (MyFrame.new_)) True (jio (Dimension.new_2 100 100)) "testing"))))
@@ -204,7 +221,7 @@ anonymousNewWorkAreaJDialog0_ (this :: NewWorkAreaJDialog) (anonymous_ :: Action
     pure anonymous_
 
 anonymousNewWorkAreaJDialog0_actionPerformed (this :: NewWorkAreaJDialog) (anonymous_ :: ActionListener.ActionListener) (evt :: ActionEvent.ActionEvent) = ( do
-                    handle (\(e :: JavaException) -> do
+                    Control.Exception.handle (\(e :: JavaException) -> do
                         pure ()
                         ) $ do
                         Control.Monad.void (NewWorkAreaJDialog.disposeNewDialog this)

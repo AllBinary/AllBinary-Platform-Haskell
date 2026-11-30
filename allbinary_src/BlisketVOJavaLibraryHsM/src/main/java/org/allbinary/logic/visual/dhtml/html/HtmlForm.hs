@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlForm where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified HtmlInput -- org.allbinary.logic.visual.dhtml.html.input.HtmlInput
 import qualified HtmlTable -- org.allbinary.logic.visual.dhtml.html.table.HtmlTable
+
+default (Int, Int64, Double)
 
 data HtmlForm = HtmlForm
     { header_ :: JavaHeader
@@ -66,6 +70,40 @@ instance Eq HtmlForm where
 instance JavaObjectClass HtmlForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.HtmlForm"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fORMBEGIN" HtmlForm a where
+    jfieldOf object = object.fORMBEGIN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND" HtmlForm a where
+    jfieldOf object = object.eND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fORMEND" HtmlForm a where
+    jfieldOf object = object.fORMEND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aCTION" HtmlForm a where
+    jfieldOf object = object.aCTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gET" HtmlForm a where
+    jfieldOf object = object.gET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pOST" HtmlForm a where
+    jfieldOf object = object.pOST
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "mETHODS" HtmlForm a where
+    jfieldOf object = object.mETHODS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD" HtmlForm a where
+    jfieldOf object = object.mETHOD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "method" HtmlForm a where
+    jfieldOf object = object.method
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "action" HtmlForm a where
+    jfieldOf object = object.action
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "inputs" HtmlForm a where
+    jfieldOf object = object.inputs
 
 newRecord_ :: IO HtmlForm
 newRecord_ = do
@@ -100,9 +138,6 @@ initFields_ this = do
     jset this.pOST ("POST\"")
     jset this.mETHODS ((jarrayFromList [(jget (this).gET), (jget (this).pOST)]))
     jset this.mETHOD ("METHOD=\"")
-    jset this.method ("")
-    jset this.action (javaNull)
-    jset this.inputs (javaNull)
     pure ()
 
 new_1 :: String -> IO HtmlForm
@@ -177,9 +212,9 @@ toString_super object_ = (toString_impl (javaCast object_ :: HtmlForm))
 toString_impl :: HtmlForm -> IO (String)
 toString_impl this = do
         stringUtil <- (StringUtil.getInstance)
-        result <- newIORef ((jget (stringUtil).eMPTY_STRING))
+        result <- newIORef =<< jpure ((jget (stringUtil).eMPTY_STRING))
         inputArray <- (BasicArrayList.toArray ((jget (this).inputs)))
-        let inputSize = (jlength inputArray)
+        inputSize <- jpure ((jlength inputArray))
         jset result ((jget (this).fORMBEGIN))
         jset result (((jget result) ++ javaToString (jget (this).mETHOD)))
         jset result (((jget result) ++ javaToString (jget (this).method)))
@@ -193,6 +228,6 @@ toString_impl this = do
             jset result (((jget result) ++ javaToString assignedValue))
             jset result (((jget result) ++ javaToString " "))
         jset result (((jget result) ++ javaToString (jget (this).fORMEND)))
-        pure ((jget result))
+        jpure ((jget result))
 
 

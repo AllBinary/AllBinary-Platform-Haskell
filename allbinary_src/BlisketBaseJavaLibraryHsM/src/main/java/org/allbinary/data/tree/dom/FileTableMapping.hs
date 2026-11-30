@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileTableMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified FileData -- org.allbinary.logic.io.file.FileData
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified PathUtil -- org.allbinary.logic.io.path.PathUtil
 
+default (Int, Int64, Double)
+
 -- implements TableMappingInterface
 data FileTableMapping = FileTableMapping
     { header_ :: JavaHeader
@@ -60,6 +64,10 @@ instance Eq FileTableMapping where
 instance JavaObjectClass FileTableMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.FileTableMapping"
+
+instance (a ~ (AbFile.AbFile)) => JavaFieldOf.JFieldOf "file" FileTableMapping a where
+    jfieldOf object = object.file
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: FileTableMapping -> IO ()
 initFields_ this = do
-    jset this.file (javaNull)
     pure ()
 
 new_1 :: AbFile.AbFile -> IO FileTableMapping
@@ -106,7 +113,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: FileTableMapping))
 
 getKey_impl :: FileTableMapping -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (AbFile.getPath ((jget (this).file)))) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (AbFile.getPath ((jget (this).file)))) :: Any.Any)))
 
 
 -- throws Exception
@@ -124,7 +131,7 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add filePropertyVector (jio (AbFile.getName ((jget (this).file)))))
         Control.Monad.void (BasicArrayList.add filePropertyVector (jio (AbFile.getParent ((jget (this).file)))))
         Control.Monad.void (BasicArrayList.add filePropertyVector (jio (AbFile.getPath ((jget (this).file)))))
-        pure (filePropertyVector)
+        jpure (filePropertyVector)
 
 
 -- throws Exception
@@ -151,6 +158,6 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put filePropertyHashMap (jget (fileData).nAME) (jio (AbFile.getName ((jget this.file)))))
         Control.Monad.void (HashMap.put filePropertyHashMap (jget (fileData).pARENT) (jio (AbFile.getParent ((jget this.file)))))
         Control.Monad.void (HashMap.put filePropertyHashMap (jget (fileData).pATH) (jio (AbFile.getPath ((jget this.file)))))
-        pure (filePropertyHashMap)
+        jpure (filePropertyHashMap)
 
 

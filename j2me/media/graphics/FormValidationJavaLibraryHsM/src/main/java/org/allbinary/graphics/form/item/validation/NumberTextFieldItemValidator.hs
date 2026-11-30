@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.form.item.validation
 module NumberTextFieldItemValidator (module NumberTextFieldItemValidator, module ValidatorBase) where
 
-import ValidatorBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isNumberValid, isNumberValid_super, isNumberValid_impl, toNumberVector, toNumberVector_super, toNumberVector_impl, isValid, isValid_super, isValid_impl, toList, toList_super, toList_impl, textFieldItem, min, max, maxChars)
+import ValidatorBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isNumberValid, isNumberValid_super, isNumberValid_impl, toNumberVector, toNumberVector_super, toNumberVector_impl, isValid, isValid_super, isValid_impl, toList, toList_super, toList_impl, textFieldItem, min, max, maxChars)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data NumberTextFieldItemValidator = NumberTextFieldItemValidator
     { header_ :: JavaHeader
     , base :: ValidatorBase.ValidatorBase
@@ -61,6 +65,22 @@ instance Eq NumberTextFieldItemValidator where
 instance JavaObjectClass NumberTextFieldItemValidator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.validation.NumberTextFieldItemValidator"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ValidatorBase.ValidatorBase) a => JavaFieldOf.JFieldOf n NumberTextFieldItemValidator a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ABTextFieldItem.ABTextFieldItem)) => JavaFieldOf.JFieldOf "textFieldItem" NumberTextFieldItemValidator a where
+    jfieldOf object = object.textFieldItem
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "min" NumberTextFieldItemValidator a where
+    jfieldOf object = object.min
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "max" NumberTextFieldItemValidator a where
+    jfieldOf object = object.max
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxChars" NumberTextFieldItemValidator a where
+    jfieldOf object = object.maxChars
 
 newRecord_ :: IO NumberTextFieldItemValidator
 newRecord_ = do
@@ -80,10 +100,6 @@ newRecord_ = do
 
 initFields_ :: NumberTextFieldItemValidator -> IO ()
 initFields_ this = do
-    jset this.textFieldItem (javaNull)
-    jset this.min (0)
-    jset this.max (0)
-    jset this.maxChars (0)
     pure ()
 
 new_4 :: ABTextFieldItem.ABTextFieldItem -> Int -> Int -> Int -> IO NumberTextFieldItemValidator
@@ -111,7 +127,7 @@ isNumberValid_super object_ a1 = (isNumberValid_impl (javaCast object_ :: Number
 
 isNumberValid_impl :: NumberTextFieldItemValidator -> Int -> IO (Bool)
 isNumberValid_impl this value = do
-        pure ((jget ((jio (BooleanFactory.getInstance))).tRUE))
+        jpure ((jget ((jio (BooleanFactory.getInstance))).tRUE))
 
 
 toNumberVector :: (JavaObjectClass this_) => this_ -> Int -> IO (BasicArrayList.BasicArrayList)
@@ -133,11 +149,11 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: NumberTextFieldItemVa
 
 isValid_impl :: NumberTextFieldItemValidator -> IO (Bool)
 isValid_impl this = do
-        result <- newIORef ((jget ((jio (BooleanFactory.getInstance))).tRUE))
+        result <- newIORef =<< jpure ((jget ((jio (BooleanFactory.getInstance))).tRUE))
         string <- (ABTextFieldItem.getString ((jget (this).textFieldItem)))
-        let textLength = (Prelude.length string)
+        textLength <- jpure ((Prelude.length string))
         if ((textLength > 0) && (textLength < (jget (this).maxChars))) then do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 jset result ((jget ((jio (BooleanFactory.getInstance))).fALSE))
                 ) $ do
                 Control.Monad.void (jparseInt (jio (ABTextFieldItem.getString ((jget (this).textFieldItem)))))
@@ -146,7 +162,7 @@ isValid_impl this = do
                 jset result ((jget ((jio (BooleanFactory.getInstance))).fALSE))
             else when (textLength > (jget (this).maxChars)) $ do
                 jset result ((jget ((jio (BooleanFactory.getInstance))).fALSE))
-        pure ((jget result))
+        jpure ((jget result))
 
 
 toList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -159,13 +175,13 @@ toList_impl :: NumberTextFieldItemValidator -> IO (BasicArrayList.BasicArrayList
 toList_impl this = do
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         string <- (ABTextFieldItem.getString ((jget (this).textFieldItem)))
-        let textLength = (Prelude.length string)
+        textLength <- jpure ((Prelude.length string))
         label <- (ABTextFieldItem.getLabel ((jget (this).textFieldItem)))
-        let name = (Prelude.take ((((Prelude.length label) - 2)) - (0)) (Prelude.drop (0) label))
+        name <- jpure ((Prelude.take ((((Prelude.length label) - 2)) - (0)) (Prelude.drop (0) label)))
         smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
         stringMaker <- (StringMaker.new_)
         if ((textLength > 0) && (textLength < (jget (this).maxChars))) then do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                 Control.Monad.void (BasicArrayList.add list (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker name))) " is not a number"))))))
                 ) $ do
@@ -183,6 +199,6 @@ toList_impl this = do
             else when (textLength > (jget (this).maxChars)) $ do
                 Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                 Control.Monad.void (BasicArrayList.add list (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker name))) " is to long"))))))
-        pure (list)
+        jpure (list)
 
 

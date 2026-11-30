@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceLoadingLevel where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ResourceLoadingLevel = ResourceLoadingLevel
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq ResourceLoadingLevel where
 instance JavaObjectClass ResourceLoadingLevel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.resource.ResourceLoadingLevel"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ResourceLoadingLevel a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "level" ResourceLoadingLevel a where
+    jfieldOf object = object.level
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -70,8 +81,6 @@ newRecord_ = do
 
 initFields_ :: ResourceLoadingLevel -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.level (0)
     pure ()
 
 new_2 :: String -> Int -> IO ResourceLoadingLevel
@@ -96,7 +105,7 @@ getLevel_super object_ = (getLevel_impl (javaCast object_ :: ResourceLoadingLeve
 
 getLevel_impl :: ResourceLoadingLevel -> IO (Int)
 getLevel_impl this = do
-        pure ((jget (this).level))
+        jpure ((jget (this).level))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -107,6 +116,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: ResourceLoadingLevel)
 
 getName_impl :: ResourceLoadingLevel -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

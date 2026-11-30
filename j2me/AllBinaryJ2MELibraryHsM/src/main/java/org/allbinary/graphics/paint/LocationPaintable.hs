@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LocationPaintable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified LocationPaintableInterface
+
+default (Int, Int64, Double)
 
 -- implements LocationPaintableInterface
 data LocationPaintable = LocationPaintable
@@ -51,6 +55,7 @@ instance Eq LocationPaintable where
 instance JavaObjectClass LocationPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.paint.LocationPaintable"
 
 instance_ :: LocationPaintable
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (LocationPaintable)
 getInstance = do
-        pure (LocationPaintable.instance_)
+        jpure (LocationPaintable.instance_)
 
 
 paintXY :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> Int -> IO (())

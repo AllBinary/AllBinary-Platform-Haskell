@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ValidatorBaseInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data ValidatorBaseInterface = ValidatorBaseInterface
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq ValidatorBaseInterface where
 instance JavaObjectClass ValidatorBaseInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.validate.ValidatorBaseInterface"
 
 fromHeader_ :: JavaHeader -> ValidatorBaseInterface
 fromHeader_ header = ValidatorBaseInterface header

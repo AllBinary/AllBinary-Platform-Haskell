@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FtpConfigurationMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TableMappingInterface -- org.allbinary.data.tables.TableMappingInterface
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 -- implements TableMappingInterface
 data FtpConfigurationMapping = FtpConfigurationMapping
     { header_ :: JavaHeader
@@ -58,6 +62,10 @@ instance Eq FtpConfigurationMapping where
 instance JavaObjectClass FtpConfigurationMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.ftp.configuration.FtpConfigurationMapping"
+
+instance (a ~ (FtpConfigurationInterface.FtpConfigurationInterface)) => JavaFieldOf.JFieldOf "ftpConfigurationInterface" FtpConfigurationMapping a where
+    jfieldOf object = object.ftpConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: FtpConfigurationMapping -> IO ()
 initFields_ this = do
-    jset this.ftpConfigurationInterface (javaNull)
     pure ()
 
 new_1 :: FtpConfigurationInterface.FtpConfigurationInterface -> IO FtpConfigurationMapping
@@ -108,7 +115,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (FtpConfigurationData.uSERNAME) (jio (FtpConfigurationInterface.getUserName ((jget (this).ftpConfigurationInterface)))))
         Control.Monad.void (HashMap.put hashMap (FtpConfigurationData.pASSWORD) (jio (FtpConfigurationInterface.getPassword ((jget (this).ftpConfigurationInterface)))))
         Control.Monad.void (HashMap.put hashMap (FtpConfigurationData.pATH) (jio (FtpConfigurationInterface.getPath ((jget (this).ftpConfigurationInterface)))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -120,7 +127,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: FtpConfigurationMapping
 
 getKey_impl :: FtpConfigurationMapping -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject FtpConfigurationData.nAME))
+        jpure ((jtoObject FtpConfigurationData.nAME))
 
 
 -- throws Exception
@@ -137,6 +144,6 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add vector (jio (FtpConfigurationInterface.getUserName ((jget (this).ftpConfigurationInterface)))))
         Control.Monad.void (BasicArrayList.add vector (jio (FtpConfigurationInterface.getPassword ((jget (this).ftpConfigurationInterface)))))
         Control.Monad.void (BasicArrayList.add vector (jio (FtpConfigurationInterface.getPath ((jget (this).ftpConfigurationInterface)))))
-        pure (vector)
+        jpure (vector)
 
 

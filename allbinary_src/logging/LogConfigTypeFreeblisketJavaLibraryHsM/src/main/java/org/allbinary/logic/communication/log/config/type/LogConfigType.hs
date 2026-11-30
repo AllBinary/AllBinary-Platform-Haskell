@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogConfigType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data LogConfigType = LogConfigType
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq LogConfigType where
 instance JavaObjectClass LogConfigType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.config.type.LogConfigType"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LogConfigType a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" LogConfigType a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" LogConfigType a where
+    jfieldOf object = object.description
 
 availableLogConfigTypes :: IORef (BasicArrayList.BasicArrayList)
 {-# NOINLINE availableLogConfigTypes #-}
@@ -82,8 +96,6 @@ newRecord_ = do
 initFields_ :: LogConfigType -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.name (javaNull)
-    jset this.description (javaNull)
     pure ()
 
 new_2 :: String -> String -> IO LogConfigType
@@ -109,7 +121,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: LogConfigType))
 
 getName_impl :: LogConfigType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getDescription :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -120,7 +132,7 @@ getDescription_super object_ = (getDescription_impl (javaCast object_ :: LogConf
 
 getDescription_impl :: LogConfigType -> IO (String)
 getDescription_impl this = do
-        pure ((jget (this).description))
+        jpure ((jget (this).description))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())

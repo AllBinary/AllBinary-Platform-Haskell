@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.combat.weapon
 module WeaponProperties (module WeaponProperties, module SimpleWeaponProperties) where
 
-import SimpleWeaponProperties hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setReloadTime, setReloadTime_super, setReloadTime_impl, getReloadTime, getReloadTime_super, getReloadTime_impl, setTargetingTime, setTargetingTime_super, setTargetingTime_impl, getTargetingTime, getTargetingTime_super, getTargetingTime_impl, getSpeed, getSpeed_super, getSpeed_impl, setSpeed, setSpeed_super, setSpeed_impl, getDamageI, getDamageI_super, getDamageI_impl, toStringArray, toStringArray_super, toStringArray_impl, toString, toString_super, toString_impl, nULL_WEAPON_PROPERTIES, reloadTime, targetingTime, speed, messageSent, mAX, zERO, dAMAGE, rANGE, rELOAD)
+import SimpleWeaponProperties hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setReloadTime, setReloadTime_super, setReloadTime_impl, getReloadTime, getReloadTime_super, getReloadTime_impl, setTargetingTime, setTargetingTime_super, setTargetingTime_impl, getTargetingTime, getTargetingTime_super, getTargetingTime_impl, getSpeed, getSpeed_super, getSpeed_impl, setSpeed, setSpeed_super, setSpeed_impl, getDamageI, getDamageI_super, getDamageI_impl, toStringArray, toStringArray_super, toStringArray_impl, toString, toString_super, toString_impl, nULL_WEAPON_PROPERTIES, reloadTime, targetingTime, speed, messageSent, mAX, zERO, dAMAGE, rANGE, rELOAD)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified SimpleWeaponProperties
+
+default (Int, Int64, Double)
 
 data WeaponProperties = WeaponProperties
     { header_ :: JavaHeader
@@ -61,6 +65,25 @@ instance Eq WeaponProperties where
 instance JavaObjectClass WeaponProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.weapon.WeaponProperties"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SimpleWeaponProperties.SimpleWeaponProperties) a => JavaFieldOf.JFieldOf n WeaponProperties a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "reloadTime" WeaponProperties a where
+    jfieldOf object = object.reloadTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "targetingTime" WeaponProperties a where
+    jfieldOf object = object.targetingTime
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "speed" WeaponProperties a where
+    jfieldOf object = object.speed
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "mAX" WeaponProperties a where
+    jfieldOf object = object.mAX
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "zERO" WeaponProperties a where
+    jfieldOf object = object.zERO
 
 nULL_WEAPON_PROPERTIES :: WeaponProperties
 {-# NOINLINE nULL_WEAPON_PROPERTIES #-}
@@ -103,8 +126,6 @@ newRecord_ = do
 
 initFields_ :: WeaponProperties -> IO ()
 initFields_ this = do
-    jset this.reloadTime (0)
-    jset this.targetingTime (0)
     jset this.speed (BasicDecimal.zERO_BIGDECIMAL)
     jset this.mAX (10240)
     jset this.zERO (0)
@@ -121,19 +142,19 @@ init_5 this reloadTime targetingTime speed damage dissipation = do
         SimpleWeaponProperties.init_ this.base
         initFields_ this
         when (((speed < (jget (this).mAX)) && (speed /= 0)) && (Prelude.not (jget WeaponProperties.messageSent))) $ do
-            let mESSAGE = "Danger Danger Danger: Speed probably to slow if using 1 degree calculations as velocity for a single axis could be below 1024: "
+            mESSAGE <- jpure ("Danger Danger Danger: Speed probably to slow if using 1 degree calculations as velocity for a single axis could be below 1024: ")
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.new_))) mESSAGE))) speed))))) this (jget (commonStrings).cONSTRUCTOR))
             jset WeaponProperties.messageSent (True)
-        Control.Monad.void (WeaponProperties.setReloadTime this reloadTime)
-        Control.Monad.void (WeaponProperties.setTargetingTime this targetingTime)
+        Control.Monad.void (WeaponProperties.setReloadTime this (reloadTime))
+        Control.Monad.void (WeaponProperties.setTargetingTime this (targetingTime))
         Control.Monad.void (SimpleWeaponProperties.setDamage this damage)
         Control.Monad.void (SimpleWeaponProperties.setDissipation this dissipation)
-        Control.Monad.void (WeaponProperties.setSpeed this (jio (BasicDecimal.new_1 speed)))
+        Control.Monad.void (WeaponProperties.setSpeed this (jio (BasicDecimal.new_1 (speed))))
         when (dissipation /= (jget (this).zERO)) $ do
-            let unscaledDamage = ((jio (BasicDecimal.getUnscaled ((jget (this).speed)))) * (Prelude.fromIntegral damage))
-            let scaledDissipation = ((Prelude.fromIntegral dissipation) * (jio (BasicDecimal.getScaledFactorValue ((jget (this).speed)))))
-            let value = ((unscaledDamage `quot` (Prelude.fromIntegral scaledDissipation)))
+            unscaledDamage <- jpure (((jio (BasicDecimal.getUnscaled ((jget (this).speed)))) * (Prelude.fromIntegral damage)))
+            scaledDissipation <- jpure (((Prelude.fromIntegral dissipation :: Int) * (jio (BasicDecimal.getScaledFactorValue ((jget (this).speed))))))
+            value <- jpure (((unscaledDamage `quot` (Prelude.fromIntegral scaledDissipation))))
             Control.Monad.void (SimpleWeaponProperties.setRange this ((Prelude.fromIntegral ((value * 9))) `quot` 10))
         pure ()
 
@@ -158,7 +179,7 @@ getReloadTime_super object_ = (getReloadTime_impl (javaCast object_ :: WeaponPro
 
 getReloadTime_impl :: WeaponProperties -> IO (Int64)
 getReloadTime_impl this = do
-        pure ((jget (this).reloadTime))
+        jpure ((jget (this).reloadTime))
 
 
 setTargetingTime :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -181,7 +202,7 @@ getTargetingTime_super object_ = (getTargetingTime_impl (javaCast object_ :: Wea
 
 getTargetingTime_impl :: WeaponProperties -> IO (Int64)
 getTargetingTime_impl this = do
-        pure ((jget (this).targetingTime))
+        jpure ((jget (this).targetingTime))
 
 
 getSpeed :: (JavaObjectClass this_) => this_ -> IO (BasicDecimal.BasicDecimal)
@@ -192,7 +213,7 @@ getSpeed_super object_ = (getSpeed_impl (javaCast object_ :: WeaponProperties))
 
 getSpeed_impl :: WeaponProperties -> IO (BasicDecimal.BasicDecimal)
 getSpeed_impl this = do
-        pure ((jget (this).speed))
+        jpure ((jget (this).speed))
 
 
 setSpeed :: (JavaObjectClass this_) => this_ -> BasicDecimal.BasicDecimal -> IO (())
@@ -215,7 +236,7 @@ getDamageI_super object_ a1 = (getDamageI_impl (javaCast object_ :: WeaponProper
 
 getDamageI_impl :: WeaponProperties -> Int -> IO (Int)
 getDamageI_impl this range = do
-        pure (((jio (SimpleWeaponProperties.getDamage this)) - (((((Prelude.fromIntegral (jio (SimpleWeaponProperties.getDissipation this))) * range)) `quot` (jio (BasicDecimal.getScaled ((jget (this).speed))))))))
+        jpure (((jio (SimpleWeaponProperties.getDamage this)) - (((((Prelude.fromIntegral (jio (SimpleWeaponProperties.getDissipation this)) :: Int) * range)) `quot` (jio (BasicDecimal.getScaled ((jget (this).speed))))))))
 
 
 toStringArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (String))
@@ -226,8 +247,8 @@ toStringArray_super object_ = (toStringArray_impl (javaCast object_ :: WeaponPro
 
 toStringArray_impl :: WeaponProperties -> IO (JavaArray (String))
 toStringArray_impl this = do
-        index <- newIORef (0 :: Int)
-        let stringArray = (jnewArray (3) javaNull)
+        index <- newIORef =<< jpure (0 :: Int)
+        stringArray <- jpure ((jnewArray (3) javaNull))
         stringBuffer <- (StringMaker.new_)
         assignedValue <- (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append stringBuffer (WeaponProperties.dAMAGE)))) (jio (SimpleWeaponProperties.getDamage this))))))
         jsetIndex stringArray ((jpostIncrement index (+ 1))) (assignedValue)
@@ -237,7 +258,7 @@ toStringArray_impl this = do
         Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
         assignedValue <- (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append stringBuffer (WeaponProperties.rELOAD)))) (jio (WeaponProperties.getReloadTime this))))))
         jsetIndex stringArray ((jpostIncrement index (+ 1))) (assignedValue)
-        pure (stringArray)
+        jpure (stringArray)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

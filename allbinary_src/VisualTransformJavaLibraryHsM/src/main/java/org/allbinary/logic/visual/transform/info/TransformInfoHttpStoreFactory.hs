@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoHttpStoreFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified TransformInfoFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements TransformInfoFactoryInterface
 data TransformInfoHttpStoreFactory = TransformInfoHttpStoreFactory
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq TransformInfoHttpStoreFactory where
 instance JavaObjectClass TransformInfoHttpStoreFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoHttpStoreFactory"
 
 instance_ :: TransformInfoHttpStoreFactory
 {-# NOINLINE instance_ #-}
@@ -71,7 +76,7 @@ newRecord_ = do
     let this = TransformInfoHttpStoreFactory header_
     jregisterLevel header_ this
     TransformInfoFactoryInterface.registerInterface_ header_
-    jregisterMethod header_ "getInstance_3" (\() -> getInstance_3_impl this)
+    jregisterMethod header_ "getInstance_3" (\() -> getInstance_j3_impl this)
     pure this
 
 initFields_ :: TransformInfoHttpStoreFactory -> IO ()
@@ -79,9 +84,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TransformInfoHttpStoreFactory)
-getInstance = do
-        pure (TransformInfoHttpStoreFactory.instance_)
+getInstance_j0 :: IO (TransformInfoHttpStoreFactory)
+getInstance_j0 = do
+        jpure (TransformInfoHttpStoreFactory.instance_)
 
 new_ :: IO TransformInfoHttpStoreFactory
 new_ = do
@@ -97,14 +102,22 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_3 :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformInfoInterface.TransformInfoInterface)
-getInstance_3 object_ a1 a2 a3 = jmethod object_ "getInstance_3" (\() -> (getInstance_3_impl (javaCast object_ :: TransformInfoHttpStoreFactory))) () a1 a2 a3
+getInstance_j3 :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformInfoInterface.TransformInfoInterface)
+getInstance_j3 object_ a1 a2 a3 = jmethod object_ "getInstance_3" (\() -> (getInstance_j3_impl (javaCast object_ :: TransformInfoHttpStoreFactory))) () a1 a2 a3
 
-getInstance_3_super :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformInfoInterface.TransformInfoInterface)
-getInstance_3_super object_ a1 a2 a3 = (getInstance_3_impl (javaCast object_ :: TransformInfoHttpStoreFactory)) a1 a2 a3
+getInstance_j3_super :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformInfoInterface.TransformInfoInterface)
+getInstance_j3_super object_ a1 a2 a3 = (getInstance_j3_impl (javaCast object_ :: TransformInfoHttpStoreFactory)) a1 a2 a3
 
-getInstance_3_impl :: TransformInfoHttpStoreFactory -> HashMap.HashMap -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformInfoInterface.TransformInfoInterface)
-getInstance_3_impl this databaseHashMap propertiesHashMap pageContext = do
+getInstance_j3_impl :: TransformInfoHttpStoreFactory -> HashMap.HashMap -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformInfoInterface.TransformInfoInterface)
+getInstance_j3_impl this databaseHashMap propertiesHashMap pageContext = do
         (fmap (\value_ -> javaCast value_ :: TransformInfoInterface.TransformInfoInterface) (TransformInfoHttpStore.new_3 databaseHashMap propertiesHashMap pageContext))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformInfoHttpStoreFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TransformInfoHttpStoreFactory)) => JArity_TransformInfoHttpStoreFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (HashMap.HashMap), a2 ~ (HashMap.HashMap), a3 ~ (PageContext.PageContext), r_ ~ (TransformInfoInterface.TransformInfoInterface)) => JArity_TransformInfoHttpStoreFactory_getInstance (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    getInstance = getInstance_j3
 
 

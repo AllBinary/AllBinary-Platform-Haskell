@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PlayerType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data PlayerType = PlayerType
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq PlayerType where
 instance JavaObjectClass PlayerType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.PlayerType"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" PlayerType a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" PlayerType a where
+    jfieldOf object = object.name
 
 newRecord_ :: IO PlayerType
 newRecord_ = do
@@ -66,7 +77,6 @@ newRecord_ = do
 
 initFields_ :: PlayerType -> IO ()
 initFields_ this = do
-    jset this.id (0)
     jset this.name ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     pure ()
 
@@ -92,7 +102,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: PlayerType))
 
 getId_impl :: PlayerType -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -103,7 +113,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: PlayerType))
 
 getName_impl :: PlayerType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

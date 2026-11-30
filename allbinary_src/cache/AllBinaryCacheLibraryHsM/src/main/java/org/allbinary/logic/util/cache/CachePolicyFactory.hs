@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CachePolicyFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CachePolicy -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data CachePolicyFactory = CachePolicyFactory
     { header_ :: JavaHeader
@@ -56,6 +60,28 @@ instance Eq CachePolicyFactory where
 instance JavaObjectClass CachePolicyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.CachePolicyFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" CachePolicyFactory a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (CachePolicy.CachePolicy)) => JavaFieldOf.JFieldOf "mAX_TIME_THOUSAND_MAX" CachePolicyFactory a where
+    jfieldOf object = object.mAX_TIME_THOUSAND_MAX
+
+instance (a ~ (CachePolicy.CachePolicy)) => JavaFieldOf.JFieldOf "tHIRTY_MINUTES_TEN_THOUSAND_MAX" CachePolicyFactory a where
+    jfieldOf object = object.tHIRTY_MINUTES_TEN_THOUSAND_MAX
+
+instance (a ~ (CachePolicy.CachePolicy)) => JavaFieldOf.JFieldOf "tHIRTY_MINUTES_FIFTY_THOUSAND_MAX" CachePolicyFactory a where
+    jfieldOf object = object.tHIRTY_MINUTES_FIFTY_THOUSAND_MAX
+
+instance (a ~ (CachePolicy.CachePolicy)) => JavaFieldOf.JFieldOf "oNE_MINUTE_FIVE_MAX" CachePolicyFactory a where
+    jfieldOf object = object.oNE_MINUTE_FIVE_MAX
+
+instance (a ~ (CachePolicy.CachePolicy)) => JavaFieldOf.JFieldOf "oNE_MINUTE_TEN_MAX" CachePolicyFactory a where
+    jfieldOf object = object.oNE_MINUTE_TEN_MAX
+
+instance (a ~ (CachePolicy.CachePolicy)) => JavaFieldOf.JFieldOf "oNE_MINUTE_ONE_HUNDRED_MAX" CachePolicyFactory a where
+    jfieldOf object = object.oNE_MINUTE_ONE_HUNDRED_MAX
 
 instance_ :: CachePolicyFactory
 {-# NOINLINE instance_ #-}
@@ -84,12 +110,12 @@ newRecord_ = do
 initFields_ :: CachePolicyFactory -> IO ()
 initFields_ this = do
     jset this.nAME ("lru")
-    jset this.mAX_TIME_THOUSAND_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.maxBound :: Int64) 1000)
-    jset this.tHIRTY_MINUTES_TEN_THOUSAND_MAX =<< (CachePolicy.new_3 (jget (this).nAME) ((1000 * 60) * 30) 10000)
-    jset this.tHIRTY_MINUTES_FIFTY_THOUSAND_MAX =<< (CachePolicy.new_3 (jget (this).nAME) ((1000 * 60) * 30) 100000)
-    jset this.oNE_MINUTE_FIVE_MAX =<< (CachePolicy.new_3 (jget (this).nAME) ((1000 * 60) * 1) 5)
-    jset this.oNE_MINUTE_TEN_MAX =<< (CachePolicy.new_3 (jget (this).nAME) ((1000 * 60) * 1) 10)
-    jset this.oNE_MINUTE_ONE_HUNDRED_MAX =<< (CachePolicy.new_3 (jget (this).nAME) ((1000 * 60) * 1) 100)
+    jset this.mAX_TIME_THOUSAND_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.maxBound :: Int64) (1000 :: Int64))
+    jset this.tHIRTY_MINUTES_TEN_THOUSAND_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.fromIntegral ((1000 * 60) * 30)) (10000 :: Int64))
+    jset this.tHIRTY_MINUTES_FIFTY_THOUSAND_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.fromIntegral ((1000 * 60) * 30)) (100000 :: Int64))
+    jset this.oNE_MINUTE_FIVE_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.fromIntegral ((1000 * 60) * 1)) (5 :: Int64))
+    jset this.oNE_MINUTE_TEN_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.fromIntegral ((1000 * 60) * 1)) (10 :: Int64))
+    jset this.oNE_MINUTE_ONE_HUNDRED_MAX =<< (CachePolicy.new_3 (jget (this).nAME) (Prelude.fromIntegral ((1000 * 60) * 1)) (100 :: Int64))
     pure ()
 
 new_ :: IO CachePolicyFactory
@@ -105,6 +131,6 @@ init_ this = do
 
 getInstance :: IO (CachePolicyFactory)
 getInstance = do
-        pure (CachePolicyFactory.instance_)
+        jpure (CachePolicyFactory.instance_)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MediaDataFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified MediaData -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data MediaDataFactory = MediaDataFactory
     { header_ :: JavaHeader
@@ -69,6 +73,67 @@ instance Eq MediaDataFactory where
 instance JavaObjectClass MediaDataFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.media.MediaDataFactory"
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "aVI" MediaDataFactory a where
+    jfieldOf object = object.aVI
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "bMP" MediaDataFactory a where
+    jfieldOf object = object.bMP
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "cEL" MediaDataFactory a where
+    jfieldOf object = object.cEL
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "fITS" MediaDataFactory a where
+    jfieldOf object = object.fITS
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "fLI" MediaDataFactory a where
+    jfieldOf object = object.fLI
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "gBR" MediaDataFactory a where
+    jfieldOf object = object.gBR
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "gIF" MediaDataFactory a where
+    jfieldOf object = object.gIF
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "gIH" MediaDataFactory a where
+    jfieldOf object = object.gIH
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "jPG" MediaDataFactory a where
+    jfieldOf object = object.jPG
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "pIX" MediaDataFactory a where
+    jfieldOf object = object.pIX
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "pNG" MediaDataFactory a where
+    jfieldOf object = object.pNG
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "pNM" MediaDataFactory a where
+    jfieldOf object = object.pNM
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "pSD" MediaDataFactory a where
+    jfieldOf object = object.pSD
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "pSP" MediaDataFactory a where
+    jfieldOf object = object.pSP
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "pS" MediaDataFactory a where
+    jfieldOf object = object.pS
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "sGI" MediaDataFactory a where
+    jfieldOf object = object.sGI
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "sWF" MediaDataFactory a where
+    jfieldOf object = object.sWF
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "tGA" MediaDataFactory a where
+    jfieldOf object = object.tGA
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "tIFF" MediaDataFactory a where
+    jfieldOf object = object.tIFF
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "wMF" MediaDataFactory a where
+    jfieldOf object = object.wMF
 
 instance_ :: MediaDataFactory
 {-# NOINLINE instance_ #-}
@@ -144,6 +209,6 @@ init_ this = do
 
 getInstance :: IO (MediaDataFactory)
 getInstance = do
-        pure (MediaDataFactory.instance_)
+        jpure (MediaDataFactory.instance_)
 
 

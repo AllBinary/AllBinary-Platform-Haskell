@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VirtualKeyboardFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified VirtualKeyboardAPI1 -- org.allbinary.android.input.api1.Virtual
 import qualified VirtualKeyboardAPI3 -- org.allbinary.android.input.api3.VirtualKeyboardAPI3
 import qualified Activity -- android.app.Activity
 
+default (Int, Int64, Double)
+
 data VirtualKeyboardFactory = VirtualKeyboardFactory
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq VirtualKeyboardFactory where
 instance JavaObjectClass VirtualKeyboardFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.VirtualKeyboardFactory"
 
 virtualKeyboard :: IORef (VirtualKeyboard.VirtualKeyboard)
 {-# NOINLINE virtualKeyboard #-}
@@ -100,6 +105,6 @@ init activity = do
 
 getInstance :: IO (VirtualKeyboard.VirtualKeyboard)
 getInstance = do
-        pure ((jget VirtualKeyboardFactory.virtualKeyboard))
+        jpure ((jget VirtualKeyboardFactory.virtualKeyboard))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PathGenerator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified GeographicMapCellHistory -- org.allbinary.media.graphics.geogra
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified PathGeneratorInterface
 
+default (Int, Int64, Double)
+
 -- implements PathGeneratorInterface
 data PathGenerator = PathGenerator
     { header_ :: JavaHeader
@@ -57,6 +61,7 @@ instance Eq PathGenerator where
 instance JavaObjectClass PathGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.PathGenerator"
 
 sINGLETON :: PathGenerator
 {-# NOINLINE sINGLETON #-}
@@ -89,7 +94,7 @@ initFields_ this = do
 
 getInstance :: IO (PathGenerator)
 getInstance = do
-        pure (PathGenerator.sINGLETON)
+        jpure (PathGenerator.sINGLETON)
 
 new_ :: IO PathGenerator
 new_ = do
@@ -127,7 +132,7 @@ getInstanceNoCache_super object_ a1 a2 a3 = (getInstanceNoCache_impl (javaCast o
 getInstanceNoCache_impl :: PathGenerator -> BasicGeographicMap.BasicGeographicMap -> PathFindingInfo.PathFindingInfo -> Int -> IO (BasicArrayList.BasicArrayList)
 getInstanceNoCache_impl this geographicMapInterface pathFindingInfo totalPaths = do
         geographicMapCellPositionBasicArrayList <- (PathGenerator.create this geographicMapInterface pathFindingInfo totalPaths)
-        pure (geographicMapCellPositionBasicArrayList)
+        jpure (geographicMapCellPositionBasicArrayList)
 
 
 -- throws Exception
@@ -155,7 +160,7 @@ create_impl this geographicMapInterface pathFindingInfo totalPaths = do
         endPathFindingNodeList <- (PathFindingInfo.getEndPathFindingNodeList pathFindingInfo)
         geographicPathFinderInterface <- (PathFindingInfo.getPathFinder pathFindingInfo)
         geographicMapCellPositionBasicArrayList <- (GeographicPathFinderBase.searchTotalPath geographicPathFinderInterface startPathFindingNodeList endPathFindingNodeList totalPaths)
-        pure (geographicMapCellPositionBasicArrayList)
+        jpure (geographicMapCellPositionBasicArrayList)
 
 
 -- throws Exception
@@ -171,7 +176,7 @@ createN_impl this geographicMapInterface pathFindingInfo totalPaths multipassSta
         endPathFindingNodeList <- (PathFindingInfo.getEndPathFindingNodeList pathFindingInfo)
         geographicPathFinderInterface <- (PathFindingInfo.getPathFinder pathFindingInfo)
         geographicMapCellPositionBasicArrayList <- (GeographicPathFinderBase.searchTotalPathN geographicPathFinderInterface startPathFindingNodeList endPathFindingNodeList totalPaths multipassState)
-        pure (geographicMapCellPositionBasicArrayList)
+        jpure (geographicMapCellPositionBasicArrayList)
 
 
 -- throws Exception

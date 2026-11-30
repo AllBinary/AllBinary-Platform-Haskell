@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MachineAccessControlAddress where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified HardwareComponentInterface -- org.allbinary.logic.system.hardware.components.interfaces.HardwareComponentInterface
 import qualified MachineAccessControlAddressInterface -- org.allbinary.logic.system.hardware.components.interfaces.MachineAccessControlAddressInterface
+
+default (Int, Int64, Double)
 
 -- implements HardwareComponentInterface
 -- implements MachineAccessControlAddressInterface
@@ -53,6 +57,7 @@ instance Eq MachineAccessControlAddress where
 instance JavaObjectClass MachineAccessControlAddress where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.components.linux.MachineAccessControlAddress"
 
 newRecord_ :: IO MachineAccessControlAddress
 newRecord_ = do
@@ -90,7 +95,7 @@ compareTo_super object_ a1 = (compareTo_impl (javaCast object_ :: MachineAccessC
 
 compareTo_impl :: MachineAccessControlAddress -> HardwareComponentInterface.HardwareComponentInterface -> IO (Bool)
 compareTo_impl this componentInterface = do
-        pure (True)
+        jpure (True)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -101,6 +106,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: MachineAccessContro
 
 toString_impl :: MachineAccessControlAddress -> IO (String)
 toString_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

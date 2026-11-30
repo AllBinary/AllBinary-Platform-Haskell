@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitDb where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Class -- same package or java.lang
 import qualified Method -- java.lang.reflect.Method
 import qualified DbConnectionInfo -- org.allbinary.business.init.db.DbConnectionInfo
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
+
+default (Int, Int64, Double)
 
 data InitDb = InitDb
     { header_ :: JavaHeader
@@ -60,6 +64,28 @@ instance Eq InitDb where
 instance JavaObjectClass InitDb where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.InitDb"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "anyType" InitDb a where
+    jfieldOf object = object.anyType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CALL_GET_HOST_NAME" InitDb a where
+    jfieldOf object = object.mETHOD_CALL_GET_HOST_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CALL_ADD_USERS" InitDb a where
+    jfieldOf object = object.mETHOD_CALL_ADD_USERS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CALL_ADD_DATABASES" InitDb a where
+    jfieldOf object = object.mETHOD_CALL_ADD_DATABASES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CALL_ADD_TABLES" InitDb a where
+    jfieldOf object = object.mETHOD_CALL_ADD_TABLES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CALL_TEMP_MAIN_PATH" InitDb a where
+    jfieldOf object = object.mETHOD_CALL_TEMP_MAIN_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CALL_MAIN_PATH" InitDb a where
+    jfieldOf object = object.mETHOD_CALL_MAIN_PATH
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,7 +117,6 @@ newRecord_ = do
 
 initFields_ :: InitDb -> IO ()
 initFields_ this = do
-    jset this.anyType (javaNull)
     jset this.mETHOD_CALL_GET_HOST_NAME ("getHostName")
     jset this.mETHOD_CALL_ADD_USERS ("addUsers")
     jset this.mETHOD_CALL_ADD_DATABASES ("addDatabases")
@@ -146,7 +171,7 @@ getHelper_super object_ = (getHelper_impl (javaCast object_ :: InitDb))
 
 getHelper_impl :: InitDb -> IO (Any.Any)
 getHelper_impl this = do
-        pure ((jtoObject (jget (this).anyType)))
+        jpure ((jtoObject (jget (this).anyType)))
 
 
 getHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -157,13 +182,14 @@ getHostName_super object_ = (getHostName_impl (javaCast object_ :: InitDb))
 
 getHostName_impl :: InitDb -> IO (String)
 getHostName_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (javaNull)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn ((javaNull :: String))
             ) $ do
             dynamicClass <- (jobjectGetClass (jget (this).anyType))
             method <- (Class.getMethod dynamicClass (jget (this).mETHOD_CALL_GET_HOST_NAME) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).anyType) javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))) :: String))
+            javaReturn (result)
 
 
 addUsers :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -174,13 +200,14 @@ addUsers_super object_ = (addUsers_impl (javaCast object_ :: InitDb))
 
 addUsers_impl :: InitDb -> IO (Bool)
 addUsers_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
             dynamicClass <- (jobjectGetClass (jget (this).anyType))
             method <- (Class.getMethod dynamicClass (jget (this).mETHOD_CALL_ADD_USERS) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).anyType) javaNull)) :: Bool)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))) :: Bool))
+            javaReturn (result :: Bool)
 
 
 addDatabases :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -191,13 +218,14 @@ addDatabases_super object_ = (addDatabases_impl (javaCast object_ :: InitDb))
 
 addDatabases_impl :: InitDb -> IO (Bool)
 addDatabases_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
             dynamicClass <- (jobjectGetClass (jget (this).anyType))
             method <- (Class.getMethod dynamicClass (jget (this).mETHOD_CALL_ADD_DATABASES) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).anyType) javaNull)) :: Bool)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))) :: Bool))
+            javaReturn (result :: Bool)
 
 
 addTables :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -208,13 +236,14 @@ addTables_super object_ = (addTables_impl (javaCast object_ :: InitDb))
 
 addTables_impl :: InitDb -> IO (Bool)
 addTables_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
             dynamicClass <- (jobjectGetClass (jget (this).anyType))
             method <- (Class.getMethod dynamicClass (jget (this).mETHOD_CALL_ADD_TABLES) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).anyType) javaNull)) :: Bool)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))) :: Bool))
+            javaReturn (result :: Bool)
 
 
 useTemporaryMainPath :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -225,13 +254,14 @@ useTemporaryMainPath_super object_ = (useTemporaryMainPath_impl (javaCast object
 
 useTemporaryMainPath_impl :: InitDb -> IO (Bool)
 useTemporaryMainPath_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
             dynamicClass <- (jobjectGetClass (jget (this).anyType))
             method <- (Class.getMethod dynamicClass (jget (this).mETHOD_CALL_TEMP_MAIN_PATH) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).anyType) javaNull)) :: Bool)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))) :: Bool))
+            javaReturn (result :: Bool)
 
 
 useNormalMainPath :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -242,12 +272,13 @@ useNormalMainPath_super object_ = (useNormalMainPath_impl (javaCast object_ :: I
 
 useNormalMainPath_impl :: InitDb -> IO (Bool)
 useNormalMainPath_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn (False :: Bool)
             ) $ do
             dynamicClass <- (jobjectGetClass (jget (this).anyType))
             method <- (Class.getMethod dynamicClass (jget (this).mETHOD_CALL_MAIN_PATH) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).anyType) javaNull)) :: Bool)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))) :: Bool))
+            javaReturn (result :: Bool)
 
 

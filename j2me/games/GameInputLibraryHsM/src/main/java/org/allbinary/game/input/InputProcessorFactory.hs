@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputProcessorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputProcessor -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data InputProcessorFactory = InputProcessorFactory
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq InputProcessorFactory where
 instance JavaObjectClass InputProcessorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.InputProcessorFactory"
+
+instance (a ~ (InputProcessor.InputProcessor)) => JavaFieldOf.JFieldOf "inputProcessor" InputProcessorFactory a where
+    jfieldOf object = object.inputProcessor
 
 instance_ :: InputProcessorFactory
 {-# NOINLINE instance_ #-}
@@ -88,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (InputProcessorFactory)
 getInstance = do
-        pure (InputProcessorFactory.instance_)
+        jpure (InputProcessorFactory.instance_)
 
 
 getInputProcessor :: (JavaObjectClass this_) => this_ -> IO (InputProcessor.InputProcessor)
@@ -99,6 +107,6 @@ getInputProcessor_super object_ = (getInputProcessor_impl (javaCast object_ :: I
 
 getInputProcessor_impl :: InputProcessorFactory -> IO (InputProcessor.InputProcessor)
 getInputProcessor_impl this = do
-        pure ((jget (this).inputProcessor))
+        jpure ((jget (this).inputProcessor))
 
 

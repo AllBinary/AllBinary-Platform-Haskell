@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericInputAutomationAction where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputAutomationActionInterface -- org.allbinary.input.automation.module.InputAutomationActionInterface
 import qualified InputRobotInterface -- org.allbinary.input.automation.robot.InputRobotInterface
+
+default (Int, Int64, Double)
 
 -- implements InputAutomationActionInterface
 data GenericInputAutomationAction = GenericInputAutomationAction
@@ -51,6 +55,7 @@ instance Eq GenericInputAutomationAction where
 instance JavaObjectClass GenericInputAutomationAction where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.GenericInputAutomationAction"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -105,6 +110,6 @@ getInputRobotInterfaceArray_super object_ = (getInputRobotInterfaceArray_impl (j
 
 getInputRobotInterfaceArray_impl :: GenericInputAutomationAction -> IO (JavaArray (InputRobotInterface.InputRobotInterface))
 getInputRobotInterfaceArray_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

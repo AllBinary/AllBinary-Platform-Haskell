@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.displayable.screen
 module CommandForm (module CommandForm, module Form) where
 
-import Form hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNullCommandForm, getNullCommandForm_super, getNullCommandForm_impl, initCommands, initCommands_super, initCommands_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, getSourceId, getSourceId_super, getSourceId_impl, addCommand, addCommand_super, addCommand_impl, removeAllCommands, removeAllCommands_super, removeAllCommands_impl, nULL_COMMAND_FORM, logUtil, commonStrings, repaintProcessor, commandStack)
+import Form hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNullCommandForm, getNullCommandForm_super, getNullCommandForm_impl, initCommands, initCommands_super, initCommands_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, getSourceId, getSourceId_super, getSourceId_impl, addCommand, addCommand_super, addCommand_impl, removeAllCommands, removeAllCommands_super, removeAllCommands_impl, nULL_COMMAND_FORM, logUtil, commonStrings, repaintProcessor, commandStack)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABStack -- org.allbinary.util.ABStack
 
+default (Int, Int64, Double)
+
 -- implements MyCommandInterface
 -- implements MenuListener
 data CommandForm = CommandForm
@@ -73,6 +77,22 @@ instance Eq CommandForm where
 instance JavaObjectClass CommandForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.CommandForm"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Form.Form) a => JavaFieldOf.JFieldOf n CommandForm a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CommandForm a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CommandForm a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "repaintProcessor" CommandForm a where
+    jfieldOf object = object.repaintProcessor
+
+instance (a ~ (ABStack.ABStack)) => JavaFieldOf.JFieldOf "commandStack" CommandForm a where
+    jfieldOf object = object.commandStack
 
 {-# NOINLINE nULL_COMMAND_FORM #-}
 nULL_COMMAND_FORM = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -103,7 +123,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.repaintProcessor =<< (ScreenRepaintProcessorFactory.create ((jio (ScreenRepaintProcessorFactory.getInstance))) (javaCast this))
-    jset this.commandStack (javaNull)
     pure ()
 
 
@@ -112,7 +131,7 @@ getNullCommandForm = do
         when ((jget CommandForm.nULL_COMMAND_FORM) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (javaCast NullCommandListener.nULL_COMMAND_LISTENER) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset CommandForm.nULL_COMMAND_FORM (assignedValue)
-        pure ((javaCast (jget CommandForm.nULL_COMMAND_FORM) :: CommandForm))
+        jpure ((javaCast (jget CommandForm.nULL_COMMAND_FORM) :: CommandForm))
 
 new_4 :: CommandListener.CommandListener -> String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO CommandForm
 new_4 commandListener formTitle backgrounBasicColor foregroundBasicColor = do
@@ -127,7 +146,7 @@ init_4 this commandListener formTitle backgrounBasicColor foregroundBasicColor =
         pure () -- super(...) is in the record above
         assignedValue <- (StdUtil.createStack ((jio (StdUtil.getInstance))))
         jset (this).commandStack (assignedValue)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             ) $ do
             Control.Monad.void (Processor.process ((jget (this).repaintProcessor)))
@@ -191,7 +210,7 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: CommandForm))
 
 getSourceId_impl :: CommandForm -> IO (Int)
 getSourceId_impl this = do
-        pure (0)
+        jpure (0)
 
 
 addCommand :: (JavaObjectClass this_) => this_ -> Command.Command -> IO (())

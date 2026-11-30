@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameKeyUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Canvas -- javax.microedition.lcdui.Canvas
+
+default (Int, Int64, Double)
 
 data GameKeyUtil = GameKeyUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq GameKeyUtil where
 instance JavaObjectClass GameKeyUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.GameKeyUtil"
 
 instance_ :: GameKeyUtil
 {-# NOINLINE instance_ #-}
@@ -93,13 +98,13 @@ isDirectionKey_impl :: GameKeyUtil -> Int -> IO (Bool)
 isDirectionKey_impl this key = do
     javaCatchReturn $ do
         if ((((key == Canvas.uP) || (key == Canvas.dOWN)) || (key == Canvas.lEFT)) || (key == Canvas.rIGHT)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getInstance :: IO (GameKeyUtil)
 getInstance = do
-        pure (GameKeyUtil.instance_)
+        jpure (GameKeyUtil.instance_)
 
 

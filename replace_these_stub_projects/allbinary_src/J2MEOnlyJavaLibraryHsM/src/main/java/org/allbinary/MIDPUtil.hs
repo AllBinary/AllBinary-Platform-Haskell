@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MIDPUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified Manager -- javax.microedition.media.Manager
 import qualified MediaException -- javax.microedition.media.MediaException
 import qualified Player -- javax.microedition.media.Player
 
+default (Int, Int64, Double)
+
 data MIDPUtil = MIDPUtil
     { header_ :: JavaHeader
     }
@@ -56,6 +60,7 @@ instance Eq MIDPUtil where
 instance JavaObjectClass MIDPUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.MIDPUtil"
 
 instance_ :: MIDPUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +101,7 @@ init_ this = do
 
 getInstance :: IO (MIDPUtil)
 getInstance = do
-        pure (MIDPUtil.instance_)
+        jpure (MIDPUtil.instance_)
 
 
 createImageWH :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Image.Image)
@@ -130,7 +135,7 @@ createImageFromInputStream_super object_ a1 = (createImageFromInputStream_impl (
 
 createImageFromInputStream_impl :: MIDPUtil -> InputStream.InputStream -> IO (Image.Image)
 createImageFromInputStream_impl this inputStream = do
-        (Image.createImage inputStream)
+        (Image.createImage_j1 inputStream)
 
 
 -- throws IOException, MediaException

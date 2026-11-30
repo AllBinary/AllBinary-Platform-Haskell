@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition.processors.input
 module KeyboardActionScriptInput (module KeyboardActionScriptInput, module BasicProfileActionScriptInput) where
 
-import BasicProfileActionScriptInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getDelayBetweenKeys, getDelayBetweenKeys_super, getDelayBetweenKeys_impl, setDelayBetweenKeys, setDelayBetweenKeys_super, setDelayBetweenKeys_impl, isPress, isPress_super, isPress_impl, setPress, setPress_super, setPress_impl, isRelease, isRelease_super, isRelease_impl, setRelease, setRelease_super, setRelease_impl, isNormal, isNormal_super, isNormal_impl, setNormal, setNormal_super, setNormal_impl, getKeyArray, getKeyArray_super, getKeyArray_impl, setKeyArray, setKeyArray_super, setKeyArray_impl, showDialog, showDialog_super, showDialog_impl, getText, getText_super, getText_impl, setText, setText_super, setText_impl, getText_1, getText_1_super, getText_1_impl, getText, integerArrayValue, integerArrayValue_super, integerArrayValue_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, process, process_super, process_impl, log, log_super, log_impl, toString, toString_super, toString_impl, logUtil, keyArray, nAME, keyboardActionScriptInputJPanel, press, release, delayBetweenKeys)
+import BasicProfileActionScriptInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getDelayBetweenKeys, getDelayBetweenKeys_super, getDelayBetweenKeys_impl, setDelayBetweenKeys, setDelayBetweenKeys_super, setDelayBetweenKeys_impl, isPress, isPress_super, isPress_impl, setPress, setPress_super, setPress_impl, isRelease, isRelease_super, isRelease_impl, setRelease, setRelease_super, setRelease_impl, isNormal, isNormal_super, isNormal_impl, setNormal, setNormal_super, setNormal_impl, getKeyArray, getKeyArray_super, getKeyArray_impl, setKeyArray, setKeyArray_super, setKeyArray_impl, showDialog, showDialog_super, showDialog_impl, getText_j0, getText_j0_super, getText_j0_impl, getText, setText, setText_super, setText_impl, getText_j1, getText_j1_super, getText_j1_impl, getText, integerArrayValue, integerArrayValue_super, integerArrayValue_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, process, process_super, process_impl, log, log_super, log_impl, toString, toString_super, toString_impl, logUtil, keyArray, nAME, keyboardActionScriptInputJPanel, press, release, delayBetweenKeys)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -59,6 +61,8 @@ import qualified NodeList -- org.w3c.dom.NodeList
 import qualified BasicProfileActionScriptInput
 import qualified KeyboardActionScriptInputInterface
 
+default (Int, Int64, Double)
+
 -- implements KeyboardActionScriptInputInterface
 data KeyboardActionScriptInput = KeyboardActionScriptInput
     { header_ :: JavaHeader
@@ -83,6 +87,28 @@ instance Eq KeyboardActionScriptInput where
 instance JavaObjectClass KeyboardActionScriptInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.KeyboardActionScriptInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicProfileActionScriptInput.BasicProfileActionScriptInput) a => JavaFieldOf.JFieldOf n KeyboardActionScriptInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" KeyboardActionScriptInput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "keyArray" KeyboardActionScriptInput a where
+    jfieldOf object = object.keyArray
+
+instance (a ~ (KeyboardActionScriptInputJPanel.KeyboardActionScriptInputJPanel)) => JavaFieldOf.JFieldOf "keyboardActionScriptInputJPanel" KeyboardActionScriptInput a where
+    jfieldOf object = object.keyboardActionScriptInputJPanel
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "press" KeyboardActionScriptInput a where
+    jfieldOf object = object.press
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "release" KeyboardActionScriptInput a where
+    jfieldOf object = object.release
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "delayBetweenKeys" KeyboardActionScriptInput a where
+    jfieldOf object = object.delayBetweenKeys
 
 nAME :: String
 nAME = "Keyboard"
@@ -111,7 +137,7 @@ newRecord_ = do
     jregisterMethod header_ "getKeyArray" (\() -> getKeyArray_impl this)
     jregisterMethod header_ "setKeyArray" (\() -> setKeyArray_impl this)
     jregisterMethod header_ "showDialog" (\() -> showDialog_impl this)
-    jregisterMethod header_ "getText" (\() -> getText_impl this)
+    jregisterMethod header_ "getText" (\() -> getText_j0_impl this)
     jregisterMethod header_ "setText" (\() -> setText_impl this)
     jregisterMethod header_ "integerArrayValue" (\() -> integerArrayValue_impl this)
     jregisterMethod header_ "toHashMap" (\() -> toHashMap_impl this)
@@ -125,10 +151,6 @@ initFields_ :: KeyboardActionScriptInput -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.keyArray ((jarrayFromList [(jio (KeySingletonFactory.getInstance (KeyEvent.vK_0)))]))
-    jset this.keyboardActionScriptInputJPanel (javaNull)
-    jset this.press (False)
-    jset this.release (False)
-    jset this.delayBetweenKeys (0)
     pure ()
 
 new_1 :: Node.Node -> IO KeyboardActionScriptInput
@@ -150,16 +172,16 @@ init_1 this node = do
             forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 childNode <- (NodeList.item nodeList index)
                 if (jio (Node.startsWith ((jio (Node.getNodeName childNode))) (jget KeyboardActionScriptInputData.kEY))) then do
-                    keyString <- (DomNodeHelper.getTextNodeValue childNode)
+                    keyString <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (BasicArrayList.add vector (jio (jparseInt keyString)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget KeyboardActionScriptInputData.dELAY_BETWEEN_KEYS))) == 0) then do
-                    time <- (DomNodeHelper.getTextNodeValue childNode)
+                    time <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (KeyboardActionScriptInput.setDelayBetweenKeys this (jio (jparseInt time)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget KeyboardActionScriptInputData.pRESS))) == 0) then do
-                    value <- (DomNodeHelper.getTextNodeValue childNode)
+                    value <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (KeyboardActionScriptInput.setPress this (Prelude.map Data.Char.toLower value == "true"))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget KeyboardActionScriptInputData.rELEASE))) == 0) then do
-                    value <- (DomNodeHelper.getTextNodeValue childNode)
+                    value <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (KeyboardActionScriptInput.setRelease this (Prelude.map Data.Char.toLower value == "true"))
                 else do
                     javaThrow ((JavaException "Exception" "Action Script Input Unknown Node"))
@@ -201,7 +223,7 @@ getDelayBetweenKeys_super object_ = (getDelayBetweenKeys_impl (javaCast object_ 
 
 getDelayBetweenKeys_impl :: KeyboardActionScriptInput -> IO (Int)
 getDelayBetweenKeys_impl this = do
-        pure ((jget (this).delayBetweenKeys))
+        jpure ((jget (this).delayBetweenKeys))
 
 
 setDelayBetweenKeys :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -224,7 +246,7 @@ isPress_super object_ = (isPress_impl (javaCast object_ :: KeyboardActionScriptI
 
 isPress_impl :: KeyboardActionScriptInput -> IO (Bool)
 isPress_impl this = do
-        pure ((jget (this).press))
+        jpure ((jget (this).press))
 
 
 setPress :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -247,7 +269,7 @@ isRelease_super object_ = (isRelease_impl (javaCast object_ :: KeyboardActionScr
 
 isRelease_impl :: KeyboardActionScriptInput -> IO (Bool)
 isRelease_impl this = do
-        pure ((jget (this).release))
+        jpure ((jget (this).release))
 
 
 setRelease :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -270,7 +292,7 @@ isNormal_super object_ = (isNormal_impl (javaCast object_ :: KeyboardActionScrip
 
 isNormal_impl :: KeyboardActionScriptInput -> IO (Bool)
 isNormal_impl this = do
-        pure (((jio (KeyboardActionScriptInput.isRelease this)) && (jio (KeyboardActionScriptInput.isPress this))))
+        jpure (((jio (KeyboardActionScriptInput.isRelease this)) && (jio (KeyboardActionScriptInput.isPress this))))
 
 
 setNormal :: (JavaObjectClass this_) => this_ -> IO (())
@@ -294,7 +316,7 @@ getKeyArray_super object_ = (getKeyArray_impl (javaCast object_ :: KeyboardActio
 
 getKeyArray_impl :: KeyboardActionScriptInput -> IO (JavaArray (Int))
 getKeyArray_impl this = do
-        pure ((jget (this).keyArray))
+        jpure ((jget (this).keyArray))
 
 
 setKeyArray :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -323,15 +345,15 @@ showDialog_impl this = do
         pure ()
 
 
-getText :: (JavaObjectClass this_) => this_ -> IO (String)
-getText object_ = jmethod object_ "getText" (\() -> (getText_impl (javaCast object_ :: KeyboardActionScriptInput))) ()
+getText_j0 :: (JavaObjectClass this_) => this_ -> IO (String)
+getText_j0 object_ = jmethod object_ "getText" (\() -> (getText_j0_impl (javaCast object_ :: KeyboardActionScriptInput))) ()
 
-getText_super :: (JavaObjectClass this_) => this_ -> IO (String)
-getText_super object_ = (getText_impl (javaCast object_ :: KeyboardActionScriptInput))
+getText_j0_super :: (JavaObjectClass this_) => this_ -> IO (String)
+getText_j0_super object_ = (getText_j0_impl (javaCast object_ :: KeyboardActionScriptInput))
 
-getText_impl :: KeyboardActionScriptInput -> IO (String)
-getText_impl this = do
-        (KeyboardActionScriptInput.getText_1 this (jio (KeyboardActionScriptInput.getKeyArray this)))
+getText_j0_impl :: KeyboardActionScriptInput -> IO (String)
+getText_j0_impl this = do
+        (KeyboardActionScriptInput.getText_j1 this (jio (KeyboardActionScriptInput.getKeyArray this)))
 
 
 setText :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -348,18 +370,22 @@ setText_impl this text = do
         pure ()
 
 
-getText_1 :: JavaArray (Int) -> IO (String)
-getText_1 integerArray = do
-        index <- newIORef (0 :: Int)
+getText_j1 :: JavaArray (Int) -> IO (String)
+getText_j1 integerArray = do
+        index <- newIORef =<< jpure (0 :: Int)
         stringBuffer <- (StringMaker.new_)
-        fix $ \loop -> when ((jget index) < (jlength integerArray)) $ javaIteration (loop) $ do
-            let nextInteger = (jindex integerArray ((jget index)))
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < (jlength integerArray)) $ javaIteration (loop) $ do
+            nextInteger <- jpure ((jindex integerArray ((jget index))))
             if (jio (KeyUtil.isNormallyDisplayed nextInteger)) then do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (KeyEvent.getKeyText nextInteger)))
             else do
                 Control.Monad.void (StringMaker.append stringBuffer (("&#" ++ javaToString nextInteger) ++ ";"))
             jset index ((jget index) + 1)
         (StringMaker.toString stringBuffer)
+
+-- The Java overloads of getText by their parameter count
+class JArity_KeyboardActionScriptInput_getText f_ where
+    getText :: f_
 
 
 integerArrayValue :: (JavaObjectClass this_) => this_ -> String -> IO (JavaArray (Int))
@@ -372,22 +398,22 @@ integerArrayValue_impl :: KeyboardActionScriptInput -> String -> IO (JavaArray (
 integerArrayValue_impl this text = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).sTART) ++ text) this "integerArrayValue")
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < (Prelude.length text)) $ javaIteration (loop) $ do
-            let aChar = (text Prelude.!! (jget index))
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < (Prelude.length text)) $ javaIteration (loop) $ do
+            aChar <- jpure ((text Prelude.!! (jget index)))
             when (aChar == '&') $ do
                 when ((text Prelude.!! ((jget index) + 1)) == '#') $ do
-                    let endIndex = (jstringIndexOf text ';' ((jget index) + 1))
+                    endIndex <- jpure ((jstringIndexOf text ';' ((jget index) + 1)))
                     when (endIndex /= (Prelude.negate 1)) $ do
-                        let nextCharString = (Prelude.take ((endIndex) - (((jget index) + 2))) (Prelude.drop (((jget index) + 2)) text))
+                        nextCharString <- jpure ((Prelude.take ((endIndex) - (((jget index) + 2))) (Prelude.drop (((jget index) + 2)) text)))
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((jget ((jio (CommonLabels.getInstance))).nEXT) ++ " Char String: ") ++ nextCharString) this "integerArrayValue")
                         Control.Monad.void (BasicArrayList.add vector (jio (jparseInt (Prelude.take (((Prelude.length nextCharString)) - ((jget index))) (Prelude.drop ((jget index)) nextCharString)))))
                         jset index ((((jget index) + (Prelude.length nextCharString)) + 3))
                         throwIO JavaContinue
             Control.Monad.void (BasicArrayList.add vector (jio (ABHashtable.get ((jio (KeySingletonFactory.getHashtable))) (javaToString aChar))))
             jset index ((jget index) + 1)
-        let integerArray = (javaCast (jio (BasicArrayList.toArrayType vector (jnewArray ((jio (BasicArrayList.size vector))) javaNull))) :: JavaArray (Int))
-        pure (integerArray)
+        integerArray <- jpure ((javaCast (jio (BasicArrayList.toArrayType vector (jnewArray ((jio (BasicArrayList.size vector))) javaNull))) :: JavaArray (Int)))
+        jpure (integerArray)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -405,7 +431,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget KeyboardActionScriptInputData.pRESS) (javaToString (jio (KeyboardActionScriptInput.isPress this))))
         Control.Monad.void (HashMap.put hashMap (jget KeyboardActionScriptInputData.rELEASE) (javaToString (jio (KeyboardActionScriptInput.isRelease this))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -419,7 +445,7 @@ toXmlNode_impl :: KeyboardActionScriptInput -> Document.Document -> IO (Node.Nod
 toXmlNode_impl this document = do
         node <- (BasicProfileActionScriptInput.toXmlNode_super this.base document)
         Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNodeWithValueNodes document (jget KeyboardActionScriptInputData.nAME) (jio (KeyboardActionScriptInput.toHashMap this)))))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -458,7 +484,7 @@ toString_impl this = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jio (BasicProfileActionScriptInput.toString_super this.base)))
         Control.Monad.void (StringMaker.append stringBuffer " Text: ")
-        Control.Monad.void (StringMaker.append stringBuffer (jio (KeyboardActionScriptInput.getText this)))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (KeyboardActionScriptInput.getText_j0 this)))
         Control.Monad.void (StringMaker.append stringBuffer " isPress: ")
         Control.Monad.void (StringMaker.appendboolean stringBuffer (jio (KeyboardActionScriptInput.isPress this)))
         Control.Monad.void (StringMaker.append stringBuffer " isRelease: ")

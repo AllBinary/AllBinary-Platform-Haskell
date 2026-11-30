@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DomNodeHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data DomNodeHelper = DomNodeHelper
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq DomNodeHelper where
 instance JavaObjectClass DomNodeHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.DomNodeHelper"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,16 +94,16 @@ getFirstChildElement parentNode = do
         node <- newIORef =<< (Node.getFirstChild parentNode)
         when (((jget node) /= javaNull) && ((jio (Node.getNodeType ((jget node)))) /= Node.eLEMENT_NODE)) $ do
             nodeList <- (Node.getChildNodes parentNode)
-            forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
+            Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (NodeList.item nodeList index)
                 jset node (assignedValue)
                 when ((jio (Node.getNodeType ((jget node)))) == 1) $ do
                     throwIO JavaBreak
-        pure ((jget node))
+        jpure ((jget node))
 
 
-getTextNodeValue :: Node.Node -> IO (String)
-getTextNodeValue node = do
+getTextNodeValue_j1 :: Node.Node -> IO (String)
+getTextNodeValue_j1 node = do
     javaCatchReturn $ do
         nodeTextNode <- (Node.getFirstChild node)
         if (nodeTextNode /= javaNull) then do
@@ -108,10 +113,18 @@ getTextNodeValue node = do
 
 
 -- throws Exception
-getTextNodeValue_2 :: String -> NodeList.NodeList -> IO (String)
-getTextNodeValue_2 nodeName nodeList = do
+getTextNodeValue_j2 :: String -> NodeList.NodeList -> IO (String)
+getTextNodeValue_j2 nodeName nodeList = do
         node <- (DomSearchHelper.getNode nodeName nodeList)
-        (DomNodeHelper.getTextNodeValue node)
+        (DomNodeHelper.getTextNodeValue_j1 node)
+
+-- The Java overloads of getTextNodeValue by their parameter count
+class JArity_DomNodeHelper_getTextNodeValue f_ where
+    getTextNodeValue :: f_
+instance (a1 ~ (Node.Node), r_ ~ (String)) => JArity_DomNodeHelper_getTextNodeValue (a1 -> IO r_) where
+    getTextNodeValue = getTextNodeValue_j1
+instance (a1 ~ (String), a2 ~ (NodeList.NodeList), r_ ~ (String)) => JArity_DomNodeHelper_getTextNodeValue (a1 -> a2 -> IO r_) where
+    getTextNodeValue = getTextNodeValue_j2
 
 
 getTextNodesValue :: Node.Node -> IO (String)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentTransactionKeysFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PaymentTransactionKeys -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data PaymentTransactionKeysFactory = PaymentTransactionKeysFactory
     { header_ :: JavaHeader
@@ -130,6 +134,250 @@ instance Eq PaymentTransactionKeysFactory where
 instance JavaObjectClass PaymentTransactionKeysFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionKeysFactory"
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "tRXTYPE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.tRXTYPE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "tENDER" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.tENDER
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aCCT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aCCT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXPDATE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXPDATE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aMT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aMT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aUTHCODE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aUTHCODE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "mICR" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.mICR
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cHECKNUM" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cHECKNUM
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "nAME" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sTREET" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sTREET
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cITY" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cITY
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sTATE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sTATE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "zIP" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.zIP
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "dL" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.dL
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eMAIL" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eMAIL
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cOMMENT1" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cOMMENT1
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cOMMENT2" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cOMMENT2
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "oRIGID" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.oRIGID
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "pONUM" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.pONUM
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "dESC" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.dESC
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "dESC1TO4" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.dESC1TO4
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "iNVNUM" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.iNVNUM
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPTOZIP" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPTOZIP
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sWIPE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sWIPE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "tAXAMT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.tAXAMT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cOMMCARD" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cOMMCARD
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "dUTYAMT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.dUTYAMT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "fRIEGHTAMT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.fRIEGHTAMT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "oRDERDATE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.oRDERDATE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "tAXEXEMPT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.tAXEXEMPT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cOUNTRYCODE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cOUNTRYCODE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cUSTCODE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cUSTCODE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cVV2" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cVV2
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aBA" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aBA
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aCCTTYPE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aCCTTYPE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "dISCOUNT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.dISCOUNT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "fIRSTNAME" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.fIRSTNAME
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "lASTNAME" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.lASTNAME
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPFROMZIP" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPFROMZIP
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "pRENOTE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.pRENOTE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cHKTYPE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cHKTYPE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "dOB" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.dOB
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "pHONENUM" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.pHONENUM
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sS" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sS
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cOMPANYNAME" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cOMPANYNAME
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cOUNTRY" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cOUNTRY
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "fREIGHTAMT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.fREIGHTAMT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPTOCITY" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPTOCITY
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPTOFIRSTNAME" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPTOFIRSTNAME
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPTOLASTNAME" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPTOLASTNAME
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPTOSTATE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPTOSTATE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sHIPTOSTREET" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sHIPTOSTREET
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sPECIAL1" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sPECIAL1
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sPECIAL2" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sPECIAL2
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sPECIAL3" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sPECIAL3
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "pARTNER" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.pARTNER
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "vENDOR" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.vENDOR
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "uSER" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.uSER
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "pWD" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.pWD
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "cHKNUM" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.cHKNUM
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aVSADDR" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aVSADDR
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "aVSZIP" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.aVSZIP
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "pNREF" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.pNREF
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "rESPMSG" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.rESPMSG
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "rESULT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.rESULT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "oRIGRESULT" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.oRIGRESULT
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sTATUS" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sTATUS
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "fRAUDCODE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.fRAUDCODE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "fRAUDMSG" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.fRAUDMSG
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eRRCODE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eRRCODE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "sCORE" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.sCORE
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "rEASON1" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.rEASON1
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "rEASON2" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.rEASON2
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "rEASON3" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.rEASON3
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION1" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION1
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION2" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION2
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION3" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION3
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION4" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION4
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION5" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION5
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION6" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION6
+
+instance (a ~ (PaymentTransactionKeys.PaymentTransactionKeys)) => JavaFieldOf.JFieldOf "eXCEPTION7" PaymentTransactionKeysFactory a where
+    jfieldOf object = object.eXCEPTION7
 
 instance_ :: PaymentTransactionKeysFactory
 {-# NOINLINE instance_ #-}
@@ -327,6 +575,6 @@ init_ this = do
 
 getInstance :: IO (PaymentTransactionKeysFactory)
 getInstance = do
-        pure (PaymentTransactionKeysFactory.instance_)
+        jpure (PaymentTransactionKeysFactory.instance_)
 
 

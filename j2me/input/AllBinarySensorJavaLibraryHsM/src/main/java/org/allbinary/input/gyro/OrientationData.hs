@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OrientationData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data OrientationData = OrientationData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq OrientationData where
 instance JavaObjectClass OrientationData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.gyro.OrientationData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION_SENSOR_INPUT" OrientationData a where
+    jfieldOf object = object.oRIENTATION_SENSOR_INPUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION_TYPE" OrientationData a where
+    jfieldOf object = object.oRIENTATION_TYPE
 
 sINGLETON :: OrientationData
 {-# NOINLINE sINGLETON #-}
@@ -91,6 +102,6 @@ init_ this = do
 
 getInstance :: IO (OrientationData)
 getInstance = do
-        pure (OrientationData.sINGLETON)
+        jpure (OrientationData.sINGLETON)
 
 

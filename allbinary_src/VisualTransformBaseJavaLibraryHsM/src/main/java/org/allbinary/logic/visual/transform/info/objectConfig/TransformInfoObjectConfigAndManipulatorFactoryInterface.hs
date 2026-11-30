@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoObjectConfigAndManipulatorFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified Document -- org.w3c.dom.Document
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data TransformInfoObjectConfigAndManipulatorFactoryInterface = TransformInfoObjectConfigAndManipulatorFactoryInterface
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq TransformInfoObjectConfigAndManipulatorFactoryInterface where
 instance JavaObjectClass TransformInfoObjectConfigAndManipulatorFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigAndManipulatorFactoryInterface"
 
 fromHeader_ :: JavaHeader -> TransformInfoObjectConfigAndManipulatorFactoryInterface
 fromHeader_ header = TransformInfoObjectConfigAndManipulatorFactoryInterface header
@@ -67,42 +72,50 @@ toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) (
 
 
 -- Java overloads of getInstance: calls the overload for the types of the arguments
-getInstance :: (JavaObjectClass this_, JavaObjectClass o3) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> o3 -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance this a1 a2 a3
-    | jisInstanceOf a3 (javaNull :: AbPath.AbPath) = getInstance_overload1 this a1 a2 (javaCast a3 :: AbPath.AbPath)
-    | jisInstanceOf a3 (javaNull :: Document.Document) = getInstance_overload2 this a1 a2 (javaCast a3 :: Document.Document)
-    | otherwise = getInstance_overload2 this a1 a2 (javaCast a3 :: Document.Document)
+getInstance_j3 :: (JavaObjectClass this_, JavaObjectClass o3) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> o3 -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3 this a1 a2 a3
+    | jisInstanceOf a3 (javaNull :: AbPath.AbPath) = getInstance_j3_overload1 this a1 a2 (javaCast a3 :: AbPath.AbPath)
+    | jisInstanceOf a3 (javaNull :: Document.Document) = getInstance_j3_overload2 this a1 a2 (javaCast a3 :: Document.Document)
+    | otherwise = getInstance_j3_overload2 this a1 a2 (javaCast a3 :: Document.Document)
 
 -- throws Exception
-getInstance_overload1 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_overload1 object_ a1 a2 a3 = jmethod object_ "getInstance_overload1" (\() -> (getInstance_overload1_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface))) () a1 a2 a3
+getInstance_j3_overload1 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3_overload1 object_ a1 a2 a3 = jmethod object_ "getInstance_overload1" (\() -> (getInstance_j3_overload1_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface))) () a1 a2 a3
 
-getInstance_overload1_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_overload1_super object_ a1 a2 a3 = (getInstance_overload1_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface)) a1 a2 a3
+getInstance_j3_overload1_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3_overload1_super object_ a1 a2 a3 = (getInstance_j3_overload1_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface)) a1 a2 a3
 
-getInstance_overload1_impl :: TransformInfoObjectConfigAndManipulatorFactoryInterface -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_overload1_impl this abeClientInformation transformInfoInterface objectConfigFileAbPath = javaAbstractMethod "getInstance"
-
-
--- throws Exception
-getInstance_2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface))) () a1 a2
-
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface)) a1 a2
-
-getInstance_2_impl :: TransformInfoObjectConfigAndManipulatorFactoryInterface -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_2_impl this abeClientInformation transformInfoInterface = javaAbstractMethod "getInstance"
+getInstance_j3_overload1_impl :: TransformInfoObjectConfigAndManipulatorFactoryInterface -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3_overload1_impl this abeClientInformation transformInfoInterface objectConfigFileAbPath = javaAbstractMethod "getInstance"
 
 
 -- throws Exception
-getInstance_overload2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> Document.Document -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_overload2 object_ a1 a2 a3 = jmethod object_ "getInstance_overload2" (\() -> (getInstance_overload2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface))) () a1 a2 a3
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface))) () a1 a2
 
-getInstance_overload2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> Document.Document -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_overload2_super object_ a1 a2 a3 = (getInstance_overload2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface)) a1 a2 a3
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface)) a1 a2
 
-getInstance_overload2_impl :: TransformInfoObjectConfigAndManipulatorFactoryInterface -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> Document.Document -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_overload2_impl this abeClientInformation transformInfoInterface document = javaAbstractMethod "getInstance"
+getInstance_j2_impl :: TransformInfoObjectConfigAndManipulatorFactoryInterface -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j2_impl this abeClientInformation transformInfoInterface = javaAbstractMethod "getInstance"
+
+
+-- throws Exception
+getInstance_j3_overload2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> Document.Document -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3_overload2 object_ a1 a2 a3 = jmethod object_ "getInstance_overload2" (\() -> (getInstance_j3_overload2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface))) () a1 a2 a3
+
+getInstance_j3_overload2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> Document.Document -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3_overload2_super object_ a1 a2 a3 = (getInstance_j3_overload2_impl (javaCast object_ :: TransformInfoObjectConfigAndManipulatorFactoryInterface)) a1 a2 a3
+
+getInstance_j3_overload2_impl :: TransformInfoObjectConfigAndManipulatorFactoryInterface -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> Document.Document -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j3_overload2_impl this abeClientInformation transformInfoInterface document = javaAbstractMethod "getInstance"
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformInfoObjectConfigAndManipulatorFactoryInterface_getInstance f_ where
+    getInstance :: f_
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoInterface.TransformInfoInterface), JavaObjectClass o3, r_ ~ (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)) => JArity_TransformInfoObjectConfigAndManipulatorFactoryInterface_getInstance (this_ -> a1 -> a2 -> o3 -> IO r_) where
+    getInstance = getInstance_j3
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoInterface.TransformInfoInterface), r_ ~ (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)) => JArity_TransformInfoObjectConfigAndManipulatorFactoryInterface_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic.score
 module ScoreHudWidget (module ScoreHudWidget, module NumberStringHud) where
 
-import NumberStringHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl)
+import NumberStringHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified NumberStringHud -- org.allbinary.game.ag.layer.hud.basic.Number
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 
+default (Int, Int64, Double)
+
 data ScoreHudWidget = ScoreHudWidget
     { header_ :: JavaHeader
     , base :: NumberStringHud.NumberStringHud
@@ -56,6 +60,10 @@ instance Eq ScoreHudWidget where
 instance JavaObjectClass ScoreHudWidget where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.score.ScoreHudWidget"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (NumberStringHud.NumberStringHud) a => JavaFieldOf.JFieldOf n ScoreHudWidget a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO ScoreHudWidget
 newRecord_ = do
@@ -87,7 +95,7 @@ init_5 this maxscore location direction bufferZone basicColor = do
         NumberStringHud.init_6 this.base ("Pts ") (maxscore) (location) (direction) (bufferZone) (basicColor)
         initFields_ this
         pure () -- super(...) is in the record above
-        jset (this).base.base.updateMaxHeight (14)
+        jset (JavaFieldOf.jfieldOf @"updateMaxHeight" (this)) (14)
         pure ()
 
 
@@ -100,7 +108,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 updateMeasurement_impl :: ScoreHudWidget -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
         font <- (Graphics.getFont graphics)
-        jset (this).base.base.updateMaxWidth (((jio (Font.getSize font)) * 5))
+        jset (JavaFieldOf.jfieldOf @"updateMaxWidth" (this)) (((jio (Font.getSize font)) * 5))
         Control.Monad.void (NumberStringHud.updateMeasurement_super this.base graphics)
         pure ()
 

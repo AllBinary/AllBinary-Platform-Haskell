@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Password where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,10 @@ import qualified SuperCrypt -- org.allbinary.logic.control.crypt.SuperCrypt
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data Password = Password
     { header_ :: JavaHeader
@@ -62,6 +68,13 @@ instance Eq Password where
 instance JavaObjectClass Password where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.password.Password"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Password a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "password" Password a where
+    jfieldOf object = object.password
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,7 +100,6 @@ newRecord_ = do
 initFields_ :: Password -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.password (javaNull)
     pure ()
 
 new_1 :: String -> IO Password
@@ -123,7 +135,7 @@ get_super object_ = (get_impl (javaCast object_ :: Password))
 
 get_impl :: Password -> IO (String)
 get_impl this = do
-        pure ((jget (this).password))
+        jpure ((jget (this).password))
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -134,20 +146,21 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: Password))
 
 isValid_impl :: Password -> IO (Bool)
 isValid_impl this = do
+    javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vALIDATIONERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vALIDATIONERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" "Password" (jget (commonStrings).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            valid <- newIORef (True)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vALIDATION))) $ do
+            valid <- newIORef =<< jpure (True)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vALIDATION))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Password: " ++ (jget (this).password)) this (jget (commonStrings).iS_VALID))
             when (Prelude.not (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jget (this).password) 6 (jget UserData.mAXLEN)))) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vALIDATION))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vALIDATION))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Password is invalid" this (jget (commonStrings).iS_VALID))
                 jset valid (False)
-            pure ((jget valid))
+            javaReturn ((jget valid))
 
 
 getValidationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -162,7 +175,7 @@ getValidationInfo_impl this = do
         when (Prelude.not (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jget (this).password) 6 (jget UserData.mAXLEN)))) $ do
             javaReturn ("Please enter a Password with more than 6 characters.<br />")
         stringUtil <- (StringUtil.getInstance)
-        pure ((jget (stringUtil).eMPTY_STRING))
+        jpure ((jget (stringUtil).eMPTY_STRING))
 
 
 toVector :: (JavaObjectClass this_) => this_ -> String -> IO (BasicArrayList.BasicArrayList)
@@ -180,7 +193,7 @@ toVector_impl this secret = do
         Control.Monad.void (BasicArrayList.add vector (javaToString (Prelude.fromIntegral (random) :: Int)))
         Control.Monad.void (BasicArrayList.add vector secret)
         Control.Monad.void (BasicArrayList.add vector (jio (SuperCrypt.encrypt ((jio (SuperCrypt.new_1 random))) (jget (this).password))))
-        pure (vector)
+        jpure (vector)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> String -> IO (HashMap.HashMap)
@@ -198,6 +211,6 @@ toHashMap_impl this secret = do
         Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).eNCRYPTION) (javaToString (Prelude.fromIntegral (random) :: Int)))
         Control.Monad.void (HashMap.put values (UserData.sECRET) secret)
         Control.Monad.void (HashMap.put values (UserData.pASSWORD) (jio (SuperCrypt.encrypt ((jio (SuperCrypt.new_1 random))) (jget (this).password))))
-        pure (values)
+        jpure (values)
 
 

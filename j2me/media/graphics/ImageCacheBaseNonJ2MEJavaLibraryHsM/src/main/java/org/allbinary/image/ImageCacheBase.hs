@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCacheBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data ImageCacheBase = ImageCacheBase
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -71,6 +75,37 @@ instance Eq ImageCacheBase where
 instance JavaObjectClass ImageCacheBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageCacheBase"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageCacheBase a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ImageFactory.ImageFactory)) => JavaFieldOf.JFieldOf "imageFactory" ImageCacheBase a where
+    jfieldOf object = object.imageFactory
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" ImageCacheBase a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sIZE" ImageCacheBase a where
+    jfieldOf object = object.sIZE
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "widths" ImageCacheBase a where
+    jfieldOf object = object.widths
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "heights" ImageCacheBase a where
+    jfieldOf object = object.heights
+
+instance (a ~ (JavaArray (BasicArrayList.BasicArrayList))) => JavaFieldOf.JFieldOf "listOfList" ImageCacheBase a where
+    jfieldOf object = object.listOfList
+
+instance (a ~ (JavaArray (BasicArrayList.BasicArrayList))) => JavaFieldOf.JFieldOf "availableListOfList" ImageCacheBase a where
+    jfieldOf object = object.availableListOfList
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "volume" ImageCacheBase a where
+    jfieldOf object = object.volume
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nextIndex" ImageCacheBase a where
+    jfieldOf object = object.nextIndex
 
 newRecord_ :: IO ImageCacheBase
 newRecord_ = do
@@ -107,8 +142,8 @@ initFields_ this = do
     jset this.imageFactory =<< (ImageFactory.getInstance)
     jset this.hashtable =<< (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
     jset this.sIZE (128)
-    jset this.widths ((jnewArray ((jget (this).sIZE)) 0))
-    jset this.heights ((jnewArray ((jget (this).sIZE)) 0))
+    jset this.widths ((jnewArray ((jget (this).sIZE)) 0 :: JavaArray (Int)))
+    jset this.heights ((jnewArray ((jget (this).sIZE)) 0 :: JavaArray (Int)))
     jset this.listOfList ((jnewArray ((jget (this).sIZE)) javaNull))
     jset this.availableListOfList ((jnewArray ((jget (this).sIZE)) javaNull))
     jset this.volume (0)
@@ -146,7 +181,7 @@ getImage_impl this resourceIdObject_ = do
         imageCanBeNull <- (ABHashtable.get ((jget (this).hashtable)) resourceId)
         when (imageCanBeNull == javaNull) $ do
             javaReturn (NullImage.nULL_IMAGE)
-        pure ((javaCast imageCanBeNull :: Image.Image))
+        jpure ((javaCast imageCanBeNull :: Image.Image))
 
 
 releaseAll :: (JavaObjectClass this_) => this_ -> IO (())
@@ -173,13 +208,13 @@ getIndexWH_super object_ a1 a2 = (getIndexWH_impl (javaCast object_ :: ImageCach
 getIndexWH_impl :: ImageCacheBase -> Int -> Int -> IO (Int)
 getIndexWH_impl this width height = do
     javaCatchReturn $ do
-        foundIndex <- newIORef ((Prelude.negate 1) :: Int)
-        let size = (jlength (jget (this).widths))
+        foundIndex <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
+        size <- jpure ((jlength (jget (this).widths)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when (((jindex ((jget (this).widths)) (index)) == width) && ((jindex ((jget (this).heights)) (index)) == height)) $ do
                 jset foundIndex (index)
-                javaReturn ((jget foundIndex))
-        pure ((jget foundIndex))
+                javaReturn ((jget foundIndex) :: Int)
+        jpure ((jget foundIndex))
 
 
 getFromAvailable :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (Image.Image)
@@ -193,9 +228,9 @@ getFromAvailable_impl this foundIndex width height = do
     javaCatchReturn $ do
         when (foundIndex /= (Prelude.negate 1)) $ do
             when ((jio (BasicArrayList.size ((jindex ((jget (this).availableListOfList)) (foundIndex))))) > 0) $ do
-                let list = (jindex ((jget (this).availableListOfList)) (foundIndex))
+                list <- jpure ((jindex ((jget (this).availableListOfList)) (foundIndex)))
                 javaReturn ((javaCast (jio (BasicArrayList.removeAt list ((jio (BasicArrayList.size list)) - 1))) :: Image.Image))
-        pure (NullImage.nULL_IMAGE)
+        jpure (NullImage.nULL_IMAGE)
 
 
 -- throws Exception
@@ -245,7 +280,7 @@ createImageFromInputStream_super object_ a1 a2 = (createImageFromInputStream_imp
 createImageFromInputStream_impl :: ImageCacheBase -> JavaObject -> InputStream.InputStream -> IO (Image.Image)
 createImageFromInputStream_impl this keyObject_ inputStream = do
         let key = jtoObject keyObject_
-        (ImageFactory.createImageFromInputStream ((jget (this).imageFactory)) key inputStream)
+        (ImageFactory.createImageFromInputStream_j2 ((jget (this).imageFactory)) key inputStream)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -258,8 +293,8 @@ toString_impl :: ImageCacheBase -> IO (String)
 toString_impl this = do
         stringBuffer <- (StringMaker.new_)
         forM_ [((jget (this).nextIndex) - 1), ((jget (this).nextIndex) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let width = (jindex ((jget (this).widths)) (index))
-            let height = (jindex ((jget (this).heights)) (index))
+            width <- jpure ((jindex ((jget (this).widths)) (index)))
+            height <- jpure ((jindex ((jget (this).heights)) (index)))
             total <- (BasicArrayList.size ((jindex ((jget (this).listOfList)) (index))))
             totalAvailable <- (BasicArrayList.size ((jindex ((jget (this).availableListOfList)) (index))))
             Control.Monad.void (StringMaker.append stringBuffer " w: ")
@@ -282,7 +317,7 @@ getHashtableP_super object_ = (getHashtableP_impl (javaCast object_ :: ImageCach
 
 getHashtableP_impl :: ImageCacheBase -> IO (ABHashtable.ABHashtable)
 getHashtableP_impl this = do
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 
 init :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (())

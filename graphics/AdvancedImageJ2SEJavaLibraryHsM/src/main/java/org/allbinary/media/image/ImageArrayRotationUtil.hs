@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ImageArrayRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified IOException -- java.io.IOException
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ImageArrayRotationUtil = ImageArrayRotationUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,16 @@ instance Eq ImageArrayRotationUtil where
 instance JavaObjectClass ImageArrayRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageArrayRotationUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageArrayRotationUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageArrayRotationUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL_ANGLE" ImageArrayRotationUtil a where
+    jfieldOf object = object.tOTAL_ANGLE
 
 instance_ :: ImageArrayRotationUtil
 {-# NOINLINE instance_ #-}
@@ -100,7 +114,7 @@ init_ this = do
 
 getInstance :: IO (ImageArrayRotationUtil)
 getInstance = do
-        pure (ImageArrayRotationUtil.instance_)
+        jpure (ImageArrayRotationUtil.instance_)
 
 
 -- throws IOException
@@ -112,7 +126,7 @@ process_super object_ a1 a2 a3 = (process_impl (javaCast object_ :: ImageArrayRo
 
 process_impl :: ImageArrayRotationUtil -> ImageProcessorInput.ImageProcessorInput -> String -> ImageProcessedVisitor.ImageProcessedVisitor -> IO (())
 process_impl this imageProcessorInput input visitor = do
-        totalAngle <- newIORef (javaNull)
+        totalAngle <- newIORef =<< jpure (javaNull)
         if (input == (jget ((jget (this).commonStrings)).uP)) then do
             jset totalAngle (((Prelude.negate 90)))
         else if (input == (jget ((jget (this).commonStrings)).dOWN)) then do
@@ -120,7 +134,7 @@ process_impl this imageProcessorInput input visitor = do
         else do
             assignedValue <- (jparseInt input)
             jset totalAngle (assignedValue)
-        generatedBufferedImage <- newIORef (javaNull)
+        generatedBufferedImage <- newIORef =<< jpure (javaNull)
         bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
         forM_ [0 .. (jlength bufferedImageArray) - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).tOTAL_ANGLE) ++ javaToString (jget totalAngle)) this (jget ((jget (this).commonStrings)).rUN))

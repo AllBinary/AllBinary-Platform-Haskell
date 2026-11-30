@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OrthogonalLightingOpenGLProcessorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NullOpenGLProcessorFactory -- same package or java.lang
 import qualified OpenGLProcessor -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data OrthogonalLightingOpenGLProcessorFactory = OrthogonalLightingOpenGLProcessorFactory
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq OrthogonalLightingOpenGLProcessorFactory where
 instance JavaObjectClass OrthogonalLightingOpenGLProcessorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OrthogonalLightingOpenGLProcessorFactory"
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "sceneLightingOrthogonalModeOpenGLProcessor" OrthogonalLightingOpenGLProcessorFactory a where
+    jfieldOf object = object.sceneLightingOrthogonalModeOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "sceneLightsOrthogonalModeOpenGLProcessor" OrthogonalLightingOpenGLProcessorFactory a where
+    jfieldOf object = object.sceneLightsOrthogonalModeOpenGLProcessor
 
 instance_ :: OrthogonalLightingOpenGLProcessorFactory
 {-# NOINLINE instance_ #-}
@@ -91,6 +102,6 @@ init_ this = do
 
 getInstance :: IO (OrthogonalLightingOpenGLProcessorFactory)
 getInstance = do
-        pure (OrthogonalLightingOpenGLProcessorFactory.instance_)
+        jpure (OrthogonalLightingOpenGLProcessorFactory.instance_)
 
 

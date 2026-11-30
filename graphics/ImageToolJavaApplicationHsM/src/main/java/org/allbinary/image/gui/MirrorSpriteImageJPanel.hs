@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.gui
 module MirrorSpriteImageJPanel (module MirrorSpriteImageJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, initComponents, initComponents_super, initComponents_impl, generateJButtonActionPerformed, generateJButtonActionPerformed_super, generateJButtonActionPerformed_impl, imageHeightIsFrameSizeJCheckBoxActionPerformed, imageHeightIsFrameSizeJCheckBoxActionPerformed_super, imageHeightIsFrameSizeJCheckBoxActionPerformed_impl, getImageProcessorInput, getImageProcessorInput_super, getImageProcessorInput_impl, setImageProcessorInput, setImageProcessorInput_super, setImageProcessorInput_impl, logUtil, commonStrings, imageStrings, imageProcessorInput, result, generateJButton, horizontalJCheckBox, imageHeightIsFrameSizeJCheckBox, jLabel2, jLayeredPane1, jPanel1, jPanel2, jPanel3, verticleJCheckBox, writeOverOriginalJCheckBox)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, initComponents, initComponents_super, initComponents_impl, generateJButtonActionPerformed, generateJButtonActionPerformed_super, generateJButtonActionPerformed_impl, imageHeightIsFrameSizeJCheckBoxActionPerformed, imageHeightIsFrameSizeJCheckBoxActionPerformed_super, imageHeightIsFrameSizeJCheckBoxActionPerformed_impl, getImageProcessorInput, getImageProcessorInput_super, getImageProcessorInput_impl, setImageProcessorInput, setImageProcessorInput_super, setImageProcessorInput_impl, logUtil, commonStrings, imageStrings, imageProcessorInput, result, generateJButton, horizontalJCheckBox, imageHeightIsFrameSizeJCheckBox, jLabel2, jLayeredPane1, jPanel1, jPanel2, jPanel3, verticleJCheckBox, writeOverOriginalJCheckBox)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,15 +35,9 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Thread -- same package or java.lang
-import qualified JLayeredPane -- same package or java.lang
 import qualified Graphics -- same package or java.lang
-import qualified JCheckBox -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JLabel -- same package or java.lang
 import qualified GroupLayout -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified JPanel -- same package or java.lang
+import qualified LayoutStyle -- same package or java.lang
 import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified RenderedImage -- java.awt.image.RenderedImage
 import qualified File -- java.io.File
@@ -53,8 +49,16 @@ import qualified ImageProcessorInputCompositeInterface -- org.allbinary.media.im
 import qualified ImageStrings -- org.allbinary.media.image.ImageStrings
 import qualified MirrorImageUtil -- org.allbinary.media.image.MirrorImageUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified JButton -- javax.swing.JButton
+import qualified JCheckBox -- javax.swing.JCheckBox
+import qualified JLabel -- javax.swing.JLabel
+import qualified JLayeredPane -- javax.swing.JLayeredPane
+import qualified JPanel -- javax.swing.JPanel
 -- import java.awt.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 -- implements ImageProcessorInputCompositeInterface
 data MirrorSpriteImageJPanel = MirrorSpriteImageJPanel
@@ -89,6 +93,55 @@ instance Eq MirrorSpriteImageJPanel where
 instance JavaObjectClass MirrorSpriteImageJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.gui.MirrorSpriteImageJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n MirrorSpriteImageJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageStrings.ImageStrings)) => JavaFieldOf.JFieldOf "imageStrings" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.imageStrings
+
+instance (a ~ (ImageProcessorInput.ImageProcessorInput)) => JavaFieldOf.JFieldOf "imageProcessorInput" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.imageProcessorInput
+
+instance (a ~ (BufferedImage.BufferedImage)) => JavaFieldOf.JFieldOf "result" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.result
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "generateJButton" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.generateJButton
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "horizontalJCheckBox" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.horizontalJCheckBox
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "imageHeightIsFrameSizeJCheckBox" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.imageHeightIsFrameSizeJCheckBox
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel2" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.jLabel2
+
+instance (a ~ (JLayeredPane.JLayeredPane)) => JavaFieldOf.JFieldOf "jLayeredPane1" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.jLayeredPane1
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel1" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.jPanel1
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel2" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.jPanel2
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel3" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.jPanel3
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "verticleJCheckBox" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.verticleJCheckBox
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "writeOverOriginalJCheckBox" MirrorSpriteImageJPanel a where
+    jfieldOf object = object.writeOverOriginalJCheckBox
 
 newRecord_ :: IO MirrorSpriteImageJPanel
 newRecord_ = do
@@ -125,18 +178,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.imageStrings =<< (ImageStrings.getInstance)
-    jset this.imageProcessorInput (javaNull)
-    jset this.result (javaNull)
-    jset this.generateJButton (javaNull)
-    jset this.horizontalJCheckBox (javaNull)
-    jset this.imageHeightIsFrameSizeJCheckBox (javaNull)
-    jset this.jLabel2 (javaNull)
-    jset this.jLayeredPane1 (javaNull)
-    jset this.jPanel1 (javaNull)
-    jset this.jPanel2 (javaNull)
-    jset this.jPanel3 (javaNull)
-    jset this.verticleJCheckBox (javaNull)
-    jset this.writeOverOriginalJCheckBox (javaNull)
     pure ()
 
 new_1 :: ImageProcessorInput.ImageProcessorInput -> IO MirrorSpriteImageJPanel
@@ -198,8 +239,8 @@ initComponents_impl this = do
         jset (this).jLabel2 (assignedValue)
         jPanel1Layout <- (GroupLayout.new_1 (jget (this).jPanel1))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel1)) jPanel1Layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel1Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) 0 507 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup jPanel1Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) 0 230 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel1Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel1Layout (GroupLayout.lEADING)))) 0 507 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup jPanel1Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel1Layout (GroupLayout.lEADING)))) 0 230 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JCheckBox.setSelected ((jget (this).imageHeightIsFrameSizeJCheckBox)) True)
         Control.Monad.void (JCheckBox.setText ((jget (this).imageHeightIsFrameSizeJCheckBox)) "Image Height Is Frame Size")
         Control.Monad.void (JCheckBox.setEnabled ((jget (this).imageHeightIsFrameSizeJCheckBox)) False)
@@ -214,17 +255,17 @@ initComponents_impl this = do
         Control.Monad.void (JButton.addActionListener ((jget (this).generateJButton)) (jio (ActionListener.new_ >>= anonymousMirrorSpriteImageJPanel3_ this)))
         jPanel2Layout <- (GroupLayout.new_1 (jget (this).jPanel2))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel2)) jPanel2Layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel2Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup jPanel2Layout))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.verticleJCheckBox)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).uNRELATED)))) (jget this.horizontalJCheckBox)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jget this.imageHeightIsFrameSizeJCheckBox)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jget this.writeOverOriginalJCheckBox)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jget this.generateJButton))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup jPanel2Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup jPanel2Layout))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).bASELINE)))) (jget this.imageHeightIsFrameSizeJCheckBox) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.horizontalJCheckBox)))) (jget this.verticleJCheckBox)))) (jget this.writeOverOriginalJCheckBox)))) (jget this.generateJButton) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) 25 (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel2Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel2Layout (GroupLayout.lEADING)))) (jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup jPanel2Layout))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.verticleJCheckBox)))) (LayoutStyle.uNRELATED)))) (jget this.horizontalJCheckBox)))) (LayoutStyle.rELATED)))) (jget this.imageHeightIsFrameSizeJCheckBox)))) (LayoutStyle.rELATED)))) (jget this.writeOverOriginalJCheckBox)))) (LayoutStyle.rELATED)))) (jget this.generateJButton))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup jPanel2Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel2Layout (GroupLayout.lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup jPanel2Layout))) (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel2Layout (GroupLayout.bASELINE)))) (jget this.imageHeightIsFrameSizeJCheckBox) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.horizontalJCheckBox)))) (jget this.verticleJCheckBox)))) (jget this.writeOverOriginalJCheckBox)))) (jget this.generateJButton) (GroupLayout.pREFERRED_SIZE) 25 (GroupLayout.pREFERRED_SIZE)))))))))))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel2)) "Results:")
         jPanel3Layout <- (GroupLayout.new_1 (jget (this).jPanel3))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel3)) jPanel3Layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel3Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel3Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup jPanel3Layout))) (jget this.jLabel2)))) 448 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup jPanel3Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel3Layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jget this.jLabel2))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel3Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel3Layout (GroupLayout.lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup jPanel3Layout))) (jget this.jLabel2)))) 448 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup jPanel3Layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup jPanel3Layout (GroupLayout.lEADING)))) (jget this.jLabel2))))
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.jPanel3) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))))) (jget this.jPanel1) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) 25 (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jget this.jPanel3) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (org.jdesktop).layout)).layoutStyle)).rELATED)))) (jget this.jPanel1) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (GroupLayout.lEADING)))) (GroupLayout.tRAILING) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.jPanel3) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (GroupLayout.lEADING)))) (jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.add ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (GroupLayout.pREFERRED_SIZE) 25 (GroupLayout.pREFERRED_SIZE)))) (LayoutStyle.rELATED)))) (jget this.jPanel3) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (LayoutStyle.rELATED)))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
         pure ()
 
 
@@ -259,7 +300,7 @@ getImageProcessorInput_super object_ = (getImageProcessorInput_impl (javaCast ob
 
 getImageProcessorInput_impl :: MirrorSpriteImageJPanel -> IO (ImageProcessorInput.ImageProcessorInput)
 getImageProcessorInput_impl this = do
-        pure ((jget (this).imageProcessorInput))
+        jpure ((jget (this).imageProcessorInput))
 
 
 setImageProcessorInput :: (JavaObjectClass this_) => this_ -> ImageProcessorInput.ImageProcessorInput -> IO (())
@@ -281,10 +322,10 @@ anonymousMirrorSpriteImageJPanel0_ (this :: MirrorSpriteImageJPanel) (anonymous_
 
 anonymousMirrorSpriteImageJPanel0_run (this :: MirrorSpriteImageJPanel) (anonymous_ :: Thread.Thread) = ( do
                 logUtil <- (LogUtil.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget ((jget this.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.commonStrings)).rUN) e)
                     ) $ do
-                    generatedBufferedImageArray <- newIORef (javaNull)
+                    generatedBufferedImageArray <- newIORef =<< jpure (javaNull)
                     imageProcessorInput <- (MirrorSpriteImageJPanel.getImageProcessorInput this)
                     bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
                     forM_ [0 .. (jlength bufferedImageArray) - 1] $ \index -> javaIteration (pure ()) $ do
@@ -293,10 +334,10 @@ anonymousMirrorSpriteImageJPanel0_run (this :: MirrorSpriteImageJPanel) (anonymo
                         assignedValue <- (BufferedImageUtil2.createSpriteImage ((jio (BufferedImageUtil2.getInstance))) (jget generatedBufferedImageArray))
                         jset (this).result (assignedValue)
                         Control.Monad.void (JPanel.repaint ((jio (JPanel.getParent this))))
-                        file <- newIORef ((jindex ((jio (ImageProcessorInput.getFiles imageProcessorInput))) (index)))
+                        file <- newIORef =<< jpure ((jindex ((jio (ImageProcessorInput.getFiles imageProcessorInput))) (index)))
                         when (Prelude.not (jio (JCheckBox.isSelected ((jget (this).writeOverOriginalJCheckBox))))) $ do
                             filePath <- newIORef =<< (File.getAbsolutePath ((jget file)))
-                            let extensionIndex = (jstringIndexOf (jget filePath) (jget ((jget this.imageStrings)).pNG_EXTENSION) 0)
+                            extensionIndex <- jpure ((jstringIndexOf (jget filePath) (jget ((jget this.imageStrings)).pNG_EXTENSION) 0))
                             jset filePath ((((Prelude.take ((extensionIndex) - (0)) (Prelude.drop (0) (jget filePath))) ++ "_mirror") ++ (jget ((jget this.imageStrings)).pNG_EXTENSION)))
                             Control.Monad.void (LogUtil.putF logUtil ("Renamed File: " ++ (jget filePath)) anonymous_ (jget ((jget this.commonStrings)).rUN))
                             assignedValue <- (File.new_1 (jget filePath))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SimpleWeaponProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data SimpleWeaponProperties = SimpleWeaponProperties
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq SimpleWeaponProperties where
 instance JavaObjectClass SimpleWeaponProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.weapon.SimpleWeaponProperties"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "damage" SimpleWeaponProperties a where
+    jfieldOf object = object.damage
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "dissipation" SimpleWeaponProperties a where
+    jfieldOf object = object.dissipation
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "range" SimpleWeaponProperties a where
+    jfieldOf object = object.range
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: SimpleWeaponProperties -> IO ()
 initFields_ this = do
-    jset this.damage (0)
-    jset this.dissipation (0)
-    jset this.range (0)
     pure ()
 
 new_ :: IO SimpleWeaponProperties
@@ -127,7 +138,7 @@ getDamage_super object_ = (getDamage_impl (javaCast object_ :: SimpleWeaponPrope
 
 getDamage_impl :: SimpleWeaponProperties -> IO (Int)
 getDamage_impl this = do
-        pure ((jget (this).damage))
+        jpure ((jget (this).damage))
 
 
 setDissipation :: (JavaObjectClass this_) => this_ -> Int16 -> IO (())
@@ -150,7 +161,7 @@ getDissipation_super object_ = (getDissipation_impl (javaCast object_ :: SimpleW
 
 getDissipation_impl :: SimpleWeaponProperties -> IO (Int16)
 getDissipation_impl this = do
-        pure ((jget (this).dissipation))
+        jpure ((jget (this).dissipation))
 
 
 getRange :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -161,7 +172,7 @@ getRange_super object_ = (getRange_impl (javaCast object_ :: SimpleWeaponPropert
 
 getRange_impl :: SimpleWeaponProperties -> IO (Int)
 getRange_impl this = do
-        pure ((jget (this).range))
+        jpure ((jget (this).range))
 
 
 setRange :: (JavaObjectClass this_) => this_ -> Int -> IO (())

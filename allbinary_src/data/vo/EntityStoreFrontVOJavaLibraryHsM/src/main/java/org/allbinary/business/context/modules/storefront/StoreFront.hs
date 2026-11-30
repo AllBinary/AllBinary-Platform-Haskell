@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFront where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -68,7 +70,11 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StringEscapeUtils -- org.apache.commons.lang3.StringEscapeUtils
 import qualified Document -- org.w3c.dom.Document
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified StoreFrontInterface
+
+default (Int, Int64, Double)
 
 -- implements StoreFrontInterface
 data StoreFront = StoreFront
@@ -125,6 +131,121 @@ instance Eq StoreFront where
 instance JavaObjectClass StoreFront where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.StoreFront"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreFront a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" StoreFront a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Directory.Directory)) => JavaFieldOf.JFieldOf "directory" StoreFront a where
+    jfieldOf object = object.directory
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" StoreFront a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (AbPathUtil.AbPathUtil)) => JavaFieldOf.JFieldOf "abPathUtil" StoreFront a where
+    jfieldOf object = object.abPathUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" StoreFront a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "basketName" StoreFront a where
+    jfieldOf object = object.basketName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "homeHostName" StoreFront a where
+    jfieldOf object = object.homeHostName
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "homeHostNamePath" StoreFront a where
+    jfieldOf object = object.homeHostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hostName" StoreFront a where
+    jfieldOf object = object.hostName
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "hostNamePath" StoreFront a where
+    jfieldOf object = object.hostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testHomeHostName" StoreFront a where
+    jfieldOf object = object.testHomeHostName
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "testHomeHostNamePath" StoreFront a where
+    jfieldOf object = object.testHomeHostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testHostName" StoreFront a where
+    jfieldOf object = object.testHostName
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "testHostNamePath" StoreFront a where
+    jfieldOf object = object.testHostNamePath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "imagePath" StoreFront a where
+    jfieldOf object = object.imagePath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "staticPath" StoreFront a where
+    jfieldOf object = object.staticPath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "categoryPath" StoreFront a where
+    jfieldOf object = object.categoryPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryControl" StoreFront a where
+    jfieldOf object = object.inventoryControl
+
+instance (a ~ (ContextConfigurationInterface.ContextConfigurationInterface)) => JavaFieldOf.JFieldOf "contextConfigurationInterface" StoreFront a where
+    jfieldOf object = object.contextConfigurationInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "subStores" StoreFront a where
+    jfieldOf object = object.subStores
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tagLocation" StoreFront a where
+    jfieldOf object = object.tagLocation
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "packageLocation" StoreFront a where
+    jfieldOf object = object.packageLocation
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftp" StoreFront a where
+    jfieldOf object = object.ftp
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "ftpPath" StoreFront a where
+    jfieldOf object = object.ftpPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpUserName" StoreFront a where
+    jfieldOf object = object.ftpUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpPassword" StoreFront a where
+    jfieldOf object = object.ftpPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtp" StoreFront a where
+    jfieldOf object = object.testFtp
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "testFtpPath" StoreFront a where
+    jfieldOf object = object.testFtpPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtpUserName" StoreFront a where
+    jfieldOf object = object.testFtpUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtpPassword" StoreFront a where
+    jfieldOf object = object.testFtpPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeCreated" StoreFront a where
+    jfieldOf object = object.timeCreated
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastModified" StoreFront a where
+    jfieldOf object = object.lastModified
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINCHAR" StoreFront a where
+    jfieldOf object = object.mINCHAR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINSTORENAMELENGTH" StoreFront a where
+    jfieldOf object = object.mINSTORENAMELENGTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXCHAR" StoreFront a where
+    jfieldOf object = object.mAXCHAR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" StoreFront a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "oNE_EMPTY_STRING_ARRAY" StoreFront a where
+    jfieldOf object = object.oNE_EMPTY_STRING_ARRAY
 
 rESOURCES :: String
 rESOURCES = (" Resources" ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR))
@@ -180,8 +301,8 @@ newRecord_ = do
     jregisterLevel header_ this
     StoreFrontInterface.registerInterface_ header_
     jregisterMethod header_ "isColumn" (\() -> isColumn_impl this)
-    jregisterMethod header_ "createPath" (\() -> createPath_impl this)
-    jregisterMethod header_ "createPath_3" (\() -> createPath_3_impl this)
+    jregisterMethod header_ "createPath" (\() -> createPath_j2_impl this)
+    jregisterMethod header_ "createPath_3" (\() -> createPath_j3_impl this)
     jregisterMethod header_ "get" (\() -> get_impl this)
     jregisterMethod header_ "create" (\() -> create_impl this)
     jregisterMethod header_ "getFormData" (\() -> getFormData_impl this)
@@ -209,7 +330,7 @@ newRecord_ = do
     jregisterMethod header_ "getInventoryControl" (\() -> getInventoryControl_impl this)
     jregisterMethod header_ "getSubStores" (\() -> getSubStores_impl this)
     jregisterMethod header_ "getTagLocation" (\() -> getTagLocation_impl this)
-    jregisterMethod header_ "getPackageLocation" (\() -> getPackageLocation_impl this)
+    jregisterMethod header_ "getPackageLocation" (\() -> getPackageLocation_j0_impl this)
     jregisterMethod header_ "getFtp" (\() -> getFtp_impl this)
     jregisterMethod header_ "getFtpUserName" (\() -> getFtpUserName_impl this)
     jregisterMethod header_ "getFtpPassword" (\() -> getFtpPassword_impl this)
@@ -237,7 +358,7 @@ newRecord_ = do
     jregisterMethod header_ "setTagLocation" (\() -> setTagLocation_impl this)
     jregisterMethod header_ "setPackageLocation" (\() -> setPackageLocation_impl this)
     jregisterMethod header_ "setInventoryControl" (\() -> setInventoryControl_impl this)
-    jregisterMethod header_ "getPackageLocation_1" (\() -> getPackageLocation_1_impl this)
+    jregisterMethod header_ "getPackageLocation_1" (\() -> getPackageLocation_j1_impl this)
     jregisterMethod header_ "setFtp" (\() -> setFtp_impl this)
     jregisterMethod header_ "setFtpUserName" (\() -> setFtpUserName_impl this)
     jregisterMethod header_ "setFtpPassword" (\() -> setFtpPassword_impl this)
@@ -281,7 +402,6 @@ initFields_ this = do
     jset this.staticPath ((jget ((jget (this).abPathUtil)).nO_ABPATH))
     jset this.categoryPath ((jget ((jget (this).abPathUtil)).nO_ABPATH))
     jset this.inventoryControl ((jget ((jget (this).stringUtil)).eMPTY_STRING))
-    jset this.contextConfigurationInterface (javaNull)
     jset this.subStores ((jget ((jget (this).stringUtil)).eMPTY_STRING))
     jset this.tagLocation ((jget ((jget (this).stringUtil)).eMPTY_STRING))
     jset this.packageLocation ((jget ((jget (this).stringUtil)).eMPTY_STRING))
@@ -339,9 +459,9 @@ init_1_overload1 :: StoreFront -> HttpServletRequest.HttpServletRequest -> IO ()
 init_1_overload1 this request = do
         initFields_ this
         Control.Monad.void (StoreFront.getFormData this (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 request))))))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "TWB- needs update for adding and updating context configuration - currently defaults to admin context config" this "StoreFront")
-        Control.Monad.void (StoreFront.setContextConfigurationInterface this (javaCast (jio (ContextConfigurationInterfaceFactory.getInstance_1 ((jio (ContextConfigurationInterfaceFactory.getInstance))) "Admin"))))
+        Control.Monad.void (StoreFront.setContextConfigurationInterface this (javaCast (jio (ContextConfigurationInterfaceFactory.getInstance_j1 ((jio (ContextConfigurationInterfaceFactory.getInstance_j0))) "Admin"))))
         pure ()
 
 new_1_overload2 :: HashMap.HashMap -> IO StoreFront
@@ -354,10 +474,10 @@ init_1_overload2 :: StoreFront -> HashMap.HashMap -> IO ()
 init_1_overload2 this hashMap = do
         initFields_ this
         Control.Monad.void (StoreFront.getFormData this hashMap)
-        let domDocumentString = (javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).cONFIGURATION))) :: String)
+        domDocumentString <- jpure ((javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).cONFIGURATION))) :: String))
         when (domDocumentString == javaNull) $ do
-            document <- (DomDocumentHelper.create_1 domDocumentString)
-            Control.Monad.void (StoreFront.setContextConfigurationInterface this (javaCast (jio (ContextConfigurationInterfaceFactory.getInstance_1 ((jio (ContextConfigurationInterfaceFactory.getInstance))) document))))
+            document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 domDocumentString))
+            Control.Monad.void (StoreFront.setContextConfigurationInterface this (javaCast (jio (ContextConfigurationInterfaceFactory.getInstance_j1 ((jio (ContextConfigurationInterfaceFactory.getInstance_j0))) document))))
         pure ()
 
 
@@ -371,33 +491,41 @@ isColumn_impl :: StoreFront -> String -> IO (Bool)
 isColumn_impl this columnName = do
     javaCatchReturn $ do
         if (((Prelude.fromEnum (Prelude.compare columnName (jget ((jio (StoreFrontData.getInstance))).nAME)) - 1) == 0) || ((Prelude.fromEnum (Prelude.compare columnName (UserData.mAINEMAIL)) - 1) == 0)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
-createPath :: (JavaObjectClass this_) => this_ -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
-createPath object_ a1 a2 = jmethod object_ "createPath" (\() -> (createPath_impl (javaCast object_ :: StoreFront))) () a1 a2
+createPath_j2 :: (JavaObjectClass this_) => this_ -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
+createPath_j2 object_ a1 a2 = jmethod object_ "createPath" (\() -> (createPath_j2_impl (javaCast object_ :: StoreFront))) () a1 a2
 
-createPath_super :: (JavaObjectClass this_) => this_ -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
-createPath_super object_ a1 a2 = (createPath_impl (javaCast object_ :: StoreFront)) a1 a2
+createPath_j2_super :: (JavaObjectClass this_) => this_ -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
+createPath_j2_super object_ a1 a2 = (createPath_j2_impl (javaCast object_ :: StoreFront)) a1 a2
 
-createPath_impl :: StoreFront -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
-createPath_impl this key hashMap = do
+createPath_j2_impl :: StoreFront -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
+createPath_j2_impl this key hashMap = do
         (AbPath.new_2 (jio (StoreFront.create this (jget (this).eMPTY_STRING) key hashMap)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 -- throws Exception
-createPath_3 :: (JavaObjectClass this_) => this_ -> String -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
-createPath_3 object_ a1 a2 a3 = jmethod object_ "createPath_3" (\() -> (createPath_3_impl (javaCast object_ :: StoreFront))) () a1 a2 a3
+createPath_j3 :: (JavaObjectClass this_) => this_ -> String -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
+createPath_j3 object_ a1 a2 a3 = jmethod object_ "createPath_3" (\() -> (createPath_j3_impl (javaCast object_ :: StoreFront))) () a1 a2 a3
 
-createPath_3_super :: (JavaObjectClass this_) => this_ -> String -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
-createPath_3_super object_ a1 a2 a3 = (createPath_3_impl (javaCast object_ :: StoreFront)) a1 a2 a3
+createPath_j3_super :: (JavaObjectClass this_) => this_ -> String -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
+createPath_j3_super object_ a1 a2 a3 = (createPath_j3_impl (javaCast object_ :: StoreFront)) a1 a2 a3
 
-createPath_3_impl :: StoreFront -> String -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
-createPath_3_impl this append key hashMap = do
+createPath_j3_impl :: StoreFront -> String -> String -> HashMap.HashMap -> IO (AbPath.AbPath)
+createPath_j3_impl this append key hashMap = do
         (AbPath.new_2 (jio (StoreFront.create this append key hashMap)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+
+-- The Java overloads of createPath by their parameter count
+class JArity_StoreFront_createPath f_ where
+    createPath :: f_
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (HashMap.HashMap), r_ ~ (AbPath.AbPath)) => JArity_StoreFront_createPath (this_ -> a1 -> a2 -> IO r_) where
+    createPath = createPath_j2
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (String), a3 ~ (HashMap.HashMap), r_ ~ (AbPath.AbPath)) => JArity_StoreFront_createPath (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    createPath = createPath_j3
 
 
 get :: (JavaObjectClass this_) => this_ -> String -> HashMap.HashMap -> IO (String)
@@ -420,12 +548,12 @@ create_super object_ a1 a2 a3 = (create_impl (javaCast object_ :: StoreFront)) a
 create_impl :: StoreFront -> String -> String -> HashMap.HashMap -> IO (String)
 create_impl this append key hashMap = do
     javaCatchReturn $ do
-        let path = (javaCast (jio (HashMap.get hashMap key)) :: String)
+        path <- jpure ((javaCast (jio (HashMap.get hashMap key)) :: String))
         if (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) path)) then do
             javaReturn ((jget (this).eMPTY_STRING))
         else do
             if (jio (StoreFront.isColumn this path)) then do
-                javaReturn ((javaToString (javaCast (jio (HashMap.get hashMap path)) :: String) ++ append))
+                javaReturn (((javaCast (jio (HashMap.get hashMap path)) :: String) ++ append))
             else do
                 javaReturn (path)
 
@@ -443,34 +571,34 @@ getFormData_impl this storeHashMap = do
         jset (this).name ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).nAME))) :: String))
         jset (this).basketName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).nAME))) :: String))
         jset (this).homeHostName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).hOMEHOSTNAME))) :: String))
-        assignedValue <- (StoreFront.createPath this (jget (storeFrontData).hOMEHOSTNAMEPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j2 this (jget (storeFrontData).hOMEHOSTNAMEPATH) storeHashMap)
         jset (this).homeHostNamePath (assignedValue)
         jset (this).hostName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).hOSTNAME))) :: String))
-        assignedValue <- (StoreFront.createPath this (jget (storeFrontData).hOSTNAMEPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j2 this (jget (storeFrontData).hOSTNAMEPATH) storeHashMap)
         jset (this).hostNamePath (assignedValue)
         jset (this).testHomeHostName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).tESTHOMEHOSTNAME))) :: String))
-        assignedValue <- (StoreFront.createPath this (jget (storeFrontData).tESTHOMEHOSTNAMEPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j2 this (jget (storeFrontData).tESTHOMEHOSTNAMEPATH) storeHashMap)
         jset (this).testHomeHostNamePath (assignedValue)
         jset (this).testHostName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).tESTHOSTNAME))) :: String))
-        assignedValue <- (StoreFront.createPath this (jget (storeFrontData).tESTHOSTNAMEPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j2 this (jget (storeFrontData).tESTHOSTNAMEPATH) storeHashMap)
         jset (this).testHostNamePath (assignedValue)
-        assignedValue <- (StoreFront.createPath_3 this (StoreFront.rESOURCES) (jget (storeFrontData).iMAGEPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j3 this (StoreFront.rESOURCES) (jget (storeFrontData).iMAGEPATH) storeHashMap)
         jset (this).imagePath (assignedValue)
-        assignedValue <- (StoreFront.createPath_3 this (" Products" ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)) (jget (storeFrontData).sTATICPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j3 this (" Products" ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)) (jget (storeFrontData).sTATICPATH) storeHashMap)
         jset (this).staticPath (assignedValue)
-        assignedValue <- (StoreFront.createPath_3 this (StoreFront.rESOURCES) (jget (storeFrontData).cATEGORYPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j3 this (StoreFront.rESOURCES) (jget (storeFrontData).cATEGORYPATH) storeHashMap)
         jset (this).categoryPath (assignedValue)
         jset (this).inventoryControl ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).iNVENTORYCONTROL))) :: String))
         jset (this).subStores ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).sUBSTORES))) :: String))
         jset (this).tagLocation ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).tAGLOCATION))) :: String))
         jset (this).packageLocation ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).pACKAGELOCATION))) :: String))
         jset (this).ftp ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).fTP))) :: String))
-        assignedValue <- (StoreFront.createPath this (jget (storeFrontData).fTPPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j2 this (jget (storeFrontData).fTPPATH) storeHashMap)
         jset (this).ftpPath (assignedValue)
         jset (this).ftpUserName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).fTPUSERNAME))) :: String))
         jset (this).ftpPassword ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).fTPPASSWORD))) :: String))
         jset (this).testFtp ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).tESTFTP))) :: String))
-        assignedValue <- (StoreFront.createPath this (jget (storeFrontData).tESTFTPPATH) storeHashMap)
+        assignedValue <- (StoreFront.createPath_j2 this (jget (storeFrontData).tESTFTPPATH) storeHashMap)
         jset (this).testFtpPath (assignedValue)
         jset (this).testFtpUserName ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).tESTFTPUSERNAME))) :: String))
         jset (this).testFtpPassword ((javaCast (jio (HashMap.get storeHashMap (jget (storeFrontData).tESTFTPPASSWORD))) :: String))
@@ -491,12 +619,12 @@ isNameValid_impl this = do
         if (Prelude.not (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jget (this).name) (jget (this).mINSTORENAMELENGTH) (jget (this).mAXCHAR)))) then do
             javaReturn (False)
         else do
-            isEscapedCharactersContained <- newIORef (False :: Bool)
+            isEscapedCharactersContained <- newIORef =<< jpure (False :: Bool)
             storeNameEscaped <- (StringEscapeUtils.escapeHtml3 (jget (this).name))
             when ((Prelude.fromEnum (Prelude.compare (jget (this).name) storeNameEscaped) - 1) /= 0) $ do
                 jset isEscapedCharactersContained (True)
             stringValidationUtil <- (StringValidationUtil.getInstance)
-            isSpacesContained <- newIORef (False :: Bool)
+            isSpacesContained <- newIORef =<< jpure (False :: Bool)
             when (jio (StringValidationUtil.containsSpaces stringValidationUtil (jget (this).name))) $ do
                 jset isSpacesContained (True)
             when ((jget isSpacesContained) || (jget isEscapedCharactersContained)) $ do
@@ -504,7 +632,7 @@ isNameValid_impl this = do
                 Control.Monad.void (HashMap.put hashMap (jarrayFromList [(jget ((jio (CommonSeps.getInstance))).sPACE)]) (jget (this).oNE_EMPTY_STRING_ARRAY))
                 assignedValue <- (Replace.all ((jio (Replace.new_1 hashMap))) (jget (this).name))
                 jset (this).name (assignedValue)
-        pure (True)
+        jpure (True)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -516,7 +644,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: StoreFront))
 isValid_impl :: StoreFront -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        valid <- newIORef (True)
+        valid <- newIORef =<< jpure (True)
         assignedValue <- (StoreFront.isNameValid this)
         jset valid (assignedValue)
         stringValidationUtil <- (StringValidationUtil.getInstance)
@@ -590,7 +718,7 @@ nameValidationInfo_impl this = do
             Control.Monad.void (StringMaker.appendint stringBuffer (jget (this).mAXCHAR))
             Control.Monad.void (StringMaker.append stringBuffer " and > 0 characters.<br>")
             javaReturn =<< (StringMaker.toString stringBuffer)
-        pure ((jget (this).eMPTY_STRING))
+        jpure ((jget (this).eMPTY_STRING))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -601,10 +729,11 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: StoreFr
 
 validationInfo_impl :: StoreFront -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringValidationUtil <- (StringValidationUtil.getInstance)
             stringBuffer <- (StringMaker.new_)
@@ -667,7 +796,7 @@ validationInfo_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (("Test ftp username is invalid. Must be < " ++ javaToString (jget (this).mAXCHAR)) ++ " and > 0 characters.<br>"))
             when (Prelude.not (jio (StringValidationUtil.isValidNotRequired stringValidationUtil (jget (this).testFtpPassword) (jget (this).mINCHAR) (jget (this).mAXCHAR)))) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (("Test ftp password is invalid. Must be < " ++ javaToString (jget (this).mAXCHAR)) ++ " and > 0 characters.<br>"))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 getTestHtmlPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -678,7 +807,7 @@ getTestHtmlPath_super object_ = (getTestHtmlPath_impl (javaCast object_ :: Store
 
 getTestHtmlPath_impl :: StoreFront -> IO (String)
 getTestHtmlPath_impl this = do
-        pure ((javaToString (jio (getTestHtmlPath ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) ++ (jio (StoreFront.getCurrentHostNamePath this))))
+        jpure (((jio (URLGLOBALS.getTestHtmlPath)) ++ (jio (StoreFront.getCurrentHostNamePath this))))
 
 
 getCurrentHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -689,14 +818,14 @@ getCurrentHostName_super object_ = (getCurrentHostName_impl (javaCast object_ ::
 
 getCurrentHostName_impl :: StoreFront -> IO (String)
 getCurrentHostName_impl this = do
-        location <- newIORef ((jget (this).eMPTY_STRING))
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure ((jget (this).eMPTY_STRING))
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (StoreFront.getTestHostName this)
             jset location (assignedValue)
         else do
             assignedValue <- (StoreFront.getHostName this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getCurrentHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -707,14 +836,14 @@ getCurrentHostNamePath_super object_ = (getCurrentHostNamePath_impl (javaCast ob
 
 getCurrentHostNamePath_impl :: StoreFront -> IO (String)
 getCurrentHostNamePath_impl this = do
-        location <- newIORef ((jget (this).eMPTY_STRING))
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure ((jget (this).eMPTY_STRING))
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (StoreFront.getTestHostNamePath this)
             jset location (assignedValue)
         else do
             assignedValue <- (StoreFront.getHostNamePath this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getCurrentHomeHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -725,14 +854,14 @@ getCurrentHomeHostName_super object_ = (getCurrentHomeHostName_impl (javaCast ob
 
 getCurrentHomeHostName_impl :: StoreFront -> IO (String)
 getCurrentHomeHostName_impl this = do
-        location <- newIORef ((jget (this).eMPTY_STRING))
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure ((jget (this).eMPTY_STRING))
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (StoreFront.getTestHomeHostName this)
             jset location (assignedValue)
         else do
             assignedValue <- (StoreFront.getHomeHostName this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getCurrentHomeHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -743,14 +872,14 @@ getCurrentHomeHostNamePath_super object_ = (getCurrentHomeHostNamePath_impl (jav
 
 getCurrentHomeHostNamePath_impl :: StoreFront -> IO (String)
 getCurrentHomeHostNamePath_impl this = do
-        location <- newIORef ((jget (this).eMPTY_STRING))
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure ((jget (this).eMPTY_STRING))
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (StoreFront.getTestHomeHostNamePath this)
             jset location (assignedValue)
         else do
             assignedValue <- (StoreFront.getHomeHostNamePath this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -761,7 +890,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: StoreFront))
 
 getName_impl :: StoreFront -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getBasketName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -772,7 +901,7 @@ getBasketName_super object_ = (getBasketName_impl (javaCast object_ :: StoreFron
 
 getBasketName_impl :: StoreFront -> IO (String)
 getBasketName_impl this = do
-        pure ((jget (this).basketName))
+        jpure ((jget (this).basketName))
 
 
 getHomeHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -783,7 +912,7 @@ getHomeHostName_super object_ = (getHomeHostName_impl (javaCast object_ :: Store
 
 getHomeHostName_impl :: StoreFront -> IO (String)
 getHomeHostName_impl this = do
-        pure ((jget (this).homeHostName))
+        jpure ((jget (this).homeHostName))
 
 
 getHomeHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -805,7 +934,7 @@ getHostName_super object_ = (getHostName_impl (javaCast object_ :: StoreFront))
 
 getHostName_impl :: StoreFront -> IO (String)
 getHostName_impl this = do
-        pure ((jget (this).hostName))
+        jpure ((jget (this).hostName))
 
 
 getHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -827,7 +956,7 @@ getTestHomeHostName_super object_ = (getTestHomeHostName_impl (javaCast object_ 
 
 getTestHomeHostName_impl :: StoreFront -> IO (String)
 getTestHomeHostName_impl this = do
-        pure ((jget (this).testHomeHostName))
+        jpure ((jget (this).testHomeHostName))
 
 
 getTestHomeHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -849,7 +978,7 @@ getTestHostName_super object_ = (getTestHostName_impl (javaCast object_ :: Store
 
 getTestHostName_impl :: StoreFront -> IO (String)
 getTestHostName_impl this = do
-        pure ((jget (this).testHostName))
+        jpure ((jget (this).testHostName))
 
 
 getTestHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -893,7 +1022,7 @@ getInventoryControl_super object_ = (getInventoryControl_impl (javaCast object_ 
 
 getInventoryControl_impl :: StoreFront -> IO (String)
 getInventoryControl_impl this = do
-        pure ((jget (this).inventoryControl))
+        jpure ((jget (this).inventoryControl))
 
 
 -- throws Exception
@@ -905,12 +1034,13 @@ getSubStores_super object_ = (getSubStores_impl (javaCast object_ :: StoreFront)
 
 getSubStores_impl :: StoreFront -> IO (BasicArrayList.BasicArrayList)
 getSubStores_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             tokenizer <- (Tokenizer.new_1 (jget ((jio (CommonSeps.getInstance))).sEMICOLON))
             subStoreVector <- (Tokenizer.getTokensFromString tokenizer (jget (this).subStores) (javaCast (jio (BasicArrayListD.new_))))
-            pure (subStoreVector)
+            javaReturn (subStoreVector)
 
 
 getTagLocation :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -921,18 +1051,18 @@ getTagLocation_super object_ = (getTagLocation_impl (javaCast object_ :: StoreFr
 
 getTagLocation_impl :: StoreFront -> IO (String)
 getTagLocation_impl this = do
-        pure ((jget (this).tagLocation))
+        jpure ((jget (this).tagLocation))
 
 
-getPackageLocation :: (JavaObjectClass this_) => this_ -> IO (String)
-getPackageLocation object_ = jmethod object_ "getPackageLocation" (\() -> (getPackageLocation_impl (javaCast object_ :: StoreFront))) ()
+getPackageLocation_j0 :: (JavaObjectClass this_) => this_ -> IO (String)
+getPackageLocation_j0 object_ = jmethod object_ "getPackageLocation" (\() -> (getPackageLocation_j0_impl (javaCast object_ :: StoreFront))) ()
 
-getPackageLocation_super :: (JavaObjectClass this_) => this_ -> IO (String)
-getPackageLocation_super object_ = (getPackageLocation_impl (javaCast object_ :: StoreFront))
+getPackageLocation_j0_super :: (JavaObjectClass this_) => this_ -> IO (String)
+getPackageLocation_j0_super object_ = (getPackageLocation_j0_impl (javaCast object_ :: StoreFront))
 
-getPackageLocation_impl :: StoreFront -> IO (String)
-getPackageLocation_impl this = do
-        pure ((jget (this).packageLocation))
+getPackageLocation_j0_impl :: StoreFront -> IO (String)
+getPackageLocation_j0_impl this = do
+        jpure ((jget (this).packageLocation))
 
 
 getFtp :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -943,7 +1073,7 @@ getFtp_super object_ = (getFtp_impl (javaCast object_ :: StoreFront))
 
 getFtp_impl :: StoreFront -> IO (String)
 getFtp_impl this = do
-        pure ((jget (this).ftp))
+        jpure ((jget (this).ftp))
 
 
 getFtpUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -954,7 +1084,7 @@ getFtpUserName_super object_ = (getFtpUserName_impl (javaCast object_ :: StoreFr
 
 getFtpUserName_impl :: StoreFront -> IO (String)
 getFtpUserName_impl this = do
-        pure ((jget (this).ftpUserName))
+        jpure ((jget (this).ftpUserName))
 
 
 getFtpPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -965,7 +1095,7 @@ getFtpPassword_super object_ = (getFtpPassword_impl (javaCast object_ :: StoreFr
 
 getFtpPassword_impl :: StoreFront -> IO (String)
 getFtpPassword_impl this = do
-        pure ((jget (this).ftpPassword))
+        jpure ((jget (this).ftpPassword))
 
 
 getTestFtp :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -976,7 +1106,7 @@ getTestFtp_super object_ = (getTestFtp_impl (javaCast object_ :: StoreFront))
 
 getTestFtp_impl :: StoreFront -> IO (String)
 getTestFtp_impl this = do
-        pure ((jget (this).testFtp))
+        jpure ((jget (this).testFtp))
 
 
 getTestFtpUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -987,7 +1117,7 @@ getTestFtpUserName_super object_ = (getTestFtpUserName_impl (javaCast object_ ::
 
 getTestFtpUserName_impl :: StoreFront -> IO (String)
 getTestFtpUserName_impl this = do
-        pure ((jget (this).testFtpUserName))
+        jpure ((jget (this).testFtpUserName))
 
 
 getTestFtpPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -998,7 +1128,7 @@ getTestFtpPassword_super object_ = (getTestFtpPassword_impl (javaCast object_ ::
 
 getTestFtpPassword_impl :: StoreFront -> IO (String)
 getTestFtpPassword_impl this = do
-        pure ((jget (this).testFtpPassword))
+        jpure ((jget (this).testFtpPassword))
 
 
 getFtpPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -1031,7 +1161,7 @@ getTimeCreated_super object_ = (getTimeCreated_impl (javaCast object_ :: StoreFr
 
 getTimeCreated_impl :: StoreFront -> IO (String)
 getTimeCreated_impl this = do
-        pure ((jget (this).timeCreated))
+        jpure ((jget (this).timeCreated))
 
 
 getLastModified :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -1042,7 +1172,7 @@ getLastModified_super object_ = (getLastModified_impl (javaCast object_ :: Store
 
 getLastModified_impl :: StoreFront -> IO (String)
 getLastModified_impl this = do
-        pure ((jget (this).lastModified))
+        jpure ((jget (this).lastModified))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -1263,16 +1393,24 @@ setInventoryControl_impl this value = do
         pure ()
 
 
-getPackageLocation_1 :: (JavaObjectClass this_) => this_ -> String -> IO (())
-getPackageLocation_1 object_ a1 = jmethod object_ "getPackageLocation_1" (\() -> (getPackageLocation_1_impl (javaCast object_ :: StoreFront))) () a1
+getPackageLocation_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (())
+getPackageLocation_j1 object_ a1 = jmethod object_ "getPackageLocation_1" (\() -> (getPackageLocation_j1_impl (javaCast object_ :: StoreFront))) () a1
 
-getPackageLocation_1_super :: (JavaObjectClass this_) => this_ -> String -> IO (())
-getPackageLocation_1_super object_ a1 = (getPackageLocation_1_impl (javaCast object_ :: StoreFront)) a1
+getPackageLocation_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (())
+getPackageLocation_j1_super object_ a1 = (getPackageLocation_j1_impl (javaCast object_ :: StoreFront)) a1
 
-getPackageLocation_1_impl :: StoreFront -> String -> IO (())
-getPackageLocation_1_impl this value = do
+getPackageLocation_j1_impl :: StoreFront -> String -> IO (())
+getPackageLocation_j1_impl this value = do
         jset (this).packageLocation (value)
         pure ()
+
+-- The Java overloads of getPackageLocation by their parameter count
+class JArity_StoreFront_getPackageLocation f_ where
+    getPackageLocation :: f_
+instance (JavaObjectClass this_, r_ ~ (String)) => JArity_StoreFront_getPackageLocation (this_ -> IO r_) where
+    getPackageLocation = getPackageLocation_j0
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (())) => JArity_StoreFront_getPackageLocation (this_ -> a1 -> IO r_) where
+    getPackageLocation = getPackageLocation_j1
 
 
 setFtp :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -1411,12 +1549,12 @@ createDirectories_impl this = do
     javaCatchReturn $ do
         storeAbPath <- (AbPath.new_2 ((jio (URLGLOBALS.getWebappPath)) ++ (jio (StoreFront.getCurrentHomeHostNamePath this))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when (Prelude.not (jio (Directory.create ((jget (this).directory)) storeAbPath))) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         when (Prelude.not (jio (Directory.create ((jget (this).directory)) (jio (AbPath.new_2 (jconcatObject AbPath.toString storeAbPath ++ (jio (StoreFront.getCategoryPath this))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)))))) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         when (Prelude.not (jio (Directory.create ((jget (this).directory)) (jio (AbPath.new_2 (jconcatObject AbPath.toString storeAbPath ++ (jio (StoreFront.getStaticPath this))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)))))) $ do
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 -- throws Exception
@@ -1428,8 +1566,8 @@ install_super object_ a1 a2 = (install_impl (javaCast object_ :: StoreFront)) a1
 
 install_impl :: StoreFront -> Int -> Int -> IO (())
 install_impl this current total = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "install()" e)
             javaThrow (e)
             ) $ do
@@ -1457,12 +1595,12 @@ install_impl this current total = do
             when (current == 0) $ do
                 when (Prelude.not (jio (Directory.create ((jget (this).directory)) toDirectoryAbPath))) $ do
                     javaThrow ((JavaException "Exception" ("Unable to create store view directory: " ++ (jio (AbPath.toString toDirectoryAbPath)))))
-            let viewTotal = (((total * 85)) `quot` 100)
-            let installTotal = (((total * 93)) `quot` 100)
+            viewTotal <- jpure ((((total * 85)) `quot` 100))
+            installTotal <- jpure ((((total * 93)) `quot` 100))
             if (current < viewTotal) then do
                 file <- (AbFile.createAbFileFromAbPath fromSpecialDirectoryAbPath)
                 if (jio (AbFile.isDirectory file)) then do
-                    let halfViewTotal = (viewTotal `quot` 2)
+                    halfViewTotal <- jpure ((viewTotal `quot` 2))
                     if (current < halfViewTotal) then do
                         Control.Monad.void (StoreFront.installViews this fromSpecialDirectoryAbPath toDirectoryAbPath current halfViewTotal)
                     else when (current < viewTotal) $ do
@@ -1575,7 +1713,7 @@ toVector_impl this = do
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (BasicArrayList.add dataVector time)
         Control.Monad.void (BasicArrayList.add dataVector time)
-        pure (dataVector)
+        jpure (dataVector)
 
 
 -- throws Exception
@@ -1618,7 +1756,7 @@ toHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put dataHashMap (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (dataHashMap)
+        jpure (dataHashMap)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -1629,7 +1767,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: StoreFront))
 
 getKey_impl :: StoreFront -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (StoreFront.getName this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (StoreFront.getName this)) :: Any.Any)))
 
 
 getContextConfigurationInterface :: (JavaObjectClass this_) => this_ -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
@@ -1640,7 +1778,7 @@ getContextConfigurationInterface_super object_ = (getContextConfigurationInterfa
 
 getContextConfigurationInterface_impl :: StoreFront -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
 getContextConfigurationInterface_impl this = do
-        pure ((jget (this).contextConfigurationInterface))
+        jpure ((jget (this).contextConfigurationInterface))
 
 
 setContextConfigurationInterface :: (JavaObjectClass this_) => this_ -> ContextConfigurationInterface.ContextConfigurationInterface -> IO (())

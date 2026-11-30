@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FREEBLISKET_PATH_GLOBALS where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified PATH_GLOBALS -- same package or java.lang
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data FREEBLISKET_PATH_GLOBALS = FREEBLISKET_PATH_GLOBALS
     { header_ :: JavaHeader
@@ -63,6 +67,43 @@ instance Eq FREEBLISKET_PATH_GLOBALS where
 instance JavaObjectClass FREEBLISKET_PATH_GLOBALS where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.globals.FREEBLISKET_PATH_GLOBALS"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSTALLPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.iNSTALLPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "xSLPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.xSLPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tEMPLATEPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.tEMPLATEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTYLEPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.sTYLEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tHEMEPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.tHEMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dBINITPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.dBINITPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lINEDATAPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.lINEDATAPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONFIGURATIONPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.cONFIGURATIONPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uSERCONFIGURATIONPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.uSERCONFIGURATIONPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONTEXTCONFIGURATIONPATH" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.cONTEXTCONFIGURATIONPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lICENSEERRORPAGE" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.lICENSEERRORPAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRRORPAGE" FREEBLISKET_PATH_GLOBALS a where
+    jfieldOf object = object.eRRORPAGE
 
 instance_ :: FREEBLISKET_PATH_GLOBALS
 {-# NOINLINE instance_ #-}
@@ -95,16 +136,11 @@ newRecord_ = do
 
 initFields_ :: FREEBLISKET_PATH_GLOBALS -> IO ()
 initFields_ this = do
-    jset this.iNSTALLPATH (javaNull)
-    jset this.xSLPATH (javaNull)
     jset this.tEMPLATEPATH (("template" ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)))
     jset this.sTYLEPATH ((((jget (this).tEMPLATEPATH) ++ "style") ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)))
     jset this.tHEMEPATH ((((jget (this).sTYLEPATH) ++ "theme") ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)))
     jset this.dBINITPATH ((((jget ((jio (PATH_GLOBALS.getInstance))).iNIT_PATH) ++ "db") ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)))
     jset this.lINEDATAPATH ((((jget ((jio (PATH_GLOBALS.getInstance))).iNIT_PATH) ++ "lineData") ++ (jget ((jio (AbPathData.getInstance))).sEPARATOR)))
-    jset this.cONFIGURATIONPATH (javaNull)
-    jset this.uSERCONFIGURATIONPATH (javaNull)
-    jset this.cONTEXTCONFIGURATIONPATH (javaNull)
     jset this.lICENSEERRORPAGE ("LicensingError.jsp")
     jset this.eRRORPAGE ("Error.jsp")
     pure ()
@@ -112,7 +148,7 @@ initFields_ this = do
 
 getInstance :: IO (FREEBLISKET_PATH_GLOBALS)
 getInstance = do
-        pure (FREEBLISKET_PATH_GLOBALS.instance_)
+        jpure (FREEBLISKET_PATH_GLOBALS.instance_)
 
 new_ :: IO FREEBLISKET_PATH_GLOBALS
 new_ = do

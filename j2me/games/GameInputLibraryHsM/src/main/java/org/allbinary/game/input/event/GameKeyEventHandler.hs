@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameKeyEventHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,9 +38,12 @@ import qualified UpGameKeyEventHandler -- same package or java.lang
 import qualified DownGameKeyEventHandler -- same package or java.lang
 import qualified UpGameKeyEventHandlerBase -- same package or java.lang
 import qualified DownGameKeyEventHandlerBase -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified EventListenerInterface -- org.allbinary.logic.util.event.EventListenerInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data GameKeyEventHandler = GameKeyEventHandler
     { header_ :: JavaHeader
@@ -61,6 +66,22 @@ instance Eq GameKeyEventHandler where
 instance JavaObjectClass GameKeyEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.event.GameKeyEventHandler"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameKeyEventHandler a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GameKeyEventHandler a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PressGameKeyEventHandler.PressGameKeyEventHandler)) => JavaFieldOf.JFieldOf "pressGameKeyEventHandler" GameKeyEventHandler a where
+    jfieldOf object = object.pressGameKeyEventHandler
+
+instance (a ~ (UpGameKeyEventHandler.UpGameKeyEventHandler)) => JavaFieldOf.JFieldOf "upGameKeyEventHandler" GameKeyEventHandler a where
+    jfieldOf object = object.upGameKeyEventHandler
+
+instance (a ~ (DownGameKeyEventHandler.DownGameKeyEventHandler)) => JavaFieldOf.JFieldOf "downGameKeyEventHandler" GameKeyEventHandler a where
+    jfieldOf object = object.downGameKeyEventHandler
 
 instance_ :: GameKeyEventHandler
 {-# NOINLINE instance_ #-}
@@ -110,7 +131,7 @@ init_ this = do
 
 getInstance :: IO (GameKeyEventHandler)
 getInstance = do
-        pure (GameKeyEventHandler.instance_)
+        jpure (GameKeyEventHandler.instance_)
 
 
 removeAllListeners :: (JavaObjectClass this_) => this_ -> IO (())

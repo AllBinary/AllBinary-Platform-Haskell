@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.physics.movement
 module PreciseConstantVelocityMovement (module PreciseConstantVelocityMovement, module BasicConstantVelocityMovement) where
 
-import BasicConstantVelocityMovement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, process, process_super, process_impl, accumulatedX, accumulatedY, accumulatedZ, factorValue)
+import BasicConstantVelocityMovement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, process, process_super, process_impl, accumulatedX, accumulatedY, accumulatedZ, factorValue)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -26,6 +28,8 @@ import qualified BasicDecimal -- org.allbinary.logic.math.BasicDecimal
 import qualified MathUtil -- org.allbinary.logic.math.MathUtil
 import qualified ScaleFactorFactory -- org.allbinary.logic.math.ScaleFactorFactory
 import qualified BasicConstantVelocityMovement
+
+default (Int, Int64, Double)
 
 data PreciseConstantVelocityMovement = PreciseConstantVelocityMovement
     { header_ :: JavaHeader
@@ -48,6 +52,22 @@ instance Eq PreciseConstantVelocityMovement where
 instance JavaObjectClass PreciseConstantVelocityMovement where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.physics.movement.PreciseConstantVelocityMovement"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicConstantVelocityMovement.BasicConstantVelocityMovement) a => JavaFieldOf.JFieldOf n PreciseConstantVelocityMovement a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "accumulatedX" PreciseConstantVelocityMovement a where
+    jfieldOf object = object.accumulatedX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "accumulatedY" PreciseConstantVelocityMovement a where
+    jfieldOf object = object.accumulatedY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "accumulatedZ" PreciseConstantVelocityMovement a where
+    jfieldOf object = object.accumulatedZ
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "factorValue" PreciseConstantVelocityMovement a where
+    jfieldOf object = object.factorValue
 
 newRecord_ :: IO PreciseConstantVelocityMovement
 newRecord_ = do
@@ -65,9 +85,6 @@ newRecord_ = do
 
 initFields_ :: PreciseConstantVelocityMovement -> IO ()
 initFields_ this = do
-    jset this.accumulatedX (0)
-    jset this.accumulatedY (0)
-    jset this.accumulatedZ (0)
     jset this.factorValue ((jget ((jio (ScaleFactorFactory.getInstance))).dEFAULT_SCALE_VALUE))
     pure ()
 

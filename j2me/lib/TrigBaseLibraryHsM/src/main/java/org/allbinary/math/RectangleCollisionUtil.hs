@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RectangleCollisionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 
+default (Int, Int64, Double)
+
 data RectangleCollisionUtil = RectangleCollisionUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq RectangleCollisionUtil where
 instance JavaObjectClass RectangleCollisionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.RectangleCollisionUtil"
 
 instance_ :: RectangleCollisionUtil
 {-# NOINLINE instance_ #-}
@@ -78,7 +83,7 @@ initFields_ this = do
 
 getInstance :: IO (RectangleCollisionUtil)
 getInstance = do
-        pure (RectangleCollisionUtil.instance_)
+        jpure (RectangleCollisionUtil.instance_)
 
 new_ :: IO RectangleCollisionUtil
 new_ = do
@@ -103,9 +108,9 @@ isCollision_impl :: RectangleCollisionUtil -> Int -> Int -> Int -> Int -> Int ->
 isCollision_impl this rectX1 rectY1 rectX2 rectY2 rect2X1 rect2Y1 rect2X2 rect2Y2 = do
     javaCatchReturn $ do
         if ((((rect2X1 >= rectX2) || (rect2Y1 >= rectY2)) || (rect2X2 <= rectX1)) || (rect2Y2 <= rectY1)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 isInside :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> Int -> Int -> IO (Bool)
@@ -118,8 +123,8 @@ isInside_impl :: RectangleCollisionUtil -> Int -> Int -> Int -> Int -> Int -> In
 isInside_impl this rectX1 rectY1 rectX2 rectY2 x y = do
     javaCatchReturn $ do
         if ((((x >= rectX2) || (y >= rectY2)) || (x <= rectX1)) || (y <= rectY1)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 

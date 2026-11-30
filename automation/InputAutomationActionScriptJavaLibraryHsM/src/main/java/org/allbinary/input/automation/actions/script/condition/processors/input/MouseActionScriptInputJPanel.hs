@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition.processors.input
 module MouseActionScriptInputJPanel (module MouseActionScriptInputJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, updateInputType, updateInputType_super, updateInputType_impl, update, update_super, update_impl, getMouseActionJDialog, getMouseActionJDialog_super, getMouseActionJDialog_impl, setMouseActionJDialog, setMouseActionJDialog_super, setMouseActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, button2JCheckBoxActionPerformed, button2JCheckBoxActionPerformed_super, button2JCheckBoxActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, mouseActionJButtonActionPerformed, mouseActionJButtonActionPerformed_super, mouseActionJButtonActionPerformed_impl, logUtil, commonStrings, mouseActionScriptInputInterface, button1JCheckBox, button2JCheckBox, inputAutomationTypeJComboBox, inputTypeJLabel, jLabel1, jLabel2, jLabel3, jLabel4, jLabel5, jLabel6, mouseActionJButton, mouseActionJDialog, mouseDelayJTextField, mouseXJTextField, mouseYJTextField, okJButton, titleJLabel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, updateInputType, updateInputType_super, updateInputType_impl, update, update_super, update_impl, getMouseActionJDialog, getMouseActionJDialog_super, getMouseActionJDialog_impl, setMouseActionJDialog, setMouseActionJDialog_super, setMouseActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, button2JCheckBoxActionPerformed, button2JCheckBoxActionPerformed_super, button2JCheckBoxActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, mouseActionJButtonActionPerformed, mouseActionJButtonActionPerformed_super, mouseActionJButtonActionPerformed_impl, logUtil, commonStrings, mouseActionScriptInputInterface, button1JCheckBox, button2JCheckBox, inputAutomationTypeJComboBox, inputTypeJLabel, jLabel1, jLabel2, jLabel3, jLabel4, jLabel5, jLabel6, mouseActionJButton, mouseActionJDialog, mouseDelayJTextField, mouseXJTextField, mouseYJTextField, okJButton, titleJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,17 +37,6 @@ import qualified GHC.Float
 import qualified MouseActionScriptInputInterface -- same package or java.lang
 import qualified DefaultComboBoxModel -- same package or java.lang
 import qualified ComboBoxModel -- same package or java.lang
-import qualified JDialog -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JCheckBox -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified JComboBox -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified Insets -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
 import qualified InputRobotInterface -- same package or java.lang
 import qualified Point -- same package or java.lang
 import qualified InputEvent -- java.awt.event.InputEvent
@@ -57,8 +48,23 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified Dimension -- java.awt.Dimension
+import qualified Insets -- java.awt.Insets
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified BorderFactory -- javax.swing.BorderFactory
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JCheckBox -- javax.swing.JCheckBox
+import qualified JComboBox -- javax.swing.JComboBox
+import qualified JDialog -- javax.swing.JDialog
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
 -- import javax.swing.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 data MouseActionScriptInputJPanel = MouseActionScriptInputJPanel
     { header_ :: JavaHeader
@@ -97,6 +103,70 @@ instance Eq MouseActionScriptInputJPanel where
 instance JavaObjectClass MouseActionScriptInputJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.MouseActionScriptInputJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n MouseActionScriptInputJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (MouseActionScriptInputInterface.MouseActionScriptInputInterface)) => JavaFieldOf.JFieldOf "mouseActionScriptInputInterface" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.mouseActionScriptInputInterface
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "button1JCheckBox" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.button1JCheckBox
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "button2JCheckBox" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.button2JCheckBox
+
+instance (a ~ (JComboBox.JComboBox)) => JavaFieldOf.JFieldOf "inputAutomationTypeJComboBox" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.inputAutomationTypeJComboBox
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "inputTypeJLabel" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.inputTypeJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel2" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel2
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel3" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel3
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel4" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel4
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel5" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel5
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel6" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.jLabel6
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "mouseActionJButton" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.mouseActionJButton
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "mouseActionJDialog" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.mouseActionJDialog
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "mouseDelayJTextField" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.mouseDelayJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "mouseXJTextField" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.mouseXJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "mouseYJTextField" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.mouseYJTextField
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okJButton" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.okJButton
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "titleJLabel" MouseActionScriptInputJPanel a where
+    jfieldOf object = object.titleJLabel
 
 newRecord_ :: IO MouseActionScriptInputJPanel
 newRecord_ = do
@@ -139,24 +209,6 @@ initFields_ :: MouseActionScriptInputJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.mouseActionScriptInputInterface (javaNull)
-    jset this.button1JCheckBox (javaNull)
-    jset this.button2JCheckBox (javaNull)
-    jset this.inputAutomationTypeJComboBox (javaNull)
-    jset this.inputTypeJLabel (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.jLabel2 (javaNull)
-    jset this.jLabel3 (javaNull)
-    jset this.jLabel4 (javaNull)
-    jset this.jLabel5 (javaNull)
-    jset this.jLabel6 (javaNull)
-    jset this.mouseActionJButton (javaNull)
-    jset this.mouseActionJDialog (javaNull)
-    jset this.mouseDelayJTextField (javaNull)
-    jset this.mouseXJTextField (javaNull)
-    jset this.mouseYJTextField (javaNull)
-    jset this.okJButton (javaNull)
-    jset this.titleJLabel (javaNull)
     pure ()
 
 new_1 :: MouseActionScriptInputInterface.MouseActionScriptInputInterface -> IO MouseActionScriptInputJPanel
@@ -216,9 +268,9 @@ updateInputType_super object_ = (updateInputType_impl (javaCast object_ :: Mouse
 updateInputType_impl :: MouseActionScriptInputJPanel -> IO (())
 updateInputType_impl this = do
         comboBoxModel <- (JComboBox.getModel ((jget (this).inputAutomationTypeJComboBox)))
-        let selectedItem = (javaCast (jio (ComboBoxModel.getSelectedItem comboBoxModel)) :: String)
+        selectedItem <- jpure ((javaCast (jio (ComboBoxModel.getSelectedItem comboBoxModel)) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) selectedItem))) $ do
-            Control.Monad.void (MouseActionScriptInputInterface.setInputRobotInterface ((jget (this).mouseActionScriptInputInterface)) (javaCast (jio (InputRobotFactory.get_1 ((jio (InputRobotFactory.getInstance))) selectedItem))))
+            Control.Monad.void (MouseActionScriptInputInterface.setInputRobotInterface ((jget (this).mouseActionScriptInputInterface)) (javaCast (jio (InputRobotFactory.get_j1 ((jio (InputRobotFactory.getInstance))) selectedItem))))
         pure ()
 
 
@@ -270,7 +322,7 @@ getMouseActionJDialog_super object_ = (getMouseActionJDialog_impl (javaCast obje
 
 getMouseActionJDialog_impl :: MouseActionScriptInputJPanel -> IO (JDialog.JDialog)
 getMouseActionJDialog_impl this = do
-        pure ((jget (this).mouseActionJDialog))
+        jpure ((jget (this).mouseActionJDialog))
 
 
 setMouseActionJDialog :: (JavaObjectClass this_) => this_ -> JDialog.JDialog -> IO (())
@@ -334,10 +386,10 @@ initComponents_impl this = do
         Control.Monad.void (JLabel.setText ((jget (this).jLabel2)) "Buttons:")
         Control.Monad.void (JLabel.setText ((jget (this).jLabel3)) "Move To:")
         Control.Monad.void (JCheckBox.setText ((jget (this).button1JCheckBox)) (jget ((jio (CommonPhoneStrings.getInstance))).oNE))
-        Control.Monad.void (JCheckBox.setBorder ((jget (this).button1JCheckBox)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JCheckBox.setBorder ((jget (this).button1JCheckBox)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JCheckBox.setMargin ((jget (this).button1JCheckBox)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JCheckBox.setText ((jget (this).button2JCheckBox)) (jget ((jio (CommonPhoneStrings.getInstance))).tWO))
-        Control.Monad.void (JCheckBox.setBorder ((jget (this).button2JCheckBox)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JCheckBox.setBorder ((jget (this).button2JCheckBox)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JCheckBox.setMargin ((jget (this).button2JCheckBox)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JCheckBox.addActionListener ((jget (this).button2JCheckBox)) (jio (ActionListener.new_ >>= anonymousMouseActionScriptInputJPanel1_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel4)) "x:")
@@ -349,16 +401,16 @@ initComponents_impl this = do
         Control.Monad.void (JTextField.setText ((jget (this).mouseDelayJTextField)) "100")
         mouseActionJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).mouseActionJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).mouseActionJDialog))))) mouseActionJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup mouseActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.inputTypeJLabel)))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.jLabel2)))) 25 25 25))))) (jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.jLabel3)))) (jget this.jLabel6)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.mouseDelayJTextField) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 154 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.titleJLabel)))) 45 45 45))))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.inputAutomationTypeJComboBox) 0 154 (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.button1JCheckBox)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.button2JCheckBox)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.okJButton)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.jLabel4)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 5 (Prelude.maxBound :: Int16)))) (jget this.mouseXJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 59 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel5)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.mouseYJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 62 (Prelude.maxBound :: Int16)))))))))))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup mouseActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.titleJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.inputTypeJLabel)))) (jget this.inputAutomationTypeJComboBox) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.jLabel2) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 15 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.button1JCheckBox)))) (jget this.button2JCheckBox)))))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel6)))) (jget this.mouseDelayJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel3)))) (jget this.jLabel4)))) (jget this.jLabel5)))) (jget this.mouseYJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.mouseXJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.okJButton)))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup mouseActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.inputTypeJLabel)))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.jLabel2)))) 25 25 25))))) (jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.jLabel3)))) (jget this.jLabel6)))))) (jget (LayoutStyle.componentPlacement).rELATED)))))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.mouseDelayJTextField) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 154 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.titleJLabel)))) 45 45 45))))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.inputAutomationTypeJComboBox) 0 154 (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.button1JCheckBox)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.button2JCheckBox)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).tRAILING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.okJButton)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.jLabel4)))) (jget (LayoutStyle.componentPlacement).rELATED) 5 (Prelude.maxBound :: Int16)))) (jget this.mouseXJTextField) (GroupLayout.pREFERRED_SIZE) 59 (GroupLayout.pREFERRED_SIZE)))))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel5)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.mouseYJTextField) (GroupLayout.dEFAULT_SIZE) 62 (Prelude.maxBound :: Int16)))))))))))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup mouseActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup mouseActionJDialogLayout))) (jget this.titleJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.inputTypeJLabel)))) (jget this.inputAutomationTypeJComboBox) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.jLabel2) (GroupLayout.pREFERRED_SIZE) 15 (GroupLayout.pREFERRED_SIZE)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.button1JCheckBox)))) (jget this.button2JCheckBox)))))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel6)))) (jget this.mouseDelayJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup mouseActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel3)))) (jget this.jLabel4)))) (jget this.jLabel5)))) (jget this.mouseYJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.mouseXJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.okJButton)))))))))
         Control.Monad.void (JPanel.setMinimumSize this (jio (Dimension.new_2 100 0)))
         Control.Monad.void (JButton.setText ((jget (this).mouseActionJButton)) "Edit")
         Control.Monad.void (JButton.addActionListener ((jget (this).mouseActionJButton)) (jio (ActionListener.new_ >>= anonymousMouseActionScriptInputJPanel2_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel1)) "Mouse:")
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 36 (Prelude.maxBound :: Int16)))) (jget this.mouseActionJButton))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel1)))) (jget this.mouseActionJButton))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget (LayoutStyle.componentPlacement).rELATED) 36 (Prelude.maxBound :: Int16)))) (jget this.mouseActionJButton))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel1)))) (jget this.mouseActionJButton))))))
         pure ()
 
 
@@ -381,7 +433,7 @@ okJButtonActionPerformed_super object_ a1 = (okJButtonActionPerformed_impl (java
 
 okJButtonActionPerformed_impl :: MouseActionScriptInputJPanel -> ActionEvent.ActionEvent -> IO (())
 okJButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "okButtonActionPerformed" e)
             ) $ do
             Control.Monad.void (MouseActionScriptInputJPanel.update this)

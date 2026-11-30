@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.special
 module TitleAnimation (module TitleAnimation, module SpecialAnimation) where
 
-import SpecialAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createAnimation, createAnimation_super, createAnimation_impl, nextFrame, nextFrame_super, nextFrame_impl, isComplete, isComplete_super, isComplete_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, getSize, getSize_super, getSize_impl, getFrame, getFrame_super, getFrame_impl, setFrame, setFrame_super, setFrame_impl, setLastFrame, setLastFrame_super, setLastFrame_impl, reset, reset_super, reset_impl, previousFrame, previousFrame_super, previousFrame_impl, paintFrameXY, paintFrameXY_super, paintFrameXY_impl, paintXY, paintXY_super, paintXY_impl, systemWrapper, deltaX, deltaY, deltaZ, basicColorArray, dxArray, dyArray, widthP, animationInterfaceArray, sizeP, y, lastFrameStartTime, displayInfoSingleton, cLEAR_COLOR)
+import SpecialAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createAnimation, createAnimation_super, createAnimation_impl, nextFrame, nextFrame_super, nextFrame_impl, isComplete, isComplete_super, isComplete_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, getSize, getSize_super, getSize_impl, getFrame, getFrame_super, getFrame_impl, setFrame, setFrame_super, setFrame_impl, setLastFrame, setLastFrame_super, setLastFrame_impl, reset, reset_super, reset_impl, previousFrame, previousFrame_super, previousFrame_impl, paintFrameXY, paintFrameXY_super, paintFrameXY_impl, paintXY, paintXY_super, paintXY_impl, systemWrapper, deltaX, deltaY, deltaZ, basicColorArray, dxArray, dyArray, widthP, animationInterfaceArray, sizeP, y, lastFrameStartTime, displayInfoSingleton, cLEAR_COLOR)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.Disp
 import qualified ABSystemWrapper -- org.allbinary.logic.ABSystemWrapper
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified SpecialAnimation
+
+default (Int, Int64, Double)
 
 data TitleAnimation = TitleAnimation
     { header_ :: JavaHeader
@@ -76,6 +80,52 @@ instance Eq TitleAnimation where
 instance JavaObjectClass TitleAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.special.TitleAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SpecialAnimation.SpecialAnimation) a => JavaFieldOf.JFieldOf n TitleAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ABSystemWrapper.ABSystemWrapper)) => JavaFieldOf.JFieldOf "systemWrapper" TitleAnimation a where
+    jfieldOf object = object.systemWrapper
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "deltaX" TitleAnimation a where
+    jfieldOf object = object.deltaX
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "deltaY" TitleAnimation a where
+    jfieldOf object = object.deltaY
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "deltaZ" TitleAnimation a where
+    jfieldOf object = object.deltaZ
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "basicColorArray" TitleAnimation a where
+    jfieldOf object = object.basicColorArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "dxArray" TitleAnimation a where
+    jfieldOf object = object.dxArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "dyArray" TitleAnimation a where
+    jfieldOf object = object.dyArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "widthP" TitleAnimation a where
+    jfieldOf object = object.widthP
+
+instance (a ~ (JavaArray (IndexedAnimation.IndexedAnimation))) => JavaFieldOf.JFieldOf "animationInterfaceArray" TitleAnimation a where
+    jfieldOf object = object.animationInterfaceArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sizeP" TitleAnimation a where
+    jfieldOf object = object.sizeP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" TitleAnimation a where
+    jfieldOf object = object.y
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "lastFrameStartTime" TitleAnimation a where
+    jfieldOf object = object.lastFrameStartTime
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" TitleAnimation a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "cLEAR_COLOR" TitleAnimation a where
+    jfieldOf object = object.cLEAR_COLOR
 
 newRecord_ :: IO TitleAnimation
 newRecord_ = do
@@ -114,17 +164,6 @@ newRecord_ = do
 initFields_ :: TitleAnimation -> IO ()
 initFields_ this = do
     jset this.systemWrapper =<< (ABSystemWrapper.getInstance)
-    jset this.deltaX (0.0)
-    jset this.deltaY (0.0)
-    jset this.deltaZ (0.0)
-    jset this.basicColorArray (javaNull)
-    jset this.dxArray (javaNull)
-    jset this.dyArray (javaNull)
-    jset this.widthP (0)
-    jset this.animationInterfaceArray (javaNull)
-    jset this.sizeP (0)
-    jset this.y (0)
-    jset this.lastFrameStartTime (0)
     jset this.displayInfoSingleton =<< (DisplayInfoSingleton.getInstance)
     jset this.cLEAR_COLOR ((jget ((jio (BasicColorFactory.getInstance))).cLEAR_COLOR))
     pure ()
@@ -132,7 +171,7 @@ initFields_ this = do
 
 createAnimation :: JavaArray (IndexedAnimation.IndexedAnimation) -> JavaArray (BasicColor.BasicColor) -> JavaArray (Int) -> JavaArray (Int) -> Int -> Int -> IO (TitleAnimation)
 createAnimation animationInterfaceArray basicColorArray dxArray dyArray y width = do
-        (new_7 animationInterfaceArray basicColorArray dxArray dyArray y width (javaCast (jio (IndexedAnimationBehavior.new_2 1 250))))
+        (new_7 animationInterfaceArray basicColorArray dxArray dyArray y width (javaCast (jio (IndexedAnimationBehavior.new_2 1 (250 :: Int64)))))
 
 new_7 :: JavaArray (IndexedAnimation.IndexedAnimation) -> JavaArray (BasicColor.BasicColor) -> JavaArray (Int) -> JavaArray (Int) -> Int -> Int -> AnimationBehavior.AnimationBehavior -> IO TitleAnimation
 new_7 animationInterfaceArray basicColorArray dxArray dyArray y width animationBehavior = do
@@ -167,8 +206,8 @@ nextFrame_super object_ = (nextFrame_impl (javaCast object_ :: TitleAnimation))
 nextFrame_impl :: TitleAnimation -> IO (())
 nextFrame_impl this = do
         currentTime <- (ABSystemWrapper.currentTimeMillis ((jget (this).systemWrapper)))
-        let totalTimeElapsed = (currentTime - (jget (this).lastFrameStartTime))
-        let indexedAnimationBehavior = (javaCast (jio (SpecialAnimation.getAnimationBehavior this)) :: IndexedAnimationBehavior.IndexedAnimationBehavior)
+        totalTimeElapsed <- jpure ((currentTime - (jget (this).lastFrameStartTime)))
+        indexedAnimationBehavior <- jpure ((javaCast (jio (SpecialAnimation.getAnimationBehavior this)) :: IndexedAnimationBehavior.IndexedAnimationBehavior))
         when (totalTimeElapsed > (jget (indexedAnimationBehavior).frameDelayTime)) $ do
             Control.Monad.void (TitleAnimation.previousFrame this)
             jset (this).lastFrameStartTime (currentTime)
@@ -186,11 +225,11 @@ isComplete_super object_ = (isComplete_impl (javaCast object_ :: TitleAnimation)
 isComplete_impl :: TitleAnimation -> IO (Bool)
 isComplete_impl this = do
     javaCatchReturn $ do
-        let indexedAnimationBehavior = (javaCast (jio (SpecialAnimation.getAnimationBehavior this)) :: IndexedAnimationBehavior.IndexedAnimationBehavior)
+        indexedAnimationBehavior <- jpure ((javaCast (jio (SpecialAnimation.getAnimationBehavior this)) :: IndexedAnimationBehavior.IndexedAnimationBehavior))
         if ((((jget (indexedAnimationBehavior).loopTotal) == (Prelude.negate 1)) || ((jget (indexedAnimationBehavior).loopIndex) < (jget (indexedAnimationBehavior).loopTotal))) || ((jio (TitleAnimation.getFrame this)) /= 0)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 setSequence :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -271,7 +310,7 @@ reset_super object_ = (reset_impl (javaCast object_ :: TitleAnimation))
 reset_impl :: TitleAnimation -> IO (())
 reset_impl this = do
         Control.Monad.void (TitleAnimation.setLastFrame this)
-        let indexedAnimationBehavior = ((javaCast (jio (SpecialAnimation.getAnimationBehavior this)) :: IndexedAnimationBehavior.IndexedAnimationBehavior))
+        indexedAnimationBehavior <- jpure (((javaCast (jio (SpecialAnimation.getAnimationBehavior this)) :: IndexedAnimationBehavior.IndexedAnimationBehavior)))
         Control.Monad.void (IndexedAnimationBehavior.reset indexedAnimationBehavior)
         pure ()
 
@@ -310,11 +349,11 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: TitleAnimati
 
 paintXY_impl :: TitleAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics ax ay = do
-        x <- newIORef (0 :: Int)
+        x <- newIORef =<< jpure (0 :: Int)
         when ((jget (this).widthP) /= ((-2147483648) :: Int)) $ do
             jset x ((((((jio (DisplayInfoSingleton.getLastWidth ((jget (this).displayInfoSingleton)))) - (jget (this).widthP))) `quot` 2)))
-        deltaX <- newIORef (0 :: Int)
-        deltaY <- newIORef (0 :: Int)
+        deltaX <- newIORef =<< jpure (0 :: Int)
+        deltaY <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (jget (this).sizeP) - 1] $ \index -> javaIteration (pure ()) $ do
             jset deltaX (((jindex ((jget (this).dxArray)) (index)) + (jget x)))
             jset deltaY (((jindex ((jget (this).dyArray)) (index)) + (jget (this).y)))

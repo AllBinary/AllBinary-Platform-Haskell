@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.score
 module BasicHighScoresFactory (module BasicHighScoresFactory, module HighScoresBase) where
 
-import HighScoresBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, fetchHighScores, fetchHighScores_super, fetchHighScores_impl, fetchHighScoresPreload, fetchHighScoresPreload_super, fetchHighScoresPreload_impl, createHighScoresHelper, createHighScoresHelper_super, createHighScoresHelper_impl, loaded, loaded_super, loaded_impl, logUtil, abeClientInformation, highScoresArray, tOP, sCORES, pERSONAL_HIGH_SCORES, fETCH)
+import HighScoresBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, fetchHighScores, fetchHighScores_super, fetchHighScores_impl, fetchHighScoresPreload, fetchHighScoresPreload_super, fetchHighScoresPreload_impl, createHighScoresHelper, createHighScoresHelper_super, createHighScoresHelper_impl, loaded, loaded_super, loaded_impl, logUtil, abeClientInformation, highScoresArray, tOP, sCORES, pERSONAL_HIGH_SCORES, fETCH)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,11 +29,14 @@ import qualified ScoreComparator -- same package or java.lang
 import qualified HighScoresHelper2 -- same package or java.lang
 import qualified HighScoresHelperBaseInterface -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified HighScoresHelperBase -- same package or java.lang
 import qualified GameInfo -- org.allbinary.game.GameInfo
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SoftwareInformation -- org.allbinary.logic.system.SoftwareInformation
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified HighScoresBase
+
+default (Int, Int64, Double)
 
 data BasicHighScoresFactory = BasicHighScoresFactory
     { header_ :: JavaHeader
@@ -57,6 +62,31 @@ instance Eq BasicHighScoresFactory where
 instance JavaObjectClass BasicHighScoresFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.BasicHighScoresFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HighScoresBase.HighScoresBase) a => JavaFieldOf.JFieldOf n BasicHighScoresFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicHighScoresFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" BasicHighScoresFactory a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (JavaArray (HighScores.HighScores))) => JavaFieldOf.JFieldOf "highScoresArray" BasicHighScoresFactory a where
+    jfieldOf object = object.highScoresArray
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOP" BasicHighScoresFactory a where
+    jfieldOf object = object.tOP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCORES" BasicHighScoresFactory a where
+    jfieldOf object = object.sCORES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERSONAL_HIGH_SCORES" BasicHighScoresFactory a where
+    jfieldOf object = object.pERSONAL_HIGH_SCORES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fETCH" BasicHighScoresFactory a where
+    jfieldOf object = object.fETCH
 
 newRecord_ :: IO BasicHighScoresFactory
 newRecord_ = do
@@ -79,7 +109,6 @@ newRecord_ = do
 initFields_ :: BasicHighScoresFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.abeClientInformation (javaNull)
     jset this.highScoresArray ((jnewArray (1) javaNull))
     jset this.tOP ("Top")
     jset this.sCORES ("Scores")
@@ -122,8 +151,8 @@ fetchHighScoresPreload_super object_ a1 a2 a3 = (fetchHighScoresPreload_impl (ja
 
 fetchHighScoresPreload_impl :: BasicHighScoresFactory -> GameInfo.GameInfo -> HighScoresResultsListener.HighScoresResultsListener -> Bool -> IO (())
 fetchHighScoresPreload_impl this gameInfo highScoresResultsListener preload = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget (this).fETCH) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (this).fETCH) e)
             ) $ do
             assignedValue <- (RecordStoreHighScores.getInstance (jget (this).abeClientInformation) gameInfo (jget (this).tOP) (jget (this).pERSONAL_HIGH_SCORES) (jget (this).sCORES) (javaCast (jio (ScoreComparator.new_1 True))))
             jsetIndex ((jget (this).highScoresArray)) (0) (assignedValue)
@@ -146,7 +175,7 @@ loaded :: Int -> IO (Bool)
 loaded index2 = do
     javaCatchReturn $ do
         when (index2 >= 0) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PrintLicenseInitInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified FileFactory -- org.allbinary.logic.io.file.FileFactory
 import qualified PATH_GLOBALS -- org.allbinary.globals.PATH_GLOBALS
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data PrintLicenseInitInfo = PrintLicenseInitInfo
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq PrintLicenseInitInfo where
 instance JavaObjectClass PrintLicenseInitInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.PrintLicenseInitInfo"
 
 pATH :: String
 pATH = "G:\\mnt\\bc\\mydev\\work\\allbinary_src\\licensing\\data\\"
@@ -100,7 +105,7 @@ getLicenseInitInfo_impl :: PrintLicenseInitInfo -> IO (LicenseInitInfo.LicenseIn
 getLicenseInitInfo_impl this = do
     javaCatchReturn $ do
         licenseInitInfoUtil <- (LicenseInitInfoUtil.getInstance)
-        if (jio (FileFactory.isFile ((jio (FileFactory.getInstance))) (jio (LicenseInitInfoUtil.getFilePath licenseInitInfoUtil)))) then do
+        if (jio (FileFactory.isFile ((jio (FileFactory.getInstance_j0))) (jio (LicenseInitInfoUtil.getFilePath licenseInitInfoUtil)))) then do
             javaReturn =<< (LicenseInitInfoUtil.read licenseInitInfoUtil)
         else do
             Control.Monad.void (putStrLn (javaToString ("No Licence File at: " ++ (jio (LicenseInitInfoUtil.getFilePath licenseInitInfoUtil)))))
@@ -115,7 +120,7 @@ printInitInfo_super object_ = (printInitInfo_impl (javaCast object_ :: PrintLice
 
 printInitInfo_impl :: PrintLicenseInitInfo -> IO (())
 printInitInfo_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (putStr (javaToString ("Error: " ++ javaToString e)))
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             ) $ do

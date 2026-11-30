@@ -166,7 +166,7 @@
                                 <argument>../../../../../lib/TrigBaseLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../J2MEUtilJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../lib/BasicMathLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../../AllBinary-Platform-Integrationhaskell/data/json/j2me-jsonHs/src/main/java</argument>
+                                <argument>../../../../../../../AllBinary-Platform-Integrationhaskell/data/json/j2me-jsonHs/src</argument>
                                 <argument>../VectorAnimationJ2MEJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../TempBaseJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../../allbinary_src/LogHsM/src/main/java</argument>

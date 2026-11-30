@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module BottomToTopImageAnimationFactory (module BottomToTopImageAnimationFactory, module BaseImageAnimationFactory) where
 
-import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl)
+import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AnimationBehaviorFactory -- org.allbinary.animation.AnimationBe
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified BaseImageAnimationFactory
 
+default (Int, Int64, Double)
+
 data BottomToTopImageAnimationFactory = BottomToTopImageAnimationFactory
     { header_ :: JavaHeader
     , base :: BaseImageAnimationFactory.BaseImageAnimationFactory
@@ -59,6 +63,10 @@ instance Eq BottomToTopImageAnimationFactory where
 instance JavaObjectClass BottomToTopImageAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.BottomToTopImageAnimationFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseImageAnimationFactory.BaseImageAnimationFactory) a => JavaFieldOf.JFieldOf n BottomToTopImageAnimationFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO BottomToTopImageAnimationFactory
 newRecord_ = do

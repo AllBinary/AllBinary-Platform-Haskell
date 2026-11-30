@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerCollisionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified GameFeatureFactory -- org.allbinary.game.configuration.feature.
 import qualified OpenGLFeatureUtil -- org.allbinary.graphics.opengles.OpenGLFeatureUtil
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data LayerCollisionUtil = LayerCollisionUtil
     { header_ :: JavaHeader
     , collisionProcessor :: IORef (CollisionProcessor.CollisionProcessor)
@@ -56,6 +60,10 @@ instance Eq LayerCollisionUtil where
 instance JavaObjectClass LayerCollisionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.LayerCollisionUtil"
+
+instance (a ~ (CollisionProcessor.CollisionProcessor)) => JavaFieldOf.JFieldOf "collisionProcessor" LayerCollisionUtil a where
+    jfieldOf object = object.collisionProcessor
 
 instance_ :: LayerCollisionUtil
 {-# NOINLINE instance_ #-}
@@ -78,13 +86,12 @@ newRecord_ = do
 
 initFields_ :: LayerCollisionUtil -> IO ()
 initFields_ this = do
-    jset this.collisionProcessor (javaNull)
     pure ()
 
 
 getInstance :: IO (LayerCollisionUtil)
 getInstance = do
-        pure (LayerCollisionUtil.instance_)
+        jpure (LayerCollisionUtil.instance_)
 
 new_ :: IO LayerCollisionUtil
 new_ = do

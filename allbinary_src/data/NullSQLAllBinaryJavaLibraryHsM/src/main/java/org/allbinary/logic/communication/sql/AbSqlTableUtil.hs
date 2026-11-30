@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbSqlTableUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AbSqlTableUtil = AbSqlTableUtil
     { header_ :: JavaHeader
     , tABLE_LABEL :: IORef (String)
@@ -60,6 +64,22 @@ instance Eq AbSqlTableUtil where
 instance JavaObjectClass AbSqlTableUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.AbSqlTableUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tABLE_LABEL" AbSqlTableUtil a where
+    jfieldOf object = object.tABLE_LABEL
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" AbSqlTableUtil a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbSqlTableUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" AbSqlTableUtil a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (SqlStrings.SqlStrings)) => JavaFieldOf.JFieldOf "sqlStrings" AbSqlTableUtil a where
+    jfieldOf object = object.sqlStrings
 
 instance_ :: AbSqlTableUtil
 {-# NOINLINE instance_ #-}
@@ -107,7 +127,7 @@ init_ this = do
 
 getInstance :: IO (AbSqlTableUtil)
 getInstance = do
-        pure (AbSqlTableUtil.instance_)
+        jpure (AbSqlTableUtil.instance_)
 
 
 backupTable :: (JavaObjectClass this_) => this_ -> AbSqlTable.AbSqlTable -> IO (String)
@@ -119,7 +139,7 @@ backupTable_super object_ a1 = (backupTable_impl (javaCast object_ :: AbSqlTable
 backupTable_impl :: AbSqlTableUtil -> AbSqlTable.AbSqlTable -> IO (String)
 backupTable_impl this abSqlTable = do
         tableName <- (AbSqlTable.getTableName abSqlTable)
-        pure ((((jget (this).tABLE_LABEL) ++ tableName) ++ " Backup Failed"))
+        jpure ((((jget (this).tABLE_LABEL) ++ tableName) ++ " Backup Failed"))
 
 
 restoreTable :: (JavaObjectClass this_) => this_ -> AbSqlTable.AbSqlTable -> Portion.Portion -> IO (String)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RelativeRelationship where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified PointFactory -- same package or java.lang
 import qualified GPoint -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
+
+default (Int, Int64, Double)
 
 data RelativeRelationship = RelativeRelationship
     { header_ :: JavaHeader
@@ -56,6 +60,19 @@ instance Eq RelativeRelationship where
 instance JavaObjectClass RelativeRelationship where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.RelativeRelationship"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "typesAllowedList" RelativeRelationship a where
+    jfieldOf object = object.typesAllowedList
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "x" RelativeRelationship a where
+    jfieldOf object = object.x
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" RelativeRelationship a where
+    jfieldOf object = object.y
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "z" RelativeRelationship a where
+    jfieldOf object = object.z
 
 nULL_RELATIVE_RELATIONSHIP :: RelativeRelationship
 {-# NOINLINE nULL_RELATIVE_RELATIONSHIP #-}
@@ -85,10 +102,6 @@ newRecord_ = do
 
 initFields_ :: RelativeRelationship -> IO ()
 initFields_ this = do
-    jset this.typesAllowedList (javaNull)
-    jset this.x (0)
-    jset this.y (0)
-    jset this.z (0)
     pure ()
 
 new_2 :: GPoint.GPoint -> BasicArrayList.BasicArrayList -> IO RelativeRelationship
@@ -118,7 +131,7 @@ getX_super object_ = (getX_impl (javaCast object_ :: RelativeRelationship))
 
 getX_impl :: RelativeRelationship -> IO (Int)
 getX_impl this = do
-        pure ((jget (this).x))
+        jpure ((jget (this).x))
 
 
 getY :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -129,7 +142,7 @@ getY_super object_ = (getY_impl (javaCast object_ :: RelativeRelationship))
 
 getY_impl :: RelativeRelationship -> IO (Int)
 getY_impl this = do
-        pure ((jget (this).y))
+        jpure ((jget (this).y))
 
 
 getZ :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -140,7 +153,7 @@ getZ_super object_ = (getZ_impl (javaCast object_ :: RelativeRelationship))
 
 getZ_impl :: RelativeRelationship -> IO (Int)
 getZ_impl this = do
-        pure ((jget (this).z))
+        jpure ((jget (this).z))
 
 
 getTypesAllowedList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -151,7 +164,7 @@ getTypesAllowedList_super object_ = (getTypesAllowedList_impl (javaCast object_ 
 
 getTypesAllowedList_impl :: RelativeRelationship -> IO (BasicArrayList.BasicArrayList)
 getTypesAllowedList_impl this = do
-        pure ((jget (this).typesAllowedList))
+        jpure ((jget (this).typesAllowedList))
 
 
 setTypesAllowedList :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())

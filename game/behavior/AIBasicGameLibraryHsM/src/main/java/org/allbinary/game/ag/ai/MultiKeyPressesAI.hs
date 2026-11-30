@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai
 module MultiKeyPressesAI (module MultiKeyPressesAI, module KeyPressesAI) where
 
-import KeyPressesAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, update, update_super, update_impl, toggle, toggle_super, toggle_impl, disable, disable_super, disable_impl, enable, enable_super, enable_impl, toggleTimeHelper, gameTickTimeDelayHelper)
+import KeyPressesAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, update, update_super, update_impl, toggle, toggle_super, toggle_impl, disable, disable_super, disable_impl, enable, enable_super, enable_impl, toggleTimeHelper, gameTickTimeDelayHelper)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified KeyPressesAI
 
+default (Int, Int64, Double)
+
 data MultiKeyPressesAI = MultiKeyPressesAI
     { header_ :: JavaHeader
     , base :: KeyPressesAI.KeyPressesAI
@@ -63,6 +67,16 @@ instance Eq MultiKeyPressesAI where
 instance JavaObjectClass MultiKeyPressesAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.MultiKeyPressesAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (KeyPressesAI.KeyPressesAI) a => JavaFieldOf.JFieldOf n MultiKeyPressesAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "toggleTimeHelper" MultiKeyPressesAI a where
+    jfieldOf object = object.toggleTimeHelper
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" MultiKeyPressesAI a where
+    jfieldOf object = object.gameTickTimeDelayHelper
 
 newRecord_ :: IO MultiKeyPressesAI
 newRecord_ = do
@@ -122,18 +136,18 @@ update_super object_ = (update_impl (javaCast object_ :: MultiKeyPressesAI))
 update_impl :: MultiKeyPressesAI -> IO (())
 update_impl this = do
         gameInput <- (KeyPressesAI.getGameInput this)
-        let keys = (jget (this).base.keys)
-        let size = (jlength keys)
+        keys <- jpure ((jget (this).base.keys))
+        size <- jpure ((jlength keys))
         if (jio (KeyPressesAI.isOn this)) then do
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let key = (jindex keys (index))
+                key <- jpure ((jindex keys (index)))
                 when (key /= (Prelude.negate 1)) $ do
-                    Control.Monad.void (GameInput.add gameInput (jio (GameKeyEventFactory.getInstanceForKey ((jget (this).base.base.gameKeyEventFactory)) (javaCast this) key)))
+                    Control.Monad.void (GameInput.add gameInput (jio (GameKeyEventFactory.getInstanceForKey ((jget (JavaFieldOf.jfieldOf @"gameKeyEventFactory" (this)))) (javaCast this) key)))
         else do
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let key = (jindex keys (index))
+                key <- jpure ((jindex keys (index)))
                 when (key /= (Prelude.negate 1)) $ do
-                    Control.Monad.void (GameInput.addForRemoval gameInput (jio (GameKeyEventFactory.getInstanceForKey ((jget (this).base.base.gameKeyEventFactory)) (javaCast this) key)))
+                    Control.Monad.void (GameInput.addForRemoval gameInput (jio (GameKeyEventFactory.getInstanceForKey ((jget (JavaFieldOf.jfieldOf @"gameKeyEventFactory" (this)))) (javaCast this) key)))
         pure ()
 
 

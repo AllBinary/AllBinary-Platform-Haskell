@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ItemInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ItemInfo = ItemInfo
     { header_ :: JavaHeader
@@ -53,6 +57,22 @@ instance Eq ItemInfo where
 instance JavaObjectClass ItemInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.ItemInfo"
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "type_" ItemInfo a where
+    jfieldOf object = object.type_
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "view" ItemInfo a where
+    jfieldOf object = object.view
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "data_" ItemInfo a where
+    jfieldOf object = object.data_
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "creationDate" ItemInfo a where
+    jfieldOf object = object.creationDate
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "lastModified" ItemInfo a where
+    jfieldOf object = object.lastModified
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -74,11 +94,6 @@ newRecord_ = do
 
 initFields_ :: ItemInfo -> IO ()
 initFields_ this = do
-    jset this.type_ (javaNull)
-    jset this.view (javaNull)
-    jset this.data_ (javaNull)
-    jset this.creationDate (javaNull)
-    jset this.lastModified (javaNull)
     pure ()
 
 new_ :: IO ItemInfo

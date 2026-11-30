@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module AllBinaryGameLayer (module AllBinaryGameLayer, module AllBinaryLayer) where
 
-import AllBinaryLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createPaintable, createPaintable_super, createPaintable_impl, set, set_super, set_impl, move, move_super, move_impl, getGameKeyEventList, getGameKeyEventList_super, getGameKeyEventList_impl, processInput, processInput_super, processInput_impl, processTick, processTick_super, processTick_impl, onEvent, onEvent_super, onEvent_impl, onViewPositionChangeEvent, onViewPositionChangeEvent_super, onViewPositionChangeEvent_impl, onChangeEvent, onChangeEvent_super, onChangeEvent_impl, paintFirst, paintFirst_super, paintFirst_impl, paintDebug, paintDebug_super, paintDebug_impl, setWidth, setWidth_super, setWidth_impl, setHeight, setHeight_super, setHeight_impl, commonStrings, basicSetColorUtil, rED, paintable, gameKeyEventList)
+import AllBinaryLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createPaintable, createPaintable_super, createPaintable_impl, set, set_super, set_impl, move, move_super, move_impl, getGameKeyEventList, getGameKeyEventList_super, getGameKeyEventList_impl, processInput, processInput_super, processInput_impl, processTick, processTick_super, processTick_impl, onEvent, onEvent_super, onEvent_impl, onViewPositionChangeEvent, onViewPositionChangeEvent_super, onViewPositionChangeEvent_impl, onChangeEvent, onChangeEvent_super, onChangeEvent_impl, paintFirst, paintFirst_super, paintFirst_impl, paintDebug, paintDebug_super, paintDebug_impl, setWidth, setWidth_super, setWidth_impl, setHeight, setHeight_super, setHeight_impl, commonStrings, basicSetColorUtil, rED, paintable, gameKeyEventList)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified GHC.Float
 import qualified SWTUtil -- same package or java.lang
 import qualified SWTBlackPaintable -- same package or java.lang
 import qualified GameLayerUtil -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified GL -- javax.microedition.khronos.opengles.GL
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Rectangle -- org.allbinary.graphics.Rectangle
@@ -55,6 +58,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified ViewPositionEvent -- org.allbinary.view.event.ViewPositionEvent
 import qualified ViewPositionEventListenerInterface -- org.allbinary.view.event.ViewPositionEventListenerInterface
+
+default (Int, Int64, Double)
 
 -- implements ViewPositionEventListenerInterface
 -- implements OpenGLSurfaceChangedInterface
@@ -80,6 +85,25 @@ instance Eq AllBinaryGameLayer where
 instance JavaObjectClass AllBinaryGameLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AllBinaryGameLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryLayer.AllBinaryLayer) a => JavaFieldOf.JFieldOf n AllBinaryGameLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AllBinaryGameLayer a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" AllBinaryGameLayer a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "rED" AllBinaryGameLayer a where
+    jfieldOf object = object.rED
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "paintable" AllBinaryGameLayer a where
+    jfieldOf object = object.paintable
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "gameKeyEventList" AllBinaryGameLayer a where
+    jfieldOf object = object.gameKeyEventList
 
 newRecord_ :: IO AllBinaryGameLayer
 newRecord_ = do
@@ -171,7 +195,7 @@ getGameKeyEventList_super object_ = (getGameKeyEventList_impl (javaCast object_ 
 
 getGameKeyEventList_impl :: AllBinaryGameLayer -> IO (BasicArrayList.BasicArrayList)
 getGameKeyEventList_impl this = do
-        pure ((jget (this).gameKeyEventList))
+        jpure ((jget (this).gameKeyEventList))
 
 
 -- throws Exception
@@ -221,7 +245,7 @@ onViewPositionChangeEvent_super object_ = (onViewPositionChangeEvent_impl (javaC
 
 onViewPositionChangeEvent_impl :: AllBinaryGameLayer -> IO (())
 onViewPositionChangeEvent_impl this = do
-        Control.Monad.void (AllBinaryGameLayer.onChangeEvent this (jget (this).base.viewPositionEvent))
+        Control.Monad.void (AllBinaryGameLayer.onChangeEvent this (jget (JavaFieldOf.jfieldOf @"viewPositionEvent" (this))))
         pure ()
 
 

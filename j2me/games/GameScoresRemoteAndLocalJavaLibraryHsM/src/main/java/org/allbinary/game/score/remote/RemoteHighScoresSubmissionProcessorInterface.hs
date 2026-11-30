@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RemoteHighScoresSubmissionProcessorInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified RemoteHighScores -- same package or java.lang
 import qualified HighScore -- org.allbinary.game.score.HighScore
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data RemoteHighScoresSubmissionProcessorInterface = RemoteHighScoresSubmissionProcessorInterface
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq RemoteHighScoresSubmissionProcessorInterface where
 instance JavaObjectClass RemoteHighScoresSubmissionProcessorInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.remote.RemoteHighScoresSubmissionProcessorInterface"
 
 fromHeader_ :: JavaHeader -> RemoteHighScoresSubmissionProcessorInterface
 fromHeader_ header = RemoteHighScoresSubmissionProcessorInterface header

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ResourceUtil = ResourceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,10 @@ instance Eq ResourceUtil where
 instance JavaObjectClass ResourceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.resource.ResourceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ResourceUtil a where
+    jfieldOf object = object.logUtil
 
 {-# NOINLINE classLoader #-}
 classLoader = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -94,7 +102,7 @@ initFields_ this = do
 
 getInstance :: IO (ResourceUtil)
 getInstance = do
-        pure (ResourceUtil.instance_)
+        jpure (ResourceUtil.instance_)
 
 new_ :: IO ResourceUtil
 new_ = do
@@ -149,7 +157,7 @@ getResourceAsStream_impl this resource = do
             jset inputStream (assignedValue)
             when ((jget inputStream) == javaNull) $ do
                 javaThrow ((JavaException "Exception" (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Unable to obtain: "))) resource)))))))
-        pure ((jget inputStream))
+        jpure ((jget inputStream))
 
 
 -- throws Exception
@@ -163,12 +171,12 @@ getResourceAsStreamAtStart_impl :: ResourceUtil -> String -> Int -> IO (InputStr
 getResourceAsStreamAtStart_impl this resource startIndex = do
     javaCatchReturn $ do
         commonSeps <- (CommonSeps.getInstance)
-        let index = (jstringIndexOf resource (jget (commonSeps).cOLON) 0)
-        let resourcePath = (Prelude.drop (index + startIndex) resource)
+        index <- jpure ((jstringIndexOf resource (jget (commonSeps).cOLON) 0))
+        resourcePath <- jpure ((Prelude.drop (index + startIndex) resource))
         inputStream <- newIORef =<< (Class.getResourceAsStream ((jio (jobjectGetClass resource))) resourcePath)
         when ((jget inputStream) /= javaNull) $ do
             javaReturn ((jget inputStream))
-        let classLoader = (javaCast (jget ResourceUtil.classLoader) :: ClassLoader.ClassLoader)
+        classLoader <- jpure ((javaCast (jget ResourceUtil.classLoader) :: ClassLoader.ClassLoader))
         assignedValue <- (ClassLoader.getResourceAsStream classLoader resourcePath)
         jset inputStream (assignedValue)
         when ((jget inputStream) /= javaNull) $ do
@@ -177,7 +185,7 @@ getResourceAsStreamAtStart_impl this resource startIndex = do
         jset inputStream (assignedValue)
         when ((jget inputStream) /= javaNull) $ do
             javaReturn ((jget inputStream))
-        pure ((jget inputStream))
+        jpure ((jget inputStream))
 
 
 addResource :: (JavaObjectClass this_) => this_ -> String -> Int -> IO (())

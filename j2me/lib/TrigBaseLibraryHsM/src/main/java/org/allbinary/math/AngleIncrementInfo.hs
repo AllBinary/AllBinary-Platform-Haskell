@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AngleIncrementInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified JsProperty -- jsinterop.annotations.JsProperty
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 
+default (Int, Int64, Double)
+
 data AngleIncrementInfo = AngleIncrementInfo
     { header_ :: JavaHeader
     , angleIncrement :: IORef (Int16)
@@ -63,6 +67,25 @@ instance Eq AngleIncrementInfo where
 instance JavaObjectClass AngleIncrementInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.AngleIncrementInfo"
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "angleIncrement" AngleIncrementInfo a where
+    jfieldOf object = object.angleIncrement
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dOWN_FRAME" AngleIncrementInfo a where
+    jfieldOf object = object.dOWN_FRAME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "uP_FRAME" AngleIncrementInfo a where
+    jfieldOf object = object.uP_FRAME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lEFT_FRAME" AngleIncrementInfo a where
+    jfieldOf object = object.lEFT_FRAME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rIGHT_FRAME" AngleIncrementInfo a where
+    jfieldOf object = object.rIGHT_FRAME
+
+instance (a ~ (FrameUtil.FrameUtil)) => JavaFieldOf.JFieldOf "frameUtil" AngleIncrementInfo a where
+    jfieldOf object = object.frameUtil
 
 iNCREMENT :: String
 iNCREMENT = "Inc: "
@@ -86,11 +109,6 @@ newRecord_ = do
 
 initFields_ :: AngleIncrementInfo -> IO ()
 initFields_ this = do
-    jset this.angleIncrement (0)
-    jset this.dOWN_FRAME (javaNull)
-    jset this.uP_FRAME (javaNull)
-    jset this.lEFT_FRAME (javaNull)
-    jset this.rIGHT_FRAME (javaNull)
     jset this.frameUtil =<< (FrameUtil.getInstance)
     pure ()
 
@@ -106,13 +124,13 @@ init_1 this angleIncrement = do
         jset (this).angleIncrement (angleIncrement)
         angleFactory <- (AngleFactory.getInstance)
         smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
-        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).dOWN))))) `quot` (Prelude.fromIntegral (jget (this).angleIncrement))) :: Int))
+        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).dOWN)))) :: Int) `quot` (Prelude.fromIntegral (jget (this).angleIncrement) :: Int)) :: Int))
         jset (this).dOWN_FRAME (assignedValue)
-        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).uP))))))
+        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).uP)))) :: Int))
         jset (this).uP_FRAME (assignedValue)
-        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).lEFT))))) `quot` (Prelude.fromIntegral (jget (this).angleIncrement))) :: Int))
+        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).lEFT)))) :: Int) `quot` (Prelude.fromIntegral (jget (this).angleIncrement) :: Int)) :: Int))
         jset (this).lEFT_FRAME (assignedValue)
-        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).rIGHT))))) `quot` (Prelude.fromIntegral (jget (this).angleIncrement))) :: Int))
+        assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((Prelude.fromIntegral (jio (NamedAngle.getValue ((jget (angleFactory).rIGHT)))) :: Int) `quot` (Prelude.fromIntegral (jget (this).angleIncrement) :: Int)) :: Int))
         jset (this).rIGHT_FRAME (assignedValue)
         pure ()
 
@@ -125,7 +143,7 @@ getFrameAngle_super object_ a1 = (getFrameAngle_impl (javaCast object_ :: AngleI
 
 getFrameAngle_impl :: AngleIncrementInfo -> Int -> IO (Int)
 getFrameAngle_impl this frame = do
-        (FrameUtil.getFrameAngle ((jget (this).frameUtil)) frame (Prelude.fromIntegral (jget (this).angleIncrement)))
+        (FrameUtil.getFrameAngle ((jget (this).frameUtil)) frame (Prelude.fromIntegral (jget (this).angleIncrement) :: Int))
 
 
 getAngleIncrement :: (JavaObjectClass this_) => this_ -> IO (Int16)
@@ -136,7 +154,7 @@ getAngleIncrement_super object_ = (getAngleIncrement_impl (javaCast object_ :: A
 
 getAngleIncrement_impl :: AngleIncrementInfo -> IO (Int16)
 getAngleIncrement_impl this = do
-        pure ((jget (this).angleIncrement))
+        jpure ((jget (this).angleIncrement))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -159,14 +177,14 @@ getClosestGeneralDirection_super object_ a1 = (getClosestGeneralDirection_impl (
 getClosestGeneralDirection_impl :: AngleIncrementInfo -> Int16 -> IO (Int)
 getClosestGeneralDirection_impl this angle = do
         closestDirection <- newIORef =<< (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 360)
-        when (((jget (this).uP_FRAME) - (Prelude.fromIntegral angle)) < ((jget closestDirection) - (Prelude.fromIntegral angle))) $ do
+        when (((jget (this).uP_FRAME) - (Prelude.fromIntegral angle :: Int)) < ((jget closestDirection) - (Prelude.fromIntegral angle :: Int))) $ do
             jset closestDirection ((jget (this).uP_FRAME))
-        when (((jget (this).dOWN_FRAME) - (Prelude.fromIntegral angle)) < ((jget closestDirection) - (Prelude.fromIntegral angle))) $ do
+        when (((jget (this).dOWN_FRAME) - (Prelude.fromIntegral angle :: Int)) < ((jget closestDirection) - (Prelude.fromIntegral angle :: Int))) $ do
             jset closestDirection ((jget (this).dOWN_FRAME))
-        when (((jget (this).lEFT_FRAME) - (Prelude.fromIntegral angle)) < ((jget closestDirection) - (Prelude.fromIntegral angle))) $ do
+        when (((jget (this).lEFT_FRAME) - (Prelude.fromIntegral angle :: Int)) < ((jget closestDirection) - (Prelude.fromIntegral angle :: Int))) $ do
             jset closestDirection ((jget (this).lEFT_FRAME))
-        when (((jget (this).rIGHT_FRAME) - (Prelude.fromIntegral angle)) < ((jget closestDirection) - (Prelude.fromIntegral angle))) $ do
+        when (((jget (this).rIGHT_FRAME) - (Prelude.fromIntegral angle :: Int)) < ((jget closestDirection) - (Prelude.fromIntegral angle :: Int))) $ do
             jset closestDirection ((jget (this).rIGHT_FRAME))
-        pure ((jget closestDirection))
+        jpure ((jget closestDirection))
 
 

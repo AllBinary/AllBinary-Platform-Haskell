@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageSegmentAnimation (module ImageSegmentAnimation, module ImageAnimation) where
 
-import ImageAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, getStartX, getStartX_super, getStartX_impl, setStartX, setStartX_super, setStartX_impl, getStartY, getStartY_super, getStartY_impl, setStartY, setStartY_super, setStartY_impl, getDrawWidth, getDrawWidth_super, getDrawWidth_impl, setDrawWidth, setDrawWidth_super, setDrawWidth_impl, getDrawHeight, getDrawHeight_super, getDrawHeight_impl, setDrawHeight, setDrawHeight_super, setDrawHeight_impl, startX, startY, drawWidth, drawHeight, circularIndexUtil, sequenceArray)
+import ImageAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, getStartX, getStartX_super, getStartX_impl, setStartX, setStartX_super, setStartX_impl, getStartY, getStartY_super, getStartY_impl, setStartY, setStartY_super, setStartY_impl, getDrawWidth, getDrawWidth_super, getDrawWidth_impl, setDrawWidth, setDrawWidth_super, setDrawWidth_impl, getDrawHeight, getDrawHeight_super, getDrawHeight_impl, setDrawHeight, setDrawHeight_super, setDrawHeight_impl, startX, startY, drawWidth, drawHeight, circularIndexUtil, sequenceArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Image -- javax.microedition.lcdui.Image
 import qualified AnimationBehavior -- org.allbinary.animation.AnimationBehavior
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified ImageAnimation
+
+default (Int, Int64, Double)
 
 data ImageSegmentAnimation = ImageSegmentAnimation
     { header_ :: JavaHeader
@@ -61,6 +65,28 @@ instance Eq ImageSegmentAnimation where
 instance JavaObjectClass ImageSegmentAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageSegmentAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageAnimation.ImageAnimation) a => JavaFieldOf.JFieldOf n ImageSegmentAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "startX" ImageSegmentAnimation a where
+    jfieldOf object = object.startX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "startY" ImageSegmentAnimation a where
+    jfieldOf object = object.startY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "drawWidth" ImageSegmentAnimation a where
+    jfieldOf object = object.drawWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "drawHeight" ImageSegmentAnimation a where
+    jfieldOf object = object.drawHeight
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" ImageSegmentAnimation a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "sequenceArray" ImageSegmentAnimation a where
+    jfieldOf object = object.sequenceArray
 
 newRecord_ :: IO ImageSegmentAnimation
 newRecord_ = do
@@ -94,12 +120,6 @@ newRecord_ = do
 
 initFields_ :: ImageSegmentAnimation -> IO ()
 initFields_ this = do
-    jset this.startX (0)
-    jset this.startY (0)
-    jset this.drawWidth (0)
-    jset this.drawHeight (0)
-    jset this.circularIndexUtil (javaNull)
-    jset this.sequenceArray (javaNull)
     pure ()
 
 new_3 :: Image.Image -> JavaArray (Int) -> AnimationBehavior.AnimationBehavior -> IO ImageSegmentAnimation
@@ -203,7 +223,7 @@ getSequence_super object_ = (getSequence_impl (javaCast object_ :: ImageSegmentA
 
 getSequence_impl :: ImageSegmentAnimation -> IO (JavaArray (Int))
 getSequence_impl this = do
-        pure ((jget (this).sequenceArray))
+        jpure ((jget (this).sequenceArray))
 
 
 paintXY :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> Int -> IO (())
@@ -225,7 +245,7 @@ getStartX_super object_ = (getStartX_impl (javaCast object_ :: ImageSegmentAnima
 
 getStartX_impl :: ImageSegmentAnimation -> IO (Int)
 getStartX_impl this = do
-        pure ((jget (this).startX))
+        jpure ((jget (this).startX))
 
 
 setStartX :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -248,7 +268,7 @@ getStartY_super object_ = (getStartY_impl (javaCast object_ :: ImageSegmentAnima
 
 getStartY_impl :: ImageSegmentAnimation -> IO (Int)
 getStartY_impl this = do
-        pure ((jget (this).startY))
+        jpure ((jget (this).startY))
 
 
 setStartY :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -271,7 +291,7 @@ getDrawWidth_super object_ = (getDrawWidth_impl (javaCast object_ :: ImageSegmen
 
 getDrawWidth_impl :: ImageSegmentAnimation -> IO (Int)
 getDrawWidth_impl this = do
-        pure ((jget (this).drawWidth))
+        jpure ((jget (this).drawWidth))
 
 
 setDrawWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -294,7 +314,7 @@ getDrawHeight_super object_ = (getDrawHeight_impl (javaCast object_ :: ImageSegm
 
 getDrawHeight_impl :: ImageSegmentAnimation -> IO (Int)
 getDrawHeight_impl this = do
-        pure ((jget (this).drawHeight))
+        jpure ((jget (this).drawHeight))
 
 
 setDrawHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())

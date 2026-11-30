@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.time
 module StupidTimer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -29,6 +31,8 @@ import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ThreadObjectUtil -- org.allbinary.thread.ThreadObjectUtil
 
+default (Int, Int64, Double)
+
 data StupidTimer = StupidTimer
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -49,6 +53,19 @@ instance Eq StupidTimer where
 instance JavaObjectClass StupidTimer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.StupidTimer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StupidTimer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" StupidTimer a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (NullUtil.NullUtil)) => JavaFieldOf.JFieldOf "nullUtil" StupidTimer a where
+    jfieldOf object = object.nullUtil
+
+instance (a ~ (ThreadObjectUtil.ThreadObjectUtil)) => JavaFieldOf.JFieldOf "threadObjectUtil" StupidTimer a where
+    jfieldOf object = object.threadObjectUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -97,9 +114,9 @@ visitBool_super object_ a1 = (visitBool_impl (javaCast object_ :: StupidTimer)) 
 
 visitBool_impl :: StupidTimer -> Visitor.Visitor -> IO (Bool)
 visitBool_impl this visitorInterface = do
-        let result = (javaCast (jio (Visitor.visit visitorInterface (jget ((jget (this).nullUtil)).nULL_OBJECT))) :: Bool)
-        let result2 = result
-        pure (result2)
+        result <- jpure ((javaCast (jio (Visitor.visit visitorInterface (jget ((jget (this).nullUtil)).nULL_OBJECT))) :: Bool))
+        result2 <- jpure (result)
+        jpure (result2)
 
 
 -- throws Exception
@@ -111,16 +128,16 @@ visit_super object_ a1 a2 = (visit_impl (javaCast object_ :: StupidTimer)) a1 a2
 
 visit_impl :: StupidTimer -> Visitor.Visitor -> TimeDelayHelper.TimeDelayHelper -> IO (())
 visit_impl this visitorInterface timeDelayHelper = do
-        tookTooLong <- newIORef (False :: Bool)
-        let wAITING_FOR = "Waiting for: "
+        tookTooLong <- newIORef =<< jpure (False :: Bool)
+        wAITING_FOR <- jpure ("Waiting for: ")
         Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) wAITING_FOR))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) visitorInterface))))))) this (jget ((jget (this).commonStrings)).vISIT))
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when (jio (StupidTimer.visitBool this visitorInterface)) $ javaIteration (loop) $ do
+        index <- newIORef =<< jpure (0 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when (jio (StupidTimer.visitBool this visitorInterface)) $ javaIteration (loop) $ do
             when (((jget index) `rem` 10) == 0) $ do
                 Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) wAITING_FOR))) (jget index)))))) this (jget ((jget (this).commonStrings)).vISIT))
             jset index ((jget index) + 1)
             do -- synchronized
-                Control.Monad.void (ThreadObjectUtil.waitObjectFor ((jget (this).threadObjectUtil)) this 1800)
+                Control.Monad.void (ThreadObjectUtil.waitObjectFor ((jget (this).threadObjectUtil)) this (1800 :: Int64))
             when (jio (TimeDelayHelper.isTimeTNT timeDelayHelper)) $ do
                 jset tookTooLong (True)
                 throwIO JavaBreak

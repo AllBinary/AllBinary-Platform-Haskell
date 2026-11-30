@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.tags
 module FileAuthenticationTag (module FileAuthenticationTag, module CustomTagSupport) where
 
-import CustomTagSupport hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setCommand, setCommand_super, setCommand_impl, setUserName, setUserName_super, setUserName_impl, setPassword, setPassword_super, setPassword_impl, setNewPassword, setNewPassword_super, setNewPassword_impl, setRoles, setRoles_super, setRoles_impl, makeSessionValid, makeSessionValid_super, makeSessionValid_impl, getFormData, getFormData_super, getFormData_impl, nextAttempt, nextAttempt_super, nextAttempt_impl, changePassword, changePassword_super, changePassword_impl, invalidateSession, invalidateSession_super, invalidateSession_impl, isSessionOld, isSessionOld_super, isSessionOld_impl, isRarelyUsedSession, isRarelyUsedSession_super, isRarelyUsedSession_impl, isRoleValid, isRoleValid_super, isRoleValid_impl, validRole, validRole_super, validRole_impl, invalidRole, invalidRole_super, invalidRole_impl, isAuthenticationSessionValid, isAuthenticationSessionValid_super, isAuthenticationSessionValid_impl, processIfNewLogin, processIfNewLogin_super, processIfNewLogin_impl, processInvalidation, processInvalidation_super, processInvalidation_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil, attemptsInteger, weblisketSession, request, command, userName, password, newPassword, authenticated, sessionUserName, role, timeout, roles)
+import CustomTagSupport hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setCommand, setCommand_super, setCommand_impl, setUserName, setUserName_super, setUserName_impl, setPassword, setPassword_super, setPassword_impl, setNewPassword, setNewPassword_super, setNewPassword_impl, setRoles, setRoles_super, setRoles_impl, makeSessionValid, makeSessionValid_super, makeSessionValid_impl, getFormData, getFormData_super, getFormData_impl, nextAttempt, nextAttempt_super, nextAttempt_impl, changePassword, changePassword_super, changePassword_impl, invalidateSession, invalidateSession_super, invalidateSession_impl, isSessionOld, isSessionOld_super, isSessionOld_impl, isRarelyUsedSession, isRarelyUsedSession_super, isRarelyUsedSession_impl, isRoleValid, isRoleValid_super, isRoleValid_impl, validRole, validRole_super, validRole_impl, invalidRole, invalidRole_super, invalidRole_impl, isAuthenticationSessionValid, isAuthenticationSessionValid_super, isAuthenticationSessionValid_impl, processIfNewLogin, processIfNewLogin_super, processIfNewLogin_impl, processInvalidation, processInvalidation_super, processInvalidation_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil, attemptsInteger, weblisketSession, request, command, userName, password, newPassword, authenticated, sessionUserName, role, timeout, roles)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,11 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified CustomTagSupport -- tags.CustomTagSupport
+import qualified GLOBALS2 -- org.allbinary.globals.GLOBALS2
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data FileAuthenticationTag = FileAuthenticationTag
     { header_ :: JavaHeader
@@ -84,6 +91,49 @@ instance Eq FileAuthenticationTag where
 instance JavaObjectClass FileAuthenticationTag where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.tags.FileAuthenticationTag"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CustomTagSupport.CustomTagSupport) a => JavaFieldOf.JFieldOf n FileAuthenticationTag a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FileAuthenticationTag a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "attemptsInteger" FileAuthenticationTag a where
+    jfieldOf object = object.attemptsInteger
+
+instance (a ~ (BasicWeblisketSession.BasicWeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" FileAuthenticationTag a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" FileAuthenticationTag a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "command" FileAuthenticationTag a where
+    jfieldOf object = object.command
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" FileAuthenticationTag a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "password" FileAuthenticationTag a where
+    jfieldOf object = object.password
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "newPassword" FileAuthenticationTag a where
+    jfieldOf object = object.newPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "authenticated" FileAuthenticationTag a where
+    jfieldOf object = object.authenticated
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sessionUserName" FileAuthenticationTag a where
+    jfieldOf object = object.sessionUserName
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "role" FileAuthenticationTag a where
+    jfieldOf object = object.role
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeout" FileAuthenticationTag a where
+    jfieldOf object = object.timeout
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "roles" FileAuthenticationTag a where
+    jfieldOf object = object.roles
 
 newRecord_ :: IO FileAuthenticationTag
 newRecord_ = do
@@ -128,18 +178,6 @@ newRecord_ = do
 initFields_ :: FileAuthenticationTag -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.attemptsInteger (javaNull)
-    jset this.weblisketSession (javaNull)
-    jset this.request (javaNull)
-    jset this.command ("")
-    jset this.userName ("")
-    jset this.password ("")
-    jset this.newPassword ("")
-    jset this.authenticated ("")
-    jset this.sessionUserName ("")
-    jset this.role (javaNull)
-    jset this.timeout ("")
-    jset this.roles (javaNull)
     pure ()
 
 new_ :: IO FileAuthenticationTag
@@ -224,7 +262,7 @@ makeSessionValid_super object_ a1 a2 = (makeSessionValid_impl (javaCast object_ 
 
 makeSessionValid_impl :: FileAuthenticationTag -> BasicUserRole.BasicUserRole -> String -> IO (())
 makeSessionValid_impl this storedRole userName = do
-        Control.Monad.void (BasicWeblisketSession.setAuthenticated ((jget (this).weblisketSession)))
+        Control.Monad.void (BasicWeblisketSession.setAuthenticated_j0 ((jget (this).weblisketSession)))
         Control.Monad.void (BasicWeblisketSession.setRole ((jget (this).weblisketSession)) storedRole)
         Control.Monad.void (BasicWeblisketSession.setUserName ((jget (this).weblisketSession)) userName)
         Control.Monad.void (HttpServletRequest.removeAttribute ((jget (this).request)) (WeblisketSessionData.rEMOVABLEUSERNAME))
@@ -278,7 +316,7 @@ changePassword_super object_ = (changePassword_impl (javaCast object_ :: FileAut
 changePassword_impl :: FileAuthenticationTag -> IO (Bool)
 changePassword_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             userName <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLEUSERNAME))
@@ -286,15 +324,15 @@ changePassword_impl this = do
             newPassword <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLENEWPASSWORD))
             newReenteredPassword <- (HttpServletRequest.getParameter ((jget (this).request)) (WeblisketSessionData.rEMOVABLEREENTERNEWPASSWORD))
             when ((Prelude.fromEnum (Prelude.compare newPassword newReenteredPassword) - 1) /= 0) $ do
-                javaReturn (False)
+                javaReturn (False :: Bool)
             installerInfo <- (InstallerInfo.new_)
             when (jio (InstallerInfo.isValid installerInfo userName password)) $ do
                 Control.Monad.void (InstallerInfo.setPassword installerInfo newPassword)
                 Control.Monad.void (InstallerInfo.write installerInfo)
                 Control.Monad.void (BasicWeblisketSession.setUserName ((jget (this).weblisketSession)) userName)
                 Control.Monad.void (BasicWeblisketSession.setPassword ((jget (this).weblisketSession)) newPassword)
-                javaReturn (True)
-            pure (False)
+                javaReturn (True :: Bool)
+            javaReturn (False :: Bool)
 
 
 invalidateSession :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -305,13 +343,14 @@ invalidateSession_super object_ = (invalidateSession_impl (javaCast object_ :: F
 
 invalidateSession_impl :: FileAuthenticationTag -> IO (Int)
 invalidateSession_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "invalidateSession()" e)
-            pure (TagSupport.sKIP_BODY)
+            javaReturn (TagSupport.sKIP_BODY :: Int)
             ) $ do
             Control.Monad.void (BasicWeblisketSession.clear ((jget (this).weblisketSession)))
-            pure ((Prelude.fromIntegral ((TagSupport.eVAL_BODY_INCLUDE)) :: Int))
+            javaReturn ((Prelude.fromIntegral ((TagSupport.eVAL_BODY_INCLUDE)) :: Int) :: Int)
 
 
 -- throws LicensingException
@@ -324,31 +363,31 @@ isSessionOld_super object_ = (isSessionOld_impl (javaCast object_ :: FileAuthent
 isSessionOld_impl :: FileAuthenticationTag -> IO (Bool)
 isSessionOld_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "isSessionOld()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             if ((jget (this).role) /= javaNull) then do
                 timeCreated <- (BasicWeblisketSession.getCreationTime ((jget (this).weblisketSession)))
                 sessionTimout <- (BasicUserRole.getSessionTimeout ((jget (this).role)))
                 calendar <- (Calendar.getInstance)
-                let timeFirst = ((jio (Calendar.getTimeInMillis calendar)) - sessionTimout)
+                timeFirst <- jpure (((jio (Calendar.getTimeInMillis calendar)) - sessionTimout))
                 when (timeFirst > timeCreated) $ do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).aUTHENTICATION))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).aUTHENTICATION))) $ do
                         stringBuffer <- (StringMaker.new_)
                         Control.Monad.void (StringMaker.append stringBuffer "Session Is Old - Timeout: ")
-                        Control.Monad.void (StringMaker.appendlong stringBuffer sessionTimout)
+                        Control.Monad.void (StringMaker.appendlong stringBuffer (sessionTimout))
                         Control.Monad.void (StringMaker.append stringBuffer " Eval: ")
-                        Control.Monad.void (StringMaker.appendlong stringBuffer timeFirst)
+                        Control.Monad.void (StringMaker.appendlong stringBuffer (timeFirst))
                         Control.Monad.void (StringMaker.append stringBuffer " > ")
-                        Control.Monad.void (StringMaker.appendlong stringBuffer timeCreated)
+                        Control.Monad.void (StringMaker.appendlong stringBuffer (timeCreated))
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "isSessionOld()")
                     javaReturn =<< (booleanValue True)
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).aUTHENTICATION))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).aUTHENTICATION))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Role Is Not In Session" this "isSessionOld()")
-            pure ((jio (FileAuthenticationTag.isRarelyUsedSession this)))
+            javaReturn ((jio (FileAuthenticationTag.isRarelyUsedSession this)) :: Bool)
 
 
 isRarelyUsedSession :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -364,20 +403,20 @@ isRarelyUsedSession_impl this = do
             lastAccess <- (BasicWeblisketSession.getLastAccessedTime ((jget (this).weblisketSession)))
             timePassed <- (BasicUserRole.getSessionInactivityTimeout ((jget (this).role)))
             calendar <- (Calendar.getInstance)
-            let timeFirst = ((jio (Calendar.getTimeInMillis calendar)) - lastAccess)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).aUTHENTICATION))) $ do
+            timeFirst <- jpure (((jio (Calendar.getTimeInMillis calendar)) - lastAccess))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).aUTHENTICATION))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Session Is Rarely Used - Timeout: ")
-                Control.Monad.void (StringMaker.appendlong stringBuffer lastAccess)
+                Control.Monad.void (StringMaker.appendlong stringBuffer (lastAccess))
                 Control.Monad.void (StringMaker.append stringBuffer " Eval: ")
-                Control.Monad.void (StringMaker.appendlong stringBuffer timeFirst)
+                Control.Monad.void (StringMaker.appendlong stringBuffer (timeFirst))
                 Control.Monad.void (StringMaker.append stringBuffer " > ")
-                Control.Monad.void (StringMaker.appendlong stringBuffer timePassed)
+                Control.Monad.void (StringMaker.appendlong stringBuffer (timePassed))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "isRarelyUsedSession()")
         else do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).aUTHENTICATION))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).aUTHENTICATION))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Role Is Not In Session" this "isRarelyUsedSession()")
-        pure (False)
+        jpure (False)
 
 
 -- throws LicensingException
@@ -389,13 +428,14 @@ isRoleValid_super object_ = (isRoleValid_impl (javaCast object_ :: FileAuthentic
 
 isRoleValid_impl :: FileAuthenticationTag -> IO (Bool)
 isRoleValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "isRoleValid()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (FileAuthenticationTag.makeSessionValid this (jget ((jio (BasicUserRoleFactory.getInstance))).iNSTALLER) (jget this.userName))
-            (booleanValue True)
+            javaReturn =<< (booleanValue True)
 
 
 -- throws LicensingException
@@ -407,15 +447,16 @@ validRole_super object_ = (validRole_impl (javaCast object_ :: FileAuthenticatio
 
 validRole_impl :: FileAuthenticationTag -> IO (String)
 validRole_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to set valid role"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to set valid role")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "validRole()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Trying New login<p>")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 -- throws LicensingException
@@ -427,17 +468,18 @@ invalidRole_super object_ = (invalidRole_impl (javaCast object_ :: FileAuthentic
 
 invalidRole_impl :: FileAuthenticationTag -> IO (String)
 invalidRole_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to set role invalid"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to set role invalid")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "invalidRole()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
-            Control.Monad.void (BasicWeblisketSession.setAuthenticated_1 ((jget (this).weblisketSession)) False)
+            Control.Monad.void (BasicWeblisketSession.setAuthenticated_j1 ((jget (this).weblisketSession)) False)
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Sorry your username and password is invalid on this page.")
             Control.Monad.void (StringMaker.append stringBuffer "Trying New login<p>")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 -- throws LicensingException
@@ -450,19 +492,19 @@ isAuthenticationSessionValid_super object_ = (isAuthenticationSessionValid_impl 
 isAuthenticationSessionValid_impl :: FileAuthenticationTag -> IO (Bool)
 isAuthenticationSessionValid_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "isAuthenticationSessionValid()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             when (jio (BooleanUtil.getFromString ((jio (BooleanUtil.getInstance))) (jget (this).authenticated))) $ do
                 size <- (BasicArrayList.size ((jget (this).roles)))
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    let mustBeOfRole = (javaCast (jio (BasicArrayList.get ((jget (this).roles)) index)) :: BasicUserRole.BasicUserRole)
+                    mustBeOfRole <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).roles)) index)) :: BasicUserRole.BasicUserRole))
                     when (((jget (this).sessionUserName) /= javaNull) && (jio (BasicUserRole.equals ((jget (this).role)) mustBeOfRole))) $ do
                         javaReturn =<< (booleanValue True)
                 javaReturn =<< (booleanValue False)
-            (booleanValue False)
+            javaReturn =<< (booleanValue False)
 
 
 -- throws LicensingException
@@ -475,27 +517,27 @@ processIfNewLogin_super object_ = (processIfNewLogin_impl (javaCast object_ :: F
 processIfNewLogin_impl :: FileAuthenticationTag -> IO (Bool)
 processIfNewLogin_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "processIfNewLogin()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Starting for User: " ++ (jget (this).userName)) ++ " Attempt: ") ++ javaToString (jio (BasicWeblisketSession.getAttempts ((jget (this).weblisketSession))))) this "processIfNewLogin()")
             when (((((jget (this).userName) /= javaNull) && ((Prelude.fromEnum (Prelude.compare (jget (this).userName) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) - 1) /= 0)) && ((jget (this).password) /= javaNull)) && ((Prelude.fromEnum (Prelude.compare (jget (this).password) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) - 1) /= 0)) $ do
-                login <- newIORef ("")
+                login <- newIORef =<< jpure ("")
                 installerInfo <- (InstallerInfo.new_)
                 if (jio (InstallerInfo.isValid installerInfo (jget (this).userName) (jget (this).password))) then do
-                    jset login ((jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).lOGINSUCCESS))
+                    jset login (GLOBALS2.lOGINSUCCESS)
                 else do
-                    jset login ((jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).lOGINFAILED))
-                when ((Prelude.fromEnum (Prelude.compare (jget login) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).lOGINSUCCESS)) - 1) == 0) $ do
+                    jset login (GLOBALS2.lOGINFAILED)
+                when ((Prelude.fromEnum (Prelude.compare (jget login) (GLOBALS2.lOGINSUCCESS)) - 1) == 0) $ do
                     Control.Monad.void (BasicWeblisketSession.setAttempts ((jget (this).weblisketSession)) (Prelude.fromIntegral (0) :: Int))
                     javaReturn =<< (booleanValue True)
                 Control.Monad.void (FileAuthenticationTag.nextAttempt this)
                 javaReturn =<< (booleanValue False)
             Control.Monad.void (FileAuthenticationTag.nextAttempt this)
-            (booleanValue False)
+            javaReturn =<< (booleanValue False)
 
 
 -- throws LicensingException
@@ -508,17 +550,17 @@ processInvalidation_super object_ = (processInvalidation_impl (javaCast object_ 
 processInvalidation_impl :: FileAuthenticationTag -> IO (Bool)
 processInvalidation_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "isSetToInvalidate()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             when (jio (BooleanUtil.getFromString ((jio (BooleanUtil.getInstance))) (jget (this).timeout))) $ do
                 Control.Monad.void (FileAuthenticationTag.invalidateSession this)
                 javaReturn =<< (booleanValue True)
             do
                 Control.Monad.void (BasicWeblisketSession.setTimeout ((jget (this).weblisketSession)) (jget ((jio (BooleanFactory.getInstance))).tRUE_STRING))
-                (booleanValue False)
+                javaReturn =<< (booleanValue False)
 
 
 -- throws JspTagException
@@ -531,80 +573,80 @@ doStartTag_super object_ = (doStartTag_impl (javaCast object_ :: FileAuthenticat
 doStartTag_impl :: FileAuthenticationTag -> IO (Int)
 doStartTag_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (AbResponseHandler.sendJspTagLicensingRedirect (jget (this).base.pageContext) e)
-            pure (sKIP_BODY)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (AbResponseHandler.sendJspTagLicensingRedirect (jget (this).base.pageContext) (javaCast e))
+            javaReturn (sKIP_BODY :: Int)
             ) $ do
             stringUtil <- (StringUtil.getInstance)
-            jset (this).request ((javaCast (jio (getRequest ((jget this.base.pageContext)))) :: HttpServletRequest.HttpServletRequest))
+            jset (this).request ((javaCast (jio (pageContext.getRequest)) :: HttpServletRequest.HttpServletRequest))
             assignedValue <- (BasicWeblisketSession.new_1 (jget this.base.pageContext))
             jset (this).weblisketSession (assignedValue)
             Control.Monad.void (FileAuthenticationTag.getFormData this)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Started" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
             when ((jget (this).command) /= javaNull) $ do
-                if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).cHANGEPASSWORD)) - 1) == 0) then do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.cHANGEPASSWORD)) - 1) == 0) then do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Change Password" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
                     if (Prelude.not (jio (FileAuthenticationTag.changePassword this))) then do
-                        Control.Monad.void (print ((jio (getOut ((jget this.base.pageContext))))) "Password Change Attempt Failed.<p>")
-                        javaReturn (eVAL_BODY_INCLUDE)
+                        Control.Monad.void (pageContext.print ((jio (pageContext.getOut))) "Password Change Attempt Failed.<p>")
+                        javaReturn (eVAL_BODY_INCLUDE :: Int)
                     else do
-                        Control.Monad.void (print ((jio (getOut ((jget this.base.pageContext))))) "Password Changed Successfully.<p>")
-                        javaReturn (sKIP_BODY)
+                        Control.Monad.void (pageContext.print ((jio (pageContext.getOut))) "Password Changed Successfully.<p>")
+                        javaReturn (sKIP_BODY :: Int)
                 else if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (WeblisketSessionData.iNVALIDATESESSION)) - 1) == 0) then do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "INVALIDATESESSION" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
                     javaReturn =<< (FileAuthenticationTag.invalidateSession this)
                 else do
                     when (jio (FileAuthenticationTag.isSessionOld this)) $ do
                         if (jio (FileAuthenticationTag.processInvalidation this)) then do
-                            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Processing Invalidation" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
-                            Control.Monad.void (print ((jio (getOut ((jget this.base.pageContext))))) "Please login again.<p>")
-                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
-                                javaReturn (TagSupport.sKIP_BODY)
+                            Control.Monad.void (pageContext.print ((jio (pageContext.getOut))) "Please login again.<p>")
+                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
+                                javaReturn (TagSupport.sKIP_BODY :: Int)
                             else do
-                                javaReturn (TagSupport.eVAL_BODY_INCLUDE)
+                                javaReturn (TagSupport.eVAL_BODY_INCLUDE :: Int)
                         else do
-                            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Preparing session for invalidation" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
-                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
-                                javaReturn (TagSupport.sKIP_BODY)
+                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
+                                javaReturn (TagSupport.sKIP_BODY :: Int)
                             else do
-                                javaReturn (TagSupport.eVAL_BODY_INCLUDE)
+                                javaReturn (TagSupport.eVAL_BODY_INCLUDE :: Int)
                     when (((((((jget (this).userName) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jget (this).userName) (jget (stringUtil).eMPTY_STRING)) - 1) == 0))) && ((((jget (this).password) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jget (this).password) (jget (stringUtil).eMPTY_STRING)) - 1) == 0)))) && ((jget (this).roles) /= javaNull)) && (jio (FileAuthenticationTag.isAuthenticationSessionValid this))) $ do
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Authenticated session is valid" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
-                        if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
-                            javaReturn (TagSupport.eVAL_BODY_INCLUDE)
+                        if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
+                            javaReturn (TagSupport.eVAL_BODY_INCLUDE :: Int)
                         else do
-                            javaReturn (TagSupport.sKIP_BODY)
+                            javaReturn (TagSupport.sKIP_BODY :: Int)
                     if ((((jget (this).userName) /= javaNull) && ((jget (this).password) /= javaNull)) && (jio (FileAuthenticationTag.processIfNewLogin this))) then do
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Processing new login." this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
                         if (jio (FileAuthenticationTag.isRoleValid this)) then do
-                            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Role is valid - Processing new login" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
-                            Control.Monad.void (print ((jio (getOut ((jget this.base.pageContext))))) (jio (FileAuthenticationTag.validRole this)))
-                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
-                                javaReturn (eVAL_BODY_INCLUDE)
+                            Control.Monad.void (pageContext.print ((jio (pageContext.getOut))) (jio (FileAuthenticationTag.validRole this)))
+                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
+                                javaReturn (eVAL_BODY_INCLUDE :: Int)
                             else do
-                                javaReturn (sKIP_BODY)
+                                javaReturn (sKIP_BODY :: Int)
                         else do
-                            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Role is not valid - Processing new login" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
-                            Control.Monad.void (print ((jio (getOut ((jget this.base.pageContext))))) (jio (FileAuthenticationTag.invalidRole this)))
-                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
-                                javaReturn (sKIP_BODY)
+                            Control.Monad.void (pageContext.print ((jio (pageContext.getOut))) (jio (FileAuthenticationTag.invalidRole this)))
+                            if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
+                                javaReturn (sKIP_BODY :: Int)
                             else do
-                                javaReturn (eVAL_BODY_INCLUDE)
+                                javaReturn (eVAL_BODY_INCLUDE :: Int)
                     else do
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Invalid Login" this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
                         when (((((jget (this).userName) /= javaNull) && ((Prelude.fromEnum (Prelude.compare (jget (this).userName) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) - 1) /= 0)) && ((jget (this).password) /= javaNull)) && ((Prelude.fromEnum (Prelude.compare (jget (this).password) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) - 1) /= 0)) $ do
-                            Control.Monad.void (print ((jio (getOut ((jget this.base.pageContext))))) "Sorry your username and/or password is invalid.<p>")
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                            Control.Monad.void (pageContext.print ((jio (pageContext.getOut))) "Sorry your username and/or password is invalid.<p>")
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                         stringBuffer <- (StringMaker.new_)
                         Control.Monad.void (StringMaker.append stringBuffer "Major authentication error - userName: ")
                         Control.Monad.void (StringMaker.append stringBuffer (jget (this).userName))
@@ -613,10 +655,10 @@ doStartTag_impl this = do
                         Control.Monad.void (StringMaker.append stringBuffer " Command: ")
                         Control.Monad.void (StringMaker.append stringBuffer (jget (this).command))
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.tagStrings)).dO_START_TAG))
-                    if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
-                        javaReturn (TagSupport.sKIP_BODY)
+                    if ((Prelude.fromEnum (Prelude.compare (jget (this).command) (GLOBALS2.pROCESSBODYIFAUTHENTICATED)) - 1) == 0) then do
+                        javaReturn (TagSupport.sKIP_BODY :: Int)
                     else do
-                        javaReturn (TagSupport.eVAL_BODY_INCLUDE)
-            pure (sKIP_BODY)
+                        javaReturn (TagSupport.eVAL_BODY_INCLUDE :: Int)
+            javaReturn (sKIP_BODY :: Int)
 
 

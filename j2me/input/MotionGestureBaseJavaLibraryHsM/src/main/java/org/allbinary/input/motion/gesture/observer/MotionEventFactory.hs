@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionEventFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified TouchMotionGestureFactory -- org.allbinary.input.motion.gesture
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified AllBinaryEventObjectFactoryInterface -- org.allbinary.logic.util.event.AllBinaryEventObjectFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements AllBinaryEventObjectFactoryInterface
 data MotionEventFactory = MotionEventFactory
     { header_ :: JavaHeader
@@ -59,6 +63,13 @@ instance Eq MotionEventFactory where
 instance JavaObjectClass MotionEventFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.observer.MotionEventFactory"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "source" MotionEventFactory a where
+    jfieldOf object = object.source
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" MotionEventFactory a where
+    jfieldOf object = object.id
 
 index :: IORef (Int)
 {-# NOINLINE index #-}
@@ -83,8 +94,6 @@ newRecord_ = do
 
 initFields_ :: MotionEventFactory -> IO ()
 initFields_ this = do
-    jset this.source (javaNull)
-    jset this.id (0)
     pure ()
 
 new_2 :: (JavaObjectClass o1) => o1 -> Int -> IO MotionEventFactory

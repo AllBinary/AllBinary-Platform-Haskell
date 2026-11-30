@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -52,6 +54,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data InputAutomationModuleConfiguration = InputAutomationModuleConfiguration
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -73,6 +77,22 @@ instance Eq InputAutomationModuleConfiguration where
 instance JavaObjectClass InputAutomationModuleConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationModuleConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationModuleConfiguration a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "className" InputAutomationModuleConfiguration a where
+    jfieldOf object = object.className
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" InputAutomationModuleConfiguration a where
+    jfieldOf object = object.name
+
+instance (a ~ (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface)) => JavaFieldOf.JFieldOf "inputAutomationModuleInterface" InputAutomationModuleConfiguration a where
+    jfieldOf object = object.inputAutomationModuleInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,8 +110,8 @@ newRecord_ = do
     inputAutomationModuleInterface <- newIORef javaNull
     let this = InputAutomationModuleConfiguration header_ logUtil commonStrings className name inputAutomationModuleInterface
     jregisterLevel header_ this
-    jregisterMethod header_ "init" (\() -> init_impl this)
-    jregisterMethod header_ "init_1" (\() -> init_1_impl this)
+    jregisterMethod header_ "init_Method" (\() -> init_Method_j2_impl this)
+    jregisterMethod header_ "init_Method_1" (\() -> init_Method_j1_impl this)
     jregisterMethod header_ "toDomNode" (\() -> toDomNode_impl this)
     jregisterMethod header_ "getName" (\() -> getName_impl this)
     jregisterMethod header_ "setName" (\() -> setName_impl this)
@@ -105,9 +125,6 @@ initFields_ :: InputAutomationModuleConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.className ("")
-    jset this.name ("")
-    jset this.inputAutomationModuleInterface (javaNull)
     pure ()
 
 new_ :: IO InputAutomationModuleConfiguration
@@ -131,7 +148,7 @@ new_2 abeClientInformation node = do
 init_2 :: InputAutomationModuleConfiguration -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO ()
 init_2 this abeClientInformation node = do
         initFields_ this
-        Control.Monad.void (InputAutomationModuleConfiguration.init this abeClientInformation node)
+        Control.Monad.void (InputAutomationModuleConfiguration.init_Method_j2 this abeClientInformation node)
         pure ()
 
 new_3 :: AbeClientInformationInterface.AbeClientInformationInterface -> String -> String -> IO InputAutomationModuleConfiguration
@@ -145,7 +162,7 @@ init_3 this abeClientInformation name className = do
         initFields_ this
         Control.Monad.void (InputAutomationModuleConfiguration.setName this name)
         Control.Monad.void (InputAutomationModuleConfiguration.setClassName this className)
-        Control.Monad.void (InputAutomationModuleConfiguration.init_1 this abeClientInformation)
+        Control.Monad.void (InputAutomationModuleConfiguration.init_Method_j1 this abeClientInformation)
         pure ()
 
 new_1 :: InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface -> IO InputAutomationModuleConfiguration
@@ -163,20 +180,20 @@ init_1 this inputAutomationModuleInterface = do
 
 
 -- throws Exception
-init :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO (())
-init object_ a1 a2 = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: InputAutomationModuleConfiguration))) () a1 a2
+init_Method_j2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO (())
+init_Method_j2 object_ a1 a2 = jmethod object_ "init_Method" (\() -> (init_Method_j2_impl (javaCast object_ :: InputAutomationModuleConfiguration))) () a1 a2
 
-init_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO (())
-init_super object_ a1 a2 = (init_impl (javaCast object_ :: InputAutomationModuleConfiguration)) a1 a2
+init_Method_j2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO (())
+init_Method_j2_super object_ a1 a2 = (init_Method_j2_impl (javaCast object_ :: InputAutomationModuleConfiguration)) a1 a2
 
-init_impl :: InputAutomationModuleConfiguration -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO (())
-init_impl this abeClientInformation node = do
+init_Method_j2_impl :: InputAutomationModuleConfiguration -> AbeClientInformationInterface.AbeClientInformationInterface -> Node.Node -> IO (())
+init_Method_j2_impl this abeClientInformation node = do
         nodeList <- (Node.getChildNodes node)
         if (nodeList /= javaNull) then do
             classNameNode <- (DomSearchHelper.getNode (DynamicObjectData.nAME) nodeList)
             if (classNameNode /= javaNull) then do
-                Control.Monad.void (InputAutomationModuleConfiguration.setClassName this (jio (DomNodeHelper.getTextNodeValue classNameNode)))
-                Control.Monad.void (InputAutomationModuleConfiguration.init_1 this abeClientInformation)
+                Control.Monad.void (InputAutomationModuleConfiguration.setClassName this (jio (DomNodeHelper.getTextNodeValue_j1 classNameNode)))
+                Control.Monad.void (InputAutomationModuleConfiguration.init_Method_j1 this abeClientInformation)
             else do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Class Node Null" this (jget ((jget (this).commonStrings)).iNIT))
         else do
@@ -184,22 +201,30 @@ init_impl this abeClientInformation node = do
         pure ()
 
 
-init_1 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
-init_1 object_ a1 = jmethod object_ "init_1" (\() -> (init_1_impl (javaCast object_ :: InputAutomationModuleConfiguration))) () a1
+init_Method_j1 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
+init_Method_j1 object_ a1 = jmethod object_ "init_Method_1" (\() -> (init_Method_j1_impl (javaCast object_ :: InputAutomationModuleConfiguration))) () a1
 
-init_1_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
-init_1_super object_ a1 = (init_1_impl (javaCast object_ :: InputAutomationModuleConfiguration)) a1
+init_Method_j1_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
+init_Method_j1_super object_ a1 = (init_Method_j1_impl (javaCast object_ :: InputAutomationModuleConfiguration)) a1
 
-init_1_impl :: InputAutomationModuleConfiguration -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
-init_1_impl this abeClientInformation = do
-        handle (\(e :: JavaException) -> do
+init_Method_j1_impl :: InputAutomationModuleConfiguration -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
+init_Method_j1_impl this abeClientInformation = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget this.commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e)
             javaThrow ((JavaException "RuntimeException" ""))
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Name: " ++ (jio (InputAutomationModuleConfiguration.getName this))) this (jget ((jget (this).commonStrings)).iNIT))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("ClassName: " ++ (jget this.className)) this (jget ((jget (this).commonStrings)).iNIT))
-            Control.Monad.void (InputAutomationModuleConfiguration.setInputAutomationModuleInterface this (javaCast (jio (AbeFactory.getInstance_2 ((jio (AbeFactory.getInstance ((jio (AbeFactory.getInstance)))))) abeClientInformation (jio (InputAutomationModuleConfiguration.getClassName this)))) :: InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))
+            Control.Monad.void (InputAutomationModuleConfiguration.setInputAutomationModuleInterface this (javaCast (jio (AbeFactory.getInstance_j2 ((jio (AbeFactory.getInstance_j0 ((jio (AbeFactory.getInstance_j0)))))) abeClientInformation (jio (InputAutomationModuleConfiguration.getClassName this)))) :: InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))
         pure ()
+
+-- The Java overloads of init_Method by their parameter count
+class JArity_InputAutomationModuleConfiguration_init_Method f_ where
+    init_Method :: f_
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (Node.Node), r_ ~ (())) => JArity_InputAutomationModuleConfiguration_init_Method (this_ -> a1 -> a2 -> IO r_) where
+    init_Method = init_Method_j2
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), r_ ~ (())) => JArity_InputAutomationModuleConfiguration_init_Method (this_ -> a1 -> IO r_) where
+    init_Method = init_Method_j1
 
 
 -- throws Exception
@@ -214,7 +239,7 @@ toDomNode_impl this document = do
         node <- (Document.createElement document (jget InputAutomationModuleData.nAME))
         classNameNode <- (ModDomHelper.createTextNode document (DynamicObjectData.nAME) (jio (InputAutomationModuleConfiguration.getClassName this)))
         Control.Monad.void (Node.appendChild node classNameNode)
-        pure (node)
+        jpure (node)
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -225,7 +250,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: InputAutomationModule
 
 getName_impl :: InputAutomationModuleConfiguration -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -249,7 +274,7 @@ getClassName_super object_ = (getClassName_impl (javaCast object_ :: InputAutoma
 
 getClassName_impl :: InputAutomationModuleConfiguration -> IO (String)
 getClassName_impl this = do
-        pure ((jget (this).className))
+        jpure ((jget (this).className))
 
 
 setClassName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -273,7 +298,7 @@ getInputAutomationModuleInterface_super object_ = (getInputAutomationModuleInter
 
 getInputAutomationModuleInterface_impl :: InputAutomationModuleConfiguration -> IO (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface)
 getInputAutomationModuleInterface_impl this = do
-        pure ((jget (this).inputAutomationModuleInterface))
+        jpure ((jget (this).inputAutomationModuleInterface))
 
 
 setInputAutomationModuleInterface :: (JavaObjectClass this_) => this_ -> InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface -> IO (())

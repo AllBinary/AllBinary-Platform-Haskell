@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.form.item.validation
 module TextItemNumberVisitor (module TextItemNumberVisitor, module Visitor) where
 
-import Visitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, visit, visit_super, visit_impl, logUtil)
+import Visitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, visit, visit_super, visit_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data TextItemNumberVisitor = TextItemNumberVisitor
     { header_ :: JavaHeader
     , base :: Visitor.Visitor
@@ -58,6 +62,13 @@ instance Eq TextItemNumberVisitor where
 instance JavaObjectClass TextItemNumberVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.validation.TextItemNumberVisitor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Visitor.Visitor) a => JavaFieldOf.JFieldOf n TextItemNumberVisitor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TextItemNumberVisitor a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO TextItemNumberVisitor
 newRecord_ = do
@@ -98,13 +109,13 @@ visit_impl :: TextItemNumberVisitor -> JavaObject -> IO (Any.Any)
 visit_impl this anyTypeObject_ = do
     let anyType = jtoObject anyTypeObject_
     javaCatchReturn $ do
-        let value = (javaCast anyType :: String)
+        value <- jpure ((javaCast anyType :: String))
         if ((Prelude.length value) < 2) then do
             stringValidationUtil <- (StringValidationUtil.getInstance)
             if (jio (StringValidationUtil.isNumber stringValidationUtil value)) then do
                 javaReturn ((jtoObject (jget ((jio (BooleanFactory.getInstance))).tRUE)))
             else do
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     commonStrings <- (CommonStrings.getInstance)
                     Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).vISIT) e)
                     ) $ do

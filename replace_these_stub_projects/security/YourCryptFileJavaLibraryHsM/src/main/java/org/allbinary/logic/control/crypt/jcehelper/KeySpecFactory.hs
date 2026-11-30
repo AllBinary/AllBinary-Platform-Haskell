@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module KeySpecFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified KeySpec -- java.security.spec.KeySpec
+
+default (Int, Int64, Double)
 
 data KeySpecFactory = KeySpecFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq KeySpecFactory where
 instance JavaObjectClass KeySpecFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.crypt.jcehelper.KeySpecFactory"
 
 dES :: String
 dES = "DES"
@@ -88,6 +93,6 @@ init_ this = do
 
 getInstance :: String -> JavaArray (Int8) -> IO (KeySpec.KeySpec)
 getInstance algorithm keyData = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

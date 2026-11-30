@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module MathData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data MathData = MathData
     { header_ :: JavaHeader
@@ -56,6 +60,25 @@ instance Eq MathData where
 instance JavaObjectClass MathData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.MathData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUALS" MathData a where
+    jfieldOf object = object.eQUALS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLUS" MathData a where
+    jfieldOf object = object.pLUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gREATER_THAN" MathData a where
+    jfieldOf object = object.gREATER_THAN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mINUS" MathData a where
+    jfieldOf object = object.mINUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dIVIDE" MathData a where
+    jfieldOf object = object.dIVIDE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mULTIPLY" MathData a where
+    jfieldOf object = object.mULTIPLY
 
 instance_ :: MathData
 {-# NOINLINE instance_ #-}
@@ -82,18 +105,14 @@ newRecord_ = do
 
 initFields_ :: MathData -> IO ()
 initFields_ this = do
-    jset this.eQUALS (javaNull)
     jset this.pLUS ("+")
     jset this.gREATER_THAN (">")
-    jset this.mINUS (javaNull)
-    jset this.dIVIDE (javaNull)
-    jset this.mULTIPLY (javaNull)
     pure ()
 
 
 getInstance :: IO (MathData)
 getInstance = do
-        pure (MathData.instance_)
+        jpure (MathData.instance_)
 
 new_ :: IO MathData
 new_ = do

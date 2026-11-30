@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic.notification
 module NoGameGameNotificationHud (module NoGameGameNotificationHud, module GameNotificationHud) where
 
-import GameNotificationHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9)
+import GameNotificationHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicHudFactory -- org.allbinary.game.graphics.hud.BasicHudFact
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified GameNotificationHud
 
+default (Int, Int64, Double)
+
 data NoGameGameNotificationHud = NoGameGameNotificationHud
     { header_ :: JavaHeader
     , base :: GameNotificationHud.GameNotificationHud
@@ -54,6 +58,10 @@ instance Eq NoGameGameNotificationHud where
 instance JavaObjectClass NoGameGameNotificationHud where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.notification.NoGameGameNotificationHud"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameNotificationHud.GameNotificationHud) a => JavaFieldOf.JFieldOf n NoGameGameNotificationHud a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO NoGameGameNotificationHud
 newRecord_ = do
@@ -78,8 +86,8 @@ init_ this = do
         GameNotificationHud.init_4 this.base (jget ((jio (BasicHudFactory.getInstance))).tOPCENTER) (jget ((jio (BasicHudFactory.getInstance))).hORIZONTAL) (2) (jget ((jio (BasicColorFactory.getInstance))).rED)
         initFields_ this
         pure () -- super(...) is in the record above
-        jset (this).base.base.updateMaxWidth (40)
-        jset (this).base.base.updateMaxHeight (14)
+        jset (JavaFieldOf.jfieldOf @"updateMaxWidth" (this)) (40)
+        jset (JavaFieldOf.jfieldOf @"updateMaxHeight" (this)) (14)
         pure ()
 
 

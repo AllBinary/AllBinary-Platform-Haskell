@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicDecimal where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ScaleFactorFactory -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data BasicDecimal = BasicDecimal
     { header_ :: JavaHeader
@@ -53,10 +57,23 @@ instance Eq BasicDecimal where
 instance JavaObjectClass BasicDecimal where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.BasicDecimal"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "units" BasicDecimal a where
+    jfieldOf object = object.units
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "scaled" BasicDecimal a where
+    jfieldOf object = object.scaled
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "factor" BasicDecimal a where
+    jfieldOf object = object.factor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "factorValue" BasicDecimal a where
+    jfieldOf object = object.factorValue
 
 zERO_BIGDECIMAL :: BasicDecimal
 {-# NOINLINE zERO_BIGDECIMAL #-}
-zERO_BIGDECIMAL = unsafePerformIO ((new_1 0))
+zERO_BIGDECIMAL = unsafePerformIO ((new_1 (0 :: Int64)))
 
 newRecord_ :: IO BasicDecimal
 newRecord_ = do
@@ -92,8 +109,6 @@ newRecord_ = do
 
 initFields_ :: BasicDecimal -> IO ()
 initFields_ this = do
-    jset this.units (0)
-    jset this.scaled (0)
     jset this.factor ((jget ((jio (ScaleFactorFactory.getInstance))).dEFAULT_SCALE_FACTOR))
     jset this.factorValue ((jget ((jio (ScaleFactorFactory.getInstance))).dEFAULT_SCALE_VALUE))
     pure ()
@@ -321,7 +336,7 @@ getUnscaled_super object_ = (getUnscaled_impl (javaCast object_ :: BasicDecimal)
 
 getUnscaled_impl :: BasicDecimal -> IO (Int64)
 getUnscaled_impl this = do
-        pure ((jget (this).units))
+        jpure ((jget (this).units))
 
 
 updateScaled :: (JavaObjectClass this_) => this_ -> IO (())
@@ -344,7 +359,7 @@ getScaled_super object_ = (getScaled_impl (javaCast object_ :: BasicDecimal))
 
 getScaled_impl :: BasicDecimal -> IO (Int)
 getScaled_impl this = do
-        pure ((jget (this).scaled))
+        jpure ((jget (this).scaled))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -355,7 +370,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicDecimal))
 
 toString_impl :: BasicDecimal -> IO (String)
 toString_impl this = do
-        pure ((javaToString (jget (this).units)))
+        jpure ((javaToString (jget (this).units)))
 
 
 getScaledFactor :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -366,7 +381,7 @@ getScaledFactor_super object_ = (getScaledFactor_impl (javaCast object_ :: Basic
 
 getScaledFactor_impl :: BasicDecimal -> IO (Int)
 getScaledFactor_impl this = do
-        pure ((jget (this).factor))
+        jpure ((jget (this).factor))
 
 
 getScaledFactorValue :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -377,6 +392,6 @@ getScaledFactorValue_super object_ = (getScaledFactorValue_impl (javaCast object
 
 getScaledFactorValue_impl :: BasicDecimal -> IO (Int)
 getScaledFactorValue_impl this = do
-        pure ((jget (this).factorValue))
+        jpure ((jget (this).factorValue))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLCapabilities where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,8 @@ import qualified Tokenizer -- org.allbinary.logic.string.tokens.Tokenizer
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data OpenGLCapabilities = OpenGLCapabilities
     { header_ :: JavaHeader
@@ -96,6 +100,97 @@ instance Eq OpenGLCapabilities where
 instance JavaObjectClass OpenGLCapabilities where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLCapabilities"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OpenGLCapabilities a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "cUSTOM_GL_SURFACE_VIEW" OpenGLCapabilities a where
+    jfieldOf object = object.cUSTOM_GL_SURFACE_VIEW
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" OpenGLCapabilities a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" OpenGLCapabilities a where
+    jfieldOf object = object.initialized
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glVersionString" OpenGLCapabilities a where
+    jfieldOf object = object.glVersionString
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glShaderVersionString" OpenGLCapabilities a where
+    jfieldOf object = object.glShaderVersionString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "shaderVersion" OpenGLCapabilities a where
+    jfieldOf object = object.shaderVersion
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glRenderer" OpenGLCapabilities a where
+    jfieldOf object = object.glRenderer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glVendor" OpenGLCapabilities a where
+    jfieldOf object = object.glVendor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glExtensions" OpenGLCapabilities a where
+    jfieldOf object = object.glExtensions
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "possiblyAccelerated" OpenGLCapabilities a where
+    jfieldOf object = object.possiblyAccelerated
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "acceleratedString" OpenGLCapabilities a where
+    jfieldOf object = object.acceleratedString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxTextureSize" OpenGLCapabilities a where
+    jfieldOf object = object.maxTextureSize
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_1_0" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_1_0
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_1_1" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_1_1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_2_0" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_2_0
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_3_0" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_3_0
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_3_1" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_3_1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_3_2" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_3_2
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_HIGHER_THAN_EXISTS" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_HIGHER_THAN_EXISTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_UNK" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_UNK
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gL_EXT_GPU_SHADER_100" OpenGLCapabilities a where
+    jfieldOf object = object.gL_EXT_GPU_SHADER_100
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gL_EXT_GPU_SHADER4" OpenGLCapabilities a where
+    jfieldOf object = object.gL_EXT_GPU_SHADER4
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glVersion" OpenGLCapabilities a where
+    jfieldOf object = object.glVersion
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glInstanceVersion" OpenGLCapabilities a where
+    jfieldOf object = object.glInstanceVersion
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "glExtensionDrawTexture" OpenGLCapabilities a where
+    jfieldOf object = object.glExtensionDrawTexture
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "glThreedDrawTexture" OpenGLCapabilities a where
+    jfieldOf object = object.glThreedDrawTexture
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "glExtensionGPUShader4" OpenGLCapabilities a where
+    jfieldOf object = object.glExtensionGPUShader4
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "glExtensionGPUShader100" OpenGLCapabilities a where
+    jfieldOf object = object.glExtensionGPUShader100
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "vertexBufferObjectSupport" OpenGLCapabilities a where
+    jfieldOf object = object.vertexBufferObjectSupport
 
 instance_ :: OpenGLCapabilities
 {-# NOINLINE instance_ #-}
@@ -165,7 +260,6 @@ initFields_ this = do
     jset this.glRenderer ((jget ((jget (this).stringUtil)).eMPTY_STRING))
     jset this.glVendor ((jget ((jget (this).stringUtil)).eMPTY_STRING))
     jset this.glExtensions ((jget ((jget (this).stringUtil)).eMPTY_STRING))
-    jset this.possiblyAccelerated (False)
     jset this.acceleratedString ((jget ((jget (this).stringUtil)).eMPTY_STRING))
     jset this.maxTextureSize (64)
     jset this.vERSION_1_0 ("1.0")
@@ -180,17 +274,12 @@ initFields_ this = do
     jset this.gL_EXT_GPU_SHADER4 ("GL_EXT_gpu_shader4")
     jset this.glVersion ((jget (this).glVersionString))
     jset this.glInstanceVersion ((jget (this).vERSION_UNK))
-    jset this.glExtensionDrawTexture (False)
-    jset this.glThreedDrawTexture (False)
-    jset this.glExtensionGPUShader4 (False)
-    jset this.glExtensionGPUShader100 (False)
-    jset this.vertexBufferObjectSupport (False)
     pure ()
 
 
 getInstance :: IO (OpenGLCapabilities)
 getInstance = do
-        pure (OpenGLCapabilities.instance_)
+        jpure (OpenGLCapabilities.instance_)
 
 new_ :: IO OpenGLCapabilities
 new_ = do
@@ -213,7 +302,7 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: OpenGLCap
 
 isInitialized_impl :: OpenGLCapabilities -> IO (Bool)
 isInitialized_impl this = do
-        pure ((jget (this).initialized))
+        jpure ((jget (this).initialized))
 
 
 requireInitialization :: (JavaObjectClass this_) => this_ -> IO (())
@@ -235,8 +324,8 @@ initCapabilities_super object_ a1 = (initCapabilities_impl (javaCast object_ :: 
 
 initCapabilities_impl :: OpenGLCapabilities -> GL10.GL10 -> IO (())
 initCapabilities_impl this gl = do
-        let mETHOD_NAME = "initGLCapabilities"
-        handle (\(e :: JavaException) -> do
+        mETHOD_NAME <- jpure ("initGLCapabilities")
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this mETHOD_NAME e)
             ) $ do
@@ -246,17 +335,17 @@ initCapabilities_impl this gl = do
             stringBuffer <- (StringMaker.new_)
             assignedValue <- (GL10.glGetString gl (GL10.gL_VERSION))
             jset (this).glVersionString (assignedValue)
-            let gL_SHADING_LANGUAGE_VERSION = 0x8b8c
+            gL_SHADING_LANGUAGE_VERSION <- jpure (0x8b8c)
             assignedValue <- (GL10.glGetString gl gL_SHADING_LANGUAGE_VERSION)
             jset (this).glShaderVersionString (assignedValue)
             when ((jget (this).glShaderVersionString) == javaNull) $ do
                 jset (this).glShaderVersionString ((jget ((jget (this).stringUtil)).eMPTY_STRING))
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this mETHOD_NAME e)
                 ) $ do
                 when (((jget (this).glShaderVersionString) /= javaNull) && ((jstringIndexOf (jget (this).glShaderVersionString) '.' 0) >= 0)) $ do
-                    let startIndex = (jstringLastIndexOf (jget (this).glShaderVersionString) ' ')
+                    startIndex <- jpure ((jstringLastIndexOf (jget (this).glShaderVersionString) ' '))
                     when (startIndex >= 0) $ do
                         jset (this).glShaderVersionString ((Prelude.drop (startIndex + 1) (jget (this).glShaderVersionString)))
                     assignedValue <- (jparseInt (jstringReplace (jget (this).glShaderVersionString) (jget ((jio (CommonSeps.getInstance))).pERIOD) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)))
@@ -323,8 +412,8 @@ initCapabilities_impl this gl = do
                 Control.Monad.void (StringMaker.append stringBuffer " is not on")
                 Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
                 Control.Monad.void (OpenGLImageSpecificFactory.setImageFactory openGLImageSpecificFactory (javaCast (jio (OpenGLESGL10ImageFactory.new_))))
-            let maxTextureSizeArray = (jnewArray (1) 0)
-            Control.Monad.void (GL10.glGetIntegerv gl (GL10.gL_MAX_TEXTURE_SIZE) maxTextureSizeArray 0)
+            maxTextureSizeArray <- jpure ((jnewArray (1) 0 :: JavaArray (Int)))
+            Control.Monad.void (GL10.glGetIntegerv_j3 gl (GL10.gL_MAX_TEXTURE_SIZE) maxTextureSizeArray 0)
             jset (this).maxTextureSize ((jindex maxTextureSizeArray (0)))
             jset (this).initialized (True)
         pure ()
@@ -339,11 +428,11 @@ isExtension_super object_ a1 = (isExtension_impl (javaCast object_ :: OpenGLCapa
 isExtension_impl :: OpenGLCapabilities -> OpenGLFeature.OpenGLFeature -> IO (Bool)
 isExtension_impl this gameFeature = do
     javaCatchReturn $ do
-        let index = (jstringIndexOf (jget (this).glExtensions) (jio (OpenGLFeature.getName gameFeature)) 0)
+        index <- jpure ((jstringIndexOf (jget (this).glExtensions) (jio (OpenGLFeature.getName gameFeature)) 0))
         if (index >= 0) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isGlExtensionDrawTexture :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -355,7 +444,7 @@ isGlExtensionDrawTexture_super object_ = (isGlExtensionDrawTexture_impl (javaCas
 isGlExtensionDrawTexture_impl :: OpenGLCapabilities -> IO (Bool)
 isGlExtensionDrawTexture_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glExtensionDrawTexture))
+        jpure ((jget (this).glExtensionDrawTexture))
 
 
 isGlExtensionGPUShader100 :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -366,7 +455,7 @@ isGlExtensionGPUShader100_super object_ = (isGlExtensionGPUShader100_impl (javaC
 
 isGlExtensionGPUShader100_impl :: OpenGLCapabilities -> IO (Bool)
 isGlExtensionGPUShader100_impl this = do
-        pure ((jget (this).glExtensionGPUShader100))
+        jpure ((jget (this).glExtensionGPUShader100))
 
 
 isGlExtensionGPUShader4 :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -378,7 +467,7 @@ isGlExtensionGPUShader4_super object_ = (isGlExtensionGPUShader4_impl (javaCast 
 isGlExtensionGPUShader4_impl :: OpenGLCapabilities -> IO (Bool)
 isGlExtensionGPUShader4_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glExtensionGPUShader4))
+        jpure ((jget (this).glExtensionGPUShader4))
 
 
 getGlVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -390,7 +479,7 @@ getGlVersion_super object_ = (getGlVersion_impl (javaCast object_ :: OpenGLCapab
 getGlVersion_impl :: OpenGLCapabilities -> IO (String)
 getGlVersion_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glVersion))
+        jpure ((jget (this).glVersion))
 
 
 getGlVersionString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -402,7 +491,7 @@ getGlVersionString_super object_ = (getGlVersionString_impl (javaCast object_ ::
 getGlVersionString_impl :: OpenGLCapabilities -> IO (String)
 getGlVersionString_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glVersionString))
+        jpure ((jget (this).glVersionString))
 
 
 getGlShaderVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -414,7 +503,7 @@ getGlShaderVersion_super object_ = (getGlShaderVersion_impl (javaCast object_ ::
 getGlShaderVersion_impl :: OpenGLCapabilities -> IO (String)
 getGlShaderVersion_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glShaderVersionString))
+        jpure ((jget (this).glShaderVersionString))
 
 
 isGlThreedDrawTexture :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -426,7 +515,7 @@ isGlThreedDrawTexture_super object_ = (isGlThreedDrawTexture_impl (javaCast obje
 isGlThreedDrawTexture_impl :: OpenGLCapabilities -> IO (Bool)
 isGlThreedDrawTexture_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glThreedDrawTexture))
+        jpure ((jget (this).glThreedDrawTexture))
 
 
 getGlRenderer :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -438,7 +527,7 @@ getGlRenderer_super object_ = (getGlRenderer_impl (javaCast object_ :: OpenGLCap
 getGlRenderer_impl :: OpenGLCapabilities -> IO (String)
 getGlRenderer_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).glRenderer))
+        jpure ((jget (this).glRenderer))
 
 
 isVertexBufferObjectSupport :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -450,7 +539,7 @@ isVertexBufferObjectSupport_super object_ = (isVertexBufferObjectSupport_impl (j
 isVertexBufferObjectSupport_impl :: OpenGLCapabilities -> IO (Bool)
 isVertexBufferObjectSupport_impl this = do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
-        pure ((jget (this).vertexBufferObjectSupport))
+        jpure ((jget (this).vertexBufferObjectSupport))
 
 
 isTextureSizeValid :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -464,8 +553,8 @@ isTextureSizeValid_impl this widthAndHeight = do
     javaCatchReturn $ do
         Control.Monad.void (OpenGLCapabilities.requireInitialization this)
         when ((jget (this).maxTextureSize) >= widthAndHeight) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -497,7 +586,7 @@ toString_impl this = do
         Control.Monad.void (StringMaker.appendint stringBuffer (jget (this).maxTextureSize))
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
         Control.Monad.void (StringMaker.append stringBuffer " GL_EXTENSIONS: ")
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this (jget (commonStrings).tOSTRING) e)
             ) $ do

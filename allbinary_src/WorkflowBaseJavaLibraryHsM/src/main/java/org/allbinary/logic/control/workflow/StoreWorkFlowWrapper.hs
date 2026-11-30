@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.control.workflow
 module StoreWorkFlowWrapper (module StoreWorkFlowWrapper, module WorkFlowWrapper) where
 
-import WorkFlowWrapper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getStoreName, getStoreName_super, getStoreName_impl, logUtil)
+import WorkFlowWrapper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getStoreName, getStoreName_super, getStoreName_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,10 +36,15 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified Method -- java.lang.reflect.Method
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified WorkFlowWrapper
+
+default (Int, Int64, Double)
 
 data StoreWorkFlowWrapper = StoreWorkFlowWrapper
     { header_ :: JavaHeader
@@ -57,6 +64,13 @@ instance Eq StoreWorkFlowWrapper where
 instance JavaObjectClass StoreWorkFlowWrapper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.workflow.StoreWorkFlowWrapper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WorkFlowWrapper.WorkFlowWrapper) a => JavaFieldOf.JFieldOf n StoreWorkFlowWrapper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreWorkFlowWrapper a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO StoreWorkFlowWrapper
 newRecord_ = do
@@ -97,16 +111,17 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: StoreWorkFl
 
 getStoreName_impl :: StoreWorkFlowWrapper -> IO (String)
 getStoreName_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Reflection Exception"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Reflection Exception")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "getStoreName()" e)
             javaThrow ((JavaException "Exception" error))
             ) $ do
             helperClass <- (jobjectGetClass (jio (WorkFlowWrapper.getWorkFlowObject this)))
             method <- (Class.getMethod helperClass "getStoreName" javaNull)
-            let result = (javaCast (jio (Method.invoke method (jio (WorkFlowWrapper.getWorkFlowObject this)) javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jio (WorkFlowWrapper.getWorkFlowObject this)))) (javaNull))) :: String))
+            javaReturn (result)
 
 

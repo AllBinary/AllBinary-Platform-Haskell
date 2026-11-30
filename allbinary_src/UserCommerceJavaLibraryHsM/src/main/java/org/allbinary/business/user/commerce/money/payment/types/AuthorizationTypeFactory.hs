@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AuthorizationTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AuthorizationType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data AuthorizationTypeFactory = AuthorizationTypeFactory
     { header_ :: JavaHeader
@@ -56,6 +60,28 @@ instance Eq AuthorizationTypeFactory where
 instance JavaObjectClass AuthorizationTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.AuthorizationTypeFactory"
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "nONE" AuthorizationTypeFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "vOICE" AuthorizationTypeFactory a where
+    jfieldOf object = object.vOICE
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "rETINAL" AuthorizationTypeFactory a where
+    jfieldOf object = object.rETINAL
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "iMAGE" AuthorizationTypeFactory a where
+    jfieldOf object = object.iMAGE
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "dNA" AuthorizationTypeFactory a where
+    jfieldOf object = object.dNA
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "pRINT" AuthorizationTypeFactory a where
+    jfieldOf object = object.pRINT
+
+instance (a ~ (AuthorizationType.AuthorizationType)) => JavaFieldOf.JFieldOf "cHIP" AuthorizationTypeFactory a where
+    jfieldOf object = object.cHIP
 
 instance_ :: AuthorizationTypeFactory
 {-# NOINLINE instance_ #-}
@@ -105,6 +131,6 @@ init_ this = do
 
 getInstance :: IO (AuthorizationTypeFactory)
 getInstance = do
-        pure (AuthorizationTypeFactory.instance_)
+        jpure (AuthorizationTypeFactory.instance_)
 
 

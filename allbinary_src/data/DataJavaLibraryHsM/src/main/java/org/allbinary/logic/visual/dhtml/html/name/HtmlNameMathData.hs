@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlNameMathData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HtmlNameMathData = HtmlNameMathData
     { header_ :: JavaHeader
@@ -53,6 +57,22 @@ instance Eq HtmlNameMathData where
 instance JavaObjectClass HtmlNameMathData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.name.HtmlNameMathData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUALS" HtmlNameMathData a where
+    jfieldOf object = object.eQUALS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLUS" HtmlNameMathData a where
+    jfieldOf object = object.pLUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mINUS" HtmlNameMathData a where
+    jfieldOf object = object.mINUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dIVIDE" HtmlNameMathData a where
+    jfieldOf object = object.dIVIDE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mULTIPLY" HtmlNameMathData a where
+    jfieldOf object = object.mULTIPLY
 
 instance_ :: HtmlNameMathData
 {-# NOINLINE instance_ #-}
@@ -88,7 +108,7 @@ initFields_ this = do
 
 getInstance :: IO (HtmlNameMathData)
 getInstance = do
-        pure (HtmlNameMathData.instance_)
+        jpure (HtmlNameMathData.instance_)
 
 new_ :: IO HtmlNameMathData
 new_ = do

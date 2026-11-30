@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ScreenScavangerRobot where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data ScreenScavangerRobot = ScreenScavangerRobot
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,13 @@ instance Eq ScreenScavangerRobot where
 instance JavaObjectClass ScreenScavangerRobot where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.media.image.capture.ScreenScavangerRobot"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ScreenScavangerRobot a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ScreenScavangerRobot a where
+    jfieldOf object = object.commonStrings
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,13 +119,13 @@ getScreenAsBufferedImages_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "getScreenAsBufferedImages")
         dimScreenSize <- (Toolkit.getScreenSize ((jio (Toolkit.getDefaultToolkit))))
         rectScreenSize <- (Rectangle.new_1 dimScreenSize)
-        robotHashtable <- (InputRobotFactory.get ((jio (InputRobotFactory.getInstance))))
-        let bufferedImageArray = (jnewArray (1) javaNull)
-        let index = 0
-        let inputRobotInterface = (javaCast (jio (ABHashtable.get robotHashtable "Java Robot")) :: InputRobotInterface.InputRobotInterface)
+        robotHashtable <- (InputRobotFactory.get_j0 ((jio (InputRobotFactory.getInstance))))
+        bufferedImageArray <- jpure ((jnewArray (1) javaNull))
+        index <- jpure (0)
+        inputRobotInterface <- jpure ((javaCast (jio (ABHashtable.get robotHashtable "Java Robot")) :: InputRobotInterface.InputRobotInterface))
         assignedValue <- (InputRobotInterface.createScreenCapture inputRobotInterface rectScreenSize)
         jsetIndex bufferedImageArray (index) (assignedValue)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Finish" this "getScreenAsBufferedImages")
-        pure (bufferedImageArray)
+        jpure (bufferedImageArray)
 
 

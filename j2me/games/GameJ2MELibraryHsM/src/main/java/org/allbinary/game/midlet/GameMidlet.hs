@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.midlet
 module GameMidlet (module GameMidlet, module ProgressMidlet) where
 
-import ProgressMidlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, setDemo, setDemo_super, setDemo_impl, createGame, createGame_super, createGame_impl, mediaShutdown, mediaShutdown_super, mediaShutdown_impl, stopAll, stopAll_super, stopAll_impl, pauseApp, pauseApp_super, pauseApp_impl, pauseAppBackground, pauseAppBackground_super, pauseAppBackground_impl, unPauseApp, unPauseApp_super, unPauseApp_impl, unPauseAppBackground, unPauseAppBackground_super, unPauseAppBackground_impl, destroyAppInRunnable, destroyAppInRunnable_super, destroyAppInRunnable_impl, destroyApp, destroyApp_super, destroyApp_impl, startApp, startApp_super, startApp_impl, commandAction, commandAction_super, commandAction_impl, updateFullScreen, updateFullScreen_super, updateFullScreen_impl, onEvent, onEvent_super, onEvent_impl, getInputMappingInstructionsCanvas, getInputMappingInstructionsCanvas_super, getInputMappingInstructionsCanvas_impl, getInputMappingCanvas, getInputMappingCanvas_super, getInputMappingCanvas_impl, getAboutCanvas, getAboutCanvas_super, getAboutCanvas_impl, getHelpPaintable, getHelpPaintable_super, getHelpPaintable_impl, createHighScoresCanvas, createHighScoresCanvas_super, createHighScoresCanvas_impl, startGameCanvasRunnableInterface, startGameCanvasRunnableInterface_super, startGameCanvasRunnableInterface_impl, stopGameCanvasRunnableInterface, stopGameCanvasRunnableInterface_super, stopGameCanvasRunnableInterface_impl, getGameCanvasRunnableInterface, getGameCanvasRunnableInterface_super, getGameCanvasRunnableInterface_impl, setGameCanvasRunnableInterface, setGameCanvasRunnableInterface_super, setGameCanvasRunnableInterface_impl, createGameLayerManager, createGameLayerManager_super, createGameLayerManager_impl, getGameOptionsForm, getGameOptionsForm_super, getGameOptionsForm_impl, save, save_super, save_impl, getCurrentStateHashtable, getCurrentStateHashtable_super, getCurrentStateHashtable_impl, setLoadGameForm, setLoadGameForm_super, setLoadGameForm_impl, getLoadGameForm, getLoadGameForm_super, getLoadGameForm_impl, setResized, setResized_super, setResized_impl, isResized, isResized_super, isResized_impl, isDemoLoading, isDemoLoading_super, isDemoLoading_impl, enumerationUtil, basicColorFactory, features, midletStrings, myCommandsFactory, gameStrings, gameAdStateFactory, gameStateFactory, tsUtil, dISPLAYABLE, cOMMAND_NAME, nO_COMMAND, nO_DISPLAYABLE, cOMMAND_ACTION, pAUSE_APP_BACKGROUND, uN_PAUSE_APP_BACKGROUND, aboutCommandProcessor, webCommandProcessor, gameMidletStateFactory, gameStartTimeHelper, fullScreenUtil, debugInterface, allbinaryGameCanvasRunnableInterface, thread, loadGameForm, isFullScreen, resized, startedBefore)
+import ProgressMidlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, setDemo, setDemo_super, setDemo_impl, createGame, createGame_super, createGame_impl, mediaShutdown, mediaShutdown_super, mediaShutdown_impl, stopAll, stopAll_super, stopAll_impl, pauseApp, pauseApp_super, pauseApp_impl, pauseAppBackground, pauseAppBackground_super, pauseAppBackground_impl, unPauseApp, unPauseApp_super, unPauseApp_impl, unPauseAppBackground, unPauseAppBackground_super, unPauseAppBackground_impl, destroyAppInRunnable, destroyAppInRunnable_super, destroyAppInRunnable_impl, destroyApp, destroyApp_super, destroyApp_impl, startApp, startApp_super, startApp_impl, commandAction, commandAction_super, commandAction_impl, updateFullScreen, updateFullScreen_super, updateFullScreen_impl, onEvent, onEvent_super, onEvent_impl, getInputMappingInstructionsCanvas, getInputMappingInstructionsCanvas_super, getInputMappingInstructionsCanvas_impl, getInputMappingCanvas, getInputMappingCanvas_super, getInputMappingCanvas_impl, getAboutCanvas, getAboutCanvas_super, getAboutCanvas_impl, getHelpPaintable, getHelpPaintable_super, getHelpPaintable_impl, createHighScoresCanvas, createHighScoresCanvas_super, createHighScoresCanvas_impl, startGameCanvasRunnableInterface, startGameCanvasRunnableInterface_super, startGameCanvasRunnableInterface_impl, stopGameCanvasRunnableInterface, stopGameCanvasRunnableInterface_super, stopGameCanvasRunnableInterface_impl, getGameCanvasRunnableInterface, getGameCanvasRunnableInterface_super, getGameCanvasRunnableInterface_impl, setGameCanvasRunnableInterface, setGameCanvasRunnableInterface_super, setGameCanvasRunnableInterface_impl, createGameLayerManager, createGameLayerManager_super, createGameLayerManager_impl, getGameOptionsForm, getGameOptionsForm_super, getGameOptionsForm_impl, save, save_super, save_impl, getCurrentStateHashtable, getCurrentStateHashtable_super, getCurrentStateHashtable_impl, setLoadGameForm, setLoadGameForm_super, setLoadGameForm_impl, getLoadGameForm, getLoadGameForm_super, getLoadGameForm_impl, setResized, setResized_super, setResized_impl, isResized, isResized_super, isResized_impl, isDemoLoading, isDemoLoading_super, isDemoLoading_impl, enumerationUtil, basicColorFactory, features, midletStrings, myCommandsFactory, gameStrings, gameAdStateFactory, gameStateFactory, tsUtil, dISPLAYABLE, cOMMAND_NAME, nO_COMMAND, nO_DISPLAYABLE, cOMMAND_ACTION, pAUSE_APP_BACKGROUND, uN_PAUSE_APP_BACKGROUND, aboutCommandProcessor, webCommandProcessor, gameMidletStateFactory, gameStartTimeHelper, fullScreenUtil, debugInterface, allbinaryGameCanvasRunnableInterface, thread, loadGameForm, isFullScreen, resized, startedBefore)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,17 @@ import qualified Advertisements -- same package or java.lang
 import qualified Display -- same package or java.lang
 import qualified AbeClientInformationInterface -- same package or java.lang
 import qualified AllBinaryMidlet -- same package or java.lang
+import qualified RunnableCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified BaseChangedGameFeatureListener -- same package or java.lang
+import qualified BasicPersitance -- same package or java.lang
+import qualified HighScoreCommandsBaseFactory -- same package or java.lang
+import qualified Init -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
 import qualified Enumeration -- java.util.Enumeration
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Command -- javax.microedition.lcdui.Command
@@ -134,6 +147,8 @@ import qualified EnumerationUtil -- org.allbinary.util.EnumerationUtil
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements CommandListener
 data GameMidlet = GameMidlet
     { header_ :: JavaHeader
@@ -180,6 +195,94 @@ instance Eq GameMidlet where
 instance JavaObjectClass GameMidlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.GameMidlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProgressMidlet.ProgressMidlet) a => JavaFieldOf.JFieldOf n GameMidlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" GameMidlet a where
+    jfieldOf object = object.enumerationUtil
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" GameMidlet a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (Features.Features)) => JavaFieldOf.JFieldOf "features" GameMidlet a where
+    jfieldOf object = object.features
+
+instance (a ~ (MidletStrings.MidletStrings)) => JavaFieldOf.JFieldOf "midletStrings" GameMidlet a where
+    jfieldOf object = object.midletStrings
+
+instance (a ~ (MyCommandsFactory.MyCommandsFactory)) => JavaFieldOf.JFieldOf "myCommandsFactory" GameMidlet a where
+    jfieldOf object = object.myCommandsFactory
+
+instance (a ~ (GameStrings.GameStrings)) => JavaFieldOf.JFieldOf "gameStrings" GameMidlet a where
+    jfieldOf object = object.gameStrings
+
+instance (a ~ (GameAdStateFactory.GameAdStateFactory)) => JavaFieldOf.JFieldOf "gameAdStateFactory" GameMidlet a where
+    jfieldOf object = object.gameAdStateFactory
+
+instance (a ~ (GameStateFactory.GameStateFactory)) => JavaFieldOf.JFieldOf "gameStateFactory" GameMidlet a where
+    jfieldOf object = object.gameStateFactory
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" GameMidlet a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dISPLAYABLE" GameMidlet a where
+    jfieldOf object = object.dISPLAYABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMAND_NAME" GameMidlet a where
+    jfieldOf object = object.cOMMAND_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_COMMAND" GameMidlet a where
+    jfieldOf object = object.nO_COMMAND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_DISPLAYABLE" GameMidlet a where
+    jfieldOf object = object.nO_DISPLAYABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMAND_ACTION" GameMidlet a where
+    jfieldOf object = object.cOMMAND_ACTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAUSE_APP_BACKGROUND" GameMidlet a where
+    jfieldOf object = object.pAUSE_APP_BACKGROUND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uN_PAUSE_APP_BACKGROUND" GameMidlet a where
+    jfieldOf object = object.uN_PAUSE_APP_BACKGROUND
+
+instance (a ~ (AboutCommandProcessor.AboutCommandProcessor)) => JavaFieldOf.JFieldOf "aboutCommandProcessor" GameMidlet a where
+    jfieldOf object = object.aboutCommandProcessor
+
+instance (a ~ (WebCommandProcessor.WebCommandProcessor)) => JavaFieldOf.JFieldOf "webCommandProcessor" GameMidlet a where
+    jfieldOf object = object.webCommandProcessor
+
+instance (a ~ (GameMidletStateFactory.GameMidletStateFactory)) => JavaFieldOf.JFieldOf "gameMidletStateFactory" GameMidlet a where
+    jfieldOf object = object.gameMidletStateFactory
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "gameStartTimeHelper" GameMidlet a where
+    jfieldOf object = object.gameStartTimeHelper
+
+instance (a ~ (FullScreenUtil.FullScreenUtil)) => JavaFieldOf.JFieldOf "fullScreenUtil" GameMidlet a where
+    jfieldOf object = object.fullScreenUtil
+
+instance (a ~ (DebugInterface.DebugInterface)) => JavaFieldOf.JFieldOf "debugInterface" GameMidlet a where
+    jfieldOf object = object.debugInterface
+
+instance (a ~ (GameCanvasRunnableInterface.GameCanvasRunnableInterface)) => JavaFieldOf.JFieldOf "allbinaryGameCanvasRunnableInterface" GameMidlet a where
+    jfieldOf object = object.allbinaryGameCanvasRunnableInterface
+
+instance (a ~ (Thread.Thread)) => JavaFieldOf.JFieldOf "thread" GameMidlet a where
+    jfieldOf object = object.thread
+
+instance (a ~ (CommandForm.CommandForm)) => JavaFieldOf.JFieldOf "loadGameForm" GameMidlet a where
+    jfieldOf object = object.loadGameForm
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isFullScreen" GameMidlet a where
+    jfieldOf object = object.isFullScreen
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "resized" GameMidlet a where
+    jfieldOf object = object.resized
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "startedBefore" GameMidlet a where
+    jfieldOf object = object.startedBefore
 
 newRecord_ :: IO GameMidlet
 newRecord_ = do
@@ -274,12 +377,8 @@ initFields_ this = do
     jset this.gameMidletStateFactory =<< (GameMidletStateFactory.getInstance)
     jset this.gameStartTimeHelper =<< (TimeDelayHelper.new_1 240)
     jset this.fullScreenUtil =<< (FullScreenUtil.getInstance)
-    jset this.debugInterface (javaNull)
     jset this.allbinaryGameCanvasRunnableInterface ((javaCast NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE :: GameCanvasRunnableInterface.GameCanvasRunnableInterface))
     jset this.thread (NullThread.nULL_THREAD)
-    jset this.loadGameForm (javaNull)
-    jset this.isFullScreen (False)
-    jset this.resized (False)
     jset this.startedBefore (False)
     pure ()
 
@@ -327,7 +426,7 @@ setDemo_super object_ = (setDemo_impl (javaCast object_ :: GameMidlet))
 
 setDemo_impl :: GameMidlet -> IO (())
 setDemo_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
         pure ()
 
 
@@ -340,7 +439,7 @@ createGame_super object_ = (createGame_impl (javaCast object_ :: GameMidlet))
 
 createGame_impl :: GameMidlet -> IO (())
 createGame_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
         pure ()
 
 
@@ -353,7 +452,7 @@ mediaShutdown_super object_ = (mediaShutdown_impl (javaCast object_ :: GameMidle
 
 mediaShutdown_impl :: GameMidlet -> IO (())
 mediaShutdown_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
         pure ()
 
 
@@ -390,11 +489,11 @@ pauseAppBackground_super object_ a1 = (pauseAppBackground_impl (javaCast object_
 
 pauseAppBackground_impl :: GameMidlet -> Bool -> IO (())
 pauseAppBackground_impl this background = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget (this).pAUSE_APP_BACKGROUND))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget (this).pAUSE_APP_BACKGROUND))
         if ((jtoObject (jget (this).allbinaryGameCanvasRunnableInterface)) /= (jtoObject NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE)) then do
             Control.Monad.void (GameCanvasRunnableInterface.pause ((jget (this).allbinaryGameCanvasRunnableInterface)))
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "<<<<<< Null" this (jget (this).pAUSE_APP_BACKGROUND))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "<<<<<< Null" this (jget (this).pAUSE_APP_BACKGROUND))
         Control.Monad.void (AllBinarySensorManager.shutdown ((jio (AllBinarySensorManager.getInstance))))
         pure ()
 
@@ -421,13 +520,13 @@ unPauseAppBackground_super object_ a1 = (unPauseAppBackground_impl (javaCast obj
 
 unPauseAppBackground_impl :: GameMidlet -> Bool -> IO (())
 unPauseAppBackground_impl this background = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget (this).uN_PAUSE_APP_BACKGROUND))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget (this).uN_PAUSE_APP_BACKGROUND))
         Control.Monad.void (AllBinarySensorManager.init ((jio (AllBinarySensorManager.getInstance))))
-        let gameCanvasRunnableInterface = (jget (this).allbinaryGameCanvasRunnableInterface)
+        gameCanvasRunnableInterface <- jpure ((jget (this).allbinaryGameCanvasRunnableInterface))
         if ((jtoObject gameCanvasRunnableInterface) /= (jtoObject NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE)) then do
             Control.Monad.void (GameCanvasRunnableInterface.unPause gameCanvasRunnableInterface)
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "<<<<<< Null" this (jget (this).uN_PAUSE_APP_BACKGROUND))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "<<<<<< Null" this (jget (this).uN_PAUSE_APP_BACKGROUND))
         pure ()
 
 
@@ -457,9 +556,9 @@ destroyApp_super object_ a1 = (destroyApp_impl (javaCast object_ :: GameMidlet))
 
 destroyApp_impl :: GameMidlet -> Bool -> IO (())
 destroyApp_impl this unconditional = do
-        let mETHOD_NAME = "GameMidlet::destroyApp"
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this mETHOD_NAME e)
+        mETHOD_NAME <- jpure ("GameMidlet::destroyApp")
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this mETHOD_NAME e)
             ) $ do
             Control.Monad.void (PreLogUtil.put (jio (GameStatisticsFactory.toString ((jio (GameStatisticsFactory.getInstance))))) this mETHOD_NAME)
             gameAdState <- (GameAdStateFactory.getCurrentInstance ((jget (this).gameAdStateFactory)))
@@ -469,10 +568,10 @@ destroyApp_impl this unconditional = do
                 Control.Monad.void (GameMidlet.setGameCanvasRunnableInterface this (javaCast NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE))
                 Control.Monad.void (GameMidlet.mediaShutdown this)
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Midlet Managment Error: Midlet Should Only Be Destroyed Once" this mETHOD_NAME)
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Midlet Managment Error: Midlet Should Only Be Destroyed Once" this mETHOD_NAME)
             Control.Monad.void (ProgressMidlet.destroyApp_super this.base True)
-            Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.base.commonStrings)).eND) this mETHOD_NAME)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eND) this mETHOD_NAME)
+            Control.Monad.void (PreLogUtil.put (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND) this mETHOD_NAME)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND) this mETHOD_NAME)
         pure ()
 
 
@@ -485,25 +584,25 @@ startApp_super object_ = (startApp_impl (javaCast object_ :: GameMidlet))
 
 startApp_impl :: GameMidlet -> IO (())
 startApp_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this "startApp" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "startApp" e)
             Control.Monad.void (GameMidlet.destroyApp this False)
             Control.Monad.void (ProgressMidlet.notifyDestroyed this)
             ) $ do
             gameAdState <- (GameAdStateFactory.getCurrentInstance ((jget (this).gameAdStateFactory)))
             Control.Monad.void (Advertisements.startAll ((jio (GameAdState.getAdvertisements gameAdState))))
-            let sTART_APP = "startApp"
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this sTART_APP)
-            let gameCanvasRunnableInterface = (jget (this).allbinaryGameCanvasRunnableInterface)
+            sTART_APP <- jpure ("startApp")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this sTART_APP)
+            gameCanvasRunnableInterface <- jpure ((jget (this).allbinaryGameCanvasRunnableInterface))
             if ((jtoObject gameCanvasRunnableInterface) == (jtoObject NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE)) then do
                 Control.Monad.void (GameMidletStateFactory.setCurrentGameState ((jget (this).gameMidletStateFactory)) (jget ((jget (this).gameStateFactory)).nO_GAME_STATE))
                 Control.Monad.void (GameMidlet.setDemo this)
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "GameCanvasRunnableInterface is available" this sTART_APP)
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "GameCanvasRunnableInterface is available" this sTART_APP)
                 if ((jtoObject gameCanvasRunnableInterface) == (jtoObject (jio (ProgressMidlet.getCurrentDisplayable this)))) then do
                     Control.Monad.void (GameMidlet.unPauseAppBackground this False)
                 else do
-                    Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "GameCanvasRunnableInterface is not current displayable" this sTART_APP)
+                    Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "GameCanvasRunnableInterface is not current displayable" this sTART_APP)
         pure ()
 
 
@@ -515,29 +614,29 @@ commandAction_super object_ a1 a2 = (commandAction_impl (javaCast object_ :: Gam
 
 commandAction_impl :: GameMidlet -> Command.Command -> Displayable.Displayable -> IO (())
 commandAction_impl this command displayable = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.base.commonStrings)).eXCEPTION_LABEL)))) (jio (Command.getLabel command))))))) this (jget ((jget (this).midletStrings)).cOMMAND_ACTION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION_LABEL)))) (jio (Command.getLabel command))))))) this (jget ((jget (this).midletStrings)).cOMMAND_ACTION) e)
             when (command /= (jget ((jio (GameCommandsFactory.getInstance))).eXIT_COMMAND)) $ do
                 Control.Monad.void (ProgressMidlet.exitProgress this False)
             ) $ do
-            displayableAsString <- newIORef ((jget (this).nO_DISPLAYABLE))
+            displayableAsString <- newIORef =<< jpure ((jget (this).nO_DISPLAYABLE))
             when (displayable /= javaNull) $ do
                 assignedValue <- (Displayable.toString displayable)
                 jset displayableAsString (assignedValue)
-            label <- newIORef ((jget (this).nO_COMMAND))
+            label <- newIORef =<< jpure ((jget (this).nO_COMMAND))
             when (command /= javaNull) $ do
                 assignedValue <- (Command.getLabel command)
                 jset label (assignedValue)
             Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).cOMMAND_NAME)))) (jget label)))) (jget (this).dISPLAYABLE)))) (jget displayableAsString)))))) this (jget (this).cOMMAND_ACTION))
             gameCommandsFactory <- (GameCommandsFactory.getInstance)
-            let allbinaryGameCanvasRunnableInterface = (jget (this).allbinaryGameCanvasRunnableInterface)
-            let gameCanvasRunnableInterface = allbinaryGameCanvasRunnableInterface
+            allbinaryGameCanvasRunnableInterface <- jpure ((jget (this).allbinaryGameCanvasRunnableInterface))
+            gameCanvasRunnableInterface <- jpure (allbinaryGameCanvasRunnableInterface)
             if (command == (jget (gameCommandsFactory).sHOW_GAME_CANVAS)) then do
                 when (((jtoObject (jio (Display.getCurrent ((jio (ProgressMidlet.getDisplay this)))))) /= (jtoObject gameCanvasRunnableInterface)) && ((jio (GameCanvasRunnableInterface.getType allbinaryGameCanvasRunnableInterface)) /= (jio (NullGameCanvasRunnable.getType NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE)))) $ do
                     Control.Monad.void (ProgressMidlet.setDisplay this (javaCast gameCanvasRunnableInterface :: Displayable.Displayable))
                 Control.Monad.void (GameMidlet.unPauseAppBackground this False)
             else if (command == (jget (gameCommandsFactory).cLOSE_AND_SHOW_GAME_CANVAS)) then do
-                let menuListener = (javaCast displayable :: MenuListener.MenuListener)
+                menuListener <- jpure ((javaCast displayable :: MenuListener.MenuListener))
                 Control.Monad.void (MenuListener.close menuListener)
                 Control.Monad.void (ProgressMidlet.setDisplay this (javaCast gameCanvasRunnableInterface :: Displayable.Displayable))
                 Control.Monad.void (GameMidlet.unPauseAppBackground this False)
@@ -551,19 +650,19 @@ commandAction_impl this command displayable = do
                 if (((jio (GameMidletStateFactory.getCurrentGameState ((jget (this).gameMidletStateFactory)))) /= (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE)) || (command == (jget (gameCommandsFactory).rESTART_COMMAND))) then do
                     if (jio (TimeDelayHelper.isTimeTNT ((jget (this).gameStartTimeHelper)))) then do
                         if ((command == (jget (gameCommandsFactory).sTART_COMMAND)) && (jio (GameMidlet.isDemoLoading this))) then do
-                            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Trying to Start Game Before Loading Complete" this (jget ((jget (this).midletStrings)).cOMMAND_ACTION))
+                            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Trying to Start Game Before Loading Complete" this (jget ((jget (this).midletStrings)).cOMMAND_ACTION))
                         else do
                             jset (this).startedBefore (True)
                             Control.Monad.void (GameMidlet.createGame this)
                             Control.Monad.void (GameMidletStateFactory.setCurrentGameState ((jget (this).gameMidletStateFactory)) (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE))
                     else do
-                        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Starting Game Too Often" this (jget ((jget (this).midletStrings)).cOMMAND_ACTION))
+                        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Starting Game Too Often" this (jget ((jget (this).midletStrings)).cOMMAND_ACTION))
                 else do
-                    Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Already in playing state" this (jget (this).cOMMAND_ACTION))
+                    Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Already in playing state" this (jget (this).cOMMAND_ACTION))
             else if (command == (jget (gameCommandsFactory).bUY_COMMAND)) then do
                 inApplicationPurchaseFactory <- (InApplicationPurchaseFactory.getInstance)
                 list <- (LockableFeatureFactory.getList ((jio (LockableFeatureFactory.getInstance))))
-                let lockableFeature = (javaCast (jio (BasicArrayList.get list 0)) :: LockableFeature.LockableFeature)
+                lockableFeature <- jpure ((javaCast (jio (BasicArrayList.get list 0)) :: LockableFeature.LockableFeature))
                 if (((jio (BasicArrayList.size list)) > 0) && (Prelude.not (jio (InApplicationPurchaseFactory.isPurchased inApplicationPurchaseFactory lockableFeature)))) then do
                     Control.Monad.void (InApplicationPurchaseFactory.purchase inApplicationPurchaseFactory lockableFeature)
                 else do
@@ -571,7 +670,7 @@ commandAction_impl this command displayable = do
             else if (command == (jget (gameCommandsFactory).qUIT_COMMAND)) then do
                 when (jio (TimeDelayHelper.isTimeTNT ((jget (this).gameStartTimeHelper)))) $ do
                     when (javaInstanceOf displayable "HighScoreTextBox") $ do
-                        let menuListener = (javaCast displayable :: MenuListener.MenuListener)
+                        menuListener <- jpure ((javaCast displayable :: MenuListener.MenuListener))
                         Control.Monad.void (MenuListener.close menuListener)
                     Control.Monad.void (GameMidlet.stopGameCanvasRunnableInterface this)
                     Control.Monad.void (GameMidletStateFactory.setCurrentGameState ((jget (this).gameMidletStateFactory)) (jget ((jget (this).gameStateFactory)).nO_GAME_STATE))
@@ -585,40 +684,40 @@ commandAction_impl this command displayable = do
                 Control.Monad.void (ProgressMidlet.setDisplay this displayable)
             else if (command == (jget (gameCommandsFactory).sET_MENU_DISPLAYABLE)) then do
                 Control.Monad.void (GameMidlet.pauseAppBackground this False)
-                let menuListener = (javaCast displayable :: MenuListener.MenuListener)
+                menuListener <- jpure ((javaCast displayable :: MenuListener.MenuListener))
                 Control.Monad.void (MenuListener.open menuListener)
                 Control.Monad.void (ProgressMidlet.setDisplay this displayable)
             else if (command == (jget (gameCommandsFactory).sTART_TRACE)) then do
                 Control.Monad.void (DebugInterface.start ((jget (this).debugInterface)))
-                let gameCanvas = (javaCast allbinaryGameCanvasRunnableInterface :: AllBinaryGameCanvas.AllBinaryGameCanvas)
+                gameCanvas <- jpure ((javaCast allbinaryGameCanvasRunnableInterface :: AllBinaryGameCanvas.AllBinaryGameCanvas))
                 Control.Monad.void (AllBinaryGameCanvas.addCommand gameCanvas (jget (gameCommandsFactory).sTOP_TRACE))
                 Control.Monad.void (AllBinaryGameCanvas.removeCommand gameCanvas (jget (gameCommandsFactory).sTART_TRACE))
             else if (command == (jget (gameCommandsFactory).sTOP_TRACE)) then do
                 Control.Monad.void (GameMidlet.pauseAppBackground this False)
                 Control.Monad.void (DebugInterface.stop ((jget (this).debugInterface)))
                 Control.Monad.void (GameMidlet.unPauseAppBackground this False)
-                let gameCanvas = (javaCast allbinaryGameCanvasRunnableInterface :: AllBinaryGameCanvas.AllBinaryGameCanvas)
+                gameCanvas <- jpure ((javaCast allbinaryGameCanvasRunnableInterface :: AllBinaryGameCanvas.AllBinaryGameCanvas))
                 Control.Monad.void (AllBinaryGameCanvas.addCommand gameCanvas (jget (gameCommandsFactory).sTART_TRACE))
                 Control.Monad.void (AllBinaryGameCanvas.removeCommand gameCanvas (jget (gameCommandsFactory).sTOP_TRACE))
             else if (command == (jget (gameCommandsFactory).dEFAULT_OPTIONS)) then do
-                let tempDisplayable = displayable
+                tempDisplayable <- jpure (displayable)
                 when (javaInstanceOf tempDisplayable "GameOptionsForm") $ do
                     Control.Monad.void (GameFeatureFormUtil.setDefault ((jio (GameFeatureFormUtil.getInstance))) (javaCast tempDisplayable :: CommandForm.CommandForm))
             else if (command == GameInputMappingInstructionsCanvas.dISPLAY) then do
-                let tempDisplayable = displayable
+                tempDisplayable <- jpure (displayable)
                 when (javaInstanceOf tempDisplayable "GameInputMappingCanvas") $ do
-                    let gameInputMappingCanvas = (javaCast tempDisplayable :: GameInputMappingCanvas.GameInputMappingCanvas)
+                    gameInputMappingCanvas <- jpure ((javaCast tempDisplayable :: GameInputMappingCanvas.GameInputMappingCanvas))
                     Control.Monad.void (GameInputMappingCanvas.update gameInputMappingCanvas)
                 Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).sET_MENU_DISPLAYABLE) (javaCast (jio (GameMidlet.getInputMappingInstructionsCanvas this))))
             else if (jio (HighScoreCommandsFactory.isHighScoreCommand ((jio (HighScoreCommandsFactory.getInstance))) command)) then do
-                let tempDisplayable = displayable
+                tempDisplayable <- jpure (displayable)
                 when (javaInstanceOf tempDisplayable "HighScoresCanvas") $ do
-                    let highScoresCanvas = (javaCast tempDisplayable :: HighScoresCanvas.HighScoresCanvas)
+                    highScoresCanvas <- jpure ((javaCast tempDisplayable :: HighScoresCanvas.HighScoresCanvas))
                     Control.Monad.void (HighScoresCanvas.updateCommand highScoresCanvas command)
             else if (command == (jget ((jio (HighScoreCommands.getInstance))).dISPLAY)) then do
                 Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).sET_MENU_DISPLAYABLE) (javaCast (jio (GameMidlet.createHighScoresCanvas this))))
             else if (command == GameInputMappingInstructionsCanvas.cLOSE) then do
-                let menuListener = (javaCast displayable :: MenuListener.MenuListener)
+                menuListener <- jpure ((javaCast displayable :: MenuListener.MenuListener))
                 Control.Monad.void (MenuListener.close menuListener)
                 Control.Monad.void (GameMidlet.commandAction this (GameInputMappingCanvas.dISPLAY) (javaCast NullCanvas.nULL_CANVAS))
             else if (command == GameInputMappingCanvas.dISPLAY) then do
@@ -626,9 +725,9 @@ commandAction_impl this command displayable = do
                     Control.Monad.void (GameMidlet.pauseAppBackground this False)
                 Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).sET_MENU_DISPLAYABLE) (javaCast (jio (GameMidlet.getInputMappingCanvas this))))
             else if (command == GameInputMappingCanvas.dEFAULT) then do
-                let tempDisplayable = displayable
+                tempDisplayable <- jpure (displayable)
                 when (javaInstanceOf tempDisplayable "GameInputMappingCanvas") $ do
-                    let gameInputMappingCanvas = (javaCast tempDisplayable :: GameInputMappingCanvas.GameInputMappingCanvas)
+                    gameInputMappingCanvas <- jpure ((javaCast tempDisplayable :: GameInputMappingCanvas.GameInputMappingCanvas))
                     Control.Monad.void (GameInputMappingCanvas.setDefault gameInputMappingCanvas)
             else if (command == InGameOptionsForm.dISPLAY) then do
                 Control.Monad.void (GameMidlet.pauseAppBackground this False)
@@ -637,11 +736,11 @@ commandAction_impl this command displayable = do
                 layerManager <- (GameMidlet.createGameLayerManager this)
                 inGameOptionsFormFactory <- (InGameOptionsFormFactory.getInstance)
                 Control.Monad.void (InGameOptionsFormFactory.init inGameOptionsFormFactory (javaCast this) (javaCast (jio (InGameFeatures.new_))) "Options In Game" (jio (AllBinaryGameLayerManager.getBackgroundBasicColor layerManager)) (jio (AllBinaryGameLayerManager.getForegroundBasicColor layerManager)))
-                inGameOptionsForm <- (InGameOptionsFormFactory.get inGameOptionsFormFactory)
-                Control.Monad.void (InGameOptionsForm.setItemStateListener inGameOptionsForm (javaCast allbinaryGameCanvasRunnableInterface))
+                inGameOptionsForm <- (fmap (\value_ -> javaCast value_ :: CommandForm.CommandForm) (InGameOptionsFormFactory.get inGameOptionsFormFactory))
+                Control.Monad.void (CommandForm.setItemStateListener inGameOptionsForm (javaCast allbinaryGameCanvasRunnableInterface))
                 Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).sET_MENU_DISPLAYABLE) (javaCast inGameOptionsForm))
             else if (command == InGameOptionsForm.dEFAULT) then do
-                let inGameOptionsForm = (javaCast (jio (InGameOptionsFormFactory.get ((jio (InGameOptionsFormFactory.getInstance))))) :: InGameOptionsForm.InGameOptionsForm)
+                inGameOptionsForm <- jpure ((javaCast (jio (InGameOptionsFormFactory.get ((jio (InGameOptionsFormFactory.getInstance))))) :: InGameOptionsForm.InGameOptionsForm))
                 Control.Monad.void (GameFeatureFormUtil.setDefault ((jio (GameFeatureFormUtil.getInstance))) (javaCast inGameOptionsForm))
             else if (command == (jget (gameCommandsFactory).dISPLAY_OPTIONS)) then do
                 Control.Monad.void (AllBinaryMediaManager.setMuted True)
@@ -669,7 +768,7 @@ commandAction_impl this command displayable = do
                 Control.Monad.void (GameMidlet.pauseAppBackground this False)
                 keyValuePersistance <- (fmap (\value_ -> javaCast value_ :: KeyValuePersistance.KeyValuePersistance) (GamePersistanceSingleton.getInstance))
                 Control.Monad.void (KeyValuePersistance.clear keyValuePersistance)
-                Control.Monad.void (KeyValuePersistance.loadAll keyValuePersistance (jget (this).base.abeClientInformation))
+                Control.Monad.void (KeyValuePersistance.loadAll keyValuePersistance (jget (JavaFieldOf.jfieldOf @"abeClientInformation" (this))))
                 if ((jio (GameMidlet.getLoadGameForm this)) == (jio (CommandForm.getNullCommandForm))) then do
                     layerManager <- (GameMidlet.createGameLayerManager this)
                     Control.Monad.void (GameMidlet.setLoadGameForm this (jio (LoadGameForm.new_4 (javaCast this) "Load Game" (jio (AllBinaryGameLayerManager.getBackgroundBasicColor layerManager)) (jio (AllBinaryGameLayerManager.getForegroundBasicColor layerManager)))))
@@ -677,7 +776,7 @@ commandAction_impl this command displayable = do
                     Control.Monad.void (CommandForm.update ((jio (GameMidlet.getLoadGameForm this))))
                 Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).sET_MENU_DISPLAYABLE) (javaCast (jio (GameMidlet.getLoadGameForm this))))
             else if (command == (jget (gameCommandsFactory).lOAD_FILE)) then do
-                let loadGameForm = (javaCast (jio (GameMidlet.getLoadGameForm this)) :: LoadGameForm.LoadGameForm)
+                loadGameForm <- jpure ((javaCast (jio (GameMidlet.getLoadGameForm this)) :: LoadGameForm.LoadGameForm))
                 index <- (LoadGameForm.getSelectedId loadGameForm)
                 when (index /= (Prelude.negate 1)) $ do
                     keyValuePersistance <- (fmap (\value_ -> javaCast value_ :: KeyValuePersistance.KeyValuePersistance) (GamePersistanceSingleton.getInstance))
@@ -688,23 +787,23 @@ commandAction_impl this command displayable = do
                     Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).sTART_COMMAND) (javaCast NullCanvas.nULL_CANVAS))
                     Control.Monad.void (PreLogUtil.put (jio (BasicMotionGesturesHandler.toString ((jio (BasicMotionGesturesHandler.getInstance))))) this (jget (this).cOMMAND_ACTION))
             else if (command == (jget (gameCommandsFactory).dELETE_FILE)) then do
-                let loadGameForm = (javaCast (jio (GameMidlet.getLoadGameForm this)) :: LoadGameForm.LoadGameForm)
+                loadGameForm <- jpure ((javaCast (jio (GameMidlet.getLoadGameForm this)) :: LoadGameForm.LoadGameForm))
                 index <- (LoadGameForm.getSelectedText loadGameForm)
                 when (index /= (Prelude.negate 1)) $ do
                     keyValuePersistance <- (fmap (\value_ -> javaCast value_ :: KeyValuePersistance.KeyValuePersistance) (GamePersistanceSingleton.getInstance))
-                    Control.Monad.void (KeyValuePersistance.delete keyValuePersistance (jget (this).base.abeClientInformation) index)
+                    Control.Monad.void (KeyValuePersistance.delete keyValuePersistance (jget (JavaFieldOf.jfieldOf @"abeClientInformation" (this))) index)
                     Control.Monad.void (KeyValuePersistance.clear keyValuePersistance)
-                    Control.Monad.void (KeyValuePersistance.loadAllSize keyValuePersistance (jget (this).base.abeClientInformation) 1)
+                    Control.Monad.void (KeyValuePersistance.loadAllSize keyValuePersistance (jget (JavaFieldOf.jfieldOf @"abeClientInformation" (this))) 1)
                     Control.Monad.void (CommandForm.update ((jio (GameMidlet.getLoadGameForm this))))
             else if (command == (jget (gameCommandsFactory).sAVE)) then do
                 keyValuePersistance <- (fmap (\value_ -> javaCast value_ :: KeyValuePersistance.KeyValuePersistance) (GamePersistanceSingleton.getInstance))
                 Control.Monad.void (GameMidlet.pauseAppBackground this False)
-                Control.Monad.void (KeyValuePersistance.save keyValuePersistance (jget (this).base.abeClientInformation) (jio (GameMidlet.getCurrentStateHashtable this)))
+                Control.Monad.void (KeyValuePersistance.save keyValuePersistance (jget (JavaFieldOf.jfieldOf @"abeClientInformation" (this))) (jio (GameMidlet.getCurrentStateHashtable this)))
                 Control.Monad.void (GameMidlet.unPauseAppBackground this False)
             else if (command == HighScoreUtil.sUBMIT_TEXTBOX_COMMAND) then do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Submitted Score" this (jget (this).cOMMAND_ACTION))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Submitted Score" this (jget (this).cOMMAND_ACTION))
                 when (javaInstanceOf displayable "HighScoreTextBox") $ do
-                    let highScoreTextBox = (javaCast displayable :: HighScoreTextBox.HighScoreTextBox)
+                    highScoreTextBox <- jpure ((javaCast displayable :: HighScoreTextBox.HighScoreTextBox))
                     jset (highScoreTextBox).submitted (True)
                 Control.Monad.void (GameCanvasRunnableInterface.setHighScoreSubmitted allbinaryGameCanvasRunnableInterface True)
                 Control.Monad.void (GameMidlet.commandAction this (jget (gameCommandsFactory).cLOSE_AND_SHOW_GAME_CANVAS) displayable)
@@ -738,7 +837,7 @@ updateFullScreen_impl this = do
         isFullScreen <- (Features.isFeature ((jget (this).features)) (jget (mainFeatureFactory).fULL_SCREEN))
         displayable <- (Display.getCurrent ((jio (ProgressMidlet.getDisplay this))))
         when (javaInstanceOf displayable "Canvas") $ do
-            let canvas = (javaCast displayable :: Canvas.Canvas)
+            canvas <- jpure ((javaCast displayable :: Canvas.Canvas))
             Control.Monad.void (Canvas.setFullScreenMode canvas isFullScreen)
         pure ()
 
@@ -776,7 +875,7 @@ getInputMappingCanvas_super object_ = (getInputMappingCanvas_impl (javaCast obje
 
 getInputMappingCanvas_impl :: GameMidlet -> IO (MyCanvas.MyCanvas)
 getInputMappingCanvas_impl this = do
-        (fmap (\value_ -> javaCast value_ :: MyCanvas.MyCanvas) (GameInputMappingCanvas.new_4 (jget (this).base.abeClientInformation) (javaCast this) (jio (GameMidlet.createGameLayerManager this)) (jio (GameMidlet.getHelpPaintable this))))
+        (fmap (\value_ -> javaCast value_ :: MyCanvas.MyCanvas) (GameInputMappingCanvas.new_4 (jget (JavaFieldOf.jfieldOf @"abeClientInformation" (this))) (javaCast this) (jio (GameMidlet.createGameLayerManager this)) (jio (GameMidlet.getHelpPaintable this))))
 
 
 -- throws Exception
@@ -800,7 +899,7 @@ getHelpPaintable_super object_ = (getHelpPaintable_impl (javaCast object_ :: Gam
 
 getHelpPaintable_impl :: GameMidlet -> IO (HelpPaintable.HelpPaintable)
 getHelpPaintable_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -812,7 +911,7 @@ createHighScoresCanvas_super object_ = (createHighScoresCanvas_impl (javaCast ob
 
 createHighScoresCanvas_impl :: GameMidlet -> IO (HighScoresCanvas.HighScoresCanvas)
 createHighScoresCanvas_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -827,7 +926,7 @@ startGameCanvasRunnableInterface_impl this = do
         threadFactoryUtil <- (ThreadFactoryUtil.getInstance)
         assignedValue <- (ThreadFactoryUtil.getInstanceGameCanvasRunnable threadFactoryUtil (jget (this).allbinaryGameCanvasRunnableInterface))
         jset (this).thread (assignedValue)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Thread Priority: "))) (Prelude.fromInteger (jnumericInteger (jio (Thread.getPriority ((jget (this).thread))))))))))) this "startGameCanvasRunnableInterface")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Thread Priority: "))) (Prelude.fromInteger (jnumericInteger (jio (Thread.getPriority ((jget (this).thread))))))))))) this "startGameCanvasRunnableInterface")
         Control.Monad.void (GameCanvasRunnableInterface.setThread ((jget (this).allbinaryGameCanvasRunnableInterface)) (jget (this).thread))
         Control.Monad.void (ThreadFactoryUtil.start threadFactoryUtil (jget (this).thread))
         pure ()
@@ -842,23 +941,23 @@ stopGameCanvasRunnableInterface_super object_ = (stopGameCanvasRunnableInterface
 
 stopGameCanvasRunnableInterface_impl :: GameMidlet -> IO (())
 stopGameCanvasRunnableInterface_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
         Control.Monad.void (GameNotificationEventHandler.removeAllListeners ((jio (GameNotificationEventHandler.getInstance))))
         Control.Monad.void (ColorChangeEventHandler.removeAllListeners ((jio (ColorChangeEventHandler.getInstance))))
         Control.Monad.void (GameEventHandlerUtil.removeAllListeners)
-        let gameCanvasRunnableInterface = (jget (this).allbinaryGameCanvasRunnableInterface)
+        gameCanvasRunnableInterface <- jpure ((jget (this).allbinaryGameCanvasRunnableInterface))
         if ((jtoObject gameCanvasRunnableInterface) /= (jtoObject NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE)) then do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Set Running False: "))) (jio (GameCanvasRunnableInterface.toString gameCanvasRunnableInterface))))))) this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Set Running False: "))) (jio (GameCanvasRunnableInterface.toString gameCanvasRunnableInterface))))))) this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
             Control.Monad.void (GameCanvasRunnableInterface.setRunning gameCanvasRunnableInterface False)
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "StopGame - Could Not Stop" this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "StopGame - Could Not Stop" this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
         Control.Monad.void (ThreadUtil.join ((jio (ThreadUtil.getInstance))) (jget (this).thread))
         progressCanvas <- (ProgressCanvasFactory.getInstance)
         if (jio (Features.isFeature ((jget (this).features)) (jget ((jio (MainFeatureFactory.getInstance))).lOAD_ALL))) then do
             Control.Monad.void (ProgressCanvas.addNormalPortion progressCanvas 50 "Stopped Game Runnable")
         else do
             Control.Monad.void (ProgressCanvas.addNormalPortion progressCanvas 50 "Stopped Main Runnable")
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eND) this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND) this (jget ((jget (this).gameStrings)).sTOP_GAME_CANVAS_RUNNABLE_INTERFACE))
         pure ()
 
 
@@ -870,7 +969,7 @@ getGameCanvasRunnableInterface_super object_ = (getGameCanvasRunnableInterface_i
 
 getGameCanvasRunnableInterface_impl :: GameMidlet -> IO (GameCanvasRunnableInterface.GameCanvasRunnableInterface)
 getGameCanvasRunnableInterface_impl this = do
-        pure ((jget (this).allbinaryGameCanvasRunnableInterface))
+        jpure ((jget (this).allbinaryGameCanvasRunnableInterface))
 
 
 setGameCanvasRunnableInterface :: (JavaObjectClass this_) => this_ -> GameCanvasRunnableInterface.GameCanvasRunnableInterface -> IO (())
@@ -918,9 +1017,9 @@ save_super object_ = (save_impl (javaCast object_ :: GameMidlet))
 
 save_impl :: GameMidlet -> IO (())
 save_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.commonStrings)).sAVE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sAVE))
         hashtable <- (GameMidlet.getCurrentStateHashtable this)
-        Control.Monad.void (GamePersistanceSingleton.save ((jio (GamePersistanceSingleton.getInstance))) (jget (this).base.abeClientInformation) hashtable)
+        Control.Monad.void (GamePersistanceSingleton.save ((jio (GamePersistanceSingleton.getInstance))) (jget (JavaFieldOf.jfieldOf @"abeClientInformation" (this))) hashtable)
         pure ()
 
 
@@ -933,17 +1032,17 @@ getCurrentStateHashtable_super object_ = (getCurrentStateHashtable_impl (javaCas
 
 getCurrentStateHashtable_impl :: GameMidlet -> IO (ABHashtable.ABHashtable)
 getCurrentStateHashtable_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this "getCurrentStateHashtable")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "getCurrentStateHashtable")
         hashtable <- (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
         when ((jtoObject (jget (this).allbinaryGameCanvasRunnableInterface)) /= (jtoObject NullGameCanvasRunnable.nULL_GAME_CANVAS_RUNNABLE)) $ do
             currentHashtable <- (GameCanvasRunnableInterface.getCurrentStateHashtable ((jget (this).allbinaryGameCanvasRunnableInterface)))
             enumeration <- (ABHashtable.keys currentHashtable)
-            key <- newIORef (javaNull)
-            fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+            key <- newIORef =<< jpure (javaNull)
+            fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
                 assignedValue <- (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)
                 jset key (assignedValue)
                 Control.Monad.void (ABHashtable.put hashtable (jget key) (jio (ABHashtable.get currentHashtable (jget key))))
-        pure (hashtable)
+        jpure (hashtable)
 
 
 setLoadGameForm :: (JavaObjectClass this_) => this_ -> LoadGameForm.LoadGameForm -> IO (())
@@ -966,7 +1065,7 @@ getLoadGameForm_super object_ = (getLoadGameForm_impl (javaCast object_ :: GameM
 
 getLoadGameForm_impl :: GameMidlet -> IO (CommandForm.CommandForm)
 getLoadGameForm_impl this = do
-        pure ((jget (this).loadGameForm))
+        jpure ((jget (this).loadGameForm))
 
 
 setResized :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -989,7 +1088,7 @@ isResized_super object_ = (isResized_impl (javaCast object_ :: GameMidlet))
 
 isResized_impl :: GameMidlet -> IO (Bool)
 isResized_impl this = do
-        pure ((jget (this).resized))
+        jpure ((jget (this).resized))
 
 
 isDemoLoading :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1002,12 +1101,12 @@ isDemoLoading_impl :: GameMidlet -> IO (Bool)
 isDemoLoading_impl this = do
     javaCatchReturn $ do
         when (jget (this).startedBefore) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         displayable <- (Display.getCurrent ((jio (ProgressMidlet.getDisplay this))))
         when (javaInstanceOf displayable "DemoCanvas") $ do
-            let demoCanvas = (javaCast displayable :: DemoCanvas.DemoCanvas)
+            demoCanvas <- jpure ((javaCast displayable :: DemoCanvas.DemoCanvas))
             when (jio (DemoCanvas.isDemoLoading demoCanvas)) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 

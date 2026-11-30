@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data TransformInfoProperties = TransformInfoProperties
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq TransformInfoProperties where
 instance JavaObjectClass TransformInfoProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoProperties"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" TransformInfoProperties a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "label" TransformInfoProperties a where
+    jfieldOf object = object.label
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" TransformInfoProperties a where
+    jfieldOf object = object.description
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "objectFileName" TransformInfoProperties a where
+    jfieldOf object = object.objectFileName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "objectConfigFileName" TransformInfoProperties a where
+    jfieldOf object = object.objectConfigFileName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "templateFileName" TransformInfoProperties a where
+    jfieldOf object = object.templateFileName
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,12 +110,6 @@ newRecord_ = do
 
 initFields_ :: TransformInfoProperties -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.label (javaNull)
-    jset this.description (javaNull)
-    jset this.objectFileName (javaNull)
-    jset this.objectConfigFileName (javaNull)
-    jset this.templateFileName (javaNull)
     pure ()
 
 new_6 :: String -> String -> String -> String -> String -> String -> IO TransformInfoProperties
@@ -181,7 +198,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: TransformInfoProperti
 
 getName_impl :: TransformInfoProperties -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getLabel :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -192,7 +209,7 @@ getLabel_super object_ = (getLabel_impl (javaCast object_ :: TransformInfoProper
 
 getLabel_impl :: TransformInfoProperties -> IO (String)
 getLabel_impl this = do
-        pure ((jget (this).label))
+        jpure ((jget (this).label))
 
 
 getDescription :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -203,7 +220,7 @@ getDescription_super object_ = (getDescription_impl (javaCast object_ :: Transfo
 
 getDescription_impl :: TransformInfoProperties -> IO (String)
 getDescription_impl this = do
-        pure ((jget (this).description))
+        jpure ((jget (this).description))
 
 
 getViewFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -214,7 +231,7 @@ getViewFile_super object_ = (getViewFile_impl (javaCast object_ :: TransformInfo
 
 getViewFile_impl :: TransformInfoProperties -> IO (String)
 getViewFile_impl this = do
-        pure ((jget (this).objectFileName))
+        jpure ((jget (this).objectFileName))
 
 
 getTemplateFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -225,7 +242,7 @@ getTemplateFile_super object_ = (getTemplateFile_impl (javaCast object_ :: Trans
 
 getTemplateFile_impl :: TransformInfoProperties -> IO (String)
 getTemplateFile_impl this = do
-        pure ((jget (this).templateFileName))
+        jpure ((jget (this).templateFileName))
 
 
 getObjectConfigFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -236,6 +253,6 @@ getObjectConfigFile_super object_ = (getObjectConfigFile_impl (javaCast object_ 
 
 getObjectConfigFile_impl :: TransformInfoProperties -> IO (String)
 getObjectConfigFile_impl this = do
-        pure ((jget (this).objectConfigFileName))
+        jpure ((jget (this).objectConfigFileName))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VectorRotationAnimationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified AnimationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data VectorRotationAnimationInterfaceFactory = VectorRotationAnimationInterfaceFactory
     { header_ :: JavaHeader
@@ -60,6 +64,16 @@ instance Eq VectorRotationAnimationInterfaceFactory where
 instance JavaObjectClass VectorRotationAnimationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.VectorRotationAnimationInterfaceFactory"
+
+instance (a ~ (JavaArray (JavaArray (JavaArray (Int))))) => JavaFieldOf.JFieldOf "currentPoints" VectorRotationAnimationInterfaceFactory a where
+    jfieldOf object = object.currentPoints
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" VectorRotationAnimationInterfaceFactory a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" VectorRotationAnimationInterfaceFactory a where
+    jfieldOf object = object.animationBehaviorFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,7 +100,6 @@ initFields_ :: VectorRotationAnimationInterfaceFactory -> IO ()
 initFields_ this = do
     jset this.currentPoints ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY_ARRAY_ARRAY))
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
-    jset this.animationBehaviorFactory (javaNull)
     pure ()
 
 new_3 :: JavaArray (JavaArray (JavaArray (Int))) -> BasicColor.BasicColor -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO VectorRotationAnimationInterfaceFactory
@@ -136,7 +149,7 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: VectorR
 
 getBasicColorP_impl :: VectorRotationAnimationInterfaceFactory -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())

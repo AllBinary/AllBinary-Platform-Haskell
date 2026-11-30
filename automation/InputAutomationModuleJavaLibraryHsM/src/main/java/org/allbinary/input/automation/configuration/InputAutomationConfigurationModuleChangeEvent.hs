@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationConfigurationModuleChangeEvent where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputAutomationModuleConfiguration -- org.allbinary.input.automation.module.configuration.InputAutomationModuleConfiguration
+
+default (Int, Int64, Double)
 
 data InputAutomationConfigurationModuleChangeEvent = InputAutomationConfigurationModuleChangeEvent
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq InputAutomationConfigurationModuleChangeEvent where
 instance JavaObjectClass InputAutomationConfigurationModuleChangeEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.configuration.InputAutomationConfigurationModuleChangeEvent"
+
+instance (a ~ (InputAutomationModuleConfiguration.InputAutomationModuleConfiguration)) => JavaFieldOf.JFieldOf "inputAutomationModuleConfiguration" InputAutomationConfigurationModuleChangeEvent a where
+    jfieldOf object = object.inputAutomationModuleConfiguration
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -69,7 +77,6 @@ newRecord_ = do
 
 initFields_ :: InputAutomationConfigurationModuleChangeEvent -> IO ()
 initFields_ this = do
-    jset this.inputAutomationModuleConfiguration (javaNull)
     pure ()
 
 new_1 :: InputAutomationModuleConfiguration.InputAutomationModuleConfiguration -> IO InputAutomationConfigurationModuleChangeEvent
@@ -93,7 +100,7 @@ getInputAutomationModuleConfiguration_super object_ = (getInputAutomationModuleC
 
 getInputAutomationModuleConfiguration_impl :: InputAutomationConfigurationModuleChangeEvent -> IO (InputAutomationModuleConfiguration.InputAutomationModuleConfiguration)
 getInputAutomationModuleConfiguration_impl this = do
-        pure ((jget (this).inputAutomationModuleConfiguration))
+        jpure ((jget (this).inputAutomationModuleConfiguration))
 
 
 setInputAutomationModuleConfiguration :: (JavaObjectClass this_) => this_ -> InputAutomationModuleConfiguration.InputAutomationModuleConfiguration -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me.workarea.properties
 module PropertiesJPanel (module PropertiesJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, initComponents, initComponents_super, initComponents_impl, rotateJButton, copyVerticalJButton, leftJButton, rotateJPanel, angleJTextField, workAreaPropertiesJPanel, modifierJPanel, upJButton, jPanel8, downJButton, jPanel7, rightJButton, copyHorizontalJButton)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, initComponents, initComponents_super, initComponents_impl, rotateJButton, copyVerticalJButton, leftJButton, rotateJPanel, angleJTextField, workAreaPropertiesJPanel, modifierJPanel, upJButton, jPanel8, downJButton, jPanel7, rightJButton, copyHorizontalJButton)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,14 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified JButton -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
-import qualified Font -- same package or java.lang
+import qualified Font -- java.awt.Font
+import qualified GridLayout -- java.awt.GridLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
 -- import javax.swing.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 data PropertiesJPanel = PropertiesJPanel
     { header_ :: JavaHeader
@@ -69,6 +73,49 @@ instance Eq PropertiesJPanel where
 instance JavaObjectClass PropertiesJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.properties.PropertiesJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n PropertiesJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "rotateJButton" PropertiesJPanel a where
+    jfieldOf object = object.rotateJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "copyVerticalJButton" PropertiesJPanel a where
+    jfieldOf object = object.copyVerticalJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "leftJButton" PropertiesJPanel a where
+    jfieldOf object = object.leftJButton
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "rotateJPanel" PropertiesJPanel a where
+    jfieldOf object = object.rotateJPanel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "angleJTextField" PropertiesJPanel a where
+    jfieldOf object = object.angleJTextField
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "workAreaPropertiesJPanel" PropertiesJPanel a where
+    jfieldOf object = object.workAreaPropertiesJPanel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "modifierJPanel" PropertiesJPanel a where
+    jfieldOf object = object.modifierJPanel
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "upJButton" PropertiesJPanel a where
+    jfieldOf object = object.upJButton
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel8" PropertiesJPanel a where
+    jfieldOf object = object.jPanel8
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "downJButton" PropertiesJPanel a where
+    jfieldOf object = object.downJButton
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel7" PropertiesJPanel a where
+    jfieldOf object = object.jPanel7
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "rightJButton" PropertiesJPanel a where
+    jfieldOf object = object.rightJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "copyHorizontalJButton" PropertiesJPanel a where
+    jfieldOf object = object.copyHorizontalJButton
 
 newRecord_ :: IO PropertiesJPanel
 newRecord_ = do
@@ -95,19 +142,6 @@ newRecord_ = do
 
 initFields_ :: PropertiesJPanel -> IO ()
 initFields_ this = do
-    jset this.rotateJButton (javaNull)
-    jset this.copyVerticalJButton (javaNull)
-    jset this.leftJButton (javaNull)
-    jset this.rotateJPanel (javaNull)
-    jset this.angleJTextField (javaNull)
-    jset this.workAreaPropertiesJPanel (javaNull)
-    jset this.modifierJPanel (javaNull)
-    jset this.upJButton (javaNull)
-    jset this.jPanel8 (javaNull)
-    jset this.downJButton (javaNull)
-    jset this.jPanel7 (javaNull)
-    jset this.rightJButton (javaNull)
-    jset this.copyHorizontalJButton (javaNull)
     pure ()
 
 new_ :: IO PropertiesJPanel

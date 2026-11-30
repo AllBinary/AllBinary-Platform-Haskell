@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation
 module FeaturedAnimationInterfaceFactoryInterfaceFactory (module FeaturedAnimationInterfaceFactoryInterfaceFactory, module FeaturedResourceFactory) where
 
-import FeaturedResourceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getRectangle, getRectangle_super, getRectangle_impl, getRectangleXY, getRectangleXY_super, getRectangleXY_impl, getProcedural, getProcedural_super, getProcedural_impl, get, get_super, get_impl, getBasicAnimationInterfaceFactoryInstance, getBasicAnimationInterfaceFactoryInstance_super, getBasicAnimationInterfaceFactoryInstance_impl, iNSTANCE)
+import FeaturedResourceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getRectangle, getRectangle_super, getRectangle_impl, getRectangleXY, getRectangleXY_super, getRectangleXY_impl, getProcedural, getProcedural_super, getProcedural_impl, get, get_super, get_impl, getBasicAnimationInterfaceFactoryInstance, getBasicAnimationInterfaceFactoryInstance_super, getBasicAnimationInterfaceFactoryInstance_impl, iNSTANCE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -51,6 +53,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data FeaturedAnimationInterfaceFactoryInterfaceFactory = FeaturedAnimationInterfaceFactoryInterfaceFactory
     { header_ :: JavaHeader
     , base :: FeaturedResourceFactory.FeaturedResourceFactory
@@ -68,6 +72,10 @@ instance Eq FeaturedAnimationInterfaceFactoryInterfaceFactory where
 instance JavaObjectClass FeaturedAnimationInterfaceFactoryInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (FeaturedResourceFactory.FeaturedResourceFactory) a => JavaFieldOf.JFieldOf n FeaturedAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 iNSTANCE :: IORef (FeaturedAnimationInterfaceFactoryInterfaceFactory)
 {-# NOINLINE iNSTANCE #-}
@@ -106,7 +114,7 @@ init_ this = do
 
 getInstance :: IO (FeaturedAnimationInterfaceFactoryInterfaceFactory)
 getInstance = do
-        pure ((jget FeaturedAnimationInterfaceFactoryInterfaceFactory.iNSTANCE))
+        jpure ((jget FeaturedAnimationInterfaceFactoryInterfaceFactory.iNSTANCE))
 
 
 -- throws Exception
@@ -133,10 +141,10 @@ getRectangleXY_impl this resource x y = do
     javaCatchReturn $ do
         pointFactory <- (PointFactory.getInstance)
         list <- (FeaturedResourceFactory.getList this)
-        let scale = (jio (GameConfiguration.getValue ((jget ((jio (GameConfigurationCentral.getInstance))).sCALE))))
+        scale <- jpure ((jio (GameConfiguration.getValue ((jget ((jio (GameConfigurationCentral.getInstance))).sCALE)))))
         size <- (BasicArrayList.size ((jio (FeaturedResourceFactory.getList this))))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let featureInterface = (javaCast (jindex ((jget (list).objectArray)) (index)) :: FeatureResourceAnimationInterfaceFactoryInterface.FeatureResourceAnimationInterfaceFactoryInterface)
+            featureInterface <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: FeatureResourceAnimationInterfaceFactoryInterface.FeatureResourceAnimationInterfaceFactoryInterface))
             when (jio (FeatureResourceAnimationInterfaceFactoryInterface.isFeature featureInterface)) $ do
                 rectangle <- (FeatureResourceAnimationInterfaceFactoryInterface.getRectangle featureInterface resource)
                 when (rectangle /= RectangleFactory.sINGLETON) $ do
@@ -153,7 +161,7 @@ getProcedural_super object_ a1 = (getProcedural_impl (javaCast object_ :: Featur
 
 getProcedural_impl :: FeaturedAnimationInterfaceFactoryInterfaceFactory -> String -> IO (ProceduralAnimationInterfaceFactoryInterface.ProceduralAnimationInterfaceFactoryInterface)
 getProcedural_impl this resource = do
-        pure ((javaCast (jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getBasicAnimationInterfaceFactoryInstance this resource)) :: ProceduralAnimationInterfaceFactoryInterface.ProceduralAnimationInterfaceFactoryInterface))
+        jpure ((javaCast (jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getBasicAnimationInterfaceFactoryInstance this resource)) :: ProceduralAnimationInterfaceFactoryInterface.ProceduralAnimationInterfaceFactoryInterface))
 
 
 -- throws Exception
@@ -165,7 +173,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: FeaturedAnimationInterface
 
 get_impl :: FeaturedAnimationInterfaceFactoryInterfaceFactory -> String -> IO (AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface)
 get_impl this resource = do
-        pure ((javaCast (jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getBasicAnimationInterfaceFactoryInstance this resource)) :: AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface))
+        jpure ((javaCast (jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getBasicAnimationInterfaceFactoryInstance this resource)) :: AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface))
 
 
 -- throws Exception
@@ -181,8 +189,8 @@ getBasicAnimationInterfaceFactoryInstance_impl this resource = do
         list <- (FeaturedResourceFactory.getList this)
         resourceTypeAvailableList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size ((jio (FeaturedResourceFactory.getList this))))
-        featureInterface <- newIORef (javaNull)
-        animationInterfaceFactoryInterface <- newIORef (javaNull)
+        featureInterface <- newIORef =<< jpure (javaNull)
+        animationInterfaceFactoryInterface <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset featureInterface ((javaCast (jindex ((jget (list).objectArray)) (index)) :: FeatureResourceAnimationInterfaceFactoryInterface.FeatureResourceAnimationInterfaceFactoryInterface))
             when (jio (FeatureResourceAnimationInterfaceFactoryInterface.isFeature ((jget featureInterface)))) $ do
@@ -192,11 +200,11 @@ getBasicAnimationInterfaceFactoryInstance_impl this resource = do
                 when ((jtoObject (jget animationInterfaceFactoryInterface)) /= (jtoObject (jget NullAnimationFactory.nULL_NOT_FOR_USE_ANIMATION_FACTORY))) $ do
                     javaReturn ((jget animationInterfaceFactoryInterface))
         if ((jio (BasicArrayList.size resourceTypeAvailableList)) > 0) then do
-            let nO_ANIMATION_AVAILABLE_FROM = "No animation available from: "
-            let fOR_FACTORIES = " factories: "
-            let fOR_RESOURCE = " for Resource: "
-            let hAS_KEY = " has: "
-            let rESOURCES_LABEL = " resources "
+            nO_ANIMATION_AVAILABLE_FROM <- jpure ("No animation available from: ")
+            fOR_FACTORIES <- jpure (" factories: ")
+            fOR_RESOURCE <- jpure (" for Resource: ")
+            hAS_KEY <- jpure (" has: ")
+            rESOURCES_LABEL <- jpure (" resources ")
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer nO_ANIMATION_AVAILABLE_FROM)
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size resourceTypeAvailableList)))

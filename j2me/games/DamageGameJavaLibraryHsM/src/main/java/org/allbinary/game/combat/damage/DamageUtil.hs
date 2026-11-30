@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DamageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,10 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified DamageableInterface -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified CollidableCompositeLayer -- org.allbinary.game.layer.CollidableCompositeLayer
 import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data DamageUtil = DamageUtil
     { header_ :: JavaHeader
@@ -55,6 +61,13 @@ instance Eq DamageUtil where
 instance JavaObjectClass DamageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.damage.DamageUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DamageUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOLLIDE" DamageUtil a where
+    jfieldOf object = object.cOLLIDE
 
 instance_ :: DamageUtil
 {-# NOINLINE instance_ #-}
@@ -86,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (DamageUtil)
 getInstance = do
-        pure (DamageUtil.instance_)
+        jpure (DamageUtil.instance_)
 
 new_ :: IO DamageUtil
 new_ = do
@@ -123,7 +136,7 @@ debugDamage_super object_ a1 a2 = (debugDamage_impl (javaCast object_ :: DamageU
 
 debugDamage_impl :: DamageUtil -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableCompositeLayer.CollidableCompositeLayer -> IO (())
 debugDamage_impl this collidableInterfaceCompositeInterface1 collidableInterfaceCompositeInterface = do
-        let collidableDestroyableDamageableLayer = (javaCast collidableInterfaceCompositeInterface :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
+        collidableDestroyableDamageableLayer <- jpure ((javaCast collidableInterfaceCompositeInterface :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
         damage <- (CollidableDestroyableDamageableLayer.getDamage collidableDestroyableDamageableLayer 0)
         when (damage > 20000) $ do
             stringBuffer <- (StringMaker.new_)

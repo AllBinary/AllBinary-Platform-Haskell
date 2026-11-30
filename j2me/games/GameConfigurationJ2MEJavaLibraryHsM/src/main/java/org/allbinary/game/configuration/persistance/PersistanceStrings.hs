@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PersistanceStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data PersistanceStrings = PersistanceStrings
     { header_ :: JavaHeader
@@ -59,6 +63,40 @@ instance Eq PersistanceStrings where
 instance JavaObjectClass PersistanceStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.PersistanceStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVING" PersistanceStrings a where
+    jfieldOf object = object.sAVING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nUMBER_OF_RECORDS" PersistanceStrings a where
+    jfieldOf object = object.nUMBER_OF_RECORDS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOADING_ID" PersistanceStrings a where
+    jfieldOf object = object.lOADING_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOAD_ALL" PersistanceStrings a where
+    jfieldOf object = object.lOAD_ALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dELETING_WITH_ID" PersistanceStrings a where
+    jfieldOf object = object.dELETING_WITH_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSING_RECORDSTORE" PersistanceStrings a where
+    jfieldOf object = object.cLOSING_RECORDSTORE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_SAVING" PersistanceStrings a where
+    jfieldOf object = object.nOT_SAVING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_LOADING" PersistanceStrings a where
+    jfieldOf object = object.eRROR_LOADING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_LOADING_ID" PersistanceStrings a where
+    jfieldOf object = object.eRROR_LOADING_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iD" PersistanceStrings a where
+    jfieldOf object = object.iD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_ACTION_INPUT" PersistanceStrings a where
+    jfieldOf object = object.gAME_ACTION_INPUT
 
 instance_ :: PersistanceStrings
 {-# NOINLINE instance_ #-}
@@ -116,6 +154,6 @@ init_ this = do
 
 getInstance :: IO (PersistanceStrings)
 getInstance = do
-        pure (PersistanceStrings.instance_)
+        jpure (PersistanceStrings.instance_)
 
 

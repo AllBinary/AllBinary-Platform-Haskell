@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.canvas.transition.progress
 module LazyProgressCanvas (module LazyProgressCanvas, module ProgressCanvas) where
 
-import ProgressCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, start, start_super, start_impl, end, end_super, end_impl, inGame, inGame_super, inGame_impl, endFromInitialLazyLoadingComplete, endFromInitialLazyLoadingComplete_super, endFromInitialLazyLoadingComplete_impl, endIfPaintedSinceStart, endIfPaintedSinceStart_super, endIfPaintedSinceStart_impl)
+import ProgressCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, start, start_super, start_impl, end, end_super, end_impl, inGame, inGame_super, inGame_impl, endFromInitialLazyLoadingComplete, endFromInitialLazyLoadingComplete_super, endFromInitialLazyLoadingComplete_impl, endIfPaintedSinceStart, endIfPaintedSinceStart_super, endIfPaintedSinceStart_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,11 +41,14 @@ import qualified Paintable -- same package or java.lang
 import qualified PaintableInterface -- same package or java.lang
 import qualified RunnableCanvas -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
 import qualified Processor -- org.allbinary.canvas.Processor
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
 import qualified ImageCacheFactory -- org.allbinary.image.ImageCacheFactory
 import qualified ProgressCanvas
+
+default (Int, Int64, Double)
 
 data LazyProgressCanvas = LazyProgressCanvas
     { header_ :: JavaHeader
@@ -62,6 +67,10 @@ instance Eq LazyProgressCanvas where
 instance JavaObjectClass LazyProgressCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.canvas.transition.progress.LazyProgressCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProgressCanvas.ProgressCanvas) a => JavaFieldOf.JFieldOf n LazyProgressCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO LazyProgressCanvas
 newRecord_ = do
@@ -103,7 +112,7 @@ start_super object_ = (start_impl (javaCast object_ :: LazyProgressCanvas))
 start_impl :: LazyProgressCanvas -> IO (())
 start_impl this = do
         Control.Monad.void (ProgressCanvas.start_super this.base)
-        jset (this).base.hasPainted (False)
+        jset (JavaFieldOf.jfieldOf @"hasPainted" (this)) (False)
         pure ()
 
 
@@ -115,12 +124,12 @@ end_super object_ = (end_impl (javaCast object_ :: LazyProgressCanvas))
 
 end_impl :: LazyProgressCanvas -> IO (())
 end_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).eND_METHOD_NAME))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME))
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).eND_METHOD_NAME))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME))
             Control.Monad.void (ProgressCanvas.endActual this)
-            jset (this).base.paintable ((javaCast (jget (this).base.gAUGE_PAINTABLE) :: PaintableInterface.PaintableInterface))
+            jset (JavaFieldOf.jfieldOf @"paintable" (this)) ((javaCast (jget (JavaFieldOf.jfieldOf @"gAUGE_PAINTABLE" (this))) :: PaintableInterface.PaintableInterface))
             Control.Monad.void (ImageCache.runTask ((jio (ImageCacheFactory.getInstance))))
             Control.Monad.void (ImageCache.progressEnded ((jio (ImageCacheFactory.getInstance))))
         pure ()
@@ -135,7 +144,7 @@ inGame_super object_ = (inGame_impl (javaCast object_ :: LazyProgressCanvas))
 inGame_impl :: LazyProgressCanvas -> IO (())
 inGame_impl this = do
         assignedValue <- (Processor.getInstance)
-        jset (this).base.inGameProcessor (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"inGameProcessor" (this)) (assignedValue)
         pure ()
 
 
@@ -149,7 +158,7 @@ endFromInitialLazyLoadingComplete_impl :: LazyProgressCanvas -> IO (())
 endFromInitialLazyLoadingComplete_impl this = do
         Control.Monad.void (ProgressCanvas.endFromInitialLazyLoadingComplete_super this.base)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: PaintableInterface.PaintableInterface) (NullPaintable.getInstance))
-        jset (this).base.paintable (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"paintable" (this)) (assignedValue)
         pure ()
 
 
@@ -161,7 +170,7 @@ endIfPaintedSinceStart_super object_ = (endIfPaintedSinceStart_impl (javaCast ob
 
 endIfPaintedSinceStart_impl :: LazyProgressCanvas -> IO (())
 endIfPaintedSinceStart_impl this = do
-        when (((jtoObject (jget (this).base.paintable)) == (jtoObject (jget (this).base.gAUGE_PAINTABLE))) && (jget (this).base.hasPainted)) $ do
+        when (((jtoObject (jget (JavaFieldOf.jfieldOf @"paintable" (this)))) == (jtoObject (jget (JavaFieldOf.jfieldOf @"gAUGE_PAINTABLE" (this))))) && (jget (JavaFieldOf.jfieldOf @"hasPainted" (this)))) $ do
             Control.Monad.void (LazyProgressCanvas.endFromInitialLazyLoadingComplete this)
         pure ()
 

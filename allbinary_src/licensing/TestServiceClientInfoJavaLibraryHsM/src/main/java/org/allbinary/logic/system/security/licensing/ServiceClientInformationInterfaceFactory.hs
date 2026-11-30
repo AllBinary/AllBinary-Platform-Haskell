@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ServiceClientInformationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified TestClientInformation -- same package or java.lang
 import qualified AbeClientInformationInterface -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data ServiceClientInformationInterfaceFactory = ServiceClientInformationInterfaceFactory
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq ServiceClientInformationInterfaceFactory where
 instance JavaObjectClass ServiceClientInformationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.ServiceClientInformationInterfaceFactory"
 
 instance_ :: TestClientInformation.TestClientInformation
 {-# NOINLINE instance_ #-}
@@ -85,6 +90,6 @@ init_ this = do
 
 getInstance :: IO (AbeClientInformationInterface.AbeClientInformationInterface)
 getInstance = do
-        pure ((javaCast ServiceClientInformationInterfaceFactory.instance_ :: AbeClientInformationInterface.AbeClientInformationInterface))
+        jpure ((javaCast ServiceClientInformationInterfaceFactory.instance_ :: AbeClientInformationInterface.AbeClientInformationInterface))
 
 

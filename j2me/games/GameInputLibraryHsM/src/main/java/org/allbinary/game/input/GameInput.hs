@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data GameInput = GameInput
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,22 @@ instance Eq GameInput where
 instance JavaObjectClass GameInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.GameInput"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameInput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GameInput a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "gameKeyEventList" GameInput a where
+    jfieldOf object = object.gameKeyEventList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "removalGameKeyEventList" GameInput a where
+    jfieldOf object = object.removalGameKeyEventList
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isRemoveDuplicateKeyPresses" GameInput a where
+    jfieldOf object = object.isRemoveDuplicateKeyPresses
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,9 +111,6 @@ initFields_ :: GameInput -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.gameKeyEventList (javaNull)
-    jset this.removalGameKeyEventList (javaNull)
-    jset this.isRemoveDuplicateKeyPresses (False)
     pure ()
 
 new_2 :: BasicArrayList.BasicArrayList -> BasicArrayList.BasicArrayList -> IO GameInput
@@ -173,10 +190,10 @@ removeNonAIInputGameKeyEvents_super object_ = (removeNonAIInputGameKeyEvents_imp
 
 removeNonAIInputGameKeyEvents_impl :: GameInput -> IO (())
 removeNonAIInputGameKeyEvents_impl this = do
-        let list = (jget (this).gameKeyEventList)
-        gameKeyEvent <- newIORef (javaNull)
+        list <- jpure ((jget (this).gameKeyEventList))
+        gameKeyEvent <- newIORef =<< jpure (javaNull)
         index <- newIORef =<< (BasicArrayList.size list)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset gameKeyEvent ((javaCast (jindex ((jget (list).objectArray)) ((jget index))) :: GameKeyEvent.GameKeyEvent))
             when ((jio (GameKeyEvent.getSourceId ((jget gameKeyEvent)))) /= 1) $ do
                 Control.Monad.void (BasicArrayList.removeAt list (jget index))
@@ -191,13 +208,13 @@ update_super object_ = (update_impl (javaCast object_ :: GameInput))
 
 update_impl :: GameInput -> IO (())
 update_impl this = do
-        let removeList = (jget (this).removalGameKeyEventList)
-        let list = (jget (this).gameKeyEventList)
+        removeList <- jpure ((jget (this).removalGameKeyEventList))
+        list <- jpure ((jget (this).gameKeyEventList))
         size <- (BasicArrayList.size removeList)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let anyType = (jindex ((jget (removeList).objectArray)) (index))
+            anyType <- jpure ((jindex ((jget (removeList).objectArray)) (index)))
             index2 <- newIORef =<< (BasicArrayList.size list)
-            fix $ \loop -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 when ((jindex ((jget (list).objectArray)) ((jget index2))) == anyType) $ do
                     Control.Monad.void (BasicArrayList.removeAt list (jget index2))
         Control.Monad.void (BasicArrayList.clear removeList)
@@ -212,7 +229,7 @@ getRemovalGameKeyEventList_super object_ = (getRemovalGameKeyEventList_impl (jav
 
 getRemovalGameKeyEventList_impl :: GameInput -> IO (BasicArrayList.BasicArrayList)
 getRemovalGameKeyEventList_impl this = do
-        pure ((jget (this).removalGameKeyEventList))
+        jpure ((jget (this).removalGameKeyEventList))
 
 
 getGameKeyEventList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -223,6 +240,6 @@ getGameKeyEventList_super object_ = (getGameKeyEventList_impl (javaCast object_ 
 
 getGameKeyEventList_impl :: GameInput -> IO (BasicArrayList.BasicArrayList)
 getGameKeyEventList_impl this = do
-        pure ((jget (this).gameKeyEventList))
+        jpure ((jget (this).gameKeyEventList))
 
 

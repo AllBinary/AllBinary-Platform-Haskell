@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbstractInputAutomationWorker where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputAutomationActionInterface -- same package or java.lang
 import qualified Thread -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified CaptureWorkerInterface -- org.allbinary.input.media.image.capture.CaptureWorkerInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ImageComparisonWorker -- org.allbinary.media.image.comparison.ImageComparisonWorker
@@ -41,6 +44,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified RunnableInterface -- org.allbinary.thread.RunnableInterface
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
+
+default (Int, Int64, Double)
 
 -- implements RunnableInterface
 data AbstractInputAutomationWorker = AbstractInputAutomationWorker
@@ -68,6 +73,34 @@ instance Eq AbstractInputAutomationWorker where
 instance JavaObjectClass AbstractInputAutomationWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.AbstractInputAutomationWorker"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbstractInputAutomationWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbstractInputAutomationWorker a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "index" AbstractInputAutomationWorker a where
+    jfieldOf object = object.index
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" AbstractInputAutomationWorker a where
+    jfieldOf object = object.running
+
+instance (a ~ (InputAutomationActionInterface.InputAutomationActionInterface)) => JavaFieldOf.JFieldOf "inputAutomationActionInterface" AbstractInputAutomationWorker a where
+    jfieldOf object = object.inputAutomationActionInterface
+
+instance (a ~ (CaptureWorkerInterface.CaptureWorkerInterface)) => JavaFieldOf.JFieldOf "captureWorkerInterface" AbstractInputAutomationWorker a where
+    jfieldOf object = object.captureWorkerInterface
+
+instance (a ~ (ImageComparisonWorker.ImageComparisonWorker)) => JavaFieldOf.JFieldOf "imageComparisonWorker" AbstractInputAutomationWorker a where
+    jfieldOf object = object.imageComparisonWorker
+
+instance (a ~ (MotionRectanglesWorker.MotionRectanglesWorker)) => JavaFieldOf.JFieldOf "motionRectanglesWorker" AbstractInputAutomationWorker a where
+    jfieldOf object = object.motionRectanglesWorker
+
+instance (a ~ (Thread.Thread)) => JavaFieldOf.JFieldOf "captureThread" AbstractInputAutomationWorker a where
+    jfieldOf object = object.captureThread
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -113,13 +146,6 @@ initFields_ :: AbstractInputAutomationWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.index (0)
-    jset this.running (False)
-    jset this.inputAutomationActionInterface (javaNull)
-    jset this.captureWorkerInterface (javaNull)
-    jset this.imageComparisonWorker (javaNull)
-    jset this.motionRectanglesWorker (javaNull)
-    jset this.captureThread (javaNull)
     pure ()
 
 new_1 :: InputAutomationActionInterface.InputAutomationActionInterface -> IO AbstractInputAutomationWorker
@@ -155,7 +181,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: AbstractInputAuto
 
 isRunning_impl :: AbstractInputAutomationWorker -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -180,8 +206,8 @@ isAnyDataWorkerRunning_impl :: AbstractInputAutomationWorker -> IO (Bool)
 isAnyDataWorkerRunning_impl this = do
     javaCatchReturn $ do
         when (((jget (this).captureThread) /= javaNull) && (((((jio (Thread.isAlive ((jget (this).captureThread)))) || (jio (CaptureWorkerInterface.isRunning ((jio (AbstractInputAutomationWorker.getCaptureWorker this)))))) || (jio (MotionRectanglesWorker.isRunning ((jio (AbstractInputAutomationWorker.getMotionRectanglesWorker this)))))) || (jio (ImageComparisonWorker.isRunning ((jio (AbstractInputAutomationWorker.getImageComparisonWorker this)))))))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -210,7 +236,7 @@ waitForDataWorkers_super object_ = (waitForDataWorkers_impl (javaCast object_ ::
 
 waitForDataWorkers_impl :: AbstractInputAutomationWorker -> IO (())
 waitForDataWorkers_impl this = do
-        fix $ \loop -> when (jio (AbstractInputAutomationWorker.isAnyDataWorkerRunning this)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (jio (AbstractInputAutomationWorker.isAnyDataWorkerRunning this)) $ javaIteration (loop) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Waiting" this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (threadDelay (Prelude.fromIntegral 250 * 1000))
         pure ()
@@ -250,13 +276,13 @@ run_super object_ = (run_impl (javaCast object_ :: AbstractInputAutomationWorker
 
 run_impl :: AbstractInputAutomationWorker -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (AbstractInputAutomationWorker.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
-            fix $ \loop -> when (jio (AbstractInputAutomationWorker.isRunning this)) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (AbstractInputAutomationWorker.isRunning this)) $ javaIteration (loop) $ do
                 Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
                 Control.Monad.void (AbstractInputAutomationWorker.process this)
                 jset (this).index ((jget (this).index) + 1)
@@ -275,7 +301,7 @@ getInputAutomationActionInterface_super object_ = (getInputAutomationActionInter
 
 getInputAutomationActionInterface_impl :: AbstractInputAutomationWorker -> IO (InputAutomationActionInterface.InputAutomationActionInterface)
 getInputAutomationActionInterface_impl this = do
-        pure ((jget (this).inputAutomationActionInterface))
+        jpure ((jget (this).inputAutomationActionInterface))
 
 
 setInputAutomationActionInterface :: (JavaObjectClass this_) => this_ -> InputAutomationActionInterface.InputAutomationActionInterface -> IO (())
@@ -298,7 +324,7 @@ getCaptureWorker_super object_ = (getCaptureWorker_impl (javaCast object_ :: Abs
 
 getCaptureWorker_impl :: AbstractInputAutomationWorker -> IO (CaptureWorkerInterface.CaptureWorkerInterface)
 getCaptureWorker_impl this = do
-        pure ((jget (this).captureWorkerInterface))
+        jpure ((jget (this).captureWorkerInterface))
 
 
 setCaptureWorker :: (JavaObjectClass this_) => this_ -> CaptureWorkerInterface.CaptureWorkerInterface -> IO (())
@@ -321,7 +347,7 @@ getImageComparisonWorker_super object_ = (getImageComparisonWorker_impl (javaCas
 
 getImageComparisonWorker_impl :: AbstractInputAutomationWorker -> IO (ImageComparisonWorker.ImageComparisonWorker)
 getImageComparisonWorker_impl this = do
-        pure ((jget (this).imageComparisonWorker))
+        jpure ((jget (this).imageComparisonWorker))
 
 
 setImageComparisonWorker :: (JavaObjectClass this_) => this_ -> ImageComparisonWorker.ImageComparisonWorker -> IO (())
@@ -344,7 +370,7 @@ getMotionRectanglesWorker_super object_ = (getMotionRectanglesWorker_impl (javaC
 
 getMotionRectanglesWorker_impl :: AbstractInputAutomationWorker -> IO (MotionRectanglesWorker.MotionRectanglesWorker)
 getMotionRectanglesWorker_impl this = do
-        pure ((jget (this).motionRectanglesWorker))
+        jpure ((jget (this).motionRectanglesWorker))
 
 
 setMotionRectanglesWorker :: (JavaObjectClass this_) => this_ -> MotionRectanglesWorker.MotionRectanglesWorker -> IO (())

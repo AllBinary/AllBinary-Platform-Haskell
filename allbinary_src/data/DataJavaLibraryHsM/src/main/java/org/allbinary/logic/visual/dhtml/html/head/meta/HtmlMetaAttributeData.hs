@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlMetaAttributeData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data HtmlMetaAttributeData = HtmlMetaAttributeData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq HtmlMetaAttributeData where
 instance JavaObjectClass HtmlMetaAttributeData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.head.meta.HtmlMetaAttributeData"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" HtmlMetaAttributeData a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" HtmlMetaAttributeData a where
+    jfieldOf object = object.name
 
 newRecord_ :: IO HtmlMetaAttributeData
 newRecord_ = do
@@ -64,8 +75,6 @@ newRecord_ = do
 
 initFields_ :: HtmlMetaAttributeData -> IO ()
 initFields_ this = do
-    jset this.id (0)
-    jset this.name (javaNull)
     pure ()
 
 new_2 :: Int -> String -> IO HtmlMetaAttributeData
@@ -92,9 +101,9 @@ equals_impl :: HtmlMetaAttributeData -> HtmlMetaAttributeData -> IO (Bool)
 equals_impl this htmlMetaAttributeData = do
     javaCatchReturn $ do
         if ((jget (htmlMetaAttributeData).id) == (jget (this).id)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -105,6 +114,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: HtmlMetaAttributeDa
 
 toString_impl :: HtmlMetaAttributeData -> IO (String)
 toString_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

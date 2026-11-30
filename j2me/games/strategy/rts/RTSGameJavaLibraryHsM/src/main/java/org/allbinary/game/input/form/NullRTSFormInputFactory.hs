@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullRTSFormInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified RTSFormInput -- same package or java.lang
 import qualified BasicGroupFactory -- org.allbinary.game.identification.BasicGroupFactory
 
+default (Int, Int64, Double)
+
 data NullRTSFormInputFactory = NullRTSFormInputFactory
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq NullRTSFormInputFactory where
 instance JavaObjectClass NullRTSFormInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.NullRTSFormInputFactory"
 
 sINGLETON :: RTSFormInput.RTSFormInput
 {-# NOINLINE sINGLETON #-}
@@ -85,6 +90,6 @@ init_ this = do
 
 getInstance :: IO (RTSFormInput.RTSFormInput)
 getInstance = do
-        pure (NullRTSFormInputFactory.sINGLETON)
+        jpure (NullRTSFormInputFactory.sINGLETON)
 
 

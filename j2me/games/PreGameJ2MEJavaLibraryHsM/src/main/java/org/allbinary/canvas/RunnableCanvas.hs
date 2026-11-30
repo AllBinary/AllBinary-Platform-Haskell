@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.canvas
 module RunnableCanvas (module RunnableCanvas, module MyCanvas) where
 
-import MyCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initCommands, initCommands_super, initCommands_impl, isMainCanvas, isMainCanvas_super, isMainCanvas_impl, setThread, setThread_super, setThread_impl, setRunning, setRunning_super, setRunning_impl, isRunning, isRunning_super, isRunning_impl, getLoopTimeHelperP, getLoopTimeHelperP_super, getLoopTimeHelperP_impl, setWait, setWait_super, setWait_impl, getWait, getWait_super, getWait_impl, setCurrentThread, setCurrentThread_super, setCurrentThread_impl, setCurrentThreadFake, setCurrentThreadFake_super, setCurrentThreadFake_impl, showNotify, showNotify_super, showNotify_impl, stopWaiting, stopWaiting_super, stopWaiting_impl, waitOnNotify, waitOnNotify_super, waitOnNotify_impl, processSleep, processSleep_super, processSleep_impl, isPausable, isPausable_super, isPausable_impl, processGameSleep, processGameSleep_super, processGameSleep_impl, processLoopSleep, processLoopSleep_super, processLoopSleep_impl, isSingleThread, isSingleThread_super, isSingleThread_impl, run, run_super, run_impl, end2, end2_super, end2_impl, getType, getType_super, getType_impl, nullUtil, stdUtil, systemWrapper, tsUtil, thread, currentThread, running, loopTimeHelper, runnableCanvasRefreshHelper, commonLabels, threadObjectUtil, sET_RUNNING, iS_RUNNING, tHREAD, nOT_EQUAL, pAUSE_SLEEP, sTART_PAUSE, eND_PAUSE, pROCESS_LOOP_SLEEP, pauseWait, notified)
+import MyCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initCommands, initCommands_super, initCommands_impl, isMainCanvas, isMainCanvas_super, isMainCanvas_impl, setThread, setThread_super, setThread_impl, setRunning, setRunning_super, setRunning_impl, isRunning, isRunning_super, isRunning_impl, getLoopTimeHelperP, getLoopTimeHelperP_super, getLoopTimeHelperP_impl, setWait, setWait_super, setWait_impl, getWait, getWait_super, getWait_impl, setCurrentThread, setCurrentThread_super, setCurrentThread_impl, setCurrentThreadFake, setCurrentThreadFake_super, setCurrentThreadFake_impl, showNotify, showNotify_super, showNotify_impl, stopWaiting, stopWaiting_super, stopWaiting_impl, waitOnNotify, waitOnNotify_super, waitOnNotify_impl, processSleep, processSleep_super, processSleep_impl, isPausable, isPausable_super, isPausable_impl, processGameSleep, processGameSleep_super, processGameSleep_impl, processLoopSleep, processLoopSleep_super, processLoopSleep_impl, isSingleThread, isSingleThread_super, isSingleThread_impl, run, run_super, run_impl, end2, end2_super, end2_impl, getType, getType_super, getType_impl, nullUtil, stdUtil, systemWrapper, tsUtil, thread, currentThread, running, loopTimeHelper, runnableCanvasRefreshHelper, commonLabels, threadObjectUtil, sET_RUNNING, iS_RUNNING, tHREAD, nOT_EQUAL, pAUSE_SLEEP, sTART_PAUSE, eND_PAUSE, pROCESS_LOOP_SLEEP, pauseWait, notified)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,8 @@ import qualified RunnableInterface -- org.allbinary.thread.RunnableInterface
 import qualified ThreadObjectUtil -- org.allbinary.thread.ThreadObjectUtil
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
+
+default (Int, Int64, Double)
 
 -- implements RunnableInterface
 data RunnableCanvas = RunnableCanvas
@@ -93,6 +97,73 @@ instance Eq RunnableCanvas where
 instance JavaObjectClass RunnableCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.canvas.RunnableCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MyCanvas.MyCanvas) a => JavaFieldOf.JFieldOf n RunnableCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (NullUtil.NullUtil)) => JavaFieldOf.JFieldOf "nullUtil" RunnableCanvas a where
+    jfieldOf object = object.nullUtil
+
+instance (a ~ (StdUtil.StdUtil)) => JavaFieldOf.JFieldOf "stdUtil" RunnableCanvas a where
+    jfieldOf object = object.stdUtil
+
+instance (a ~ (ABSystemWrapper.ABSystemWrapper)) => JavaFieldOf.JFieldOf "systemWrapper" RunnableCanvas a where
+    jfieldOf object = object.systemWrapper
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" RunnableCanvas a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (Thread.Thread)) => JavaFieldOf.JFieldOf "thread" RunnableCanvas a where
+    jfieldOf object = object.thread
+
+instance (a ~ (Thread.Thread)) => JavaFieldOf.JFieldOf "currentThread" RunnableCanvas a where
+    jfieldOf object = object.currentThread
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" RunnableCanvas a where
+    jfieldOf object = object.running
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "loopTimeHelper" RunnableCanvas a where
+    jfieldOf object = object.loopTimeHelper
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "runnableCanvasRefreshHelper" RunnableCanvas a where
+    jfieldOf object = object.runnableCanvasRefreshHelper
+
+instance (a ~ (CommonLabels.CommonLabels)) => JavaFieldOf.JFieldOf "commonLabels" RunnableCanvas a where
+    jfieldOf object = object.commonLabels
+
+instance (a ~ (ThreadObjectUtil.ThreadObjectUtil)) => JavaFieldOf.JFieldOf "threadObjectUtil" RunnableCanvas a where
+    jfieldOf object = object.threadObjectUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_RUNNING" RunnableCanvas a where
+    jfieldOf object = object.sET_RUNNING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_RUNNING" RunnableCanvas a where
+    jfieldOf object = object.iS_RUNNING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tHREAD" RunnableCanvas a where
+    jfieldOf object = object.tHREAD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_EQUAL" RunnableCanvas a where
+    jfieldOf object = object.nOT_EQUAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAUSE_SLEEP" RunnableCanvas a where
+    jfieldOf object = object.pAUSE_SLEEP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART_PAUSE" RunnableCanvas a where
+    jfieldOf object = object.sTART_PAUSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND_PAUSE" RunnableCanvas a where
+    jfieldOf object = object.eND_PAUSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_LOOP_SLEEP" RunnableCanvas a where
+    jfieldOf object = object.pROCESS_LOOP_SLEEP
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "pauseWait" RunnableCanvas a where
+    jfieldOf object = object.pauseWait
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "notified" RunnableCanvas a where
+    jfieldOf object = object.notified
 
 newRecord_ :: IO RunnableCanvas
 newRecord_ = do
@@ -153,7 +224,6 @@ initFields_ this = do
     jset this.tsUtil =<< (TsUtil.getInstance)
     jset this.thread (NullThread.nULL_THREAD)
     jset this.currentThread (NullThread.nULL_THREAD)
-    jset this.running (False)
     jset this.loopTimeHelper =<< (TimeDelayHelper.new_1 (jget ((jio (NullWaitGameRunnable.getInstance))).wAIT))
     jset this.runnableCanvasRefreshHelper =<< (Processor.getInstance)
     jset this.commonLabels =<< (CommonLabels.getInstance)
@@ -181,13 +251,13 @@ init_3 this commandListener childNameList hasParam = do
         MyCanvas.init_2 this.base (jget ((jio (CommonStrings.getInstance))).uNKNOWN) (childNameList)
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "RunnableCanvas delay: "))) (jget ((jget (this).loopTimeHelper)).delay)))))) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "RunnableCanvas delay: "))) (jget ((jget (this).loopTimeHelper)).delay)))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (RunnableCanvasRefreshHelper.new_1 (javaCast this)))
         jset (this).runnableCanvasRefreshHelper (assignedValue)
         if (commandListener /= javaNull) then do
             Control.Monad.void (RunnableCanvas.initCommands this commandListener)
         else when hasParam $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) "commandListener was null" this "initCommands")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "commandListener was null" this "initCommands")
         pure ()
 
 
@@ -199,7 +269,7 @@ initCommands_super object_ a1 = (initCommands_impl (javaCast object_ :: Runnable
 
 initCommands_impl :: RunnableCanvas -> CommandListener.CommandListener -> IO (())
 initCommands_impl this cmdListener = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).nOT_IMPLEMENTED) this "initCommands")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED) this "initCommands")
         pure ()
 
 
@@ -213,9 +283,9 @@ isMainCanvas_impl :: RunnableCanvas -> IO (Bool)
 isMainCanvas_impl this = do
     javaCatchReturn $ do
         if ((jio (MyCanvas.getCustomCommandListener this)) /= javaNull) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 setThread :: (JavaObjectClass this_) => this_ -> Thread.Thread -> IO (())
@@ -243,7 +313,7 @@ setRunning_impl this running = do
             jset (this).thread (NullThread.nULL_THREAD)
             do -- synchronized
                 Control.Monad.void (ThreadObjectUtil.notifyObject ((jget (this).threadObjectUtil)) this)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendboolean ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).iS_RUNNING)))) (jget (this).running)))))) this (jget (this).sET_RUNNING))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendboolean ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).iS_RUNNING)))) (jget (this).running)))))) this (jget (this).sET_RUNNING))
         pure ()
 
 
@@ -257,7 +327,7 @@ isRunning_impl :: RunnableCanvas -> IO (Bool)
 isRunning_impl this = do
     javaCatchReturn $ do
         if ((jget (this).thread) == (jget (this).currentThread)) then do
-            javaReturn ((jget (this).running))
+            javaReturn ((jget (this).running) :: Bool)
         else do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).tHREAD))
@@ -266,8 +336,8 @@ isRunning_impl this = do
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).nOT_EQUAL))
             when ((jget (this).currentThread) /= javaNull) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget (this).currentThread))))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget (this).iS_RUNNING))
-            javaReturn (False)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (jget (this).iS_RUNNING))
+            javaReturn (False :: Bool)
 
 
 getLoopTimeHelperP :: (JavaObjectClass this_) => this_ -> IO (TimeDelayHelper.TimeDelayHelper)
@@ -278,7 +348,7 @@ getLoopTimeHelperP_super object_ = (getLoopTimeHelperP_impl (javaCast object_ ::
 
 getLoopTimeHelperP_impl :: RunnableCanvas -> IO (TimeDelayHelper.TimeDelayHelper)
 getLoopTimeHelperP_impl this = do
-        pure ((jget (this).loopTimeHelper))
+        jpure ((jget (this).loopTimeHelper))
 
 
 setWait :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -291,7 +361,7 @@ setWait_impl :: RunnableCanvas -> Int -> IO (())
 setWait_impl this wait = do
         jset ((jget (this).loopTimeHelper)).delay (wait)
         jset (this).pauseWait (((Prelude.fromIntegral wait) * 3))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "setWait - delay: "))) (jget ((jget (this).loopTimeHelper)).delay)))))) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "setWait - delay: "))) (jget ((jget (this).loopTimeHelper)).delay)))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         pure ()
 
 
@@ -303,7 +373,7 @@ getWait_super object_ = (getWait_impl (javaCast object_ :: RunnableCanvas))
 
 getWait_impl :: RunnableCanvas -> IO (Int)
 getWait_impl this = do
-        pure ((jget ((jget (this).loopTimeHelper)).delay))
+        jpure ((jget ((jget (this).loopTimeHelper)).delay))
 
 
 setCurrentThread :: (JavaObjectClass this_) => this_ -> IO (())
@@ -339,8 +409,8 @@ showNotify_super object_ = (showNotify_impl (javaCast object_ :: RunnableCanvas)
 
 showNotify_impl :: RunnableCanvas -> IO (())
 showNotify_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "showNotify" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "showNotify" e)
             ) $ do
             Control.Monad.void (RunnableCanvas.stopWaiting this)
         pure ()
@@ -400,7 +470,7 @@ isPausable_super object_ = (isPausable_impl (javaCast object_ :: RunnableCanvas)
 
 isPausable_impl :: RunnableCanvas -> IO (Bool)
 isPausable_impl this = do
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -432,15 +502,15 @@ processLoopSleep_impl this = do
             when ((jio (RunnableCanvas.isRunning this)) && (Prelude.not (jio (RunnableCanvas.isSingleThread this)))) $ do
                 Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                 currentTimeMillis <- (ABSystemWrapper.currentTimeMillis ((jget (this).systemWrapper)))
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.appendlong ((jio (StringMaker.append stringMaker (jget (this).sTART_PAUSE)))) currentTimeMillis))) (jget (this).pAUSE_SLEEP)))) (jget (this).pauseWait)))))) this (jget (this).pROCESS_LOOP_SLEEP))
-                fix $ \loop -> when (((jio (MyCanvas.isPaused this)) && (jio (RunnableCanvas.isRunning this))) && (Prelude.not (jio (RunnableCanvas.isSingleThread this)))) $ javaIteration (loop) $ do
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.appendlong ((jio (StringMaker.append stringMaker (jget (this).sTART_PAUSE)))) currentTimeMillis))) (jget (this).pAUSE_SLEEP)))) (jget (this).pauseWait)))))) this (jget (this).pROCESS_LOOP_SLEEP))
+                fix $ \loop -> pure () >>= \() -> when (((jio (MyCanvas.isPaused this)) && (jio (RunnableCanvas.isRunning this))) && (Prelude.not (jio (RunnableCanvas.isSingleThread this)))) $ javaIteration (loop) $ do
                     Control.Monad.void (RunnableCanvas.processSleep this)
                     when (Prelude.not (jio (RunnableCanvas.isPausable this))) $ do
                         Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
-                        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append stringMaker (jget (this).eND_PAUSE)))) currentTimeMillis))))) this (jget (this).pROCESS_LOOP_SLEEP))
+                        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append stringMaker (jget (this).eND_PAUSE)))) currentTimeMillis))))) this (jget (this).pROCESS_LOOP_SLEEP))
                         javaReturn (())
         elapsedTime <- newIORef =<< (TimeDelayHelper.getElapsedTNT ((jget (this).loopTimeHelper)))
-        let wait = (Prelude.fromIntegral (jget ((jget (this).loopTimeHelper)).delay))
+        wait <- jpure ((Prelude.fromIntegral (jget ((jget (this).loopTimeHelper)).delay)))
         if ((jget elapsedTime) > wait) then do
             jset elapsedTime (wait)
         else do
@@ -456,7 +526,7 @@ isSingleThread_super object_ = (isSingleThread_impl (javaCast object_ :: Runnabl
 
 isSingleThread_impl :: RunnableCanvas -> IO (Bool)
 isSingleThread_impl this = do
-        pure (False)
+        jpure (False)
 
 
 run :: (JavaObjectClass this_) => this_ -> IO (())
@@ -491,6 +561,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: RunnableCanvas))
 
 getType_impl :: RunnableCanvas -> IO (Int)
 getType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

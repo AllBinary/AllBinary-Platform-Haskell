@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SelectionTool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,9 +38,7 @@ import qualified Points -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified LinesGraphicItem -- same package or java.lang
 import qualified Graphics -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
 import qualified MouseStrings -- same package or java.lang
-import qualified KeyEvent -- same package or java.lang
 import qualified BasicColor -- same package or java.lang
 import qualified Set -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
@@ -53,8 +53,12 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified RectangleCollisionPointUtil -- org.allbinary.math.RectangleCollisionPointUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Node -- org.w3c.dom.Node
+import qualified KeyEvent -- java.awt.event.KeyEvent
+import qualified MouseEvent -- java.awt.event.MouseEvent
 -- import java.awt.*
 import qualified GraphicItemInterface
+
+default (Int, Int64, Double)
 
 -- implements GraphicItemInterface
 data SelectionTool = SelectionTool
@@ -81,6 +85,31 @@ instance Eq SelectionTool where
 instance JavaObjectClass SelectionTool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.SelectionTool"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SelectionTool a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SelectionTool a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CanvasJPanel.CanvasJPanel)) => JavaFieldOf.JFieldOf "canvasJPanel" SelectionTool a where
+    jfieldOf object = object.canvasJPanel
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "active" SelectionTool a where
+    jfieldOf object = object.active
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "controlIdDown" SelectionTool a where
+    jfieldOf object = object.controlIdDown
+
+instance (a ~ (Color.Color)) => JavaFieldOf.JFieldOf "rectColor" SelectionTool a where
+    jfieldOf object = object.rectColor
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "startPoint" SelectionTool a where
+    jfieldOf object = object.startPoint
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "endPoint" SelectionTool a where
+    jfieldOf object = object.endPoint
 
 nAME :: String
 nAME = "Selection Tool"
@@ -145,9 +174,7 @@ initFields_ :: SelectionTool -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.canvasJPanel (javaNull)
     jset this.active (True)
-    jset this.controlIdDown (False)
     jset this.rectColor =<< (Color.new_1 (jio (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).rED)))))
     jset this.startPoint ((jget ((jio (PointFactory.getInstance))).zERO_ZERO))
     jset this.endPoint ((jget (this).startPoint))
@@ -185,7 +212,7 @@ getTreeNode_super object_ = (getTreeNode_impl (javaCast object_ :: SelectionTool
 
 getTreeNode_impl :: SelectionTool -> IO (MutableTreeNode.MutableTreeNode)
 getTreeNode_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getPointsInterface :: (JavaObjectClass this_) => this_ -> IO (Points.Points)
@@ -196,7 +223,7 @@ getPointsInterface_super object_ = (getPointsInterface_impl (javaCast object_ ::
 
 getPointsInterface_impl :: SelectionTool -> IO (Points.Points)
 getPointsInterface_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setPointsInterface :: (JavaObjectClass this_) => this_ -> Points.Points -> IO (())
@@ -218,7 +245,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: SelectionTool))
 
 isValid_impl :: SelectionTool -> IO (Bool)
 isValid_impl this = do
-        pure (True)
+        jpure (True)
 
 
 isActive :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -229,7 +256,7 @@ isActive_super object_ = (isActive_impl (javaCast object_ :: SelectionTool))
 
 isActive_impl :: SelectionTool -> IO (Bool)
 isActive_impl this = do
-        pure ((jget (this).active))
+        jpure ((jget (this).active))
 
 
 deactivate :: (JavaObjectClass this_) => this_ -> IO (())
@@ -329,7 +356,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: SelectionTool))
 
 getAngle_impl :: SelectionTool -> IO (Double)
 getAngle_impl this = do
-        pure (0.0)
+        jpure (0.0)
 
 
 makeSelection :: (JavaObjectClass this_) => this_ -> IO (())
@@ -341,14 +368,14 @@ makeSelection_super object_ = (makeSelection_impl (javaCast object_ :: Selection
 makeSelection_impl :: SelectionTool -> IO (())
 makeSelection_impl this = do
         xRect <- (SelectionTool.getXRect this)
-        let xRect2 = ((Prelude.abs ((jio (GPoint.getX ((jget (this).endPoint)))) - (jio (GPoint.getX ((jget (this).startPoint)))))) + xRect)
+        xRect2 <- jpure (((Prelude.abs ((jio (GPoint.getX ((jget (this).endPoint)))) - (jio (GPoint.getX ((jget (this).startPoint)))))) + xRect))
         yRect <- (SelectionTool.getYRect this)
-        let yRect2 = ((Prelude.abs ((jio (GPoint.getY ((jget (this).endPoint)))) - (jio (GPoint.getY ((jget (this).startPoint)))))) + yRect)
+        yRect2 <- jpure (((Prelude.abs ((jio (GPoint.getY ((jget (this).endPoint)))) - (jio (GPoint.getY ((jget (this).startPoint)))))) + yRect))
         hashMap <- (CanvasJPanel.getGraphicItemHashMap ((jget (this).canvasJPanel)))
         graphicItemArray <- (Set.toArray ((jio (HashMap.keySet hashMap))))
-        let size = (jlength graphicItemArray)
+        size <- jpure ((jlength graphicItemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jio (HashMap.get hashMap (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface)
+            item <- jpure ((javaCast (jio (HashMap.get hashMap (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface))
             when ((jio (GraphicItemInterface.getName item)) == (jio (LinesGraphicItem.getStaticName))) $ do
                 if (jio (RectangleCollisionPointUtil.allPointsInsideCell xRect yRect xRect2 yRect2 (jio (Points.getPoints ((jio (GraphicItemInterface.getPointsInterface item))))) (jio (CanvasJPanel.getXPixelsPerWorkAreaPixel ((jget (this).canvasJPanel)))) (jio (CanvasJPanel.getYPixelsPerWorkAreaPixel ((jget (this).canvasJPanel)))))) then do
                     Control.Monad.void (GraphicItemInterface.setColor item (Color.yELLOW))
@@ -367,12 +394,12 @@ getXRect_super object_ = (getXRect_impl (javaCast object_ :: SelectionTool))
 
 getXRect_impl :: SelectionTool -> IO (Int)
 getXRect_impl this = do
-        let xDiff = ((jio (GPoint.getX ((jget (this).endPoint)))) - (jio (GPoint.getX ((jget (this).startPoint)))))
+        xDiff <- jpure (((jio (GPoint.getX ((jget (this).endPoint)))) - (jio (GPoint.getX ((jget (this).startPoint))))))
         xRect <- newIORef =<< (GPoint.getX ((jget (this).startPoint)))
         when (xDiff < 0) $ do
             assignedValue <- (GPoint.getX ((jget (this).endPoint)))
             jset xRect (assignedValue)
-        pure ((jget xRect))
+        jpure ((jget xRect))
 
 
 getYRect :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -383,12 +410,12 @@ getYRect_super object_ = (getYRect_impl (javaCast object_ :: SelectionTool))
 
 getYRect_impl :: SelectionTool -> IO (Int)
 getYRect_impl this = do
-        let yDiff = ((jio (GPoint.getY ((jget (this).endPoint)))) - (jio (GPoint.getY ((jget (this).startPoint)))))
+        yDiff <- jpure (((jio (GPoint.getY ((jget (this).endPoint)))) - (jio (GPoint.getY ((jget (this).startPoint))))))
         yRect <- newIORef =<< (GPoint.getY ((jget (this).startPoint)))
         when (yDiff < 0) $ do
             assignedValue <- (GPoint.getY ((jget (this).endPoint)))
             jset yRect (assignedValue)
-        pure ((jget yRect))
+        jpure ((jget yRect))
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Double -> IntegerDimension.IntegerDimension -> Int -> Int -> IO (())
@@ -401,9 +428,9 @@ paint_impl :: SelectionTool -> Graphics.Graphics -> Double -> IntegerDimension.I
 paint_impl this g canvasAngle dimension x y = do
         Control.Monad.void (Graphics.setColor g (jget (this).rectColor))
         xRect <- (SelectionTool.getXRect this)
-        let width = (Prelude.abs ((jio (GPoint.getX ((jget (this).endPoint)))) - (jio (GPoint.getX ((jget (this).startPoint))))))
+        width <- jpure ((Prelude.abs ((jio (GPoint.getX ((jget (this).endPoint)))) - (jio (GPoint.getX ((jget (this).startPoint)))))))
         yRect <- (SelectionTool.getYRect this)
-        let height = (Prelude.abs ((jio (GPoint.getY ((jget (this).endPoint)))) - (jio (GPoint.getY ((jget (this).startPoint))))))
+        height <- jpure ((Prelude.abs ((jio (GPoint.getY ((jget (this).endPoint)))) - (jio (GPoint.getY ((jget (this).startPoint)))))))
         Control.Monad.void (Graphics.drawRect g xRect yRect width height)
         pure ()
 
@@ -417,7 +444,7 @@ toDom_super object_ a1 = (toDom_impl (javaCast object_ :: SelectionTool)) a1
 
 toDom_impl :: SelectionTool -> CanvasDom.CanvasDom -> IO (Node.Node)
 toDom_impl this canvasDom = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 removePoint :: (JavaObjectClass this_) => this_ -> IO (GPoint.GPoint)
@@ -428,7 +455,7 @@ removePoint_super object_ = (removePoint_impl (javaCast object_ :: SelectionTool
 
 removePoint_impl :: SelectionTool -> IO (GPoint.GPoint)
 removePoint_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 addPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
@@ -450,12 +477,12 @@ getName_super object_ = (getName_impl (javaCast object_ :: SelectionTool))
 
 getName_impl :: SelectionTool -> IO (String)
 getName_impl this = do
-        pure (SelectionTool.nAME)
+        jpure (SelectionTool.nAME)
 
 
 getStaticName :: IO (String)
 getStaticName = do
-        pure (SelectionTool.nAME)
+        jpure (SelectionTool.nAME)
 
 
 mouseClicked :: (JavaObjectClass this_) => this_ -> MouseEvent.MouseEvent -> Int -> Int -> IO (())
@@ -592,6 +619,6 @@ duplicate_super object_ = (duplicate_impl (javaCast object_ :: SelectionTool))
 
 duplicate_impl :: SelectionTool -> IO (GraphicItemInterface.GraphicItemInterface)
 duplicate_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

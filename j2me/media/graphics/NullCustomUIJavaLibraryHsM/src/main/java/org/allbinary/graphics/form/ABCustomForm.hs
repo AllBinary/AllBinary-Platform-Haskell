@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.form
 module ABCustomForm (module ABCustomForm, module CustomScreen) where
 
-import CustomScreen hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAllitems, getAllitems_super, getAllitems_impl, size, size_super, size_impl, setSelectedIndex, setSelectedIndex_super, setSelectedIndex_impl, getSelectedIndex, getSelectedIndex_super, getSelectedIndex_impl, deleteAll, deleteAll_super, deleteAll_impl, delete, delete_super, delete_impl, append, append_super, append_impl, insert, insert_super, insert_impl, set, set_super, set_impl, get, get_super, get_impl, getWidth, getWidth_super, getWidth_impl, paint, paint_super, paint_impl, getTitle, getTitle_super, getTitle_impl, logUtil, commonStrings)
+import CustomScreen hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAllitems, getAllitems_super, getAllitems_impl, size, size_super, size_impl, setSelectedIndex, setSelectedIndex_super, setSelectedIndex_impl, getSelectedIndex, getSelectedIndex_super, getSelectedIndex_impl, deleteAll, deleteAll_super, deleteAll_impl, delete, delete_super, delete_impl, append, append_super, append_impl, insert, insert_super, insert_impl, set, set_super, set_impl, get, get_super, get_impl, getWidth, getWidth_super, getWidth_impl, paint, paint_super, paint_impl, getTitle, getTitle_super, getTitle_impl, logUtil, commonStrings)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -28,6 +30,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified CustomScreen
 
+default (Int, Int64, Double)
+
 data ABCustomForm = ABCustomForm
     { header_ :: JavaHeader
     , base :: CustomScreen.CustomScreen
@@ -47,6 +51,16 @@ instance Eq ABCustomForm where
 instance JavaObjectClass ABCustomForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.ABCustomForm"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CustomScreen.CustomScreen) a => JavaFieldOf.JFieldOf n ABCustomForm a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ABCustomForm a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ABCustomForm a where
+    jfieldOf object = object.commonStrings
 
 newRecord_ :: IO ABCustomForm
 newRecord_ = do
@@ -99,7 +113,7 @@ getAllitems_super object_ = (getAllitems_impl (javaCast object_ :: ABCustomForm)
 
 getAllitems_impl :: ABCustomForm -> IO (JavaArray (ABCustomItem.ABCustomItem))
 getAllitems_impl this = do
-        pure ((jnewArray (0) javaNull))
+        jpure ((jnewArray (0) javaNull :: JavaArray (ABCustomItem.ABCustomItem)))
 
 
 size :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -110,7 +124,7 @@ size_super object_ = (size_impl (javaCast object_ :: ABCustomForm))
 
 size_impl :: ABCustomForm -> IO (Int)
 size_impl this = do
-        pure (0)
+        jpure (0)
 
 
 setSelectedIndex :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -132,7 +146,7 @@ getSelectedIndex_super object_ = (getSelectedIndex_impl (javaCast object_ :: ABC
 
 getSelectedIndex_impl :: ABCustomForm -> IO (Int)
 getSelectedIndex_impl this = do
-        pure (0)
+        jpure (0)
 
 
 deleteAll :: (JavaObjectClass this_) => this_ -> IO (())
@@ -165,7 +179,7 @@ append_super object_ a1 = (append_impl (javaCast object_ :: ABCustomForm)) a1
 
 append_impl :: ABCustomForm -> ABCustomItem.ABCustomItem -> IO (Int)
 append_impl this item = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 insert :: (JavaObjectClass this_) => this_ -> Int -> ABCustomItem.ABCustomItem -> IO (())
@@ -231,6 +245,6 @@ getTitle_super object_ = (getTitle_impl (javaCast object_ :: ABCustomForm))
 
 getTitle_impl :: ABCustomForm -> IO (String)
 getTitle_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

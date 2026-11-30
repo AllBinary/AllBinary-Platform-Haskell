@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PlatformFormInputMappingFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,11 +36,14 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified PCKeyFactory -- same package or java.lang
 import qualified GameKeyFactory -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified InputToGameKeyMapping -- org.allbinary.game.input.mapping.InputToGameKeyMapping
 import qualified BasicTouchInputFactory -- org.allbinary.input.motion.button.BasicTouchInputFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data PlatformFormInputMappingFactory = PlatformFormInputMappingFactory
     { header_ :: JavaHeader
@@ -58,6 +63,13 @@ instance Eq PlatformFormInputMappingFactory where
 instance JavaObjectClass PlatformFormInputMappingFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.PlatformFormInputMappingFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PlatformFormInputMappingFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (InputToGameKeyMapping.InputToGameKeyMapping)) => JavaFieldOf.JFieldOf "inputToGameKeyMapping" PlatformFormInputMappingFactory a where
+    jfieldOf object = object.inputToGameKeyMapping
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -100,7 +112,7 @@ getInstance = do
         when ((jget PlatformFormInputMappingFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset PlatformFormInputMappingFactory.instance_ (assignedValue)
-        pure ((javaCast (jget PlatformFormInputMappingFactory.instance_) :: PlatformFormInputMappingFactory))
+        jpure ((javaCast (jget PlatformFormInputMappingFactory.instance_) :: PlatformFormInputMappingFactory))
 
 
 getOrCreate :: (JavaObjectClass this_) => this_ -> IO (InputToGameKeyMapping.InputToGameKeyMapping)
@@ -111,7 +123,7 @@ getOrCreate_super object_ = (getOrCreate_impl (javaCast object_ :: PlatformFormI
 
 getOrCreate_impl :: PlatformFormInputMappingFactory -> IO (InputToGameKeyMapping.InputToGameKeyMapping)
 getOrCreate_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
             ) $ do
@@ -130,6 +142,6 @@ getOrCreate_impl this = do
                 Control.Monad.void (InputToGameKeyMapping.add inputToGameKeyMapping (javaCast (jget (gameKeyFactory).rIGHT)) (javaCast (jget (basicTouchInputFactory).rIGHT)))
                 Control.Monad.void (InputToGameKeyMapping.add inputToGameKeyMapping (javaCast (jget (gameKeyFactory).dOWN)) (javaCast (jget (basicTouchInputFactory).dOWN)))
                 jset (this).inputToGameKeyMapping (inputToGameKeyMapping)
-        pure ((jget (this).inputToGameKeyMapping))
+        jpure ((jget (this).inputToGameKeyMapping))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.special
 module SpecialAnimation (module SpecialAnimation, module IndexedAnimation) where
 
-import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, nextFrame, nextFrame_super, nextFrame_impl, setLastFrame, setLastFrame_super, setLastFrame_impl, isComplete, isComplete_super, isComplete_impl, open, open_super, open_impl, close, close_super, close_impl, process, process_super, process_impl, nULL_SPECIAL_ANIMATION)
+import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, nextFrame, nextFrame_super, nextFrame_impl, setLastFrame, setLastFrame_super, setLastFrame_impl, isComplete, isComplete_super, isComplete_impl, open, open_super, open_impl, close, close_super, close_impl, process, process_super, process_impl, nULL_SPECIAL_ANIMATION)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified IndexedAnimation -- org.allbinary.animation.IndexedAnimation
 import qualified IndexedAnimationBehavior -- org.allbinary.animation.IndexedAnimationBehavior
 import qualified SpecialAnimationInterface
 
+default (Int, Int64, Double)
+
 -- implements SpecialAnimationInterface
 data SpecialAnimation = SpecialAnimation
     { header_ :: JavaHeader
@@ -55,10 +59,14 @@ instance Eq SpecialAnimation where
 instance JavaObjectClass SpecialAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.special.SpecialAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (IndexedAnimation.IndexedAnimation) a => JavaFieldOf.JFieldOf n SpecialAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 nULL_SPECIAL_ANIMATION :: SpecialAnimation
 {-# NOINLINE nULL_SPECIAL_ANIMATION #-}
-nULL_SPECIAL_ANIMATION = unsafePerformIO ((new_1 (javaCast (jio (IndexedAnimationBehavior.new_2 1 250)))))
+nULL_SPECIAL_ANIMATION = unsafePerformIO ((new_1 (javaCast (jio (IndexedAnimationBehavior.new_2 1 (250 :: Int64))))))
 
 newRecord_ :: IO SpecialAnimation
 newRecord_ = do
@@ -82,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (SpecialAnimation)
 getInstance = do
-        pure (SpecialAnimation.nULL_SPECIAL_ANIMATION)
+        jpure (SpecialAnimation.nULL_SPECIAL_ANIMATION)
 
 new_1 :: AnimationBehavior.AnimationBehavior -> IO SpecialAnimation
 new_1 animationBehavior = do
@@ -106,7 +114,7 @@ nextFrame_super object_ = (nextFrame_impl (javaCast object_ :: SpecialAnimation)
 
 nextFrame_impl :: SpecialAnimation -> IO (())
 nextFrame_impl this = do
-        let indexedAnimationBehavior = ((javaCast (jget (this).base.animationBehaviorP) :: IndexedAnimationBehavior.IndexedAnimationBehavior))
+        indexedAnimationBehavior <- jpure (((javaCast (jget (this).base.animationBehaviorP) :: IndexedAnimationBehavior.IndexedAnimationBehavior)))
         jset (indexedAnimationBehavior).loopIndex ((jget (indexedAnimationBehavior).loopIndex) + 1)
         pure ()
 
@@ -130,7 +138,7 @@ isComplete_super object_ = (isComplete_impl (javaCast object_ :: SpecialAnimatio
 
 isComplete_impl :: SpecialAnimation -> IO (Bool)
 isComplete_impl this = do
-        pure (False)
+        jpure (False)
 
 
 open :: (JavaObjectClass this_) => this_ -> IO (())

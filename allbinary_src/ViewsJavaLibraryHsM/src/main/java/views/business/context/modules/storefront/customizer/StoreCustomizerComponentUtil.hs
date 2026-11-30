@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreCustomizerComponentUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,10 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified TransformGeneratorUtil -- org.allbinary.logic.visual.transform.generator.TransformGeneratorUtil
 import qualified TransformInfo -- org.allbinary.logic.visual.transform.info.TransformInfo
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data StoreCustomizerComponentUtil = StoreCustomizerComponentUtil
     { header_ :: JavaHeader
@@ -58,6 +64,10 @@ instance Eq StoreCustomizerComponentUtil where
 instance JavaObjectClass StoreCustomizerComponentUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.business.context.modules.storefront.customizer.StoreCustomizerComponentUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreCustomizerComponentUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: StoreCustomizerComponentUtil
 {-# NOINLINE instance_ #-}
@@ -75,8 +85,8 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = StoreCustomizerComponentUtil header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "generate" (\() -> generate_impl this)
-    jregisterMethod header_ "generate_3" (\() -> generate_3_impl this)
+    jregisterMethod header_ "generate" (\() -> generate_j2_impl this)
+    jregisterMethod header_ "generate_3" (\() -> generate_j3_impl this)
     pure this
 
 initFields_ :: StoreCustomizerComponentUtil -> IO ()
@@ -87,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (StoreCustomizerComponentUtil)
 getInstance = do
-        pure (StoreCustomizerComponentUtil.instance_)
+        jpure (StoreCustomizerComponentUtil.instance_)
 
 new_ :: IO StoreCustomizerComponentUtil
 new_ = do
@@ -103,45 +113,53 @@ init_ this = do
 
 
 -- throws Exception
-generate :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (String)
-generate object_ a1 a2 = jmethod object_ "generate" (\() -> (generate_impl (javaCast object_ :: StoreCustomizerComponentUtil))) () a1 a2
+generate_j2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (String)
+generate_j2 object_ a1 a2 = jmethod object_ "generate" (\() -> (generate_j2_impl (javaCast object_ :: StoreCustomizerComponentUtil))) () a1 a2
 
-generate_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (String)
-generate_super object_ a1 a2 = (generate_impl (javaCast object_ :: StoreCustomizerComponentUtil)) a1 a2
+generate_j2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (String)
+generate_j2_super object_ a1 a2 = (generate_j2_impl (javaCast object_ :: StoreCustomizerComponentUtil)) a1 a2
 
-generate_impl :: StoreCustomizerComponentUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (String)
-generate_impl this abeClientInformation transformInfoInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+generate_j2_impl :: StoreCustomizerComponentUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (String)
+generate_j2_impl this abeClientInformation transformInfoInterface = do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Generating Modified Views For: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this "generateModifiedViews()")
         customizerUtil <- (CustomizerUtil.getInstance)
         allCustomizedViews <- (CustomizerUtil.getTransformInfoObjectConfigGroupComponentNodes customizerUtil transformInfoInterface)
         size <- (BasicArrayList.size allCustomizedViews)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextTransformInfoInterface = (javaCast (jio (BasicArrayList.get allCustomizedViews index)) :: TransformInfo.TransformInfo)
+            nextTransformInfoInterface <- jpure ((javaCast (jio (BasicArrayList.get allCustomizedViews index)) :: TransformInfo.TransformInfo))
             allViewsToBeModified <- (CustomizerUtil.getTransformInfoObjectConfigComponentNodesToCustomize customizerUtil transformInfoInterface (javaCast nextTransformInfoInterface))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View or component that was modified by a Customizer: " ++ (jio (TransformInfo.getName nextTransformInfoInterface))) this "generateModifiedViews()")
-            Control.Monad.void (StoreCustomizerComponentUtil.generate_3 this abeClientInformation transformInfoInterface allViewsToBeModified)
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            Control.Monad.void (StoreCustomizerComponentUtil.generate_j3 this abeClientInformation transformInfoInterface allViewsToBeModified)
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 -- throws Exception
-generate_3 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> BasicArrayList.BasicArrayList -> IO (())
-generate_3 object_ a1 a2 a3 = jmethod object_ "generate_3" (\() -> (generate_3_impl (javaCast object_ :: StoreCustomizerComponentUtil))) () a1 a2 a3
+generate_j3 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> BasicArrayList.BasicArrayList -> IO (())
+generate_j3 object_ a1 a2 a3 = jmethod object_ "generate_3" (\() -> (generate_j3_impl (javaCast object_ :: StoreCustomizerComponentUtil))) () a1 a2 a3
 
-generate_3_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> BasicArrayList.BasicArrayList -> IO (())
-generate_3_super object_ a1 a2 a3 = (generate_3_impl (javaCast object_ :: StoreCustomizerComponentUtil)) a1 a2 a3
+generate_j3_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> BasicArrayList.BasicArrayList -> IO (())
+generate_j3_super object_ a1 a2 a3 = (generate_j3_impl (javaCast object_ :: StoreCustomizerComponentUtil)) a1 a2 a3
 
-generate_3_impl :: StoreCustomizerComponentUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> BasicArrayList.BasicArrayList -> IO (())
-generate_3_impl this abeClientInformation transformInfoInterface allViewsToBeModifiedVector = do
+generate_j3_impl :: StoreCustomizerComponentUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> BasicArrayList.BasicArrayList -> IO (())
+generate_j3_impl this abeClientInformation transformInfoInterface allViewsToBeModifiedVector = do
         customizerUtil <- (CustomizerUtil.getInstance)
         size <- (BasicArrayList.size allViewsToBeModifiedVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextTransformInfoInterface = (javaCast (jio (BasicArrayList.get allViewsToBeModifiedVector index)) :: TransformInfo.TransformInfo)
+            nextTransformInfoInterface <- jpure ((javaCast (jio (BasicArrayList.get allViewsToBeModifiedVector index)) :: TransformInfo.TransformInfo))
             specifiedTransformInfoInterface <- (CustomizerUtil.getTransformInfoInterfaceToCustomize customizerUtil transformInfoInterface (javaCast nextTransformInfoInterface))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Retrieved: " ++ (jio (TransformInfoInterface.getName specifiedTransformInfoInterface))) this "generateModifiedViews()")
             Control.Monad.void (TransformGeneratorUtil.generate ((jio (TransformGeneratorUtil.getInstance))) abeClientInformation nextTransformInfoInterface specifiedTransformInfoInterface)
         pure ()
+
+-- The Java overloads of generate by their parameter count
+class JArity_StoreCustomizerComponentUtil_generate f_ where
+    generate :: f_
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoInterface.TransformInfoInterface), r_ ~ (String)) => JArity_StoreCustomizerComponentUtil_generate (this_ -> a1 -> a2 -> IO r_) where
+    generate = generate_j2
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoInterface.TransformInfoInterface), a3 ~ (BasicArrayList.BasicArrayList), r_ ~ (())) => JArity_StoreCustomizerComponentUtil_generate (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    generate = generate_j3
 
 

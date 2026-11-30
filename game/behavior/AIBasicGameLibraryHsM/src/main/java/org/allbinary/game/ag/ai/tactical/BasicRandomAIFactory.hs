@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicRandomAIFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements ArtificialIntelligenceInterfaceFactoryInterface
 data BasicRandomAIFactory = BasicRandomAIFactory
     { header_ :: JavaHeader
@@ -59,6 +63,7 @@ instance Eq BasicRandomAIFactory where
 instance JavaObjectClass BasicRandomAIFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.tactical.BasicRandomAIFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -99,10 +104,10 @@ getInstance_super object_ a1 a2 a3 = (getInstance_impl (javaCast object_ :: Basi
 
 getInstance_impl :: BasicRandomAIFactory -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
 getInstance_impl this hashtable ownerLayerInterface gameInput = do
-        let visitor = (javaCast (jio (ABHashtable.get hashtable (javaCast BasicAI.aI_VISITOR :: Any.Any))) :: Visitor.Visitor)
+        visitor <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast BasicAI.aI_VISITOR :: Any.Any))) :: Visitor.Visitor))
         when (visitor == javaNull) $ do
             javaThrow ((JavaException "Exception" "No Visitor Provided"))
-        let inputProbability = (javaCast (jio (ABHashtable.get hashtable (javaCast (jget InputProbability.iNPUT_PROBABILITY) :: Any.Any))) :: InputProbability.InputProbability)
+        inputProbability <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast (jget InputProbability.iNPUT_PROBABILITY) :: Any.Any))) :: InputProbability.InputProbability))
         (fmap (\value_ -> javaCast value_ :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface) (BasicRandomAI.new_4 ownerLayerInterface gameInput inputProbability visitor))
 
 

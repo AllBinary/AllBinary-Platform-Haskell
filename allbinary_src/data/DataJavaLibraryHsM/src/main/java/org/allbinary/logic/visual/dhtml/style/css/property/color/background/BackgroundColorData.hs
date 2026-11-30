@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BackgroundColorData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BackgroundColorData = BackgroundColorData
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq BackgroundColorData where
 instance JavaObjectClass BackgroundColorData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.property.color.background.BackgroundColorData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vALUE" BackgroundColorData a where
+    jfieldOf object = object.vALUE
 
 instance_ :: BackgroundColorData
 {-# NOINLINE instance_ #-}
@@ -76,7 +84,7 @@ initFields_ this = do
 
 getInstance :: IO (BackgroundColorData)
 getInstance = do
-        pure (BackgroundColorData.instance_)
+        jpure (BackgroundColorData.instance_)
 
 new_ :: IO BackgroundColorData
 new_ = do

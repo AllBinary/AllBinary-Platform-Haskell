@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified OpenGLFeature -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data OpenGLFeatureFactory = OpenGLFeatureFactory
     { header_ :: JavaHeader
@@ -71,6 +75,73 @@ instance Eq OpenGLFeatureFactory where
 instance JavaObjectClass OpenGLFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLFeatureFactory"
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_OPTIONS" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_OPTIONS
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_SURFACE_VIEW" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_SURFACE_VIEW
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_2D" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_2D
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_3D" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_3D
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_2D_AND_3D" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_2D_AND_3D
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_AUTO_SELECT" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_AUTO_SELECT
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_MINIMUM" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_MINIMUM
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_AS_GAME_THREAD" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_AS_GAME_THREAD
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_AND_GAME_HAVE_DIFFERENT_THREADS" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_AND_GAME_HAVE_DIFFERENT_THREADS
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "iMAGE_COLOR_DEPTH_4444" OpenGLFeatureFactory a where
+    jfieldOf object = object.iMAGE_COLOR_DEPTH_4444
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "iMAGE_COLOR_DEPTH_8888" OpenGLFeatureFactory a where
+    jfieldOf object = object.iMAGE_COLOR_DEPTH_8888
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "iMAGE_COLOR_DEPTH_565" OpenGLFeatureFactory a where
+    jfieldOf object = object.iMAGE_COLOR_DEPTH_565
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_COLOR_DEPTH_4444" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_COLOR_DEPTH_4444
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_COLOR_DEPTH_8888" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_COLOR_DEPTH_8888
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_COLOR_DEPTH_565" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_COLOR_DEPTH_565
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_DRAW_TEXTURE" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_DRAW_TEXTURE
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_VERTEX_BUFFER_OBJECT" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_VERTEX_BUFFER_OBJECT
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_SIMPLE_OBJECT3D_PROCESSOR" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_SIMPLE_OBJECT3D_PROCESSOR
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_COMPLEX_OBJECT3D_PROCESSOR" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_COMPLEX_OBJECT3D_PROCESSOR
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_SIMPLE_TEXTURE_PROCESSOR" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_SIMPLE_TEXTURE_PROCESSOR
+
+instance (a ~ (OpenGLFeature.OpenGLFeature)) => JavaFieldOf.JFieldOf "oPENGL_COMPLEX_TEXTURE_PROCESSOR" OpenGLFeatureFactory a where
+    jfieldOf object = object.oPENGL_COMPLEX_TEXTURE_PROCESSOR
 
 instance_ :: OpenGLFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -140,7 +211,7 @@ initFields_ this = do
 
 getInstance :: IO (OpenGLFeatureFactory)
 getInstance = do
-        pure (OpenGLFeatureFactory.instance_)
+        jpure (OpenGLFeatureFactory.instance_)
 
 new_ :: IO OpenGLFeatureFactory
 new_ = do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.robot
 module NullInputRobot (module NullInputRobot, module AbstractInputRobot) where
 
-import AbstractInputRobot hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getName, getName_super, getName_impl, getHelpSet, getHelpSet_super, getHelpSet_impl, getMousePoint, getMousePoint_super, getMousePoint_impl, keyPress, keyPress_super, keyPress_impl, keyRelease, keyRelease_super, keyRelease_impl, mouseMove, mouseMove_super, mouseMove_impl, mousePress, mousePress_super, mousePress_impl, mouseRelease, mouseRelease_super, mouseRelease_impl, createScreenCapture, createScreenCapture_super, createScreenCapture_impl, delay, delay_super, delay_impl, getAutoDelay, getAutoDelay_super, getAutoDelay_impl, getPixelColor, getPixelColor_super, getPixelColor_impl, isAutoWaitForIdle, isAutoWaitForIdle_super, isAutoWaitForIdle_impl, mouseWheel, mouseWheel_super, mouseWheel_impl, setAutoDelay, setAutoDelay_super, setAutoDelay_impl, setAutoWaitForIdle, setAutoWaitForIdle_super, setAutoWaitForIdle_impl, toString, toString_super, toString_impl, waitForIdle, waitForIdle_super, waitForIdle_impl, mouseMove_1, mouseMove_1_super, mouseMove_1_impl, mouseMove, mouseMoveToTarget, mouseMoveToTarget_super, mouseMoveToTarget_impl, mouseMoveToTarget_3, mouseMoveToTarget_3_super, mouseMoveToTarget_3_impl, mouseMoveToTarget, logUtil, lIBRARY_NAME, nAME)
+import AbstractInputRobot hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getName, getName_super, getName_impl, getHelpSet, getHelpSet_super, getHelpSet_impl, getMousePoint, getMousePoint_super, getMousePoint_impl, keyPress, keyPress_super, keyPress_impl, keyRelease, keyRelease_super, keyRelease_impl, mouseMove_j2, mouseMove_j2_super, mouseMove_j2_impl, mouseMove, mousePress, mousePress_super, mousePress_impl, mouseRelease, mouseRelease_super, mouseRelease_impl, createScreenCapture, createScreenCapture_super, createScreenCapture_impl, delay, delay_super, delay_impl, getAutoDelay, getAutoDelay_super, getAutoDelay_impl, getPixelColor, getPixelColor_super, getPixelColor_impl, isAutoWaitForIdle, isAutoWaitForIdle_super, isAutoWaitForIdle_impl, mouseWheel, mouseWheel_super, mouseWheel_impl, setAutoDelay, setAutoDelay_super, setAutoDelay_impl, setAutoWaitForIdle, setAutoWaitForIdle_super, setAutoWaitForIdle_impl, toString, toString_super, toString_impl, waitForIdle, waitForIdle_super, waitForIdle_impl, mouseMove_j1, mouseMove_j1_super, mouseMove_j1_impl, mouseMove, mouseMoveToTarget_j1, mouseMoveToTarget_j1_super, mouseMoveToTarget_j1_impl, mouseMoveToTarget, mouseMoveToTarget_j3, mouseMoveToTarget_j3_super, mouseMoveToTarget_j3_impl, mouseMoveToTarget, logUtil, lIBRARY_NAME, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 -- import java.awt.*
 import qualified InputRobotInterface
 
+default (Int, Int64, Double)
+
 -- implements InputRobotInterface
 data NullInputRobot = NullInputRobot
     { header_ :: JavaHeader
@@ -62,6 +66,13 @@ instance Eq NullInputRobot where
 instance JavaObjectClass NullInputRobot where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.NullInputRobot"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbstractInputRobot.AbstractInputRobot) a => JavaFieldOf.JFieldOf n NullInputRobot a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NullInputRobot a where
+    jfieldOf object = object.logUtil
 
 lIBRARY_NAME :: String
 lIBRARY_NAME = "null"
@@ -82,7 +93,7 @@ newRecord_ = do
     jregisterMethod header_ "getMousePoint" (\() -> getMousePoint_impl this)
     jregisterMethod header_ "keyPress" (\() -> keyPress_impl this)
     jregisterMethod header_ "keyRelease" (\() -> keyRelease_impl this)
-    jregisterMethod header_ "mouseMove" (\() -> mouseMove_impl this)
+    jregisterMethod header_ "mouseMove_2" (\() -> mouseMove_j2_impl this)
     jregisterMethod header_ "mousePress" (\() -> mousePress_impl this)
     jregisterMethod header_ "mouseRelease" (\() -> mouseRelease_impl this)
     jregisterMethod header_ "createScreenCapture" (\() -> createScreenCapture_impl this)
@@ -95,9 +106,9 @@ newRecord_ = do
     jregisterMethod header_ "setAutoWaitForIdle" (\() -> setAutoWaitForIdle_impl this)
     jregisterMethod header_ "toString" (\() -> toString_impl this)
     jregisterMethod header_ "waitForIdle" (\() -> waitForIdle_impl this)
-    jregisterMethod header_ "mouseMove_1" (\() -> mouseMove_1_impl this)
-    jregisterMethod header_ "mouseMoveToTarget" (\() -> mouseMoveToTarget_impl this)
-    jregisterMethod header_ "mouseMoveToTarget_3" (\() -> mouseMoveToTarget_3_impl this)
+    jregisterMethod header_ "mouseMove_1" (\() -> mouseMove_j1_impl this)
+    jregisterMethod header_ "mouseMoveToTarget_1" (\() -> mouseMoveToTarget_j1_impl this)
+    jregisterMethod header_ "mouseMoveToTarget_3" (\() -> mouseMoveToTarget_j3_impl this)
     pure this
 
 initFields_ :: NullInputRobot -> IO ()
@@ -127,7 +138,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: NullInputRobot))
 
 getName_impl :: NullInputRobot -> IO (String)
 getName_impl this = do
-        pure (NullInputRobot.nAME)
+        jpure (NullInputRobot.nAME)
 
 
 getHelpSet :: (JavaObjectClass this_) => this_ -> IO (HelpSet.HelpSet)
@@ -138,7 +149,7 @@ getHelpSet_super object_ = (getHelpSet_impl (javaCast object_ :: NullInputRobot)
 
 getHelpSet_impl :: NullInputRobot -> IO (HelpSet.HelpSet)
 getHelpSet_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getMousePoint :: (JavaObjectClass this_) => this_ -> IO (Point.Point)
@@ -176,14 +187,14 @@ keyRelease_impl this keycode = do
         pure ()
 
 
-mouseMove :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove object_ a1 a2 = jmethod object_ "mouseMove" (\() -> (mouseMove_impl (javaCast object_ :: NullInputRobot))) () a1 a2
+mouseMove_j2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2 object_ a1 a2 = jmethod object_ "mouseMove_2" (\() -> (mouseMove_j2_impl (javaCast object_ :: NullInputRobot))) () a1 a2
 
-mouseMove_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_super object_ a1 a2 = (mouseMove_impl (javaCast object_ :: NullInputRobot)) a1 a2
+mouseMove_j2_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2_super object_ a1 a2 = (mouseMove_j2_impl (javaCast object_ :: NullInputRobot)) a1 a2
 
-mouseMove_impl :: NullInputRobot -> Int -> Int -> IO (())
-mouseMove_impl this x y = do
+mouseMove_j2_impl :: NullInputRobot -> Int -> Int -> IO (())
+mouseMove_j2_impl this x y = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("X: " ++ javaToString x) ++ " Y: ") ++ javaToString y) this "mouseMove")
         pure ()
 
@@ -220,7 +231,7 @@ createScreenCapture_super object_ a1 = (createScreenCapture_impl (javaCast objec
 
 createScreenCapture_impl :: NullInputRobot -> Rectangle.Rectangle -> IO (BufferedImage.BufferedImage)
 createScreenCapture_impl this screenRect = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 delay :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -242,7 +253,7 @@ getAutoDelay_super object_ = (getAutoDelay_impl (javaCast object_ :: NullInputRo
 
 getAutoDelay_impl :: NullInputRobot -> IO (Int)
 getAutoDelay_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getPixelColor :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Color.Color)
@@ -253,7 +264,7 @@ getPixelColor_super object_ a1 a2 = (getPixelColor_impl (javaCast object_ :: Nul
 
 getPixelColor_impl :: NullInputRobot -> Int -> Int -> IO (Color.Color)
 getPixelColor_impl this x y = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 isAutoWaitForIdle :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -264,7 +275,7 @@ isAutoWaitForIdle_super object_ = (isAutoWaitForIdle_impl (javaCast object_ :: N
 
 isAutoWaitForIdle_impl :: NullInputRobot -> IO (Bool)
 isAutoWaitForIdle_impl this = do
-        pure (False)
+        jpure (False)
 
 
 mouseWheel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -308,7 +319,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: NullInputRobot))
 
 toString_impl :: NullInputRobot -> IO (String)
 toString_impl this = do
-        pure ("DirectXWindowsInputRobot")
+        jpure ("DirectXWindowsInputRobot")
 
 
 waitForIdle :: (JavaObjectClass this_) => this_ -> IO (())
@@ -322,41 +333,57 @@ waitForIdle_impl this = do
         pure ()
 
 
-mouseMove_1 :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
-mouseMove_1 object_ a1 = jmethod object_ "mouseMove_1" (\() -> (mouseMove_1_impl (javaCast object_ :: NullInputRobot))) () a1
+mouseMove_j1 :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
+mouseMove_j1 object_ a1 = jmethod object_ "mouseMove_1" (\() -> (mouseMove_j1_impl (javaCast object_ :: NullInputRobot))) () a1
 
-mouseMove_1_super :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
-mouseMove_1_super object_ a1 = (mouseMove_1_impl (javaCast object_ :: NullInputRobot)) a1
+mouseMove_j1_super :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
+mouseMove_j1_super object_ a1 = (mouseMove_j1_impl (javaCast object_ :: NullInputRobot)) a1
 
-mouseMove_1_impl :: NullInputRobot -> Point.Point -> IO (())
-mouseMove_1_impl this point = do
-        Control.Monad.void (AbstractInputRobot.mouseMove_1_super this.base point)
+mouseMove_j1_impl :: NullInputRobot -> Point.Point -> IO (())
+mouseMove_j1_impl this point = do
+        Control.Monad.void (AbstractInputRobot.mouseMove_j1_super this.base point)
+        pure ()
+
+-- The Java overloads of mouseMove by their parameter count
+class JArity_NullInputRobot_mouseMove f_ where
+    mouseMove :: f_
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), r_ ~ (())) => JArity_NullInputRobot_mouseMove (this_ -> a1 -> a2 -> IO r_) where
+    mouseMove = mouseMove_j2
+instance (JavaObjectClass this_, a1 ~ (Point.Point), r_ ~ (())) => JArity_NullInputRobot_mouseMove (this_ -> a1 -> IO r_) where
+    mouseMove = mouseMove_j1
+
+
+-- throws Exception
+mouseMoveToTarget_j1 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1 object_ a1 = jmethod object_ "mouseMoveToTarget_1" (\() -> (mouseMoveToTarget_j1_impl (javaCast object_ :: NullInputRobot))) () a1
+
+mouseMoveToTarget_j1_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1_super object_ a1 = (mouseMoveToTarget_j1_impl (javaCast object_ :: NullInputRobot)) a1
+
+mouseMoveToTarget_j1_impl :: NullInputRobot -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1_impl this rectangle = do
+        Control.Monad.void (AbstractInputRobot.mouseMoveToTarget_j1_super this.base rectangle)
         pure ()
 
 
 -- throws Exception
-mouseMoveToTarget :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget object_ a1 = jmethod object_ "mouseMoveToTarget" (\() -> (mouseMoveToTarget_impl (javaCast object_ :: NullInputRobot))) () a1
+mouseMoveToTarget_j3 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3 object_ a1 a2 a3 = jmethod object_ "mouseMoveToTarget_3" (\() -> (mouseMoveToTarget_j3_impl (javaCast object_ :: NullInputRobot))) () a1 a2 a3
 
-mouseMoveToTarget_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_super object_ a1 = (mouseMoveToTarget_impl (javaCast object_ :: NullInputRobot)) a1
+mouseMoveToTarget_j3_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3_super object_ a1 a2 a3 = (mouseMoveToTarget_j3_impl (javaCast object_ :: NullInputRobot)) a1 a2 a3
 
-mouseMoveToTarget_impl :: NullInputRobot -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_impl this rectangle = do
-        Control.Monad.void (AbstractInputRobot.mouseMoveToTarget_super this.base rectangle)
+mouseMoveToTarget_j3_impl :: NullInputRobot -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3_impl this rectangle x y = do
+        Control.Monad.void (AbstractInputRobot.mouseMoveToTarget_j3_super this.base rectangle x y)
         pure ()
 
-
--- throws Exception
-mouseMoveToTarget_3 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_3 object_ a1 a2 a3 = jmethod object_ "mouseMoveToTarget_3" (\() -> (mouseMoveToTarget_3_impl (javaCast object_ :: NullInputRobot))) () a1 a2 a3
-
-mouseMoveToTarget_3_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_3_super object_ a1 a2 a3 = (mouseMoveToTarget_3_impl (javaCast object_ :: NullInputRobot)) a1 a2 a3
-
-mouseMoveToTarget_3_impl :: NullInputRobot -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_3_impl this rectangle x y = do
-        Control.Monad.void (AbstractInputRobot.mouseMoveToTarget_3_super this.base rectangle x y)
-        pure ()
+-- The Java overloads of mouseMoveToTarget by their parameter count
+class JArity_NullInputRobot_mouseMoveToTarget f_ where
+    mouseMoveToTarget :: f_
+instance (JavaObjectClass this_, a1 ~ (Rectangle.Rectangle), r_ ~ (())) => JArity_NullInputRobot_mouseMoveToTarget (this_ -> a1 -> IO r_) where
+    mouseMoveToTarget = mouseMoveToTarget_j1
+instance (JavaObjectClass this_, a1 ~ (Rectangle.Rectangle), a2 ~ (Int), a3 ~ (Int), r_ ~ (())) => JArity_NullInputRobot_mouseMoveToTarget (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    mouseMoveToTarget = mouseMoveToTarget_j3
 
 

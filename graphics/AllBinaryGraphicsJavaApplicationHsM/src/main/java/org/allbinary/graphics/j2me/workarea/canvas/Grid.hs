@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Grid where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GPoint -- org.allbinary.graphics.GPoint
+
+default (Int, Int64, Double)
 
 data Grid = Grid
     { header_ :: JavaHeader
@@ -54,6 +58,22 @@ instance Eq Grid where
 instance JavaObjectClass Grid where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.canvas.Grid"
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "grid" Grid a where
+    jfieldOf object = object.grid
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isGridOn" Grid a where
+    jfieldOf object = object.isGridOn
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isGridPossible" Grid a where
+    jfieldOf object = object.isGridPossible
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "zoom" Grid a where
+    jfieldOf object = object.zoom
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isChanged" Grid a where
+    jfieldOf object = object.isChanged
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -71,8 +91,8 @@ newRecord_ = do
     isChanged <- newIORef False
     let this = Grid header_ grid isGridOn isGridPossible zoom isChanged
     jregisterLevel header_ this
-    jregisterMethod header_ "isGridOn" (\() -> isGridOn_impl this)
-    jregisterMethod header_ "isGridPossible" (\() -> isGridPossible_impl this)
+    jregisterMethod header_ "isGridOn_Method" (\() -> isGridOn_Method_impl this)
+    jregisterMethod header_ "isGridPossible_Method" (\() -> isGridPossible_Method_impl this)
     jregisterMethod header_ "getGrid" (\() -> getGrid_impl this)
     jregisterMethod header_ "getZoom" (\() -> getZoom_impl this)
     jregisterMethod header_ "showGrid" (\() -> showGrid_impl this)
@@ -81,7 +101,6 @@ newRecord_ = do
 
 initFields_ :: Grid -> IO ()
 initFields_ this = do
-    jset this.grid (javaNull)
     jset this.isGridOn (True)
     jset this.isGridPossible (False)
     jset this.zoom (3)
@@ -116,26 +135,26 @@ init_1 this grid = do
         pure ()
 
 
-isGridOn :: (JavaObjectClass this_) => this_ -> IO (Bool)
-isGridOn object_ = jmethod object_ "isGridOn" (\() -> (isGridOn_impl (javaCast object_ :: Grid))) ()
+isGridOn_Method :: (JavaObjectClass this_) => this_ -> IO (Bool)
+isGridOn_Method object_ = jmethod object_ "isGridOn_Method" (\() -> (isGridOn_Method_impl (javaCast object_ :: Grid))) ()
 
-isGridOn_super :: (JavaObjectClass this_) => this_ -> IO (Bool)
-isGridOn_super object_ = (isGridOn_impl (javaCast object_ :: Grid))
+isGridOn_Method_super :: (JavaObjectClass this_) => this_ -> IO (Bool)
+isGridOn_Method_super object_ = (isGridOn_Method_impl (javaCast object_ :: Grid))
 
-isGridOn_impl :: Grid -> IO (Bool)
-isGridOn_impl this = do
-        pure ((jget (this).isGridOn))
+isGridOn_Method_impl :: Grid -> IO (Bool)
+isGridOn_Method_impl this = do
+        jpure ((jget (this).isGridOn))
 
 
-isGridPossible :: (JavaObjectClass this_) => this_ -> IO (Bool)
-isGridPossible object_ = jmethod object_ "isGridPossible" (\() -> (isGridPossible_impl (javaCast object_ :: Grid))) ()
+isGridPossible_Method :: (JavaObjectClass this_) => this_ -> IO (Bool)
+isGridPossible_Method object_ = jmethod object_ "isGridPossible_Method" (\() -> (isGridPossible_Method_impl (javaCast object_ :: Grid))) ()
 
-isGridPossible_super :: (JavaObjectClass this_) => this_ -> IO (Bool)
-isGridPossible_super object_ = (isGridPossible_impl (javaCast object_ :: Grid))
+isGridPossible_Method_super :: (JavaObjectClass this_) => this_ -> IO (Bool)
+isGridPossible_Method_super object_ = (isGridPossible_Method_impl (javaCast object_ :: Grid))
 
-isGridPossible_impl :: Grid -> IO (Bool)
-isGridPossible_impl this = do
-        pure ((jget (this).isGridPossible))
+isGridPossible_Method_impl :: Grid -> IO (Bool)
+isGridPossible_Method_impl this = do
+        jpure ((jget (this).isGridPossible))
 
 
 getGrid :: (JavaObjectClass this_) => this_ -> IO (GPoint.GPoint)
@@ -146,7 +165,7 @@ getGrid_super object_ = (getGrid_impl (javaCast object_ :: Grid))
 
 getGrid_impl :: Grid -> IO (GPoint.GPoint)
 getGrid_impl this = do
-        pure ((jget (this).grid))
+        jpure ((jget (this).grid))
 
 
 getZoom :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -157,7 +176,7 @@ getZoom_super object_ = (getZoom_impl (javaCast object_ :: Grid))
 
 getZoom_impl :: Grid -> IO (Int)
 getZoom_impl this = do
-        pure ((jget (this).zoom))
+        jpure ((jget (this).zoom))
 
 
 showGrid :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

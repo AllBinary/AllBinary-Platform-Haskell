@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicItemView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,10 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data BasicItemView = BasicItemView
@@ -69,6 +75,22 @@ instance Eq BasicItemView where
 instance JavaObjectClass BasicItemView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.BasicItemView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicItemView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicItemView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" BasicItemView a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (ItemInterface.ItemInterface)) => JavaFieldOf.JFieldOf "itemInterface" BasicItemView a where
+    jfieldOf object = object.itemInterface
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" BasicItemView a where
+    jfieldOf object = object.vector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -97,8 +119,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.itemInterface (javaNull)
-    jset this.vector (javaNull)
     pure ()
 
 new_2 :: ItemInterface.ItemInterface -> BasicArrayList.BasicArrayList -> IO BasicItemView
@@ -124,30 +144,30 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: BasicItemView)
 
 toXmlNode_impl :: BasicItemView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "toXmlNode")
         hashMap <- (ItemInterface.toHashMap ((jget (this).itemInterface)))
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         Control.Monad.void (HashMap.put hashMap (jget ((jget (this).basicItemData)).iMAGE) eMPTY_STRING)
         stringUtil <- (StringUtil.getInstance)
         keySet <- (HashMap.keySet hashMap)
         node <- (Document.createElement document (jget ((jget (this).basicItemData)).iTEM))
         nameArray <- (Set.toArray keySet)
-        let size2 = (jlength nameArray)
+        size2 <- jpure ((jlength nameArray))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex nameArray (index)) :: String)
-            value <- newIORef ((javaCast (jio (HashMap.get hashMap name)) :: String))
+            name <- jpure ((javaCast (jindex nameArray (index)) :: String))
+            value <- newIORef =<< jpure ((javaCast (jio (HashMap.get hashMap name)) :: String))
             assignedValue <- (StringUtil.getNonNull stringUtil (jget value))
             jset value (assignedValue)
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name (jget value))))
-        totalNode <- (ModDomHelper.createNameValueNodes_3 document (jget ((jget (this).basicItemData)).tOTAL) (jio (Money.toString ((jio (ItemInterface.getTotal ((jget (this).itemInterface))))))))
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name (jget value))))
+        totalNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (jget ((jget (this).basicItemData)).tOTAL) (jio (Money.toString ((jio (ItemInterface.getTotal ((jget (this).itemInterface)))))))))
         Control.Monad.void (Node.appendChild node totalNode)
         size <- (BasicArrayList.size ((jget (this).vector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let domNodeInterface = (javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: DomNodeInterface.DomNodeInterface)
+            domNodeInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: DomNodeInterface.DomNodeInterface))
             customNode <- (DomNodeInterface.toXmlNode domNodeInterface document)
             Control.Monad.void (Node.appendChild node customNode)
-        pure (node)
+        jpure (node)
 
 
 toXmlDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -158,7 +178,7 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: BasicItemView))
 
 toXmlDoc_impl :: BasicItemView -> IO (Document.Document)
 toXmlDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 view :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -169,6 +189,6 @@ view_super object_ = (view_impl (javaCast object_ :: BasicItemView))
 
 view_impl :: BasicItemView -> IO (String)
 view_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

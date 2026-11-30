@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RootStoreCategoryProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -56,6 +58,10 @@ import qualified TransformInfoHttpInterface -- org.allbinary.logic.visual.transf
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements RootCategoryPropertiesInterface
 -- implements CategoryPropertiesInterface
@@ -66,7 +72,7 @@ data RootStoreCategoryProperties = RootStoreCategoryProperties
     , fileAbPath :: IORef (AbPath.AbPath)
     , abPath :: IORef (AbPath.AbPath)
     , category :: IORef (String)
-    , isRealRoot :: IORef (Bool)
+    , isRealRootField :: IORef (Bool)
     , webAppAbPath :: IORef (AbPath.AbPath)
     , transformInfoInterface :: IORef (TransformInfoInterface.TransformInfoInterface)
     }
@@ -83,6 +89,31 @@ instance Eq RootStoreCategoryProperties where
 instance JavaObjectClass RootStoreCategoryProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.properties.root.store.RootStoreCategoryProperties"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RootStoreCategoryProperties a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbPathData.AbPathData)) => JavaFieldOf.JFieldOf "pathData" RootStoreCategoryProperties a where
+    jfieldOf object = object.pathData
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "fileAbPath" RootStoreCategoryProperties a where
+    jfieldOf object = object.fileAbPath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "abPath" RootStoreCategoryProperties a where
+    jfieldOf object = object.abPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "category" RootStoreCategoryProperties a where
+    jfieldOf object = object.category
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isRealRootField" RootStoreCategoryProperties a where
+    jfieldOf object = object.isRealRootField
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "webAppAbPath" RootStoreCategoryProperties a where
+    jfieldOf object = object.webAppAbPath
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" RootStoreCategoryProperties a where
+    jfieldOf object = object.transformInfoInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -98,10 +129,10 @@ newRecord_ = do
     fileAbPath <- newIORef javaNull
     abPath <- newIORef javaNull
     category <- newIORef ""
-    isRealRoot <- newIORef False
+    isRealRootField <- newIORef False
     webAppAbPath <- newIORef javaNull
     transformInfoInterface <- newIORef javaNull
-    let this = RootStoreCategoryProperties header_ logUtil pathData fileAbPath abPath category isRealRoot webAppAbPath transformInfoInterface
+    let this = RootStoreCategoryProperties header_ logUtil pathData fileAbPath abPath category isRealRootField webAppAbPath transformInfoInterface
     jregisterLevel header_ this
     RootCategoryPropertiesInterface.registerInterface_ header_
     CategoryPropertiesInterface.registerInterface_ header_
@@ -130,12 +161,6 @@ initFields_ :: RootStoreCategoryProperties -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.pathData =<< (AbPathData.getInstance)
-    jset this.fileAbPath (javaNull)
-    jset this.abPath (javaNull)
-    jset this.category (javaNull)
-    jset this.isRealRoot (False)
-    jset this.webAppAbPath (javaNull)
-    jset this.transformInfoInterface (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO RootStoreCategoryProperties
@@ -151,7 +176,7 @@ init_1 this transformInfoInterface = do
         assignedValue <- (AbPath.createAbPath)
         jset (this).abPath (assignedValue)
         jset (this).category ((jget ((jio (CategoryData.getInstance))).rOOTCATEGORY))
-        jset (this).isRealRoot (True)
+        jset (this).isRealRootField (True)
         Control.Monad.void (RootStoreCategoryProperties.initPath this)
         Control.Monad.void (RootStoreCategoryProperties.log this)
         pure ()
@@ -186,7 +211,7 @@ init_2_overload1 this transformInfoInterface categoryAbPath = do
         assignedValue <- (AbPathData.getNameFromPath ((jget (this).pathData)) (jio (AbPath.toString categoryAbPath)))
         jset (this).category (assignedValue)
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).category))) $ do
-            jset (this).isRealRoot (True)
+            jset (this).isRealRootField (True)
             jset (this).category ((jget ((jio (CategoryData.getInstance))).rOOTCATEGORY))
         Control.Monad.void (RootStoreCategoryProperties.initPath this)
         Control.Monad.void (RootStoreCategoryProperties.log this)
@@ -208,7 +233,7 @@ init_2_overload2 this transformInfoInterface node = do
         assignedValue <- (AbPathData.getNameFromPath ((jget (this).pathData)) categoryPath)
         jset (this).category (assignedValue)
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).category))) $ do
-            jset (this).isRealRoot (True)
+            jset (this).isRealRootField (True)
             jset (this).category ((jget ((jio (CategoryData.getInstance))).rOOTCATEGORY))
         Control.Monad.void (RootStoreCategoryProperties.initPath this)
         Control.Monad.void (RootStoreCategoryProperties.log this)
@@ -230,7 +255,7 @@ init_2_overload3 this transformInfoInterface categoryPropertiesHashMap = do
         assignedValue <- (AbPathData.getNameFromPath ((jget (this).pathData)) categoryPath)
         jset (this).category (assignedValue)
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).category))) $ do
-            jset (this).isRealRoot (True)
+            jset (this).isRealRootField (True)
             jset (this).category ((jget ((jio (CategoryData.getInstance))).rOOTCATEGORY))
         Control.Monad.void (RootStoreCategoryProperties.initPath this)
         Control.Monad.void (RootStoreCategoryProperties.log this)
@@ -246,10 +271,10 @@ initPath_super object_ = (initPath_impl (javaCast object_ :: RootStoreCategoryPr
 
 initPath_impl :: RootStoreCategoryProperties -> IO (())
 initPath_impl this = do
-        let transformInfoHttpStoreInterface = (javaCast (jget (this).transformInfoInterface) :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+        transformInfoHttpStoreInterface <- jpure ((javaCast (jget (this).transformInfoInterface) :: TransformInfoHttpInterface.TransformInfoHttpInterface))
         storeFrontInterface <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance (jio (TransformInfoHttpInterface.getStoreName transformInfoHttpStoreInterface))))
-        let postPath = ((jio (StoreFrontInterface.getCurrentHostNamePath storeFrontInterface)) ++ (jio (StoreFrontInterface.getCategoryPath storeFrontInterface)))
-        let httpServletRequest = (javaCast (jio (PageContext.getRequest ((jio (TransformInfoHttpInterface.getPageContext transformInfoHttpStoreInterface))))) :: HttpServletRequest.HttpServletRequest)
+        postPath <- jpure (((jio (StoreFrontInterface.getCurrentHostNamePath storeFrontInterface)) ++ (jio (StoreFrontInterface.getCategoryPath storeFrontInterface))))
+        httpServletRequest <- jpure ((javaCast (jio (PageContext.getRequest ((jio (TransformInfoHttpInterface.getPageContext transformInfoHttpStoreInterface))))) :: HttpServletRequest.HttpServletRequest))
         assignedValue <- (AbPath.new_2 (javaToString (jio (HttpServletRequest.getContextPath httpServletRequest)) ++ postPath) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         jset (this).webAppAbPath (assignedValue)
         Control.Monad.void (RootStoreCategoryProperties.setRootFilePath this (jio (AbPath.new_2 ((jio (URLGLOBALS.getMainPath)) ++ postPath) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))))
@@ -264,7 +289,7 @@ isRealRoot_super object_ = (isRealRoot_impl (javaCast object_ :: RootStoreCatego
 
 isRealRoot_impl :: RootStoreCategoryProperties -> IO (Bool)
 isRealRoot_impl this = do
-        pure ((jget (this).isRealRoot))
+        jpure ((jget (this).isRealRootField))
 
 
 isRoot :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -275,7 +300,7 @@ isRoot_super object_ = (isRoot_impl (javaCast object_ :: RootStoreCategoryProper
 
 isRoot_impl :: RootStoreCategoryProperties -> IO (Bool)
 isRoot_impl this = do
-        pure (True)
+        jpure (True)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -286,7 +311,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: RootStoreCategoryProper
 
 getKey_impl :: RootStoreCategoryProperties -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (RootStoreCategoryProperties.getValue this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (RootStoreCategoryProperties.getValue this)) :: Any.Any)))
 
 
 setPath :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (())
@@ -321,7 +346,7 @@ getRootFilePath_super object_ = (getRootFilePath_impl (javaCast object_ :: RootS
 
 getRootFilePath_impl :: RootStoreCategoryProperties -> IO (AbPath.AbPath)
 getRootFilePath_impl this = do
-        pure ((jget (this).fileAbPath))
+        jpure ((jget (this).fileAbPath))
 
 
 getValue :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -332,7 +357,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: RootStoreCategoryPr
 
 getValue_impl :: RootStoreCategoryProperties -> IO (String)
 getValue_impl this = do
-        pure ((jget (this).category))
+        jpure ((jget (this).category))
 
 
 -- throws Exception
@@ -344,7 +369,7 @@ getWebAppPath_super object_ = (getWebAppPath_impl (javaCast object_ :: RootStore
 
 getWebAppPath_impl :: RootStoreCategoryProperties -> IO (AbPath.AbPath)
 getWebAppPath_impl this = do
-        pure ((jget (this).webAppAbPath))
+        jpure ((jget (this).webAppAbPath))
 
 
 getPath :: (JavaObjectClass this_) => this_ -> CategoryHierarchyInterface.CategoryHierarchyInterface -> IO (AbPath.AbPath)
@@ -355,7 +380,7 @@ getPath_super object_ a1 = (getPath_impl (javaCast object_ :: RootStoreCategoryP
 
 getPath_impl :: RootStoreCategoryProperties -> CategoryHierarchyInterface.CategoryHierarchyInterface -> IO (AbPath.AbPath)
 getPath_impl this categoryHierarchyInterface = do
-        pure ((jget (this).abPath))
+        jpure ((jget (this).abPath))
 
 
 getFileName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -366,7 +391,7 @@ getFileName_super object_ = (getFileName_impl (javaCast object_ :: RootStoreCate
 
 getFileName_impl :: RootStoreCategoryProperties -> IO (String)
 getFileName_impl this = do
-        pure ((((jio (RootStoreCategoryProperties.getValue this)) ++ (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP)) ++ (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION)))
+        jpure ((((jio (RootStoreCategoryProperties.getValue this)) ++ (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP)) ++ (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION)))
 
 
 setValue :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -389,7 +414,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: RootStoreCategoryProp
 
 isValid_impl :: RootStoreCategoryProperties -> IO (Bool)
 isValid_impl this = do
-        pure (True)
+        jpure (True)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -402,7 +427,7 @@ toHashMap_impl :: RootStoreCategoryProperties -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         categoryHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put categoryHashMap (jget ((jio (CategoryData.getInstance))).nAME) (jio (RootStoreCategoryProperties.getValue this)))
-        pure (categoryHashMap)
+        jpure (categoryHashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -415,7 +440,7 @@ toVector_impl :: RootStoreCategoryProperties -> IO (BasicArrayList.BasicArrayLis
 toVector_impl this = do
         categoryVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add categoryVector (jio (RootStoreCategoryProperties.getValue this)))
-        pure (categoryVector)
+        jpure (categoryVector)
 
 
 -- throws Exception
@@ -427,7 +452,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: RootStoreCategoryProperties -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -439,7 +464,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: RootStoreCategoryProperties -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -451,7 +476,7 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: RootSto
 
 validationInfo_impl :: RootStoreCategoryProperties -> IO (String)
 validationInfo_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 log :: (JavaObjectClass this_) => this_ -> IO (())
@@ -462,7 +487,7 @@ log_super object_ = (log_impl (javaCast object_ :: RootStoreCategoryProperties))
 
 log_impl :: RootStoreCategoryProperties -> IO (())
 log_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "filePath = "))) (jio (AbPath.toString ((jget (this).fileAbPath))))))) "\npath = "))) (jio (AbPath.toString ((jget (this).abPath))))))) "\ncategory = "))) (jget (this).category)))))) this "log()")
         pure ()
 

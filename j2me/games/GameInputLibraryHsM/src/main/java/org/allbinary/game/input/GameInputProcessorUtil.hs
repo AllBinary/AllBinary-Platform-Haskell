@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInputProcessorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GameInputProcessor -- same package or java.lang
 import qualified InputFactory -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data GameInputProcessorUtil = GameInputProcessorUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq GameInputProcessorUtil where
 instance JavaObjectClass GameInputProcessorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.GameInputProcessorUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,9 +87,9 @@ init_ this = do
 init :: JavaArray (GameInputProcessor.GameInputProcessor) -> IO (())
 init inputProcessorArray = do
         noInputProcessor <- (GameInputProcessor.getInstance)
-        let total = (jget ((jio (InputFactory.getInstance))).mAX)
+        total <- jpure ((jget ((jio (InputFactory.getInstance))).mAX))
         forM_ [0 .. total - 1] $ \index -> javaIteration (pure ()) $ do
-            let inputProcessorCanBeNull = (jindex inputProcessorArray (index))
+            inputProcessorCanBeNull <- jpure ((jindex inputProcessorArray (index)))
             when (inputProcessorCanBeNull == javaNull) $ do
                 jsetIndex inputProcessorArray (index) (noInputProcessor)
         pure ()

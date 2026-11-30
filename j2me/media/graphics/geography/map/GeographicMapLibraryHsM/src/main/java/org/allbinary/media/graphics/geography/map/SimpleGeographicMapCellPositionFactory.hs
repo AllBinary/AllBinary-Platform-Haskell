@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SimpleGeographicMapCellPositionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GeographicMapCellPosition -- same package or java.lang
 import qualified BasicGeographicMap -- same package or java.lang
 import qualified GeographicMapCellPositionFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements GeographicMapCellPositionFactoryInterface
 data SimpleGeographicMapCellPositionFactory = SimpleGeographicMapCellPositionFactory
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq SimpleGeographicMapCellPositionFactory where
 instance JavaObjectClass SimpleGeographicMapCellPositionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory"
 
 nULL_GEOGRAPHIC_MAP_CELL_POSITION :: GeographicMapCellPosition.GeographicMapCellPosition
 {-# NOINLINE nULL_GEOGRAPHIC_MAP_CELL_POSITION #-}

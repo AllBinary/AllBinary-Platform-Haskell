@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.paint
 module SimpleTextPaintable (module SimpleTextPaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paint, paint_super, paint_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setText, setText_super, setText_impl, getText, getText_super, getText_impl, displayInfoSingleton, updateMyFontProcessor, myFontProcessor, text, basicColor, topScoresWidth, fontHeight, anchor)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paint, paint_super, paint_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setText, setText_super, setText_impl, getText, getText_super, getText_impl, displayInfoSingleton, updateMyFontProcessor, myFontProcessor, text, basicColor, topScoresWidth, fontHeight, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFontInterface
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
 import qualified Paintable
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data SimpleTextPaintable = SimpleTextPaintable
@@ -68,6 +72,34 @@ instance Eq SimpleTextPaintable where
 instance JavaObjectClass SimpleTextPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.paint.SimpleTextPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n SimpleTextPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" SimpleTextPaintable a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" SimpleTextPaintable a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" SimpleTextPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "text" SimpleTextPaintable a where
+    jfieldOf object = object.text
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" SimpleTextPaintable a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "topScoresWidth" SimpleTextPaintable a where
+    jfieldOf object = object.topScoresWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeight" SimpleTextPaintable a where
+    jfieldOf object = object.fontHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" SimpleTextPaintable a where
+    jfieldOf object = object.anchor
 
 newRecord_ :: IO SimpleTextPaintable
 newRecord_ = do
@@ -97,8 +129,6 @@ initFields_ this = do
     jset this.displayInfoSingleton =<< (DisplayInfoSingleton.getInstance)
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
-    jset this.text (javaNull)
-    jset this.basicColor (javaNull)
     jset this.topScoresWidth (0)
     jset this.fontHeight (0)
     jset this.anchor ((jget Anchor.tOP_LEFT))
@@ -145,7 +175,7 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: SimpleTextPaintable)) 
 paint_impl :: SimpleTextPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
-        let width = (jindex ((jio (DisplayInfoSingleton.getLast ((jget (this).displayInfoSingleton))))) ((jget ((jget (this).displayInfoSingleton)).wIDTH)))
+        width <- jpure ((jindex ((jio (DisplayInfoSingleton.getLast ((jget (this).displayInfoSingleton))))) ((jget ((jget (this).displayInfoSingleton)).wIDTH))))
         Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jio (SimpleTextPaintable.getBasicColorP this))))))
         Control.Monad.void (Graphics.drawString graphics (jget (this).text) (((width `Data.Bits.shiftR` 1)) - (jget (this).topScoresWidth)) (jget (this).fontHeight) (jget (this).anchor))
         pure ()
@@ -171,7 +201,7 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: SimpleT
 
 getBasicColorP_impl :: SimpleTextPaintable -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 
 setText :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -195,6 +225,6 @@ getText_super object_ = (getText_impl (javaCast object_ :: SimpleTextPaintable))
 
 getText_impl :: SimpleTextPaintable -> IO (String)
 getText_impl this = do
-        pure ((jget (this).text))
+        jpure ((jget (this).text))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GDResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GDResources = GDResources
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq GDResources where
 instance JavaObjectClass GDResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.gd.resource.GDResources"
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "resourceStringArray" GDResources a where
+    jfieldOf object = object.resourceStringArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentLayoutRequiredTotal" GDResources a where
+    jfieldOf object = object.currentLayoutRequiredTotal
 
 instance_ :: GDResources
 {-# NOINLINE instance_ #-}
@@ -73,7 +84,6 @@ newRecord_ = do
 initFields_ :: GDResources -> IO ()
 initFields_ this = do
     jset this.resourceStringArray ((jarrayFromList []))
-    jset this.currentLayoutRequiredTotal (0)
     pure ()
 
 new_ :: IO GDResources
@@ -89,6 +99,6 @@ init_ this = do
 
 getInstance :: IO (GDResources)
 getInstance = do
-        pure (GDResources.instance_)
+        jpure (GDResources.instance_)
 
 

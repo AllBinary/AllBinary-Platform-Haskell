@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationConfigurationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified InputAutomationConfigurationModuleChangeEvent -- same package o
 import qualified InputAutomationModuleFactoryInterface -- org.allbinary.input.automation.module.InputAutomationModuleFactoryInterface
 import qualified InputAutomationModuleConfiguration -- org.allbinary.input.automation.module.configuration.InputAutomationModuleConfiguration
 
+default (Int, Int64, Double)
+
 data InputAutomationConfigurationUtil = InputAutomationConfigurationUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq InputAutomationConfigurationUtil where
 instance JavaObjectClass InputAutomationConfigurationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.configuration.InputAutomationConfigurationUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,6 +92,6 @@ getChangeEvent :: InputAutomationModuleFactoryInterface.InputAutomationModuleFac
 getChangeEvent inputAutomationModuleInterface = do
         inputAutomationModuleConfiguration <- (InputAutomationModuleConfiguration.new_1 inputAutomationModuleInterface)
         inputAutomationConfigurationModuleChangeEvent <- (InputAutomationConfigurationModuleChangeEvent.new_1 inputAutomationModuleConfiguration)
-        pure (inputAutomationConfigurationModuleChangeEvent)
+        jpure (inputAutomationConfigurationModuleChangeEvent)
 
 

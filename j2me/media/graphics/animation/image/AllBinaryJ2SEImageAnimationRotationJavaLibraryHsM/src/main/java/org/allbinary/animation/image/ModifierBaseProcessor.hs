@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ModifierBaseProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Image -- javax.microedition.lcdui.Image
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified ImageModifierUtil -- org.allbinary.media.image.ImageModifierUtil
 
+default (Int, Int64, Double)
+
 data ModifierBaseProcessor = ModifierBaseProcessor
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq ModifierBaseProcessor where
 instance JavaObjectClass ModifierBaseProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ModifierBaseProcessor"
 
 instance_ :: ModifierBaseProcessor
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (ModifierBaseProcessor)
 getInstance = do
-        pure (ModifierBaseProcessor.instance_)
+        jpure (ModifierBaseProcessor.instance_)
 
 
 updateColor :: (JavaObjectClass this_) => this_ -> ImageModifierUtil.ImageModifierUtil -> Image.Image -> Image.Image -> Int -> BasicColor.BasicColor -> IO (())

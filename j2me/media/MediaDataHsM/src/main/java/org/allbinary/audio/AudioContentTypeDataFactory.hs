@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AudioContentTypeDataFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AudioContentTypeData -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data AudioContentTypeDataFactory = AudioContentTypeDataFactory
     { header_ :: JavaHeader
@@ -55,6 +59,25 @@ instance Eq AudioContentTypeDataFactory where
 instance JavaObjectClass AudioContentTypeDataFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.audio.AudioContentTypeDataFactory"
+
+instance (a ~ (AudioContentTypeData.AudioContentTypeData)) => JavaFieldOf.JFieldOf "mIME_AUDIO_TONE" AudioContentTypeDataFactory a where
+    jfieldOf object = object.mIME_AUDIO_TONE
+
+instance (a ~ (AudioContentTypeData.AudioContentTypeData)) => JavaFieldOf.JFieldOf "mIME_AUDIO_AMR" AudioContentTypeDataFactory a where
+    jfieldOf object = object.mIME_AUDIO_AMR
+
+instance (a ~ (AudioContentTypeData.AudioContentTypeData)) => JavaFieldOf.JFieldOf "mIME_AUDIO_AMR_WB" AudioContentTypeDataFactory a where
+    jfieldOf object = object.mIME_AUDIO_AMR_WB
+
+instance (a ~ (AudioContentTypeData.AudioContentTypeData)) => JavaFieldOf.JFieldOf "mIME_AUDIO_WAV" AudioContentTypeDataFactory a where
+    jfieldOf object = object.mIME_AUDIO_WAV
+
+instance (a ~ (AudioContentTypeData.AudioContentTypeData)) => JavaFieldOf.JFieldOf "mIME_AUDIO_MIDI" AudioContentTypeDataFactory a where
+    jfieldOf object = object.mIME_AUDIO_MIDI
+
+instance (a ~ (AudioContentTypeData.AudioContentTypeData)) => JavaFieldOf.JFieldOf "mIME_AUDIO_SP_MIDI" AudioContentTypeDataFactory a where
+    jfieldOf object = object.mIME_AUDIO_SP_MIDI
 
 instance_ :: AudioContentTypeDataFactory
 {-# NOINLINE instance_ #-}
@@ -92,7 +115,7 @@ initFields_ this = do
 
 getInstance :: IO (AudioContentTypeDataFactory)
 getInstance = do
-        pure (AudioContentTypeDataFactory.instance_)
+        jpure (AudioContentTypeDataFactory.instance_)
 
 new_ :: IO AudioContentTypeDataFactory
 new_ = do

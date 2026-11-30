@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PickedUpLayerInterfaceFactoryBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Animation -- org.allbinary.animation.Animation
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified PickedUpLayerInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements PickedUpLayerInterfaceFactoryInterface
 data PickedUpLayerInterfaceFactoryBase = PickedUpLayerInterfaceFactoryBase
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq PickedUpLayerInterfaceFactoryBase where
 instance JavaObjectClass PickedUpLayerInterfaceFactoryBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactoryBase"
 
 nULL_PICKED_UP_LAYER_FACTORY_BASE :: PickedUpLayerInterfaceFactoryBase
 {-# NOINLINE nULL_PICKED_UP_LAYER_FACTORY_BASE #-}

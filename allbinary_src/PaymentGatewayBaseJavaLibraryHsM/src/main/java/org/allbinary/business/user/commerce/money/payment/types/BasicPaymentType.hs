@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicPaymentType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified Replace -- org.allbinary.logic.string.regex.replace.Replace
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data BasicPaymentType = BasicPaymentType
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -64,6 +68,19 @@ instance Eq BasicPaymentType where
 instance JavaObjectClass BasicPaymentType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.BasicPaymentType"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BasicPaymentType a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "value" BasicPaymentType a where
+    jfieldOf object = object.value
+
+instance (a ~ (PaymentGatewayInterfaceFactoryInterface.PaymentGatewayInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "paymentGatewayInterfaceFactoryInterface" BasicPaymentType a where
+    jfieldOf object = object.paymentGatewayInterfaceFactoryInterface
+
+instance (a ~ (PaymentGatewayDomNodeFactoryInterface.PaymentGatewayDomNodeFactoryInterface)) => JavaFieldOf.JFieldOf "paymentGatewayDomNodeFactoryInterface" BasicPaymentType a where
+    jfieldOf object = object.paymentGatewayDomNodeFactoryInterface
 
 newRecord_ :: IO BasicPaymentType
 newRecord_ = do
@@ -87,10 +104,6 @@ newRecord_ = do
 
 initFields_ :: BasicPaymentType -> IO ()
 initFields_ this = do
-    jset this.name ("")
-    jset this.value ("")
-    jset this.paymentGatewayInterfaceFactoryInterface (javaNull)
-    jset this.paymentGatewayDomNodeFactoryInterface (javaNull)
     pure ()
 
 new_1 :: String -> IO BasicPaymentType
@@ -129,7 +142,7 @@ init_super object_ a1 = (init_impl (javaCast object_ :: BasicPaymentType)) a1
 init_impl :: BasicPaymentType -> String -> IO (())
 init_impl this paymentMethod = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-        let uNDERSCORE = "_"
+        uNDERSCORE <- jpure ("_")
         Control.Monad.void (HashMap.put hashMap (jget ((jio (CommonSeps.getInstance))).sPACE) uNDERSCORE)
         Control.Monad.void (HashMap.put hashMap (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP) uNDERSCORE)
         Control.Monad.void (HashMap.put hashMap "-" uNDERSCORE)
@@ -149,7 +162,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: BasicPaymentType))
 
 getName_impl :: BasicPaymentType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getValue :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -160,7 +173,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: BasicPaymentType))
 
 getValue_impl :: BasicPaymentType -> IO (String)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 -- throws Exception
@@ -174,7 +187,7 @@ getPaymentGatewayInterfaceFactoryInterface_impl :: BasicPaymentType -> IO (Payme
 getPaymentGatewayInterfaceFactoryInterface_impl this = do
         when ((jget (this).paymentGatewayInterfaceFactoryInterface) == javaNull) $ do
             javaThrow ((JavaException "Exception" "PaymentGatewayInterfaceFactoryInterface is Null"))
-        pure ((jget (this).paymentGatewayInterfaceFactoryInterface))
+        jpure ((jget (this).paymentGatewayInterfaceFactoryInterface))
 
 
 -- throws Exception
@@ -188,7 +201,7 @@ getPaymentGatewayDomNodeFactoryInterface_impl :: BasicPaymentType -> IO (Payment
 getPaymentGatewayDomNodeFactoryInterface_impl this = do
         when ((jget (this).paymentGatewayDomNodeFactoryInterface) == javaNull) $ do
             javaThrow ((JavaException "Exception" "PaymentGatewayDomNodeFactoryInterface is Null"))
-        pure ((jget (this).paymentGatewayDomNodeFactoryInterface))
+        jpure ((jget (this).paymentGatewayDomNodeFactoryInterface))
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -213,7 +226,7 @@ toVector_impl this = do
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add vector (jget (this).name))
         Control.Monad.void (BasicArrayList.add vector (jget (this).value))
-        pure (vector)
+        jpure (vector)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -227,7 +240,7 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)) (jget (this).name))
         Control.Monad.void (HashMap.put hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.vALUE)) (jget (this).value))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -238,6 +251,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicPaymentType))
 
 toString_impl :: BasicPaymentType -> IO (String)
 toString_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

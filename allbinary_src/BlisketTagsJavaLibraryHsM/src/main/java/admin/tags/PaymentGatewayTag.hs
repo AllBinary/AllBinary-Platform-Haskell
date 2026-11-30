@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.tags
 module PaymentGatewayTag (module PaymentGatewayTag, module TableTag) where
 
-import TableTag hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil)
+import TableTag hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,17 +36,24 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified PropertiesTag -- same package or java.lang
 import qualified CommandTag -- same package or java.lang
 import qualified CustomTagSupport -- same package or java.lang
+import qualified TagHelperFactory -- same package or java.lang
 import qualified Method -- java.lang.reflect.Method
 import qualified JspTagException -- javax.servlet.jsp.JspTagException
 import qualified PaymentGatewayHelperFactory -- admin.taghelpers.PaymentGatewayHelperFactory
 import qualified AbResponseHandler -- org.allbinary.logic.communication.http.request.AbResponseHandler
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
+import qualified GLOBALS2 -- org.allbinary.globals.GLOBALS2
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TableTag
+
+default (Int, Int64, Double)
 
 data PaymentGatewayTag = PaymentGatewayTag
     { header_ :: JavaHeader
@@ -64,6 +73,13 @@ instance Eq PaymentGatewayTag where
 instance JavaObjectClass PaymentGatewayTag where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.tags.PaymentGatewayTag"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TableTag.TableTag) a => JavaFieldOf.JFieldOf n PaymentGatewayTag a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentGatewayTag a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO PaymentGatewayTag
 newRecord_ = do
@@ -105,15 +121,16 @@ process_super object_ = (process_impl (javaCast object_ :: PaymentGatewayTag))
 
 process_impl :: PaymentGatewayTag -> IO (String)
 process_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "LicensingException" this (jget ((jget (this).base.base.base.base.commonStrings)).pROCESS) e)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "LicensingException" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pROCESS) e)
             javaThrow (e)
             ) $ do
             anyType <- (PaymentGatewayHelperFactory.getInstance ((jio (PaymentGatewayHelperFactory.new_))) (jio (TableTag.getPropertiesHashMap this)) (jget (this).base.pageContext))
             helperClass <- (jobjectGetClass anyType)
-            method <- (Class.getMethod helperClass (jget ((jget this.base.base.base.base.commonStrings)).pROCESS) javaNull)
-            let result = (javaCast (jio (Method.invoke method anyType javaNull)) :: String)
-            pure (result)
+            method <- (Class.getMethod helperClass (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).pROCESS) javaNull)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws JspTagException
@@ -126,21 +143,21 @@ doStartTag_super object_ = (doStartTag_impl (javaCast object_ :: PaymentGatewayT
 doStartTag_impl :: PaymentGatewayTag -> IO (Int)
 doStartTag_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (AbResponseHandler.sendJspTagRedirect (jget (this).base.pageContext) e)
-            pure (sKIP_BODY)
+            javaReturn (sKIP_BODY :: Int)
             ) $ do
             when (jio (TableTag.isEnabled this)) $ do
-                if ((((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).aUTHORIZEORDEREVALBODYONERROR)) - 1) == 0) || ((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).aUTHORIZEORDERANDEVALBODY)) - 1) == 0)) || ((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).aUTHORIZEFORMEVALBODYONERROR)) - 1) == 0)) then do
+                if ((((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (GLOBALS2.aUTHORIZEORDEREVALBODYONERROR)) - 1) == 0) || ((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (GLOBALS2.aUTHORIZEORDERANDEVALBODY)) - 1) == 0)) || ((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (GLOBALS2.aUTHORIZEFORMEVALBODYONERROR)) - 1) == 0)) then do
                     output <- (PaymentGatewayTag.process this)
                     do
                         Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
-                    if ((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).aUTHORIZEORDEREVALBODYONERROR)) - 1) == 0) then do
-                        javaReturn ((jget (this).base.sKIP_BODY))
+                    if ((Prelude.fromEnum (Prelude.compare (jio (TableTag.getCommand this)) (GLOBALS2.aUTHORIZEORDEREVALBODYONERROR)) - 1) == 0) then do
+                        javaReturn ((jget (this).base.sKIP_BODY) :: Int)
                     else do
-                        javaReturn ((jget (this).base.eVAL_BODY_INCLUDE))
+                        javaReturn ((jget (this).base.eVAL_BODY_INCLUDE) :: Int)
                 else do
                     javaReturn =<< (TableTag.doStartTag_super this.base)
-            pure (sKIP_BODY)
+            javaReturn (sKIP_BODY :: Int)
 
 

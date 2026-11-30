@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified RecordStoreException -- javax.microedition.rms.RecordStoreExcep
 import qualified RecordStoreNotOpenException -- javax.microedition.rms.RecordStoreNotOpenException
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data TsUtil = TsUtil
     { header_ :: JavaHeader
     }
@@ -56,6 +60,7 @@ instance Eq TsUtil where
 instance JavaObjectClass TsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.TsUtil"
 
 instance_ :: TsUtil
 {-# NOINLINE instance_ #-}
@@ -104,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (TsUtil)
 getInstance = do
-        pure (TsUtil.instance_)
+        jpure (TsUtil.instance_)
 
 
 longBitsToDouble :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Double)
@@ -115,7 +120,7 @@ longBitsToDouble_super object_ a1 = (longBitsToDouble_impl (javaCast object_ :: 
 
 longBitsToDouble_impl :: TsUtil -> Int64 -> IO (Double)
 longBitsToDouble_impl this bits = do
-        pure ((GHC.Float.castWord64ToDouble (Prelude.fromIntegral bits)))
+        jpure ((GHC.Float.castWord64ToDouble (Prelude.fromIntegral bits)))
 
 
 intBitsToFloat :: (JavaObjectClass this_) => this_ -> Int -> IO (Float)
@@ -126,7 +131,7 @@ intBitsToFloat_super object_ a1 = (intBitsToFloat_impl (javaCast object_ :: TsUt
 
 intBitsToFloat_impl :: TsUtil -> Int -> IO (Float)
 intBitsToFloat_impl this bits = do
-        pure ((GHC.Float.castWord32ToFloat (Prelude.fromIntegral bits)))
+        jpure ((GHC.Float.castWord32ToFloat (Prelude.fromIntegral bits)))
 
 
 hashCode :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int)
@@ -165,12 +170,12 @@ getRecord_super object_ a1 a2 = (getRecord_impl (javaCast object_ :: TsUtil)) (j
 getRecord_impl :: TsUtil -> JavaObject -> Int -> IO (JavaArray (Int8))
 getRecord_impl this anyTypeObject_ recordId = do
         let anyType = jtoObject anyTypeObject_
-        let recordStore = (javaCast anyType :: RecordStore.RecordStore)
-        data_ <- newIORef (javaNull)
+        recordStore <- jpure ((javaCast anyType :: RecordStore.RecordStore))
+        data_ <- newIORef =<< jpure (javaNull)
         do -- synchronized
-            jset data_ ((jnewArray ((jio (RecordStore.getRecordSize recordStore recordId))) 0))
+            jset data_ ((jnewArray ((jio (RecordStore.getRecordSize recordStore recordId))) 0 :: JavaArray (Int8)))
             Control.Monad.void (RecordStore.getRecord recordStore recordId (jget data_) 0)
-        pure ((if ((jlength (jget data_)) < 1) then (jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY) else (jget data_)))
+        jpure ((if ((jlength (jget data_)) < 1) then (jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY) else (jget data_)))
 
 
 compareTo :: (JavaObjectClass this_) => this_ -> String -> String -> IO (Int)
@@ -181,7 +186,7 @@ compareTo_super object_ a1 a2 = (compareTo_impl (javaCast object_ :: TsUtil)) a1
 
 compareTo_impl :: TsUtil -> String -> String -> IO (Int)
 compareTo_impl this a b = do
-        pure ((Prelude.fromEnum (Prelude.compare a b) - 1))
+        jpure ((Prelude.fromEnum (Prelude.compare a b) - 1))
 
 
 equalIgnoreCase :: (JavaObjectClass this_) => this_ -> String -> String -> IO (Bool)
@@ -192,7 +197,7 @@ equalIgnoreCase_super object_ a1 a2 = (equalIgnoreCase_impl (javaCast object_ ::
 
 equalIgnoreCase_impl :: TsUtil -> String -> String -> IO (Bool)
 equalIgnoreCase_impl this a b = do
-        pure ((Prelude.map Data.Char.toLower a == Prelude.map Data.Char.toLower b))
+        jpure ((Prelude.map Data.Char.toLower a == Prelude.map Data.Char.toLower b))
 
 
 equalsNotstring :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o2) => this_ -> o1 -> o2 -> IO (Bool)
@@ -216,7 +221,7 @@ toNumberFromChar_super object_ a1 = (toNumberFromChar_impl (javaCast object_ :: 
 
 toNumberFromChar_impl :: TsUtil -> Char -> IO (Int)
 toNumberFromChar_impl this value = do
-        pure ((Prelude.fromIntegral (Prelude.fromEnum value)))
+        jpure ((Prelude.fromIntegral (Prelude.fromEnum value)))
 
 
 toNumber :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -227,7 +232,7 @@ toNumber_super object_ a1 = (toNumber_impl (javaCast object_ :: TsUtil)) a1
 
 toNumber_impl :: TsUtil -> Int -> IO (Int)
 toNumber_impl this value = do
-        pure (value)
+        jpure (value)
 
 
 getByteArray :: (JavaObjectClass this_) => this_ -> String -> IO (JavaArray (Int8))
@@ -238,7 +243,7 @@ getByteArray_super object_ a1 = (getByteArray_impl (javaCast object_ :: TsUtil))
 
 getByteArray_impl :: TsUtil -> String -> IO (JavaArray (Int8))
 getByteArray_impl this string = do
-        pure ((jgetBytes string))
+        jpure ((jgetBytes string))
 
 
 isItemListener :: (JavaObjectClass this_) => this_ -> Displayable.Displayable -> IO (Bool)
@@ -251,9 +256,9 @@ isItemListener_impl :: TsUtil -> Displayable.Displayable -> IO (Bool)
 isItemListener_impl this owner = do
     javaCatchReturn $ do
         if (javaInstanceOf owner "Form") then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 gc :: (JavaObjectClass this_) => this_ -> IO (())

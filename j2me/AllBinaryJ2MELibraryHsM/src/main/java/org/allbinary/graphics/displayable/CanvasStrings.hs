@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CanvasStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
+
+default (Int, Int64, Double)
 
 data CanvasStrings = CanvasStrings
     { header_ :: JavaHeader
@@ -68,6 +72,61 @@ instance Eq CanvasStrings where
 instance JavaObjectClass CanvasStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.CanvasStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONSTRUCTOR" CanvasStrings a where
+    jfieldOf object = object.cONSTRUCTOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAUSE" CanvasStrings a where
+    jfieldOf object = object.pAUSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uN_PAUSE" CanvasStrings a where
+    jfieldOf object = object.uN_PAUSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_FULL_SCREEN_MODE" CanvasStrings a where
+    jfieldOf object = object.sET_FULL_SCREEN_MODE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIZE_CHANGED" CanvasStrings a where
+    jfieldOf object = object.sIZE_CHANGED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCALED_IMAGES" CanvasStrings a where
+    jfieldOf object = object.sCALED_IMAGES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAINT" CanvasStrings a where
+    jfieldOf object = object.pAINT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_DISPLAY_CHANGE_EVENT" CanvasStrings a where
+    jfieldOf object = object.oN_DISPLAY_CHANGE_EVENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATE_MEASUREMENT" CanvasStrings a where
+    jfieldOf object = object.uPDATE_MEASUREMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fD_WIDTH" CanvasStrings a where
+    jfieldOf object = object.fD_WIDTH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fD_HEIGHT" CanvasStrings a where
+    jfieldOf object = object.fD_HEIGHT
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "eMPTY_CHILD_NAME_LIST" CanvasStrings a where
+    jfieldOf object = object.eMPTY_CHILD_NAME_LIST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aBOUT" CanvasStrings a where
+    jfieldOf object = object.aBOUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oPTIONS" CanvasStrings a where
+    jfieldOf object = object.oPTIONS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fONT_ATLAS" CanvasStrings a where
+    jfieldOf object = object.fONT_ATLAS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJ_MODEL" CanvasStrings a where
+    jfieldOf object = object.oBJ_MODEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mD2_MODEL" CanvasStrings a where
+    jfieldOf object = object.mD2_MODEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_PNG" CanvasStrings a where
+    jfieldOf object = object._PNG
 
 instance_ :: CanvasStrings
 {-# NOINLINE instance_ #-}
@@ -139,6 +198,6 @@ init_ this = do
 
 getInstance :: IO (CanvasStrings)
 getInstance = do
-        pure (CanvasStrings.instance_)
+        jpure (CanvasStrings.instance_)
 
 

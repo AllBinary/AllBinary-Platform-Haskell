@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InGameOptionsFormFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data InGameOptionsFormFactory = InGameOptionsFormFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,13 @@ instance Eq InGameOptionsFormFactory where
 instance JavaObjectClass InGameOptionsFormFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.InGameOptionsFormFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InGameOptionsFormFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommandForm.CommandForm)) => JavaFieldOf.JFieldOf "sINGLETON" InGameOptionsFormFactory a where
+    jfieldOf object = object.sINGLETON
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -102,7 +113,7 @@ getInstance = do
         when ((jget InGameOptionsFormFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset InGameOptionsFormFactory.instance_ (assignedValue)
-        pure ((javaCast (jget InGameOptionsFormFactory.instance_) :: InGameOptionsFormFactory))
+        jpure ((javaCast (jget InGameOptionsFormFactory.instance_) :: InGameOptionsFormFactory))
 
 
 init :: (JavaObjectClass this_) => this_ -> CommandListener.CommandListener -> Init.Init -> String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO (())
@@ -113,7 +124,7 @@ init_super object_ a1 a2 a3 a4 a5 = (init_impl (javaCast object_ :: InGameOption
 
 init_impl :: InGameOptionsFormFactory -> CommandListener.CommandListener -> Init.Init -> String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO (())
 init_impl this commandListener initInterface title backgrounBasicColor foregroundBasicColor = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iNIT) e)
             ) $ do
@@ -132,6 +143,6 @@ get_super object_ = (get_impl (javaCast object_ :: InGameOptionsFormFactory))
 
 get_impl :: InGameOptionsFormFactory -> IO (CommandForm.CommandForm)
 get_impl this = do
-        pure ((jget (this).sINGLETON))
+        jpure ((jget (this).sINGLETON))
 
 

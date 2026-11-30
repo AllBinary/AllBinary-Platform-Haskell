@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SpriteFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Sprite -- javax.microedition.lcdui.game.Sprite
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SpriteFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements SpriteFactoryInterface
 data SpriteFactory = SpriteFactory
     { header_ :: JavaHeader
@@ -54,6 +58,10 @@ instance Eq SpriteFactory where
 instance JavaObjectClass SpriteFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.SpriteFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SpriteFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: SpriteFactory
 {-# NOINLINE instance_ #-}
@@ -93,7 +101,7 @@ init_ this = do
 
 getInstance :: IO (SpriteFactory)
 getInstance = do
-        pure (SpriteFactory.instance_)
+        jpure (SpriteFactory.instance_)
 
 
 createSprite :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> Int -> IO (Sprite.Sprite)

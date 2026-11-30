@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ComparisonImageInputOutput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified BufferedImageCacheable -- org.allbinary.media.image.cache.Buffe
 import qualified ImageIOInterface -- org.allbinary.media.image.io.ImageIOInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements ImageIOInterface
 data ComparisonImageInputOutput = ComparisonImageInputOutput
     { header_ :: JavaHeader
@@ -66,6 +70,10 @@ instance Eq ComparisonImageInputOutput where
 instance JavaObjectClass ComparisonImageInputOutput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.ComparisonImageInputOutput"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ComparisonImageInputOutput a where
+    jfieldOf object = object.logUtil
 
 rOOT_NAME :: String
 rOOT_NAME = "_Changed_"
@@ -83,8 +91,8 @@ newRecord_ = do
     let this = ComparisonImageInputOutput header_ logUtil
     jregisterLevel header_ this
     ImageIOInterface.registerInterface_ header_
-    jregisterMethod header_ "save" (\() -> save_impl this)
-    jregisterMethod header_ "save_2" (\() -> save_2_impl this)
+    jregisterMethod header_ "save" (\() -> save_j1_impl this)
+    jregisterMethod header_ "save_2" (\() -> save_j2_impl this)
     pure this
 
 initFields_ :: ComparisonImageInputOutput -> IO ()
@@ -106,20 +114,20 @@ init_ this = do
 
 
 -- throws Exception
-save :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
-save object_ a1 = jmethod object_ "save" (\() -> (save_impl (javaCast object_ :: ComparisonImageInputOutput))) () a1
+save_j1 :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
+save_j1 object_ a1 = jmethod object_ "save" (\() -> (save_j1_impl (javaCast object_ :: ComparisonImageInputOutput))) () a1
 
-save_super :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
-save_super object_ a1 = (save_impl (javaCast object_ :: ComparisonImageInputOutput)) a1
+save_j1_super :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
+save_j1_super object_ a1 = (save_j1_impl (javaCast object_ :: ComparisonImageInputOutput)) a1
 
-save_impl :: ComparisonImageInputOutput -> Int64 -> IO (())
-save_impl this frame = do
+save_j1_impl :: ComparisonImageInputOutput -> Int64 -> IO (())
+save_j1_impl this frame = do
         commonStrings <- (CommonStrings.getInstance)
         if (frame > 0) then do
-            let imageComparisonResultFrameCacheable = (javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (ImageComparisonResultCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) frame)) :: ImageComparisonResultFrameCacheable.ImageComparisonResultFrameCacheable)
+            imageComparisonResultFrameCacheable <- jpure ((javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (ImageComparisonResultCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) frame)) :: ImageComparisonResultFrameCacheable.ImageComparisonResultFrameCacheable))
             if (imageComparisonResultFrameCacheable /= javaNull) then do
                 imageComparisonResult <- (ImageComparisonResultFrameCacheable.getImageComparisonResult imageComparisonResultFrameCacheable)
-                Control.Monad.void (ComparisonImageInputOutput.save_2 this imageComparisonResult (jio (ImageComparisonResultFrameCacheable.getFrame imageComparisonResultFrameCacheable)))
+                Control.Monad.void (ComparisonImageInputOutput.save_j2 this imageComparisonResult (jio (ImageComparisonResultFrameCacheable.getFrame imageComparisonResultFrameCacheable)))
             else do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Comparison Results Not Available for Output: " ++ javaToString frame) this (jget (commonStrings).sAVE))
         else do
@@ -128,14 +136,14 @@ save_impl this frame = do
 
 
 -- throws Exception
-save_2 :: (JavaObjectClass this_) => this_ -> ImageComparisonResult.ImageComparisonResult -> Int64 -> IO (())
-save_2 object_ a1 a2 = jmethod object_ "save_2" (\() -> (save_2_impl (javaCast object_ :: ComparisonImageInputOutput))) () a1 a2
+save_j2 :: (JavaObjectClass this_) => this_ -> ImageComparisonResult.ImageComparisonResult -> Int64 -> IO (())
+save_j2 object_ a1 a2 = jmethod object_ "save_2" (\() -> (save_j2_impl (javaCast object_ :: ComparisonImageInputOutput))) () a1 a2
 
-save_2_super :: (JavaObjectClass this_) => this_ -> ImageComparisonResult.ImageComparisonResult -> Int64 -> IO (())
-save_2_super object_ a1 a2 = (save_2_impl (javaCast object_ :: ComparisonImageInputOutput)) a1 a2
+save_j2_super :: (JavaObjectClass this_) => this_ -> ImageComparisonResult.ImageComparisonResult -> Int64 -> IO (())
+save_j2_super object_ a1 a2 = (save_j2_impl (javaCast object_ :: ComparisonImageInputOutput)) a1 a2
 
-save_2_impl :: ComparisonImageInputOutput -> ImageComparisonResult.ImageComparisonResult -> Int64 -> IO (())
-save_2_impl this imageComparisonResult frame = do
+save_j2_impl :: ComparisonImageInputOutput -> ImageComparisonResult.ImageComparisonResult -> Int64 -> IO (())
+save_j2_impl this imageComparisonResult frame = do
         commonStrings <- (CommonStrings.getInstance)
         filePathStringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append filePathStringBuffer (ImageOutputData.sAVE_PATH))
@@ -154,7 +162,7 @@ save_2_impl this imageComparisonResult frame = do
         bufferedImageCacheables <- (ChangedPixelsUtil.generateBufferedImageChacheables imageComparisonResult)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Comparison Image File Path 1: " ++ filePath1) this (jget (commonStrings).sAVE))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Comparison Image File Path 2: " ++ filePath2) this (jget (commonStrings).sAVE))
-        let bufferedImageArray = (jnewArray (2) javaNull)
+        bufferedImageArray <- jpure ((jnewArray (2) javaNull))
         assignedValue <- (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (0))))
         jsetIndex bufferedImageArray (0) (assignedValue)
         assignedValue <- (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (1))))
@@ -163,5 +171,13 @@ save_2_impl this imageComparisonResult frame = do
         Control.Monad.void (ImagePersistanceUtil.saveWithImageIO imagePersistanceUtil filePath1 (jindex bufferedImageArray (0)))
         Control.Monad.void (ImagePersistanceUtil.saveWithImageIO imagePersistanceUtil filePath2 (jindex bufferedImageArray (1)))
         pure ()
+
+-- The Java overloads of save by their parameter count
+class JArity_ComparisonImageInputOutput_save f_ where
+    save :: f_
+instance (JavaObjectClass this_, a1 ~ (Int64), r_ ~ (())) => JArity_ComparisonImageInputOutput_save (this_ -> a1 -> IO r_) where
+    save = save_j1
+instance (JavaObjectClass this_, a1 ~ (ImageComparisonResult.ImageComparisonResult), a2 ~ (Int64), r_ ~ (())) => JArity_ComparisonImageInputOutput_save (this_ -> a1 -> a2 -> IO r_) where
+    save = save_j2
 
 

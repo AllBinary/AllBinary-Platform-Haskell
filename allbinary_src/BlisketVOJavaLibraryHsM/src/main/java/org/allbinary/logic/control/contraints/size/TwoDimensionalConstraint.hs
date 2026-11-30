@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TwoDimensionalConstraint where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified SizeConstraintInterface -- same package or java.lang
 import qualified Node -- org.w3c.dom.Node
 import qualified TwoDimensionalConstraintInterface
+
+default (Int, Int64, Double)
 
 -- implements TwoDimensionalConstraintInterface
 data TwoDimensionalConstraint = TwoDimensionalConstraint
@@ -54,6 +58,13 @@ instance Eq TwoDimensionalConstraint where
 instance JavaObjectClass TwoDimensionalConstraint where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.contraints.size.TwoDimensionalConstraint"
+
+instance (a ~ (SizeConstraintInterface.SizeConstraintInterface)) => JavaFieldOf.JFieldOf "widthSizeConstraintInterface" TwoDimensionalConstraint a where
+    jfieldOf object = object.widthSizeConstraintInterface
+
+instance (a ~ (SizeConstraintInterface.SizeConstraintInterface)) => JavaFieldOf.JFieldOf "heightSizeConstraintInterface" TwoDimensionalConstraint a where
+    jfieldOf object = object.heightSizeConstraintInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,8 +88,6 @@ newRecord_ = do
 
 initFields_ :: TwoDimensionalConstraint -> IO ()
 initFields_ this = do
-    jset this.widthSizeConstraintInterface (javaNull)
-    jset this.heightSizeConstraintInterface (javaNull)
     pure ()
 
 new_1 :: Node.Node -> IO TwoDimensionalConstraint
@@ -102,7 +111,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: TwoDimensionalCon
 
 getHeight_impl :: TwoDimensionalConstraint -> IO (SizeConstraintInterface.SizeConstraintInterface)
 getHeight_impl this = do
-        pure ((jget (this).heightSizeConstraintInterface))
+        jpure ((jget (this).heightSizeConstraintInterface))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (SizeConstraintInterface.SizeConstraintInterface)
@@ -113,7 +122,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: TwoDimensionalConst
 
 getWidth_impl :: TwoDimensionalConstraint -> IO (SizeConstraintInterface.SizeConstraintInterface)
 getWidth_impl this = do
-        pure ((jget (this).widthSizeConstraintInterface))
+        jpure ((jget (this).widthSizeConstraintInterface))
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> SizeConstraintInterface.SizeConstraintInterface -> IO (())

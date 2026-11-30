@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics
 module CellPosition (module CellPosition, module V) where
 
-import V hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getColumn, getColumn_super, getColumn_impl, getRow, getRow_super, getRow_impl, toString, toString_super, toString_impl, toStringCellPosition, toStringCellPosition_super, toStringCellPosition_impl, toStringColRow, toStringColRow_super, toStringColRow_impl, getId, getId_super, getId_impl, id, column, row)
+import V hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getColumn, getColumn_super, getColumn_impl, getRow, getRow_super, getRow_impl, toString, toString_super, toString_impl, toStringCellPosition, toStringCellPosition_super, toStringCellPosition_impl, toStringColRow, toStringColRow_super, toStringColRow_impl, getId, getId_super, getId_impl, id, column, row)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified V -- org.allbinary.graph.V
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data CellPosition = CellPosition
     { header_ :: JavaHeader
@@ -56,6 +60,19 @@ instance Eq CellPosition where
 instance JavaObjectClass CellPosition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.CellPosition"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (V.V) a => JavaFieldOf.JFieldOf n CellPosition a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" CellPosition a where
+    jfieldOf object = object.id
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "column" CellPosition a where
+    jfieldOf object = object.column
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "row" CellPosition a where
+    jfieldOf object = object.row
 
 newRecord_ :: IO CellPosition
 newRecord_ = do
@@ -74,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: CellPosition -> IO ()
 initFields_ this = do
-    jset this.id (0)
-    jset this.column (0)
-    jset this.row (0)
     pure ()
 
 new_4 :: Int -> Int -> Int -> Int -> IO CellPosition
@@ -103,7 +117,7 @@ getColumn_super object_ = (getColumn_impl (javaCast object_ :: CellPosition))
 
 getColumn_impl :: CellPosition -> IO (Int)
 getColumn_impl this = do
-        pure ((jget (this).column))
+        jpure ((jget (this).column))
 
 
 getRow :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -114,7 +128,7 @@ getRow_super object_ = (getRow_impl (javaCast object_ :: CellPosition))
 
 getRow_impl :: CellPosition -> IO (Int)
 getRow_impl this = do
-        pure ((jget (this).row))
+        jpure ((jget (this).row))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -153,6 +167,6 @@ getId_super object_ = (getId_impl (javaCast object_ :: CellPosition))
 
 getId_impl :: CellPosition -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 

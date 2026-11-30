@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionRectangleConstraints where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Rectangle -- same package or java.lang
 import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified MotionRectangleConstraintsInterface -- org.allbinary.media.image.comparison.motion.MotionRectangleConstraintsInterface
 -- import java.awt.*
+
+default (Int, Int64, Double)
 
 -- implements MotionRectangleConstraintsInterface
 data MotionRectangleConstraints = MotionRectangleConstraints
@@ -58,6 +62,19 @@ instance Eq MotionRectangleConstraints where
 instance JavaObjectClass MotionRectangleConstraints where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.MotionRectangleConstraints"
+
+instance (a ~ (Dimension.Dimension)) => JavaFieldOf.JFieldOf "minDimension" MotionRectangleConstraints a where
+    jfieldOf object = object.minDimension
+
+instance (a ~ (Dimension.Dimension)) => JavaFieldOf.JFieldOf "maxDimension" MotionRectangleConstraints a where
+    jfieldOf object = object.maxDimension
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxMotionRectangles" MotionRectangleConstraints a where
+    jfieldOf object = object.maxMotionRectangles
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minArea" MotionRectangleConstraints a where
+    jfieldOf object = object.minArea
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,10 +108,6 @@ newRecord_ = do
 
 initFields_ :: MotionRectangleConstraints -> IO ()
 initFields_ this = do
-    jset this.minDimension (javaNull)
-    jset this.maxDimension (javaNull)
-    jset this.maxMotionRectangles (0)
-    jset this.minArea (0)
     pure ()
 
 new_ :: IO MotionRectangleConstraints
@@ -118,7 +131,7 @@ getMinDimension_super object_ = (getMinDimension_impl (javaCast object_ :: Motio
 
 getMinDimension_impl :: MotionRectangleConstraints -> IO (Dimension.Dimension)
 getMinDimension_impl this = do
-        pure ((jget (this).minDimension))
+        jpure ((jget (this).minDimension))
 
 
 getMaxDimension :: (JavaObjectClass this_) => this_ -> IO (Dimension.Dimension)
@@ -129,7 +142,7 @@ getMaxDimension_super object_ = (getMaxDimension_impl (javaCast object_ :: Motio
 
 getMaxDimension_impl :: MotionRectangleConstraints -> IO (Dimension.Dimension)
 getMaxDimension_impl this = do
-        pure ((jget (this).maxDimension))
+        jpure ((jget (this).maxDimension))
 
 
 isTooSmall :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (Bool)
@@ -142,9 +155,9 @@ isTooSmall_impl :: MotionRectangleConstraints -> Rectangle.Rectangle -> IO (Bool
 isTooSmall_impl this rectangle = do
     javaCatchReturn $ do
         if (((jget (rectangle).width) < (jget ((jio (MotionRectangleConstraints.getMinDimension this))).width)) || ((jget (rectangle).height) < (jget ((jio (MotionRectangleConstraints.getMinDimension this))).height))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isAreaTooSmall :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (Bool)
@@ -157,9 +170,9 @@ isAreaTooSmall_impl :: MotionRectangleConstraints -> Rectangle.Rectangle -> IO (
 isAreaTooSmall_impl this rectangle = do
     javaCatchReturn $ do
         if (((jget (rectangle).width) * (jget (rectangle).height)) < (jio (MotionRectangleConstraints.getMinArea this))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isTooBig :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (Bool)
@@ -172,9 +185,9 @@ isTooBig_impl :: MotionRectangleConstraints -> Rectangle.Rectangle -> IO (Bool)
 isTooBig_impl this rectangle = do
     javaCatchReturn $ do
         if (((jget (rectangle).width) > (jget ((jio (MotionRectangleConstraints.getMaxDimension this))).width)) || ((jget (rectangle).height) > (jget ((jio (MotionRectangleConstraints.getMaxDimension this))).height))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -221,7 +234,7 @@ getMaxMotionRectangles_super object_ = (getMaxMotionRectangles_impl (javaCast ob
 
 getMaxMotionRectangles_impl :: MotionRectangleConstraints -> IO (Int)
 getMaxMotionRectangles_impl this = do
-        pure ((jget (this).maxMotionRectangles))
+        jpure ((jget (this).maxMotionRectangles))
 
 
 setMaxMotionRectangles :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -244,7 +257,7 @@ getMinArea_super object_ = (getMinArea_impl (javaCast object_ :: MotionRectangle
 
 getMinArea_impl :: MotionRectangleConstraints -> IO (Int)
 getMinArea_impl this = do
-        pure ((jget (this).minArea))
+        jpure ((jget (this).minArea))
 
 
 setMinArea :: (JavaObjectClass this_) => this_ -> Int -> IO (())

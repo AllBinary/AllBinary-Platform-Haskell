@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ScreenRepaintProcessorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Displayable -- javax.microedition.lcdui.Displayable
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified Processor -- org.allbinary.canvas.Processor
 
+default (Int, Int64, Double)
+
 data ScreenRepaintProcessorFactory = ScreenRepaintProcessorFactory
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq ScreenRepaintProcessorFactory where
 instance JavaObjectClass ScreenRepaintProcessorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.ScreenRepaintProcessorFactory"
 
 instance_ :: ScreenRepaintProcessorFactory
 {-# NOINLINE instance_ #-}
@@ -78,7 +83,7 @@ initFields_ this = do
 
 getInstance :: IO (ScreenRepaintProcessorFactory)
 getInstance = do
-        pure (ScreenRepaintProcessorFactory.instance_)
+        jpure (ScreenRepaintProcessorFactory.instance_)
 
 new_ :: IO ScreenRepaintProcessorFactory
 new_ = do

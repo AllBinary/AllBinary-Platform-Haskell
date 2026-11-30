@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module IdGeneratorEntityFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,8 +35,11 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified IdGeneratorEntity -- same package or java.lang
 import qualified IdGeneratorEntityInterface -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data IdGeneratorEntityFactory = IdGeneratorEntityFactory
     { header_ :: JavaHeader
@@ -52,6 +57,7 @@ instance Eq IdGeneratorEntityFactory where
 instance JavaObjectClass IdGeneratorEntityFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.generator.IdGeneratorEntityFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,12 +91,13 @@ init_ this = do
 
 getInstance :: IO (IdGeneratorEntityInterface.IdGeneratorEntityInterface)
 getInstance = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             logUtil <- (LogUtil.getInstance)
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) "ServerLicenseRequestEntityFactory" (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: IdGeneratorEntityInterface.IdGeneratorEntityInterface))
             ) $ do
-            pure ((javaCast (jio (IdGeneratorEntity.new_)) :: IdGeneratorEntityInterface.IdGeneratorEntityInterface))
+            javaReturn ((javaCast (jio (IdGeneratorEntity.new_)) :: IdGeneratorEntityInterface.IdGeneratorEntityInterface))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module IntArrayUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data IntArrayUtil = IntArrayUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq IntArrayUtil where
 instance JavaObjectClass IntArrayUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.array.IntArrayUtil"
 
 newRecord_ :: IO IntArrayUtil
 newRecord_ = do
@@ -98,7 +103,7 @@ toString_overload2 array = do
         forM_ [0 .. (jlength array) - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append stringBuffer "{")
             forM_ [0 .. (jlength (jindex array (index))) - 1] $ \index2 -> javaIteration (pure ()) $ do
-                Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger (jindex ((jindex array (index))) (index2)))))
+                Control.Monad.void (StringMaker.appendint stringBuffer (jindex ((jindex array (index))) (index2)))
                 when (index2 < ((jlength (jindex array (index))) - 1)) $ do
                     Control.Monad.void (StringMaker.append stringBuffer ", ")
             Control.Monad.void (StringMaker.append stringBuffer "}")
@@ -115,7 +120,7 @@ toString_overload3 array = do
             forM_ [0 .. (jlength (jindex array (index))) - 1] $ \index2 -> javaIteration (pure ()) $ do
                 Control.Monad.void (StringMaker.append stringBuffer "{")
                 forM_ [0 .. (jlength (jindex ((jindex array (index))) (index2))) - 1] $ \index3 -> javaIteration (pure ()) $ do
-                    Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger (jindex ((jindex ((jindex array (index))) (index2))) (index3)))))
+                    Control.Monad.void (StringMaker.appendint stringBuffer (jindex ((jindex ((jindex array (index))) (index2))) (index3)))
                     when (index3 < ((jlength (jindex ((jindex array (index))) (index2))) - 1)) $ do
                         Control.Monad.void (StringMaker.append stringBuffer ", ")
                 Control.Monad.void (StringMaker.append stringBuffer "}")

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbSqlBasic where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified SqlStrings -- same package or java.lang
 import qualified Thread -- same package or java.lang
 import qualified ClassLoader -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified Connection -- java.sql.Connection
 import qualified ResultSet -- java.sql.ResultSet
 import qualified SQLException -- java.sql.SQLException
@@ -48,6 +51,10 @@ import qualified SqlConnectionPool -- org.allbinary.logic.communication.sql.conn
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AbSqlBasic = AbSqlBasic
     { header_ :: JavaHeader
@@ -90,6 +97,82 @@ instance Eq AbSqlBasic where
 instance JavaObjectClass AbSqlBasic where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.AbSqlBasic"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbSqlBasic a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (SqlConnectionPool.SqlConnectionPool)) => JavaFieldOf.JFieldOf "sqlConnectionPool" AbSqlBasic a where
+    jfieldOf object = object.sqlConnectionPool
+
+instance (a ~ (DbConnectionInfo.DbConnectionInfo)) => JavaFieldOf.JFieldOf "databaseConnectionInfoInterface" AbSqlBasic a where
+    jfieldOf object = object.databaseConnectionInfoInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "connectAttemptCounter" AbSqlBasic a where
+    jfieldOf object = object.connectAttemptCounter
+
+instance (a ~ (Connection.Connection)) => JavaFieldOf.JFieldOf "conn" AbSqlBasic a where
+    jfieldOf object = object.conn
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" AbSqlBasic a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbSqlBasic a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" AbSqlBasic a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (StdUtil.StdUtil)) => JavaFieldOf.JFieldOf "stdUtil" AbSqlBasic a where
+    jfieldOf object = object.stdUtil
+
+instance (a ~ (SqlTypeStrings.SqlTypeStrings)) => JavaFieldOf.JFieldOf "sqlTypeStrings" AbSqlBasic a where
+    jfieldOf object = object.sqlTypeStrings
+
+instance (a ~ (SqlStrings.SqlStrings)) => JavaFieldOf.JFieldOf "sqlStrings" AbSqlBasic a where
+    jfieldOf object = object.sqlStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSERT" AbSqlBasic a where
+    jfieldOf object = object.iNSERT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATE" AbSqlBasic a where
+    jfieldOf object = object.uPDATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fAILED_SQL_STATEMENT" AbSqlBasic a where
+    jfieldOf object = object.fAILED_SQL_STATEMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUCCESS_SQL_STATEMENT" AbSqlBasic a where
+    jfieldOf object = object.sUCCESS_SQL_STATEMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_EXECUTED_SQL_STATEMENT" AbSqlBasic a where
+    jfieldOf object = object.mETHOD_EXECUTED_SQL_STATEMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CREATE" AbSqlBasic a where
+    jfieldOf object = object.mETHOD_CREATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dATABASE_CREATED_LABEL" AbSqlBasic a where
+    jfieldOf object = object.dATABASE_CREATED_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dATABASE_CREATION_FAILED_LABEL" AbSqlBasic a where
+    jfieldOf object = object.dATABASE_CREATION_FAILED_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sQL_CONNECTION_FAILED" AbSqlBasic a where
+    jfieldOf object = object.sQL_CONNECTION_FAILED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sQL_CONNECTION_RETRYING" AbSqlBasic a where
+    jfieldOf object = object.sQL_CONNECTION_RETRYING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sQL_CONNECTION_RETRY" AbSqlBasic a where
+    jfieldOf object = object.sQL_CONNECTION_RETRY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CREATE_CONNECTION" AbSqlBasic a where
+    jfieldOf object = object.mETHOD_CREATE_CONNECTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_INITIALIZE" AbSqlBasic a where
+    jfieldOf object = object.mETHOD_INITIALIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOAD_JDBC_DRIVER_FAILED_LABEL" AbSqlBasic a where
+    jfieldOf object = object.lOAD_JDBC_DRIVER_FAILED_LABEL
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -139,9 +222,6 @@ initFields_ :: AbSqlBasic -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.sqlConnectionPool =<< (SqlConnectionPool.getInstance)
-    jset this.databaseConnectionInfoInterface (javaNull)
-    jset this.connectAttemptCounter (0)
-    jset this.conn (javaNull)
     jset this.stringUtil =<< (StringUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.commonSeps =<< (CommonSeps.getInstance)
@@ -188,8 +268,9 @@ executeSQLStatement_super object_ a1 = (executeSQLStatement_impl (javaCast objec
 
 executeSQLStatement_impl :: AbSqlBasic -> String -> IO (ResultSet.ResultSet)
 executeSQLStatement_impl this statement = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).fAILED_SQL_STATEMENT) ++ statement) this (jget this.mETHOD_EXECUTED_SQL_STATEMENT) e)
             Control.Monad.void (Connection.close ((jget (this).conn)))
             jset (this).conn (javaNull)
@@ -200,10 +281,10 @@ executeSQLStatement_impl this statement = do
             Control.Monad.void (Statement.execute stmt statement)
             rset <- (Statement.getResultSet stmt)
             Control.Monad.void (Statement.close stmt)
-            let tempConnection = (jget (this).conn)
+            tempConnection <- jpure ((jget (this).conn))
             jset (this).conn (javaNull)
             Control.Monad.void (SqlConnectionPool.add ((jget (this).sqlConnectionPool)) (jio (DatabaseConnectionInfoInterface.getUrl ((jio (AbSqlBasic.getDatabaseConnectionInfoInterface this))))) tempConnection)
-            pure (rset)
+            javaReturn (rset)
 
 
 create :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -214,15 +295,16 @@ create_super object_ a1 = (create_impl (javaCast object_ :: AbSqlBasic)) a1
 
 create_impl :: AbSqlBasic -> String -> IO (String)
 create_impl this databaseName = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).dATABASE_CREATION_FAILED_LABEL) ++ databaseName) this (jget (this).mETHOD_CREATE) e)
-            pure (((jget (this).dATABASE_CREATION_FAILED_LABEL) ++ databaseName))
+            javaReturn (((jget (this).dATABASE_CREATION_FAILED_LABEL) ++ databaseName))
             ) $ do
             Control.Monad.void (AbSqlBasic.executeSQLStatement this ((jget ((jget (this).sqlStrings)).cREATE_DATABASE) ++ databaseName))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).dATABASE_CREATED_LABEL) ++ databaseName) this (jget (this).mETHOD_CREATE))
-            pure ((databaseName ++ (jget ((jget (this).sqlStrings)).cREATE_RETURN)))
+            javaReturn ((databaseName ++ (jget ((jget (this).sqlStrings)).cREATE_RETURN)))
 
 
 createConnection :: (JavaObjectClass this_) => this_ -> IO (())
@@ -233,11 +315,11 @@ createConnection_super object_ = (createConnection_impl (javaCast object_ :: AbS
 
 createConnection_impl :: AbSqlBasic -> IO (())
 createConnection_impl this = do
-        handle (\(se :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(se :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (this).sQL_CONNECTION_RETRYING) this (jget this.mETHOD_CREATE_CONNECTION) se)
-            handle (\(e :: JavaException) -> do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                     Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).sQL_CONNECTION_RETRY) ++ (Control.Exception.displayException se)) this (jget (this).mETHOD_CREATE_CONNECTION) e)
                 ) $ do
                 Control.Monad.void (Thread.sleep ((jio (Thread.currentThread))) 2000)
@@ -258,13 +340,13 @@ initialize_super object_ = (initialize_impl (javaCast object_ :: AbSqlBasic))
 
 initialize_impl :: AbSqlBasic -> IO (())
 initialize_impl this = do
-        handle (\(se :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(se :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (this).sQL_CONNECTION_FAILED) this (jget (this).mETHOD_INITIALIZE) se)
             ) $ do
             do
-                handle (\(e :: JavaException) -> do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+                Control.Exception.handle (\(e :: JavaException) -> do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                         Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).lOAD_JDBC_DRIVER_FAILED_LABEL) ++ (jio (DatabaseConnectionInfoInterface.getJdbcDriver ((jio (AbSqlBasic.getDatabaseConnectionInfoInterface this)))))) this (jget this.mETHOD_INITIALIZE) e)
                     ) $ do
                     loader <- (Thread.getContextClassLoader ((jio (Thread.currentThread))))
@@ -282,7 +364,7 @@ getDatabaseConnectionInfoInterface_super object_ = (getDatabaseConnectionInfoInt
 
 getDatabaseConnectionInfoInterface_impl :: AbSqlBasic -> IO (DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface)
 getDatabaseConnectionInfoInterface_impl this = do
-        pure ((javaCast (jget (this).databaseConnectionInfoInterface) :: DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface))
+        jpure ((javaCast (jget (this).databaseConnectionInfoInterface) :: DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface))
 
 
 setDatabaseConnectionInfoInterface :: (JavaObjectClass this_) => this_ -> DbConnectionInfo.DbConnectionInfo -> IO (())

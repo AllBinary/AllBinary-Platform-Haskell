@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PositionStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data PositionStrings = PositionStrings
     { header_ :: JavaHeader
@@ -59,6 +63,31 @@ instance Eq PositionStrings where
 instance JavaObjectClass PositionStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.PositionStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "x" PositionStrings a where
+    jfieldOf object = object.x
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "y" PositionStrings a where
+    jfieldOf object = object.y
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "x_LABEL" PositionStrings a where
+    jfieldOf object = object.x_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "y_LABEL" PositionStrings a where
+    jfieldOf object = object.y_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "z_LABEL" PositionStrings a where
+    jfieldOf object = object.z_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dX_LABEL" PositionStrings a where
+    jfieldOf object = object.dX_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dY_LABEL" PositionStrings a where
+    jfieldOf object = object.dY_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dZ_LABEL" PositionStrings a where
+    jfieldOf object = object.dZ_LABEL
 
 instance_ :: PositionStrings
 {-# NOINLINE instance_ #-}
@@ -110,6 +139,6 @@ init_ this = do
 
 getInstance :: IO (PositionStrings)
 getInstance = do
-        pure (PositionStrings.instance_)
+        jpure (PositionStrings.instance_)
 
 

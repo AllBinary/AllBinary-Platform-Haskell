@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HealthBarAnimationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified ProceduralAnimationInterfaceFactoryInterface -- org.allbinary.a
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data HealthBarAnimationInterfaceFactory = HealthBarAnimationInterfaceFactory
@@ -57,6 +61,7 @@ instance Eq HealthBarAnimationInterfaceFactory where
 instance JavaObjectClass HealthBarAnimationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.HealthBarAnimationInterfaceFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -115,7 +120,7 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: HealthBarA
 
 getInstance_impl :: HealthBarAnimationInterfaceFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -127,7 +132,7 @@ getInstanceAnimation_super object_ a1 = (getInstanceAnimation_impl (javaCast obj
 
 getInstanceAnimation_impl :: HealthBarAnimationInterfaceFactory -> Animation.Animation -> IO (Animation.Animation)
 getInstanceAnimation_impl this animationInterface = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())

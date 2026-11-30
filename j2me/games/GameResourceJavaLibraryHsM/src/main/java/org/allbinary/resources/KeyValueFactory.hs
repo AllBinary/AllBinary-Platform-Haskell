@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module KeyValueFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data KeyValueFactory = KeyValueFactory
     { header_ :: JavaHeader
     , mAP :: IORef (ABHashtable.ABHashtable)
@@ -52,6 +56,10 @@ instance Eq KeyValueFactory where
 instance JavaObjectClass KeyValueFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.resources.KeyValueFactory"
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "mAP" KeyValueFactory a where
+    jfieldOf object = object.mAP
 
 instance_ :: KeyValueFactory
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (KeyValueFactory)
 getInstance = do
-        pure (KeyValueFactory.instance_)
+        jpure (KeyValueFactory.instance_)
 
 
 get :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -104,6 +112,6 @@ get_impl this key = do
     javaCatchReturn $ do
         when (Prelude.not (jio (ABHashtable.containsKey ((jget (this).mAP)) (javaCast key :: Any.Any)))) $ do
             javaReturn (key)
-        pure ((javaCast (jio (ABHashtable.get ((jget (this).mAP)) (javaCast key :: Any.Any))) :: String))
+        jpure ((javaCast (jio (ABHashtable.get ((jget (this).mAP)) (javaCast key :: Any.Any))) :: String))
 
 

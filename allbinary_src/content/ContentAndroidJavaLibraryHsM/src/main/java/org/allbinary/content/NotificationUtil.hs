@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NotificationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified ResourceUtil -- org.allbinary.data.resource.ResourceUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data NotificationUtil = NotificationUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,16 @@ instance Eq NotificationUtil where
 instance JavaObjectClass NotificationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.content.NotificationUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NotificationUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (NotificationManager.NotificationManager)) => JavaFieldOf.JFieldOf "notificationManager" NotificationUtil a where
+    jfieldOf object = object.notificationManager
+
+instance (a ~ (NotificationBuilder.NotificationBuilder)) => JavaFieldOf.JFieldOf "notificationBuilder" NotificationUtil a where
+    jfieldOf object = object.notificationBuilder
 
 sINGLETON :: NotificationUtil
 {-# NOINLINE sINGLETON #-}
@@ -90,13 +104,12 @@ initFields_ :: NotificationUtil -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.notificationManager ((javaCast (jio (Context.getSystemService ((jio (ResourceUtil.getContext ((jio (ResourceUtil.getInstance)))))) (Context.nOTIFICATION_SERVICE))) :: NotificationManager.NotificationManager))
-    jset this.notificationBuilder (javaNull)
     pure ()
 
 
 getInstance :: IO (NotificationUtil)
 getInstance = do
-        pure (NotificationUtil.sINGLETON)
+        jpure (NotificationUtil.sINGLETON)
 
 new_ :: IO NotificationUtil
 new_ = do
@@ -128,7 +141,7 @@ notify_impl this command resource message = do
         context <- (ResourceUtil.getContext ((jio (ResourceUtil.getInstance))))
         intent <- (CommandUriAction.getIntent ((jio (CommandUriAction.getInstance))) command)
         integer <- (ResourceUtil.getResourceId ((jio (ResourceUtil.getInstance))) resource)
-        let fLAG_IMMUTABLE = (1 `Data.Bits.shiftL` 26)
+        fLAG_IMMUTABLE <- jpure ((1 `Data.Bits.shiftL` 26))
         sDK_VERSION <- (AndroidInfoFactory.getVersion ((jio (AndroidInfoFactory.getInstance))))
         pendingIntent <- (PendingIntent.getActivity context 0 intent (if (sDK_VERSION > 22) then fLAG_IMMUTABLE else 0))
         when ((jget (this).notificationBuilder) == javaNull) $ do

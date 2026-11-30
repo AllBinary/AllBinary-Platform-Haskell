@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationRobotUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified InputAutomationRobotInterfaceWrapper -- same package or java.la
 import qualified InputAutomationRobotChangeEvent -- same package or java.lang
 import qualified InputRobotInterface -- org.allbinary.input.automation.robot.InputRobotInterface
 
+default (Int, Int64, Double)
+
 data InputAutomationRobotUtil = InputAutomationRobotUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq InputAutomationRobotUtil where
 instance JavaObjectClass InputAutomationRobotUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.osgi.InputAutomationRobotUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,6 +92,6 @@ getChangeEvent :: InputRobotInterface.InputRobotInterface -> IO (InputAutomation
 getChangeEvent inputRobotInterface = do
         inputAutomationRobotInterfaceWrapper <- (InputAutomationRobotInterfaceWrapper.new_1 inputRobotInterface)
         inputAutomationRobotChangeEvent <- (InputAutomationRobotChangeEvent.new_1 inputAutomationRobotInterfaceWrapper)
-        pure (inputAutomationRobotChangeEvent)
+        jpure (inputAutomationRobotChangeEvent)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GDLazyResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GDLazyResources = GDLazyResources
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq GDLazyResources where
 instance JavaObjectClass GDLazyResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.gd.resource.GDLazyResources"
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "imageResourceWidthArray" GDLazyResources a where
+    jfieldOf object = object.imageResourceWidthArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "imageResourceHeightArray" GDLazyResources a where
+    jfieldOf object = object.imageResourceHeightArray
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "requiredResourcesBeforeLoadingArray" GDLazyResources a where
+    jfieldOf object = object.requiredResourcesBeforeLoadingArray
 
 instance_ :: GDLazyResources
 {-# NOINLINE instance_ #-}
@@ -92,6 +106,6 @@ init_ this = do
 
 getInstance :: IO (GDLazyResources)
 getInstance = do
-        pure (GDLazyResources.instance_)
+        jpure (GDLazyResources.instance_)
 
 

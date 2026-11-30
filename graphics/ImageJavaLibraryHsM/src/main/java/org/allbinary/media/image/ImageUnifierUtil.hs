@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageUnifierUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 data ImageUnifierUtil = ImageUnifierUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -61,6 +65,13 @@ instance Eq ImageUnifierUtil where
 instance JavaObjectClass ImageUnifierUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageUnifierUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageUnifierUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" ImageUnifierUtil a where
+    jfieldOf object = object.imageUtil
 
 instance_ :: ImageUnifierUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +103,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageUnifierUtil)
 getInstance = do
-        pure (ImageUnifierUtil.instance_)
+        jpure (ImageUnifierUtil.instance_)
 
 new_ :: IO ImageUnifierUtil
 new_ = do
@@ -132,18 +143,18 @@ getImage_impl this bufferedImageArray imageUnifierProperties = do
         commonLabels <- (CommonLabels.getInstance)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((("Setting Image - " ++ (jget (commonLabels).wIDTH_LABEL)) ++ javaToString (jio (BufferedImage.getWidth newBufferedImage))) ++ (jget (commonLabels).hEIGHT_LABEL)) ++ javaToString (jio (BufferedImage.getHeight newBufferedImage))) this "getImage")
         g <- (BufferedImage.createGraphics newBufferedImage)
-        columnIndex <- newIORef (0 :: Int)
-        rowIndex <- newIORef (0 :: Int)
+        columnIndex <- newIORef =<< jpure (0 :: Int)
+        rowIndex <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (jlength bufferedImageArray) - 1] $ \index -> javaIteration (pure ()) $ do
-            let x = ((jio (ImageUnifierCell.getWidth ((jio (ImageUnifierProperties.getImageUnifierCell imageUnifierProperties))))) * (jpostIncrement columnIndex (+ 1)))
-            let y = ((jio (ImageUnifierCell.getHeight ((jio (ImageUnifierProperties.getImageUnifierCell imageUnifierProperties))))) * (jget rowIndex))
+            x <- jpure (((jio (ImageUnifierCell.getWidth ((jio (ImageUnifierProperties.getImageUnifierCell imageUnifierProperties))))) * (jpostIncrement columnIndex (+ 1))))
+            y <- jpure (((jio (ImageUnifierCell.getHeight ((jio (ImageUnifierProperties.getImageUnifierCell imageUnifierProperties))))) * (jget rowIndex)))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((((("Adding Image: " ++ javaToString index) ++ " x: ") ++ javaToString x) ++ " y: ") ++ javaToString y) this "getImage")
             Control.Monad.void (Graphics2D.drawImage g (jindex bufferedImageArray (index)) x y (jio (ImageUnifierCell.getWidth ((jio (ImageUnifierProperties.getImageUnifierCell imageUnifierProperties))))) (jio (ImageUnifierCell.getHeight ((jio (ImageUnifierProperties.getImageUnifierCell imageUnifierProperties))))) javaNull)
-            let totalColumnsMinusOne = (((jio (ImageUnifierProperties.getColumns imageUnifierProperties)) - 1))
+            totalColumnsMinusOne <- jpure ((((jio (ImageUnifierProperties.getColumns imageUnifierProperties)) - 1)))
             when ((jget columnIndex) > totalColumnsMinusOne) $ do
                 jset rowIndex ((jget rowIndex) + 1)
                 jset columnIndex (0)
         Control.Monad.void (Graphics2D.dispose g)
-        pure (newBufferedImage)
+        jpure (newBufferedImage)
 
 

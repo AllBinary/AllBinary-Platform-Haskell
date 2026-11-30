@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StaticPathGenerator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified PathCacheFactory -- same package or java.lang
 import qualified PathFindingInfo -- same package or java.lang
 import qualified AllBinaryTiledLayer -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
@@ -51,6 +55,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified PathData -- org.allbinary.media.graphics.geography.map.PathData
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified PathGeneratorInterface
+
+default (Int, Int64, Double)
 
 -- implements PathGeneratorInterface
 data StaticPathGenerator = StaticPathGenerator
@@ -71,6 +77,13 @@ instance Eq StaticPathGenerator where
 instance JavaObjectClass StaticPathGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.StaticPathGenerator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StaticPathGenerator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" StaticPathGenerator a where
+    jfieldOf object = object.basicArrayListUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -134,14 +147,14 @@ getGeographicMapCellPositionListFromBasicGeographicMapCellPositionList_impl :: S
 getGeographicMapCellPositionListFromBasicGeographicMapCellPositionList_impl this geographicMapCellPositionFactory pathList = do
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size pathList)
-        basicGeographicMapCellPosition <- newIORef (javaNull)
-        geographicMapCellPosition <- newIORef (javaNull)
+        basicGeographicMapCellPosition <- newIORef =<< jpure (javaNull)
+        geographicMapCellPosition <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset basicGeographicMapCellPosition ((javaCast (jio (BasicArrayList.get pathList index)) :: CellPosition.CellPosition))
             assignedValue <- (BasicGeographicMapCellPositionFactory.getAt geographicMapCellPositionFactory (jio (CellPosition.getColumn ((jget basicGeographicMapCellPosition)))) (jio (CellPosition.getRow ((jget basicGeographicMapCellPosition)))))
             jset geographicMapCellPosition (assignedValue)
             Control.Monad.void (BasicArrayList.add list (jget geographicMapCellPosition))
-        pure (list)
+        jpure (list)
 
 
 -- throws Exception
@@ -153,10 +166,11 @@ createList_super object_ a1 a2 a3 a4 = (createList_impl (javaCast object_ :: Sta
 
 createList_impl :: StaticPathGenerator -> BasicGeographicMap.BasicGeographicMap -> GeographicMapCellHistory.GeographicMapCellHistory -> PathFindingInfo.PathFindingInfo -> Int -> IO (BasicArrayList.BasicArrayList)
 createList_impl this geographicMapInterface geographicMapCellHistory pathFindingInfo totalPaths = do
+    javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             ) $ do
             pathCacheFactory <- (PathCacheFactory.getInstance)
             mapIdInteger <- (AllBinaryTiledLayer.getDataId ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface))))
@@ -166,10 +180,10 @@ createList_impl this geographicMapInterface geographicMapCellHistory pathFinding
                 jset list (assignedValue)
                 smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
                 geographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface)
-                let id = ((jget ((jio (PathData.getInstance))).oFFSET) + mapIdInteger)
+                id <- jpure (((jget ((jio (PathData.getInstance))).oFFSET) + mapIdInteger))
                 basicList <- (PathCacheFactory.getOrCreate pathCacheFactory (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory id)))
                 size <- (BasicArrayList.size basicList)
-                pathList <- newIORef (javaNull)
+                pathList <- newIORef =<< jpure (javaNull)
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                     assignedValue <- (StaticPathGenerator.getGeographicMapCellPositionListFromBasicGeographicMapCellPositionList this geographicMapCellPositionFactory (javaCast (jio (BasicArrayList.get basicList index)) :: BasicArrayList.BasicArrayList))
                     jset pathList (assignedValue)
@@ -177,6 +191,6 @@ createList_impl this geographicMapInterface geographicMapCellHistory pathFinding
                 Control.Monad.void (PathCacheFactory.add pathCacheFactory mapIdInteger (jget list))
                 Control.Monad.void (PathCacheFactory.remove pathCacheFactory (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory id)))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Using Cached Path(s): "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget list)))))))) this (jget (commonStrings).gET_INSTANCE))
-            pure ((jget list))
+            javaReturn ((jget list))
 
 

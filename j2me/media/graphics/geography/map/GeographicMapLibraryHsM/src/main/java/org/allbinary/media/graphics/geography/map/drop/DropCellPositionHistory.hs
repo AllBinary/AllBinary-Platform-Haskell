@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DropCellPositionHistory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified CellPosition -- org.allbinary.graphics.CellPosition
 import qualified CellPositionFactory -- org.allbinary.graphics.CellPositionFactory
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data DropCellPositionHistory = DropCellPositionHistory
     { header_ :: JavaHeader
     , cellPositionFactory :: IORef (CellPositionFactory.CellPositionFactory)
@@ -56,6 +60,16 @@ instance Eq DropCellPositionHistory where
 instance JavaObjectClass DropCellPositionHistory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.drop.DropCellPositionHistory"
+
+instance (a ~ (CellPositionFactory.CellPositionFactory)) => JavaFieldOf.JFieldOf "cellPositionFactory" DropCellPositionHistory a where
+    jfieldOf object = object.cellPositionFactory
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "positionList" DropCellPositionHistory a where
+    jfieldOf object = object.positionList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "layerList" DropCellPositionHistory a where
+    jfieldOf object = object.layerList
 
 sINGLETON :: DropCellPositionHistory
 {-# NOINLINE sINGLETON #-}
@@ -106,7 +120,7 @@ init_ this = do
 
 getInstance :: IO (DropCellPositionHistory)
 getInstance = do
-        pure (DropCellPositionHistory.sINGLETON)
+        jpure (DropCellPositionHistory.sINGLETON)
 
 
 add :: (JavaObjectClass this_) => this_ -> CellPosition.CellPosition -> AllBinaryLayer.AllBinaryLayer -> IO (())
@@ -158,8 +172,8 @@ removeAll_super object_ a1 = (removeAll_impl (javaCast object_ :: DropCellPositi
 
 removeAll_impl :: DropCellPositionHistory -> AllBinaryLayer.AllBinaryLayer -> IO (())
 removeAll_impl this layerInterface = do
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
             assignedValue <- (BasicArrayList.indexOf ((jget (this).layerList)) layerInterface)
             jset index (assignedValue)
             when ((jget index) >= 0) $ do
@@ -203,8 +217,8 @@ anyCellPositionWithDrop_impl this list = do
     javaCatchReturn $ do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when (jio (DropCellPositionHistory.isCellPositionWithDrop this (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 getCellPositionWithDrop :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (CellPosition.CellPosition)
@@ -216,12 +230,12 @@ getCellPositionWithDrop_super object_ a1 = (getCellPositionWithDrop_impl (javaCa
 getCellPositionWithDrop_impl :: DropCellPositionHistory -> BasicArrayList.BasicArrayList -> IO (CellPosition.CellPosition)
 getCellPositionWithDrop_impl this list = do
     javaCatchReturn $ do
-        cellPosition <- newIORef (javaNull)
+        cellPosition <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset cellPosition ((javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))
             when (jio (DropCellPositionHistory.isCellPositionWithDrop this (jget cellPosition))) $ do
                 javaReturn ((jget cellPosition))
-        pure ((jget ((jget (this).cellPositionFactory)).nONE))
+        jpure ((jget ((jget (this).cellPositionFactory)).nONE))
 
 
 getLayerInterface :: (JavaObjectClass this_) => this_ -> CellPosition.CellPosition -> IO (AllBinaryLayer.AllBinaryLayer)

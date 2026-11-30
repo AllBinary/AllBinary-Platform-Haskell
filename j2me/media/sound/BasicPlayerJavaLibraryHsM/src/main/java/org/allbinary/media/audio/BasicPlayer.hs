@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicPlayer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Controllable2
 
+default (Int, Int64, Double)
+
 -- implements Player
 -- implements Controllable2
 data BasicPlayer = BasicPlayer
@@ -64,6 +68,19 @@ instance Eq BasicPlayer where
 instance JavaObjectClass BasicPlayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.BasicPlayer"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicPlayer a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "listenersList" BasicPlayer a where
+    jfieldOf object = object.listenersList
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "stateP" BasicPlayer a where
+    jfieldOf object = object.stateP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "loopCountP" BasicPlayer a where
+    jfieldOf object = object.loopCountP
 
 cONTROL_TYPE :: IORef (String)
 {-# NOINLINE cONTROL_TYPE #-}
@@ -111,8 +128,6 @@ initFields_ :: BasicPlayer -> IO ()
 initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.listenersList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.stateP (0)
-    jset this.loopCountP (0)
     pure ()
 
 new_ :: IO BasicPlayer
@@ -137,7 +152,7 @@ getContentType_super object_ = (getContentType_impl (javaCast object_ :: BasicPl
 
 getContentType_impl :: BasicPlayer -> IO (String)
 getContentType_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 getControl :: (JavaObjectClass this_) => this_ -> String -> IO (Control.Control)
@@ -159,7 +174,7 @@ getControls_super object_ = (getControls_impl (javaCast object_ :: BasicPlayer))
 
 getControls_impl :: BasicPlayer -> IO (JavaArray (Control.Control))
 getControls_impl this = do
-        pure ((jnewArray (0) javaNull))
+        jpure ((jnewArray (0) javaNull :: JavaArray (Control.Control)))
 
 
 close :: (JavaObjectClass this_) => this_ -> IO (())
@@ -206,7 +221,7 @@ getState_super object_ = (getState_impl (javaCast object_ :: BasicPlayer))
 
 getState_impl :: BasicPlayer -> IO (Int)
 getState_impl this = do
-        pure ((jget (this).stateP))
+        jpure ((jget (this).stateP))
 
 
 setState :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -229,7 +244,7 @@ getDuration_super object_ = (getDuration_impl (javaCast object_ :: BasicPlayer))
 
 getDuration_impl :: BasicPlayer -> IO (Int64)
 getDuration_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getMediaTime :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -240,7 +255,7 @@ getMediaTime_super object_ = (getMediaTime_impl (javaCast object_ :: BasicPlayer
 
 getMediaTime_impl :: BasicPlayer -> IO (Int64)
 getMediaTime_impl this = do
-        pure (0)
+        jpure (0)
 
 
 deallocate :: (JavaObjectClass this_) => this_ -> IO (())
@@ -298,7 +313,7 @@ getLoopCount_super object_ = (getLoopCount_impl (javaCast object_ :: BasicPlayer
 
 getLoopCount_impl :: BasicPlayer -> IO (Int)
 getLoopCount_impl this = do
-        pure ((jget (this).loopCountP))
+        jpure ((jget (this).loopCountP))
 
 
 -- throws MediaException
@@ -310,7 +325,7 @@ setMediaTime_super object_ a1 = (setMediaTime_impl (javaCast object_ :: BasicPla
 
 setMediaTime_impl :: BasicPlayer -> Int64 -> IO (Int64)
 setMediaTime_impl this now = do
-        pure (0)
+        jpure (0)
 
 
 -- throws MediaException

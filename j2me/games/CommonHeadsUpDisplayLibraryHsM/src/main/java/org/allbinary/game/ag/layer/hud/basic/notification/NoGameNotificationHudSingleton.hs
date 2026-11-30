@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NoGameNotificationHudSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,10 +35,13 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameNotificationHud -- same package or java.lang
 import qualified NoGameGameNotificationHud -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
 import qualified BasicHudFactory -- org.allbinary.game.graphics.hud.BasicHudFactory
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data NoGameNotificationHudSingleton = NoGameNotificationHudSingleton
     { header_ :: JavaHeader
@@ -56,6 +61,13 @@ instance Eq NoGameNotificationHudSingleton where
 instance JavaObjectClass NoGameNotificationHudSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.notification.NoGameNotificationHudSingleton"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NoGameNotificationHudSingleton a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameNotificationHud.GameNotificationHud)) => JavaFieldOf.JFieldOf "gameNotificationHud" NoGameNotificationHudSingleton a where
+    jfieldOf object = object.gameNotificationHud
 
 instance_ :: NoGameNotificationHudSingleton
 {-# NOINLINE instance_ #-}
@@ -86,7 +98,7 @@ initFields_ this = do
 
 getInstance :: IO (NoGameNotificationHudSingleton)
 getInstance = do
-        pure (NoGameNotificationHudSingleton.instance_)
+        jpure (NoGameNotificationHudSingleton.instance_)
 
 new_ :: IO NoGameNotificationHudSingleton
 new_ = do
@@ -97,7 +109,7 @@ new_ = do
 init_ :: NoGameNotificationHudSingleton -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
@@ -115,6 +127,6 @@ getGameNotificationHud_super object_ = (getGameNotificationHud_impl (javaCast ob
 
 getGameNotificationHud_impl :: NoGameNotificationHudSingleton -> IO (GameNotificationHud.GameNotificationHud)
 getGameNotificationHud_impl this = do
-        pure ((jget (this).gameNotificationHud))
+        jpure ((jget (this).gameNotificationHud))
 
 

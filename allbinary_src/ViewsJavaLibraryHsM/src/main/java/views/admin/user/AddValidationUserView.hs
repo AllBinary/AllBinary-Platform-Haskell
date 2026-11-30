@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.admin.user
 module AddValidationUserView (module AddValidationUserView, module HttpContextView) where
 
-import HttpContextView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, user)
+import HttpContextView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, user)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,7 +35,9 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified UserEntity -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified NewUserFactory -- org.allbinary.business.user.NewUserFactory
 import qualified UserInterface -- org.allbinary.business.user.UserInterface
 import qualified UserEntityFactory -- org.allbinary.data.tables.user.UserEntityFactory
@@ -44,6 +48,11 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified HttpContextView -- views.business.context.HttpContextView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+import qualified ValidationOnlyTempUtil -- views.ValidationOnlyTempUtil
+
+default (Int, Int64, Double)
 
 -- implements ValidationComponentInterface
 data AddValidationUserView = AddValidationUserView
@@ -65,6 +74,16 @@ instance Eq AddValidationUserView where
 instance JavaObjectClass AddValidationUserView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.user.AddValidationUserView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpContextView.HttpContextView) a => JavaFieldOf.JFieldOf n AddValidationUserView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AddValidationUserView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (UserInterface.UserInterface)) => JavaFieldOf.JFieldOf "user" AddValidationUserView a where
+    jfieldOf object = object.user
 
 newRecord_ :: IO AddValidationUserView
 newRecord_ = do
@@ -86,7 +105,6 @@ newRecord_ = do
 initFields_ :: AddValidationUserView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.user (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO AddValidationUserView
@@ -100,7 +118,7 @@ init_1 this transformInfoInterface = do
         HttpContextView.init_1 this.base (transformInfoInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        assignedValue <- (NewUserFactory.getInstance_1 transformInfoInterface)
+        assignedValue <- (NewUserFactory.getInstance_j1 transformInfoInterface)
         jset (this).user (assignedValue)
         pure ()
 
@@ -114,18 +132,18 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: AddValidationUserView
 isValid_impl :: AddValidationUserView -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate" this (jget ((jget (this).base.commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
             when ((jio (UserEntity.getUser ((jio (UserEntityFactory.getInstance))) (jio (UserInterface.getUserName ((jget (this).user)))))) /= javaNull) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "User already in existance." this (jget ((jget (this).base.commonStrings)).iS_VALID))
                 javaReturn (False)
             when ((jio (UserInterface.isValid ((jget (this).user)))) == False) $ do
                 javaReturn (False)
-            pure (True)
+            javaReturn (True)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -136,19 +154,20 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: AddVali
 
 validationInfo_impl :: AddValidationUserView -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Getting Validation Info")
+            javaReturn ("Error Getting Validation Info")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             when ((jio (UserEntity.getUser ((jio (UserEntityFactory.getInstance))) (jio (UserInterface.getUserName ((jget (this).user)))))) /= javaNull) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "User already exists" this "validationInfo()")
                 Control.Monad.void (StringMaker.append stringBuffer "The User Name you selected is already in use.<br/>  Please select another User Name.<br />")
             when ((jio (UserInterface.isValid ((jget (this).user)))) == False) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (UserInterface.validationInfo ((jget (this).user)))))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -159,7 +178,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: AddValidationUserView -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -170,7 +189,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: AddValidationUserView -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -182,7 +201,7 @@ view_super object_ = (view_impl (javaCast object_ :: AddValidationUserView))
 
 view_impl :: AddValidationUserView -> IO (String)
 view_impl this = do
-        (view ((jio (getInstance ((jget ((jget this.base.views)).validationOnlyTempUtil))))) this)
+        (ValidationOnlyTempUtil.view ((jio (ValidationOnlyTempUtil.getInstance))) (javaCast this))
 
 
 -- throws Exception

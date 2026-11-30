@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Advertisements where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified LockedUtil -- org.allbinary.logic.system.security.licensing.Loc
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data Advertisements = Advertisements
     { header_ :: JavaHeader
     , bannerList :: IORef (BasicArrayList.BasicArrayList)
@@ -56,6 +60,16 @@ instance Eq Advertisements where
 instance JavaObjectClass Advertisements where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.Advertisements"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "bannerList" Advertisements a where
+    jfieldOf object = object.bannerList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "pageList" Advertisements a where
+    jfieldOf object = object.pageList
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "myRandomFactory" Advertisements a where
+    jfieldOf object = object.myRandomFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -124,7 +138,7 @@ startRandomPage_impl this = do
         size <- (BasicArrayList.size ((jget (this).pageList)))
         when (size > 0) $ do
             random <- (MyRandomFactory.getAbsoluteNextInt ((jget (this).myRandomFactory)) size)
-            let advertisementProcessorInterface = (javaCast (jindex ((jget ((jget (this).pageList)).objectArray)) (random)) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface)
+            advertisementProcessorInterface <- jpure ((javaCast (jindex ((jget ((jget (this).pageList)).objectArray)) (random)) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface))
             Control.Monad.void (AdvertisementProcessorInterface.start advertisementProcessorInterface)
         pure ()
 
@@ -141,7 +155,7 @@ processRandomPage_impl this = do
             size <- (BasicArrayList.size ((jget (this).pageList)))
             when (size > 0) $ do
                 random <- (MyRandomFactory.getAbsoluteNextInt ((jget (this).myRandomFactory)) size)
-                let advertisementProcessorInterface = (javaCast (jindex ((jget ((jget (this).pageList)).objectArray)) (random)) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface)
+                advertisementProcessorInterface <- jpure ((javaCast (jindex ((jget ((jget (this).pageList)).objectArray)) (random)) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface))
                 Control.Monad.void (AdvertisementProcessorInterface.process advertisementProcessorInterface)
         pure ()
 
@@ -155,8 +169,8 @@ stopAllPage_super object_ = (stopAllPage_impl (javaCast object_ :: Advertisement
 stopAllPage_impl :: Advertisements -> IO (())
 stopAllPage_impl this = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).pageList)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let advertisementProcessorInterface = (javaCast (jindex ((jget ((jget (this).pageList)).objectArray)) ((jget index))) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            advertisementProcessorInterface <- jpure ((javaCast (jindex ((jget ((jget (this).pageList)).objectArray)) ((jget index))) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface))
             Control.Monad.void (AdvertisementProcessorInterface.stop advertisementProcessorInterface)
         pure ()
 
@@ -183,8 +197,8 @@ startAll_super object_ = (startAll_impl (javaCast object_ :: Advertisements))
 startAll_impl :: Advertisements -> IO (())
 startAll_impl this = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).bannerList)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let advertisementProcessorInterface = (javaCast (jindex ((jget ((jget (this).bannerList)).objectArray)) ((jget index))) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            advertisementProcessorInterface <- jpure ((javaCast (jindex ((jget ((jget (this).bannerList)).objectArray)) ((jget index))) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface))
             Control.Monad.void (AdvertisementProcessorInterface.start advertisementProcessorInterface)
         pure ()
 
@@ -198,8 +212,8 @@ stopAllBanner_super object_ = (stopAllBanner_impl (javaCast object_ :: Advertise
 stopAllBanner_impl :: Advertisements -> IO (())
 stopAllBanner_impl this = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).bannerList)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let advertisementProcessorInterface = (javaCast (jindex ((jget ((jget (this).bannerList)).objectArray)) ((jget index))) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            advertisementProcessorInterface <- jpure ((javaCast (jindex ((jget ((jget (this).bannerList)).objectArray)) ((jget index))) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface))
             Control.Monad.void (AdvertisementProcessorInterface.stop advertisementProcessorInterface)
         pure ()
 
@@ -212,8 +226,8 @@ getBanner_super object_ a1 = (getBanner_impl (javaCast object_ :: Advertisements
 
 getBanner_impl :: Advertisements -> Int -> IO (AdvertisementProcessorInterface.AdvertisementProcessorInterface)
 getBanner_impl this index = do
-        let advertisementProcessorInterface = (javaCast (jindex ((jget ((jget (this).bannerList)).objectArray)) (index)) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface)
-        pure (advertisementProcessorInterface)
+        advertisementProcessorInterface <- jpure ((javaCast (jindex ((jget ((jget (this).bannerList)).objectArray)) (index)) :: AdvertisementProcessorInterface.AdvertisementProcessorInterface))
+        jpure (advertisementProcessorInterface)
 
 
 stopAll :: (JavaObjectClass this_) => this_ -> IO (())

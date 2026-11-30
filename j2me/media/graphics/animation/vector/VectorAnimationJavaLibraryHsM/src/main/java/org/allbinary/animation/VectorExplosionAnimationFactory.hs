@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VectorExplosionAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified ProceduralAnimationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data VectorExplosionAnimationFactory = VectorExplosionAnimationFactory
     { header_ :: JavaHeader
@@ -60,6 +64,16 @@ instance Eq VectorExplosionAnimationFactory where
 instance JavaObjectClass VectorExplosionAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.VectorExplosionAnimationFactory"
+
+instance (a ~ (VectorExplosionGenerator.VectorExplosionGenerator)) => JavaFieldOf.JFieldOf "vectorExplosionGenerator" VectorExplosionAnimationFactory a where
+    jfieldOf object = object.vectorExplosionGenerator
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" VectorExplosionAnimationFactory a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" VectorExplosionAnimationFactory a where
+    jfieldOf object = object.animationBehaviorFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,9 +97,8 @@ newRecord_ = do
 
 initFields_ :: VectorExplosionAnimationFactory -> IO ()
 initFields_ this = do
-    jset this.vectorExplosionGenerator =<< (VectorExplosionGenerator.getInstance)
+    jset this.vectorExplosionGenerator =<< (VectorExplosionGenerator.getInstance_j0)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
-    jset this.animationBehaviorFactory (javaNull)
     pure ()
 
 new_2 :: BasicColor.BasicColor -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO VectorExplosionAnimationFactory
@@ -111,10 +124,10 @@ getInstanceAnimation_super object_ a1 = (getInstanceAnimation_impl (javaCast obj
 
 getInstanceAnimation_impl :: VectorExplosionAnimationFactory -> Animation.Animation -> IO (Animation.Animation)
 getInstanceAnimation_impl this animationInterface = do
-        let vectorRotationAnimationInterface = (javaCast animationInterface :: VectorAnimationInterface.VectorAnimationInterface)
+        vectorRotationAnimationInterface <- jpure ((javaCast animationInterface :: VectorAnimationInterface.VectorAnimationInterface))
         frame <- (VectorAnimationInterface.getFrame vectorRotationAnimationInterface)
         framePoints <- (VectorAnimationInterface.getPoints vectorRotationAnimationInterface frame)
-        points <- (VectorExplosionGenerator.getInstance_3 ((jget (this).vectorExplosionGenerator)) framePoints 6 (jget ((jget (this).vectorExplosionGenerator)).rOTATION))
+        points <- (VectorExplosionGenerator.getInstance_j3 ((jget (this).vectorExplosionGenerator)) framePoints 6 (jget ((jget (this).vectorExplosionGenerator)).rOTATION))
         (fmap (\value_ -> javaCast value_ :: Animation.Animation) (VectorRotationAnimation.new_3 points (jio (VectorExplosionAnimationFactory.getBasicColorP this)) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).animationBehaviorFactory))))))
 
 
@@ -138,6 +151,6 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: VectorE
 
 getBasicColorP_impl :: VectorExplosionAnimationFactory -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 

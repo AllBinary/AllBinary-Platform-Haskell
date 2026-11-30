@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data TransformInfoData = TransformInfoData
     { header_ :: JavaHeader
@@ -64,6 +68,55 @@ instance Eq TransformInfoData where
 instance JavaObjectClass TransformInfoData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pARENT" TransformInfoData a where
+    jfieldOf object = object.pARENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAPPED" TransformInfoData a where
+    jfieldOf object = object.mAPPED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" TransformInfoData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESCRIPTION" TransformInfoData a where
+    jfieldOf object = object.dESCRIPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cATEGORY" TransformInfoData a where
+    jfieldOf object = object.cATEGORY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECTFILENAME" TransformInfoData a where
+    jfieldOf object = object.oBJECTFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECT" TransformInfoData a where
+    jfieldOf object = object.oBJECT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECTCONFIGFILENAME" TransformInfoData a where
+    jfieldOf object = object.oBJECTCONFIGFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oBJECTCONFIG" TransformInfoData a where
+    jfieldOf object = object.oBJECTCONFIG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tEMPLATEFILENAME" TransformInfoData a where
+    jfieldOf object = object.tEMPLATEFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tEMPLATE" TransformInfoData a where
+    jfieldOf object = object.tEMPLATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dATAFILENAME" TransformInfoData a where
+    jfieldOf object = object.dATAFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dATA" TransformInfoData a where
+    jfieldOf object = object.dATA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lABEL" TransformInfoData a where
+    jfieldOf object = object.lABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oWNER" TransformInfoData a where
+    jfieldOf object = object.oWNER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pARTIAL" TransformInfoData a where
+    jfieldOf object = object.pARTIAL
 
 instance_ :: TransformInfoData
 {-# NOINLINE instance_ #-}
@@ -121,7 +174,7 @@ initFields_ this = do
 
 getInstance :: IO (TransformInfoData)
 getInstance = do
-        pure (TransformInfoData.instance_)
+        jpure (TransformInfoData.instance_)
 
 new_ :: IO TransformInfoData
 new_ = do

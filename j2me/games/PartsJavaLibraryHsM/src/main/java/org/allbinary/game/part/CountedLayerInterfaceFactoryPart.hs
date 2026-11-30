@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CountedLayerInterfaceFactoryPart where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Animation -- org.allbinary.animation.Animation
@@ -45,6 +48,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified PartInterface
+
+default (Int, Int64, Double)
 
 -- implements PartInterface
 -- implements UpdateMyFontInterface
@@ -72,6 +77,31 @@ instance Eq CountedLayerInterfaceFactoryPart where
 instance JavaObjectClass CountedLayerInterfaceFactoryPart where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.part.CountedLayerInterfaceFactoryPart"
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "total" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.total
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "totalString" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.totalString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "xOffset" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.xOffset
+
+instance (a ~ (CountedPickedUpLayerInterfaceFactory.CountedPickedUpLayerInterfaceFactory)) => JavaFieldOf.JFieldOf "countedPickedUpLayerInterfaceFactory" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.countedPickedUpLayerInterfaceFactory
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" CountedLayerInterfaceFactoryPart a where
+    jfieldOf object = object.primitiveLongUtil
 
 nULL_COUNTED_LAYER_INTERFACE_FACTORY :: CountedLayerInterfaceFactoryPart
 {-# NOINLINE nULL_COUNTED_LAYER_INTERFACE_FACTORY #-}
@@ -119,11 +149,8 @@ initFields_ this = do
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
     jset this.animationInterface =<< (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
-    jset this.total (0)
     jset this.totalString ((jget ((jio (NullUtil.getInstance))).nULL_CHAR_ARRAY))
-    jset this.xOffset (0)
     jset this.countedPickedUpLayerInterfaceFactory (CountedPickedUpLayerInterfaceFactory.nULL_COUNTED_PICKUP_LAYER_FACTORY)
-    jset this.primitiveLongUtil (javaNull)
     pure ()
 
 new_2 :: Int -> CountedPickedUpLayerInterfaceFactory.CountedPickedUpLayerInterfaceFactory -> IO CountedLayerInterfaceFactoryPart
@@ -194,7 +221,7 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: CountedLayerInterfa
 
 getTotal_impl :: CountedLayerInterfaceFactoryPart -> IO (Int)
 getTotal_impl this = do
-        pure ((jget (this).total))
+        jpure ((jget (this).total))
 
 
 setTotal :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -243,7 +270,7 @@ getAnimationInterface_super object_ = (getAnimationInterface_impl (javaCast obje
 
 getAnimationInterface_impl :: CountedLayerInterfaceFactoryPart -> IO (Animation.Animation)
 getAnimationInterface_impl this = do
-        pure ((jget (this).animationInterface))
+        jpure ((jget (this).animationInterface))
 
 
 setAnimationInterface :: (JavaObjectClass this_) => this_ -> Animation.Animation -> IO (())
@@ -266,7 +293,7 @@ getXOffset_super object_ = (getXOffset_impl (javaCast object_ :: CountedLayerInt
 
 getXOffset_impl :: CountedLayerInterfaceFactoryPart -> IO (Int)
 getXOffset_impl this = do
-        pure ((jget (this).xOffset))
+        jpure ((jget (this).xOffset))
 
 
 setXOffset :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -289,7 +316,7 @@ getTotalString_super object_ = (getTotalString_impl (javaCast object_ :: Counted
 
 getTotalString_impl :: CountedLayerInterfaceFactoryPart -> IO (JavaArray (Char))
 getTotalString_impl this = do
-        pure ((jget (this).totalString))
+        jpure ((jget (this).totalString))
 
 
 getCountedPickedUpLayerInterfaceFactory :: (JavaObjectClass this_) => this_ -> IO (CountedPickedUpLayerInterfaceFactory.CountedPickedUpLayerInterfaceFactory)
@@ -300,7 +327,7 @@ getCountedPickedUpLayerInterfaceFactory_super object_ = (getCountedPickedUpLayer
 
 getCountedPickedUpLayerInterfaceFactory_impl :: CountedLayerInterfaceFactoryPart -> IO (CountedPickedUpLayerInterfaceFactory.CountedPickedUpLayerInterfaceFactory)
 getCountedPickedUpLayerInterfaceFactory_impl this = do
-        pure ((jget (this).countedPickedUpLayerInterfaceFactory))
+        jpure ((jget (this).countedPickedUpLayerInterfaceFactory))
 
 
 setCountedPickedUpLayerInterfaceFactory :: (JavaObjectClass this_) => this_ -> CountedPickedUpLayerInterfaceFactory.CountedPickedUpLayerInterfaceFactory -> IO (())

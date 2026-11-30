@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CollidableBaseBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified CollidableInterfaceCompositeInterface -- same package or java.l
 import qualified CollisionTypeFactory -- same package or java.lang
 import qualified CollisionType -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified CollidableCompositeLayer -- org.allbinary.game.layer.CollidableCompositeLayer
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
@@ -44,6 +47,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified CollidableInterface
+
+default (Int, Int64, Double)
 
 -- implements CollidableInterface
 data CollidableBaseBehavior = CollidableBaseBehavior
@@ -66,6 +71,19 @@ instance Eq CollidableBaseBehavior where
 instance JavaObjectClass CollidableBaseBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.CollidableBaseBehavior"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CollidableBaseBehavior a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CollidableBaseBehavior a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (LayerCollisionUtil.LayerCollisionUtil)) => JavaFieldOf.JFieldOf "layerCollisionUtil" CollidableBaseBehavior a where
+    jfieldOf object = object.layerCollisionUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "collidable" CollidableBaseBehavior a where
+    jfieldOf object = object.collidable
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -158,7 +176,7 @@ isCollidable_super object_ a1 = (isCollidable_impl (javaCast object_ :: Collidab
 
 isCollidable_impl :: CollidableBaseBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> IO (Bool)
 isCollidable_impl this ownerLayer = do
-        pure ((jget (this).collidable))
+        jpure ((jget (this).collidable))
 
 
 -- throws Exception
@@ -228,6 +246,6 @@ getCollisionTypeWith_super object_ a1 = (getCollisionTypeWith_impl (javaCast obj
 
 getCollisionTypeWith_impl :: CollidableBaseBehavior -> AllBinaryLayer.AllBinaryLayer -> IO (CollisionType.CollisionType)
 getCollisionTypeWith_impl this layerInterface = do
-        pure ((jget ((jio (CollisionTypeFactory.getInstance))).nONE))
+        jpure ((jget ((jio (CollisionTypeFactory.getInstance))).nONE))
 
 

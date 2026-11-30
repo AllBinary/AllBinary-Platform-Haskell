@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,12 +33,17 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified UserEmailEventsConfiguration -- org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventsConfiguration
 import qualified UserEmailEventsConfigurationInterface -- org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventsConfigurationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified UserEmailConfigurationInterface
+
+default (Int, Int64, Double)
 
 -- implements UserEmailConfigurationInterface
 data UserEmailConfiguration = UserEmailConfiguration
@@ -58,6 +65,16 @@ instance Eq UserEmailConfiguration where
 instance JavaObjectClass UserEmailConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.user.UserEmailConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UserEmailConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" UserEmailConfiguration a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (UserEmailEventsConfigurationInterface.UserEmailEventsConfigurationInterface)) => JavaFieldOf.JFieldOf "userEmailEventsConfigurationInterface" UserEmailConfiguration a where
+    jfieldOf object = object.userEmailEventsConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,7 +99,6 @@ initFields_ :: UserEmailConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.userEmailEventsConfigurationInterface (javaNull)
     pure ()
 
 new_ :: IO UserEmailConfiguration
@@ -94,7 +110,7 @@ new_ = do
 init_ :: UserEmailConfiguration -> IO ()
 init_ this = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).cONSTRUCTOR) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         Control.Monad.void (UserEmailConfiguration.setUserEmailEventsConfigurationInterface this (javaCast (jio (UserEmailEventsConfiguration.new_))))
         pure ()
@@ -108,7 +124,7 @@ new_1 hashMap = do
 init_1 :: UserEmailConfiguration -> HashMap.HashMap -> IO ()
 init_1 this hashMap = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).cONSTRUCTOR) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         Control.Monad.void (UserEmailConfiguration.setUserEmailEventsConfigurationInterface this (javaCast (jio (UserEmailEventsConfiguration.new_1 hashMap))))
         pure ()
@@ -122,7 +138,7 @@ getUserEmailEventsConfigurationInterface_super object_ = (getUserEmailEventsConf
 
 getUserEmailEventsConfigurationInterface_impl :: UserEmailConfiguration -> IO (UserEmailEventsConfigurationInterface.UserEmailEventsConfigurationInterface)
 getUserEmailEventsConfigurationInterface_impl this = do
-        pure ((jget (this).userEmailEventsConfigurationInterface))
+        jpure ((jget (this).userEmailEventsConfigurationInterface))
 
 
 setUserEmailEventsConfigurationInterface :: (JavaObjectClass this_) => this_ -> UserEmailEventsConfigurationInterface.UserEmailEventsConfigurationInterface -> IO (())

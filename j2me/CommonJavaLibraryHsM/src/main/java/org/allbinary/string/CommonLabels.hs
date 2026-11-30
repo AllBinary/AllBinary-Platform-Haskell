@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommonLabels where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data CommonLabels = CommonLabels
     { header_ :: JavaHeader
@@ -66,6 +70,52 @@ instance Eq CommonLabels where
 instance JavaObjectClass CommonLabels where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.string.CommonLabels"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wIDTH_LABEL" CommonLabels a where
+    jfieldOf object = object.wIDTH_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hEIGHT_LABEL" CommonLabels a where
+    jfieldOf object = object.hEIGHT_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND_LABEL" CommonLabels a where
+    jfieldOf object = object.eND_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL_LABEL" CommonLabels a where
+    jfieldOf object = object.tOTAL_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNDEX_LABEL" CommonLabels a where
+    jfieldOf object = object.iNDEX_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART_LABEL" CommonLabels a where
+    jfieldOf object = object.sTART_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMAND_LABEL" CommonLabels a where
+    jfieldOf object = object.cOMMAND_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME_LABEL" CommonLabels a where
+    jfieldOf object = object.nAME_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART" CommonLabels a where
+    jfieldOf object = object.sTART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eLAPSED" CommonLabels a where
+    jfieldOf object = object.eLAPSED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENT" CommonLabels a where
+    jfieldOf object = object.cURRENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEXT" CommonLabels a where
+    jfieldOf object = object.nEXT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iTEM_LABEL" CommonLabels a where
+    jfieldOf object = object.iTEM_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESULT_" CommonLabels a where
+    jfieldOf object = object.rESULT_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOLON_SEP" CommonLabels a where
+    jfieldOf object = object.cOLON_SEP
 
 instance_ :: CommonLabels
 {-# NOINLINE instance_ #-}
@@ -131,6 +181,6 @@ init_ this = do
 
 getInstance :: IO (CommonLabels)
 getInstance = do
-        pure (CommonLabels.instance_)
+        jpure (CommonLabels.instance_)
 
 

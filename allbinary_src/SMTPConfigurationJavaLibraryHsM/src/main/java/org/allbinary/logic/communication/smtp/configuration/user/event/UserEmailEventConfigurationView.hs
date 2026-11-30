@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailEventConfigurationView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data UserEmailEventConfigurationView = UserEmailEventConfigurationView
     { header_ :: JavaHeader
@@ -62,6 +66,10 @@ instance Eq UserEmailEventConfigurationView where
 instance JavaObjectClass UserEmailEventConfigurationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventConfigurationView"
+
+instance (a ~ (UserEmailEventConfigurationInterface.UserEmailEventConfigurationInterface)) => JavaFieldOf.JFieldOf "userEmailEventConfigurationInterface" UserEmailEventConfigurationView a where
+    jfieldOf object = object.userEmailEventConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +91,6 @@ newRecord_ = do
 
 initFields_ :: UserEmailEventConfigurationView -> IO ()
 initFields_ this = do
-    jset this.userEmailEventConfigurationInterface (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -111,9 +118,9 @@ init_1_overload1 this node = do
         initFields_ this
         childNodeList <- (Node.getChildNodes node)
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-        name <- (DomNodeHelper.getTextNodeValue_2 (UserEmailEventConfigurationData.nAME) childNodeList)
+        name <- (DomNodeHelper.getTextNodeValue_j2 (UserEmailEventConfigurationData.nAME) childNodeList)
         Control.Monad.void (HashMap.put hashMap (UserEmailEventConfigurationData.nAME) name)
-        eventListenerClassPath <- (DomNodeHelper.getTextNodeValue_2 (UserEmailEventConfigurationData.lISTENER_CLASSPATH) childNodeList)
+        eventListenerClassPath <- (DomNodeHelper.getTextNodeValue_j2 (UserEmailEventConfigurationData.lISTENER_CLASSPATH) childNodeList)
         Control.Monad.void (HashMap.put hashMap (UserEmailEventConfigurationData.lISTENER_CLASSPATH) eventListenerClassPath)
         Control.Monad.void (UserEmailEventConfigurationView.setUserEmailEventConfigurationInterface this (javaCast (jio (UserEmailEventConfiguration.new_1 hashMap)) :: UserEmailEventConfigurationInterface.UserEmailEventConfigurationInterface))
         pure ()
@@ -142,8 +149,8 @@ toXmlNode_impl :: UserEmailEventConfigurationView -> Document.Document -> IO (No
 toXmlNode_impl this document = do
         userEmailEventConfigurationMapping <- (UserEmailEventConfigurationMapping.new_1 (jio (UserEmailEventConfigurationView.getUserEmailEventConfigurationInterface this)))
         hashMap <- (UserEmailEventConfigurationMapping.toHashMap userEmailEventConfigurationMapping)
-        node <- (ModDomHelper.createNameValueNodes_3 document (UserEmailEventConfigurationData.nAME) hashMap)
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (UserEmailEventConfigurationData.nAME) hashMap))
+        jpure (node)
 
 
 getUserEmailEventConfigurationInterface :: (JavaObjectClass this_) => this_ -> IO (UserEmailEventConfigurationInterface.UserEmailEventConfigurationInterface)
@@ -154,7 +161,7 @@ getUserEmailEventConfigurationInterface_super object_ = (getUserEmailEventConfig
 
 getUserEmailEventConfigurationInterface_impl :: UserEmailEventConfigurationView -> IO (UserEmailEventConfigurationInterface.UserEmailEventConfigurationInterface)
 getUserEmailEventConfigurationInterface_impl this = do
-        pure ((jget (this).userEmailEventConfigurationInterface))
+        jpure ((jget (this).userEmailEventConfigurationInterface))
 
 
 setUserEmailEventConfigurationInterface :: (JavaObjectClass this_) => this_ -> UserEmailEventConfigurationInterface.UserEmailEventConfigurationInterface -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MediaData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified MediaTypeData -- same package or java.lang
 import qualified MediaDataFactory -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified StdUtil -- org.allbinary.logic.StdUtil
+
+default (Int, Int64, Double)
 
 data MediaData = MediaData
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq MediaData where
 instance JavaObjectClass MediaData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.media.MediaData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" MediaData a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "type_" MediaData a where
+    jfieldOf object = object.type_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "extension" MediaData a where
+    jfieldOf object = object.extension
 
 hashMap :: IORef (HashMap.HashMap)
 {-# NOINLINE hashMap #-}
@@ -77,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: MediaData -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.type_ (javaNull)
-    jset this.extension (javaNull)
     pure ()
 
 new_1 :: String -> IO MediaData
@@ -106,7 +117,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: MediaData))
 
 getName_impl :: MediaData -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -117,7 +128,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: MediaData))
 
 getType_impl :: MediaData -> IO (String)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 getExtension :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -128,7 +139,7 @@ getExtension_super object_ = (getExtension_impl (javaCast object_ :: MediaData))
 
 getExtension_impl :: MediaData -> IO (String)
 getExtension_impl this = do
-        pure ((jget (this).extension))
+        jpure ((jget (this).extension))
 
 
 isConvertableTo :: (JavaObjectClass this_) => this_ -> MediaData -> IO (Bool)
@@ -141,8 +152,8 @@ isConvertableTo_impl :: MediaData -> MediaData -> IO (Bool)
 isConvertableTo_impl this mediaData = do
     javaCatchReturn $ do
         when ((this == (jget ((jio (MediaDataFactory.getInstance))).gIF)) && (mediaData == (jget ((jio (MediaDataFactory.getInstance))).jPG))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -160,7 +171,7 @@ toString_impl this = do
 get :: String -> IO (MediaData)
 get a_Name = do
     javaCatchReturn $ do
-        let mediaData = (javaCast (jio (HashMap.get ((jget MediaData.hashMap)) a_Name)) :: MediaData)
+        mediaData <- jpure ((javaCast (jio (HashMap.get ((jget MediaData.hashMap)) a_Name)) :: MediaData))
         if (mediaData /= javaNull) then do
             javaReturn (mediaData)
         else do
@@ -169,11 +180,11 @@ get a_Name = do
 
 getDefault :: IO (MediaData)
 getDefault = do
-        pure ((jget ((jio (MediaDataFactory.getInstance))).jPG))
+        jpure ((jget ((jio (MediaDataFactory.getInstance))).jPG))
 
 
 toHashMap :: IO (HashMap.HashMap)
 toHashMap = do
-        pure ((jget MediaData.hashMap))
+        jpure ((jget MediaData.hashMap))
 
 

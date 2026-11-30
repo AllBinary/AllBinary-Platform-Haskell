@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.media.audio.music
 module MusicManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified MusicManagerPlayerListener -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified Thread -- same package or java.lang
 import qualified ARunnable -- org.allbinary.thread.ARunnable
@@ -41,6 +44,8 @@ import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 
+default (Int, Int64, Double)
+
 data MusicManager = MusicManager
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -61,7 +66,7 @@ data MusicManager = MusicManager
     , songList :: IORef (BasicArrayList.BasicArrayList)
     , currentSongSound :: IORef (Sound.Sound)
     , nextSongSound :: IORef (Sound.Sound)
-    , reset :: IORef (Bool)
+    , resetField :: IORef (Bool)
     , noDuration :: IORef (Bool)
     , stopped :: IORef (Bool)
     }
@@ -78,6 +83,70 @@ instance Eq MusicManager where
 instance JavaObjectClass MusicManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.music.MusicManager"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" MusicManager a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" MusicManager a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" MusicManager a where
+    jfieldOf object = object.basicArrayListUtil
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" MusicManager a where
+    jfieldOf object = object.gameTickTimeDelayHelper
+
+instance (a ~ (PlayerStateUtil.PlayerStateUtil)) => JavaFieldOf.JFieldOf "playerStateUtil" MusicManager a where
+    jfieldOf object = object.playerStateUtil
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" MusicManager a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (PlayerListener.PlayerListener)) => JavaFieldOf.JFieldOf "playerListener" MusicManager a where
+    jfieldOf object = object.playerListener
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLAY" MusicManager a where
+    jfieldOf object = object.pLAY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sONG" MusicManager a where
+    jfieldOf object = object.sONG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEXT_SONG" MusicManager a where
+    jfieldOf object = object.nEXT_SONG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTOPPING" MusicManager a where
+    jfieldOf object = object.sTOPPING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNDING" MusicManager a where
+    jfieldOf object = object.eNDING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wAITING_FOR_MEDIA_TO_END" MusicManager a where
+    jfieldOf object = object.wAITING_FOR_MEDIA_TO_END
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLREADY_PLAYING" MusicManager a where
+    jfieldOf object = object.aLREADY_PLAYING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLREADY_ENDED" MusicManager a where
+    jfieldOf object = object.aLREADY_ENDED
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "songList" MusicManager a where
+    jfieldOf object = object.songList
+
+instance (a ~ (Sound.Sound)) => JavaFieldOf.JFieldOf "currentSongSound" MusicManager a where
+    jfieldOf object = object.currentSongSound
+
+instance (a ~ (Sound.Sound)) => JavaFieldOf.JFieldOf "nextSongSound" MusicManager a where
+    jfieldOf object = object.nextSongSound
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "resetField" MusicManager a where
+    jfieldOf object = object.resetField
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "noDuration" MusicManager a where
+    jfieldOf object = object.noDuration
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "stopped" MusicManager a where
+    jfieldOf object = object.stopped
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -106,10 +175,10 @@ newRecord_ = do
     songList <- newIORef javaNull
     currentSongSound <- newIORef javaNull
     nextSongSound <- newIORef javaNull
-    reset <- newIORef False
+    resetField <- newIORef False
     noDuration <- newIORef False
     stopped <- newIORef False
-    let this = MusicManager header_ commonStrings commonSeps basicArrayListUtil gameTickTimeDelayHelper playerStateUtil timeDelayHelper playerListener pLAY sONG nEXT_SONG sTOPPING eNDING wAITING_FOR_MEDIA_TO_END aLREADY_PLAYING aLREADY_ENDED songList currentSongSound nextSongSound reset noDuration stopped
+    let this = MusicManager header_ commonStrings commonSeps basicArrayListUtil gameTickTimeDelayHelper playerStateUtil timeDelayHelper playerListener pLAY sONG nEXT_SONG sTOPPING eNDING wAITING_FOR_MEDIA_TO_END aLREADY_PLAYING aLREADY_ENDED songList currentSongSound nextSongSound resetField noDuration stopped
     jregisterLevel header_ this
     jregisterMethod header_ "startNewSong" (\() -> startNewSong_impl this)
     jregisterMethod header_ "nextSong" (\() -> nextSong_impl this)
@@ -127,7 +196,7 @@ initFields_ this = do
     jset this.gameTickTimeDelayHelper =<< (GameTickTimeDelayHelperFactory.getInstance)
     jset this.playerStateUtil =<< (PlayerStateUtil.getInstance)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 0)
-    jset this.playerListener =<< (fmap (\value_ -> javaCast value_ :: PlayerListener.PlayerListener) (MusicManagerPlayerListener.new_1 this))
+    jset this.playerListener =<< (fmap (\value_ -> javaCast value_ :: PlayerListener.PlayerListener) (MusicManagerPlayerListener.new_2 this this))
     jset this.pLAY ("Play ")
     jset this.sONG (" for: ")
     jset this.nEXT_SONG (((jget ((jio (CommonLabels.getInstance))).nEXT) ++ " Song: "))
@@ -136,11 +205,8 @@ initFields_ this = do
     jset this.wAITING_FOR_MEDIA_TO_END ("Waiting for media to end")
     jset this.aLREADY_PLAYING ("Already Playing: ")
     jset this.aLREADY_ENDED ("Last Song already ended: ")
-    jset this.songList (javaNull)
     jset this.currentSongSound =<< (fmap (\value_ -> javaCast value_ :: Sound.Sound) (NoSound.getInstance))
     jset this.nextSongSound =<< (fmap (\value_ -> javaCast value_ :: Sound.Sound) (NoSound.getInstance))
-    jset this.reset (False)
-    jset this.noDuration (False)
     jset this.stopped (True)
     pure ()
 
@@ -166,7 +232,7 @@ startNewSong_super object_ = (startNewSong_impl (javaCast object_ :: MusicManage
 startNewSong_impl :: MusicManager -> IO (())
 startNewSong_impl this = do
         when ((jtoObject (jget (this).nextSongSound)) == (jtoObject (jio (NoSound.getInstance)))) $ do
-            let randomSongSound = (javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).songList))) :: Sound.Sound)
+            randomSongSound <- jpure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).songList))) :: Sound.Sound))
             Control.Monad.void (MusicManager.nextSong this randomSongSound 0 0)
         Control.Monad.void (MusicManager.process this)
         pure ()
@@ -195,7 +261,7 @@ reset_super object_ = (reset_impl (javaCast object_ :: MusicManager))
 
 reset_impl :: MusicManager -> IO (())
 reset_impl this = do
-        jset (this).reset (True)
+        jset (this).resetField (True)
         pure ()
 
 
@@ -208,8 +274,8 @@ process_super object_ = (process_impl (javaCast object_ :: MusicManager))
 process_impl :: MusicManager -> IO (())
 process_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            resource <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            resource <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             when ((jtoObject (jget (this).currentSongSound)) /= (jtoObject (jio (NoSound.getInstance)))) $ do
                 assignedValue <- (Sound.getResource ((jget (this).currentSongSound)))
                 jset resource (assignedValue)
@@ -219,22 +285,22 @@ process_impl this = do
                 javaReturn (())
             when ((jio (BasicArrayList.size ((jget (this).songList)))) == 0) $ do
                 javaReturn (())
-            when ((((jio (TimeDelayHelper.isTime ((jget (this).timeDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) && (Prelude.not (jget (this).noDuration)))) || (jget (this).reset)) $ do
-                jset (this).reset (False)
+            when ((((jio (TimeDelayHelper.isTime ((jget (this).timeDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) && (Prelude.not (jget (this).noDuration)))) || (jget (this).resetField)) $ do
+                jset (this).resetField (False)
                 jset (this).noDuration (False)
-                let endingCurrentSongSound = (jget (this).currentSongSound)
-                let nextSongSound = (jget (this).nextSongSound)
+                endingCurrentSongSound <- jpure ((jget (this).currentSongSound))
+                nextSongSound <- jpure ((jget (this).nextSongSound))
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: Sound.Sound) (NoSound.getInstance))
                 jset (this).nextSongSound (assignedValue)
                 if ((jtoObject nextSongSound) == (jtoObject (jio (NoSound.getInstance)))) then do
                     jset (this).currentSongSound ((javaCast (jio (BasicArrayListUtil.getRandom ((jio (BasicArrayListUtil.getInstance))) (jget (this).songList))) :: Sound.Sound))
                 else do
                     jset (this).currentSongSound (nextSongSound)
-                let startingCurrentSongSound = (jget (this).currentSongSound)
-                let duration = (Prelude.fromIntegral (jio (Sound.getDuration ((jget (this).currentSongSound)))))
+                startingCurrentSongSound <- jpure ((jget (this).currentSongSound))
+                duration <- jpure ((Prelude.fromIntegral (jio (Sound.getDuration ((jget (this).currentSongSound))))))
                 jset ((jget (this).timeDelayHelper)).delay ((Prelude.fromIntegral duration))
                 when (duration <= 0) $ do
-                    let nO_DURATION_FOR = "No Duration for: "
+                    nO_DURATION_FOR <- jpure ("No Duration for: ")
                     Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) nO_DURATION_FOR))) (jio (Sound.getResource ((jget (this).currentSongSound))))))))) this (jget ((jget (this).commonStrings)).pROCESS))
                     Control.Monad.void (Player.addPlayerListener ((jio (Sound.getPlayerP ((jget (this).currentSongSound))))) (jget this.playerListener))
                     jset (this).noDuration (True)
@@ -270,7 +336,7 @@ waitForStateChange_super object_ a1 a2 = (waitForStateChange_impl (javaCast obje
 
 waitForStateChange_impl :: MusicManager -> Sound.Sound -> Sound.Sound -> IO (())
 waitForStateChange_impl this endingCurrentSongSound startingCurrentSongSound = do
-        fix $ \loop -> when ((jio (Player.getState ((jio (Sound.getPlayerP endingCurrentSongSound))))) == Player.sTARTED) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jio (Player.getState ((jio (Sound.getPlayerP endingCurrentSongSound))))) == Player.sTARTED) $ javaIteration (loop) $ do
             Control.Monad.void (PreLogUtil.put (jget (this).wAITING_FOR_MEDIA_TO_END) this (jget ((jget (this).commonStrings)).pROCESS))
             Control.Monad.void (threadDelay (Prelude.fromIntegral 100 * 1000))
         Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (PlayerStateUtil.convert ((jget (this).playerStateUtil)) (jio (Player.getState ((jio (Sound.getPlayerP endingCurrentSongSound)))))))))) (jget ((jget (this).commonSeps)).sPACE)))) (jget (this).pLAY)))) (jio (Sound.getResource startingCurrentSongSound))))))) this (jget ((jget (this).commonStrings)).pROCESS))
@@ -287,20 +353,20 @@ stop_super object_ = (stop_impl (javaCast object_ :: MusicManager))
 
 stop_impl :: MusicManager -> IO (())
 stop_impl this = do
-        handle (\(e :: JavaException) -> do
-            resource <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-            when ((jtoObject currentSongSound) /= (jtoObject (jio (NoSound.getInstance)))) $ do
-                assignedValue <- (Sound.getResource currentSongSound)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            resource <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            when ((jtoObject (jget this.currentSongSound)) /= (jtoObject (jio (NoSound.getInstance)))) $ do
+                assignedValue <- (Sound.getResource ((jget this.currentSongSound)))
                 jset resource (assignedValue)
             Control.Monad.void (PreLogUtil.putOE ((jget ((jget (this).commonStrings)).eXCEPTION_LABEL) ++ (jget resource)) this (jget ((jget (this).commonStrings)).eND) e)
             ) $ do
-            let currentSongSound = (jget (this).currentSongSound)
-            when ((jtoObject currentSongSound) /= (jtoObject (jio (NoSound.getInstance)))) $ do
+            currentSongSound_Local <- jpure ((jget (this).currentSongSound))
+            when ((jtoObject currentSongSound_Local) /= (jtoObject (jio (NoSound.getInstance)))) $ do
                 jset (this).stopped (True)
-                Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).eNDING)))) (jio (Sound.getResource currentSongSound))))))) this (jget ((jget (this).commonStrings)).pROCESS))
-                Control.Monad.void (Player.stop ((jio (Sound.getPlayerP currentSongSound))))
-            Control.Monad.void (TimeDelayHelper.setStartTime ((jget (this).timeDelayHelper)) 0)
-            Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eND)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) currentSongSound))))))) this (jget ((jget (this).commonStrings)).eND))
+                Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).eNDING)))) (jio (Sound.getResource currentSongSound_Local))))))) this (jget ((jget (this).commonStrings)).pROCESS))
+                Control.Monad.void (Player.stop ((jio (Sound.getPlayerP currentSongSound_Local))))
+            Control.Monad.void (TimeDelayHelper.setStartTime ((jget (this).timeDelayHelper)) (0 :: Int64))
+            Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eND)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) currentSongSound_Local))))))) this (jget ((jget (this).commonStrings)).eND))
         pure ()
 
 -- Java nested class MusicManagerPlayerListener: move it to its own module MusicManagerPlayerListener

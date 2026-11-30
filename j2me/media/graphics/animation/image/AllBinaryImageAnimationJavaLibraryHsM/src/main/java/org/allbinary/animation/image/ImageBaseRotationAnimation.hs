@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageBaseRotationAnimation (module ImageBaseRotationAnimation, module RotationAnimation) where
 
-import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, getImage, getImage_super, getImage_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, image, anchor)
+import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, getImage, getImage_super, getImage_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, image, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 
+default (Int, Int64, Double)
+
 data ImageBaseRotationAnimation = ImageBaseRotationAnimation
     { header_ :: JavaHeader
     , base :: RotationAnimation.RotationAnimation
@@ -62,6 +66,16 @@ instance Eq ImageBaseRotationAnimation where
 instance JavaObjectClass ImageBaseRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageBaseRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RotationAnimation.RotationAnimation) a => JavaFieldOf.JFieldOf n ImageBaseRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" ImageBaseRotationAnimation a where
+    jfieldOf object = object.image
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageBaseRotationAnimation a where
+    jfieldOf object = object.anchor
 
 newRecord_ :: IO ImageBaseRotationAnimation
 newRecord_ = do
@@ -84,7 +98,6 @@ newRecord_ = do
 
 initFields_ :: ImageBaseRotationAnimation -> IO ()
 initFields_ this = do
-    jset this.image (javaNull)
     jset this.anchor ((jget Anchor.tOP_LEFT))
     pure ()
 
@@ -96,7 +109,7 @@ new_4 image angleInfo totalAngle animationBehavior = do
 
 init_4 :: ImageBaseRotationAnimation -> Image.Image -> AngleInfo.AngleInfo -> Int16 -> AnimationBehavior.AnimationBehavior -> IO ()
 init_4 this image angleInfo totalAngle animationBehavior = do
-        RotationAnimation.init_3 this.base (angleInfo) (jio (CircularIndexUtil.createInstance (((Prelude.fromIntegral totalAngle) `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo angleInfo))))))) :: Int))) (animationBehavior)
+        RotationAnimation.init_3 this.base (angleInfo) (jio (CircularIndexUtil.createInstance (((Prelude.fromIntegral totalAngle :: Int) `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo angleInfo))))) :: Int)) :: Int))) (animationBehavior)
         initFields_ this
         pure () -- super(...) is in the record above
         jset (this).image (image)
@@ -157,7 +170,7 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: ImageBaseRotationAn
 
 getImage_impl :: ImageBaseRotationAnimation -> IO (Image.Image)
 getImage_impl this = do
-        pure ((jget (this).image))
+        jpure ((jget (this).image))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (Int)

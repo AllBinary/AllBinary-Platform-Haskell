@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchButtonRecognizer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified RectangleCollisionUtil -- org.allbinary.math.RectangleCollisionUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data TouchButtonRecognizer = TouchButtonRecognizer
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -73,6 +77,28 @@ instance Eq TouchButtonRecognizer where
 instance JavaObjectClass TouchButtonRecognizer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonRecognizer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TouchButtonRecognizer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (RectangleCollisionUtil.RectangleCollisionUtil)) => JavaFieldOf.JFieldOf "rectangleCollisionUtil" TouchButtonRecognizer a where
+    jfieldOf object = object.rectangleCollisionUtil
+
+instance (a ~ (UpGameKeyEventHandler.UpGameKeyEventHandler)) => JavaFieldOf.JFieldOf "upGameKeyEventHandler" TouchButtonRecognizer a where
+    jfieldOf object = object.upGameKeyEventHandler
+
+instance (a ~ (DownGameKeyEventHandler.DownGameKeyEventHandler)) => JavaFieldOf.JFieldOf "downGameKeyEventHandler" TouchButtonRecognizer a where
+    jfieldOf object = object.downGameKeyEventHandler
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "lastPressedTouchButtonInput" TouchButtonRecognizer a where
+    jfieldOf object = object.lastPressedTouchButtonInput
+
+instance (a ~ (CurrentlyPressedTouchButtonSingleton.CurrentlyPressedTouchButtonSingleton)) => JavaFieldOf.JFieldOf "currentlyPressedTouchButtonSingleton" TouchButtonRecognizer a where
+    jfieldOf object = object.currentlyPressedTouchButtonSingleton
+
+instance (a ~ (ReleaseHelper.ReleaseHelper)) => JavaFieldOf.JFieldOf "releaseHelper" TouchButtonRecognizer a where
+    jfieldOf object = object.releaseHelper
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -105,7 +131,6 @@ initFields_ this = do
     jset this.downGameKeyEventHandler =<< (DownGameKeyEventHandler.getInstance)
     jset this.lastPressedTouchButtonInput ((jget ((jio (BasicTouchInputFactory.getInstance))).nONE))
     jset this.currentlyPressedTouchButtonSingleton =<< (CurrentlyPressedTouchButtonSingleton.getInstance)
-    jset this.releaseHelper (javaNull)
     pure ()
 
 new_ :: IO TouchButtonRecognizer
@@ -153,16 +178,16 @@ releaseTouchButtonInput_super object_ a1 a2 a3 = (releaseTouchButtonInput_impl (
 releaseTouchButtonInput_impl :: TouchButtonRecognizer -> Int -> Int -> Int -> IO (Bool)
 releaseTouchButtonInput_impl this x y deviceId = do
     javaCatchReturn $ do
-        touchButtonInput <- newIORef ((jget (this).lastPressedTouchButtonInput))
+        touchButtonInput <- newIORef =<< jpure ((jget (this).lastPressedTouchButtonInput))
         if (jio (CurrentlyPressedTouchButtonSingleton.contains ((jget (this).currentlyPressedTouchButtonSingleton)) (jget touchButtonInput))) then do
             jset (this).lastPressedTouchButtonInput ((jget ((jio (BasicTouchInputFactory.getInstance))).nONE))
             Control.Monad.void (TouchButtonRecognizer.processRelease this (jget touchButtonInput) deviceId)
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             list <- (TouchButtonFactory.getList ((jio (TouchButtonFactory.getInstance))))
-            rectangle <- newIORef (javaNull)
-            point <- newIORef (javaNull)
-            touchButton <- newIORef (javaNull)
+            rectangle <- newIORef =<< jpure (javaNull)
+            point <- newIORef =<< jpure (javaNull)
+            touchButton <- newIORef =<< jpure (javaNull)
             forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
                 jset touchButton ((javaCast (jindex ((jget (list).objectArray)) (index)) :: TouchButton.TouchButton))
                 assignedValue <- (TouchButton.getRectangle ((jget touchButton)))
@@ -173,8 +198,8 @@ releaseTouchButtonInput_impl this x y deviceId = do
                     assignedValue <- (TouchButton.getTouchButtonInput ((jget touchButton)))
                     jset touchButtonInput (assignedValue)
                     Control.Monad.void (TouchButtonRecognizer.processRelease this (jget touchButtonInput) deviceId)
-                    javaReturn (True)
-        pure (False)
+                    javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -188,11 +213,11 @@ pressTouchButtonInput_impl :: TouchButtonRecognizer -> Int -> Int -> Int -> IO (
 pressTouchButtonInput_impl this x y deviceId = do
     javaCatchReturn $ do
         list <- (TouchButtonFactory.getList ((jio (TouchButtonFactory.getInstance))))
-        rectangle <- newIORef (javaNull)
-        point <- newIORef (javaNull)
-        touchButton <- newIORef (javaNull)
-        touchButtonInput <- newIORef (javaNull)
-        gameKeyEvent <- newIORef (javaNull)
+        rectangle <- newIORef =<< jpure (javaNull)
+        point <- newIORef =<< jpure (javaNull)
+        touchButton <- newIORef =<< jpure (javaNull)
+        touchButtonInput <- newIORef =<< jpure (javaNull)
+        gameKeyEvent <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset touchButton ((javaCast (jindex ((jget (list).objectArray)) (index)) :: TouchButton.TouchButton))
             assignedValue <- (TouchButton.getRectangle ((jget touchButton)))
@@ -210,7 +235,7 @@ pressTouchButtonInput_impl this x y deviceId = do
                     jset gameKeyEvent (assignedValue)
                     Control.Monad.void (DownGameKeyEventHandler.fireEvent ((jget (this).downGameKeyEventHandler)) (javaCast (jget gameKeyEvent)))
                     Control.Monad.void (DownGameKeyEventHandlerBase.fireEvent ((jio (DownGameKeyEventHandler.getInstanceForDevice ((jget (this).downGameKeyEventHandler)) deviceId))) (javaCast (jget gameKeyEvent)))
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 

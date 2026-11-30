@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameMode where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data GameMode = GameMode
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq GameMode where
 instance JavaObjectClass GameMode where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.GameMode"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GameMode a where
+    jfieldOf object = object.name
 
 nONE :: IORef (GameMode)
 {-# NOINLINE nONE #-}
@@ -112,7 +120,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GameMode))
 
 getName_impl :: GameMode -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

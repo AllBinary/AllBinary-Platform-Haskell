@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.behavior.topview
 module NonPlayerTopViewCharacterBehavior (module NonPlayerTopViewCharacterBehavior, module TopViewCharacterBehavior) where
 
-import TopViewCharacterBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, terrainEvent, terrainEvent_super, terrainEvent_impl, terrainMove, terrainMove_super, terrainMove_impl, geographicMapBehavior, cLIFF)
+import TopViewCharacterBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, terrainEvent, terrainEvent_super, terrainEvent_impl, terrainMove, terrainMove_super, terrainMove_impl, geographicMapBehavior, cLIFF)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryTiledLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified MultiGeographicMapBehavior -- org.allbinary.media.graphics.geography.map.MultiGeographicMapBehavior
 import qualified Direction -- org.allbinary.direction.Direction
 import qualified DirectionFactory -- org.allbinary.direction.DirectionFactory
@@ -48,6 +51,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography.map.GeographicMapCellType
 import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory
 import qualified TopViewCharacterBehavior
+
+default (Int, Int64, Double)
 
 data NonPlayerTopViewCharacterBehavior = NonPlayerTopViewCharacterBehavior
     { header_ :: JavaHeader
@@ -68,6 +73,16 @@ instance Eq NonPlayerTopViewCharacterBehavior where
 instance JavaObjectClass NonPlayerTopViewCharacterBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.behavior.topview.NonPlayerTopViewCharacterBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TopViewCharacterBehavior.TopViewCharacterBehavior) a => JavaFieldOf.JFieldOf n NonPlayerTopViewCharacterBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MultiGeographicMapBehavior.MultiGeographicMapBehavior)) => JavaFieldOf.JFieldOf "geographicMapBehavior" NonPlayerTopViewCharacterBehavior a where
+    jfieldOf object = object.geographicMapBehavior
+
+instance (a ~ (BasicTerrainInfo.BasicTerrainInfo)) => JavaFieldOf.JFieldOf "cLIFF" NonPlayerTopViewCharacterBehavior a where
+    jfieldOf object = object.cLIFF
 
 newRecord_ :: IO NonPlayerTopViewCharacterBehavior
 newRecord_ = do
@@ -77,7 +92,7 @@ newRecord_ = do
     cLIFF <- newIORef javaNull
     let this = NonPlayerTopViewCharacterBehavior header_ base geographicMapBehavior cLIFF
     jregisterLevel header_ this
-    jregisterMethod header_ "terrainEvent" (\() -> terrainEvent_impl this)
+    jregisterMethod header_ "terrainEvent_7" (\() -> terrainEvent_impl this)
     jregisterMethod header_ "terrainMove" (\() -> terrainMove_impl this)
     pure this
 
@@ -101,7 +116,7 @@ init_ this = do
 
 -- throws Exception
 terrainEvent :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> Direction.Direction -> Int -> Int -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
-terrainEvent object_ a1 a2 a3 a4 a5 a6 a7 = jmethod object_ "terrainEvent" (\() -> (terrainEvent_impl (javaCast object_ :: NonPlayerTopViewCharacterBehavior))) () a1 a2 a3 a4 a5 a6 a7
+terrainEvent object_ a1 a2 a3 a4 a5 a6 a7 = jmethod object_ "terrainEvent_7" (\() -> (terrainEvent_impl (javaCast object_ :: NonPlayerTopViewCharacterBehavior))) () a1 a2 a3 a4 a5 a6 a7
 
 terrainEvent_super :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> Direction.Direction -> Int -> Int -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 terrainEvent_super object_ a1 a2 a3 a4 a5 a6 a7 = (terrainEvent_impl (javaCast object_ :: NonPlayerTopViewCharacterBehavior)) a1 a2 a3 a4 a5 a6 a7
@@ -110,7 +125,7 @@ terrainEvent_impl :: NonPlayerTopViewCharacterBehavior -> AllBinaryLayer.AllBina
 terrainEvent_impl this layer direction x y geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition = do
         maxColumns <- (AllBinaryTiledLayer.getColumns ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jindex geographicMapInterfaceArray (0)))))))
         when (((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) > 0) && ((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) < maxColumns)) $ do
-            nextTerrainGeographicMapCellPosition <- newIORef (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
+            nextTerrainGeographicMapCellPosition <- newIORef =<< jpure (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
             geographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory ((jindex geographicMapInterfaceArray (0))))
             if (direction == (jget ((jio (DirectionFactory.getInstance))).lEFT)) then do
                 assignedValue <- (BasicGeographicMapCellPositionFactory.getAt geographicMapCellPositionFactory ((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) - 1) (jio (GeographicMapCellPosition.getRow geographicMapCellPosition)))

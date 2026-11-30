@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullAndroidCanvas where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Canvas -- android.graphics.Canvas
 import qualified MediaPlayer -- android.media.MediaPlayer
 
+default (Int, Int64, Double)
+
 data NullAndroidCanvas = NullAndroidCanvas
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq NullAndroidCanvas where
 instance JavaObjectClass NullAndroidCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.NullAndroidCanvas"
 
 nULL_CANVAS :: Canvas.Canvas
 {-# NOINLINE nULL_CANVAS #-}

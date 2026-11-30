@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.racetrack
 module RaceTrackGeographicMap (module RaceTrackGeographicMap, module BaseRaceTrackGeographicMap) where
 
-import BaseRaceTrackGeographicMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getCustomMapGenerator, getCustomMapGenerator_super, getCustomMapGenerator_impl, isValid, isValid_super, isValid_impl, customMapGenerator)
+import BaseRaceTrackGeographicMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getCustomMapGenerator, getCustomMapGenerator_super, getCustomMapGenerator_impl, isValid, isValid_super, isValid_impl, customMapGenerator)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,12 +44,15 @@ import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified BasicGeographicMap -- same package or java.lang
 import qualified SimpleGeographicMap -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified GeographicMapCellPositionBaseFactory -- org.allbinary.media.graphics.geography.map.GeographicMapCellPositionBaseFactory
 import qualified GeographicMapCellPositionFactoryInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCellPositionFactoryInterface
 import qualified GeographicMapCellTypeFactory -- org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory
 import qualified BaseRaceTrackGeographicMap
+
+default (Int, Int64, Double)
 
 data RaceTrackGeographicMap = RaceTrackGeographicMap
     { header_ :: JavaHeader
@@ -67,6 +72,13 @@ instance Eq RaceTrackGeographicMap where
 instance JavaObjectClass RaceTrackGeographicMap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMap"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseRaceTrackGeographicMap.BaseRaceTrackGeographicMap) a => JavaFieldOf.JFieldOf n RaceTrackGeographicMap a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CustomMapGeneratorBase.CustomMapGeneratorBase)) => JavaFieldOf.JFieldOf "customMapGenerator" RaceTrackGeographicMap a where
+    jfieldOf object = object.customMapGenerator
 
 newRecord_ :: IO RaceTrackGeographicMap
 newRecord_ = do
@@ -81,7 +93,6 @@ newRecord_ = do
 
 initFields_ :: RaceTrackGeographicMap -> IO ()
 initFields_ this = do
-    jset this.customMapGenerator (javaNull)
     pure ()
 
 new_7 :: RaceTrackInfo.RaceTrackInfo -> RaceTrackData.RaceTrackData -> AllBinaryTiledLayerFactoryInterface.AllBinaryTiledLayerFactoryInterface -> GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface -> GeographicMapCellPositionBaseFactory.GeographicMapCellPositionBaseFactory -> GeographicMapCellTypeFactory.GeographicMapCellTypeFactory -> CustomMapGeneratorBaseFactory.CustomMapGeneratorBaseFactory -> IO RaceTrackGeographicMap
@@ -108,7 +119,7 @@ getCustomMapGenerator_super object_ = (getCustomMapGenerator_impl (javaCast obje
 
 getCustomMapGenerator_impl :: RaceTrackGeographicMap -> IO (CustomMapGeneratorBase.CustomMapGeneratorBase)
 getCustomMapGenerator_impl this = do
-        pure ((jget (this).customMapGenerator))
+        jpure ((jget (this).customMapGenerator))
 
 
 -- throws Exception
@@ -128,22 +139,22 @@ isValid_impl this geographicMapCellPosition = do
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)))
             Control.Monad.void (StringMaker.append stringBuffer " not in: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jlength (jindex customMapArray (0))))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.base.base.commonStrings)).iS_VALID))
+            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
             if ((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) == (jlength (jindex customMapArray (0)))) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
-                javaReturn (False)
+                javaReturn (False :: Bool)
         else when ((jio (GeographicMapCellPosition.getRow geographicMapCellPosition)) > (jlength customMapArray)) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Row: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (GeographicMapCellPosition.getRow geographicMapCellPosition)))
             Control.Monad.void (StringMaker.append stringBuffer " not in: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jlength customMapArray))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.base.base.commonStrings)).iS_VALID))
+            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
             if ((jio (GeographicMapCellPosition.getRow geographicMapCellPosition)) == (jlength customMapArray)) then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 

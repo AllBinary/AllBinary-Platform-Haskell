@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data InputMapping = InputMapping
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,19 @@ instance Eq InputMapping where
 instance JavaObjectClass InputMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.mapping.InputMapping"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputMapping a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputMapping a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" InputMapping a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "mappedList" InputMapping a where
+    jfieldOf object = object.mappedList
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -132,7 +149,7 @@ isDefaultNew_super object_ = (isDefaultNew_impl (javaCast object_ :: InputMappin
 
 isDefaultNew_impl :: InputMapping -> IO (Bool)
 isDefaultNew_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getDefault :: (JavaObjectClass this_) => this_ -> IO (InputToGameKeyMapping.InputToGameKeyMapping)
@@ -247,7 +264,7 @@ getMappedInput_impl this id = do
             list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (ABHashtable.put ((jget (this).hashtable)) id list)
             javaReturn (list)
-        pure ((javaCast mappingInputCanBeNullList :: BasicArrayList.BasicArrayList))
+        jpure ((javaCast mappingInputCanBeNullList :: BasicArrayList.BasicArrayList))
 
 
 getHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -258,6 +275,6 @@ getHashtable_super object_ = (getHashtable_impl (javaCast object_ :: InputMappin
 
 getHashtable_impl :: InputMapping -> IO (ABHashtable.ABHashtable)
 getHashtable_impl this = do
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 

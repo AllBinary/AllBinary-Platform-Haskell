@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.paint.help
 module HelpPaintable (module HelpPaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, setInputInfoP, setInputInfoP_super, setInputInfoP_impl, paint, paint_super, paint_impl, displayInfo, updateMyFontProcessor, myFontProcessor, anchor, title, inputInfo, basicColor, titleBeginWidth, beginWidthArray, charHeight)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, setInputInfoP, setInputInfoP_super, setInputInfoP_impl, paint, paint_super, paint_impl, displayInfo, updateMyFontProcessor, myFontProcessor, anchor, title, inputInfo, basicColor, titleBeginWidth, beginWidthArray, charHeight)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFo
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data HelpPaintable = HelpPaintable
@@ -72,6 +76,40 @@ instance Eq HelpPaintable where
 instance JavaObjectClass HelpPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.paint.help.HelpPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n HelpPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfo" HelpPaintable a where
+    jfieldOf object = object.displayInfo
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" HelpPaintable a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" HelpPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" HelpPaintable a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "title" HelpPaintable a where
+    jfieldOf object = object.title
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "inputInfo" HelpPaintable a where
+    jfieldOf object = object.inputInfo
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" HelpPaintable a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "titleBeginWidth" HelpPaintable a where
+    jfieldOf object = object.titleBeginWidth
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "beginWidthArray" HelpPaintable a where
+    jfieldOf object = object.beginWidthArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "charHeight" HelpPaintable a where
+    jfieldOf object = object.charHeight
 
 newRecord_ :: IO HelpPaintable
 newRecord_ = do
@@ -101,12 +139,8 @@ initFields_ this = do
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
     jset this.anchor ((jget Anchor.tOP_LEFT))
-    jset this.title (javaNull)
     jset this.inputInfo =<< (StringUtil.getArrayInstance ((jio (StringUtil.getInstance))))
-    jset this.basicColor (javaNull)
-    jset this.titleBeginWidth (0)
     jset this.beginWidthArray ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY))
-    jset this.charHeight (0)
     pure ()
 
 new_3 :: String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO HelpPaintable
@@ -136,7 +170,7 @@ updateMeasurement_impl this graphics = do
         jset (this).titleBeginWidth ((((jio (Font.stringWidth font (jget (this).title))) `Data.Bits.shiftR` 1)))
         assignedValue <- (Font.getHeight font)
         jset (this).charHeight (assignedValue)
-        let size = (jlength (jget (this).inputInfo))
+        size <- jpure ((jlength (jget (this).inputInfo)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).beginWidthArray)) (index) ((((jio (Font.stringWidth font (jindex ((jget (this).inputInfo)) (index)))) `Data.Bits.shiftR` 1)))
         assignedValue <- (MyFontProcessor.getInstance)
@@ -153,7 +187,7 @@ setInputInfoP_super object_ a1 = (setInputInfoP_impl (javaCast object_ :: HelpPa
 setInputInfoP_impl :: HelpPaintable -> JavaArray (String) -> IO (())
 setInputInfoP_impl this inputInfo = do
         jset (this).inputInfo (inputInfo)
-        jset (this).beginWidthArray ((jnewArray ((jlength (jget (this).inputInfo))) 0))
+        jset (this).beginWidthArray ((jnewArray ((jlength (jget (this).inputInfo))) 0 :: JavaArray (Int)))
         jset (this).myFontProcessor ((jget (this).updateMyFontProcessor))
         pure ()
 
@@ -170,7 +204,7 @@ paint_impl this graphics = do
         halfWidth <- (DisplayInfoSingleton.getLastHalfWidth ((jget (this).displayInfo)))
         Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jget (this).basicColor)))))
         Control.Monad.void (Graphics.drawString graphics (jget (this).title) (halfWidth - (jget (this).titleBeginWidth)) (jget (this).charHeight) (jget (this).anchor))
-        let size = (jlength (jget (this).inputInfo))
+        size <- jpure ((jlength (jget (this).inputInfo)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (Graphics.drawString graphics (jindex ((jget (this).inputInfo)) (index)) (halfWidth - (jindex ((jget (this).beginWidthArray)) (index))) (((index + 3)) * (jget (this).charHeight)) (jget (this).anchor))
         pure ()

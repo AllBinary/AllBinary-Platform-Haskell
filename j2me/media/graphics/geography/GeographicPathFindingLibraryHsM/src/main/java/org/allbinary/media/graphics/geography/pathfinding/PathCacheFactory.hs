@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PathCacheFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 
+default (Int, Int64, Double)
+
 data PathCacheFactory = PathCacheFactory
     { header_ :: JavaHeader
     , basicArrayListUtil :: IORef (BasicArrayListUtil.BasicArrayListUtil)
@@ -55,6 +59,13 @@ instance Eq PathCacheFactory where
 instance JavaObjectClass PathCacheFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.PathCacheFactory"
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" PathCacheFactory a where
+    jfieldOf object = object.basicArrayListUtil
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" PathCacheFactory a where
+    jfieldOf object = object.hashtable
 
 pathFactory :: IORef (PathCacheFactory)
 {-# NOINLINE pathFactory #-}
@@ -101,7 +112,7 @@ init_ this = do
 
 getInstance :: IO (PathCacheFactory)
 getInstance = do
-        pure ((jget PathCacheFactory.pathFactory))
+        jpure ((jget PathCacheFactory.pathFactory))
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -167,6 +178,6 @@ getOrCreate_impl this pathIdInteger = do
         when ((jget listCanBeNull) == javaNull) $ do
             assignedValue <- (fmap jtoObject (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))
             jset listCanBeNull (assignedValue)
-        pure ((javaCast (jget listCanBeNull) :: BasicArrayList.BasicArrayList))
+        jpure ((javaCast (jget listCanBeNull) :: BasicArrayList.BasicArrayList))
 
 

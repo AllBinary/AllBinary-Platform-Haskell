@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -15,8 +16,9 @@
 -- package org.allbinary.game.layer.capital.event
 module CapitalEvent (module CapitalEvent, module AllBinaryEventObject) where
 
-import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, toString, toString_super, toString_impl, getValue, getValue_super, getValue_impl, setValue, setValue_super, setValue_impl, value)
+import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, toString, toString_super, toString_impl, getValue, getValue_super, getValue_impl, setValue, setValue_super, setValue_impl, value)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
+
+default (Int, Int64, Double)
 
 data CapitalEvent = CapitalEvent
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq CapitalEvent where
 instance JavaObjectClass CapitalEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.capital.event.CapitalEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryEventObject.AllBinaryEventObject) a => JavaFieldOf.JFieldOf n CapitalEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "value" CapitalEvent a where
+    jfieldOf object = object.value
 
 newRecord_ :: IO CapitalEvent
 newRecord_ = do
@@ -68,7 +79,6 @@ newRecord_ = do
 
 initFields_ :: CapitalEvent -> IO ()
 initFields_ this = do
-    jset this.value (0)
     pure ()
 
 new_1 :: (JavaObjectClass o1) => o1 -> IO CapitalEvent
@@ -108,7 +118,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: CapitalEvent))
 
 getValue_impl :: CapitalEvent -> IO (Int)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 setValue :: (JavaObjectClass this_) => this_ -> Int -> IO (())

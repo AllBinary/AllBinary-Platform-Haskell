@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GameTickTimeDelayHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameTickTimeDelayHelper = GameTickTimeDelayHelper
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq GameTickTimeDelayHelper where
 instance JavaObjectClass GameTickTimeDelayHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.GameTickTimeDelayHelper"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "timeDelta" GameTickTimeDelayHelper a where
+    jfieldOf object = object.timeDelta
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "startTime" GameTickTimeDelayHelper a where
+    jfieldOf object = object.startTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "lastStartTime" GameTickTimeDelayHelper a where
+    jfieldOf object = object.lastStartTime
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,9 +87,6 @@ newRecord_ = do
 
 initFields_ :: GameTickTimeDelayHelper -> IO ()
 initFields_ this = do
-    jset this.timeDelta (0)
-    jset this.startTime (0)
-    jset this.lastStartTime (0)
     pure ()
 
 new_1 :: Int64 -> IO GameTickTimeDelayHelper
@@ -102,7 +113,7 @@ setStartTime_impl :: GameTickTimeDelayHelper -> IO (Int64)
 setStartTime_impl this = do
         assignedValue <- jcurrentTimeMillis
         jset (this).startTime (assignedValue)
-        pure ((jget (this).startTime))
+        jpure ((jget (this).startTime))
 
 
 loop_ :: (JavaObjectClass this_) => this_ -> IO (())
@@ -128,6 +139,6 @@ getTimeFromStart_super object_ = (getTimeFromStart_impl (javaCast object_ :: Gam
 
 getTimeFromStart_impl :: GameTickTimeDelayHelper -> IO (Int64)
 getTimeFromStart_impl this = do
-        pure (((jget (this).startTime) - (jget (this).lastStartTime)))
+        jpure (((jget (this).startTime) - (jget (this).lastStartTime)))
 
 

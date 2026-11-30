@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.form
 module ScreenInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,6 +21,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ScreenInfo = ScreenInfo
     { header_ :: JavaHeader
@@ -40,6 +44,19 @@ instance Eq ScreenInfo where
 instance JavaObjectClass ScreenInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.ScreenInfo"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sMALL_WIDTH" ScreenInfo a where
+    jfieldOf object = object.sMALL_WIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sMALL_HEIGHT" ScreenInfo a where
+    jfieldOf object = object.sMALL_HEIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mEDIUM_WIDTH" ScreenInfo a where
+    jfieldOf object = object.mEDIUM_WIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mEDIUM_HEIGHT" ScreenInfo a where
+    jfieldOf object = object.mEDIUM_HEIGHT
 
 instance_ :: ScreenInfo
 {-# NOINLINE instance_ #-}
@@ -83,6 +100,6 @@ init_ this = do
 
 getInstance :: IO (ScreenInfo)
 getInstance = do
-        pure (ScreenInfo.instance_)
+        jpure (ScreenInfo.instance_)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.behavior.topview.placement
 module PropsTileMapPlacementVisitor (module PropsTileMapPlacementVisitor, module TileMapPlacementVisitor) where
 
-import TileMapPlacementVisitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, visit, visit_super, visit_impl, visit2, visit2_super, visit2_impl, logUtil, randomFactory)
+import TileMapPlacementVisitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, visit, visit_super, visit_impl, visit2, visit2_super, visit2_impl, logUtil, randomFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified TileLayer -- org.mapeditor.core.TileLayer
 import qualified TiledMap -- org.mapeditor.core.TiledMap
 import qualified TileMapPlacementVisitor
 
+default (Int, Int64, Double)
+
 data PropsTileMapPlacementVisitor = PropsTileMapPlacementVisitor
     { header_ :: JavaHeader
     , base :: TileMapPlacementVisitor.TileMapPlacementVisitor
@@ -58,6 +62,16 @@ instance Eq PropsTileMapPlacementVisitor where
 instance JavaObjectClass PropsTileMapPlacementVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.behavior.topview.placement.PropsTileMapPlacementVisitor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TileMapPlacementVisitor.TileMapPlacementVisitor) a => JavaFieldOf.JFieldOf n PropsTileMapPlacementVisitor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PropsTileMapPlacementVisitor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "randomFactory" PropsTileMapPlacementVisitor a where
+    jfieldOf object = object.randomFactory
 
 newRecord_ :: IO PropsTileMapPlacementVisitor
 newRecord_ = do
@@ -97,11 +111,11 @@ visit_super object_ a1 a2 = (visit_impl (javaCast object_ :: PropsTileMapPlaceme
 
 visit_impl :: PropsTileMapPlacementVisitor -> TiledMap.TiledMap -> JavaArray (JavaArray (Int)) -> IO (())
 visit_impl this lastMap mapData = do
-        let layerIndex = 0
-        let tileLayer = ((javaCast (jio (TiledMap.getLayer lastMap layerIndex)) :: TileLayer.TileLayer))
+        layerIndex <- jpure (0)
+        tileLayer <- jpure (((javaCast (jio (TiledMap.getLayer lastMap layerIndex)) :: TileLayer.TileLayer)))
         mapArray <- (TileLayer.getMapArray tileLayer)
-        let size = (jlength mapData)
-        let size2 = (jlength (jindex mapData (0)))
+        size <- jpure ((jlength mapData))
+        size2 <- jpure ((jlength (jindex mapData (0))))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0 .. size2 - 1] $ \index2 -> javaIteration (pure ()) $ do
                 if ((jindex ((jindex mapArray (index))) (index2)) == 14) then do
@@ -149,9 +163,9 @@ visit2_impl :: PropsTileMapPlacementVisitor -> JavaArray (JavaArray (Int)) -> Ja
 visit2_impl this mapArray mapData index index2 = do
     javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        countX <- newIORef (0 :: Int)
-        countY <- newIORef (0 :: Int)
-        index3 <- newIORef ((index - 1) :: Int)
+        countX <- newIORef =<< jpure (0 :: Int)
+        countY <- newIORef =<< jpure (0 :: Int)
+        index3 <- newIORef =<< jpure ((index - 1) :: Int)
         forM_ [(index2 - 1), (index2 - 1) + (-1) .. 0 + 1] $ \index4 -> javaIteration (pure ()) $ do
             jset index3 ((jget index3) - 1)
             when (((jget index3) < 0) || (index4 < 0)) $ do
@@ -162,8 +176,8 @@ visit2_impl this mapArray mapData index index2 = do
                         forM_ [(index4 + 1) .. (index2 - 1) - 1] $ \index6 -> javaIteration (pure ()) $ do
                             when (((jindex ((jindex mapArray (index5))) (index6)) /= 14) || ((jindex ((jindex mapData (index5))) (index6)) /= 0)) $ do
                                 javaReturn (())
-                    let x = (index - (((jget countX) `quot` 2)))
-                    let y = (index2 - (((jget countY) `quot` 2)))
+                    x <- jpure ((index - (((jget countX) `quot` 2))))
+                    y <- jpure ((index2 - (((jget countY) `quot` 2))))
                     when ((((x >= 0) && (y >= 0)) && (x < (jlength mapData))) && (y < (jlength (jindex mapData (0))))) $ do
                         pure ()
                 javaReturn (())

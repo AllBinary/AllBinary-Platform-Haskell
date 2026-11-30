@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLFeatureUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified OpenGLConfiguration -- same package or java.lang
 import qualified OpenGLFeatureFactory -- same package or java.lang
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 
+default (Int, Int64, Double)
+
 data OpenGLFeatureUtil = OpenGLFeatureUtil
     { header_ :: JavaHeader
     , anyThreed :: IORef (Bool)
@@ -52,6 +56,10 @@ instance Eq OpenGLFeatureUtil where
 instance JavaObjectClass OpenGLFeatureUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLFeatureUtil"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "anyThreed" OpenGLFeatureUtil a where
+    jfieldOf object = object.anyThreed
 
 instance_ :: OpenGLFeatureUtil
 {-# NOINLINE instance_ #-}
@@ -74,13 +82,12 @@ newRecord_ = do
 
 initFields_ :: OpenGLFeatureUtil -> IO ()
 initFields_ this = do
-    jset this.anyThreed (False)
     pure ()
 
 
 getInstance :: IO (OpenGLFeatureUtil)
 getInstance = do
-        pure (OpenGLFeatureUtil.instance_)
+        jpure (OpenGLFeatureUtil.instance_)
 
 new_ :: IO OpenGLFeatureUtil
 new_ = do
@@ -106,6 +113,6 @@ isAnyThreed_super object_ = (isAnyThreed_impl (javaCast object_ :: OpenGLFeature
 
 isAnyThreed_impl :: OpenGLFeatureUtil -> IO (Bool)
 isAnyThreed_impl this = do
-        pure ((jget (this).anyThreed))
+        jpure ((jget (this).anyThreed))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module JvmStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Runtime -- same package or java.lang
 import qualified Thread -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data JvmStatistics = JvmStatistics
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq JvmStatistics where
 instance JavaObjectClass JvmStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.java.vm.stats.JvmStatistics"
+
+instance (a ~ (Runtime.Runtime)) => JavaFieldOf.JFieldOf "runtime" JvmStatistics a where
+    jfieldOf object = object.runtime
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -99,7 +107,6 @@ newRecord_ = do
 
 initFields_ :: JvmStatistics -> IO ()
 initFields_ this = do
-    jset this.runtime (javaNull)
     pure ()
 
 new_ :: IO JvmStatistics
@@ -124,7 +131,7 @@ getFreeMemoryBytes_super object_ = (getFreeMemoryBytes_impl (javaCast object_ ::
 
 getFreeMemoryBytes_impl :: JvmStatistics -> IO (Int64)
 getFreeMemoryBytes_impl this = do
-        (Runtime.freeMemory ((jget (this).runtime)))
+        (fmap Prelude.fromIntegral (Runtime.freeMemory ((jget (this).runtime))))
 
 
 getFreeMemoryKilobytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -135,7 +142,7 @@ getFreeMemoryKilobytes_super object_ = (getFreeMemoryKilobytes_impl (javaCast ob
 
 getFreeMemoryKilobytes_impl :: JvmStatistics -> IO (Int64)
 getFreeMemoryKilobytes_impl this = do
-        pure (((jio (JvmStatistics.getFreeMemoryBytes this)) `quot` 1024))
+        jpure (((jio (JvmStatistics.getFreeMemoryBytes this)) `quot` 1024))
 
 
 getFreeMemoryMegabytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -146,7 +153,7 @@ getFreeMemoryMegabytes_super object_ = (getFreeMemoryMegabytes_impl (javaCast ob
 
 getFreeMemoryMegabytes_impl :: JvmStatistics -> IO (Int64)
 getFreeMemoryMegabytes_impl this = do
-        pure (((jio (JvmStatistics.getFreeMemoryKilobytes this)) `quot` 1024))
+        jpure (((jio (JvmStatistics.getFreeMemoryKilobytes this)) `quot` 1024))
 
 
 getMaxMemoryBytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -157,7 +164,7 @@ getMaxMemoryBytes_super object_ = (getMaxMemoryBytes_impl (javaCast object_ :: J
 
 getMaxMemoryBytes_impl :: JvmStatistics -> IO (Int64)
 getMaxMemoryBytes_impl this = do
-        (Runtime.maxMemory ((jget (this).runtime)))
+        (fmap Prelude.fromIntegral (Runtime.maxMemory ((jget (this).runtime))))
 
 
 getMaxMemoryKilobytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -168,7 +175,7 @@ getMaxMemoryKilobytes_super object_ = (getMaxMemoryKilobytes_impl (javaCast obje
 
 getMaxMemoryKilobytes_impl :: JvmStatistics -> IO (Int64)
 getMaxMemoryKilobytes_impl this = do
-        pure (((jio (JvmStatistics.getMaxMemoryBytes this)) `quot` 1024))
+        jpure (((jio (JvmStatistics.getMaxMemoryBytes this)) `quot` 1024))
 
 
 getMaxMemoryMegabytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -179,7 +186,7 @@ getMaxMemoryMegabytes_super object_ = (getMaxMemoryMegabytes_impl (javaCast obje
 
 getMaxMemoryMegabytes_impl :: JvmStatistics -> IO (Int64)
 getMaxMemoryMegabytes_impl this = do
-        pure (((jio (JvmStatistics.getMaxMemoryKilobytes this)) `quot` 1024))
+        jpure (((jio (JvmStatistics.getMaxMemoryKilobytes this)) `quot` 1024))
 
 
 getTotalMemoryBytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -190,7 +197,7 @@ getTotalMemoryBytes_super object_ = (getTotalMemoryBytes_impl (javaCast object_ 
 
 getTotalMemoryBytes_impl :: JvmStatistics -> IO (Int64)
 getTotalMemoryBytes_impl this = do
-        (Runtime.totalMemory ((jget (this).runtime)))
+        (fmap Prelude.fromIntegral (Runtime.totalMemory ((jget (this).runtime))))
 
 
 getTotalMemoryKilobytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -201,7 +208,7 @@ getTotalMemoryKilobytes_super object_ = (getTotalMemoryKilobytes_impl (javaCast 
 
 getTotalMemoryKilobytes_impl :: JvmStatistics -> IO (Int64)
 getTotalMemoryKilobytes_impl this = do
-        pure (((jio (JvmStatistics.getTotalMemoryBytes this)) `quot` 1024))
+        jpure (((jio (JvmStatistics.getTotalMemoryBytes this)) `quot` 1024))
 
 
 getTotalMemoryMegabytes :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -212,7 +219,7 @@ getTotalMemoryMegabytes_super object_ = (getTotalMemoryMegabytes_impl (javaCast 
 
 getTotalMemoryMegabytes_impl :: JvmStatistics -> IO (Int64)
 getTotalMemoryMegabytes_impl this = do
-        pure (((jio (JvmStatistics.getTotalMemoryKilobytes this)) `quot` 1024))
+        jpure (((jio (JvmStatistics.getTotalMemoryKilobytes this)) `quot` 1024))
 
 
 getFreeMemoryBytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -223,7 +230,7 @@ getFreeMemoryBytesLong_super object_ = (getFreeMemoryBytesLong_impl (javaCast ob
 
 getFreeMemoryBytesLong_impl :: JvmStatistics -> IO (Int64)
 getFreeMemoryBytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getFreeMemoryBytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getFreeMemoryBytes this))) :: Int64))
 
 
 getFreeMemoryKilobytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -234,7 +241,7 @@ getFreeMemoryKilobytesLong_super object_ = (getFreeMemoryKilobytesLong_impl (jav
 
 getFreeMemoryKilobytesLong_impl :: JvmStatistics -> IO (Int64)
 getFreeMemoryKilobytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getFreeMemoryKilobytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getFreeMemoryKilobytes this))) :: Int64))
 
 
 getFreeMemoryMegabytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -245,7 +252,7 @@ getFreeMemoryMegabytesLong_super object_ = (getFreeMemoryMegabytesLong_impl (jav
 
 getFreeMemoryMegabytesLong_impl :: JvmStatistics -> IO (Int64)
 getFreeMemoryMegabytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getFreeMemoryMegabytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getFreeMemoryMegabytes this))) :: Int64))
 
 
 getMaxMemoryBytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -256,7 +263,7 @@ getMaxMemoryBytesLong_super object_ = (getMaxMemoryBytesLong_impl (javaCast obje
 
 getMaxMemoryBytesLong_impl :: JvmStatistics -> IO (Int64)
 getMaxMemoryBytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getMaxMemoryBytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getMaxMemoryBytes this))) :: Int64))
 
 
 getMaxMemoryKilobytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -267,7 +274,7 @@ getMaxMemoryKilobytesLong_super object_ = (getMaxMemoryKilobytesLong_impl (javaC
 
 getMaxMemoryKilobytesLong_impl :: JvmStatistics -> IO (Int64)
 getMaxMemoryKilobytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getMaxMemoryKilobytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getMaxMemoryKilobytes this))) :: Int64))
 
 
 getMaxMemoryMegabytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -278,7 +285,7 @@ getMaxMemoryMegabytesLong_super object_ = (getMaxMemoryMegabytesLong_impl (javaC
 
 getMaxMemoryMegabytesLong_impl :: JvmStatistics -> IO (Int64)
 getMaxMemoryMegabytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getMaxMemoryMegabytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getMaxMemoryMegabytes this))) :: Int64))
 
 
 getTotalMemoryBytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -289,7 +296,7 @@ getTotalMemoryBytesLong_super object_ = (getTotalMemoryBytesLong_impl (javaCast 
 
 getTotalMemoryBytesLong_impl :: JvmStatistics -> IO (Int64)
 getTotalMemoryBytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getTotalMemoryBytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getTotalMemoryBytes this))) :: Int64))
 
 
 getTotalMemoryKilobytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -300,7 +307,7 @@ getTotalMemoryKilobytesLong_super object_ = (getTotalMemoryKilobytesLong_impl (j
 
 getTotalMemoryKilobytesLong_impl :: JvmStatistics -> IO (Int64)
 getTotalMemoryKilobytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getTotalMemoryKilobytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getTotalMemoryKilobytes this))) :: Int64))
 
 
 getTotalMemoryMegabytesLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -311,7 +318,7 @@ getTotalMemoryMegabytesLong_super object_ = (getTotalMemoryMegabytesLong_impl (j
 
 getTotalMemoryMegabytesLong_impl :: JvmStatistics -> IO (Int64)
 getTotalMemoryMegabytesLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getTotalMemoryMegabytes this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getTotalMemoryMegabytes this))) :: Int64))
 
 
 getFreeMemoryBytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -322,7 +329,7 @@ getFreeMemoryBytesString_super object_ = (getFreeMemoryBytesString_impl (javaCas
 
 getFreeMemoryBytesString_impl :: JvmStatistics -> IO (String)
 getFreeMemoryBytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getFreeMemoryBytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getFreeMemoryBytesLong this))))
 
 
 getFreeMemoryKilobytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -333,7 +340,7 @@ getFreeMemoryKilobytesString_super object_ = (getFreeMemoryKilobytesString_impl 
 
 getFreeMemoryKilobytesString_impl :: JvmStatistics -> IO (String)
 getFreeMemoryKilobytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getFreeMemoryKilobytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getFreeMemoryKilobytesLong this))))
 
 
 getFreeMemoryMegabytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -344,7 +351,7 @@ getFreeMemoryMegabytesString_super object_ = (getFreeMemoryMegabytesString_impl 
 
 getFreeMemoryMegabytesString_impl :: JvmStatistics -> IO (String)
 getFreeMemoryMegabytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getFreeMemoryMegabytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getFreeMemoryMegabytesLong this))))
 
 
 getMaxMemoryBytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -355,7 +362,7 @@ getMaxMemoryBytesString_super object_ = (getMaxMemoryBytesString_impl (javaCast 
 
 getMaxMemoryBytesString_impl :: JvmStatistics -> IO (String)
 getMaxMemoryBytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getMaxMemoryBytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getMaxMemoryBytesLong this))))
 
 
 getMaxMemoryKilobytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -366,7 +373,7 @@ getMaxMemoryKilobytesString_super object_ = (getMaxMemoryKilobytesString_impl (j
 
 getMaxMemoryKilobytesString_impl :: JvmStatistics -> IO (String)
 getMaxMemoryKilobytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getMaxMemoryKilobytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getMaxMemoryKilobytesLong this))))
 
 
 getMaxMemoryMegabytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -377,7 +384,7 @@ getMaxMemoryMegabytesString_super object_ = (getMaxMemoryMegabytesString_impl (j
 
 getMaxMemoryMegabytesString_impl :: JvmStatistics -> IO (String)
 getMaxMemoryMegabytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getMaxMemoryMegabytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getMaxMemoryMegabytesLong this))))
 
 
 getTotalMemoryBytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -388,7 +395,7 @@ getTotalMemoryBytesString_super object_ = (getTotalMemoryBytesString_impl (javaC
 
 getTotalMemoryBytesString_impl :: JvmStatistics -> IO (String)
 getTotalMemoryBytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getTotalMemoryBytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getTotalMemoryBytesLong this))))
 
 
 getTotalMemoryKilobytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -399,7 +406,7 @@ getTotalMemoryKilobytesString_super object_ = (getTotalMemoryKilobytesString_imp
 
 getTotalMemoryKilobytesString_impl :: JvmStatistics -> IO (String)
 getTotalMemoryKilobytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getTotalMemoryKilobytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getTotalMemoryKilobytesLong this))))
 
 
 getTotalMemoryMegabytesString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -410,7 +417,7 @@ getTotalMemoryMegabytesString_super object_ = (getTotalMemoryMegabytesString_imp
 
 getTotalMemoryMegabytesString_impl :: JvmStatistics -> IO (String)
 getTotalMemoryMegabytesString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getTotalMemoryMegabytesLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getTotalMemoryMegabytesLong this))))
 
 
 getNumberOfThreads :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -421,7 +428,7 @@ getNumberOfThreads_super object_ = (getNumberOfThreads_impl (javaCast object_ ::
 
 getNumberOfThreads_impl :: JvmStatistics -> IO (Int64)
 getNumberOfThreads_impl this = do
-        (Thread.activeCount)
+        (fmap Prelude.fromIntegral (Thread.activeCount))
 
 
 getNumberOfThreadsLong :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -432,7 +439,7 @@ getNumberOfThreadsLong_super object_ = (getNumberOfThreadsLong_impl (javaCast ob
 
 getNumberOfThreadsLong_impl :: JvmStatistics -> IO (Int64)
 getNumberOfThreadsLong_impl this = do
-        pure ((Prelude.fromIntegral ((jio (JvmStatistics.getNumberOfThreads this))) :: Int64))
+        jpure ((Prelude.fromIntegral ((jio (JvmStatistics.getNumberOfThreads this))) :: Int64))
 
 
 getNumberOfThreadsString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -443,7 +450,7 @@ getNumberOfThreadsString_super object_ = (getNumberOfThreadsString_impl (javaCas
 
 getNumberOfThreadsString_impl :: JvmStatistics -> IO (String)
 getNumberOfThreadsString_impl this = do
-        pure ((javaToString (jio (JvmStatistics.getNumberOfThreadsLong this))))
+        jpure ((javaToString (jio (JvmStatistics.getNumberOfThreadsLong this))))
 
 
 collectGarbage :: (JavaObjectClass this_) => this_ -> IO (())

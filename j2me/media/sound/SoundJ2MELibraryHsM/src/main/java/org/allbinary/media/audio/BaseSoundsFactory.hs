@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseSoundsFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Sound -- same package or java.lang
 import qualified SoundsFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements SoundsFactoryInterface
 data BaseSoundsFactory = BaseSoundsFactory
@@ -52,6 +56,10 @@ instance Eq BaseSoundsFactory where
 instance JavaObjectClass BaseSoundsFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.BaseSoundsFactory"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" BaseSoundsFactory a where
+    jfieldOf object = object.initialized
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -74,7 +82,6 @@ newRecord_ = do
 
 initFields_ :: BaseSoundsFactory -> IO ()
 initFields_ this = do
-    jset this.initialized (False)
     pure ()
 
 new_ :: IO BaseSoundsFactory
@@ -108,7 +115,7 @@ getSoundInterfaceArray_super object_ = (getSoundInterfaceArray_impl (javaCast ob
 
 getSoundInterfaceArray_impl :: BaseSoundsFactory -> IO (JavaArray (Sound.Sound))
 getSoundInterfaceArray_impl this = do
-        pure ((jnewArray (0) javaNull))
+        jpure ((jnewArray (0) javaNull :: JavaArray (Sound.Sound)))
 
 
 setInitialized :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -131,6 +138,6 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: BaseSound
 
 isInitialized_impl :: BaseSoundsFactory -> IO (Bool)
 isInitialized_impl this = do
-        pure ((jget (this).initialized))
+        jpure ((jget (this).initialized))
 
 

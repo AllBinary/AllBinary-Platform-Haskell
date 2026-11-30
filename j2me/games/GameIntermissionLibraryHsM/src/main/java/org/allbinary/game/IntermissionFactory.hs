@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module IntermissionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameState -- org.allbinary.game.state.GameState
 import qualified GameStateFactory -- org.allbinary.game.state.GameStateFactory
+
+default (Int, Int64, Double)
 
 data IntermissionFactory = IntermissionFactory
     { header_ :: JavaHeader
@@ -54,6 +58,19 @@ instance Eq IntermissionFactory where
 instance JavaObjectClass IntermissionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.IntermissionFactory"
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "sTART_LEVEL_INTERMISSION_GAME_STATE" IntermissionFactory a where
+    jfieldOf object = object.sTART_LEVEL_INTERMISSION_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "wAIT_LEVEL_INTERMISSION_GAME_STATE" IntermissionFactory a where
+    jfieldOf object = object.wAIT_LEVEL_INTERMISSION_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "sHOW_RESULTS_LEVEL_INTERMISSION_GAME_STATE" IntermissionFactory a where
+    jfieldOf object = object.sHOW_RESULTS_LEVEL_INTERMISSION_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "sHOW_HIGH_SCORE_LEVEL_INTERMISSION_GAME_STATE" IntermissionFactory a where
+    jfieldOf object = object.sHOW_HIGH_SCORE_LEVEL_INTERMISSION_GAME_STATE
 
 instance_ :: IntermissionFactory
 {-# NOINLINE instance_ #-}
@@ -97,6 +114,6 @@ init_ this = do
 
 getInstance :: IO (IntermissionFactory)
 getInstance = do
-        pure (IntermissionFactory.instance_)
+        jpure (IntermissionFactory.instance_)
 
 

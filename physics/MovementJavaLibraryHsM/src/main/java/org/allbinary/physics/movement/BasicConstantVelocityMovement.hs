@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.physics.movement
 module BasicConstantVelocityMovement (module BasicConstantVelocityMovement, module Movement) where
 
-import Movement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, moveOutsideRadius, moveOutsideRadius_super, moveOutsideRadius_impl, process, process_super, process_impl, toString, toString_super, toString_impl, stop, stop_super, stop_impl, getVelocityProperties, getVelocityProperties_super, getVelocityProperties_impl, setVelocityProperties, setVelocityProperties_super, setVelocityProperties_impl, setSpeedBasicDecimal, setSpeedBasicDecimal_super, setSpeedBasicDecimal_impl, getSpeedBasicDecimal, getSpeedBasicDecimal_super, getSpeedBasicDecimal_impl, velocityProperties, speedBasicDecimal, axisMathVectorUtil)
+import Movement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, moveOutsideRadius, moveOutsideRadius_super, moveOutsideRadius_impl, process, process_super, process_impl, toString, toString_super, toString_impl, stop, stop_super, stop_impl, getVelocityProperties, getVelocityProperties_super, getVelocityProperties_impl, setVelocityProperties, setVelocityProperties_super, setVelocityProperties_impl, setSpeedBasicDecimal, setSpeedBasicDecimal_super, setSpeedBasicDecimal_impl, getSpeedBasicDecimal, getSpeedBasicDecimal_super, getSpeedBasicDecimal_impl, velocityProperties, speedBasicDecimal, axisMathVectorUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified AxisMathVectorUtil -- org.allbinary.logic.math.vector.AxisMathV
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified Movement
 
+default (Int, Int64, Double)
+
 -- implements VelocityInterfaceCompositeInterface
 data BasicConstantVelocityMovement = BasicConstantVelocityMovement
     { header_ :: JavaHeader
@@ -62,6 +66,19 @@ instance Eq BasicConstantVelocityMovement where
 instance JavaObjectClass BasicConstantVelocityMovement where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.physics.movement.BasicConstantVelocityMovement"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Movement.Movement) a => JavaFieldOf.JFieldOf n BasicConstantVelocityMovement a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicVelocityProperties.BasicVelocityProperties)) => JavaFieldOf.JFieldOf "velocityProperties" BasicConstantVelocityMovement a where
+    jfieldOf object = object.velocityProperties
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "speedBasicDecimal" BasicConstantVelocityMovement a where
+    jfieldOf object = object.speedBasicDecimal
+
+instance (a ~ (AxisMathVectorUtil.AxisMathVectorUtil)) => JavaFieldOf.JFieldOf "axisMathVectorUtil" BasicConstantVelocityMovement a where
+    jfieldOf object = object.axisMathVectorUtil
 
 newRecord_ :: IO BasicConstantVelocityMovement
 newRecord_ = do
@@ -86,7 +103,6 @@ newRecord_ = do
 
 initFields_ :: BasicConstantVelocityMovement -> IO ()
 initFields_ this = do
-    jset this.velocityProperties (javaNull)
     jset this.speedBasicDecimal (BasicDecimal.zERO_BIGDECIMAL)
     jset this.axisMathVectorUtil =<< (AxisMathVectorUtil.getInstance)
     pure ()
@@ -129,9 +145,9 @@ moveOutsideRadius_super object_ a1 a2 a3 a4 = (moveOutsideRadius_impl (javaCast 
 moveOutsideRadius_impl :: BasicConstantVelocityMovement -> AllBinaryLayer.AllBinaryLayer -> Int64 -> Int -> Int -> IO (())
 moveOutsideRadius_impl this layer radius angle otherAngle = do
         scaleFactorValue <- (BasicDecimal.getScaledFactorValue ((jget (this).speedBasicDecimal)))
-        let xVector = (Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) radius angle)) `quot` (Prelude.fromIntegral scaleFactorValue))))
-        let yVector = (Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) radius angle)) `quot` (Prelude.fromIntegral scaleFactorValue))))
-        let zVector = (Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) radius otherAngle)) `quot` (Prelude.fromIntegral scaleFactorValue))))
+        xVector <- jpure ((Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) (radius) angle)) `quot` (Prelude.fromIntegral scaleFactorValue)))))
+        yVector <- jpure ((Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) (radius) angle)) `quot` (Prelude.fromIntegral scaleFactorValue)))))
+        zVector <- jpure ((Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) (radius) otherAngle)) `quot` (Prelude.fromIntegral scaleFactorValue)))))
         Control.Monad.void (AllBinaryLayer.moveDXYZ layer xVector yVector zVector)
         pure ()
 
@@ -180,7 +196,7 @@ getVelocityProperties_super object_ = (getVelocityProperties_impl (javaCast obje
 
 getVelocityProperties_impl :: BasicConstantVelocityMovement -> IO (BasicVelocityProperties.BasicVelocityProperties)
 getVelocityProperties_impl this = do
-        pure ((jget (this).velocityProperties))
+        jpure ((jget (this).velocityProperties))
 
 
 setVelocityProperties :: (JavaObjectClass this_) => this_ -> BasicVelocityProperties.BasicVelocityProperties -> IO (())
@@ -215,6 +231,6 @@ getSpeedBasicDecimal_super object_ = (getSpeedBasicDecimal_impl (javaCast object
 
 getSpeedBasicDecimal_impl :: BasicConstantVelocityMovement -> IO (BasicDecimal.BasicDecimal)
 getSpeedBasicDecimal_impl this = do
-        pure ((jget (this).speedBasicDecimal))
+        jpure ((jget (this).speedBasicDecimal))
 
 

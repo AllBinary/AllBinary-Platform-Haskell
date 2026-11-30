@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformImage where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Image -- same package or java.lang
 import qualified Graphics -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data PlatformImage = PlatformImage
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq PlatformImage where
 instance JavaObjectClass PlatformImage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "javax.microedition.lcdui.PlatformImage"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -102,7 +107,7 @@ getImage_super object_ a1 = (getImage_impl (javaCast object_ :: PlatformImage)) 
 getImage_impl :: PlatformImage -> JavaObject -> IO (Any.Any)
 getImage_impl this graphicsSurface2Object_ = do
         let graphicsSurface2 = jtoObject graphicsSurface2Object_
-        pure ((jtoObject NullImage.nULL_IMAGE))
+        jpure ((jtoObject NullImage.nULL_IMAGE))
 
 
 getSurfaceWidth :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> Int -> IO (Int)
@@ -114,7 +119,7 @@ getSurfaceWidth_super object_ a1 a2 = (getSurfaceWidth_impl (javaCast object_ ::
 getSurfaceWidth_impl :: PlatformImage -> JavaObject -> Int -> IO (Int)
 getSurfaceWidth_impl this graphicsSurface2Object_ width = do
         let graphicsSurface2 = jtoObject graphicsSurface2Object_
-        pure (width)
+        jpure (width)
 
 
 getSurfaceHeight :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> Int -> IO (Int)
@@ -126,7 +131,7 @@ getSurfaceHeight_super object_ a1 a2 = (getSurfaceHeight_impl (javaCast object_ 
 getSurfaceHeight_impl :: PlatformImage -> JavaObject -> Int -> IO (Int)
 getSurfaceHeight_impl this graphicsSurface2Object_ height = do
         let graphicsSurface2 = jtoObject graphicsSurface2Object_
-        pure (height)
+        jpure (height)
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> IO (Int)
@@ -137,7 +142,7 @@ getWidth_super object_ a1 a2 = (getWidth_impl (javaCast object_ :: PlatformImage
 
 getWidth_impl :: PlatformImage -> Image.Image -> Int -> IO (Int)
 getWidth_impl this image width = do
-        pure (width)
+        jpure (width)
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> Image.Image -> Int -> IO (Int)
@@ -148,7 +153,7 @@ getHeight_super object_ a1 a2 = (getHeight_impl (javaCast object_ :: PlatformIma
 
 getHeight_impl :: PlatformImage -> Image.Image -> Int -> IO (Int)
 getHeight_impl this image height = do
-        pure (height)
+        jpure (height)
 
 
 getGraphics :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> Int -> Int -> Image.Image -> IO (Graphics.Graphics)
@@ -216,6 +221,6 @@ getData_super object_ a1 = (getData_impl (javaCast object_ :: PlatformImage)) a1
 
 getData_impl :: PlatformImage -> Image.Image -> IO (JavaArray (Int))
 getData_impl this image = do
-        pure ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY))
+        jpure ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY))
 
 

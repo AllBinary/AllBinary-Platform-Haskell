@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TrueTypeFontUtilBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified AvianUtil -- org.allbinary.AvianUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data TrueTypeFontUtilBase = TrueTypeFontUtilBase
     { header_ :: JavaHeader
@@ -67,6 +71,55 @@ instance Eq TrueTypeFontUtilBase where
 instance JavaObjectClass TrueTypeFontUtilBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.emulator.device.TrueTypeFontUtilBase"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shortPattern" TrueTypeFontUtilBase a where
+    jfieldOf object = object.shortPattern
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "patternAsBytes" TrueTypeFontUtilBase a where
+    jfieldOf object = object.patternAsBytes
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pattern" TrueTypeFontUtilBase a where
+    jfieldOf object = object.pattern
+
+instance (a ~ (JavaArray (Int16))) => JavaFieldOf.JFieldOf "charArray" TrueTypeFontUtilBase a where
+    jfieldOf object = object.charArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "_characterWidth" TrueTypeFontUtilBase a where
+    jfieldOf object = object._characterWidth
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "characterArray" TrueTypeFontUtilBase a where
+    jfieldOf object = object.characterArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "size" TrueTypeFontUtilBase a where
+    jfieldOf object = object.size
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastCapIndex" TrueTypeFontUtilBase a where
+    jfieldOf object = object.lastCapIndex
+
+instance (a ~ (Font.Font)) => JavaFieldOf.JFieldOf "currentFont" TrueTypeFontUtilBase a where
+    jfieldOf object = object.currentFont
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "scale" TrueTypeFontUtilBase a where
+    jfieldOf object = object.scale
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cELLS_PER_ROW" TrueTypeFontUtilBase a where
+    jfieldOf object = object.cELLS_PER_ROW
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontSize" TrueTypeFontUtilBase a where
+    jfieldOf object = object.fontSize
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "baseCharWidth" TrueTypeFontUtilBase a where
+    jfieldOf object = object.baseCharWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cellSize" TrueTypeFontUtilBase a where
+    jfieldOf object = object.cellSize
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "textureSize" TrueTypeFontUtilBase a where
+    jfieldOf object = object.textureSize
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "actualCellsPerRow" TrueTypeFontUtilBase a where
+    jfieldOf object = object.actualCellsPerRow
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -102,22 +155,14 @@ newRecord_ = do
 
 initFields_ :: TrueTypeFontUtilBase -> IO ()
 initFields_ this = do
-    jset this.shortPattern (javaNull)
     jset this.patternAsBytes ((jarrayFromList [32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 32, 32, 32, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 32, 32, 32, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 97, 98, 32, 32, 32, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 32, 32, 32, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 46, 63, 32, 32, 32, 33, 36, 37, 96, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), 34, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), 94, 38, 42, 40, 32, 32, 32, 41, 95, 43, 45, 61, 91, 93, 123, 125, 59, 39, 35, 58, 32, 32, 32, 64, 126, 44, 47, 60, 62, 92, 124, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int))] :: JavaArray Int8))
     jset this.pattern =<< (jnewString (jget (this).patternAsBytes))
     jset this.charArray ((jarrayFromList [0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x6f, 0x50, 0x56, 0x6b, 0x51, 0x52, 0x5a, 0x6a, 0x5c, 0x60, 0x5b, 0x62, 0x72, 0x63, 0x4b, 0x73, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x9, 0xa, 0x6c, 0x69, 0x74, 0x64, 0x75, 0x4c, 0x70, 0xb, 0xc, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x65, 0x76, 0x66, 0x59, 0x61, 0x53, 0x2b, 0x2c, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x67, 0x77, 0x68, 0x71, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x58, 0x0, 0x0, 0x0, 0x0, 0x0, 0x7b, 0x0, 0x0, 0x55, 0x0, 0x79, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0] :: JavaArray Int16))
-    jset this._characterWidth ((jnewArray ((Prelude.length (jget (this).pattern))) 0))
-    jset this.characterArray ((jnewArray (1) '\0'))
+    jset this._characterWidth ((jnewArray ((Prelude.length (jget (this).pattern))) 0 :: JavaArray (Int)))
+    jset this.characterArray ((jnewArray (1) '\0' :: JavaArray (Char)))
     jset this.size ((Prelude.length (jget (this).pattern)))
     jset this.lastCapIndex ((jstringIndexOf (jget (this).pattern) 'Z' 0))
     jset this.currentFont =<< (Font.getDefaultFont)
-    jset this.scale (0)
-    jset this.cELLS_PER_ROW (0)
-    jset this.fontSize (0)
-    jset this.baseCharWidth (0)
-    jset this.cellSize (0)
-    jset this.textureSize (0)
-    jset this.actualCellsPerRow (0)
     pure ()
 
 new_1 :: Int -> IO TrueTypeFontUtilBase
@@ -129,13 +174,13 @@ new_1 scale = do
 init_1 :: TrueTypeFontUtilBase -> Int -> IO ()
 init_1 this scale = do
         initFields_ this
-        shortPattern <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        shortPattern <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         if (jio (AvianUtil.isAvian)) then do
-            let shortPatterAsByteArray = (jarrayFromList [32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 46, 63, 33, 36, 37, 96, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), 34, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), 94, 38, 42, 40, 41, 95, 43, 45, 61, 91, 93, 123, 125, 59, 39, 35, 58, 64, 126, 44, 47, 60, 62, 92, 124, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int))] :: JavaArray Int8)
+            shortPatterAsByteArray <- jpure ((jarrayFromList [32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 46, 63, 33, 36, 37, 96, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), 34, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), 94, 38, 42, 40, 41, 95, 43, 45, 61, 91, 93, 123, 125, 59, 39, 35, 58, 64, 126, 44, 47, 60, 62, 92, 124, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int))] :: JavaArray Int8))
             assignedValue <- (jnewString shortPatterAsByteArray)
             jset shortPattern (assignedValue)
         else do
-            let shortPatterAsByteArray = (jarrayFromList [32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 46, 63, 33, 36, 37, 96, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), 34, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), 94, 38, 42, 40, 41, 95, 43, 45, 61, 91, 93, 123, 125, 59, 39, 35, 58, 64, 126, 44, 47, 60, 62, 92, 124, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int))] :: JavaArray Int8)
+            shortPatterAsByteArray <- jpure ((jarrayFromList [32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 46, 63, 33, 36, 37, 96, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 84) :: Int)), 34, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 93) :: Int)), 94, 38, 42, 40, 41, 95, 43, 45, 61, 91, 93, 123, 125, 59, 39, 35, 58, 64, 126, 44, 47, 60, 62, 92, 124, (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 82) :: Int)), (Prelude.fromIntegral ((Prelude.negate 62) :: Int)), (Prelude.fromIntegral ((Prelude.negate 87) :: Int))] :: JavaArray Int8))
             assignedValue <- (jnewString shortPatterAsByteArray)
             jset shortPattern (assignedValue)
         jset (this).shortPattern ((jget shortPattern))
@@ -169,7 +214,7 @@ getAsTextureSize_impl this textureSize = do
             jset textureSize (512)
         else when ((jget textureSize) <= 1024) $ do
             jset textureSize (1024)
-        pure ((jget textureSize))
+        jpure ((jget textureSize))
 
 
 getCellSize :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -191,7 +236,7 @@ getCellSize_impl this cellSize = do
             jset cellSize (128)
         else when ((jget cellSize) <= 256) $ do
             jset cellSize (256)
-        pure ((jget cellSize))
+        jpure ((jget cellSize))
 
 
 getYOffset :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -202,6 +247,6 @@ getYOffset_super object_ = (getYOffset_impl (javaCast object_ :: TrueTypeFontUti
 
 getYOffset_impl :: TrueTypeFontUtilBase -> IO (Int)
 getYOffset_impl this = do
-        pure ((((((jget (this).scale) - 1)) * (jget (this).cellSize))))
+        jpure ((((((jget (this).scale) - 1)) * (jget (this).cellSize))))
 
 

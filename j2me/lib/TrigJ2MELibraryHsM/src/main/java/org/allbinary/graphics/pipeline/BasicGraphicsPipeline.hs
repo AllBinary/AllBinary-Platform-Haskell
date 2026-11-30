@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicGraphicsPipeline where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified NoDecimalTrigTable -- org.allbinary.math.NoDecimalTrigTable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data BasicGraphicsPipeline = BasicGraphicsPipeline
     { header_ :: JavaHeader
     , pointBasicArrayList :: IORef (BasicArrayList.BasicArrayList)
@@ -56,6 +60,13 @@ instance Eq BasicGraphicsPipeline where
 instance JavaObjectClass BasicGraphicsPipeline where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.pipeline.BasicGraphicsPipeline"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "pointBasicArrayList" BasicGraphicsPipeline a where
+    jfieldOf object = object.pointBasicArrayList
+
+instance (a ~ (NoDecimalTrigTable.NoDecimalTrigTable)) => JavaFieldOf.JFieldOf "noDecimalTrigTable" BasicGraphicsPipeline a where
+    jfieldOf object = object.noDecimalTrigTable
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +92,6 @@ newRecord_ = do
 
 initFields_ :: BasicGraphicsPipeline -> IO ()
 initFields_ this = do
-    jset this.pointBasicArrayList (javaNull)
     jset this.noDecimalTrigTable =<< (NoDecimalTrigTable.getInstance)
     pure ()
 
@@ -133,7 +143,7 @@ translate_impl this x y = do
         newBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size ((jget (this).pointBasicArrayList)))
         pointFactory <- (PointFactory.getInstance)
-        secondPoint <- newIORef (javaNull)
+        secondPoint <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset secondPoint ((javaCast (jindex ((jget ((jget (this).pointBasicArrayList)).objectArray)) (index)) :: GPoint.GPoint))
             if ((jio (GPoint.getX ((jget secondPoint)))) /= 1000) then do
@@ -153,7 +163,7 @@ rotateToAngle_super object_ a1 = (rotateToAngle_impl (javaCast object_ :: BasicG
 
 rotateToAngle_impl :: BasicGraphicsPipeline -> Angle.Angle -> IO (())
 rotateToAngle_impl this angle = do
-        Control.Monad.void (BasicGraphicsPipeline.rotate this (Prelude.fromIntegral (jio (Angle.getValue angle))))
+        Control.Monad.void (BasicGraphicsPipeline.rotate this (Prelude.fromIntegral (jio (Angle.getValue angle)) :: Int))
         pure ()
 
 
@@ -167,15 +177,15 @@ rotate_super object_ a1 = (rotate_impl (javaCast object_ :: BasicGraphicsPipelin
 rotate_impl :: BasicGraphicsPipeline -> Int -> IO (())
 rotate_impl this angle = do
         newBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        secondPoint <- newIORef (javaNull)
-        y <- newIORef (0 :: Int64)
-        secondX <- newIORef (0 :: Int64)
-        secondY <- newIORef (0 :: Int64)
-        point <- newIORef (javaNull)
+        secondPoint <- newIORef =<< jpure (javaNull)
+        y <- newIORef =<< jpure (0 :: Int64)
+        secondX <- newIORef =<< jpure (0 :: Int64)
+        secondY <- newIORef =<< jpure (0 :: Int64)
+        point <- newIORef =<< jpure (javaNull)
         pointFactory <- (PointFactory.getInstance)
         size <- (BasicArrayList.size ((jget (this).pointBasicArrayList)))
-        sin <- newIORef (0 :: Int64)
-        cos <- newIORef (0 :: Int64)
+        sin <- newIORef =<< jpure (0 :: Int64)
+        cos <- newIORef =<< jpure (0 :: Int64)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset secondPoint ((javaCast (jindex ((jget ((jget (this).pointBasicArrayList)).objectArray)) (index)) :: GPoint.GPoint))
             if ((jio (GPoint.getX ((jget secondPoint)))) /= 1000) then do
@@ -205,11 +215,11 @@ mirror_super object_ a1 = (mirror_impl (javaCast object_ :: BasicGraphicsPipelin
 mirror_impl :: BasicGraphicsPipeline -> Int -> IO (())
 mirror_impl this width = do
         pointFactory <- (PointFactory.getInstance)
-        let halfWidth = ((width `Data.Bits.shiftR` 1))
+        halfWidth <- jpure (((width `Data.Bits.shiftR` 1)))
         newBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        secondPoint <- newIORef (javaNull)
-        newX <- newIORef (0 :: Int)
-        point <- newIORef (javaNull)
+        secondPoint <- newIORef =<< jpure (javaNull)
+        newX <- newIORef =<< jpure (0 :: Int)
+        point <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size ((jget (this).pointBasicArrayList)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset secondPoint ((javaCast (jindex ((jget ((jget (this).pointBasicArrayList)).objectArray)) (index)) :: GPoint.GPoint))
@@ -236,6 +246,6 @@ getMatrix_super object_ = (getMatrix_impl (javaCast object_ :: BasicGraphicsPipe
 
 getMatrix_impl :: BasicGraphicsPipeline -> IO (BasicArrayList.BasicArrayList)
 getMatrix_impl this = do
-        pure ((jget (this).pointBasicArrayList))
+        jpure ((jget (this).pointBasicArrayList))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseInitInfoUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LicenseInitInfo -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data LicenseInitInfoUtil = LicenseInitInfoUtil
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq LicenseInitInfoUtil where
 instance JavaObjectClass LicenseInitInfoUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.LicenseInitInfoUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNITFILENAME" LicenseInitInfoUtil a where
+    jfieldOf object = object.iNITFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aBOUT" LicenseInitInfoUtil a where
+    jfieldOf object = object.aBOUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRIVACY_POLICY" LicenseInitInfoUtil a where
+    jfieldOf object = object.pRIVACY_POLICY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oFFICIAL_ALLBINARY_SERVICES_SERVER" LicenseInitInfoUtil a where
+    jfieldOf object = object.oFFICIAL_ALLBINARY_SERVICES_SERVER
 
 instance_ :: LicenseInitInfoUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +107,7 @@ initFields_ this = do
 
 getInstance :: IO (LicenseInitInfoUtil)
 getInstance = do
-        pure (LicenseInitInfoUtil.instance_)
+        jpure (LicenseInitInfoUtil.instance_)
 
 
 setFilePath :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -152,6 +169,6 @@ readAgain_impl this initializeCounter = do
         licenseInitInfo <- (LicenseInitInfo.new_)
         Control.Monad.void (LicenseInitInfo.clearServers licenseInitInfo)
         Control.Monad.void (LicenseInitInfo.addServer licenseInitInfo (jget (this).oFFICIAL_ALLBINARY_SERVICES_SERVER))
-        pure (licenseInitInfo)
+        jpure (licenseInitInfo)
 
 

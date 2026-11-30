@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module JavaHelpSetNotifier where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified HelpSet -- javax.help.HelpSet
 
+default (Int, Int64, Double)
+
 data JavaHelpSetNotifier = JavaHelpSetNotifier
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq JavaHelpSetNotifier where
 instance JavaObjectClass JavaHelpSetNotifier where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.help.JavaHelpSetNotifier"
 
 vector :: IORef (BasicArrayList.BasicArrayList)
 {-# NOINLINE vector #-}
@@ -90,20 +95,20 @@ init_ this = do
 
 get :: IO (BasicArrayList.BasicArrayList)
 get = do
-        pure ((jget JavaHelpSetNotifier.vector))
+        jpure ((jget JavaHelpSetNotifier.vector))
 
 
 isNotified :: HelpSet.HelpSet -> IO (Bool)
 isNotified helpSet = do
-        isNotified <- newIORef (False :: Bool)
+        isNotified <- newIORef =<< jpure (False :: Bool)
         url <- (HelpSet.getHelpSetURL helpSet)
         size <- (BasicArrayList.size ((jget JavaHelpSetNotifier.vector)))
         urlArray <- (BasicArrayList.toArray ((jget JavaHelpSetNotifier.vector)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let nextURL = (javaCast (jindex urlArray (i)) :: URL.URL)
+            nextURL <- jpure ((javaCast (jindex urlArray (i)) :: URL.URL))
             when ((Prelude.fromEnum (Prelude.compare (jio (URL.toString url)) (jio (URL.toString nextURL))) - 1) == 0) $ do
                 jset isNotified (True)
         Control.Monad.void (BasicArrayList.add ((jget JavaHelpSetNotifier.vector)) url)
-        pure ((jget isNotified))
+        jpure ((jget isNotified))
 
 

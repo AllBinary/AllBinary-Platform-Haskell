@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailConfigurationView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified UserEmailConfigurationInterface -- same package or java.lang
 import qualified UserEmailConfiguration -- same package or java.lang
 import qualified UserEmailConfigurationMapping -- same package or java.lang
 import qualified UserEmailConfigurationData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
 import qualified DomSearchHelper -- org.allbinary.data.tree.dom.DomSearchHelper
@@ -47,6 +50,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data UserEmailConfigurationView = UserEmailConfigurationView
@@ -68,6 +75,16 @@ instance Eq UserEmailConfigurationView where
 instance JavaObjectClass UserEmailConfigurationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.user.UserEmailConfigurationView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UserEmailConfigurationView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" UserEmailConfigurationView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (UserEmailConfigurationInterface.UserEmailConfigurationInterface)) => JavaFieldOf.JFieldOf "userEmailConfigurationInterface" UserEmailConfigurationView a where
+    jfieldOf object = object.userEmailConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,7 +109,6 @@ initFields_ :: UserEmailConfigurationView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.userEmailConfigurationInterface (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -118,7 +134,7 @@ new_1_overload1 node = do
 init_1_overload1 :: UserEmailConfigurationView -> Node.Node -> IO ()
 init_1_overload1 this node = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).cONSTRUCTOR) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         jset (this).userEmailConfigurationInterface ((javaCast (jio (UserEmailConfiguration.new_)) :: UserEmailConfigurationInterface.UserEmailConfigurationInterface))
         childNodeList <- (Node.getChildNodes node)
@@ -148,7 +164,7 @@ getEmailConfigurationInterface_super object_ = (getEmailConfigurationInterface_i
 
 getEmailConfigurationInterface_impl :: UserEmailConfigurationView -> IO (UserEmailConfigurationInterface.UserEmailConfigurationInterface)
 getEmailConfigurationInterface_impl this = do
-        pure ((jget (this).userEmailConfigurationInterface))
+        jpure ((jget (this).userEmailConfigurationInterface))
 
 
 -- throws Exception
@@ -162,11 +178,11 @@ toXmlNode_impl :: UserEmailConfigurationView -> Document.Document -> IO (Node.No
 toXmlNode_impl this document = do
         emailConfigurationMapping <- (UserEmailConfigurationMapping.new_1 (jget (this).userEmailConfigurationInterface))
         hashMap <- (UserEmailConfigurationMapping.toHashMap emailConfigurationMapping)
-        node <- (ModDomHelper.createNameValueNodes_3 document (UserEmailConfigurationData.nAME) hashMap)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (UserEmailConfigurationData.nAME) hashMap))
         userEmailConfigurationInterface <- (UserEmailConfigurationView.getEmailConfigurationInterface this)
         userEmailEventsConfigurationInterface <- (UserEmailConfigurationInterface.getUserEmailEventsConfigurationInterface userEmailConfigurationInterface)
         userEmailEventsConfigurationView <- (UserEmailEventsConfigurationView.new_1 userEmailEventsConfigurationInterface)
         Control.Monad.void (Node.appendChild node (jio (UserEmailEventsConfigurationView.toXmlNode userEmailEventsConfigurationView document)))
-        pure (node)
+        jpure (node)
 
 

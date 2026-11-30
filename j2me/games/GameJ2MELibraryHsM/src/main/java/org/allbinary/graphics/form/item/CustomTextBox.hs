@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.form.item
 module CustomTextBox (module CustomTextBox, module GameCommandCanvas) where
 
-import GameCommandCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, submit, submit_super, submit_impl, onEventRaw, onEventRaw_super, onEventRaw_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, paint, paint_super, paint_impl, paintXY, paintXY_super, paintXY_impl, getTextFieldItem, getTextFieldItem_super, getTextFieldItem_impl, textFieldItem, inputFactory)
+import GameCommandCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, submit, submit_super, submit_impl, onEventRaw, onEventRaw_super, onEventRaw_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, paint, paint_super, paint_impl, paintXY, paintXY_super, paintXY_impl, getTextFieldItem, getTextFieldItem_super, getTextFieldItem_impl, textFieldItem, inputFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,11 @@ import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified DisplayInfoSingleton -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -52,6 +59,8 @@ import qualified TextItemVisitor -- org.allbinary.graphics.form.item.validation.
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 -- implements RawKeyEventListener
 data CustomTextBox = CustomTextBox
@@ -73,6 +82,16 @@ instance Eq CustomTextBox where
 instance JavaObjectClass CustomTextBox where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.CustomTextBox"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameCommandCanvas.GameCommandCanvas) a => JavaFieldOf.JFieldOf n CustomTextBox a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ABTextFieldItem.ABTextFieldItem)) => JavaFieldOf.JFieldOf "textFieldItem" CustomTextBox a where
+    jfieldOf object = object.textFieldItem
+
+instance (a ~ (InputFactory.InputFactory)) => JavaFieldOf.JFieldOf "inputFactory" CustomTextBox a where
+    jfieldOf object = object.inputFactory
 
 newRecord_ :: IO CustomTextBox
 newRecord_ = do
@@ -97,7 +116,6 @@ newRecord_ = do
 
 initFields_ :: CustomTextBox -> IO ()
 initFields_ this = do
-    jset this.textFieldItem (javaNull)
     jset this.inputFactory =<< (InputFactory.getInstance)
     pure ()
 
@@ -139,7 +157,7 @@ onEventRaw_super object_ a1 a2 a3 = (onEventRaw_impl (javaCast object_ :: Custom
 
 onEventRaw_impl :: CustomTextBox -> Int -> Int -> Bool -> IO (())
 onEventRaw_impl this keyCode deviceId repeated = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.base.commonStrings)).sTART)))) keyCode))))) this "onEvent")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART)))) keyCode))))) this "onEvent")
         Control.Monad.void (CustomTextBox.keyPressedByDevice this keyCode deviceId)
         pure ()
 
@@ -188,10 +206,10 @@ keyPressedByDevice_super object_ a1 a2 = (keyPressedByDevice_impl (javaCast obje
 
 keyPressedByDevice_impl :: CustomTextBox -> Int -> Int -> IO (())
 keyPressedByDevice_impl this keyCode deviceId = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.gameInputStrings)).kEY_PRESSED) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).kEY_PRESSED) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) keyCode))))) this (jget ((jget (this).base.gameInputStrings)).kEY_PRESSED))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) keyCode))))) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).kEY_PRESSED))
             platformKeyFactory <- (PlatformKeyFactory.getInstance)
             input <- (InputFactory.getInstanceById ((jget (this).inputFactory)) keyCode)
             if (jio (PlatformKeyFactory.isSubmission platformKeyFactory input)) then do
@@ -220,9 +238,9 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: CustomTextBox)) a1
 
 paint_impl :: CustomTextBox -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (Graphics.setColor graphics (jget (this).base.backgroundColor))
-        Control.Monad.void (Graphics.fillRect graphics 0 0 (jio (DisplayInfoSingleton.getLastWidth ((jget (this).base.base.displayInfo)))) (jio (DisplayInfoSingleton.getLastHeight ((jget (this).base.base.displayInfo)))))
-        Control.Monad.void (Graphics.setColor graphics (jget (this).base.foregroundColor))
+        Control.Monad.void (Graphics.setColor graphics (jget (JavaFieldOf.jfieldOf @"backgroundColor" (this))))
+        Control.Monad.void (Graphics.fillRect graphics 0 0 (jio (DisplayInfoSingleton.getLastWidth ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))) (jio (DisplayInfoSingleton.getLastHeight ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))))
+        Control.Monad.void (Graphics.setColor graphics (jget (JavaFieldOf.jfieldOf @"foregroundColor" (this))))
         when (Prelude.not (jio (J2MEUtil.isJ2ME))) $ do
             Control.Monad.void (Graphics.drawString graphics (jio (GameCommandCanvas.getTitle this)) 8 1 0)
         Control.Monad.void (CustomTextBox.paintXY this graphics 8 ((jio (Font.getHeight ((jio (Graphics.getFont graphics))))) + 2))
@@ -250,6 +268,6 @@ getTextFieldItem_super object_ = (getTextFieldItem_impl (javaCast object_ :: Cus
 
 getTextFieldItem_impl :: CustomTextBox -> IO (ABTextFieldItem.ABTextFieldItem)
 getTextFieldItem_impl this = do
-        pure ((jget (this).textFieldItem))
+        jpure ((jget (this).textFieldItem))
 
 

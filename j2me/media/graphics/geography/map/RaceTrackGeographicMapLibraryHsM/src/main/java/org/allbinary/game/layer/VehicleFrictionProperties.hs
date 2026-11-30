@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module VehicleFrictionProperties (module VehicleFrictionProperties, module FrictionProperties) where
 
-import FrictionProperties hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTireFrictionNominator, getTireFrictionNominator_super, getTireFrictionNominator_impl, getBrakeFrictionNominator, getBrakeFrictionNominator_super, getBrakeFrictionNominator_impl, getAirFrictionNominator, getAirFrictionNominator_super, getAirFrictionNominator_impl, getCrashFrictionNominator, getCrashFrictionNominator_super, getCrashFrictionNominator_impl, tIRE_FRICTION_NOMINATOR, bRAKE_FRICTION_NOMINATOR, aIR_FRICTION_NOMINATOR, cRASH_FRICTION_NOMINATOR)
+import FrictionProperties hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTireFrictionNominator, getTireFrictionNominator_super, getTireFrictionNominator_impl, getBrakeFrictionNominator, getBrakeFrictionNominator_super, getBrakeFrictionNominator_impl, getAirFrictionNominator, getAirFrictionNominator_super, getAirFrictionNominator_impl, getCrashFrictionNominator, getCrashFrictionNominator_super, getCrashFrictionNominator_impl, tIRE_FRICTION_NOMINATOR, bRAKE_FRICTION_NOMINATOR, aIR_FRICTION_NOMINATOR, cRASH_FRICTION_NOMINATOR)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified FrictionProperties -- org.allbinary.game.physics.FrictionProperties
 import qualified FrictionData -- org.allbinary.game.physics.friction.FrictionData
+
+default (Int, Int64, Double)
 
 data VehicleFrictionProperties = VehicleFrictionProperties
     { header_ :: JavaHeader
@@ -56,6 +60,22 @@ instance Eq VehicleFrictionProperties where
 instance JavaObjectClass VehicleFrictionProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.VehicleFrictionProperties"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (FrictionProperties.FrictionProperties) a => JavaFieldOf.JFieldOf n VehicleFrictionProperties a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tIRE_FRICTION_NOMINATOR" VehicleFrictionProperties a where
+    jfieldOf object = object.tIRE_FRICTION_NOMINATOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bRAKE_FRICTION_NOMINATOR" VehicleFrictionProperties a where
+    jfieldOf object = object.bRAKE_FRICTION_NOMINATOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "aIR_FRICTION_NOMINATOR" VehicleFrictionProperties a where
+    jfieldOf object = object.aIR_FRICTION_NOMINATOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cRASH_FRICTION_NOMINATOR" VehicleFrictionProperties a where
+    jfieldOf object = object.cRASH_FRICTION_NOMINATOR
 
 newRecord_ :: IO VehicleFrictionProperties
 newRecord_ = do
@@ -75,10 +95,6 @@ newRecord_ = do
 
 initFields_ :: VehicleFrictionProperties -> IO ()
 initFields_ this = do
-    jset this.tIRE_FRICTION_NOMINATOR (0)
-    jset this.bRAKE_FRICTION_NOMINATOR (0)
-    jset this.aIR_FRICTION_NOMINATOR (0)
-    jset this.cRASH_FRICTION_NOMINATOR (0)
     pure ()
 
 new_4 :: Int -> Int -> Int -> Int -> IO VehicleFrictionProperties
@@ -106,7 +122,7 @@ getTireFrictionNominator_super object_ = (getTireFrictionNominator_impl (javaCas
 
 getTireFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getTireFrictionNominator_impl this = do
-        pure ((jget (this).tIRE_FRICTION_NOMINATOR))
+        jpure ((jget (this).tIRE_FRICTION_NOMINATOR))
 
 
 getBrakeFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -117,7 +133,7 @@ getBrakeFrictionNominator_super object_ = (getBrakeFrictionNominator_impl (javaC
 
 getBrakeFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getBrakeFrictionNominator_impl this = do
-        pure ((jget (this).bRAKE_FRICTION_NOMINATOR))
+        jpure ((jget (this).bRAKE_FRICTION_NOMINATOR))
 
 
 getAirFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -128,7 +144,7 @@ getAirFrictionNominator_super object_ = (getAirFrictionNominator_impl (javaCast 
 
 getAirFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getAirFrictionNominator_impl this = do
-        pure ((jget (this).aIR_FRICTION_NOMINATOR))
+        jpure ((jget (this).aIR_FRICTION_NOMINATOR))
 
 
 getCrashFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -139,6 +155,6 @@ getCrashFrictionNominator_super object_ = (getCrashFrictionNominator_impl (javaC
 
 getCrashFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getCrashFrictionNominator_impl this = do
-        pure ((jget (this).cRASH_FRICTION_NOMINATOR))
+        jpure ((jget (this).cRASH_FRICTION_NOMINATOR))
 
 

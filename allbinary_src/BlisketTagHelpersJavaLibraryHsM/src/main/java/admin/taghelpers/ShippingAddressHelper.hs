@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module ShippingAddressHelper (module ShippingAddressHelper, module BasicTable) where
 
-import BasicTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAddressForm, getAddressForm_super, getAddressForm_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, insert, insert_super, insert_impl, update, update_super, update_impl, setToBillingAddress, setToBillingAddress_super, setToBillingAddress_impl, delete, delete_super, delete_impl, set, set_super, set_impl, logUtil, stringUtil, weblisketSession, request, userName, streetAddress, portion)
+import BasicTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAddressForm, getAddressForm_super, getAddressForm_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, insert, insert_super, insert_impl, update, update_super, update_impl, setToBillingAddress, setToBillingAddress_super, setToBillingAddress_impl, delete, delete_super, delete_impl, set, set_super, set_impl, logUtil, stringUtil, weblisketSession, request, userName, streetAddress, portion)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,9 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified StreetAddressesEntity -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified PageContext -- javax.servlet.jsp.PageContext
@@ -47,7 +52,11 @@ import qualified WeblisketSessionData -- org.allbinary.logic.communication.http.
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbSqlTableUtil -- org.allbinary.logic.communication.sql.AbSqlTableUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified BasicTable
+
+default (Int, Int64, Double)
 
 data ShippingAddressHelper = ShippingAddressHelper
     { header_ :: JavaHeader
@@ -73,6 +82,31 @@ instance Eq ShippingAddressHelper where
 instance JavaObjectClass ShippingAddressHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.ShippingAddressHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicTable.BasicTable) a => JavaFieldOf.JFieldOf n ShippingAddressHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ShippingAddressHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" ShippingAddressHelper a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" ShippingAddressHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" ShippingAddressHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" ShippingAddressHelper a where
+    jfieldOf object = object.userName
+
+instance (a ~ (StreetAddress.StreetAddress)) => JavaFieldOf.JFieldOf "streetAddress" ShippingAddressHelper a where
+    jfieldOf object = object.streetAddress
+
+instance (a ~ (Portion.Portion)) => JavaFieldOf.JFieldOf "portion" ShippingAddressHelper a where
+    jfieldOf object = object.portion
 
 newRecord_ :: IO ShippingAddressHelper
 newRecord_ = do
@@ -103,11 +137,6 @@ initFields_ :: ShippingAddressHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.stringUtil =<< (StringUtil.getInstance)
-    jset this.weblisketSession (javaNull)
-    jset this.request (javaNull)
-    jset this.userName ("")
-    jset this.streetAddress (javaNull)
-    jset this.portion (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO ShippingAddressHelper
@@ -155,16 +184,17 @@ drop_super object_ = (drop_impl (javaCast object_ :: ShippingAddressHelper))
 
 drop_impl :: ShippingAddressHelper -> IO (String)
 drop_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to drop Admin table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).dROP) e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to drop Admin table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).dROP) e)
+            javaReturn (error)
             ) $ do
             success <- (ShippingAddressesEntity.drop ((jio (ShippingAddressesEntity.new_1 (jget ((jget (this).stringUtil)).eMPTY_STRING)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this (jget ((jget (this).base.commonStrings)).dROP))
-            pure (success)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).dROP))
+            javaReturn (success)
 
 
 create :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -175,16 +205,17 @@ create_super object_ = (create_impl (javaCast object_ :: ShippingAddressHelper))
 
 create_impl :: ShippingAddressHelper -> IO (String)
 create_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to create user table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "create()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to create user table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "create()" e)
+            javaReturn (error)
             ) $ do
             success <- (ShippingAddressesEntity.createTable ((jio (ShippingAddressesEntity.new_1 (jget ((jget (this).stringUtil)).eMPTY_STRING)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "create()")
-            pure (success)
+            javaReturn (success)
 
 
 restore :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -195,17 +226,18 @@ restore_super object_ = (restore_impl (javaCast object_ :: ShippingAddressHelper
 
 restore_impl :: ShippingAddressHelper -> IO (String)
 restore_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to restore backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "restore()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to restore backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "restore()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Restore Successful"
+            success <- jpure ("Restore Successful")
             result <- (AbSqlTableUtil.restoreTable ((jio (AbSqlTableUtil.getInstance))) (javaCast (jio (ShippingAddressesEntity.new_1 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)))) (jget this.portion))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "restore()")
-            pure (result)
+            javaReturn (result)
 
 
 backup :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -216,17 +248,18 @@ backup_super object_ = (backup_impl (javaCast object_ :: ShippingAddressHelper))
 
 backup_impl :: ShippingAddressHelper -> IO (String)
 backup_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to make backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "backup()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to make backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "backup()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Backup Successful"
+            success <- jpure ("Backup Successful")
             result <- (AbSqlTableUtil.backupTable ((jio (AbSqlTableUtil.getInstance))) (javaCast (jio (ShippingAddressesEntity.new_1 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "backup()")
-            pure (result)
+            javaReturn (result)
 
 
 insert :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -237,17 +270,18 @@ insert_super object_ = (insert_impl (javaCast object_ :: ShippingAddressHelper))
 
 insert_impl :: ShippingAddressHelper -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to add Shipping streetAddress"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "insert" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to add Shipping streetAddress")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "insert" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Added Shipping Address"
-            Control.Monad.void (ShippingAddressesEntityFactory.add ((jio (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jget (this).streetAddress))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully Added Shipping Address")
+            Control.Monad.void (ShippingAddressesEntityFactory.add ((jio (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jget (this).streetAddress))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "insert")
-            pure (success)
+            javaReturn (success)
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -258,17 +292,18 @@ update_super object_ = (update_impl (javaCast object_ :: ShippingAddressHelper))
 
 update_impl :: ShippingAddressHelper -> IO (String)
 update_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed update of a Users Shipping Address Table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "update" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed update of a Users Shipping Address Table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "update" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Updated Shipping Address"
-            Control.Monad.void (ShippingAddressesEntityFactory.update ((jio (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jget (this).streetAddress))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully Updated Shipping Address")
+            Control.Monad.void (ShippingAddressesEntityFactory.update ((jio (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jget (this).streetAddress))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Successfull update of a Users Shipping Address table" this "update()")
-            pure (success)
+            javaReturn (success)
 
 
 setToBillingAddress :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -280,18 +315,18 @@ setToBillingAddress_super object_ = (setToBillingAddress_impl (javaCast object_ 
 setToBillingAddress_impl :: ShippingAddressHelper -> IO (String)
 setToBillingAddress_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed Setting Shipping address to Billing Address"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "setToBillingAddress()" e)
-            pure (error)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed Setting Shipping address to Billing Address")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "setToBillingAddress()" e)
+            javaReturn (error)
             ) $ do
-            streetAddress <- (BillingAddressesEntityFactory.getDefault ((jio (BillingAddressesEntityFactory.getInstance_1 ((jio (BillingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))))
+            streetAddress <- (BillingAddressesEntityFactory.getDefault ((jio (BillingAddressesEntityFactory.getInstance_j1 ((jio (BillingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))))
             if (streetAddress /= javaNull) then do
-                Control.Monad.void (ShippingAddressesEntityFactory.add ((jio (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) streetAddress)
+                Control.Monad.void (ShippingAddressesEntityFactory.add ((jio (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) streetAddress)
             else do
                 javaReturn ("No Billing Address")
-            pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 delete :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -302,17 +337,18 @@ delete_super object_ = (delete_impl (javaCast object_ :: ShippingAddressHelper))
 
 delete_impl :: ShippingAddressHelper -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to remove Shipping Address"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "remove()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to remove Shipping Address")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "remove()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Removed Shipping Address"
-            Control.Monad.void (ShippingAddressesEntityFactory.remove ((jio (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jio (jparseInt (jio (StreetAddress.getId ((jget (this).streetAddress)))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully Removed Shipping Address")
+            Control.Monad.void (ShippingAddressesEntityFactory.remove ((jio (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jio (jparseInt (jio (StreetAddress.getId ((jget (this).streetAddress)))))))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "remove()")
-            pure (success)
+            javaReturn (success)
 
 
 set :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -323,16 +359,17 @@ set_super object_ = (set_impl (javaCast object_ :: ShippingAddressHelper))
 
 set_impl :: ShippingAddressHelper -> IO (String)
 set_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to set Shipping Address"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "set()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to set Shipping Address")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "set()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Set Shipping Address"
-            Control.Monad.void (ShippingAddressesEntityFactory.setDefault ((jio (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jio (StreetAddress.getId ((jget (this).streetAddress)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully Set Shipping Address")
+            Control.Monad.void (ShippingAddressesEntityFactory.setDefault ((jio (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession))))))) (jio (StreetAddress.getId ((jget (this).streetAddress)))))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "set()")
-            pure (success)
+            javaReturn (success)
 
 

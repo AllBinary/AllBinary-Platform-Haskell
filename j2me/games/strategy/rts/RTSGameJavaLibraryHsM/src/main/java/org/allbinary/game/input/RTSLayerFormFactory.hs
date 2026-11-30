@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RTSLayerFormFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified RTSLayer -- org.allbinary.game.layer.RTSLayer
 import qualified ScrollSelectionForm -- org.allbinary.graphics.form.ScrollSelectionForm
 import qualified RTSLayerFormFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements RTSLayerFormFactoryInterface
 data RTSLayerFormFactory = RTSLayerFormFactory
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq RTSLayerFormFactory where
 instance JavaObjectClass RTSLayerFormFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.RTSLayerFormFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

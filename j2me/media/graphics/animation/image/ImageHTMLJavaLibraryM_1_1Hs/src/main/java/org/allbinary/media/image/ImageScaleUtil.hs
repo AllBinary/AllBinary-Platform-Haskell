@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified PlaynMutableImage -- org.microemu.device.playn.PlaynMutableImag
 import qualified CanvasImage -- playn.core.CanvasImage
 import qualified CanvasSurface -- playn.core.CanvasSurface
 
+default (Int, Int64, Double)
+
 data ImageScaleUtil = ImageScaleUtil
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq ImageScaleUtil where
 instance JavaObjectClass ImageScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageScaleUtil"
 
 instance_ :: ImageScaleUtil
 {-# NOINLINE instance_ #-}
@@ -84,7 +89,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageScaleUtil)
 getInstance = do
-        pure (ImageScaleUtil.instance_)
+        jpure (ImageScaleUtil.instance_)
 
 new_ :: IO ImageScaleUtil
 new_ = do
@@ -108,7 +113,7 @@ createImage2_super object_ a1 a2 a3 a4 a5 a6 a7 = (createImage2_impl (javaCast o
 
 createImage2_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> IO (Image.Image)
 createImage2_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached = do
-        (ImageScaleUtil.createImage3 this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached True)
+        (ImageScaleUtil.createImage3 this imageCache originalImage (scaleNominatorX) (scaleDenominatorX) (scaleNominatorY) (scaleDenominatorY) cached True)
 
 
 -- throws Exception
@@ -120,9 +125,9 @@ createImage3_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (createImage3_impl (javaCas
 
 createImage3_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> Bool -> IO (Image.Image)
 createImage3_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached mutable = do
-        let scaleX = (scaleNominatorX / scaleDenominatorX)
-        let scaleY = (scaleNominatorY / scaleDenominatorY)
-        (ImageScaleUtil.createImage this imageCache originalImage scaleX scaleY cached)
+        scaleX <- jpure ((scaleNominatorX / scaleDenominatorX))
+        scaleY <- jpure ((scaleNominatorY / scaleDenominatorY))
+        (ImageScaleUtil.createImage this imageCache originalImage (scaleX) (scaleY) cached)
 
 
 -- throws Exception
@@ -134,7 +139,7 @@ createImage_super object_ a1 a2 a3 a4 a5 = (createImage_impl (javaCast object_ :
 
 createImage_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Bool -> IO (Image.Image)
 createImage_impl this imageCache originalImage scaleX scaleY cached = do
-        (ImageScaleUtil.createImageInternal this originalImage scaleX scaleY)
+        (ImageScaleUtil.createImageInternal this originalImage (scaleX) (scaleY))
 
 
 -- throws Exception
@@ -149,15 +154,15 @@ createImageInternal_impl this originalImage scaleX scaleY = do
     javaCatchReturn $ do
         image <- (ImageCreationUtil.createImageWH ((jio (ImageCreationUtil.getInstance))) (Prelude.truncate (((Prelude.fromIntegral (jio (Image.getWidth originalImage))) * scaleX))) (Prelude.truncate (((Prelude.fromIntegral (jio (Image.getHeight originalImage))) * scaleY))))
         if (jio (Image.isMutable image)) then do
-            originalPlayNImage <- newIORef (javaNull)
+            originalPlayNImage <- newIORef =<< jpure (javaNull)
             if (jio (Image.isMutable originalImage)) then do
-                let originalHTMLImage = (javaCast originalImage :: PlaynMutableImage.PlaynMutableImage)
-                jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: Image.Image))
+                originalHTMLImage <- jpure ((javaCast originalImage :: PlaynMutableImage.PlaynMutableImage))
+                jset originalPlayNImage ((javaCast (jio (PlaynMutableImage.getImage originalHTMLImage)) :: Image.Image))
             else do
-                let originalHTMLImage = (javaCast originalImage :: PlaynImmutableImage.PlaynImmutableImage)
+                originalHTMLImage <- jpure ((javaCast originalImage :: PlaynImmutableImage.PlaynImmutableImage))
                 jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: Image.Image))
-            let htmlImage = (javaCast image :: PlaynMutableImage.PlaynMutableImage)
-            let canvasImage = (javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: CanvasImage.CanvasImage)
+            htmlImage <- jpure ((javaCast image :: PlaynMutableImage.PlaynMutableImage))
+            canvasImage <- jpure ((javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: CanvasImage.CanvasImage))
             canvasSurface <- (PlaynMutableImage.getCanvasSurface htmlImage canvasImage)
             Control.Monad.void (CanvasSurface.drawImage canvasSurface (jget originalPlayNImage) 0 0 (jio (Image.getWidth image)) (jio (Image.getHeight image)) 0 0 (jio (Image.getWidth originalImage)) (jio (Image.getHeight originalImage)))
             javaReturn (image)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerBounds where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 
+default (Int, Int64, Double)
+
 -- implements BoundsChangeEventListener
 data LayerBounds = LayerBounds
     { header_ :: JavaHeader
@@ -59,6 +63,13 @@ instance Eq LayerBounds where
 instance JavaObjectClass LayerBounds where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.bounds.LayerBounds"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LayerBounds a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rectangle" LayerBounds a where
+    jfieldOf object = object.rectangle
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +94,6 @@ newRecord_ = do
 initFields_ :: LayerBounds -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.rectangle (javaNull)
     pure ()
 
 new_1 :: Rectangle.Rectangle -> IO LayerBounds
@@ -107,7 +117,7 @@ getRectangleP_super object_ = (getRectangleP_impl (javaCast object_ :: LayerBoun
 
 getRectangleP_impl :: LayerBounds -> IO (Rectangle.Rectangle)
 getRectangleP_impl this = do
-        pure ((jget (this).rectangle))
+        jpure ((jget (this).rectangle))
 
 
 visit :: (JavaObjectClass this_) => this_ -> BoundsVisitorInterface.BoundsVisitorInterface -> IO (())

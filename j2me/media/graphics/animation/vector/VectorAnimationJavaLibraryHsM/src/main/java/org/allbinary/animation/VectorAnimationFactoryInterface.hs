@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VectorAnimationFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified VectorAnimation -- same package or java.lang
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data VectorAnimationFactoryInterface = VectorAnimationFactoryInterface
@@ -51,6 +55,7 @@ instance Eq VectorAnimationFactoryInterface where
 instance JavaObjectClass VectorAnimationFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.VectorAnimationFactoryInterface"
 
 fromHeader_ :: JavaHeader -> VectorAnimationFactoryInterface
 fromHeader_ header = VectorAnimationFactoryInterface header

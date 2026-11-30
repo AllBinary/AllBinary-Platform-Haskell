@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module BasicTouchButtonsBuilder (module BasicTouchButtonsBuilder, module BaseTouchInput) where
 
-import BaseTouchInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getList, getList_super, getList_impl, logUtil)
+import BaseTouchInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getList, getList_super, getList_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified BaseTouchInput
 
+default (Int, Int64, Double)
+
 data BasicTouchButtonsBuilder = BasicTouchButtonsBuilder
     { header_ :: JavaHeader
     , base :: BaseTouchInput.BaseTouchInput
@@ -66,6 +70,13 @@ instance Eq BasicTouchButtonsBuilder where
 instance JavaObjectClass BasicTouchButtonsBuilder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.BasicTouchButtonsBuilder"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseTouchInput.BaseTouchInput) a => JavaFieldOf.JFieldOf n BasicTouchButtonsBuilder a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicTouchButtonsBuilder a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO BasicTouchButtonsBuilder
 newRecord_ = do
@@ -102,11 +113,12 @@ getList_super object_ = (getList_impl (javaCast object_ :: BasicTouchButtonsBuil
 
 getList_impl :: BasicTouchButtonsBuilder -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).gET_LIST) e)
-            (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET_LIST) e)
+            javaReturn =<< (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
             list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             commonButtons <- (CommonButtons.getInstance)
             touchButtonLocationHelper <- (TouchButtonLocationHelper.new_)
@@ -119,6 +131,6 @@ getList_impl this = do
             Control.Monad.void (BasicArrayList.add list lEFT)
             Control.Monad.void (BasicArrayList.add list rIGHT)
             Control.Monad.void (BasicArrayList.add list dOWN)
-            pure (list)
+            javaReturn (list)
 
 

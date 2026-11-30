@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.layer.drop
 module PlacedLayerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 
+default (Int, Int64, Double)
+
 data PlacedLayerFactory = PlacedLayerFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -42,6 +46,13 @@ instance Eq PlacedLayerFactory where
 instance JavaObjectClass PlacedLayerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.drop.PlacedLayerFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" PlacedLayerFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" PlacedLayerFactory a where
+    jfieldOf object = object.basicArrayListUtil
 
 instance_ :: PlacedLayerFactory
 {-# NOINLINE instance_ #-}
@@ -99,7 +110,7 @@ clear_impl this = do
 
 getInstance :: IO (PlacedLayerFactory)
 getInstance = do
-        pure (PlacedLayerFactory.instance_)
+        jpure (PlacedLayerFactory.instance_)
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -121,7 +132,7 @@ getRandomInstance_super object_ = (getRandomInstance_impl (javaCast object_ :: P
 
 getRandomInstance_impl :: PlacedLayerFactory -> IO (AllBinaryLayerFactoryInterface.AllBinaryLayerFactoryInterface)
 getRandomInstance_impl this = do
-        pure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).list))) :: AllBinaryLayerFactoryInterface.AllBinaryLayerFactoryInterface))
+        jpure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).list))) :: AllBinaryLayerFactoryInterface.AllBinaryLayerFactoryInterface))
 
 
 add :: (JavaObjectClass this_) => this_ -> AllBinaryLayerFactoryInterface.AllBinaryLayerFactoryInterface -> IO (())

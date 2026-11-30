@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Image -- javax.microedition.lcdui.Image
 import qualified NullImage -- javax.microedition.lcdui.NullImage
 import qualified CellPosition -- org.allbinary.graphics.CellPosition
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data RaceTrackData = RaceTrackData
     { header_ :: JavaHeader
@@ -63,6 +67,40 @@ instance Eq RaceTrackData where
 instance JavaObjectClass RaceTrackData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackData"
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "tileSetImage" RaceTrackData a where
+    jfieldOf object = object.tileSetImage
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "miniTileSetImage" RaceTrackData a where
+    jfieldOf object = object.miniTileSetImage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cellWidth" RaceTrackData a where
+    jfieldOf object = object.cellWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cellHeight" RaceTrackData a where
+    jfieldOf object = object.cellHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "miniCellWidth" RaceTrackData a where
+    jfieldOf object = object.miniCellWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "miniCellHeight" RaceTrackData a where
+    jfieldOf object = object.miniCellHeight
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "mapArray" RaceTrackData a where
+    jfieldOf object = object.mapArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "cellTypeIdToGeographicMapCellTypeArray" RaceTrackData a where
+    jfieldOf object = object.cellTypeIdToGeographicMapCellTypeArray
+
+instance (a ~ (JavaArray (CellPosition.CellPosition))) => JavaFieldOf.JFieldOf "nO_OVER_PASSES_ARRAY" RaceTrackData a where
+    jfieldOf object = object.nO_OVER_PASSES_ARRAY
+
+instance (a ~ (JavaArray (CellPosition.CellPosition))) => JavaFieldOf.JFieldOf "overPassGeographicMapCellPositionArray" RaceTrackData a where
+    jfieldOf object = object.overPassGeographicMapCellPositionArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" RaceTrackData a where
+    jfieldOf object = object.id
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -120,7 +158,6 @@ initFields_ this = do
     jset this.cellTypeIdToGeographicMapCellTypeArray ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY))
     jset this.nO_OVER_PASSES_ARRAY ((jnewArray (0) javaNull))
     jset this.overPassGeographicMapCellPositionArray ((jget (this).nO_OVER_PASSES_ARRAY))
-    jset this.id (javaNull)
     pure ()
 
 new_7 :: Int -> Int -> Int -> Int -> Int -> JavaArray (Int) -> JavaArray (JavaArray (Int)) -> IO RaceTrackData
@@ -162,7 +199,7 @@ getMapArray_super object_ = (getMapArray_impl (javaCast object_ :: RaceTrackData
 
 getMapArray_impl :: RaceTrackData -> IO (JavaArray (JavaArray (Int)))
 getMapArray_impl this = do
-        pure ((jget (this).mapArray))
+        jpure ((jget (this).mapArray))
 
 
 setCellTypeIdToGeographicMapCellTypeArray :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -185,7 +222,7 @@ getCellTypeIdToGeographicMapCellTypeArray_super object_ = (getCellTypeIdToGeogra
 
 getCellTypeIdToGeographicMapCellTypeArray_impl :: RaceTrackData -> IO (JavaArray (Int))
 getCellTypeIdToGeographicMapCellTypeArray_impl this = do
-        pure ((jget (this).cellTypeIdToGeographicMapCellTypeArray))
+        jpure ((jget (this).cellTypeIdToGeographicMapCellTypeArray))
 
 
 setCellWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -208,7 +245,7 @@ getCellWidth_super object_ = (getCellWidth_impl (javaCast object_ :: RaceTrackDa
 
 getCellWidth_impl :: RaceTrackData -> IO (Int)
 getCellWidth_impl this = do
-        pure ((jget (this).cellWidth))
+        jpure ((jget (this).cellWidth))
 
 
 setCellHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -231,7 +268,7 @@ getCellHeight_super object_ = (getCellHeight_impl (javaCast object_ :: RaceTrack
 
 getCellHeight_impl :: RaceTrackData -> IO (Int)
 getCellHeight_impl this = do
-        pure ((jget (this).cellHeight))
+        jpure ((jget (this).cellHeight))
 
 
 getOverPassGeographicMapCellPositionArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (CellPosition.CellPosition))
@@ -242,7 +279,7 @@ getOverPassGeographicMapCellPositionArray_super object_ = (getOverPassGeographic
 
 getOverPassGeographicMapCellPositionArray_impl :: RaceTrackData -> IO (JavaArray (CellPosition.CellPosition))
 getOverPassGeographicMapCellPositionArray_impl this = do
-        pure ((jget (this).overPassGeographicMapCellPositionArray))
+        jpure ((jget (this).overPassGeographicMapCellPositionArray))
 
 
 setOverPassGeographicMapCellPositionArray :: (JavaObjectClass this_) => this_ -> JavaArray (CellPosition.CellPosition) -> IO (())
@@ -265,7 +302,7 @@ getTileSetImage_super object_ = (getTileSetImage_impl (javaCast object_ :: RaceT
 
 getTileSetImage_impl :: RaceTrackData -> IO (Image.Image)
 getTileSetImage_impl this = do
-        pure ((jget (this).tileSetImage))
+        jpure ((jget (this).tileSetImage))
 
 
 setTileSetImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (())
@@ -288,7 +325,7 @@ getMiniTileSetImage_super object_ = (getMiniTileSetImage_impl (javaCast object_ 
 
 getMiniTileSetImage_impl :: RaceTrackData -> IO (Image.Image)
 getMiniTileSetImage_impl this = do
-        pure ((jget (this).miniTileSetImage))
+        jpure ((jget (this).miniTileSetImage))
 
 
 setMiniTileSetImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (())
@@ -311,7 +348,7 @@ getMiniCellWidth_super object_ = (getMiniCellWidth_impl (javaCast object_ :: Rac
 
 getMiniCellWidth_impl :: RaceTrackData -> IO (Int)
 getMiniCellWidth_impl this = do
-        pure ((jget (this).miniCellWidth))
+        jpure ((jget (this).miniCellWidth))
 
 
 setMiniCellWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -334,7 +371,7 @@ getMiniCellHeight_super object_ = (getMiniCellHeight_impl (javaCast object_ :: R
 
 getMiniCellHeight_impl :: RaceTrackData -> IO (Int)
 getMiniCellHeight_impl this = do
-        pure ((jget (this).miniCellHeight))
+        jpure ((jget (this).miniCellHeight))
 
 
 setMiniCellHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -369,6 +406,6 @@ getId_super object_ = (getId_impl (javaCast object_ :: RaceTrackData))
 
 getId_impl :: RaceTrackData -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 

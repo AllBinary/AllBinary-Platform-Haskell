@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicHudFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BasicHudFactory = BasicHudFactory
     { header_ :: JavaHeader
@@ -58,6 +62,37 @@ instance Eq BasicHudFactory where
 instance JavaObjectClass BasicHudFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.graphics.hud.BasicHudFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dIRECTION_EXCEPTION" BasicHudFactory a where
+    jfieldOf object = object.dIRECTION_EXCEPTION
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vERTICAL" BasicHudFactory a where
+    jfieldOf object = object.vERTICAL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "hORIZONTAL" BasicHudFactory a where
+    jfieldOf object = object.hORIZONTAL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bOTTOMLEFT" BasicHudFactory a where
+    jfieldOf object = object.bOTTOMLEFT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bOTTOMRIGHT" BasicHudFactory a where
+    jfieldOf object = object.bOTTOMRIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tOPLEFT" BasicHudFactory a where
+    jfieldOf object = object.tOPLEFT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tOPRIGHT" BasicHudFactory a where
+    jfieldOf object = object.tOPRIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bOTTOMCENTER" BasicHudFactory a where
+    jfieldOf object = object.bOTTOMCENTER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tOPCENTER" BasicHudFactory a where
+    jfieldOf object = object.tOPCENTER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "aBSOLUTE" BasicHudFactory a where
+    jfieldOf object = object.aBSOLUTE
 
 instance_ :: BasicHudFactory
 {-# NOINLINE instance_ #-}
@@ -103,7 +138,7 @@ initFields_ this = do
 
 getInstance :: IO (BasicHudFactory)
 getInstance = do
-        pure (BasicHudFactory.instance_)
+        jpure (BasicHudFactory.instance_)
 
 new_ :: IO BasicHudFactory
 new_ = do

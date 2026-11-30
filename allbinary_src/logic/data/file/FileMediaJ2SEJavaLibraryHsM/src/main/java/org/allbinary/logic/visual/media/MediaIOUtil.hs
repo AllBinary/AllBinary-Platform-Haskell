@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.visual.media
 module MediaIOUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageIO -- javax.imageio.ImageIO
+
+default (Int, Int64, Double)
 
 data MediaIOUtil = MediaIOUtil
     { header_ :: JavaHeader
@@ -37,6 +41,7 @@ instance Eq MediaIOUtil where
 instance JavaObjectClass MediaIOUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.media.MediaIOUtil"
 
 instance_ :: MediaIOUtil
 {-# NOINLINE instance_ #-}
@@ -74,7 +79,7 @@ init_ this = do
 
 getInstance :: IO (MediaIOUtil)
 getInstance = do
-        pure (MediaIOUtil.instance_)
+        jpure (MediaIOUtil.instance_)
 
 
 getReaderFormatNames :: (JavaObjectClass this_) => this_ -> IO (JavaArray (String))

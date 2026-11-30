@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.admin.workflow
 module EditValidationView (module EditValidationView, module WorkFlowView) where
 
-import WorkFlowView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, workFlowName)
+import WorkFlowView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, workFlowName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,10 +34,12 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified PageContext -- same package or java.lang
 import qualified WorkFlowEntity -- same package or java.lang
 import qualified HttpStoreComponentView -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified WorkFlowEntityFactory -- org.allbinary.data.tables.workflow.WorkFlowEntityFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ValidationComponentInterface -- org.allbinary.logic.control.validate.ValidationComponentInterface
@@ -45,7 +49,11 @@ import qualified TransformInfoHttpInterface -- org.allbinary.logic.visual.transf
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified WorkFlowView
+
+default (Int, Int64, Double)
 
 -- implements ValidationComponentInterface
 data EditValidationView = EditValidationView
@@ -67,6 +75,16 @@ instance Eq EditValidationView where
 instance JavaObjectClass EditValidationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.workflow.EditValidationView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WorkFlowView.WorkFlowView) a => JavaFieldOf.JFieldOf n EditValidationView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" EditValidationView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "workFlowName" EditValidationView a where
+    jfieldOf object = object.workFlowName
 
 newRecord_ :: IO EditValidationView
 newRecord_ = do
@@ -87,7 +105,6 @@ newRecord_ = do
 initFields_ :: EditValidationView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.workFlowName (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO EditValidationView
@@ -101,7 +118,7 @@ init_1 this transformInfoInterface = do
         WorkFlowView.init_1 this.base (transformInfoInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        let httpTransformInfoInterface = (javaCast (jio (EditValidationView.getTransformInfoInterface this)) :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+        httpTransformInfoInterface <- jpure ((javaCast (jio (EditValidationView.getTransformInfoInterface this)) :: TransformInfoHttpInterface.TransformInfoHttpInterface))
         assignedValue <- (PageContext.getParameter ((jio (PageContext.getRequest ((jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)))))) (jget ((jio (WorkFlowData.getInstance))).nAME))
         jset (this).workFlowName (assignedValue)
         pure ()
@@ -116,18 +133,18 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: EditValidationView))
 isValid_impl :: EditValidationView -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (this).base.base.commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
             when ((jget (this).workFlowName) == javaNull) $ do
                 javaReturn (False)
-            when ((jio (WorkFlowEntity.get ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) (jget (this).workFlowName) (jio (TransformInfoInterface.getStoreName ((jio (EditValidationView.getTransformInfoInterface this))))))) == javaNull) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when ((jio (WorkFlowEntity.get_j2 ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) (jget (this).workFlowName) (jio (TransformInfoInterface.getStoreName ((jio (EditValidationView.getTransformInfoInterface this))))))) == javaNull) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "WorkFlow does not exist." this (jget ((jget (this).base.base.commonStrings)).iS_VALID))
                 javaReturn (False)
-            pure (True)
+            javaReturn (True)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -138,19 +155,20 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: EditVal
 
 validationInfo_impl :: EditValidationView -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             when ((jget (this).workFlowName) == javaNull) $ do
                 Control.Monad.void (StringMaker.append stringBuffer "WorkFlow name is invalid<br />")
-            when ((jio (WorkFlowEntity.get ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) (jget (this).workFlowName) (jio (TransformInfoInterface.getStoreName ((jio (EditValidationView.getTransformInfoInterface this))))))) == javaNull) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when ((jio (WorkFlowEntity.get_j2 ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) (jget (this).workFlowName) (jio (TransformInfoInterface.getStoreName ((jio (EditValidationView.getTransformInfoInterface this))))))) == javaNull) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "WorkFlow does not exist." this "validationInfo()")
                 Control.Monad.void (StringMaker.append stringBuffer "WorkFlow does not exist<br />")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -161,7 +179,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: EditValidationView -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -172,7 +190,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: EditValidationView -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.event
 module UpGameKeyEventHandlerBase (module UpGameKeyEventHandlerBase, module BasicEventHandler) where
 
-import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addListener, addListener_super, addListener_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListenerSingleThreaded, removeListenerSingleThreaded_super, removeListenerSingleThreaded_impl, removeListener, removeListener_super, removeListener_impl, fireEvent, fireEvent_super, fireEvent_impl, process, process_super, process_impl, toString, toString_super, toString_impl, list, tOTAL_LISTENERS, lISTENER_LABEL)
+import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addListener, addListener_super, addListener_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListenerSingleThreaded, removeListenerSingleThreaded_super, removeListenerSingleThreaded_impl, removeListener, removeListener_super, removeListener_impl, fireEvent, fireEvent_super, fireEvent_impl, process, process_super, process_impl, toString, toString_super, toString_impl, list, tOTAL_LISTENERS, lISTENER_LABEL)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified GameKeyEvent -- same package or java.lang
 import qualified UpGameKeyEventListenerInterface -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified PlayerGameInput -- org.allbinary.game.input.PlayerGameInput
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
@@ -44,6 +47,8 @@ import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 import qualified BasicEventHandler -- org.allbinary.logic.util.event.handler.BasicEventHandler
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data UpGameKeyEventHandlerBase = UpGameKeyEventHandlerBase
     { header_ :: JavaHeader
@@ -63,6 +68,13 @@ instance Eq UpGameKeyEventHandlerBase where
 instance JavaObjectClass UpGameKeyEventHandlerBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.event.UpGameKeyEventHandlerBase"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEventHandler.BasicEventHandler) a => JavaFieldOf.JFieldOf n UpGameKeyEventHandlerBase a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" UpGameKeyEventHandlerBase a where
+    jfieldOf object = object.list
 
 tOTAL_LISTENERS :: String
 tOTAL_LISTENERS = " Total PlayerGameInput Listeners: "
@@ -167,11 +179,11 @@ fireEvent_super object_ a1 = (fireEvent_impl (javaCast object_ :: UpGameKeyEvent
 fireEvent_impl :: UpGameKeyEventHandlerBase -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
 fireEvent_impl this eventObject = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).list)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            handle (\(e :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
                 ) $ do
-                let playerGameInput = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget index))) :: PlayerGameInput.PlayerGameInput)
+                playerGameInput <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget index))) :: PlayerGameInput.PlayerGameInput))
                 Control.Monad.void (PlayerGameInput.onUpGameKeyEvent playerGameInput (javaCast eventObject :: GameKeyEvent.GameKeyEvent))
         Control.Monad.void (BasicEventHandler.fireEvent_super this.base eventObject)
         pure ()
@@ -186,7 +198,7 @@ process_super object_ a1 a2 = (process_impl (javaCast object_ :: UpGameKeyEventH
 
 process_impl :: UpGameKeyEventHandlerBase -> AllBinaryEventObject.AllBinaryEventObject -> EventListenerInterface.EventListenerInterface -> IO (())
 process_impl this eventObject eventListenerInterface = do
-        let upGameKeyEventListenerInterface = (javaCast eventListenerInterface :: UpGameKeyEventListenerInterface.UpGameKeyEventListenerInterface)
+        upGameKeyEventListenerInterface <- jpure ((javaCast eventListenerInterface :: UpGameKeyEventListenerInterface.UpGameKeyEventListenerInterface))
         Control.Monad.void (UpGameKeyEventListenerInterface.onUpGameKeyEvent upGameKeyEventListenerInterface (javaCast eventObject :: GameKeyEvent.GameKeyEvent))
         pure ()
 
@@ -205,10 +217,10 @@ toString_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer (UpGameKeyEventHandlerBase.tOTAL_LISTENERS))
         Control.Monad.void (StringMaker.appendint stringBuffer size)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            handle (\(e :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).tOSTRING) e)
+            Control.Exception.handle (\(e :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).tOSTRING) e)
                 ) $ do
-                let eventListenerInterface = (javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: EventListenerInterface.EventListenerInterface)
+                eventListenerInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: EventListenerInterface.EventListenerInterface))
                 Control.Monad.void (StringMaker.append stringBuffer (UpGameKeyEventHandlerBase.lISTENER_LABEL))
                 Control.Monad.void (StringMaker.append stringBuffer (jio (EventListenerInterface.toString eventListenerInterface)))
         (StringMaker.toString stringBuffer)

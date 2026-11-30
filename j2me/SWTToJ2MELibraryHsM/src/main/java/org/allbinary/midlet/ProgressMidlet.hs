@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.midlet
 module ProgressMidlet (module ProgressMidlet, module AllBinaryMidlet) where
 
-import AllBinaryMidlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, preInit, preInit_super, preInit_impl, exitProgress, exitProgress_super, exitProgress_impl, logUtil, abeClientInformation)
+import AllBinaryMidlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, preInit, preInit_super, preInit_impl, exitProgress, exitProgress_super, exitProgress_impl, logUtil, abeClientInformation)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified PrimaryThreadPool -- org.allbinary.thread.PrimaryThreadPool
 import qualified ThreadPool -- org.allbinary.thread.ThreadPool
 import qualified AllBinaryMidlet
 
+default (Int, Int64, Double)
+
 data ProgressMidlet = ProgressMidlet
     { header_ :: JavaHeader
     , base :: AllBinaryMidlet.AllBinaryMidlet
@@ -63,6 +67,16 @@ instance Eq ProgressMidlet where
 instance JavaObjectClass ProgressMidlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.midlet.ProgressMidlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryMidlet.AllBinaryMidlet) a => JavaFieldOf.JFieldOf n ProgressMidlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ProgressMidlet a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" ProgressMidlet a where
+    jfieldOf object = object.abeClientInformation
 
 newRecord_ :: IO ProgressMidlet
 newRecord_ = do
@@ -79,7 +93,6 @@ newRecord_ = do
 initFields_ :: ProgressMidlet -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.abeClientInformation (javaNull)
     pure ()
 
 new_1 :: ClientInformationFactory.ClientInformationFactory -> IO ProgressMidlet
@@ -118,10 +131,10 @@ exitProgress_super object_ a1 = (exitProgress_impl (javaCast object_ :: Progress
 exitProgress_impl :: ProgressMidlet -> Bool -> IO (())
 exitProgress_impl this isProgress = do
         processor <- (MidletExitProcessorFactory.getExitInstance ((jio (MidletExitProcessorFactory.getInstance))) (javaCast this))
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "exit" e)
-            handle (\(e2 :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "exit" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "exit" e)
+            Control.Exception.handle (\(e2 :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "exit" e)
                 ) $ do
                 Control.Monad.void (Processor.process processor)
             ) $ do

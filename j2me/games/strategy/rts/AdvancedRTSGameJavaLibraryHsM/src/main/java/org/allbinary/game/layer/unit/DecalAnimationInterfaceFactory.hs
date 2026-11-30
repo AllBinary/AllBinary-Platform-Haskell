@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module DecalAnimationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified NullRotationAnimationFactory -- org.allbinary.animation.NullRot
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 
+default (Int, Int64, Double)
+
 data DecalAnimationInterfaceFactory = DecalAnimationInterfaceFactory
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq DecalAnimationInterfaceFactory where
 instance JavaObjectClass DecalAnimationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.unit.DecalAnimationInterfaceFactory"
 
 instance_ :: DecalAnimationInterfaceFactory
 {-# NOINLINE instance_ #-}
@@ -90,7 +95,7 @@ init_ this = do
 
 getInstance :: IO (DecalAnimationInterfaceFactory)
 getInstance = do
-        pure (DecalAnimationInterfaceFactory.instance_)
+        jpure (DecalAnimationInterfaceFactory.instance_)
 
 
 -- throws Exception
@@ -102,13 +107,13 @@ getAnimationFactory_super object_ a1 a2 = (getAnimationFactory_impl (javaCast ob
 
 getAnimationFactory_impl :: DecalAnimationInterfaceFactory -> BasicGameResources.BasicGameResources -> BasicColor.BasicColor -> IO (AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface)
 getAnimationFactory_impl this basicGameResources basicColor = do
-        animationInterfaceFactoryInterface <- newIORef (javaNull)
+        animationInterfaceFactoryInterface <- newIORef =<< jpure (javaNull)
         if (basicColor == (jget ((jio (BasicColorFactory.getInstance))).rED)) then do
-            assignedValue <- (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget (basicGameResources).rESOURCE))
+            assignedValue <- (fmap javaCast (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget (basicGameResources).rESOURCE)))
             jset animationInterfaceFactoryInterface (assignedValue)
         else do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface) (NullRotationAnimationFactory.getFactoryInstance))
             jset animationInterfaceFactoryInterface (assignedValue)
-        pure ((jget animationInterfaceFactoryInterface))
+        jpure ((jget animationInterfaceFactoryInterface))
 
 

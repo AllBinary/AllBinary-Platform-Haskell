@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScoreUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements HighScoresResultsListener
 data HighScoreUtil = HighScoreUtil
     { header_ :: JavaHeader
@@ -73,6 +77,34 @@ instance Eq HighScoreUtil where
 instance JavaObjectClass HighScoreUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.displayable.HighScoreUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HighScoreUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" HighScoreUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (HighScoresFactoryInterface.HighScoresFactoryInterface)) => JavaFieldOf.JFieldOf "highScoresFactoryInterface" HighScoreUtil a where
+    jfieldOf object = object.highScoresFactoryInterface
+
+instance (a ~ (JavaArray (HighScores.HighScores))) => JavaFieldOf.JFieldOf "highScoresArray" HighScoreUtil a where
+    jfieldOf object = object.highScoresArray
+
+instance (a ~ (HighScore.HighScore)) => JavaFieldOf.JFieldOf "highScore" HighScoreUtil a where
+    jfieldOf object = object.highScore
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" HighScoreUtil a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (GameInfo.GameInfo)) => JavaFieldOf.JFieldOf "gameInfo" HighScoreUtil a where
+    jfieldOf object = object.gameInfo
+
+instance (a ~ (HighScoresHelperBaseInterface.HighScoresHelperBaseInterface)) => JavaFieldOf.JFieldOf "highScoresHelper" HighScoreUtil a where
+    jfieldOf object = object.highScoresHelper
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "firstTime" HighScoreUtil a where
+    jfieldOf object = object.firstTime
 
 sUBMIT_TEXTBOX_COMMAND :: Command.Command
 {-# NOINLINE sUBMIT_TEXTBOX_COMMAND #-}
@@ -109,12 +141,6 @@ initFields_ :: HighScoreUtil -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.highScoresFactoryInterface (javaNull)
-    jset this.highScoresArray (javaNull)
-    jset this.highScore (javaNull)
-    jset this.abeClientInformation (javaNull)
-    jset this.gameInfo (javaNull)
-    jset this.highScoresHelper (javaNull)
     jset this.firstTime (True)
     pure ()
 
@@ -174,13 +200,13 @@ saveHighScore_impl :: HighScoreUtil -> IO (())
 saveHighScore_impl this = do
     javaCatchReturn $ do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).sTART)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget (this).highScore)))))))) this "saveHighScore")
-        let size = (jlength (jget (this).highScoresArray))
+        size <- jpure ((jlength (jget (this).highScoresArray)))
         when ((jget (this).firstTime) && (size == 0)) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Games canvas did not give us any HighScores" this "saveHighScore")
             Control.Monad.void (HighScoresFactoryInterface.fetchHighScores ((jget (this).highScoresFactoryInterface)) (jget (this).gameInfo) (javaCast this))
             javaReturn (())
-        highScores <- newIORef (javaNull)
-        highScoresAsString <- newIORef ("")
+        highScores <- newIORef =<< jpure (javaNull)
+        highScoresAsString <- newIORef =<< jpure ("")
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset highScores ((jindex ((jget (this).highScoresArray)) (index)))
             Control.Monad.void (HighScores.addHighScore ((jget highScores)) (jget (this).highScore))

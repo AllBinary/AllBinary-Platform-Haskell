@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedImageFrameCacheable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 
+default (Int, Int64, Double)
+
 -- implements CacheableInterface
 data BufferedImageFrameCacheable = BufferedImageFrameCacheable
     { header_ :: JavaHeader
@@ -56,6 +60,13 @@ instance Eq BufferedImageFrameCacheable where
 instance JavaObjectClass BufferedImageFrameCacheable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.cache.BufferedImageFrameCacheable"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "frame" BufferedImageFrameCacheable a where
+    jfieldOf object = object.frame
+
+instance (a ~ (BufferedImage.BufferedImage)) => JavaFieldOf.JFieldOf "bufferedImage" BufferedImageFrameCacheable a where
+    jfieldOf object = object.bufferedImage
 
 newRecord_ :: IO BufferedImageFrameCacheable
 newRecord_ = do
@@ -75,8 +86,6 @@ newRecord_ = do
 
 initFields_ :: BufferedImageFrameCacheable -> IO ()
 initFields_ this = do
-    jset this.frame (javaNull)
-    jset this.bufferedImage (javaNull)
     pure ()
 
 new_2 :: BufferedImage.BufferedImage -> Int64 -> IO BufferedImageFrameCacheable
@@ -101,7 +110,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: BufferedImageFrameCache
 
 getKey_impl :: BufferedImageFrameCacheable -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget (this).frame)))
+        jpure ((jtoObject (jget (this).frame)))
 
 
 getBufferedImage :: (JavaObjectClass this_) => this_ -> IO (BufferedImage.BufferedImage)
@@ -112,7 +121,7 @@ getBufferedImage_super object_ = (getBufferedImage_impl (javaCast object_ :: Buf
 
 getBufferedImage_impl :: BufferedImageFrameCacheable -> IO (BufferedImage.BufferedImage)
 getBufferedImage_impl this = do
-        pure ((jget (this).bufferedImage))
+        jpure ((jget (this).bufferedImage))
 
 
 setBufferedImage :: (JavaObjectClass this_) => this_ -> BufferedImage.BufferedImage -> IO (())
@@ -135,7 +144,7 @@ getFrame_super object_ = (getFrame_impl (javaCast object_ :: BufferedImageFrameC
 
 getFrame_impl :: BufferedImageFrameCacheable -> IO (Int64)
 getFrame_impl this = do
-        pure ((jget (this).frame))
+        jpure ((jget (this).frame))
 
 
 setFrame :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -161,7 +170,7 @@ toString_impl this = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jio (Class.getName ((jio (jobjectGetClass this))))))
         Control.Monad.void (StringMaker.append stringBuffer " Frame: ")
-        Control.Monad.void (StringMaker.appendlong stringBuffer (jio (BufferedImageFrameCacheable.getFrame this)))
+        Control.Monad.void (StringMaker.appendlong stringBuffer (Prelude.fromIntegral (jio (BufferedImageFrameCacheable.getFrame this))))
         (StringMaker.toString stringBuffer)
 
 

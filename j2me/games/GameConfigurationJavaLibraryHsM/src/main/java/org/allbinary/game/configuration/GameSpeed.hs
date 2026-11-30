@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameSpeed where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GameConfigurationCentral -- same package or java.lang
 import qualified GameConfiguration -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data GameSpeed = GameSpeed
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq GameSpeed where
 instance JavaObjectClass GameSpeed where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameSpeed"
 
 instance_ :: GameSpeed
 {-# NOINLINE instance_ #-}
@@ -93,8 +98,8 @@ getSpeed_super object_ = (getSpeed_impl (javaCast object_ :: GameSpeed))
 
 getSpeed_impl :: GameSpeed -> IO (Int)
 getSpeed_impl this = do
-        let speedGameConfiguration = (jget ((jio (GameConfigurationCentral.getInstance))).sPEED)
-        pure (((((jio (GameConfiguration.getMaxValue speedGameConfiguration)) - (jio (GameConfiguration.getValue speedGameConfiguration))) + 1)))
+        speedGameConfiguration <- jpure ((jget ((jio (GameConfigurationCentral.getInstance))).sPEED))
+        jpure (((((jio (GameConfiguration.getMaxValue speedGameConfiguration)) - (jio (GameConfiguration.getValue speedGameConfiguration))) + 1)))
 
 
 getDelay :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -105,12 +110,12 @@ getDelay_super object_ = (getDelay_impl (javaCast object_ :: GameSpeed))
 
 getDelay_impl :: GameSpeed -> IO (Int)
 getDelay_impl this = do
-        let speedGameConfiguration = (jget ((jio (GameConfigurationCentral.getInstance))).sPEED)
-        pure ((19 * (((jio (GameConfiguration.getMaxValue speedGameConfiguration)) - (jio (GameConfiguration.getValue speedGameConfiguration))))))
+        speedGameConfiguration <- jpure ((jget ((jio (GameConfigurationCentral.getInstance))).sPEED))
+        jpure ((19 * (((jio (GameConfiguration.getMaxValue speedGameConfiguration)) - (jio (GameConfiguration.getValue speedGameConfiguration))))))
 
 
 getInstance :: IO (GameSpeed)
 getInstance = do
-        pure (GameSpeed.instance_)
+        jpure (GameSpeed.instance_)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SimpleGeographicMap where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledL
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data SimpleGeographicMap = SimpleGeographicMap
     { header_ :: JavaHeader
@@ -63,6 +67,31 @@ instance Eq SimpleGeographicMap where
 instance JavaObjectClass SimpleGeographicMap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.SimpleGeographicMap"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SimpleGeographicMap a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" SimpleGeographicMap a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" SimpleGeographicMap a where
+    jfieldOf object = object.name
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "cellTypeIdToGeographicMapCellType" SimpleGeographicMap a where
+    jfieldOf object = object.cellTypeIdToGeographicMapCellType
+
+instance (a ~ (AllBinaryTiledLayer.AllBinaryTiledLayer)) => JavaFieldOf.JFieldOf "tiledLayer" SimpleGeographicMap a where
+    jfieldOf object = object.tiledLayer
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "foregroundBasicColor" SimpleGeographicMap a where
+    jfieldOf object = object.foregroundBasicColor
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "backgroundBasicColor" SimpleGeographicMap a where
+    jfieldOf object = object.backgroundBasicColor
+
+instance (a ~ (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory)) => JavaFieldOf.JFieldOf "geographicMapCellTypeFactory" SimpleGeographicMap a where
+    jfieldOf object = object.geographicMapCellTypeFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -98,10 +127,6 @@ newRecord_ = do
 initFields_ :: SimpleGeographicMap -> IO ()
 initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.id (javaNull)
-    jset this.name (javaNull)
-    jset this.cellTypeIdToGeographicMapCellType (javaNull)
-    jset this.tiledLayer (javaNull)
     jset this.foregroundBasicColor ((jget ((jio (BasicColorFactory.getInstance))).nULL_COLOR))
     jset this.backgroundBasicColor ((jget ((jio (BasicColorFactory.getInstance))).nULL_COLOR))
     jset this.geographicMapCellTypeFactory =<< (GeographicMapCellTypeFactory.getInstance)
@@ -133,7 +158,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: SimpleGeographicMap))
 
 getId_impl :: SimpleGeographicMap -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -144,7 +169,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: SimpleGeographicMap))
 
 getName_impl :: SimpleGeographicMap -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 reset :: (JavaObjectClass this_) => this_ -> IO (())
@@ -166,7 +191,7 @@ getAllBinaryTiledLayer_super object_ = (getAllBinaryTiledLayer_impl (javaCast ob
 
 getAllBinaryTiledLayer_impl :: SimpleGeographicMap -> IO (AllBinaryTiledLayer.AllBinaryTiledLayer)
 getAllBinaryTiledLayer_impl this = do
-        pure ((jget (this).tiledLayer))
+        jpure ((jget (this).tiledLayer))
 
 
 -- throws Exception
@@ -195,7 +220,7 @@ getCellTypeFromMapCellTypeInt_super object_ a1 = (getCellTypeFromMapCellTypeInt_
 
 getCellTypeFromMapCellTypeInt_impl :: SimpleGeographicMap -> Int -> IO (Int)
 getCellTypeFromMapCellTypeInt_impl this cellTypeId = do
-        pure ((jindex ((jget (this).cellTypeIdToGeographicMapCellType)) (cellTypeId)))
+        jpure ((jindex ((jget (this).cellTypeIdToGeographicMapCellType)) (cellTypeId)))
 
 
 getForegroundBasicColor :: (JavaObjectClass this_) => this_ -> IO (BasicColor.BasicColor)
@@ -206,7 +231,7 @@ getForegroundBasicColor_super object_ = (getForegroundBasicColor_impl (javaCast 
 
 getForegroundBasicColor_impl :: SimpleGeographicMap -> IO (BasicColor.BasicColor)
 getForegroundBasicColor_impl this = do
-        pure ((jget (this).foregroundBasicColor))
+        jpure ((jget (this).foregroundBasicColor))
 
 
 setForegroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -229,7 +254,7 @@ getBackgroundBasicColor_super object_ = (getBackgroundBasicColor_impl (javaCast 
 
 getBackgroundBasicColor_impl :: SimpleGeographicMap -> IO (BasicColor.BasicColor)
 getBackgroundBasicColor_impl this = do
-        pure ((jget (this).backgroundBasicColor))
+        jpure ((jget (this).backgroundBasicColor))
 
 
 setBackgroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())

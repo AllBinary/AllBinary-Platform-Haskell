@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullXmlRpcHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified XmlRpcHandler
 
+default (Int, Int64, Double)
+
 -- implements XmlRpcHandler
 data NullXmlRpcHandler = NullXmlRpcHandler
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq NullXmlRpcHandler where
 instance JavaObjectClass NullXmlRpcHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.apache.xmlrpc.NullXmlRpcHandler"
 
 nULL_XML_RPC_HANDLER :: NullXmlRpcHandler
 {-# NOINLINE nULL_XML_RPC_HANDLER #-}
@@ -98,6 +103,6 @@ execute_super object_ a1 a2 = (execute_impl (javaCast object_ :: NullXmlRpcHandl
 
 execute_impl :: NullXmlRpcHandler -> String -> BasicArrayList.BasicArrayList -> IO (Any.Any)
 execute_impl this method params = do
-        pure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
+        jpure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
 
 

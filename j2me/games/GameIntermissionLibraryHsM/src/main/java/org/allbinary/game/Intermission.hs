@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Intermission where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified NullIntermissionEnableListener -- same package or java.lang
 import qualified IntermissionEnableListenerInterface -- same package or java.lang
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified IntermissionInterface
+
+default (Int, Int64, Double)
 
 -- implements IntermissionInterface
 data Intermission = Intermission
@@ -56,6 +60,16 @@ instance Eq Intermission where
 instance JavaObjectClass Intermission where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.Intermission"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "enabled" Intermission a where
+    jfieldOf object = object.enabled
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeElapsedHelper" Intermission a where
+    jfieldOf object = object.timeElapsedHelper
+
+instance (a ~ (IntermissionEnableListenerInterface.IntermissionEnableListenerInterface)) => JavaFieldOf.JFieldOf "intermissionEnableListener" Intermission a where
+    jfieldOf object = object.intermissionEnableListener
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +94,6 @@ newRecord_ = do
 
 initFields_ :: Intermission -> IO ()
 initFields_ this = do
-    jset this.enabled (False)
     jset this.timeElapsedHelper =<< (TimeDelayHelper.new_1 0)
     jset this.intermissionEnableListener =<< (NullIntermissionEnableListener.getInstance)
     pure ()
@@ -118,7 +131,7 @@ getTimeDelayHelper_super object_ = (getTimeDelayHelper_impl (javaCast object_ ::
 
 getTimeDelayHelper_impl :: Intermission -> IO (TimeDelayHelper.TimeDelayHelper)
 getTimeDelayHelper_impl this = do
-        pure ((jget (this).timeElapsedHelper))
+        jpure ((jget (this).timeElapsedHelper))
 
 
 setEnabled :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -144,6 +157,6 @@ isEnabled_super object_ = (isEnabled_impl (javaCast object_ :: Intermission))
 
 isEnabled_impl :: Intermission -> IO (Bool)
 isEnabled_impl this = do
-        pure ((jget (this).enabled))
+        jpure ((jget (this).enabled))
 
 

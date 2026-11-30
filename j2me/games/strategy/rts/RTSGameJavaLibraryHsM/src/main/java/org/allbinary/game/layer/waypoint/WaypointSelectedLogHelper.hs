@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.waypoint
 module WaypointSelectedLogHelper (module WaypointSelectedLogHelper, module WaypointLogHelper) where
 
-import WaypointLogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, onWaypointEvent, onWaypointEvent_super, onWaypointEvent_impl, addWaypointFromBuilding, addWaypointFromBuilding_super, addWaypointFromBuilding_impl, addWaypointFromBuildingList, addWaypointFromBuildingList_super, addWaypointFromBuildingList_impl, insertWaypoint, insertWaypoint_super, insertWaypoint_impl, insertWaypointList, insertWaypointList_super, insertWaypointList_impl, setRandomGeographicMapCellHistoryList, setRandomGeographicMapCellHistoryList_super, setRandomGeographicMapCellHistoryList_impl, moveAwayFromBuilding, moveAwayFromBuilding_super, moveAwayFromBuilding_impl, needToMove, needToMove_super, needToMove_impl, setRandomGeographicMapCellHistory, setRandomGeographicMapCellHistory_super, setRandomGeographicMapCellHistory_impl, setCurrentPathGeographicMapCellPosition, setCurrentPathGeographicMapCellPosition_super, setCurrentPathGeographicMapCellPosition_impl, setNextUnvisitedPathGeographicMapCellPosition, setNextUnvisitedPathGeographicMapCellPosition_super, setNextUnvisitedPathGeographicMapCellPosition_impl, logUtil, instanceC, commonSeps, stringUtil)
+import WaypointLogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, onWaypointEvent, onWaypointEvent_super, onWaypointEvent_impl, addWaypointFromBuilding, addWaypointFromBuilding_super, addWaypointFromBuilding_impl, addWaypointFromBuildingList, addWaypointFromBuildingList_super, addWaypointFromBuildingList_impl, insertWaypoint, insertWaypoint_super, insertWaypoint_impl, insertWaypointList, insertWaypointList_super, insertWaypointList_impl, setRandomGeographicMapCellHistoryList, setRandomGeographicMapCellHistoryList_super, setRandomGeographicMapCellHistoryList_impl, moveAwayFromBuilding, moveAwayFromBuilding_super, moveAwayFromBuilding_impl, needToMove, needToMove_super, needToMove_impl, setRandomGeographicMapCellHistory, setRandomGeographicMapCellHistory_super, setRandomGeographicMapCellHistory_impl, setCurrentPathGeographicMapCellPosition, setCurrentPathGeographicMapCellPosition_super, setCurrentPathGeographicMapCellPosition_impl, setNextUnvisitedPathGeographicMapCellPosition, setNextUnvisitedPathGeographicMapCellPosition_super, setNextUnvisitedPathGeographicMapCellPosition_impl, logUtil, instanceC, commonSeps, stringUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
 import qualified WaypointBehaviorBase -- org.allbinary.game.layer.WaypointBehaviorBase
 import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer
@@ -43,6 +47,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified WaypointLogHelper
+
+default (Int, Int64, Double)
 
 data WaypointSelectedLogHelper = WaypointSelectedLogHelper
     { header_ :: JavaHeader
@@ -64,6 +70,19 @@ instance Eq WaypointSelectedLogHelper where
 instance JavaObjectClass WaypointSelectedLogHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.WaypointSelectedLogHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WaypointLogHelper.WaypointLogHelper) a => JavaFieldOf.JFieldOf n WaypointSelectedLogHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" WaypointSelectedLogHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" WaypointSelectedLogHelper a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" WaypointSelectedLogHelper a where
+    jfieldOf object = object.stringUtil
 
 instanceC :: WaypointSelectedLogHelper
 {-# NOINLINE instanceC #-}
@@ -112,7 +131,7 @@ init_ this = do
 
 getInstance :: IO (WaypointSelectedLogHelper)
 getInstance = do
-        pure (WaypointSelectedLogHelper.instanceC)
+        jpure (WaypointSelectedLogHelper.instanceC)
 
 
 onWaypointEvent :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())

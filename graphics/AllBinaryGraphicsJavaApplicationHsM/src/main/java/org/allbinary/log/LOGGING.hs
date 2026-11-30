@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LOGGING where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data LOGGING = LOGGING
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -52,6 +56,10 @@ instance Eq LOGGING where
 instance JavaObjectClass LOGGING where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.log.LOGGING"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" LOGGING a where
+    jfieldOf object = object.name
 
 logging :: IORef (BasicArrayList.BasicArrayList)
 {-# NOINLINE logging #-}
@@ -144,7 +152,6 @@ newRecord_ = do
 
 initFields_ :: LOGGING -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
     pure ()
 
 new_1 :: String -> IO LOGGING
@@ -174,6 +181,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: LOGGING))
 
 toString_impl :: LOGGING -> IO (String)
 toString_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

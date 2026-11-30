@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OrderedIntArrayPermutationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified IntPermutationVisitor -- same package or java.lang
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data OrderedIntArrayPermutationUtil = OrderedIntArrayPermutationUtil
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq OrderedIntArrayPermutationUtil where
 instance JavaObjectClass OrderedIntArrayPermutationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.permutations.OrderedIntArrayPermutationUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL_ITERATIONS_TABLE" OrderedIntArrayPermutationUtil a where
+    jfieldOf object = object.tOTAL_ITERATIONS_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fINISHED" OrderedIntArrayPermutationUtil a where
+    jfieldOf object = object.fINISHED
 
 instance_ :: OrderedIntArrayPermutationUtil
 {-# NOINLINE instance_ #-}
@@ -86,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (OrderedIntArrayPermutationUtil)
 getInstance = do
-        pure (OrderedIntArrayPermutationUtil.instance_)
+        jpure (OrderedIntArrayPermutationUtil.instance_)
 
 new_ :: IO OrderedIntArrayPermutationUtil
 new_ = do
@@ -109,17 +120,17 @@ getNext_super object_ a1 = (getNext_impl (javaCast object_ :: OrderedIntArrayPer
 
 getNext_impl :: OrderedIntArrayPermutationUtil -> JavaArray (Int) -> IO (())
 getNext_impl this data_ = do
-        let length = (jlength data_)
-        i <- newIORef ((length - 1) :: Int)
-        fix $ \loop -> when ((jindex data_ (((jget i) - 1))) >= (jindex data_ ((jget i)))) $ javaIteration (loop) $ do
+        length <- jpure ((jlength data_))
+        i <- newIORef =<< jpure ((length - 1) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jindex data_ (((jget i) - 1))) >= (jindex data_ ((jget i)))) $ javaIteration (loop) $ do
             jset i (((jget i) - 1))
-        j <- newIORef (length :: Int)
-        fix $ \loop -> when ((jindex data_ (((jget j) - 1))) <= (jindex data_ (((jget i) - 1)))) $ javaIteration (loop) $ do
+        j <- newIORef =<< jpure (length :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jindex data_ (((jget j) - 1))) <= (jindex data_ (((jget i) - 1)))) $ javaIteration (loop) $ do
             jset j (((jget j) - 1))
         Control.Monad.void (OrderedIntArrayPermutationUtil.swap this data_ ((jget i) - 1) ((jget j) - 1))
         jset i ((jget i) + 1)
         jset j (length)
-        fix $ \loop -> when ((jget i) < (jget j)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jget i) < (jget j)) $ javaIteration (loop) $ do
             Control.Monad.void (OrderedIntArrayPermutationUtil.swap this data_ ((jget i) - 1) ((jget j) - 1))
             jset i ((jget i) + 1)
             jset j ((jget j) - 1)
@@ -134,7 +145,7 @@ swap_super object_ a1 a2 a3 = (swap_impl (javaCast object_ :: OrderedIntArrayPer
 
 swap_impl :: OrderedIntArrayPermutationUtil -> JavaArray (Int) -> Int -> Int -> IO (())
 swap_impl this data_ a b = do
-        let temp = (jindex data_ (a))
+        temp <- jpure ((jindex data_ (a)))
         jsetIndex data_ (a) ((jindex data_ (b)))
         jsetIndex data_ (b) (temp)
         pure ()
@@ -148,11 +159,11 @@ factorial_super object_ a1 = (factorial_impl (javaCast object_ :: OrderedIntArra
 
 factorial_impl :: OrderedIntArrayPermutationUtil -> Int -> IO (Int64)
 factorial_impl this dataLength = do
-        temp <- newIORef (1 :: Int64)
+        temp <- newIORef =<< jpure (1 :: Int64)
         when (dataLength > 1) $ do
             forM_ [1 .. dataLength] $ \i -> javaIteration (pure ()) $ do
                 jset temp (((jget temp) * (Prelude.fromIntegral i)))
-        pure ((jget temp))
+        jpure ((jget temp))
 
 
 generate :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Visitor.Visitor -> IO (())
@@ -175,14 +186,14 @@ generate_impl this data_ visitor = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        let tOTAL = 3
-        let data_ = (jnewArray (tOTAL) 0)
+        tOTAL <- jpure (3)
+        data_ <- jpure ((jnewArray (tOTAL) 0 :: JavaArray (Int)))
         forM_ [0 .. tOTAL - 1] $ \i -> javaIteration (pure ()) $ do
             jsetIndex data_ (i) (i)
         permutationVisitor <- (IntPermutationVisitor.new_1 data_)
-        let oRIGINAL_DATA_LABEL = "Original Data: "
+        oRIGINAL_DATA_LABEL <- jpure ("Original Data: ")
         Control.Monad.void (putStr (javaToString oRIGINAL_DATA_LABEL))
-        Control.Monad.void (IntPermutationVisitor.print_2 permutationVisitor data_ (jio (StringMaker.new_)))
+        Control.Monad.void (IntPermutationVisitor.print_j2 permutationVisitor data_ (jio (StringMaker.new_)))
         Control.Monad.void (OrderedIntArrayPermutationUtil.generate ((jio (OrderedIntArrayPermutationUtil.getInstance))) data_ (javaCast permutationVisitor))
         pure ()
 

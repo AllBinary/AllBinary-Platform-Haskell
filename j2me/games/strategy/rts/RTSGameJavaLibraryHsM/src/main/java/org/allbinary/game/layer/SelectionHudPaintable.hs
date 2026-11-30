@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module SelectionHudPaintable (module SelectionHudPaintable, module InitUpdatePaintable) where
 
-import InitUpdatePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, updateInfo, updateInfo_super, updateInfo_impl, getPrimitiveLongUtil, getPrimitiveLongUtil_super, getPrimitiveLongUtil_impl, setAnimationInterface, setAnimationInterface_super, setAnimationInterface_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, setName, setName_super, setName_impl, getName, getName_super, getName_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setColor, setColor_super, setColor_impl, getColor, getColor_super, getColor_impl, getWidth, getWidth_super, getWidth_impl, setHeight, setHeight_super, setHeight_impl, getHeight, getHeight_super, getHeight_impl, getX, getX_super, getX_impl, paint, paint_super, paint_impl, y, primitiveLongUtil, updateMyFontProcessor, myFontProcessor, x, textX, imageX, basicColor, color, width, height, name, animationInterface, backgroundColor)
+import InitUpdatePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, updateInfo, updateInfo_super, updateInfo_impl, getPrimitiveLongUtil, getPrimitiveLongUtil_super, getPrimitiveLongUtil_impl, setAnimationInterface, setAnimationInterface_super, setAnimationInterface_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, setName, setName_super, setName_impl, getName, getName_super, getName_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setColor, setColor_super, setColor_impl, getColor, getColor_super, getColor_impl, getWidth, getWidth_super, getWidth_impl, setHeight, setHeight_super, setHeight_impl, getHeight, getHeight_super, getHeight_impl, getX, getX_super, getX_impl, paint, paint_super, paint_impl, y, primitiveLongUtil, updateMyFontProcessor, myFontProcessor, x, textX, imageX, basicColor, color, width, height, name, animationInterface, backgroundColor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified InitUpdatePaintable -- org.allbinary.graphics.paint.InitUpdateP
 import qualified CommonButtons -- org.allbinary.input.motion.button.CommonButtons
 import qualified TouchButtonLocationHelper -- org.allbinary.input.motion.button.TouchButtonLocationHelper
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data SelectionHudPaintable = SelectionHudPaintable
@@ -80,6 +84,52 @@ instance Eq SelectionHudPaintable where
 instance JavaObjectClass SelectionHudPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.SelectionHudPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InitUpdatePaintable.InitUpdatePaintable) a => JavaFieldOf.JFieldOf n SelectionHudPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" SelectionHudPaintable a where
+    jfieldOf object = object.y
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" SelectionHudPaintable a where
+    jfieldOf object = object.primitiveLongUtil
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" SelectionHudPaintable a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" SelectionHudPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "x" SelectionHudPaintable a where
+    jfieldOf object = object.x
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "textX" SelectionHudPaintable a where
+    jfieldOf object = object.textX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "imageX" SelectionHudPaintable a where
+    jfieldOf object = object.imageX
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" SelectionHudPaintable a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "color" SelectionHudPaintable a where
+    jfieldOf object = object.color
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" SelectionHudPaintable a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" SelectionHudPaintable a where
+    jfieldOf object = object.height
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" SelectionHudPaintable a where
+    jfieldOf object = object.name
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" SelectionHudPaintable a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "backgroundColor" SelectionHudPaintable a where
+    jfieldOf object = object.backgroundColor
 
 newRecord_ :: IO SelectionHudPaintable
 newRecord_ = do
@@ -125,16 +175,9 @@ newRecord_ = do
 initFields_ :: SelectionHudPaintable -> IO ()
 initFields_ this = do
     jset this.y (((jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE) + 17))
-    jset this.primitiveLongUtil (javaNull)
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
-    jset this.x (0)
-    jset this.textX (0)
-    jset this.imageX (0)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).bLACK))
-    jset this.color (0)
-    jset this.width (0)
-    jset this.height (0)
     jset this.name ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.animationInterface =<< (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
     jset this.backgroundColor =<< (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).gREY)))
@@ -221,7 +264,7 @@ getPrimitiveLongUtil_super object_ = (getPrimitiveLongUtil_impl (javaCast object
 
 getPrimitiveLongUtil_impl :: SelectionHudPaintable -> IO (PrimitiveLongUtil.PrimitiveLongUtil)
 getPrimitiveLongUtil_impl this = do
-        pure ((jget (this).primitiveLongUtil))
+        jpure ((jget (this).primitiveLongUtil))
 
 
 setAnimationInterface :: (JavaObjectClass this_) => this_ -> Animation.Animation -> IO (())
@@ -244,7 +287,7 @@ getAnimationInterface_super object_ = (getAnimationInterface_impl (javaCast obje
 
 getAnimationInterface_impl :: SelectionHudPaintable -> IO (Animation.Animation)
 getAnimationInterface_impl this = do
-        pure ((jget (this).animationInterface))
+        jpure ((jget (this).animationInterface))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -267,7 +310,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: SelectionHudPaintable
 
 getName_impl :: SelectionHudPaintable -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setBasicColorP :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -291,7 +334,7 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: Selecti
 
 getBasicColorP_impl :: SelectionHudPaintable -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 
 setColor :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -314,7 +357,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: SelectionHudPaintab
 
 getColor_impl :: SelectionHudPaintable -> IO (Int)
 getColor_impl this = do
-        pure ((jget (this).color))
+        jpure ((jget (this).color))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -325,7 +368,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: SelectionHudPaintab
 
 getWidth_impl :: SelectionHudPaintable -> IO (Int)
 getWidth_impl this = do
-        pure ((jget (this).width))
+        jpure ((jget (this).width))
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -348,7 +391,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: SelectionHudPaint
 
 getHeight_impl :: SelectionHudPaintable -> IO (Int)
 getHeight_impl this = do
-        pure ((jget (this).height))
+        jpure ((jget (this).height))
 
 
 getX :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -359,7 +402,7 @@ getX_super object_ = (getX_impl (javaCast object_ :: SelectionHudPaintable))
 
 getX_impl :: SelectionHudPaintable -> IO (Int)
 getX_impl this = do
-        pure ((jget (this).x))
+        jpure ((jget (this).x))
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())

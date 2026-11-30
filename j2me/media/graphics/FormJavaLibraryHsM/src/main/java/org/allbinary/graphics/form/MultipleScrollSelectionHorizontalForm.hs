@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.form
 module MultipleScrollSelectionHorizontalForm (module MultipleScrollSelectionHorizontalForm, module ScrollSelectionForm) where
 
-import ScrollSelectionForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createForm, createForm_super, createForm_impl, fillRect, fillRect_super, fillRect_impl, init, init_super, init_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paintHorizontal, paintHorizontal_super, paintHorizontal_impl, paintVertical, paintVertical_super, paintVertical_impl, getStartIndex, getStartIndex_super, getStartIndex_impl, paint, paint_super, paint_impl, rectPaintable, multipleScrollSelectionHorizontalFormTypeItemIndexPaintable, backgroundColor, myFontProcessor, logged, fontHeight)
+import ScrollSelectionForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createForm, createForm_super, createForm_impl, fillRect, fillRect_super, fillRect_impl, init, init_super, init_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paintHorizontal, paintHorizontal_super, paintHorizontal_impl, paintVertical, paintVertical_super, paintVertical_impl, getStartIndex, getStartIndex_super, getStartIndex_impl, paint, paint_super, paint_impl, rectPaintable, multipleScrollSelectionHorizontalFormTypeItemIndexPaintable, backgroundColor, myFontProcessor, logged, fontHeight)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified ScrollSelectionForm
 
+default (Int, Int64, Double)
+
 -- implements UpdateMyFontInterface
 data MultipleScrollSelectionHorizontalForm = MultipleScrollSelectionHorizontalForm
     { header_ :: JavaHeader
@@ -72,6 +76,28 @@ instance Eq MultipleScrollSelectionHorizontalForm where
 instance JavaObjectClass MultipleScrollSelectionHorizontalForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.MultipleScrollSelectionHorizontalForm"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ScrollSelectionForm.ScrollSelectionForm) a => JavaFieldOf.JFieldOf n MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "rectPaintable" MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = object.rectPaintable
+
+instance (a ~ (ItemIndexPaintable.ItemIndexPaintable)) => JavaFieldOf.JFieldOf "multipleScrollSelectionHorizontalFormTypeItemIndexPaintable" MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = object.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "backgroundColor" MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = object.backgroundColor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "logged" MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = object.logged
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeight" MultipleScrollSelectionHorizontalForm a where
+    jfieldOf object = object.fontHeight
 
 newRecord_ :: IO MultipleScrollSelectionHorizontalForm
 newRecord_ = do
@@ -111,7 +137,7 @@ createForm :: String -> JavaArray (ABCustomItem.ABCustomItem) -> Rectangle.Recta
 createForm title items rectangle formType border backgroundBasicColor foregroundBasicColor = do
         scrollSelectionForm <- (fmap (\value_ -> javaCast value_ :: ScrollSelectionForm.ScrollSelectionForm) (new_6 title items (jio (ItemPaintableFactory.getInstance)) border backgroundBasicColor foregroundBasicColor))
         Control.Monad.void (ScrollSelectionForm.init scrollSelectionForm rectangle formType)
-        pure (scrollSelectionForm)
+        jpure (scrollSelectionForm)
 
 new_6 :: String -> JavaArray (ABCustomItem.ABCustomItem) -> ItemPaintableFactory.ItemPaintableFactory -> Int -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO MultipleScrollSelectionHorizontalForm
 new_6 title items formPaintableFactory border backgroundBasicColor foregroundBasicColor = do
@@ -195,10 +221,10 @@ paintHorizontal_super object_ a1 a2 a3 a4 a5 = (paintHorizontal_impl (javaCast o
 paintHorizontal_impl :: MultipleScrollSelectionHorizontalForm -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 paintHorizontal_impl this graphics index item dx dy = do
         dx <- newIORef dx
-        let dx2 = ((jio (ScrollSelectionForm.paintItem this graphics index item (jget dx) dy)) + (jget (this).base.border))
+        dx2 <- jpure (((jio (ScrollSelectionForm.paintItem this graphics index item (jget dx) dy)) + (jget (this).base.border)))
         Control.Monad.void (ItemPaintable.paint ((jget (this).base.paintable)) graphics index (jget dx) dy)
         jset dx (dx2)
-        pure ((jget dx))
+        jpure ((jget dx))
 
 
 -- throws Exception
@@ -212,7 +238,7 @@ paintVertical_impl :: MultipleScrollSelectionHorizontalForm -> Graphics.Graphics
 paintVertical_impl this graphics index item dx dy = do
         Control.Monad.void (ScrollSelectionForm.paintItem this graphics index item dx dy)
         Control.Monad.void (ItemPaintable.paint ((jget (this).base.paintable)) graphics index dx dy)
-        pure (dx)
+        jpure (dx)
 
 
 getStartIndex :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -234,17 +260,17 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: MultipleScrollSelectio
 
 paint_impl :: MultipleScrollSelectionHorizontalForm -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.canvasStrings)).pAINT))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (PreLogUtil.put (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (this).base.base.canvasStrings)).pAINT))
             ) $ do
             Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
             start <- (MultipleScrollSelectionHorizontalForm.getStartIndex this)
             size <- (ScrollSelectionForm.size this)
-            dx <- newIORef ((jget (this).base.base.x) :: Int)
-            let dy = (jget (this).base.base.y)
+            dx <- newIORef =<< jpure ((jget (this).base.base.x) :: Int)
+            dy <- jpure ((jget (this).base.base.y))
             Control.Monad.void (Paintable.paint ((jget (this).rectPaintable)) graphics)
             Control.Monad.void (Graphics.drawString graphics (jio (ScrollSelectionForm.getTitle this)) (jget (this).base.base.x) ((jget (this).base.base.y) - (jget (this).fontHeight)) 0)
-            item <- newIORef (javaNull)
+            item <- newIORef =<< jpure (javaNull)
             forM_ [start .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (ScrollSelectionForm.get this index)
                 jset item (assignedValue)

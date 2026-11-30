@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicCrypt where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified ByteUtil -- org.allbinary.logic.java.byteutil.ByteUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements CryptInterface
 data BasicCrypt = BasicCrypt
     { header_ :: JavaHeader
@@ -57,6 +61,13 @@ instance Eq BasicCrypt where
 instance JavaObjectClass BasicCrypt where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.jcehelper.BasicCrypt"
+
+instance (a ~ (ByteUtil.ByteUtil)) => JavaFieldOf.JFieldOf "byteUtil" BasicCrypt a where
+    jfieldOf object = object.byteUtil
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "key" BasicCrypt a where
+    jfieldOf object = object.key
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +91,6 @@ newRecord_ = do
 initFields_ :: BasicCrypt -> IO ()
 initFields_ this = do
     jset this.byteUtil =<< (ByteUtil.getInstance)
-    jset this.key (javaNull)
     pure ()
 
 new_1 :: String -> IO BasicCrypt
@@ -92,8 +102,8 @@ new_1 keyAsString = do
 init_1 :: BasicCrypt -> String -> IO ()
 init_1 this keyAsString = do
         initFields_ this
-        key <- newIORef ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
-        handle (\(e :: JavaException) -> do
+        key <- newIORef =<< jpure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this "AbCrypt(alg,key)" e)
             ) $ do
@@ -111,11 +121,12 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: BasicCrypt)) a1
 
 encrypt_impl :: BasicCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 encrypt_impl this array = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "Encrypt Failed" this "encrypt" e)
-            pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+            javaReturn ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
             ) $ do
-            (BasicCrypt.mutilate this array)
+            javaReturn =<< (BasicCrypt.mutilate this array)
 
 
 decrypt :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (JavaArray (Int8))
@@ -126,11 +137,12 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: BasicCrypt)) a1
 
 decrypt_impl :: BasicCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 decrypt_impl this array = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "decrypt Failed" this "decrypt" e)
-            pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+            javaReturn ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
             ) $ do
-            (BasicCrypt.mutilate this array)
+            javaReturn =<< (BasicCrypt.mutilate this array)
 
 
 mutilate :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (JavaArray (Int8))
@@ -142,11 +154,11 @@ mutilate_super object_ a1 = (mutilate_impl (javaCast object_ :: BasicCrypt)) a1
 mutilate_impl :: BasicCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 mutilate_impl this array = do
         array <- newIORef array
-        value <- newIORef (0 :: Int8)
+        value <- newIORef =<< jpure (0 :: Int8)
         forM_ [0 .. (jlength (jget (this).key)) - 1] $ \index -> javaIteration (pure ()) $ do
             jset value ((jindex ((jget (this).key)) (index)))
             assignedValue <- (ByteUtil.xor ((jget (this).byteUtil)) (jget array) (jget value))
             jset array (assignedValue)
-        pure ((jget array))
+        jpure ((jget array))
 
 

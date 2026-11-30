@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module User where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -60,6 +62,10 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements UserInterface
 data User = User
@@ -85,7 +91,7 @@ data User = User
     , encryption :: IORef (String)
     , secret :: IORef (String)
     , password :: IORef (Password.Password)
-    , enable :: IORef (String)
+    , enableField :: IORef (String)
     , permissions :: IORef (String)
     , userConfigurationInterface :: IORef (UserConfigurationInterface.UserConfigurationInterface)
     }
@@ -102,6 +108,79 @@ instance Eq User where
 instance JavaObjectClass User where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.modules.User"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" User a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" User a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "prefixName" User a where
+    jfieldOf object = object.prefixName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "firstName" User a where
+    jfieldOf object = object.firstName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastName" User a where
+    jfieldOf object = object.lastName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "middleName" User a where
+    jfieldOf object = object.middleName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "suffixName" User a where
+    jfieldOf object = object.suffixName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "company" User a where
+    jfieldOf object = object.company
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "positionAtCompany" User a where
+    jfieldOf object = object.positionAtCompany
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mainEmail" User a where
+    jfieldOf object = object.mainEmail
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "secondaryEmail" User a where
+    jfieldOf object = object.secondaryEmail
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "homePhone" User a where
+    jfieldOf object = object.homePhone
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cellPhone" User a where
+    jfieldOf object = object.cellPhone
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "workPhone" User a where
+    jfieldOf object = object.workPhone
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "otherContact" User a where
+    jfieldOf object = object.otherContact
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "electronicDevice" User a where
+    jfieldOf object = object.electronicDevice
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fax" User a where
+    jfieldOf object = object.fax
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "role" User a where
+    jfieldOf object = object.role
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "encryption" User a where
+    jfieldOf object = object.encryption
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "secret" User a where
+    jfieldOf object = object.secret
+
+instance (a ~ (Password.Password)) => JavaFieldOf.JFieldOf "password" User a where
+    jfieldOf object = object.password
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "enableField" User a where
+    jfieldOf object = object.enableField
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "permissions" User a where
+    jfieldOf object = object.permissions
+
+instance (a ~ (UserConfigurationInterface.UserConfigurationInterface)) => JavaFieldOf.JFieldOf "userConfigurationInterface" User a where
+    jfieldOf object = object.userConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -133,10 +212,10 @@ newRecord_ = do
     encryption <- newIORef ""
     secret <- newIORef ""
     password <- newIORef javaNull
-    enable <- newIORef ""
+    enableField <- newIORef ""
     permissions <- newIORef ""
     userConfigurationInterface <- newIORef javaNull
-    let this = User header_ logUtil userName prefixName firstName lastName middleName suffixName company positionAtCompany mainEmail secondaryEmail homePhone cellPhone workPhone otherContact electronicDevice fax role encryption secret password enable permissions userConfigurationInterface
+    let this = User header_ logUtil userName prefixName firstName lastName middleName suffixName company positionAtCompany mainEmail secondaryEmail homePhone cellPhone workPhone otherContact electronicDevice fax role encryption secret password enableField permissions userConfigurationInterface
     jregisterLevel header_ this
     UserInterface.registerInterface_ header_
     jregisterMethod header_ "getFormData" (\() -> getFormData_impl this)
@@ -203,29 +282,6 @@ newRecord_ = do
 initFields_ :: User -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.userName ("")
-    jset this.prefixName ("")
-    jset this.firstName ("")
-    jset this.lastName ("")
-    jset this.middleName ("")
-    jset this.suffixName ("")
-    jset this.company ("")
-    jset this.positionAtCompany ("")
-    jset this.mainEmail ("")
-    jset this.secondaryEmail ("")
-    jset this.homePhone ("")
-    jset this.cellPhone ("")
-    jset this.workPhone ("")
-    jset this.otherContact ("")
-    jset this.electronicDevice ("")
-    jset this.fax ("")
-    jset this.role (javaNull)
-    jset this.encryption ("")
-    jset this.secret ("")
-    jset this.password (javaNull)
-    jset this.enable ("")
-    jset this.permissions ("")
-    jset this.userConfigurationInterface (javaNull)
     pure ()
 
 new_ :: IO User
@@ -237,7 +293,7 @@ new_ = do
 init_ :: User -> IO ()
 init_ this = do
         initFields_ this
-        assignedValue <- (UserConfigurationInterfaceFactory.getInstance_0)
+        assignedValue <- (UserConfigurationInterfaceFactory.getInstance_j0)
         jset (this).userConfigurationInterface (assignedValue)
         assignedValue <- (Password.new_1 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         jset (this).password (assignedValue)
@@ -267,7 +323,7 @@ init_1_overload1 :: User -> HttpServletRequest.HttpServletRequest -> IO ()
 init_1_overload1 this request = do
         initFields_ this
         Control.Monad.void (User.getFormData this (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 request))))))
-        assignedValue <- (UserConfigurationInterfaceFactory.getInstance (jio (User.getRole this)))
+        assignedValue <- (UserConfigurationInterfaceFactory.getInstance_j1 (jio (User.getRole this)))
         jset (this).userConfigurationInterface (assignedValue)
         pure ()
 
@@ -281,7 +337,7 @@ init_1_overload2 :: User -> HashMap.HashMap -> IO ()
 init_1_overload2 this userHashMap = do
         initFields_ this
         Control.Monad.void (User.getFormData this userHashMap)
-        assignedValue <- (UserConfigurationInterfaceFactory.getInstance (jio (User.getRole this)))
+        assignedValue <- (UserConfigurationInterfaceFactory.getInstance_j1 (jio (User.getRole this)))
         jset (this).userConfigurationInterface (assignedValue)
         pure ()
 
@@ -349,7 +405,7 @@ getFormData_impl this userHashMap = do
         else when ((jget (this).permissions) == javaNull) $ do
             jset (this).permissions ("No Permissions")
         assignedValue <- (StringUtil.getNonNull stringUtil (javaCast (jio (HashMap.get userHashMap (jget ((jio (EntryData.getInstance))).eNABLE))) :: String))
-        jset (this).enable (assignedValue)
+        jset (this).enableField (assignedValue)
         pure ()
 
 
@@ -361,14 +417,15 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: User))
 
 isValid_impl :: User -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vALIDATIONERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vALIDATIONERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget (commonStrings).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            valid <- newIORef (True)
-            when (Prelude.not (jio (UserName.isValid_1 ((jio (UserName.getInstance))) (jget (this).userName)))) $ do
+            valid <- newIORef =<< jpure (True)
+            when (Prelude.not (jio (UserName.isValid_j1 ((jio (UserName.getInstance))) (jget (this).userName)))) $ do
                 jset valid (False)
             when (Prelude.not (jio (Password.isValid ((jget (this).password))))) $ do
                 jset valid (False)
@@ -379,7 +436,7 @@ isValid_impl this = do
                 jset valid (False)
             when ((Prelude.not (jio (StringValidationUtil.isValidRequired stringValidationUtil (jget (this).mainEmail) 1 (jget UserData.mAXLEN)))) || ((jstringIndexOf (jget (this).mainEmail) "@" 0) == (Prelude.negate 1))) $ do
                 jset valid (False)
-            pure ((jget valid))
+            javaReturn ((jget valid))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -390,10 +447,11 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: User))
 
 validationInfo_impl :: User -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringValidationUtil <- (StringValidationUtil.getInstance)
             stringBuffer <- (StringMaker.new_)
@@ -405,7 +463,7 @@ validationInfo_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer "Please enter a valid Last Name.<br />")
             when ((Prelude.not (jio (StringValidationUtil.isValidRequired stringValidationUtil (jget (this).mainEmail) 1 (jget UserData.mAXLEN)))) || ((jstringIndexOf (jget (this).mainEmail) "@" 0) == (Prelude.negate 1))) $ do
                 Control.Monad.void (StringMaker.append stringBuffer "Please enter a valid email address.<br />")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 setUserName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -692,7 +750,7 @@ setEnable_super object_ a1 = (setEnable_impl (javaCast object_ :: User)) a1
 
 setEnable_impl :: User -> String -> IO (())
 setEnable_impl this enable = do
-        jset (this).enable (enable)
+        jset (this).enableField ((jget this.enableField))
         pure ()
 
 
@@ -704,7 +762,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: User))
 
 getUserName_impl :: User -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 getPrefixName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -715,7 +773,7 @@ getPrefixName_super object_ = (getPrefixName_impl (javaCast object_ :: User))
 
 getPrefixName_impl :: User -> IO (String)
 getPrefixName_impl this = do
-        pure ((jget (this).prefixName))
+        jpure ((jget (this).prefixName))
 
 
 getFirstName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -726,7 +784,7 @@ getFirstName_super object_ = (getFirstName_impl (javaCast object_ :: User))
 
 getFirstName_impl :: User -> IO (String)
 getFirstName_impl this = do
-        pure ((jget (this).firstName))
+        jpure ((jget (this).firstName))
 
 
 getLastName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -737,7 +795,7 @@ getLastName_super object_ = (getLastName_impl (javaCast object_ :: User))
 
 getLastName_impl :: User -> IO (String)
 getLastName_impl this = do
-        pure ((jget (this).lastName))
+        jpure ((jget (this).lastName))
 
 
 getMiddleName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -748,7 +806,7 @@ getMiddleName_super object_ = (getMiddleName_impl (javaCast object_ :: User))
 
 getMiddleName_impl :: User -> IO (String)
 getMiddleName_impl this = do
-        pure ((jget (this).middleName))
+        jpure ((jget (this).middleName))
 
 
 getSuffixName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -759,7 +817,7 @@ getSuffixName_super object_ = (getSuffixName_impl (javaCast object_ :: User))
 
 getSuffixName_impl :: User -> IO (String)
 getSuffixName_impl this = do
-        pure ((jget (this).suffixName))
+        jpure ((jget (this).suffixName))
 
 
 getCompany :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -770,7 +828,7 @@ getCompany_super object_ = (getCompany_impl (javaCast object_ :: User))
 
 getCompany_impl :: User -> IO (String)
 getCompany_impl this = do
-        pure ((jget (this).company))
+        jpure ((jget (this).company))
 
 
 getPositionAtCompany :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -781,7 +839,7 @@ getPositionAtCompany_super object_ = (getPositionAtCompany_impl (javaCast object
 
 getPositionAtCompany_impl :: User -> IO (String)
 getPositionAtCompany_impl this = do
-        pure ((jget (this).positionAtCompany))
+        jpure ((jget (this).positionAtCompany))
 
 
 getMainEmail :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -792,7 +850,7 @@ getMainEmail_super object_ = (getMainEmail_impl (javaCast object_ :: User))
 
 getMainEmail_impl :: User -> IO (String)
 getMainEmail_impl this = do
-        pure ((jget (this).mainEmail))
+        jpure ((jget (this).mainEmail))
 
 
 getSecondaryEmail :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -803,7 +861,7 @@ getSecondaryEmail_super object_ = (getSecondaryEmail_impl (javaCast object_ :: U
 
 getSecondaryEmail_impl :: User -> IO (String)
 getSecondaryEmail_impl this = do
-        pure ((jget (this).secondaryEmail))
+        jpure ((jget (this).secondaryEmail))
 
 
 getHomePhone :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -814,7 +872,7 @@ getHomePhone_super object_ = (getHomePhone_impl (javaCast object_ :: User))
 
 getHomePhone_impl :: User -> IO (String)
 getHomePhone_impl this = do
-        pure ((jget (this).homePhone))
+        jpure ((jget (this).homePhone))
 
 
 getCellPhone :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -825,7 +883,7 @@ getCellPhone_super object_ = (getCellPhone_impl (javaCast object_ :: User))
 
 getCellPhone_impl :: User -> IO (String)
 getCellPhone_impl this = do
-        pure ((jget (this).cellPhone))
+        jpure ((jget (this).cellPhone))
 
 
 getWorkPhone :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -836,7 +894,7 @@ getWorkPhone_super object_ = (getWorkPhone_impl (javaCast object_ :: User))
 
 getWorkPhone_impl :: User -> IO (String)
 getWorkPhone_impl this = do
-        pure ((jget (this).workPhone))
+        jpure ((jget (this).workPhone))
 
 
 getOtherContact :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -847,7 +905,7 @@ getOtherContact_super object_ = (getOtherContact_impl (javaCast object_ :: User)
 
 getOtherContact_impl :: User -> IO (String)
 getOtherContact_impl this = do
-        pure ((jget (this).otherContact))
+        jpure ((jget (this).otherContact))
 
 
 getElectronicContact :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -858,7 +916,7 @@ getElectronicContact_super object_ = (getElectronicContact_impl (javaCast object
 
 getElectronicContact_impl :: User -> IO (String)
 getElectronicContact_impl this = do
-        pure ((jget (this).electronicDevice))
+        jpure ((jget (this).electronicDevice))
 
 
 getFax :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -869,7 +927,7 @@ getFax_super object_ = (getFax_impl (javaCast object_ :: User))
 
 getFax_impl :: User -> IO (String)
 getFax_impl this = do
-        pure ((jget (this).fax))
+        jpure ((jget (this).fax))
 
 
 getRole :: (JavaObjectClass this_) => this_ -> IO (UserRole.UserRole)
@@ -880,7 +938,7 @@ getRole_super object_ = (getRole_impl (javaCast object_ :: User))
 
 getRole_impl :: User -> IO (UserRole.UserRole)
 getRole_impl this = do
-        pure ((jget (this).role))
+        jpure ((jget (this).role))
 
 
 getPermissions :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -891,7 +949,7 @@ getPermissions_super object_ = (getPermissions_impl (javaCast object_ :: User))
 
 getPermissions_impl :: User -> IO (String)
 getPermissions_impl this = do
-        pure ((jget (this).permissions))
+        jpure ((jget (this).permissions))
 
 
 getEncryption :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -902,7 +960,7 @@ getEncryption_super object_ = (getEncryption_impl (javaCast object_ :: User))
 
 getEncryption_impl :: User -> IO (String)
 getEncryption_impl this = do
-        pure ((jget (this).encryption))
+        jpure ((jget (this).encryption))
 
 
 getSecret :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -913,7 +971,7 @@ getSecret_super object_ = (getSecret_impl (javaCast object_ :: User))
 
 getSecret_impl :: User -> IO (String)
 getSecret_impl this = do
-        pure ((jget (this).secret))
+        jpure ((jget (this).secret))
 
 
 getPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -958,12 +1016,12 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add values (jio (UserConfigurationDomDocumentMapping.toDomDocumentString userConfigurationDomDocumentMapping)))
         Control.Monad.void (BasicArrayList.add values (jget (this).permissions))
         Control.Monad.void (BasicArrayList.addAllList values (jio (Password.toVector ((jget (this).password)) (jget (this).secret))))
-        Control.Monad.void (BasicArrayList.add values (jget (this).enable))
+        Control.Monad.void (BasicArrayList.add values (jget (this).enableField))
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (BasicArrayList.add values time)
         Control.Monad.void (BasicArrayList.add values time)
-        pure (values)
+        jpure (values)
 
 
 -- throws Exception
@@ -998,11 +1056,11 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put values (UserData.cONFIGURATION) (jio (UserConfigurationDomDocumentMapping.toDomDocumentString userConfigurationDomDocumentMapping)))
         Control.Monad.void (HashMap.put values (UserData.pERMISSIONS) (jget (this).permissions))
         Control.Monad.void (HashMap.putAll values (jio (Password.toHashMap ((jget (this).password)) (jget (this).secret))))
-        Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).eNABLE) (jget (this).enable))
+        Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).eNABLE) (jget (this).enableField))
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (values)
+        jpure (values)
 
 
 toPasswordHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -1024,7 +1082,7 @@ validateSession_super object_ a1 = (validateSession_impl (javaCast object_ :: Us
 
 validateSession_impl :: User -> WeblisketSessionInterface.WeblisketSessionInterface -> IO (())
 validateSession_impl this weblisketSession = do
-        Control.Monad.void (WeblisketSessionInterface.setAuthenticated weblisketSession)
+        Control.Monad.void (WeblisketSessionInterface.setAuthenticated_j0 weblisketSession)
         Control.Monad.void (WeblisketSessionInterface.setRole weblisketSession (jio (User.getRole this)))
         Control.Monad.void (WeblisketSessionInterface.setUserName weblisketSession (jio (User.getUserName this)))
         pure ()
@@ -1049,7 +1107,7 @@ isSessionValid_super object_ = (isSessionValid_impl (javaCast object_ :: User))
 
 isSessionValid_impl :: User -> IO (Bool)
 isSessionValid_impl this = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -1061,7 +1119,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: User))
 
 getKey_impl :: User -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jget (this).userName) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jget (this).userName) :: Any.Any)))
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -1072,7 +1130,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: User -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -1083,7 +1141,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: User -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getUserConfigurationInterface :: (JavaObjectClass this_) => this_ -> IO (UserConfigurationInterface.UserConfigurationInterface)
@@ -1094,7 +1152,7 @@ getUserConfigurationInterface_super object_ = (getUserConfigurationInterface_imp
 
 getUserConfigurationInterface_impl :: User -> IO (UserConfigurationInterface.UserConfigurationInterface)
 getUserConfigurationInterface_impl this = do
-        pure ((jget (this).userConfigurationInterface))
+        jpure ((jget (this).userConfigurationInterface))
 
 
 setUserConfigurationInterface :: (JavaObjectClass this_) => this_ -> UserConfigurationInterface.UserConfigurationInterface -> IO (())

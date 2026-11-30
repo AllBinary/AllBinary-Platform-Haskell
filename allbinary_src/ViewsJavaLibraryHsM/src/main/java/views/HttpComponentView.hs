@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views
 module HttpComponentView (module HttpComponentView, module TransformInfoHttpComposite) where
 
-import TransformInfoHttpComposite hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTypeId, getTypeId_super, getTypeId_impl, getTransformDocumentInterface, getTransformDocumentInterface_super, getTransformDocumentInterface_impl, setTransformDocumentInterface, setTransformDocumentInterface_super, setTransformDocumentInterface_impl, addDomNodeInterface, addDomNodeInterface_super, addDomNodeInterface_impl, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, getDoc, getDoc_super, getDoc_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, abeClientInformation, domNodeInterfaceVector, transformDocumentInterface, nO_TYPE)
+import TransformInfoHttpComposite hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTypeId, getTypeId_super, getTypeId_impl, getTransformDocumentInterface, getTransformDocumentInterface_super, getTransformDocumentInterface_impl, setTransformDocumentInterface, setTransformDocumentInterface_super, setTransformDocumentInterface_impl, addDomNodeInterface, addDomNodeInterface_super, addDomNodeInterface_impl, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, getDoc, getDoc_super, getDoc_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, abeClientInformation, domNodeInterfaceVector, transformDocumentInterface, nO_TYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified AbTransformer -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified DomNodeHelper -- org.allbinary.data.tree.dom.DomNodeHelper
@@ -49,6 +52,10 @@ import qualified TransformInfoHttpComposite -- org.allbinary.logic.visual.transf
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements TransformInterface
 data HttpComponentView = HttpComponentView
@@ -73,6 +80,25 @@ instance Eq HttpComponentView where
 instance JavaObjectClass HttpComponentView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.HttpComponentView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TransformInfoHttpComposite.TransformInfoHttpComposite) a => JavaFieldOf.JFieldOf n HttpComponentView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HttpComponentView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" HttpComponentView a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "domNodeInterfaceVector" HttpComponentView a where
+    jfieldOf object = object.domNodeInterfaceVector
+
+instance (a ~ (TransformDocumentInterface.TransformDocumentInterface)) => JavaFieldOf.JFieldOf "transformDocumentInterface" HttpComponentView a where
+    jfieldOf object = object.transformDocumentInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nO_TYPE" HttpComponentView a where
+    jfieldOf object = object.nO_TYPE
 
 newRecord_ :: IO HttpComponentView
 newRecord_ = do
@@ -100,8 +126,6 @@ initFields_ :: HttpComponentView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.domNodeInterfaceVector (javaNull)
-    jset this.transformDocumentInterface (javaNull)
     jset this.nO_TYPE (0)
     pure ()
 
@@ -116,8 +140,8 @@ init_1 this transformInfoInterface = do
         TransformInfoHttpComposite.init_1 this.base (transformInfoInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         jset (this).domNodeInterfaceVector (assignedValue)
         Control.Monad.void (HttpComponentView.setTransformDocumentInterface this (jio (TransformHttpRequestDocumentFactory.getInstance (jio (TransformInfoHttpComposite.getPageContext this)) (jio (TransformInfoHttpComposite.getWeblisketSession this)))))
@@ -132,7 +156,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: HttpComponentView
 
 getTypeId_impl :: HttpComponentView -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget (this).nO_TYPE))
+        jpure ((jget (this).nO_TYPE))
 
 
 getTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> IO (TransformDocumentInterface.TransformDocumentInterface)
@@ -143,7 +167,7 @@ getTransformDocumentInterface_super object_ = (getTransformDocumentInterface_imp
 
 getTransformDocumentInterface_impl :: HttpComponentView -> IO (TransformDocumentInterface.TransformDocumentInterface)
 getTransformDocumentInterface_impl this = do
-        pure ((jget (this).transformDocumentInterface))
+        jpure ((jget (this).transformDocumentInterface))
 
 
 setTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> TransformDocumentInterface.TransformDocumentInterface -> IO (())
@@ -179,16 +203,17 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: HttpComponentView))
 
 toXmlDoc_impl :: HttpComponentView -> IO (Document.Document)
 toXmlDoc_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "toXmlDoc()" e)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "toXmlDoc()" e)
             javaThrow (e)
             ) $ do
             size <- (BasicArrayList.size ((jget (this).domNodeInterfaceVector)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let domNodeInterface = (javaCast (jio (BasicArrayList.get ((jget (this).domNodeInterfaceVector)) index)) :: DomNodeInterface.DomNodeInterface)
+                domNodeInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).domNodeInterfaceVector)) index)) :: DomNodeInterface.DomNodeInterface))
                 Control.Monad.void (Node.appendChild ((jio (TransformDocumentInterface.getBaseNode ((jget (this).transformDocumentInterface))))) (jio (DomNodeInterface.toXmlNode domNodeInterface (jio (TransformDocumentInterface.getDoc ((jget (this).transformDocumentInterface)))))))
-            (TransformDocumentInterface.getDoc ((jio (HttpComponentView.getTransformDocumentInterface this))))
+            javaReturn =<< (TransformDocumentInterface.getDoc ((jio (HttpComponentView.getTransformDocumentInterface this))))
 
 
 -- throws Exception
@@ -218,15 +243,16 @@ view_super object_ = (view_impl (javaCast object_ :: HttpComponentView))
 
 view_impl :: HttpComponentView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
             Control.Monad.void (HttpComponentView.toXmlDoc this)
             success <- (XmlDocumentHelper.toString (jio (HttpComponentView.getDoc this)))
             result <- (BasicTransformer.translate ((jio (BasicTransformer.new_2 (jget (this).abeClientInformation) (jio (HttpComponentView.getTransformInfoInterface this))))) success)
-            pure (result)
+            javaReturn (result)
 
 
 -- throws Exception

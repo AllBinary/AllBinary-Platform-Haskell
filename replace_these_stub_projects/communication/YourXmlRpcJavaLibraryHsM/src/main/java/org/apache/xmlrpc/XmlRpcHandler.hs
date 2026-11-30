@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.apache.xmlrpc
 module XmlRpcHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -23,6 +25,8 @@ import qualified Any -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data XmlRpcHandler = XmlRpcHandler
     { header_ :: JavaHeader
@@ -40,6 +44,7 @@ instance Eq XmlRpcHandler where
 instance JavaObjectClass XmlRpcHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.apache.xmlrpc.XmlRpcHandler"
 
 fromHeader_ :: JavaHeader -> XmlRpcHandler
 fromHeader_ header = XmlRpcHandler header

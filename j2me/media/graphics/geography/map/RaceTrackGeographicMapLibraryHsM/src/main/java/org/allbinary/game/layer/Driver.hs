@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Driver where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Aggression -- same package or java.lang
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
+
+default (Int, Int64, Double)
 
 data Driver = Driver
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq Driver where
 instance JavaObjectClass Driver where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.Driver"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "turnSpeed" Driver a where
+    jfieldOf object = object.turnSpeed
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "trackPathSelectionSkill" Driver a where
+    jfieldOf object = object.trackPathSelectionSkill
+
+instance (a ~ (Aggression.Aggression)) => JavaFieldOf.JFieldOf "aggression" Driver a where
+    jfieldOf object = object.aggression
 
 nULL_DRIVER :: Driver
 {-# NOINLINE nULL_DRIVER #-}
@@ -84,7 +98,6 @@ initFields_ :: Driver -> IO ()
 initFields_ this = do
     jset this.turnSpeed =<< (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 0)
     jset this.trackPathSelectionSkill =<< (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 0)
-    jset this.aggression (javaNull)
     pure ()
 
 new_3 :: Int -> Int -> Aggression.Aggression -> IO Driver
@@ -110,7 +123,7 @@ getTurnSpeed_super object_ = (getTurnSpeed_impl (javaCast object_ :: Driver))
 
 getTurnSpeed_impl :: Driver -> IO (Int)
 getTurnSpeed_impl this = do
-        pure ((jget (this).turnSpeed))
+        jpure ((jget (this).turnSpeed))
 
 
 setTurnSpeed :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -133,7 +146,7 @@ getTrackPathSelectionSkill_super object_ = (getTrackPathSelectionSkill_impl (jav
 
 getTrackPathSelectionSkill_impl :: Driver -> IO (Int)
 getTrackPathSelectionSkill_impl this = do
-        pure ((jget (this).trackPathSelectionSkill))
+        jpure ((jget (this).trackPathSelectionSkill))
 
 
 setTrackPathSelectionSkill :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -156,7 +169,7 @@ getAggression_super object_ = (getAggression_impl (javaCast object_ :: Driver))
 
 getAggression_impl :: Driver -> IO (Aggression.Aggression)
 getAggression_impl this = do
-        pure ((jget (this).aggression))
+        jpure ((jget (this).aggression))
 
 
 setAggression :: (JavaObjectClass this_) => this_ -> Aggression.Aggression -> IO (())

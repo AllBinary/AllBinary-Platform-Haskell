@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageUnifierCell where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ImageUnifierCell = ImageUnifierCell
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq ImageUnifierCell where
 instance JavaObjectClass ImageUnifierCell where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageUnifierCell"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" ImageUnifierCell a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" ImageUnifierCell a where
+    jfieldOf object = object.height
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,8 +83,6 @@ newRecord_ = do
 
 initFields_ :: ImageUnifierCell -> IO ()
 initFields_ this = do
-    jset this.width (javaNull)
-    jset this.height (javaNull)
     pure ()
 
 new_2 :: Int -> Int -> IO ImageUnifierCell
@@ -98,7 +107,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: ImageUnifierCell))
 
 getWidth_impl :: ImageUnifierCell -> IO (Int)
 getWidth_impl this = do
-        pure ((jget (this).width))
+        jpure ((jget (this).width))
 
 
 setWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -121,7 +130,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: ImageUnifierCell)
 
 getHeight_impl :: ImageUnifierCell -> IO (Int)
 getHeight_impl this = do
-        pure ((jget (this).height))
+        jpure ((jget (this).height))
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())

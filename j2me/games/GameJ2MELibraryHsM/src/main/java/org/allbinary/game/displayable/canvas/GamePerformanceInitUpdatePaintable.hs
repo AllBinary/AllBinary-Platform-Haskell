@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module GamePerformanceInitUpdatePaintable (module GamePerformanceInitUpdatePaintable, module InitUpdatePaintable) where
 
-import InitUpdatePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, init, init_super, init_impl, update, update_super, update_impl, paint, paint_super, paint_impl, halfHeight, yArray, myFontProcessor, baseRefreshHelperCharArray, defaultStringWidth, rED)
+import InitUpdatePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, init, init_super, init_impl, update, update_super, update_impl, paint, paint_super, paint_impl, halfHeight, yArray, myFontProcessor, baseRefreshHelperCharArray, defaultStringWidth, rED)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFo
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
 import qualified InitUpdatePaintable -- org.allbinary.graphics.paint.InitUpdatePaintable
 
+default (Int, Int64, Double)
+
 -- implements UpdateMyFontInterface
 data GamePerformanceInitUpdatePaintable = GamePerformanceInitUpdatePaintable
     { header_ :: JavaHeader
@@ -67,6 +71,28 @@ instance Eq GamePerformanceInitUpdatePaintable where
 instance JavaObjectClass GamePerformanceInitUpdatePaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.GamePerformanceInitUpdatePaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InitUpdatePaintable.InitUpdatePaintable) a => JavaFieldOf.JFieldOf n GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfHeight" GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = object.halfHeight
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "yArray" GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = object.yArray
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (JavaArray (JavaArray (Char)))) => JavaFieldOf.JFieldOf "baseRefreshHelperCharArray" GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = object.baseRefreshHelperCharArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "defaultStringWidth" GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = object.defaultStringWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rED" GamePerformanceInitUpdatePaintable a where
+    jfieldOf object = object.rED
 
 newRecord_ :: IO GamePerformanceInitUpdatePaintable
 newRecord_ = do
@@ -93,7 +119,6 @@ initFields_ this = do
     jset this.yArray ((jarrayFromList [((jget (this).halfHeight) + 30), ((jget (this).halfHeight) + 30), (((jget (this).halfHeight) + 30) + 15), (((jget (this).halfHeight) + 30) + 15), (((jget (this).halfHeight) + 30) + 30), (((jget (this).halfHeight) + 30) + 30), (((jget (this).halfHeight) + 30) + 45), (((jget (this).halfHeight) + 30) + 45)] :: JavaArray Int))
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.baseRefreshHelperCharArray ((jnewArray2 (0) (0) '\0'))
-    jset this.defaultStringWidth (0)
     jset this.rED =<< (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).rED)))
     pure ()
 
@@ -159,11 +184,11 @@ paint_impl :: GamePerformanceInitUpdatePaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
         Control.Monad.void (Graphics.setColor graphics (jget (this).rED))
-        charArray <- newIORef (javaNull)
-        charArray2 <- newIORef (javaNull)
-        size2 <- newIORef (0 :: Int)
-        size3 <- newIORef (0 :: Int)
-        let size = ((jlength (jget (this).baseRefreshHelperCharArray)) - 2)
+        charArray <- newIORef =<< jpure (javaNull)
+        charArray2 <- newIORef =<< jpure (javaNull)
+        size2 <- newIORef =<< jpure (0 :: Int)
+        size3 <- newIORef =<< jpure (0 :: Int)
+        size <- jpure (((jlength (jget (this).baseRefreshHelperCharArray)) - 2))
         forM_ [size, size + (-2) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset charArray ((jindex ((jget (this).baseRefreshHelperCharArray)) (index)))
             jset charArray2 ((jindex ((jget (this).baseRefreshHelperCharArray)) ((index + 1))))

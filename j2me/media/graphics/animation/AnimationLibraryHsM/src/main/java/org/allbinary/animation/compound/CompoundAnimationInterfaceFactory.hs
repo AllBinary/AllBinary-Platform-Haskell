@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CompoundAnimationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified NullAnimationFactory -- org.allbinary.animation.NullAnimationFa
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data CompoundAnimationInterfaceFactory = CompoundAnimationInterfaceFactory
     { header_ :: JavaHeader
@@ -57,6 +61,13 @@ instance Eq CompoundAnimationInterfaceFactory where
 instance JavaObjectClass CompoundAnimationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.compound.CompoundAnimationInterfaceFactory"
+
+instance (a ~ (JavaArray (AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface))) => JavaFieldOf.JFieldOf "basicAnimationInterfaceFactoryInterfaceArrayP" CompoundAnimationInterfaceFactory a where
+    jfieldOf object = object.basicAnimationInterfaceFactoryInterfaceArrayP
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" CompoundAnimationInterfaceFactory a where
+    jfieldOf object = object.animationBehaviorFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,8 +92,6 @@ newRecord_ = do
 
 initFields_ :: CompoundAnimationInterfaceFactory -> IO ()
 initFields_ this = do
-    jset this.basicAnimationInterfaceFactoryInterfaceArrayP (javaNull)
-    jset this.animationBehaviorFactory (javaNull)
     pure ()
 
 new_2 :: JavaArray (AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface) -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO CompoundAnimationInterfaceFactory
@@ -108,7 +117,7 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: CompoundAn
 
 getInstance_impl :: CompoundAnimationInterfaceFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
-        let size = (jlength (jget (this).basicAnimationInterfaceFactoryInterfaceArrayP))
+        size <- jpure ((jlength (jget (this).basicAnimationInterfaceFactoryInterfaceArrayP)))
         animationInterfaceArray <- (CompoundAnimationInterfaceFactory.createArray this size)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (AnimationInterfaceFactoryInterface.getInstance ((jindex ((jget (this).basicAnimationInterfaceFactoryInterfaceArrayP)) (index))) instanceId)
@@ -124,7 +133,7 @@ createArray_super object_ a1 = (createArray_impl (javaCast object_ :: CompoundAn
 
 createArray_impl :: CompoundAnimationInterfaceFactory -> Int -> IO (JavaArray (Animation.Animation))
 createArray_impl this size = do
-        pure ((jget ((jio (NullAnimationFactory.getFactoryInstance))).eMPTY_ARRAY))
+        jpure ((jget ((jio (NullAnimationFactory.getFactoryInstance))).eMPTY_ARRAY))
 
 
 createAnimation :: (JavaObjectClass this_) => this_ -> JavaArray (Animation.Animation) -> IO (Animation.Animation)
@@ -146,7 +155,7 @@ getBasicAnimationInterfaceFactoryInterfaceArray_super object_ = (getBasicAnimati
 
 getBasicAnimationInterfaceFactoryInterfaceArray_impl :: CompoundAnimationInterfaceFactory -> IO (JavaArray (AnimationInterfaceFactoryInterface.AnimationInterfaceFactoryInterface))
 getBasicAnimationInterfaceFactoryInterfaceArray_impl this = do
-        pure ((jget (this).basicAnimationInterfaceFactoryInterfaceArrayP))
+        jpure ((jget (this).basicAnimationInterfaceFactoryInterfaceArrayP))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())
@@ -157,7 +166,7 @@ setInitialScale_super object_ a1 = (setInitialScale_impl (javaCast object_ :: Co
 
 setInitialScale_impl :: CompoundAnimationInterfaceFactory -> ScaleProperties.ScaleProperties -> IO (())
 setInitialScale_impl this scaleProperties = do
-        let size = (jlength (jget (this).basicAnimationInterfaceFactoryInterfaceArrayP))
+        size <- jpure ((jlength (jget (this).basicAnimationInterfaceFactoryInterfaceArrayP)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (AnimationInterfaceFactoryInterface.setInitialScale ((jindex ((jget (this).basicAnimationInterfaceFactoryInterfaceArrayP)) (index))) scaleProperties)
         pure ()

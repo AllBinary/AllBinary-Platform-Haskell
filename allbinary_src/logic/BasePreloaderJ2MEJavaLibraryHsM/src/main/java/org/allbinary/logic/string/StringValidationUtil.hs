@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StringValidationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringUtil -- same package or java.lang
 import qualified TsUtil -- org.allbinary.TsUtil
+
+default (Int, Int64, Double)
 
 data StringValidationUtil = StringValidationUtil
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq StringValidationUtil where
 instance JavaObjectClass StringValidationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.string.StringValidationUtil"
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" StringValidationUtil a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" StringValidationUtil a where
+    jfieldOf object = object.tsUtil
 
 instance_ :: StringValidationUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +100,7 @@ initFields_ this = do
 
 getInstance :: IO (StringValidationUtil)
 getInstance = do
-        pure (StringValidationUtil.instance_)
+        jpure (StringValidationUtil.instance_)
 
 new_ :: IO StringValidationUtil
 new_ = do
@@ -114,8 +125,8 @@ containsSpaces_impl :: StringValidationUtil -> String -> IO (Bool)
 containsSpaces_impl this value = do
     javaCatchReturn $ do
         when ((jstringIndexOf value ' ' 0) >= 0) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isNumber :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -127,16 +138,16 @@ isNumber_super object_ a1 = (isNumber_impl (javaCast object_ :: StringValidation
 isNumber_impl :: StringValidationUtil -> String -> IO (Bool)
 isNumber_impl this value = do
     javaCatchReturn $ do
-        numberOfDecimalPoints <- newIORef (0 :: Int)
+        numberOfDecimalPoints <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (Prelude.length value) - 1] $ \index -> javaIteration (pure ()) $ do
-            let digit = (value Prelude.!! index)
+            digit <- jpure ((value Prelude.!! index))
             when ((Prelude.not (jio (StringValidationUtil.isNumberFromChar this digit))) && (digit /= '.')) $ do
-                javaReturn (False)
+                javaReturn (False :: Bool)
             when (digit == '.') $ do
                 jset numberOfDecimalPoints ((jget numberOfDecimalPoints) + 1)
                 when ((jget numberOfDecimalPoints) > 1) $ do
-                    javaReturn (False)
-        pure (True)
+                    javaReturn (False :: Bool)
+        jpure (True)
 
 
 isNumberFromChar :: (JavaObjectClass this_) => this_ -> Char -> IO (Bool)
@@ -149,8 +160,8 @@ isNumberFromChar_impl :: StringValidationUtil -> Char -> IO (Bool)
 isNumberFromChar_impl this digit = do
     javaCatchReturn $ do
         when ((((((((((digit /= '0') && (digit /= '1')) && (digit /= '2')) && (digit /= '3')) && (digit /= '4')) && (digit /= '5')) && (digit /= '6')) && (digit /= '7')) && (digit /= '8')) && (digit /= '9')) $ do
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 isValidRequired :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Bool)
@@ -163,8 +174,8 @@ isValidRequired_impl :: StringValidationUtil -> String -> Int -> Int -> IO (Bool
 isValidRequired_impl this value min max = do
     javaCatchReturn $ do
         when (((Prelude.length value) < min) || ((Prelude.length value) > max)) $ do
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 isValidRequiredNumber :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Bool)
@@ -177,10 +188,10 @@ isValidRequiredNumber_impl :: StringValidationUtil -> String -> Int -> Int -> IO
 isValidRequiredNumber_impl this value min max = do
     javaCatchReturn $ do
         when (((jio (StringValidationUtil.isEmpty this value)) || ((Prelude.length value) < min)) || ((Prelude.length value) > max)) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         when (Prelude.not (jio (StringValidationUtil.isNumber this value))) $ do
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 isValidNotRequired :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Bool)
@@ -194,8 +205,8 @@ isValidNotRequired_impl this value min max = do
     javaCatchReturn $ do
         when ((Prelude.length value) > 0) $ do
             when (((Prelude.length value) < min) || ((Prelude.length value) > max)) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 
 isValidNotRequiredNumber :: (JavaObjectClass this_) => this_ -> String -> Int -> Int -> IO (Bool)
@@ -209,10 +220,10 @@ isValidNotRequiredNumber_impl this value min max = do
     javaCatchReturn $ do
         when ((Prelude.length value) > 0) $ do
             when ((((jio (TsUtil.compareTo ((jget (this).tsUtil)) value (jget ((jget (this).stringUtil)).nULL_STRING))) == 0) || ((Prelude.length value) < min)) || ((Prelude.length value) > max)) $ do
-                javaReturn (False)
+                javaReturn (False :: Bool)
             when (Prelude.not (jio (StringValidationUtil.isNumber this value))) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 
 isEmpty :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -225,8 +236,8 @@ isEmpty_impl :: StringValidationUtil -> String -> IO (Bool)
 isEmpty_impl this string = do
     javaCatchReturn $ do
         if (((jio (TsUtil.compareTo ((jget (this).tsUtil)) string (jget ((jget (this).stringUtil)).nULL_STRING))) /= 0) && ((jio (TsUtil.compareTo ((jget (this).tsUtil)) string (jget ((jget (this).stringUtil)).eMPTY_STRING))) /= 0)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 

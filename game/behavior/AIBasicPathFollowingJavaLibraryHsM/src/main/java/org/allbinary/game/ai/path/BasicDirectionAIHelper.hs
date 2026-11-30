@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicDirectionAIHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified DirectionFactory -- org.allbinary.direction.DirectionFactory
 import qualified AngleIncrementInfo -- org.allbinary.math.AngleIncrementInfo
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 
+default (Int, Int64, Double)
+
 data BasicDirectionAIHelper = BasicDirectionAIHelper
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -55,6 +59,13 @@ instance Eq BasicDirectionAIHelper where
 instance JavaObjectClass BasicDirectionAIHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ai.path.BasicDirectionAIHelper"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BasicDirectionAIHelper a where
+    jfieldOf object = object.name
+
+instance (a ~ (AngleInfo.AngleInfo)) => JavaFieldOf.JFieldOf "angleInfo" BasicDirectionAIHelper a where
+    jfieldOf object = object.angleInfo
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,8 +89,6 @@ newRecord_ = do
 
 initFields_ :: BasicDirectionAIHelper -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.angleInfo (javaNull)
     pure ()
 
 new_2 :: String -> AngleInfo.AngleInfo -> IO BasicDirectionAIHelper
@@ -104,21 +113,21 @@ turnAI_super object_ a1 = (turnAI_impl (javaCast object_ :: BasicDirectionAIHelp
 
 turnAI_impl :: BasicDirectionAIHelper -> Int -> IO (Int)
 turnAI_impl this frame = do
-        keyDirection <- newIORef ((Prelude.negate 1) :: Int)
+        keyDirection <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
         directionAngle <- (AngleIncrementInfo.getFrameAngle ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo))))) frame)
         angle <- (AngleInfo.getAngle ((jget (this).angleInfo)))
-        let degrees = (Prelude.abs (directionAngle - (Prelude.fromIntegral angle)))
+        degrees <- jpure ((Prelude.abs (directionAngle - (Prelude.fromIntegral angle :: Int))))
         if (degrees < 180) then do
-            if ((Prelude.fromIntegral angle) > directionAngle) then do
+            if ((Prelude.fromIntegral angle :: Int) > directionAngle) then do
                 jset keyDirection (Canvas.lEFT)
-            else when ((Prelude.fromIntegral angle) < directionAngle) $ do
+            else when ((Prelude.fromIntegral angle :: Int) < directionAngle) $ do
                 jset keyDirection (Canvas.rIGHT)
         else do
-            if ((Prelude.fromIntegral angle) > directionAngle) then do
+            if ((Prelude.fromIntegral angle :: Int) > directionAngle) then do
                 jset keyDirection (Canvas.rIGHT)
-            else when ((Prelude.fromIntegral angle) < directionAngle) $ do
+            else when ((Prelude.fromIntegral angle :: Int) < directionAngle) $ do
                 jset keyDirection (Canvas.lEFT)
-        pure ((jget keyDirection))
+        jpure ((jget keyDirection))
 
 
 getAIKeyPressed :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -130,11 +139,11 @@ getAIKeyPressed_super object_ a1 = (getAIKeyPressed_impl (javaCast object_ :: Ba
 getAIKeyPressed_impl :: BasicDirectionAIHelper -> Int -> IO (Int)
 getAIKeyPressed_impl this frame = do
     javaCatchReturn $ do
-        let angle = (Prelude.fromIntegral (jio (AngleIncrementInfo.getFrameAngle ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo))))) (frame))))
+        angle <- jpure ((Prelude.fromIntegral (jio (AngleIncrementInfo.getFrameAngle ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo))))) (frame)))))
         if ((jio (AngleInfo.getAngle ((jget (this).angleInfo)))) /= angle) then do
             javaReturn =<< (BasicDirectionAIHelper.turnAI this (frame))
         else do
-            javaReturn (Canvas.uP)
+            javaReturn (Canvas.uP :: Int)
 
 
 getAIKeyPressedFromDirection :: (JavaObjectClass this_) => this_ -> Direction.Direction -> IO (Int)
@@ -145,7 +154,7 @@ getAIKeyPressedFromDirection_super object_ a1 = (getAIKeyPressedFromDirection_im
 
 getAIKeyPressedFromDirection_impl :: BasicDirectionAIHelper -> Direction.Direction -> IO (Int)
 getAIKeyPressedFromDirection_impl this geographicMapDirectionData = do
-        keyDirection <- newIORef ((Prelude.negate 1) :: Int)
+        keyDirection <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
         angleIncrementInfo <- (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo)))
         directionFactory <- (DirectionFactory.getInstance)
         if (geographicMapDirectionData == (jget (directionFactory).dOWN)) then do
@@ -160,7 +169,7 @@ getAIKeyPressedFromDirection_impl this geographicMapDirectionData = do
         else when (geographicMapDirectionData == (jget (directionFactory).rIGHT)) $ do
             assignedValue <- (BasicDirectionAIHelper.getAIKeyPressed this (jget (angleIncrementInfo).rIGHT_FRAME))
             jset keyDirection (assignedValue)
-        pure ((jget keyDirection))
+        jpure ((jget keyDirection))
 
 
 getAngleInfoP :: (JavaObjectClass this_) => this_ -> IO (AngleInfo.AngleInfo)
@@ -171,7 +180,7 @@ getAngleInfoP_super object_ = (getAngleInfoP_impl (javaCast object_ :: BasicDire
 
 getAngleInfoP_impl :: BasicDirectionAIHelper -> IO (AngleInfo.AngleInfo)
 getAngleInfoP_impl this = do
-        pure ((jget (this).angleInfo))
+        jpure ((jget (this).angleInfo))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -182,6 +191,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: BasicDirectionAIHelpe
 
 getName_impl :: BasicDirectionAIHelper -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

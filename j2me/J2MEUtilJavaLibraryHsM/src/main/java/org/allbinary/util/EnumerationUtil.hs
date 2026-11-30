@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module EnumerationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified Enumeration -- java.util.Enumeration
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 
+default (Int, Int64, Double)
+
 data EnumerationUtil = EnumerationUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq EnumerationUtil where
 instance JavaObjectClass EnumerationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.EnumerationUtil"
 
 instance_ :: EnumerationUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (EnumerationUtil)
 getInstance = do
-        pure (EnumerationUtil.instance_)
+        jpure (EnumerationUtil.instance_)
 
 
 hasMoreElements :: (JavaObjectClass this_) => this_ -> Enumeration.Enumeration -> IO (Bool)
@@ -126,7 +131,7 @@ getAsArray_super object_ a1 = (getAsArray_impl (javaCast object_ :: EnumerationU
 getAsArray_impl :: EnumerationUtil -> Enumeration.Enumeration -> IO (JavaArray (Any.Any))
 getAsArray_impl this enumeration = do
         basicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements this enumeration)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements this enumeration)) $ javaIteration (loop) $ do
             Control.Monad.void (BasicArrayList.add basicArrayList (jio (EnumerationUtil.nextElement this enumeration)))
         (BasicArrayList.toArray basicArrayList)
 

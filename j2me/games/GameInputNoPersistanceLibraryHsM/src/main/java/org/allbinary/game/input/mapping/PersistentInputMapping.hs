@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PersistentInputMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified InputToGameKeyMapping -- same package or java.lang
+import qualified BasicPersitance -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified Enumeration -- java.util.Enumeration
 import qualified GamePersistanceStrings -- org.allbinary.game.configuration.persistance.GamePersistanceStrings
 import qualified Input -- org.allbinary.game.input.Input
@@ -49,6 +53,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified EnumerationUtil -- org.allbinary.util.EnumerationUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data PersistentInputMapping = PersistentInputMapping
     { header_ :: JavaHeader
@@ -73,6 +79,28 @@ instance Eq PersistentInputMapping where
 instance JavaObjectClass PersistentInputMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.mapping.PersistentInputMapping"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PersistentInputMapping a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PersistentInputMapping a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" PersistentInputMapping a where
+    jfieldOf object = object.enumerationUtil
+
+instance (a ~ (InputToGameKeyMapping.InputToGameKeyMapping)) => JavaFieldOf.JFieldOf "inputMapping" PersistentInputMapping a where
+    jfieldOf object = object.inputMapping
+
+instance (a ~ (InputMappingEventListenerInterface.InputMappingEventListenerInterface)) => JavaFieldOf.JFieldOf "inputMappingEventListenerInterface" PersistentInputMapping a where
+    jfieldOf object = object.inputMappingEventListenerInterface
+
+instance (a ~ (InputPersistance.InputPersistance)) => JavaFieldOf.JFieldOf "inputPersistance" PersistentInputMapping a where
+    jfieldOf object = object.inputPersistance
+
+instance (a ~ (InputMappingEvent.InputMappingEvent)) => JavaFieldOf.JFieldOf "inputMappingEvent" PersistentInputMapping a where
+    jfieldOf object = object.inputMappingEvent
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -116,7 +144,6 @@ initFields_ this = do
     jset this.enumerationUtil =<< (EnumerationUtil.getInstance)
     jset this.inputMapping =<< (InputToGameKeyMapping.new_)
     jset this.inputMappingEventListenerInterface ((javaCast NullInputMappingEventListener.nULL_INPUT_MAPPING_EVENT_LISTENER :: InputMappingEventListenerInterface.InputMappingEventListenerInterface))
-    jset this.inputPersistance (javaNull)
     jset this.inputMappingEvent =<< (InputMappingEvent.new_1 this)
     pure ()
 
@@ -126,7 +153,7 @@ getNullInstance = do
         when ((jget PersistentInputMapping.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_1 (jget ((jio (GamePersistanceStrings.getInstance))).sAVED_INPUT_CONFIGURATION_RECORD_ID)))
             jset PersistentInputMapping.instance_ (assignedValue)
-        pure ((javaCast (jget PersistentInputMapping.instance_) :: PersistentInputMapping))
+        jpure ((javaCast (jget PersistentInputMapping.instance_) :: PersistentInputMapping))
 
 new_1 :: String -> IO PersistentInputMapping
 new_1 name = do
@@ -161,7 +188,7 @@ isDefaultNew_super object_ = (isDefaultNew_impl (javaCast object_ :: PersistentI
 
 isDefaultNew_impl :: PersistentInputMapping -> IO (Bool)
 isDefaultNew_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getDefault :: (JavaObjectClass this_) => this_ -> IO (InputToGameKeyMapping.InputToGameKeyMapping)
@@ -230,7 +257,7 @@ init_super object_ a1 = (init_impl (javaCast object_ :: PersistentInputMapping))
 init_impl :: PersistentInputMapping -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
 init_impl this abeClientInformation = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).iNIT))
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e)
             Control.Monad.void (InputPersistance.deleteRecoreStore ((jget (this).inputPersistance)) abeClientInformation)
             Control.Monad.void (PersistentInputMapping.setDefault this abeClientInformation)
@@ -238,17 +265,17 @@ init_impl this abeClientInformation = do
             ) $ do
             Control.Monad.void (InputPersistance.loadAll ((jget (this).inputPersistance)) abeClientInformation)
         list <- (InputPersistance.getList ((jget (this).inputPersistance)))
-        totalMappedTo <- newIORef (0 :: Int)
+        totalMappedTo <- newIORef =<< jpure (0 :: Int)
         size <- (BasicArrayList.size list)
-        hashtable <- newIORef (javaNull)
-        enumeration <- newIORef (javaNull)
-        mappedToInput <- newIORef (javaNull)
-        gameActionInput <- newIORef (javaNull)
+        hashtable <- newIORef =<< jpure (javaNull)
+        enumeration <- newIORef =<< jpure (javaNull)
+        mappedToInput <- newIORef =<< jpure (javaNull)
+        gameActionInput <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset hashtable ((javaCast (jindex ((jget (list).objectArray)) (index)) :: ABHashtable.ABHashtable))
             assignedValue <- (ABHashtable.keys ((jget hashtable)))
             jset enumeration (assignedValue)
-            fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) (jget enumeration))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) (jget enumeration))) $ javaIteration (loop) $ do
                 jset mappedToInput ((javaCast (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) (jget enumeration))) :: Input.Input))
                 jset gameActionInput ((javaCast (jio (ABHashtable.get ((jget hashtable)) (jget mappedToInput))) :: Input.Input))
                 jset totalMappedTo ((jget totalMappedTo) + 1)
@@ -282,7 +309,7 @@ getInputMappingEventListenerInterface_super object_ = (getInputMappingEventListe
 
 getInputMappingEventListenerInterface_impl :: PersistentInputMapping -> IO (InputMappingEventListenerInterface.InputMappingEventListenerInterface)
 getInputMappingEventListenerInterface_impl this = do
-        pure ((jget (this).inputMappingEventListenerInterface))
+        jpure ((jget (this).inputMappingEventListenerInterface))
 
 
 getInputMapping :: (JavaObjectClass this_) => this_ -> IO (InputToGameKeyMapping.InputToGameKeyMapping)
@@ -293,7 +320,7 @@ getInputMapping_super object_ = (getInputMapping_impl (javaCast object_ :: Persi
 
 getInputMapping_impl :: PersistentInputMapping -> IO (InputToGameKeyMapping.InputToGameKeyMapping)
 getInputMapping_impl this = do
-        pure ((jget (this).inputMapping))
+        jpure ((jget (this).inputMapping))
 
 
 -- throws Exception

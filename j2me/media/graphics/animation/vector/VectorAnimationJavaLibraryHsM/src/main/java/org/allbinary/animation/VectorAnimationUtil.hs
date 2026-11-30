@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VectorAnimationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data VectorAnimationUtil = VectorAnimationUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq VectorAnimationUtil where
 instance JavaObjectClass VectorAnimationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.VectorAnimationUtil"
 
 instance_ :: VectorAnimationUtil
 {-# NOINLINE instance_ #-}
@@ -78,7 +83,7 @@ initFields_ this = do
 
 getInstance :: IO (VectorAnimationUtil)
 getInstance = do
-        pure (VectorAnimationUtil.instance_)
+        jpure (VectorAnimationUtil.instance_)
 
 new_ :: IO VectorAnimationUtil
 new_ = do
@@ -102,9 +107,9 @@ toAnimationArrayFromListOfPointListWithPointsPerFrame_super object_ a1 a2 = (toA
 toAnimationArrayFromListOfPointListWithPointsPerFrame_impl :: VectorAnimationUtil -> BasicArrayList.BasicArrayList -> Int -> IO (JavaArray (JavaArray (JavaArray (Int))))
 toAnimationArrayFromListOfPointListWithPointsPerFrame_impl this vector pointsPerFrame = do
         size <- (BasicArrayList.size vector)
-        let points = (jnewArray3 (size) (pointsPerFrame) (2) 0)
-        nextBasicArrayList <- newIORef (javaNull)
-        framePoints <- newIORef (javaNull)
+        points <- jpure ((jnewArray3 (size) (pointsPerFrame) (2) 0))
+        nextBasicArrayList <- newIORef =<< jpure (javaNull)
+        framePoints <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextBasicArrayList ((javaCast (jindex ((jget (vector).objectArray)) (index)) :: BasicArrayList.BasicArrayList))
             assignedValue <- (VectorAnimationUtil.toFrameArrayFromPointBasicArrayList this (jget nextBasicArrayList))
@@ -112,7 +117,7 @@ toAnimationArrayFromListOfPointListWithPointsPerFrame_impl this vector pointsPer
             forM_ [0 .. (jlength (jget framePoints)) - 1] $ \pointIndex -> javaIteration (pure ()) $ do
                 jsetIndex ((jindex ((jindex points (index))) (pointIndex))) (0) ((jindex ((jindex ((jget framePoints)) (pointIndex))) (0)))
                 jsetIndex ((jindex ((jindex points (index))) (pointIndex))) (1) ((jindex ((jindex ((jget framePoints)) (pointIndex))) (1)))
-        pure (points)
+        jpure (points)
 
 
 toAnimationArrayFromListOfPointList :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (JavaArray (JavaArray (JavaArray (Int))))
@@ -124,9 +129,9 @@ toAnimationArrayFromListOfPointList_super object_ a1 = (toAnimationArrayFromList
 toAnimationArrayFromListOfPointList_impl :: VectorAnimationUtil -> BasicArrayList.BasicArrayList -> IO (JavaArray (JavaArray (JavaArray (Int))))
 toAnimationArrayFromListOfPointList_impl this vector = do
         size <- (BasicArrayList.size vector)
-        let points = (jnewArray3 (size) (0) (0) 0)
-        nextBasicArrayList <- newIORef (javaNull)
-        framePoints <- newIORef (javaNull)
+        points <- jpure ((jnewArray3 (size) (0) (0) 0))
+        nextBasicArrayList <- newIORef =<< jpure (javaNull)
+        framePoints <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextBasicArrayList ((javaCast (jindex ((jget (vector).objectArray)) (index)) :: BasicArrayList.BasicArrayList))
             assignedValue <- (VectorAnimationUtil.toFrameArrayFromPointBasicArrayList this (jget nextBasicArrayList))
@@ -135,7 +140,7 @@ toAnimationArrayFromListOfPointList_impl this vector = do
             forM_ [0 .. (jlength (jget framePoints)) - 1] $ \pointIndex -> javaIteration (pure ()) $ do
                 jsetIndex ((jindex ((jindex points (index))) (pointIndex))) (0) ((jindex ((jindex ((jget framePoints)) (pointIndex))) (0)))
                 jsetIndex ((jindex ((jindex points (index))) (pointIndex))) (1) ((jindex ((jindex ((jget framePoints)) (pointIndex))) (1)))
-        pure (points)
+        jpure (points)
 
 
 toFrameArrayFromPointBasicArrayList :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (JavaArray (JavaArray (Int)))
@@ -146,14 +151,14 @@ toFrameArrayFromPointBasicArrayList_super object_ a1 = (toFrameArrayFromPointBas
 
 toFrameArrayFromPointBasicArrayList_impl :: VectorAnimationUtil -> BasicArrayList.BasicArrayList -> IO (JavaArray (JavaArray (Int)))
 toFrameArrayFromPointBasicArrayList_impl this list = do
-        let points = (jnewArray2 ((jio (BasicArrayList.size list))) (2) 0)
+        points <- jpure ((jnewArray2 ((jio (BasicArrayList.size list))) (2) 0))
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextPoint = (javaCast (jindex ((jget (list).objectArray)) (index)) :: GPoint.GPoint)
+            nextPoint <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: GPoint.GPoint))
             assignedValue <- (GPoint.getX nextPoint)
             jsetIndex ((jindex points (index))) (0) (assignedValue)
             assignedValue <- (GPoint.getY nextPoint)
             jsetIndex ((jindex points (index))) (1) (assignedValue)
-        pure (points)
+        jpure (points)
 
 

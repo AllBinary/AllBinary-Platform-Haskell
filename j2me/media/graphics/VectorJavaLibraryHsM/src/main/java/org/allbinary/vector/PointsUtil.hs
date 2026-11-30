@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PointsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data PointsUtil = PointsUtil
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq PointsUtil where
 instance JavaObjectClass PointsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.vector.PointsUtil"
 
 instance_ :: PointsUtil
 {-# NOINLINE instance_ #-}
@@ -65,8 +70,8 @@ newRecord_ = do
     let this = PointsUtil header_
     jregisterLevel header_ this
     jregisterMethod header_ "adjustXY" (\() -> adjustXY_impl this)
-    jregisterMethod header_ "adjust" (\() -> adjust_impl this)
-    jregisterMethod header_ "adjust_3" (\() -> adjust_3_impl this)
+    jregisterMethod header_ "adjust" (\() -> adjust_j2_impl this)
+    jregisterMethod header_ "adjust_3" (\() -> adjust_j3_impl this)
     pure this
 
 initFields_ :: PointsUtil -> IO ()
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (PointsUtil)
 getInstance = do
-        pure (PointsUtil.instance_)
+        jpure (PointsUtil.instance_)
 
 
 adjustXY :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (JavaArray (Int))) -> Int -> Int -> IO (JavaArray (JavaArray (JavaArray (Int))))
@@ -97,10 +102,10 @@ adjustXY_super object_ a1 a2 a3 = (adjustXY_impl (javaCast object_ :: PointsUtil
 
 adjustXY_impl :: PointsUtil -> JavaArray (JavaArray (JavaArray (Int))) -> Int -> Int -> IO (JavaArray (JavaArray (JavaArray (Int))))
 adjustXY_impl this points x y = do
-        let size = (jlength points)
-        let newPoints = (jnewArray3 (size) (0) (0) 0)
+        size <- jpure ((jlength points))
+        newPoints <- jpure ((jnewArray3 (size) (0) (0) 0))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let size2 = (jlength (jindex points (index)))
+            size2 <- jpure ((jlength (jindex points (index))))
             jsetIndex newPoints (index) ((jnewArray2 (size2) (2) 0))
             forM_ [0 .. size2 - 1] $ \index2 -> javaIteration (pure ()) $ do
                 if ((jindex ((jindex ((jindex points (index))) (index2))) (0)) /= 1000) then do
@@ -109,29 +114,29 @@ adjustXY_impl this points x y = do
                 else do
                     jsetIndex ((jindex ((jindex newPoints (index))) (index2))) (0) (1000)
                     jsetIndex ((jindex ((jindex newPoints (index))) (index2))) (1) (1000)
-        pure (newPoints)
+        jpure (newPoints)
 
 
-adjust :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> IO (JavaArray (JavaArray (Int)))
-adjust object_ a1 a2 = jmethod object_ "adjust" (\() -> (adjust_impl (javaCast object_ :: PointsUtil))) () a1 a2
+adjust_j2 :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> IO (JavaArray (JavaArray (Int)))
+adjust_j2 object_ a1 a2 = jmethod object_ "adjust" (\() -> (adjust_j2_impl (javaCast object_ :: PointsUtil))) () a1 a2
 
-adjust_super :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> IO (JavaArray (JavaArray (Int)))
-adjust_super object_ a1 a2 = (adjust_impl (javaCast object_ :: PointsUtil)) a1 a2
+adjust_j2_super :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> IO (JavaArray (JavaArray (Int)))
+adjust_j2_super object_ a1 a2 = (adjust_j2_impl (javaCast object_ :: PointsUtil)) a1 a2
 
-adjust_impl :: PointsUtil -> JavaArray (JavaArray (Int)) -> Int -> IO (JavaArray (JavaArray (Int)))
-adjust_impl this points both = do
-        (PointsUtil.adjust_3 this points both both)
+adjust_j2_impl :: PointsUtil -> JavaArray (JavaArray (Int)) -> Int -> IO (JavaArray (JavaArray (Int)))
+adjust_j2_impl this points both = do
+        (PointsUtil.adjust_j3 this points both both)
 
 
-adjust_3 :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> Int -> IO (JavaArray (JavaArray (Int)))
-adjust_3 object_ a1 a2 a3 = jmethod object_ "adjust_3" (\() -> (adjust_3_impl (javaCast object_ :: PointsUtil))) () a1 a2 a3
+adjust_j3 :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> Int -> IO (JavaArray (JavaArray (Int)))
+adjust_j3 object_ a1 a2 a3 = jmethod object_ "adjust_3" (\() -> (adjust_j3_impl (javaCast object_ :: PointsUtil))) () a1 a2 a3
 
-adjust_3_super :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> Int -> IO (JavaArray (JavaArray (Int)))
-adjust_3_super object_ a1 a2 a3 = (adjust_3_impl (javaCast object_ :: PointsUtil)) a1 a2 a3
+adjust_j3_super :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (Int)) -> Int -> Int -> IO (JavaArray (JavaArray (Int)))
+adjust_j3_super object_ a1 a2 a3 = (adjust_j3_impl (javaCast object_ :: PointsUtil)) a1 a2 a3
 
-adjust_3_impl :: PointsUtil -> JavaArray (JavaArray (Int)) -> Int -> Int -> IO (JavaArray (JavaArray (Int)))
-adjust_3_impl this points x y = do
-        let newPoints = (jnewArray2 ((jlength points)) (2) 0)
+adjust_j3_impl :: PointsUtil -> JavaArray (JavaArray (Int)) -> Int -> Int -> IO (JavaArray (JavaArray (Int)))
+adjust_j3_impl this points x y = do
+        newPoints <- jpure ((jnewArray2 ((jlength points)) (2) 0))
         forM_ [0 .. (jlength points) - 1] $ \index2 -> javaIteration (pure ()) $ do
             if ((jindex ((jindex points (index2))) (0)) /= 1000) then do
                 jsetIndex ((jindex newPoints (index2))) (0) (((jindex ((jindex points (index2))) (0)) + x))
@@ -139,6 +144,14 @@ adjust_3_impl this points x y = do
             else do
                 jsetIndex ((jindex newPoints (index2))) (0) (1000)
                 jsetIndex ((jindex newPoints (index2))) (1) (1000)
-        pure (newPoints)
+        jpure (newPoints)
+
+-- The Java overloads of adjust by their parameter count
+class JArity_PointsUtil_adjust f_ where
+    adjust :: f_
+instance (JavaObjectClass this_, a1 ~ (JavaArray (JavaArray (Int))), a2 ~ (Int), r_ ~ (JavaArray (JavaArray (Int)))) => JArity_PointsUtil_adjust (this_ -> a1 -> a2 -> IO r_) where
+    adjust = adjust_j2
+instance (JavaObjectClass this_, a1 ~ (JavaArray (JavaArray (Int))), a2 ~ (Int), a3 ~ (Int), r_ ~ (JavaArray (JavaArray (Int)))) => JArity_PointsUtil_adjust (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    adjust = adjust_j3
 
 

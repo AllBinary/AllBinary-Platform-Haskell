@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VehicleProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified VehicleFrictionProperties -- same package or java.lang
 import qualified VelocityProperties -- org.allbinary.game.physics.velocity.VelocityProperties
+
+default (Int, Int64, Double)
 
 data VehicleProperties = VehicleProperties
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq VehicleProperties where
 instance JavaObjectClass VehicleProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.VehicleProperties"
+
+instance (a ~ (VelocityProperties.VelocityProperties)) => JavaFieldOf.JFieldOf "velocityProperties" VehicleProperties a where
+    jfieldOf object = object.velocityProperties
+
+instance (a ~ (VehicleFrictionProperties.VehicleFrictionProperties)) => JavaFieldOf.JFieldOf "vehicleFrictionProperties" VehicleProperties a where
+    jfieldOf object = object.vehicleFrictionProperties
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,8 +84,6 @@ newRecord_ = do
 
 initFields_ :: VehicleProperties -> IO ()
 initFields_ this = do
-    jset this.velocityProperties (javaNull)
-    jset this.vehicleFrictionProperties (javaNull)
     pure ()
 
 new_2 :: VelocityProperties.VelocityProperties -> VehicleFrictionProperties.VehicleFrictionProperties -> IO VehicleProperties
@@ -99,7 +108,7 @@ getVehicleFrictionProperties_super object_ = (getVehicleFrictionProperties_impl 
 
 getVehicleFrictionProperties_impl :: VehicleProperties -> IO (VehicleFrictionProperties.VehicleFrictionProperties)
 getVehicleFrictionProperties_impl this = do
-        pure ((jget (this).vehicleFrictionProperties))
+        jpure ((jget (this).vehicleFrictionProperties))
 
 
 setVehicleFrictionProperties :: (JavaObjectClass this_) => this_ -> VehicleFrictionProperties.VehicleFrictionProperties -> IO (())
@@ -122,6 +131,6 @@ getVelocityProperties_super object_ = (getVelocityProperties_impl (javaCast obje
 
 getVelocityProperties_impl :: VehicleProperties -> IO (VelocityProperties.VelocityProperties)
 getVelocityProperties_impl this = do
-        pure ((jget (this).velocityProperties))
+        jpure ((jget (this).velocityProperties))
 
 

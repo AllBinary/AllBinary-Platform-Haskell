@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GamePersistanceStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GamePersistanceStrings = GamePersistanceStrings
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq GamePersistanceStrings where
 instance JavaObjectClass GamePersistanceStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.GamePersistanceStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVED_GAME_RECORD_ID" GamePersistanceStrings a where
+    jfieldOf object = object.sAVED_GAME_RECORD_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVED_GAME_CONFIGURATION_RECORD_ID" GamePersistanceStrings a where
+    jfieldOf object = object.sAVED_GAME_CONFIGURATION_RECORD_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT_INPUT_MAPPING_RECORD_ID" GamePersistanceStrings a where
+    jfieldOf object = object.dEFAULT_INPUT_MAPPING_RECORD_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVED_INPUT_CONFIGURATION_RECORD_ID" GamePersistanceStrings a where
+    jfieldOf object = object.sAVED_INPUT_CONFIGURATION_RECORD_ID
 
 instance_ :: GamePersistanceStrings
 {-# NOINLINE instance_ #-}
@@ -95,6 +112,6 @@ init_ this = do
 
 getInstance :: IO (GamePersistanceStrings)
 getInstance = do
-        pure (GamePersistanceStrings.instance_)
+        jpure (GamePersistanceStrings.instance_)
 
 

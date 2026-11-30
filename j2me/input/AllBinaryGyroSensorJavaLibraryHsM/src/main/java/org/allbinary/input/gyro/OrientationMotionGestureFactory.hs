@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OrientationMotionGestureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified InputFactory -- org.allbinary.game.input.InputFactory
 import qualified MotionGestureInput -- org.allbinary.input.motion.gesture.MotionGestureInput
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data OrientationMotionGestureFactory = OrientationMotionGestureFactory
     { header_ :: JavaHeader
@@ -58,6 +62,25 @@ instance Eq OrientationMotionGestureFactory where
 instance JavaObjectClass OrientationMotionGestureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.gyro.OrientationMotionGestureFactory"
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "lEFT" OrientationMotionGestureFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rIGHT" OrientationMotionGestureFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "uP" OrientationMotionGestureFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dOWN" OrientationMotionGestureFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rOLL_LEFT" OrientationMotionGestureFactory a where
+    jfieldOf object = object.rOLL_LEFT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rOLL_RIGHT" OrientationMotionGestureFactory a where
+    jfieldOf object = object.rOLL_RIGHT
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -83,12 +106,6 @@ newRecord_ = do
 
 initFields_ :: OrientationMotionGestureFactory -> IO ()
 initFields_ this = do
-    jset this.lEFT (javaNull)
-    jset this.rIGHT (javaNull)
-    jset this.uP (javaNull)
-    jset this.dOWN (javaNull)
-    jset this.rOLL_LEFT (javaNull)
-    jset this.rOLL_RIGHT (javaNull)
     pure ()
 
 
@@ -97,7 +114,7 @@ getInstance = do
         when ((jget OrientationMotionGestureFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset OrientationMotionGestureFactory.instance_ (assignedValue)
-        pure ((javaCast (jget OrientationMotionGestureFactory.instance_) :: OrientationMotionGestureFactory))
+        jpure ((javaCast (jget OrientationMotionGestureFactory.instance_) :: OrientationMotionGestureFactory))
 
 new_ :: IO OrientationMotionGestureFactory
 new_ = do
@@ -108,7 +125,7 @@ new_ = do
 init_ :: OrientationMotionGestureFactory -> IO ()
 init_ this = do
         initFields_ this
-        let mAX = (jget ((jio (InputFactory.getInstance))).mAX)
+        mAX <- jpure ((jget ((jio (InputFactory.getInstance))).mAX))
         assignedValue <- (MotionGestureInput.new_2 (mAX - 20) "Left Orient")
         jset (this).lEFT (assignedValue)
         assignedValue <- (MotionGestureInput.new_2 (mAX - 21) "Right Orient")

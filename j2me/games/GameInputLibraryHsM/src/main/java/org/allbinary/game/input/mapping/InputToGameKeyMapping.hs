@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.mapping
 module InputToGameKeyMapping (module InputToGameKeyMapping, module InputMapping) where
 
-import InputMapping hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNullInstance, getNullInstance_super, getNullInstance_impl, clear, clear_super, clear_impl, removeAll, removeAll_super, removeAll_impl, addMapping, addMapping_super, addMapping_impl, addAll, addAll_super, addAll_impl, add, add_super, add_impl, remove, remove_super, remove_impl, set, set_super, set_impl, getMaxMappable, getMaxMappable_super, getMaxMappable_impl, getReverseInstance, getReverseInstance_super, getReverseInstance_impl, initGameKey, initGameKey_super, initGameKey_impl, getSmallestCanvasGameKeyCode, getSmallestCanvasGameKeyCode_super, getSmallestCanvasGameKeyCode_impl, init, init_super, init_impl, getInstanceForCanvas, getInstanceForCanvas_super, getInstanceForCanvas_impl, getInstance, getInstance_super, getInstance_impl, instance_, gameKeyFactory, mappedGameKeys, platformToGameKeyMapping, negativePlatformToGameKeyMapping)
+import InputMapping hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNullInstance, getNullInstance_super, getNullInstance_impl, clear, clear_super, clear_impl, removeAll, removeAll_super, removeAll_impl, addMapping, addMapping_super, addMapping_impl, addAll, addAll_super, addAll_impl, add, add_super, add_impl, remove, remove_super, remove_impl, set, set_super, set_impl, getMaxMappable, getMaxMappable_super, getMaxMappable_impl, getReverseInstance, getReverseInstance_super, getReverseInstance_impl, initGameKey, initGameKey_super, initGameKey_impl, getSmallestCanvasGameKeyCode, getSmallestCanvasGameKeyCode_super, getSmallestCanvasGameKeyCode_impl, init, init_super, init_impl, getInstanceForCanvas, getInstanceForCanvas_super, getInstanceForCanvas_impl, getInstance, getInstance_super, getInstance_impl, instance_, gameKeyFactory, mappedGameKeys, platformToGameKeyMapping, negativePlatformToGameKeyMapping)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified InputMapping
 
+default (Int, Int64, Double)
+
 data InputToGameKeyMapping = InputToGameKeyMapping
     { header_ :: JavaHeader
     , base :: InputMapping.InputMapping
@@ -71,6 +75,22 @@ instance Eq InputToGameKeyMapping where
 instance JavaObjectClass InputToGameKeyMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.mapping.InputToGameKeyMapping"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InputMapping.InputMapping) a => JavaFieldOf.JFieldOf n InputToGameKeyMapping a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GameKeyFactory.GameKeyFactory)) => JavaFieldOf.JFieldOf "gameKeyFactory" InputToGameKeyMapping a where
+    jfieldOf object = object.gameKeyFactory
+
+instance (a ~ (JavaArray (GameKey.GameKey))) => JavaFieldOf.JFieldOf "mappedGameKeys" InputToGameKeyMapping a where
+    jfieldOf object = object.mappedGameKeys
+
+instance (a ~ (JavaArray (GameKey.GameKey))) => JavaFieldOf.JFieldOf "platformToGameKeyMapping" InputToGameKeyMapping a where
+    jfieldOf object = object.platformToGameKeyMapping
+
+instance (a ~ (JavaArray (GameKey.GameKey))) => JavaFieldOf.JFieldOf "negativePlatformToGameKeyMapping" InputToGameKeyMapping a where
+    jfieldOf object = object.negativePlatformToGameKeyMapping
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -115,7 +135,7 @@ getNullInstance = do
         when ((jget InputToGameKeyMapping.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset InputToGameKeyMapping.instance_ (assignedValue)
-        pure ((javaCast (jget InputToGameKeyMapping.instance_) :: InputToGameKeyMapping))
+        jpure ((javaCast (jget InputToGameKeyMapping.instance_) :: InputToGameKeyMapping))
 
 new_ :: IO InputToGameKeyMapping
 new_ = do
@@ -182,7 +202,7 @@ addAll_super object_ a1 a2 = (addAll_impl (javaCast object_ :: InputToGameKeyMap
 addAll_impl :: InputToGameKeyMapping -> Input.Input -> BasicArrayList.BasicArrayList -> IO (())
 addAll_impl this input list = do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let mappedToInput = (javaCast (jindex ((jget (list).objectArray)) (index)) :: Input.Input)
+            mappedToInput <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: Input.Input))
             Control.Monad.void (InputToGameKeyMapping.add this input mappedToInput)
         pure ()
 
@@ -236,7 +256,7 @@ getMaxMappable_super object_ = (getMaxMappable_impl (javaCast object_ :: InputTo
 
 getMaxMappable_impl :: InputToGameKeyMapping -> IO (Int)
 getMaxMappable_impl this = do
-        pure ((jlength (jget (this).platformToGameKeyMapping)))
+        jpure ((jlength (jget (this).platformToGameKeyMapping)))
 
 
 getReverseInstance :: (JavaObjectClass this_) => this_ -> Int -> IO (BasicArrayList.BasicArrayList)
@@ -254,7 +274,7 @@ getReverseInstance_impl this id = do
                 input <- (InputFactory.getInstanceById inputFactory index)
                 when (input /= javaNull) $ do
                     Control.Monad.void (BasicArrayList.add list input)
-        pure (list)
+        jpure (list)
 
 
 -- throws Exception
@@ -286,15 +306,15 @@ getSmallestCanvasGameKeyCode_super object_ a1 = (getSmallestCanvasGameKeyCode_im
 
 getSmallestCanvasGameKeyCode_impl :: InputToGameKeyMapping -> Canvas.Canvas -> IO (Int)
 getSmallestCanvasGameKeyCode_impl this canvas = do
-        nextKey <- newIORef (0 :: Int)
-        smallestKey <- newIORef (0 :: Int)
-        index <- newIORef ((jlength (jget (this).mappedGameKeys)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        nextKey <- newIORef =<< jpure (0 :: Int)
+        smallestKey <- newIORef =<< jpure (0 :: Int)
+        index <- newIORef =<< jpure ((jlength (jget (this).mappedGameKeys)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (Canvas.getKeyCode canvas (jio (GameKey.getId ((jindex ((jget (this).mappedGameKeys)) ((jget index)))))))
             jset nextKey (assignedValue)
             when ((jget nextKey) < (jget smallestKey)) $ do
                 jset smallestKey ((jget nextKey))
-        pure ((jget smallestKey))
+        jpure ((jget smallestKey))
 
 
 init :: (JavaObjectClass this_) => this_ -> Canvas.Canvas -> IO (())
@@ -305,22 +325,22 @@ init_super object_ a1 = (init_impl (javaCast object_ :: InputToGameKeyMapping)) 
 
 init_impl :: InputToGameKeyMapping -> Canvas.Canvas -> IO (())
 init_impl this canvas = do
-        handle (\(t :: JavaException) -> do
+        Control.Exception.handle (\(t :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).iNIT) t)
             ) $ do
-            negativePlatformToGameKeyMapping <- newIORef ((jnewArray (0) javaNull))
+            negativePlatformToGameKeyMapping <- newIORef =<< jpure ((jnewArray (0) javaNull))
             smallestKey <- newIORef =<< (InputToGameKeyMapping.getSmallestCanvasGameKeyCode this canvas)
             when ((jget smallestKey) < 0) $ do
                 jset smallestKey ((jget smallestKey) - 1)
                 when ((jget smallestKey) < (Prelude.negate 256)) $ do
                     jset smallestKey ((Prelude.negate 256))
                 jset negativePlatformToGameKeyMapping ((jnewArray ((Prelude.negate (jget smallestKey))) javaNull))
-                index <- newIORef ((jlength (jget negativePlatformToGameKeyMapping)) :: Int)
-                fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+                index <- newIORef =<< jpure ((jlength (jget negativePlatformToGameKeyMapping)) :: Int)
+                fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                     jsetIndex ((jget negativePlatformToGameKeyMapping)) ((jget index)) ((jget ((jget (this).gameKeyFactory)).nONE))
                 jset (this).negativePlatformToGameKeyMapping ((jget negativePlatformToGameKeyMapping))
-            index <- newIORef ((jlength (jget (this).mappedGameKeys)) :: Int)
-            fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            index <- newIORef =<< jpure ((jlength (jget (this).mappedGameKeys)) :: Int)
+            fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 Control.Monad.void (InputToGameKeyMapping.initGameKey this canvas (jindex ((jget (this).mappedGameKeys)) ((jget index))))
         pure ()
 

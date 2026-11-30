@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AxisMathVectorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NoDecimalTrigTable -- org.allbinary.math.NoDecimalTrigTable
+
+default (Int, Int64, Double)
 
 data AxisMathVectorUtil = AxisMathVectorUtil
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq AxisMathVectorUtil where
 instance JavaObjectClass AxisMathVectorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.vector.AxisMathVectorUtil"
+
+instance (a ~ (NoDecimalTrigTable.NoDecimalTrigTable)) => JavaFieldOf.JFieldOf "noDecimalTrigTable" AxisMathVectorUtil a where
+    jfieldOf object = object.noDecimalTrigTable
 
 instance_ :: AxisMathVectorUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (AxisMathVectorUtil)
 getInstance = do
-        pure (AxisMathVectorUtil.instance_)
+        jpure (AxisMathVectorUtil.instance_)
 
 
 calculateX :: (JavaObjectClass this_) => this_ -> Int64 -> Int -> IO (Int64)
@@ -101,7 +109,7 @@ calculateX_super object_ a1 a2 = (calculateX_impl (javaCast object_ :: AxisMathV
 
 calculateX_impl :: AxisMathVectorUtil -> Int64 -> Int -> IO (Int64)
 calculateX_impl this magnitude angle = do
-        pure (((magnitude * (jio (NoDecimalTrigTable.cos ((jget (this).noDecimalTrigTable)) angle))) `quot` 10))
+        jpure (((magnitude * (jio (NoDecimalTrigTable.cos ((jget (this).noDecimalTrigTable)) angle))) `quot` 10))
 
 
 calculateY :: (JavaObjectClass this_) => this_ -> Int64 -> Int -> IO (Int64)
@@ -112,7 +120,7 @@ calculateY_super object_ a1 a2 = (calculateY_impl (javaCast object_ :: AxisMathV
 
 calculateY_impl :: AxisMathVectorUtil -> Int64 -> Int -> IO (Int64)
 calculateY_impl this magnitude angle = do
-        pure (((magnitude * (jio (NoDecimalTrigTable.sin ((jget (this).noDecimalTrigTable)) angle))) `quot` 10))
+        jpure (((magnitude * (jio (NoDecimalTrigTable.sin ((jget (this).noDecimalTrigTable)) angle))) `quot` 10))
 
 
 calculateZ :: (JavaObjectClass this_) => this_ -> Int64 -> Int -> IO (Int64)
@@ -123,6 +131,6 @@ calculateZ_super object_ a1 a2 = (calculateZ_impl (javaCast object_ :: AxisMathV
 
 calculateZ_impl :: AxisMathVectorUtil -> Int64 -> Int -> IO (Int64)
 calculateZ_impl this magnitude otherAngle = do
-        pure (((magnitude * (jio (NoDecimalTrigTable.sin ((jget (this).noDecimalTrigTable)) otherAngle))) `quot` 10))
+        jpure (((magnitude * (jio (NoDecimalTrigTable.sin ((jget (this).noDecimalTrigTable)) otherAngle))) `quot` 10))
 
 

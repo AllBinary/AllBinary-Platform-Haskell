@@ -1,9 +1,11 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 module AppTest where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -21,6 +23,8 @@ import qualified GHC.Float
 import qualified Assertions -- org.junit.jupiter.api.Assertions
 import qualified DisplayName -- org.junit.jupiter.api.DisplayName
 import qualified Test -- org.junit.jupiter.api.Test
+
+default (Int, Int64, Double)
 
 data AppTest = AppTest
     { header_ :: JavaHeader
@@ -41,6 +45,9 @@ instance JavaObjectClass AppTest where
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
+
+toString_super :: (JavaObjectClass this_) => this_ -> IO (String)
+toString_super object_ = jobjectToString object_
 
 newRecord_ :: IO AppTest
 newRecord_ = do
@@ -87,8 +94,8 @@ testStringEquality_super object_ = (testStringEquality_impl (javaCast object_ ::
 
 testStringEquality_impl :: AppTest -> IO (())
 testStringEquality_impl this = do
-        let expected = "Hello World!"
-        let actual = "Hello World!"
+        expected <- jpure ("Hello World!")
+        actual <- jpure ("Hello World!")
         Control.Monad.void (Assertions.assertEquals expected actual)
         pure ()
 

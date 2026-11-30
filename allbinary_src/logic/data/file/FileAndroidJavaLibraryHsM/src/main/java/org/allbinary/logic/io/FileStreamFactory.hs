@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileStreamFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Context -- android.content.Context
 import qualified ResourceUtil -- org.allbinary.data.resource.ResourceUtil
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data FileStreamFactory = FileStreamFactory
     { header_ :: JavaHeader
     , context :: IORef (Any.Any)
@@ -55,6 +59,10 @@ instance Eq FileStreamFactory where
 instance JavaObjectClass FileStreamFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.FileStreamFactory"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "context" FileStreamFactory a where
+    jfieldOf object = object.context
 
 {-# NOINLINE sINGLETON #-}
 sINGLETON = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -79,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: FileStreamFactory -> IO ()
 initFields_ this = do
-    jset this.context (javaNull)
     pure ()
 
 
@@ -88,7 +95,7 @@ getInstance = do
         when ((jget FileStreamFactory.sINGLETON) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_1 (jio (ResourceUtil.getContext ((jio (ResourceUtil.getInstance)))))))
             jset FileStreamFactory.sINGLETON (assignedValue)
-        pure ((javaCast (jget FileStreamFactory.sINGLETON) :: FileStreamFactory))
+        jpure ((javaCast (jget FileStreamFactory.sINGLETON) :: FileStreamFactory))
 
 new_1 :: Context.Context -> IO FileStreamFactory
 new_1 context = do
@@ -150,6 +157,6 @@ getContext_super object_ = (getContext_impl (javaCast object_ :: FileStreamFacto
 
 getContext_impl :: FileStreamFactory -> IO (Context.Context)
 getContext_impl this = do
-        pure ((javaCast (jget (this).context) :: Context.Context))
+        jpure ((javaCast (jget (this).context) :: Context.Context))
 
 

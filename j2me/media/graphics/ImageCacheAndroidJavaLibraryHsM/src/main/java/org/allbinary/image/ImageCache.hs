@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image
 module ImageCache (module ImageCache, module ImageCacheBase) where
 
-import ImageCacheBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addListener, addListener_super, addListener_impl, getIndex, getIndex_super, getIndex_impl, get, get_super, get_impl, getWithKey, getWithKey_super, getWithKey_impl, runTask, runTask_super, runTask_impl, isLazy, isLazy_super, isLazy_impl, nULL_IMAGE_CACHE, commonStrings, systemWrapper, tsUtil)
+import ImageCacheBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addListener, addListener_super, addListener_impl, getIndex, getIndex_super, getIndex_impl, get, get_super, get_impl, getWithKey, getWithKey_super, getWithKey_impl, runTask, runTask_super, runTask_impl, isLazy, isLazy_super, isLazy_impl, nULL_IMAGE_CACHE, commonStrings, systemWrapper, tsUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Memory -- org.allbinary.system.Memory
 import qualified ImageCacheBase
 
+default (Int, Int64, Double)
+
 data ImageCache = ImageCache
     { header_ :: JavaHeader
     , base :: ImageCacheBase.ImageCacheBase
@@ -70,6 +74,19 @@ instance Eq ImageCache where
 instance JavaObjectClass ImageCache where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageCache"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageCacheBase.ImageCacheBase) a => JavaFieldOf.JFieldOf n ImageCache a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageCache a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ABSystemWrapper.ABSystemWrapper)) => JavaFieldOf.JFieldOf "systemWrapper" ImageCache a where
+    jfieldOf object = object.systemWrapper
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" ImageCache a where
+    jfieldOf object = object.tsUtil
 
 nULL_IMAGE_CACHE :: ImageCache
 {-# NOINLINE nULL_IMAGE_CACHE #-}
@@ -136,12 +153,12 @@ getIndex_impl this keyObject_ = do
     let key = jtoObject keyObject_
     javaCatchReturn $ do
         gdResources <- (GDResources.getInstance)
-        let resourceStringArray = (jget (gdResources).resourceStringArray)
-        let size = (jlength resourceStringArray)
+        resourceStringArray <- jpure ((jget (gdResources).resourceStringArray))
+        size <- jpure ((jlength resourceStringArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jtoObject (jindex resourceStringArray (index))) == (jtoObject key)) $ do
-                javaReturn (index)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "unable to find key: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) key))))))) this (jget ((jget (this).commonStrings)).rUN))
+                javaReturn (index :: Int)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "unable to find key: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) key))))))) this (jget ((jget (this).commonStrings)).rUN))
         javaThrow ((JavaException "RuntimeException" ""))
 
 
@@ -157,19 +174,19 @@ get_impl this caller width height = do
         foundIndex <- newIORef =<< (ImageCacheBase.getIndexWH this width height)
         image <- newIORef =<< (ImageCacheBase.getFromAvailable this (jget foundIndex) width height)
         when ((jget image) == NullImage.nULL_IMAGE) $ do
-            jset (this).base.volume (((jget (this).base.volume) + (width * height)))
-            when ((jget (this).base.volume) > 32000) $ do
+            jset (JavaFieldOf.jfieldOf @"volume" (this)) (((jget (JavaFieldOf.jfieldOf @"volume" (this))) + (width * height)))
+            when ((jget (JavaFieldOf.jfieldOf @"volume" (this))) > 32000) $ do
                 Control.Monad.void (TsUtil.gc ((jget (this).tsUtil)))
-                jset (this).base.volume (0)
+                jset (JavaFieldOf.jfieldOf @"volume" (this)) (0)
             assignedValue <- (ImageCacheBase.createImage this caller width height)
             jset image (assignedValue)
             when ((jget foundIndex) == (Prelude.negate 1)) $ do
-                jset foundIndex ((jget (this).base.nextIndex))
-                jsetIndex ((jget (this).base.widths)) ((jget (this).base.nextIndex)) (width)
-                jsetIndex ((jget (this).base.heights)) ((jget (this).base.nextIndex)) (height)
-                jset (this).base.nextIndex ((jget (this).base.nextIndex) + 1)
-            Control.Monad.void (BasicArrayList.add ((jindex ((jget (this).base.listOfList)) ((jget foundIndex)))) (jget image))
-        pure ((jget image))
+                jset foundIndex ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this))))
+                jsetIndex ((jget (JavaFieldOf.jfieldOf @"widths" (this)))) ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this)))) (width)
+                jsetIndex ((jget (JavaFieldOf.jfieldOf @"heights" (this)))) ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this)))) (height)
+                jset (JavaFieldOf.jfieldOf @"nextIndex" (this)) ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this))) + 1)
+            Control.Monad.void (BasicArrayList.add ((jindex ((jget (JavaFieldOf.jfieldOf @"listOfList" (this)))) ((jget foundIndex)))) (jget image))
+        jpure ((jget image))
 
 
 -- throws Exception
@@ -187,22 +204,22 @@ getWithKey_impl this keyObject_ = do
         image <- newIORef =<< (ImageCacheBase.getImage this resourceId)
         when ((jget image) == NullImage.nULL_IMAGE) $ do
             inputStream <- (ResourceUtil.getResourceAsStream resourceUtil (javaCast key :: String))
-            handle (\(e :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) "Exception: Trying Again After GC" this (jget ((jget (this).commonStrings)).gET) e)
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "InputStream: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) inputStream))))))) this (jget ((jget (this).commonStrings)).gET))
+            Control.Exception.handle (\(e :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Exception: Trying Again After GC" this (jget ((jget (this).commonStrings)).gET) e)
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "InputStream: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) inputStream))))))) this (jget ((jget (this).commonStrings)).gET))
                 Control.Monad.void (TsUtil.gc ((jget (this).tsUtil)))
                 Control.Monad.void (TsUtil.gc ((jget (this).tsUtil)))
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (Memory.getInfo)) this (jget ((jget (this).commonStrings)).gET))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (Memory.getInfo)) this (jget ((jget (this).commonStrings)).gET))
                 Control.Monad.void (threadDelay (Prelude.fromIntegral 100 * 1000))
                 assignedValue <- (ImageCacheBase.createImageFromInputStream this key inputStream)
                 jset image (assignedValue)
                 ) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (Memory.getInfo)) this (jget ((jget (this).commonStrings)).gET))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (Memory.getInfo)) this (jget ((jget (this).commonStrings)).gET))
                 assignedValue <- (ImageCacheBase.createImageFromInputStream this key inputStream)
                 jset image (assignedValue)
             Control.Monad.void (InputStream.close inputStream)
-            Control.Monad.void (ABHashtable.put ((jget (this).base.hashtable)) resourceId (jget image))
-        pure ((jget image))
+            Control.Monad.void (ABHashtable.put ((jget (JavaFieldOf.jfieldOf @"hashtable" (this)))) resourceId (jget image))
+        jpure ((jget image))
 
 
 runTask :: (JavaObjectClass this_) => this_ -> IO (())
@@ -224,6 +241,6 @@ isLazy_super object_ = (isLazy_impl (javaCast object_ :: ImageCache))
 
 isLazy_impl :: ImageCache -> IO (Bool)
 isLazy_impl this = do
-        pure (False)
+        jpure (False)
 
 

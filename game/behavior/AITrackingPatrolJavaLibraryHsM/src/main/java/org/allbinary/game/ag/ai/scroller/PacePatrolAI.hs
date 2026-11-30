@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai.scroller
 module PacePatrolAI (module PacePatrolAI, module BasePatrolAI) where
 
-import BasePatrolAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, setFiringDirectionForTargetIfInRange, setFiringDirectionForTargetIfInRange_super, setFiringDirectionForTargetIfInRange_impl, disable, disable_super, disable_impl, onEvent, onEvent_super, onEvent_impl, onMovement, onMovement_super, onMovement_impl, getFiringDistance, getFiringDistance_super, getFiringDistance_impl, setFiringDistance, setFiringDistance_super, setFiringDistance_impl, trackingList, firingDistance, isFollowLimitedByTerrain)
+import BasePatrolAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, setFiringDirectionForTargetIfInRange, setFiringDirectionForTargetIfInRange_super, setFiringDirectionForTargetIfInRange_impl, disable, disable_super, disable_impl, onEvent, onEvent_super, onEvent_impl, onMovement, onMovement_super, onMovement_impl, getFiringDistance, getFiringDistance_super, getFiringDistance_impl, setFiringDistance, setFiringDistance_super, setFiringDistance_impl, trackingList, firingDistance, isFollowLimitedByTerrain)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Direction -- org.allbinary.direction.Direction
 import qualified DirectionCompositeInterface -- org.allbinary.direction.DirectionCompositeInterface
@@ -51,6 +54,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasePatrolAI
+
+default (Int, Int64, Double)
 
 -- implements TrackingEventListenerInterface
 data PacePatrolAI = PacePatrolAI
@@ -73,6 +78,19 @@ instance Eq PacePatrolAI where
 instance JavaObjectClass PacePatrolAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.scroller.PacePatrolAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasePatrolAI.BasePatrolAI) a => JavaFieldOf.JFieldOf n PacePatrolAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "trackingList" PacePatrolAI a where
+    jfieldOf object = object.trackingList
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "firingDistance" PacePatrolAI a where
+    jfieldOf object = object.firingDistance
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isFollowLimitedByTerrain" PacePatrolAI a where
+    jfieldOf object = object.isFollowLimitedByTerrain
 
 newRecord_ :: IO PacePatrolAI
 newRecord_ = do
@@ -95,8 +113,6 @@ newRecord_ = do
 
 initFields_ :: PacePatrolAI -> IO ()
 initFields_ this = do
-    jset this.trackingList (javaNull)
-    jset this.firingDistance (0)
     jset this.isFollowLimitedByTerrain (False)
     pure ()
 
@@ -130,21 +146,21 @@ processAI_impl this allBinaryLayerManager = do
         direction <- (PacePatrolAI.setFiringDirectionForTargetIfInRange this)
         directionFactory <- (DirectionFactory.getInstance)
         if (direction == (jget (directionFactory).lEFT)) then do
-            when (((jget (this).base.lastKeyDirection) /= (jget this.base.keyDirection)) || (Prelude.not (jget (this).isFollowLimitedByTerrain))) $ do
+            when (((jget (JavaFieldOf.jfieldOf @"lastKeyDirection" (this))) /= (jget (JavaFieldOf.jfieldOf @"keyDirection" this))) || (Prelude.not (jget (this).isFollowLimitedByTerrain))) $ do
                 Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (Canvas.lEFT))
-            jset this.base.keyDirection (Canvas.lEFT)
-            jset (this).base.lastKeyDirection ((jget this.base.keyDirection))
-            jset this.base.xTotalDistance (0)
+            jset (JavaFieldOf.jfieldOf @"keyDirection" this) (Canvas.lEFT)
+            jset (JavaFieldOf.jfieldOf @"lastKeyDirection" (this)) ((jget (JavaFieldOf.jfieldOf @"keyDirection" this)))
+            jset (JavaFieldOf.jfieldOf @"xTotalDistance" this) (0)
             Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (Canvas.kEY_NUM1))
         else if (direction == (jget (directionFactory).rIGHT)) then do
-            when (((jget (this).base.lastKeyDirection) /= (jget this.base.keyDirection)) || (Prelude.not (jget (this).isFollowLimitedByTerrain))) $ do
+            when (((jget (JavaFieldOf.jfieldOf @"lastKeyDirection" (this))) /= (jget (JavaFieldOf.jfieldOf @"keyDirection" this))) || (Prelude.not (jget (this).isFollowLimitedByTerrain))) $ do
                 Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (Canvas.rIGHT))
-            jset this.base.keyDirection (Canvas.rIGHT)
-            jset (this).base.lastKeyDirection ((jget this.base.keyDirection))
-            jset this.base.xTotalDistance (0)
+            jset (JavaFieldOf.jfieldOf @"keyDirection" this) (Canvas.rIGHT)
+            jset (JavaFieldOf.jfieldOf @"lastKeyDirection" (this)) ((jget (JavaFieldOf.jfieldOf @"keyDirection" this)))
+            jset (JavaFieldOf.jfieldOf @"xTotalDistance" this) (0)
             Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (Canvas.kEY_NUM1))
         else do
-            Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (jget (this).base.keyDirection))
+            Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (jget (JavaFieldOf.jfieldOf @"keyDirection" (this))))
         pure ()
 
 
@@ -158,10 +174,10 @@ setFiringDirectionForTargetIfInRange_impl :: PacePatrolAI -> IO (Direction.Direc
 setFiringDirectionForTargetIfInRange_impl this = do
         directionFactory <- (DirectionFactory.getInstance)
         ownerLayerInterface <- (BasePatrolAI.getOwnerLayerInterface this)
-        direction <- newIORef ((jget (directionFactory).nOT_BORDERED_WITH))
-        lastTrackingEvent <- newIORef (javaNull)
-        lastTrackingLayerInterface <- newIORef (javaNull)
-        directionCompositeInterface <- newIORef (javaNull)
+        direction <- newIORef =<< jpure ((jget (directionFactory).nOT_BORDERED_WITH))
+        lastTrackingEvent <- newIORef =<< jpure (javaNull)
+        lastTrackingLayerInterface <- newIORef =<< jpure (javaNull)
+        directionCompositeInterface <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size ((jget (this).trackingList)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset lastTrackingEvent ((javaCast (jio (BasicArrayList.get ((jget (this).trackingList)) 0)) :: TrackingEvent.TrackingEvent))
@@ -169,10 +185,10 @@ setFiringDirectionForTargetIfInRange_impl this = do
             jset lastTrackingLayerInterface (assignedValue)
             x <- (LayerInterface.getXP ((jget lastTrackingLayerInterface)))
             y <- (LayerInterface.getYP ((jget lastTrackingLayerInterface)))
-            let yDistance = (((jio (AllBinaryLayer.getYP ownerLayerInterface)) - y) - (jio (AllBinaryLayer.getHeight ownerLayerInterface)))
-            let xDistance = (((jio (AllBinaryLayer.getXP ownerLayerInterface)) - x) - (jio (AllBinaryLayer.getWidth ownerLayerInterface)))
-            let absXDistance = (Prelude.abs xDistance)
-            let absYDistance = (Prelude.abs yDistance)
+            yDistance <- jpure ((((jio (AllBinaryLayer.getYP ownerLayerInterface)) - y) - (jio (AllBinaryLayer.getHeight ownerLayerInterface))))
+            xDistance <- jpure ((((jio (AllBinaryLayer.getXP ownerLayerInterface)) - x) - (jio (AllBinaryLayer.getWidth ownerLayerInterface))))
+            absXDistance <- jpure ((Prelude.abs xDistance))
+            absYDistance <- jpure ((Prelude.abs yDistance))
             when (absYDistance <= 100) $ do
                 when (absXDistance < ((jio (PacePatrolAI.getFiringDistance this)) `quot` 2)) $ do
                     jset directionCompositeInterface ((javaCast (jio (BasePatrolAI.getOwnerLayerInterface this)) :: DirectionCompositeInterface.DirectionCompositeInterface))
@@ -180,7 +196,7 @@ setFiringDirectionForTargetIfInRange_impl this = do
                         jset direction ((jget (directionFactory).rIGHT))
                     else when ((xDistance > 0) && ((jio (DirectionCompositeInterface.getDirection ((jget directionCompositeInterface)))) == (jget (directionFactory).lEFT))) $ do
                         jset direction ((jget (directionFactory).lEFT))
-        pure ((jget direction))
+        jpure ((jget direction))
 
 
 disable :: (JavaObjectClass this_) => this_ -> IO (())
@@ -227,7 +243,7 @@ getFiringDistance_super object_ = (getFiringDistance_impl (javaCast object_ :: P
 
 getFiringDistance_impl :: PacePatrolAI -> IO (Int)
 getFiringDistance_impl this = do
-        pure ((jget (this).firingDistance))
+        jpure ((jget (this).firingDistance))
 
 
 setFiringDistance :: (JavaObjectClass this_) => this_ -> Int -> IO (())

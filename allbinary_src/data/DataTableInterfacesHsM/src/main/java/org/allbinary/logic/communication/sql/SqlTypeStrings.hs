@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.communication.sql
 module SqlTypeStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -21,6 +23,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data SqlTypeStrings = SqlTypeStrings
     { header_ :: JavaHeader
@@ -69,6 +73,100 @@ instance Eq SqlTypeStrings where
 instance JavaObjectClass SqlTypeStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.SqlTypeStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cHAR_COLUMN" SqlTypeStrings a where
+    jfieldOf object = object.cHAR_COLUMN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNT_COLUMN" SqlTypeStrings a where
+    jfieldOf object = object.iNT_COLUMN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.mAX_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIXTY_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.sIXTY_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.nOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oNE_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.oNE_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tWO_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.tWO_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tHREE_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.tHREE_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIX_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.sIX_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eLEVEN_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.eLEVEN_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tWELVE_SIZE" SqlTypeStrings a where
+    jfieldOf object = object.tWELVE_SIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oNE_KB_CHAR_COLUMN" SqlTypeStrings a where
+    jfieldOf object = object.oNE_KB_CHAR_COLUMN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_CHAR_COLUMN" SqlTypeStrings a where
+    jfieldOf object = object.mAX_CHAR_COLUMN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_CHAR_COLUMN_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.mAX_CHAR_COLUMN_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIXTY_CHAR_COLUMN_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.sIXTY_CHAR_COLUMN_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oNE_CHAR_COLUMN_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.oNE_CHAR_COLUMN_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIX_CHAR_COLUMN_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.sIX_CHAR_COLUMN_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tWELVE_CHAR_COLUMN_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.tWELVE_CHAR_COLUMN_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tWO_INT_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.tWO_INT_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tHREE_INT_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.tHREE_INT_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fOUR_INT_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.fOUR_INT_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_INT_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.mAX_INT_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_INT_UNSIGNED" SqlTypeStrings a where
+    jfieldOf object = object.mAX_INT_UNSIGNED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_INT_UNSIGNED_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.mAX_INT_UNSIGNED_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_BIG_INT_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.mAX_BIG_INT_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_BIG_INT_UNSIGNED" SqlTypeStrings a where
+    jfieldOf object = object.mAX_BIG_INT_UNSIGNED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_BIG_INT_UNSIGNED_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.mAX_BIG_INT_UNSIGNED_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.mAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lONG_BLOB" SqlTypeStrings a where
+    jfieldOf object = object.lONG_BLOB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bLOB" SqlTypeStrings a where
+    jfieldOf object = object.bLOB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bLOB_NOT_NULL" SqlTypeStrings a where
+    jfieldOf object = object.bLOB_NOT_NULL
 
 instance_ :: SqlTypeStrings
 {-# NOINLINE instance_ #-}
@@ -166,6 +264,6 @@ init_ this = do
 
 getInstance :: IO (SqlTypeStrings)
 getInstance = do
-        pure (SqlTypeStrings.instance_)
+        jpure (SqlTypeStrings.instance_)
 
 

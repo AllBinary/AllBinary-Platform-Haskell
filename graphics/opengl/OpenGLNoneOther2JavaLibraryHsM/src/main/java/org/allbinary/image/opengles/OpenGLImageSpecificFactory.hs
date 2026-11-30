@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLImageSpecificFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data OpenGLImageSpecificFactory = OpenGLImageSpecificFactory
     { header_ :: JavaHeader
     , updating :: IORef (Bool)
@@ -52,6 +56,10 @@ instance Eq OpenGLImageSpecificFactory where
 instance JavaObjectClass OpenGLImageSpecificFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLImageSpecificFactory"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "updating" OpenGLImageSpecificFactory a where
+    jfieldOf object = object.updating
 
 instance_ :: OpenGLImageSpecificFactory
 {-# NOINLINE instance_ #-}
@@ -89,6 +97,6 @@ init_ this = do
 
 getInstance :: IO (OpenGLImageSpecificFactory)
 getInstance = do
-        pure (OpenGLImageSpecificFactory.instance_)
+        jpure (OpenGLImageSpecificFactory.instance_)
 
 

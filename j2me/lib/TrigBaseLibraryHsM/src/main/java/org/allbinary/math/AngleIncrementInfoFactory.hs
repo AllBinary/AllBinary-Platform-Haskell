@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AngleIncrementInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AngleIncrementInfo -- same package or java.lang
 import qualified AngleFactory -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data AngleIncrementInfoFactory = AngleIncrementInfoFactory
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq AngleIncrementInfoFactory where
 instance JavaObjectClass AngleIncrementInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.AngleIncrementInfoFactory"
+
+instance (a ~ (JavaArray (AngleIncrementInfo.AngleIncrementInfo))) => JavaFieldOf.JFieldOf "angleIncrementInfo" AngleIncrementInfoFactory a where
+    jfieldOf object = object.angleIncrementInfo
 
 instance_ :: AngleIncrementInfoFactory
 {-# NOINLINE instance_ #-}
@@ -73,7 +81,7 @@ newRecord_ = do
 
 initFields_ :: AngleIncrementInfoFactory -> IO ()
 initFields_ this = do
-    jset this.angleIncrementInfo ((jnewArray ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE))) javaNull))
+    jset this.angleIncrementInfo ((jnewArray ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int)) javaNull))
     pure ()
 
 new_ :: IO AngleIncrementInfoFactory
@@ -89,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (AngleIncrementInfoFactory)
 getInstance = do
-        pure (AngleIncrementInfoFactory.instance_)
+        jpure (AngleIncrementInfoFactory.instance_)
 
 
 getAt :: (JavaObjectClass this_) => this_ -> Int16 -> IO (AngleIncrementInfo.AngleIncrementInfo)
@@ -101,9 +109,9 @@ getAt_super object_ a1 = (getAt_impl (javaCast object_ :: AngleIncrementInfoFact
 getAt_impl :: AngleIncrementInfoFactory -> Int16 -> IO (AngleIncrementInfo.AngleIncrementInfo)
 getAt_impl this angleIncrement = do
     javaCatchReturn $ do
-        let halfAngleIncrement = (((Prelude.fromIntegral angleIncrement) `Data.Bits.shiftR` 1))
-        angleIncrementInfo <- newIORef (javaNull)
-        let angleIncrementInfoCanBeNull = (jindex ((jget (this).angleIncrementInfo)) (halfAngleIncrement))
+        halfAngleIncrement <- jpure ((((Prelude.fromIntegral angleIncrement :: Int) `Data.Bits.shiftR` 1)))
+        angleIncrementInfo <- newIORef =<< jpure (javaNull)
+        angleIncrementInfoCanBeNull <- jpure ((jindex ((jget (this).angleIncrementInfo)) (halfAngleIncrement)))
         if (angleIncrementInfoCanBeNull == javaNull) then do
             assignedValue <- (AngleIncrementInfo.new_1 angleIncrement)
             jset angleIncrementInfo (assignedValue)
@@ -111,6 +119,6 @@ getAt_impl this angleIncrement = do
             javaReturn ((jget angleIncrementInfo))
         else do
             jset angleIncrementInfo (angleIncrementInfoCanBeNull)
-        pure ((jget angleIncrementInfo))
+        jpure ((jget angleIncrementInfo))
 
 

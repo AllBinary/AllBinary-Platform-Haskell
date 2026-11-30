@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCopyUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified Anchor -- org.allbinary.graphics.Anchor
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified J2SEImmutableImage -- org.microemu.device.j2se.J2SEImmutableImage
 
+default (Int, Int64, Double)
+
 data ImageCopyUtil = ImageCopyUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,19 @@ instance Eq ImageCopyUtil where
 instance JavaObjectClass ImageCopyUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageCopyUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageCopyUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" ImageCopyUtil a where
+    jfieldOf object = object.imageUtil
+
+instance (a ~ (ImageCreationUtil.ImageCreationUtil)) => JavaFieldOf.JFieldOf "imageCreationUtil" ImageCopyUtil a where
+    jfieldOf object = object.imageCreationUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageCopyUtil a where
+    jfieldOf object = object.anchor
 
 instance_ :: ImageCopyUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +113,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageCopyUtil)
 getInstance = do
-        pure (ImageCopyUtil.instance_)
+        jpure (ImageCopyUtil.instance_)
 
 new_ :: IO ImageCopyUtil
 new_ = do
@@ -150,8 +167,8 @@ createImageScale_super object_ a1 a2 a3 = (createImageScale_impl (javaCast objec
 
 createImageScale_impl :: ImageCopyUtil -> Image.Image -> Float -> Bool -> IO (Image.Image)
 createImageScale_impl this originalImage canvasScale resize = do
-        newWidth <- newIORef ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getWidth originalImage))) * canvasScale))))
-        newHeight <- newIORef ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getHeight originalImage))) * canvasScale))))
+        newWidth <- newIORef =<< jpure ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getWidth originalImage))) * canvasScale))) :: Int)
+        newHeight <- newIORef =<< jpure ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getHeight originalImage))) * canvasScale))) :: Int)
         when resize $ do
             when ((jget newWidth) < (jget newHeight)) $ do
                 jset newWidth ((jget newHeight))
@@ -160,6 +177,6 @@ createImageScale_impl this originalImage canvasScale resize = do
         originalBufferedImage <- (ImageUtil.getBufferedImage ((jget (this).imageUtil)) originalImage)
         bufferedImage <- (ImageUtil.createBufferedImageWithLargerCanvas ((jget (this).imageUtil)) originalBufferedImage (jget newWidth) (jget newHeight))
         image <- (J2SEImmutableImage.new_1 bufferedImage)
-        pure ((javaCast image :: Image.Image))
+        jpure ((javaCast image :: Image.Image))
 
 

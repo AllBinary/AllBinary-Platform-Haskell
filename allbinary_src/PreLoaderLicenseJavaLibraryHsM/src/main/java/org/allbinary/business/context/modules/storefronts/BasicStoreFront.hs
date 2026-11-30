@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicStoreFront where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,7 +41,10 @@ import qualified Tokenizer -- org.allbinary.logic.string.tokens.Tokenizer
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+import qualified URLGLOBALS -- org.allbinary.globals.URLGLOBALS
 import qualified BasicStoreFrontInterface
+
+default (Int, Int64, Double)
 
 -- implements BasicStoreFrontInterface
 data BasicStoreFront = BasicStoreFront
@@ -86,6 +91,91 @@ instance Eq BasicStoreFront where
 instance JavaObjectClass BasicStoreFront where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefronts.BasicStoreFront"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BasicStoreFront a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" BasicStoreFront a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "basketName" BasicStoreFront a where
+    jfieldOf object = object.basketName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "homeHostName" BasicStoreFront a where
+    jfieldOf object = object.homeHostName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "homeHostNamePath" BasicStoreFront a where
+    jfieldOf object = object.homeHostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hostName" BasicStoreFront a where
+    jfieldOf object = object.hostName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hostNamePath" BasicStoreFront a where
+    jfieldOf object = object.hostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testHomeHostName" BasicStoreFront a where
+    jfieldOf object = object.testHomeHostName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testHomeHostNamePath" BasicStoreFront a where
+    jfieldOf object = object.testHomeHostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testHostName" BasicStoreFront a where
+    jfieldOf object = object.testHostName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testHostNamePath" BasicStoreFront a where
+    jfieldOf object = object.testHostNamePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "imagePath" BasicStoreFront a where
+    jfieldOf object = object.imagePath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPath" BasicStoreFront a where
+    jfieldOf object = object.staticPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "categoryPath" BasicStoreFront a where
+    jfieldOf object = object.categoryPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryControl" BasicStoreFront a where
+    jfieldOf object = object.inventoryControl
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "subStores" BasicStoreFront a where
+    jfieldOf object = object.subStores
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tagLocation" BasicStoreFront a where
+    jfieldOf object = object.tagLocation
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "packageLocation" BasicStoreFront a where
+    jfieldOf object = object.packageLocation
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftp" BasicStoreFront a where
+    jfieldOf object = object.ftp
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpPath" BasicStoreFront a where
+    jfieldOf object = object.ftpPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpUserName" BasicStoreFront a where
+    jfieldOf object = object.ftpUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpPassword" BasicStoreFront a where
+    jfieldOf object = object.ftpPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtp" BasicStoreFront a where
+    jfieldOf object = object.testFtp
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtpPath" BasicStoreFront a where
+    jfieldOf object = object.testFtpPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtpUserName" BasicStoreFront a where
+    jfieldOf object = object.testFtpUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testFtpPassword" BasicStoreFront a where
+    jfieldOf object = object.testFtpPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeCreated" BasicStoreFront a where
+    jfieldOf object = object.timeCreated
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastModified" BasicStoreFront a where
+    jfieldOf object = object.lastModified
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -163,34 +253,6 @@ newRecord_ = do
 
 initFields_ :: BasicStoreFront -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.userName (javaNull)
-    jset this.basketName (javaNull)
-    jset this.homeHostName (javaNull)
-    jset this.homeHostNamePath (javaNull)
-    jset this.hostName (javaNull)
-    jset this.hostNamePath (javaNull)
-    jset this.testHomeHostName (javaNull)
-    jset this.testHomeHostNamePath (javaNull)
-    jset this.testHostName (javaNull)
-    jset this.testHostNamePath (javaNull)
-    jset this.imagePath (javaNull)
-    jset this.staticPath (javaNull)
-    jset this.categoryPath (javaNull)
-    jset this.inventoryControl (javaNull)
-    jset this.subStores (javaNull)
-    jset this.tagLocation (javaNull)
-    jset this.packageLocation (javaNull)
-    jset this.ftp (javaNull)
-    jset this.ftpPath (javaNull)
-    jset this.ftpUserName (javaNull)
-    jset this.ftpPassword (javaNull)
-    jset this.testFtp (javaNull)
-    jset this.testFtpPath (javaNull)
-    jset this.testFtpUserName (javaNull)
-    jset this.testFtpPassword (javaNull)
-    jset this.timeCreated (javaNull)
-    jset this.lastModified (javaNull)
     pure ()
 
 new_ :: IO BasicStoreFront
@@ -254,7 +316,7 @@ getTestHtmlPath_super object_ = (getTestHtmlPath_impl (javaCast object_ :: Basic
 
 getTestHtmlPath_impl :: BasicStoreFront -> IO (String)
 getTestHtmlPath_impl this = do
-        pure ((javaToString (jio (getTestHtmlPath ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) ++ (jio (BasicStoreFront.getCurrentHostNamePath this))))
+        jpure (((jio (URLGLOBALS.getTestHtmlPath)) ++ (jio (BasicStoreFront.getCurrentHostNamePath this))))
 
 
 getCurrentHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -265,14 +327,14 @@ getCurrentHostName_super object_ = (getCurrentHostName_impl (javaCast object_ ::
 
 getCurrentHostName_impl :: BasicStoreFront -> IO (String)
 getCurrentHostName_impl this = do
-        location <- newIORef (javaNull)
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure (javaNull)
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (BasicStoreFront.getTestHostName this)
             jset location (assignedValue)
         else do
             assignedValue <- (BasicStoreFront.getHostName this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getCurrentHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -283,14 +345,14 @@ getCurrentHostNamePath_super object_ = (getCurrentHostNamePath_impl (javaCast ob
 
 getCurrentHostNamePath_impl :: BasicStoreFront -> IO (String)
 getCurrentHostNamePath_impl this = do
-        location <- newIORef (javaNull)
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure (javaNull)
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (BasicStoreFront.getTestHostNamePath this)
             jset location (assignedValue)
         else do
             assignedValue <- (BasicStoreFront.getHostNamePath this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getCurrentHomeHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -301,14 +363,14 @@ getCurrentHomeHostName_super object_ = (getCurrentHomeHostName_impl (javaCast ob
 
 getCurrentHomeHostName_impl :: BasicStoreFront -> IO (String)
 getCurrentHomeHostName_impl this = do
-        location <- newIORef (javaNull)
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure (javaNull)
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (BasicStoreFront.getTestHomeHostName this)
             jset location (assignedValue)
         else do
             assignedValue <- (BasicStoreFront.getHomeHostName this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getCurrentHomeHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -319,14 +381,14 @@ getCurrentHomeHostNamePath_super object_ = (getCurrentHomeHostNamePath_impl (jav
 
 getCurrentHomeHostNamePath_impl :: BasicStoreFront -> IO (String)
 getCurrentHomeHostNamePath_impl this = do
-        location <- newIORef (javaNull)
-        if (jio (isTestingMode ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) then do
+        location <- newIORef =<< jpure (javaNull)
+        if (jio (URLGLOBALS.isTestingMode)) then do
             assignedValue <- (BasicStoreFront.getTestHomeHostNamePath this)
             jset location (assignedValue)
         else do
             assignedValue <- (BasicStoreFront.getHomeHostNamePath this)
             jset location (assignedValue)
-        pure ((jget location))
+        jpure ((jget location))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -337,7 +399,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: BasicStoreFront))
 
 getName_impl :: BasicStoreFront -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -348,7 +410,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: BasicStoreFro
 
 getUserName_impl :: BasicStoreFront -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 getBasketName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -359,7 +421,7 @@ getBasketName_super object_ = (getBasketName_impl (javaCast object_ :: BasicStor
 
 getBasketName_impl :: BasicStoreFront -> IO (String)
 getBasketName_impl this = do
-        pure ((jget (this).basketName))
+        jpure ((jget (this).basketName))
 
 
 getHomeHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -370,7 +432,7 @@ getHomeHostName_super object_ = (getHomeHostName_impl (javaCast object_ :: Basic
 
 getHomeHostName_impl :: BasicStoreFront -> IO (String)
 getHomeHostName_impl this = do
-        pure ((jget (this).homeHostName))
+        jpure ((jget (this).homeHostName))
 
 
 getHomeHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -381,7 +443,7 @@ getHomeHostNamePath_super object_ = (getHomeHostNamePath_impl (javaCast object_ 
 
 getHomeHostNamePath_impl :: BasicStoreFront -> IO (String)
 getHomeHostNamePath_impl this = do
-        pure ((jget (this).homeHostNamePath))
+        jpure ((jget (this).homeHostNamePath))
 
 
 getHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -392,7 +454,7 @@ getHostName_super object_ = (getHostName_impl (javaCast object_ :: BasicStoreFro
 
 getHostName_impl :: BasicStoreFront -> IO (String)
 getHostName_impl this = do
-        pure ((jget (this).hostName))
+        jpure ((jget (this).hostName))
 
 
 getHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -403,7 +465,7 @@ getHostNamePath_super object_ = (getHostNamePath_impl (javaCast object_ :: Basic
 
 getHostNamePath_impl :: BasicStoreFront -> IO (String)
 getHostNamePath_impl this = do
-        pure ((jget (this).hostNamePath))
+        jpure ((jget (this).hostNamePath))
 
 
 getTestHomeHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -414,7 +476,7 @@ getTestHomeHostName_super object_ = (getTestHomeHostName_impl (javaCast object_ 
 
 getTestHomeHostName_impl :: BasicStoreFront -> IO (String)
 getTestHomeHostName_impl this = do
-        pure ((jget (this).testHomeHostName))
+        jpure ((jget (this).testHomeHostName))
 
 
 getTestHomeHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -425,7 +487,7 @@ getTestHomeHostNamePath_super object_ = (getTestHomeHostNamePath_impl (javaCast 
 
 getTestHomeHostNamePath_impl :: BasicStoreFront -> IO (String)
 getTestHomeHostNamePath_impl this = do
-        pure ((jget (this).testHomeHostNamePath))
+        jpure ((jget (this).testHomeHostNamePath))
 
 
 getTestHostName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -436,7 +498,7 @@ getTestHostName_super object_ = (getTestHostName_impl (javaCast object_ :: Basic
 
 getTestHostName_impl :: BasicStoreFront -> IO (String)
 getTestHostName_impl this = do
-        pure ((jget (this).testHostName))
+        jpure ((jget (this).testHostName))
 
 
 getTestHostNamePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -447,7 +509,7 @@ getTestHostNamePath_super object_ = (getTestHostNamePath_impl (javaCast object_ 
 
 getTestHostNamePath_impl :: BasicStoreFront -> IO (String)
 getTestHostNamePath_impl this = do
-        pure ((jget (this).testHostNamePath))
+        jpure ((jget (this).testHostNamePath))
 
 
 getStaticPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -458,7 +520,7 @@ getStaticPath_super object_ = (getStaticPath_impl (javaCast object_ :: BasicStor
 
 getStaticPath_impl :: BasicStoreFront -> IO (String)
 getStaticPath_impl this = do
-        pure ((jget (this).staticPath))
+        jpure ((jget (this).staticPath))
 
 
 getCategoryPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -469,7 +531,7 @@ getCategoryPath_super object_ = (getCategoryPath_impl (javaCast object_ :: Basic
 
 getCategoryPath_impl :: BasicStoreFront -> IO (String)
 getCategoryPath_impl this = do
-        pure ((jget (this).categoryPath))
+        jpure ((jget (this).categoryPath))
 
 
 getInventoryControl :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -480,7 +542,7 @@ getInventoryControl_super object_ = (getInventoryControl_impl (javaCast object_ 
 
 getInventoryControl_impl :: BasicStoreFront -> IO (String)
 getInventoryControl_impl this = do
-        pure ((jget (this).inventoryControl))
+        jpure ((jget (this).inventoryControl))
 
 
 -- throws Exception
@@ -492,12 +554,13 @@ getSubStores_super object_ = (getSubStores_impl (javaCast object_ :: BasicStoreF
 
 getSubStores_impl :: BasicStoreFront -> IO (BasicArrayList.BasicArrayList)
 getSubStores_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             tokenizer <- (Tokenizer.new_1 (jget ((jio (CommonSeps.getInstance))).sEMICOLON))
             subStoreVector <- (Tokenizer.getTokensFromString tokenizer (jget (this).subStores) (javaCast (jio (BasicArrayListD.new_))))
-            pure (subStoreVector)
+            javaReturn (subStoreVector)
 
 
 getTagLocation :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -508,7 +571,7 @@ getTagLocation_super object_ = (getTagLocation_impl (javaCast object_ :: BasicSt
 
 getTagLocation_impl :: BasicStoreFront -> IO (String)
 getTagLocation_impl this = do
-        pure ((jget (this).tagLocation))
+        jpure ((jget (this).tagLocation))
 
 
 getPackageLocation :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -519,7 +582,7 @@ getPackageLocation_super object_ = (getPackageLocation_impl (javaCast object_ ::
 
 getPackageLocation_impl :: BasicStoreFront -> IO (String)
 getPackageLocation_impl this = do
-        pure ((jget (this).packageLocation))
+        jpure ((jget (this).packageLocation))
 
 
 getFtp :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -530,7 +593,7 @@ getFtp_super object_ = (getFtp_impl (javaCast object_ :: BasicStoreFront))
 
 getFtp_impl :: BasicStoreFront -> IO (String)
 getFtp_impl this = do
-        pure ((jget (this).ftp))
+        jpure ((jget (this).ftp))
 
 
 getFtpUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -541,7 +604,7 @@ getFtpUserName_super object_ = (getFtpUserName_impl (javaCast object_ :: BasicSt
 
 getFtpUserName_impl :: BasicStoreFront -> IO (String)
 getFtpUserName_impl this = do
-        pure ((jget (this).ftpUserName))
+        jpure ((jget (this).ftpUserName))
 
 
 getFtpPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -552,7 +615,7 @@ getFtpPassword_super object_ = (getFtpPassword_impl (javaCast object_ :: BasicSt
 
 getFtpPassword_impl :: BasicStoreFront -> IO (String)
 getFtpPassword_impl this = do
-        pure ((jget (this).ftpPassword))
+        jpure ((jget (this).ftpPassword))
 
 
 getTestFtp :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -563,7 +626,7 @@ getTestFtp_super object_ = (getTestFtp_impl (javaCast object_ :: BasicStoreFront
 
 getTestFtp_impl :: BasicStoreFront -> IO (String)
 getTestFtp_impl this = do
-        pure ((jget (this).testFtp))
+        jpure ((jget (this).testFtp))
 
 
 getTestFtpUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -574,7 +637,7 @@ getTestFtpUserName_super object_ = (getTestFtpUserName_impl (javaCast object_ ::
 
 getTestFtpUserName_impl :: BasicStoreFront -> IO (String)
 getTestFtpUserName_impl this = do
-        pure ((jget (this).testFtpUserName))
+        jpure ((jget (this).testFtpUserName))
 
 
 getTestFtpPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -585,7 +648,7 @@ getTestFtpPassword_super object_ = (getTestFtpPassword_impl (javaCast object_ ::
 
 getTestFtpPassword_impl :: BasicStoreFront -> IO (String)
 getTestFtpPassword_impl this = do
-        pure ((jget (this).testFtpPassword))
+        jpure ((jget (this).testFtpPassword))
 
 
 getFtpPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -596,7 +659,7 @@ getFtpPath_super object_ = (getFtpPath_impl (javaCast object_ :: BasicStoreFront
 
 getFtpPath_impl :: BasicStoreFront -> IO (String)
 getFtpPath_impl this = do
-        pure ((jget (this).ftpPath))
+        jpure ((jget (this).ftpPath))
 
 
 getTestFtpPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -607,7 +670,7 @@ getTestFtpPath_super object_ = (getTestFtpPath_impl (javaCast object_ :: BasicSt
 
 getTestFtpPath_impl :: BasicStoreFront -> IO (String)
 getTestFtpPath_impl this = do
-        pure ((jget (this).testFtpPath))
+        jpure ((jget (this).testFtpPath))
 
 
 getTimeCreated :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -618,7 +681,7 @@ getTimeCreated_super object_ = (getTimeCreated_impl (javaCast object_ :: BasicSt
 
 getTimeCreated_impl :: BasicStoreFront -> IO (String)
 getTimeCreated_impl this = do
-        pure ((jget (this).timeCreated))
+        jpure ((jget (this).timeCreated))
 
 
 getLastModified :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -629,6 +692,6 @@ getLastModified_super object_ = (getLastModified_impl (javaCast object_ :: Basic
 
 getLastModified_impl :: BasicStoreFront -> IO (String)
 getLastModified_impl this = do
-        pure ((jget (this).lastModified))
+        jpure ((jget (this).lastModified))
 
 

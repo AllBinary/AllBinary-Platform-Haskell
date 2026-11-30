@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.util
 module BasicArrayList where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data BasicArrayList = BasicArrayList
     { header_ :: JavaHeader
     , arrayUtil :: IORef (ArrayUtil.ArrayUtil)
@@ -50,6 +54,16 @@ instance Eq BasicArrayList where
 instance JavaObjectClass BasicArrayList where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.BasicArrayList"
+
+instance (a ~ (ArrayUtil.ArrayUtil)) => JavaFieldOf.JFieldOf "arrayUtil" BasicArrayList a where
+    jfieldOf object = object.arrayUtil
+
+instance (a ~ (JavaArray (Any.Any))) => JavaFieldOf.JFieldOf "objectArray" BasicArrayList a where
+    jfieldOf object = object.objectArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentIndex" BasicArrayList a where
+    jfieldOf object = object.currentIndex
 
 sIZE :: String
 sIZE = ", Size: "
@@ -89,7 +103,6 @@ newRecord_ = do
 initFields_ :: BasicArrayList -> IO ()
 initFields_ this = do
     jset this.arrayUtil =<< (ArrayUtil.getInstance)
-    jset this.objectArray (javaNull)
     jset this.currentIndex (0)
     pure ()
 
@@ -140,7 +153,7 @@ add_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
         Control.Monad.void (BasicArrayList.ensureCapacity this ((jget (this).currentIndex) + 1))
         jsetIndex ((jget (this).objectArray)) ((jpostIncrement (this).currentIndex (+ 1))) ((jtoObject anyType))
-        pure (True)
+        jpure (True)
 
 
 removeAt :: (JavaObjectClass this_) => this_ -> Int -> IO (Any.Any)
@@ -158,12 +171,12 @@ removeAt_impl this index = do
             Control.Monad.void (StringMaker.append stringBuffer (BasicArrayList.sIZE))
             Control.Monad.void (StringMaker.appendint stringBuffer (jget (this).currentIndex))
             javaThrow ((JavaException "IndexOutOfBoundsException" (jio (StringMaker.toString stringBuffer))))
-        let oldValue = (jindex ((jget (this).objectArray)) (index))
-        let numMoved = (((jget (this).currentIndex) - index) - 1)
+        oldValue <- jpure ((jindex ((jget (this).objectArray)) (index)))
+        numMoved <- jpure ((((jget (this).currentIndex) - index) - 1))
         when (numMoved > 0) $ do
             Control.Monad.void (jarraycopy (jget (this).objectArray) (index + 1) (jget (this).objectArray) index numMoved)
         jsetIndex ((jget (this).objectArray)) ((jpreIncrement (this).currentIndex (Prelude.subtract 1))) (javaNull)
-        pure ((jtoObject oldValue))
+        jpure ((jtoObject oldValue))
 
 
 remove :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Bool)
@@ -179,20 +192,20 @@ remove_impl this anyTypeObject_ = do
         if (anyType == javaNull) then do
             forM_ [0 .. (jget (this).currentIndex) - 1] $ \index -> javaIteration (pure ()) $ do
                 when ((jindex ((jget (this).objectArray)) (index)) == javaNull) $ do
-                    let numMoved = (((jget (this).currentIndex) - index) - 1)
+                    numMoved <- jpure ((((jget (this).currentIndex) - index) - 1))
                     when (numMoved > 0) $ do
                         Control.Monad.void (jarraycopy (jget (this).objectArray) (index + 1) (jget (this).objectArray) index numMoved)
                     jsetIndex ((jget (this).objectArray)) ((jpreIncrement (this).currentIndex (Prelude.subtract 1))) (javaNull)
-                    javaReturn (True)
+                    javaReturn (True :: Bool)
         else do
             forM_ [0 .. (jget (this).currentIndex) - 1] $ \index -> javaIteration (pure ()) $ do
                 when ((anyType == (jindex ((jget (this).objectArray)) (index))) || (jio (Any.equals anyType (jindex ((jget (this).objectArray)) (index))))) $ do
-                    let numMoved = (((jget (this).currentIndex) - index) - 1)
+                    numMoved <- jpure ((((jget (this).currentIndex) - index) - 1))
                     when (numMoved > 0) $ do
                         Control.Monad.void (jarraycopy (jget (this).objectArray) (index + 1) (jget (this).objectArray) index numMoved)
                     jsetIndex ((jget (this).objectArray)) ((jpreIncrement (this).currentIndex (Prelude.subtract 1))) (javaNull)
-                    javaReturn (True)
-        pure (False)
+                    javaReturn (True :: Bool)
+        jpure (False)
 
 
 removeAll2 :: (JavaObjectClass this_) => this_ -> BasicArrayList -> IO (Bool)
@@ -203,14 +216,14 @@ removeAll2_super object_ a1 = (removeAll2_impl (javaCast object_ :: BasicArrayLi
 
 removeAll2_impl :: BasicArrayList -> BasicArrayList -> IO (Bool)
 removeAll2_impl this list = do
-        result <- newIORef (True :: Bool)
+        result <- newIORef =<< jpure (True :: Bool)
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             if (jio (BasicArrayList.remove this (jio (BasicArrayList.get list index)))) then do
                 pure ()
             else do
                 jset result (False)
-        pure ((jget result))
+        jpure ((jget result))
 
 
 addAll2 :: (JavaObjectClass this_) => this_ -> BasicArrayList -> IO (Bool)
@@ -222,10 +235,10 @@ addAll2_super object_ a1 = (addAll2_impl (javaCast object_ :: BasicArrayList)) a
 addAll2_impl :: BasicArrayList -> BasicArrayList -> IO (Bool)
 addAll2_impl this list = do
         Control.Monad.void (BasicArrayList.ensureCapacity this ((jget (this).currentIndex) + (jget (list).currentIndex)))
-        let listSize = (jget (list).currentIndex)
+        listSize <- jpure ((jget (list).currentIndex))
         forM_ [0 .. listSize - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).objectArray)) ((jpostIncrement (this).currentIndex (+ 1))) ((jtoObject (jindex ((jget (list).objectArray)) (index))))
-        pure (True)
+        jpure (True)
 
 
 addAllList :: (JavaObjectClass this_) => this_ -> BasicArrayList -> IO (Bool)
@@ -248,11 +261,11 @@ addAll_super object_ a1 = (addAll_impl (javaCast object_ :: BasicArrayList)) a1
 
 addAll_impl :: BasicArrayList -> JavaArray (Any.Any) -> IO (Bool)
 addAll_impl this newObjectArray = do
-        let numSize = (jlength newObjectArray)
+        numSize <- jpure ((jlength newObjectArray))
         Control.Monad.void (BasicArrayList.ensureCapacity this ((jget (this).currentIndex) + numSize))
         Control.Monad.void (jarraycopy newObjectArray 0 (jget (this).objectArray) (jget (this).currentIndex) numSize)
         jset (this).currentIndex (((jget (this).currentIndex) + numSize))
-        pure ((numSize /= 0))
+        jpure ((numSize /= 0))
 
 
 ensureCapacity :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -263,9 +276,9 @@ ensureCapacity_super object_ a1 = (ensureCapacity_impl (javaCast object_ :: Basi
 
 ensureCapacity_impl :: BasicArrayList -> Int -> IO (())
 ensureCapacity_impl this minSize = do
-        let oldCapacity = (jlength (jget (this).objectArray))
+        oldCapacity <- jpure ((jlength (jget (this).objectArray)))
         when (minSize > oldCapacity) $ do
-            newCapacity <- newIORef ((((((oldCapacity * 3)) `Data.Bits.shiftR` 1)) + 1) :: Int)
+            newCapacity <- newIORef =<< jpure ((((((oldCapacity * 3)) `Data.Bits.shiftR` 1)) + 1) :: Int)
             when ((jget newCapacity) < minSize) $ do
                 jset newCapacity (minSize)
             assignedValue <- (ArrayUtil.copyOf ((jget (this).arrayUtil)) (jget (this).objectArray) (jget newCapacity))
@@ -281,7 +294,7 @@ trimToSize_super object_ = (trimToSize_impl (javaCast object_ :: BasicArrayList)
 
 trimToSize_impl :: BasicArrayList -> IO (())
 trimToSize_impl this = do
-        let oldCapacity = (jlength (jget (this).objectArray))
+        oldCapacity <- jpure ((jlength (jget (this).objectArray)))
         when ((jget (this).currentIndex) < oldCapacity) $ do
             assignedValue <- (ArrayUtil.copyOf ((jget (this).arrayUtil)) (jget (this).objectArray) (jget (this).currentIndex))
             jset (this).objectArray (assignedValue)
@@ -301,12 +314,12 @@ indexOf_impl this anyTypeObject_ = do
         if (anyType == javaNull) then do
             forM_ [0 .. (jget (this).currentIndex) - 1] $ \i -> javaIteration (pure ()) $ do
                 when ((jindex ((jget (this).objectArray)) (i)) == javaNull) $ do
-                    javaReturn (i)
+                    javaReturn (i :: Int)
         else do
             forM_ [0 .. (jget (this).currentIndex) - 1] $ \i -> javaIteration (pure ()) $ do
                 when (jio (Any.equals anyType (jindex ((jget (this).objectArray)) (i)))) $ do
-                    javaReturn (i)
-        pure ((Prelude.negate 1))
+                    javaReturn (i :: Int)
+        jpure ((Prelude.negate 1))
 
 
 lastIndexOf :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int)
@@ -322,12 +335,12 @@ lastIndexOf_impl this anyTypeObject_ = do
         if (anyType == javaNull) then do
             forM_ [((jget (this).currentIndex) - 1), ((jget (this).currentIndex) - 1) + (-1) .. 0] $ \i -> javaIteration (pure ()) $ do
                 when ((jindex ((jget (this).objectArray)) (i)) == javaNull) $ do
-                    javaReturn (i)
+                    javaReturn (i :: Int)
         else do
             forM_ [((jget (this).currentIndex) - 1), ((jget (this).currentIndex) - 1) + (-1) .. 0] $ \i -> javaIteration (pure ()) $ do
                 when (jio (Any.equals anyType (jindex ((jget (this).objectArray)) (i)))) $ do
-                    javaReturn (i)
-        pure ((Prelude.negate 1))
+                    javaReturn (i :: Int)
+        jpure ((Prelude.negate 1))
 
 
 get :: (JavaObjectClass this_) => this_ -> Int -> IO (Any.Any)
@@ -345,7 +358,7 @@ get_impl this index = do
             Control.Monad.void (StringMaker.append stringBuffer (BasicArrayList.sIZE))
             Control.Monad.void (StringMaker.appendint stringBuffer (jget (this).currentIndex))
             javaThrow ((JavaException "IndexOutOfBoundsException" (jio (StringMaker.toString stringBuffer))))
-        pure ((jtoObject (jindex ((jget (this).objectArray)) (index))))
+        jpure ((jtoObject (jindex ((jget (this).objectArray)) (index))))
 
 
 set :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> Int -> o2 -> IO (Any.Any)
@@ -364,9 +377,9 @@ set_impl this index elementObject_ = do
             Control.Monad.void (StringMaker.append stringBuffer (BasicArrayList.sIZE))
             Control.Monad.void (StringMaker.appendint stringBuffer (jget (this).currentIndex))
             javaThrow ((JavaException "IndexOutOfBoundsException" (jio (StringMaker.toString stringBuffer))))
-        let oldValue = (jindex ((jget (this).objectArray)) (index))
+        oldValue <- jpure ((jindex ((jget (this).objectArray)) (index)))
         jsetIndex ((jget (this).objectArray)) (index) ((jtoObject element))
-        pure ((jtoObject oldValue))
+        jpure ((jtoObject oldValue))
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())
@@ -391,7 +404,7 @@ size_super object_ = (size_impl (javaCast object_ :: BasicArrayList))
 
 size_impl :: BasicArrayList -> IO (Int)
 size_impl this = do
-        pure ((jget (this).currentIndex))
+        jpure ((jget (this).currentIndex))
 
 
 isEmpty :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -402,7 +415,7 @@ isEmpty_super object_ = (isEmpty_impl (javaCast object_ :: BasicArrayList))
 
 isEmpty_impl :: BasicArrayList -> IO (Bool)
 isEmpty_impl this = do
-        pure (((jget (this).currentIndex) == 0))
+        jpure (((jget (this).currentIndex) == 0))
 
 
 contains :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Bool)
@@ -414,7 +427,7 @@ contains_super object_ a1 = (contains_impl (javaCast object_ :: BasicArrayList))
 contains_impl :: BasicArrayList -> JavaObject -> IO (Bool)
 contains_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
-        pure (((jio (BasicArrayList.indexOf this anyType)) >= 0))
+        jpure (((jio (BasicArrayList.indexOf this anyType)) >= 0))
 
 
 toArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Any.Any))
@@ -442,7 +455,7 @@ toArrayType_impl this objectArray = do
         Control.Monad.void (jarraycopy (jget (this).objectArray) 0 objectArray 0 (jget (this).currentIndex))
         when ((jlength objectArray) > (jget (this).currentIndex)) $ do
             jsetIndex objectArray ((jget (this).currentIndex)) (javaNull)
-        pure (objectArray)
+        jpure (objectArray)
 
 
 clone :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -455,11 +468,11 @@ clone_impl :: BasicArrayList -> IO (Any.Any)
 clone_impl this = do
         size <- (BasicArrayList.size this)
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList) (BasicArrayListS.new_1 size))
-        anyType <- newIORef (javaNull)
+        anyType <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset anyType ((jindex ((jget (this).objectArray)) (index)))
             Control.Monad.void (BasicArrayList.add list (jget anyType))
-        pure ((jtoObject list))
+        jpure ((jtoObject list))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -470,7 +483,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicArrayList))
 
 toString_impl :: BasicArrayList -> IO (String)
 toString_impl this = do
-        let cOMMA_SEP = (jget ((jio (CommonSeps.getInstance))).cOMMA_SEP)
+        cOMMA_SEP <- jpure ((jget ((jio (CommonSeps.getInstance))).cOMMA_SEP))
         stringBuffer <- (StringMaker.new_)
         forM_ [0 .. (jget (this).currentIndex) - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append stringBuffer (jio (Any.toString ((jindex ((jget (this).objectArray)) (index))))))

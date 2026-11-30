@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameSkillType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameSkillType = GameSkillType
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq GameSkillType where
 instance JavaObjectClass GameSkillType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.skill.GameSkillType"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPELL_GAME_SKILL_TYPE" GameSkillType a where
+    jfieldOf object = object.sPELL_GAME_SKILL_TYPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GameSkillType a where
+    jfieldOf object = object.name
 
 mANA :: IORef (GameSkillType)
 {-# NOINLINE mANA #-}
@@ -86,7 +97,6 @@ newRecord_ = do
 initFields_ :: GameSkillType -> IO ()
 initFields_ this = do
     jset this.sPELL_GAME_SKILL_TYPE ("SpellGameSkillType: ")
-    jset this.name ("")
     pure ()
 
 new_1 :: String -> IO GameSkillType
@@ -110,7 +120,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GameSkillType))
 
 getName_impl :: GameSkillType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -133,6 +143,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: GameSkillType))
 
 toString_impl :: GameSkillType -> IO (String)
 toString_impl this = do
-        pure (((jget (this).sPELL_GAME_SKILL_TYPE) ++ (jio (GameSkillType.getName this))))
+        jpure (((jget (this).sPELL_GAME_SKILL_TYPE) ++ (jio (GameSkillType.getName this))))
 
 

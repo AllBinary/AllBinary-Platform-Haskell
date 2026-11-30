@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThreadPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
+
+default (Int, Int64, Double)
 
 data ThreadPool = ThreadPool
     { header_ :: JavaHeader
@@ -73,6 +77,43 @@ instance Eq ThreadPool where
 instance JavaObjectClass ThreadPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.ThreadPool"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ThreadPool a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ThreadPool a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (NullRunnable.NullRunnable)) => JavaFieldOf.JFieldOf "nULL_RUNNABLE" ThreadPool a where
+    jfieldOf object = object.nULL_RUNNABLE
+
+instance (a ~ (ThreadPoolStrings.ThreadPoolStrings)) => JavaFieldOf.JFieldOf "threadPoolStrings" ThreadPool a where
+    jfieldOf object = object.threadPoolStrings
+
+instance (a ~ (ThreadObjectUtil.ThreadObjectUtil)) => JavaFieldOf.JFieldOf "threadObjectUtil" ThreadPool a where
+    jfieldOf object = object.threadObjectUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "poolName" ThreadPool a where
+    jfieldOf object = object.poolName
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "priority" ThreadPool a where
+    jfieldOf object = object.priority
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isAlive" ThreadPool a where
+    jfieldOf object = object.isAlive
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "taskQueue" ThreadPool a where
+    jfieldOf object = object.taskQueue
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "threadID" ThreadPool a where
+    jfieldOf object = object.threadID
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "numThreads" ThreadPool a where
+    jfieldOf object = object.numThreads
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "runningTask" ThreadPool a where
+    jfieldOf object = object.runningTask
 
 rOOT_NAME :: String
 rOOT_NAME = "-PooledThread-"
@@ -126,13 +167,8 @@ initFields_ this = do
     jset this.nULL_RUNNABLE =<< (NullRunnable.getInstance)
     jset this.threadPoolStrings =<< (ThreadPoolStrings.getInstance)
     jset this.threadObjectUtil =<< (ThreadObjectUtil.getInstance)
-    jset this.poolName (javaNull)
-    jset this.priority (0)
     jset this.isAlive (False)
     jset this.taskQueue =<< (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
-    jset this.threadID (0)
-    jset this.numThreads (0)
-    jset this.runningTask (False)
     pure ()
 
 new_3 :: String -> Int -> Int -> IO ThreadPool
@@ -162,7 +198,7 @@ init_impl this = do
             jset (this).isAlive (True)
             assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             jset (this).taskQueue (assignedValue)
-            pooledThread <- newIORef (javaNull)
+            pooledThread <- newIORef =<< jpure (javaNull)
             forM_ [0 .. (jget (this).numThreads) - 1] $ \i -> javaIteration (pure ()) $ do
                 assignedValue <- (PooledThread.new_1 this)
                 jset pooledThread (assignedValue)
@@ -197,9 +233,9 @@ runTaskWithPriority_impl this task = do
                 Control.Monad.void (ThreadPool.init this)
             when (task /= javaNull) $ do
                 size <- (BasicArrayList.size ((jget (this).taskQueue)))
-                runnable <- newIORef (javaNull)
-                lowerPriorityRunnable <- newIORef ((jget ((jget (this).threadObjectUtil)).nULL_PRIORITY_RUNNABLE))
-                forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+                runnable <- newIORef =<< jpure (javaNull)
+                lowerPriorityRunnable <- newIORef =<< jpure ((jget ((jget (this).threadObjectUtil)).nULL_PRIORITY_RUNNABLE))
+                Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                     jset runnable ((javaCast (jio (BasicArrayList.get ((jget (this).taskQueue)) index)) :: PriorityRunnable.PriorityRunnable))
                     when ((jio (PriorityRunnable.getPriority ((jget runnable)))) > (jio (PriorityRunnable.getPriority task))) $ do
                         jset lowerPriorityRunnable ((jget runnable))
@@ -241,11 +277,11 @@ getTask_impl :: ThreadPool -> IO (Runnable.Runnable)
 getTask_impl this = do
     javaCatchReturn $ do
         do -- synchronized
-            fix $ \loop -> when ((jio (BasicArrayList.size ((jget (this).taskQueue)))) == 0) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when ((jio (BasicArrayList.size ((jget (this).taskQueue)))) == 0) $ javaIteration (loop) $ do
                 when (Prelude.not (jget (this).isAlive)) $ do
                     javaReturn ((javaCast (jget (this).nULL_RUNNABLE) :: Runnable.Runnable))
                 Control.Monad.void (jwait this 0)
-            let runnable = (javaCast (jio (BasicArrayList.removeAt ((jget (this).taskQueue)) 0)) :: Runnable.Runnable)
+            runnable <- jpure ((javaCast (jio (BasicArrayList.removeAt ((jget (this).taskQueue)) 0)) :: Runnable.Runnable))
             javaReturn (runnable)
 
 
@@ -303,12 +339,12 @@ isBusy_impl :: ThreadPool -> IO (Bool)
 isBusy_impl this = do
     javaCatchReturn $ do
         when (Prelude.not (jget (this).isAlive)) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         when ((jio (BasicArrayList.size ((jget (this).taskQueue)))) > 0) $ do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         when (jget (this).runningTask) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 threadStarted :: (JavaObjectClass this_) => this_ -> IO (())

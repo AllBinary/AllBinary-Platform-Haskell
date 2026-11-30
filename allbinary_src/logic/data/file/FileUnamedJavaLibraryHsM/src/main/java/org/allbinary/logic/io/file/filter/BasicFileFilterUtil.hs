@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicFileFilterUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified IncludeFileExtensionsBooleanFileVisitor -- org.allbinary.logic.
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data BasicFileFilterUtil = BasicFileFilterUtil
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq BasicFileFilterUtil where
 instance JavaObjectClass BasicFileFilterUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.filter.BasicFileFilterUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,6 +94,6 @@ getInstance extension = do
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add vector extension)
         includeFileExtensionsBooleanFileVisitor <- (IncludeFileExtensionsBooleanFileVisitor.new_1 vector)
-        pure ((javaCast (jio (VisitorFileFilter.new_1 (javaCast includeFileExtensionsBooleanFileVisitor))) :: FileFilter.FileFilter))
+        jpure ((javaCast (jio (VisitorFileFilter.new_1 (javaCast includeFileExtensionsBooleanFileVisitor))) :: FileFilter.FileFilter))
 
 

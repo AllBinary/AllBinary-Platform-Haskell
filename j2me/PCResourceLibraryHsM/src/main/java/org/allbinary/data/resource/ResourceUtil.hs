@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data ResourceUtil = ResourceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,16 @@ instance Eq ResourceUtil where
 instance JavaObjectClass ResourceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.resource.ResourceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ResourceUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "path" ResourceUtil a where
+    jfieldOf object = object.path
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ext" ResourceUtil a where
+    jfieldOf object = object.ext
 
 instance_ :: ResourceUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +110,7 @@ initFields_ this = do
 
 getInstance :: IO (ResourceUtil)
 getInstance = do
-        pure (ResourceUtil.instance_)
+        jpure (ResourceUtil.instance_)
 
 new_ :: IO ResourceUtil
 new_ = do
@@ -150,7 +164,7 @@ getResourceAsStream_impl this resource = do
             jset inputStream (assignedValue)
             when ((jget inputStream) == javaNull) $ do
                 javaThrow ((JavaException "Exception" (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Unable to obtain: "))) resource)))))))
-        pure ((jget inputStream))
+        jpure ((jget inputStream))
 
 
 -- throws Exception
@@ -165,10 +179,10 @@ getResourceAsStreamAtStart_impl this resource startIndex = do
     javaCatchReturn $ do
         inputStream <- (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (FileInputStream.new_1 (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).path)))) resource))) (jget (this).ext))))))))
         when (inputStream /= javaNull) $ do
-            let byteArray = (jnewArray ((jio (InputStream.available inputStream))) 0)
+            byteArray <- jpure ((jnewArray ((jio (InputStream.available inputStream))) 0 :: JavaArray (Int8)))
             Control.Monad.void (StreamUtil.getByteArray ((jio (StreamUtil.getInstance))) inputStream (jio (ByteArrayOutputStream.new_)) byteArray)
             javaReturn =<< (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (ByteArrayInputStream.new_1 byteArray))
-        pure (inputStream)
+        jpure (inputStream)
 
 
 addResource :: (JavaObjectClass this_) => this_ -> String -> Int -> IO (())

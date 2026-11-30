@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai.scroller
 module FlockingAI (module FlockingAI, module BasicAI) where
 
-import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, getXYDistance, getXYDistance_super, getXYDistance_impl, allowedDistance)
+import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, getXYDistance, getXYDistance_super, getXYDistance_impl, allowedDistance)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified MathUtil -- org.allbinary.logic.math.MathUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data FlockingAI = FlockingAI
     { header_ :: JavaHeader
     , base :: BasicAI.BasicAI
@@ -64,6 +68,13 @@ instance Eq FlockingAI where
 instance JavaObjectClass FlockingAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.scroller.FlockingAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicAI.BasicAI) a => JavaFieldOf.JFieldOf n FlockingAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "allowedDistance" FlockingAI a where
+    jfieldOf object = object.allowedDistance
 
 newRecord_ :: IO FlockingAI
 newRecord_ = do
@@ -78,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: FlockingAI -> IO ()
 initFields_ this = do
-    jset this.allowedDistance (0)
     pure ()
 
 new_3 :: ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO FlockingAI
@@ -92,7 +102,7 @@ init_3 this hashtable ownerLayerInterface gameInput = do
         BasicAI.init_2 this.base (ownerLayerInterface) (gameInput)
         initFields_ this
         pure () -- super(...) is in the record above
-        let allowedDistance = (javaCast (jio (ABHashtable.get hashtable (BasePatrolAI.mAX_DISTANCE))) :: Int)
+        allowedDistance <- jpure ((javaCast (jio (ABHashtable.get hashtable (BasePatrolAI.mAX_DISTANCE))) :: Int))
         jset (this).allowedDistance (allowedDistance)
         pure ()
 
@@ -106,14 +116,14 @@ processAI_super object_ a1 = (processAI_impl (javaCast object_ :: FlockingAI)) a
 
 processAI_impl :: FlockingAI -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processAI_impl this allBinaryLayerManager = do
-        maxDistance <- newIORef (0 :: Int)
-        farAllbinaryLayer <- newIORef (AllBinaryLayer.nULL_ALLBINARY_LAYER)
+        maxDistance <- newIORef =<< jpure (0 :: Int)
+        farAllbinaryLayer <- newIORef =<< jpure (AllBinaryLayer.nULL_ALLBINARY_LAYER)
         groupLayerManagerListener <- (GroupLayerManagerListener.getInstance)
         list <- (GroupLayerManagerListener.getList groupLayerManagerListener (jget ((jio (BasicGroupFactory.getInstance))).eNEMY))
         size <- (BasicArrayList.size list)
-        allBinaryLayer <- newIORef (javaNull)
-        ownerLayerInterface <- newIORef (javaNull)
-        forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+        allBinaryLayer <- newIORef =<< jpure (javaNull)
+        ownerLayerInterface <- newIORef =<< jpure (javaNull)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset allBinaryLayer ((javaCast (jio (BasicArrayList.get list index)) :: AllBinaryLayer.AllBinaryLayer))
             when ((jio (AllBinaryLayer.getType ((jget allBinaryLayer)))) /= (jio (WeaponLayer.getStaticType))) $ do
                 distance <- (FlockingAI.getXYDistance this (jget allBinaryLayer))
@@ -146,10 +156,10 @@ getXYDistance_super object_ a1 = (getXYDistance_impl (javaCast object_ :: Flocki
 getXYDistance_impl :: FlockingAI -> AllBinaryLayer.AllBinaryLayer -> IO (Int)
 getXYDistance_impl this allBinaryLayer = do
         ownerLayerInterface <- (BasicAI.getOwnerLayerInterface this)
-        let xTotalDistance = ((((jio (AllBinaryLayer.getXP allBinaryLayer)) + (jio (AllBinaryLayer.getHalfWidth allBinaryLayer)))) - (((jio (AllBinaryLayer.getXP ownerLayerInterface)) + (jio (AllBinaryLayer.getHalfWidth ownerLayerInterface)))))
-        let yTotalDistance = ((((jio (AllBinaryLayer.getYP allBinaryLayer)) + (jio (AllBinaryLayer.getHalfHeight allBinaryLayer)))) - (((jio (AllBinaryLayer.getYP ownerLayerInterface)) + (jio (AllBinaryLayer.getHalfHeight ownerLayerInterface)))))
+        xTotalDistance <- jpure (((((jio (AllBinaryLayer.getXP allBinaryLayer)) + (jio (AllBinaryLayer.getHalfWidth allBinaryLayer)))) - (((jio (AllBinaryLayer.getXP ownerLayerInterface)) + (jio (AllBinaryLayer.getHalfWidth ownerLayerInterface))))))
+        yTotalDistance <- jpure (((((jio (AllBinaryLayer.getYP allBinaryLayer)) + (jio (AllBinaryLayer.getHalfHeight allBinaryLayer)))) - (((jio (AllBinaryLayer.getYP ownerLayerInterface)) + (jio (AllBinaryLayer.getHalfHeight ownerLayerInterface))))))
         mathUtil <- (MathUtil.getInstance)
-        let totalDistance = ((jio (MathUtil.abs mathUtil xTotalDistance)) + (jio (MathUtil.abs mathUtil yTotalDistance)))
-        pure (totalDistance)
+        totalDistance <- jpure (((jio (MathUtil.abs mathUtil xTotalDistance)) + (jio (MathUtil.abs mathUtil yTotalDistance))))
+        jpure (totalDistance)
 
 

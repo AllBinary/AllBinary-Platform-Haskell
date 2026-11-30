@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.user.commerce.inventory.item
 module Item (module Item, module BasicItem) where
 
-import BasicItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setData, setData_super, setData_impl, setGroup, setGroup_super, setGroup_impl, setTax, setTax_super, setTax_impl, setShippingType, setShippingType_super, setShippingType_impl, setShippingCost, setShippingCost_super, setShippingCost_impl, setShippingAddress, setShippingAddress_super, setShippingAddress_impl, setSpecial, setSpecial_super, setSpecial_impl, getGroup, getGroup_super, getGroup_impl, getTax, getTax_super, getTax_impl, getShippingType, getShippingType_super, getShippingType_impl, getShippingCost, getShippingCost_super, getShippingCost_impl, getShippingAddress, getShippingAddress_super, getShippingAddress_impl, getSpecial, getSpecial_super, getSpecial_impl, toHashMap, toHashMap_super, toHashMap_impl, group, tax, shippingType, shippingCost, shippedDate, shippingAddress, special)
+import BasicItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setData, setData_super, setData_impl, setGroup, setGroup_super, setGroup_impl, setTax, setTax_super, setTax_impl, setShippingType, setShippingType_super, setShippingType_impl, setShippingCost, setShippingCost_super, setShippingCost_impl, setShippingAddress, setShippingAddress_super, setShippingAddress_impl, setSpecial, setSpecial_super, setSpecial_impl, getGroup, getGroup_super, getGroup_impl, getTax, getTax_super, getTax_impl, getShippingType, getShippingType_super, getShippingType_impl, getShippingCost, getShippingCost_super, getShippingCost_impl, getShippingAddress, getShippingAddress_super, getShippingAddress_impl, getSpecial, getSpecial_super, getSpecial_impl, toHashMap, toHashMap_super, toHashMap_impl, group, tax, shippingType, shippingCost, shippedDate, shippingAddress, special)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicItem
 import qualified OrderItemInterface
 
+default (Int, Int64, Double)
+
 -- implements OrderItemInterface
 data Item = Item
     { header_ :: JavaHeader
@@ -69,6 +73,31 @@ instance Eq Item where
 instance JavaObjectClass Item where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.Item"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicItem.BasicItem) a => JavaFieldOf.JFieldOf n Item a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "group" Item a where
+    jfieldOf object = object.group
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tax" Item a where
+    jfieldOf object = object.tax
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shippingType" Item a where
+    jfieldOf object = object.shippingType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shippingCost" Item a where
+    jfieldOf object = object.shippingCost
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shippedDate" Item a where
+    jfieldOf object = object.shippedDate
+
+instance (a ~ (StreetAddress.StreetAddress)) => JavaFieldOf.JFieldOf "shippingAddress" Item a where
+    jfieldOf object = object.shippingAddress
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special" Item a where
+    jfieldOf object = object.special
 
 newRecord_ :: IO Item
 newRecord_ = do
@@ -102,13 +131,6 @@ newRecord_ = do
 
 initFields_ :: Item -> IO ()
 initFields_ this = do
-    jset this.group (javaNull)
-    jset this.tax (javaNull)
-    jset this.shippingType (javaNull)
-    jset this.shippingCost (javaNull)
-    jset this.shippedDate ("")
-    jset this.shippingAddress (javaNull)
-    jset this.special ("")
     pure ()
 
 new_1 :: HashMap.HashMap -> IO Item
@@ -135,7 +157,7 @@ init_ :: Item -> IO ()
 init_ this = do
         BasicItem.init_ this.base
         initFields_ this
-        let eMPTY = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         jset (this).group (eMPTY)
         jset (this).tax (eMPTY)
         jset (this).shippingType (eMPTY)
@@ -249,7 +271,7 @@ getGroup_super object_ = (getGroup_impl (javaCast object_ :: Item))
 
 getGroup_impl :: Item -> IO (String)
 getGroup_impl this = do
-        pure ((jget (this).group))
+        jpure ((jget (this).group))
 
 
 getTax :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -260,7 +282,7 @@ getTax_super object_ = (getTax_impl (javaCast object_ :: Item))
 
 getTax_impl :: Item -> IO (String)
 getTax_impl this = do
-        pure ((jget (this).tax))
+        jpure ((jget (this).tax))
 
 
 getShippingType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -271,7 +293,7 @@ getShippingType_super object_ = (getShippingType_impl (javaCast object_ :: Item)
 
 getShippingType_impl :: Item -> IO (String)
 getShippingType_impl this = do
-        pure ((jget (this).shippingType))
+        jpure ((jget (this).shippingType))
 
 
 getShippingCost :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -282,7 +304,7 @@ getShippingCost_super object_ = (getShippingCost_impl (javaCast object_ :: Item)
 
 getShippingCost_impl :: Item -> IO (String)
 getShippingCost_impl this = do
-        pure ((jget (this).shippingCost))
+        jpure ((jget (this).shippingCost))
 
 
 getShippingAddress :: (JavaObjectClass this_) => this_ -> IO (StreetAddress.StreetAddress)
@@ -293,7 +315,7 @@ getShippingAddress_super object_ = (getShippingAddress_impl (javaCast object_ ::
 
 getShippingAddress_impl :: Item -> IO (StreetAddress.StreetAddress)
 getShippingAddress_impl this = do
-        pure ((jget (this).shippingAddress))
+        jpure ((jget (this).shippingAddress))
 
 
 getSpecial :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -304,7 +326,7 @@ getSpecial_super object_ = (getSpecial_impl (javaCast object_ :: Item))
 
 getSpecial_impl :: Item -> IO (String)
 getSpecial_impl this = do
-        pure ((jget (this).special))
+        jpure ((jget (this).special))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -322,6 +344,6 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (ShippingMethodData.cOST) (jget (this).shippingCost))
         Control.Monad.void (HashMap.put hashMap (OrderHistoryData.sHIPPEDDATE) (jget (this).shippedDate))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).sPECIAL) (jget (this).special))
-        pure (hashMap)
+        jpure (hashMap)
 
 

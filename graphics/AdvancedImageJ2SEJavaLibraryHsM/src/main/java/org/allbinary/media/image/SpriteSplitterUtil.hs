@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SpriteSplitterUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data SpriteSplitterUtil = SpriteSplitterUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -68,6 +72,34 @@ instance Eq SpriteSplitterUtil where
 instance JavaObjectClass SpriteSplitterUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.SpriteSplitterUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SpriteSplitterUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" SpriteSplitterUtil a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SpriteSplitterUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "aNIMATIONS_LABELS" SpriteSplitterUtil a where
+    jfieldOf object = object.aNIMATIONS_LABELS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dIRECTIONAL_ANIMATIONS" SpriteSplitterUtil a where
+    jfieldOf object = object.dIRECTIONAL_ANIMATIONS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hORIZONTAL_ANIMATIONS" SpriteSplitterUtil a where
+    jfieldOf object = object.hORIZONTAL_ANIMATIONS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hORIZONTAL_SPRITE" SpriteSplitterUtil a where
+    jfieldOf object = object.hORIZONTAL_SPRITE
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "rOW_NAME" SpriteSplitterUtil a where
+    jfieldOf object = object.rOW_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ROW" SpriteSplitterUtil a where
+    jfieldOf object = object._ROW
 
 instance_ :: SpriteSplitterUtil
 {-# NOINLINE instance_ #-}
@@ -122,7 +154,7 @@ init_ this = do
 
 getInstance :: IO (SpriteSplitterUtil)
 getInstance = do
-        pure (SpriteSplitterUtil.instance_)
+        jpure (SpriteSplitterUtil.instance_)
 
 
 -- throws Exception
@@ -134,24 +166,24 @@ process_super object_ a1 a2 a3 a4 a5 a6 a7 a8 a9 = (process_impl (javaCast objec
 
 process_impl :: SpriteSplitterUtil -> ImageProcessorInput.ImageProcessorInput -> Int -> Int -> Int -> Int -> Int -> Int -> String -> ImageProcessedVisitor.ImageProcessedVisitor -> IO (())
 process_impl this imageProcessorInput totalFrames totalAnimations widthReduction heightReduction increaseWidth increaseHeight spriteType visitor = do
-        bufferedImage <- newIORef (javaNull)
-        generatedBufferedImageArray <- newIORef (javaNull)
+        bufferedImage <- newIORef =<< jpure (javaNull)
+        generatedBufferedImageArray <- newIORef =<< jpure (javaNull)
         bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
         forM_ [0 .. (jlength bufferedImageArray) - 1] $ \index -> javaIteration (pure ()) $ do
             jset bufferedImage ((jindex bufferedImageArray (index)))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) spriteType this (jget ((jget (this).commonStrings)).rUN))
             if (spriteType == (jget (this).hORIZONTAL_SPRITE)) then do
-                let cellHeight = ((jio (BufferedImage.getHeight ((jget bufferedImage)))) / totalAnimations)
-                let cellWidth = ((jio (BufferedImage.getWidth ((jget bufferedImage)))) / totalFrames)
-                let columns = totalFrames
-                let rows = totalAnimations
+                cellHeight <- jpure (((jio (BufferedImage.getHeight ((jget bufferedImage)))) `quot` totalAnimations))
+                cellWidth <- jpure (((jio (BufferedImage.getWidth ((jget bufferedImage)))) `quot` totalFrames))
+                columns <- jpure (totalFrames)
+                rows <- jpure (totalAnimations)
                 jset generatedBufferedImageArray ((jnewArray2 (rows) (columns) javaNull))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Processing Individual Cells columns: " ++ javaToString columns) ++ " rows: ") ++ javaToString rows) this (jget ((jget (this).commonStrings)).rUN))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Processing Individual Cells cellHeight: " ++ javaToString cellHeight) ++ " cellWidth: ") ++ javaToString cellWidth) this (jget ((jget (this).commonStrings)).rUN))
                 imageUtil <- (ImageUtil.getInstance)
-                nameEnding <- newIORef (javaNull)
-                x <- newIORef (0 :: Int)
-                y <- newIORef (0 :: Int)
+                nameEnding <- newIORef =<< jpure (javaNull)
+                x <- newIORef =<< jpure (0 :: Int)
+                y <- newIORef =<< jpure (0 :: Int)
                 forM_ [0 .. rows - 1] $ \index2 -> javaIteration (pure ()) $ do
                     jset y ((cellHeight * index2))
                     forM_ [0 .. columns - 1] $ \index3 -> javaIteration (pure ()) $ do
@@ -172,7 +204,7 @@ process_impl this imageProcessorInput totalFrames totalAnimations widthReduction
                 Control.Monad.void (ImageUnifierProperties.setImageUnifierCell imageUnifierProperties imageUnifierCell)
                 forM_ [0 .. rows - 1] $ \index2 -> javaIteration (pure ()) $ do
                     jset y ((cellHeight * index2))
-                    let tempBufferedImageArray = (jnewArray (columns) javaNull)
+                    tempBufferedImageArray <- jpure ((jnewArray (columns) javaNull))
                     forM_ [0 .. columns - 1] $ \index3 -> javaIteration (pure ()) $ do
                         jsetIndex tempBufferedImageArray (index3) ((jindex ((jindex ((jget generatedBufferedImageArray)) (index2))) (index3)))
                         assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.new_))) index2))) (jget ((jget (this).commonSeps)).uNDERSCORE)))) 1))) (jget (this)._ROW)))))
@@ -182,16 +214,16 @@ process_impl this imageProcessorInput totalFrames totalAnimations widthReduction
             else if (spriteType == (jget this.hORIZONTAL_ANIMATIONS)) then do
                 pure ()
             else when (spriteType == (jget (this).dIRECTIONAL_ANIMATIONS)) $ do
-                let totalFrames2 = 4
-                let cellHeight = ((jio (BufferedImage.getHeight ((jget bufferedImage)))) / totalFrames2)
-                let cellWidth = ((jio (BufferedImage.getWidth ((jget bufferedImage)))) / totalAnimations)
-                let columns = totalAnimations
-                let rows = totalFrames2
+                totalFrames2 <- jpure (4)
+                cellHeight <- jpure (((jio (BufferedImage.getHeight ((jget bufferedImage)))) `quot` totalFrames2))
+                cellWidth <- jpure (((jio (BufferedImage.getWidth ((jget bufferedImage)))) `quot` totalAnimations))
+                columns <- jpure (totalAnimations)
+                rows <- jpure (totalFrames2)
                 jset generatedBufferedImageArray ((jnewArray2 (rows) (columns) javaNull))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Processing Individual Cells for each Direction" this (jget ((jget (this).commonStrings)).rUN))
-                nameEnding <- newIORef (javaNull)
-                x <- newIORef (0 :: Int)
-                y <- newIORef (0 :: Int)
+                nameEnding <- newIORef =<< jpure (javaNull)
+                x <- newIORef =<< jpure (0 :: Int)
+                y <- newIORef =<< jpure (0 :: Int)
                 forM_ [0 .. rows - 1] $ \index2 -> javaIteration (pure ()) $ do
                     jset y ((cellHeight * index2))
                     forM_ [0 .. columns - 1] $ \index3 -> javaIteration (pure ()) $ do
@@ -212,7 +244,7 @@ process_impl this imageProcessorInput totalFrames totalAnimations widthReduction
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Processing Rows from Cells for each Direction" this (jget ((jget (this).commonStrings)).rUN))
                 forM_ [0 .. rows - 1] $ \index2 -> javaIteration (pure ()) $ do
                     jset y ((cellHeight * index2))
-                    let tempBufferedImageArray = (jnewArray (columns) javaNull)
+                    tempBufferedImageArray <- jpure ((jnewArray (columns) javaNull))
                     forM_ [0 .. columns - 1] $ \index3 -> javaIteration (pure ()) $ do
                         jsetIndex tempBufferedImageArray (index3) ((jindex ((jindex ((jget generatedBufferedImageArray)) (index2))) (index3)))
                         assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jindex ((jget ((jget (this).commonStrings)).dIRECTION_NAME)) (index2))))) (jget ((jget (this).commonSeps)).uNDERSCORE)))) 1))) (jget (this)._ROW)))))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AbCryptUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified AbCrypt -- org.allbinary.logic.system.security.crypt.jcehelper.AbCrypt
 import qualified KeySpecFactory -- org.allbinary.logic.system.security.crypt.jcehelper.KeySpecFactory
 
+default (Int, Int64, Double)
+
 data AbCryptUtil = AbCryptUtil
     { header_ :: JavaHeader
     , streamUtil :: IORef (StreamUtil.StreamUtil)
@@ -54,6 +58,10 @@ instance Eq AbCryptUtil where
 instance JavaObjectClass AbCryptUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.AbCryptUtil"
+
+instance (a ~ (StreamUtil.StreamUtil)) => JavaFieldOf.JFieldOf "streamUtil" AbCryptUtil a where
+    jfieldOf object = object.streamUtil
 
 instance_ :: AbCryptUtil
 {-# NOINLINE instance_ #-}
@@ -82,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (AbCryptUtil)
 getInstance = do
-        pure (AbCryptUtil.instance_)
+        jpure (AbCryptUtil.instance_)
 
 new_ :: IO AbCryptUtil
 new_ = do
@@ -106,14 +114,15 @@ decrypt_super object_ a1 a2 = (decrypt_impl (javaCast object_ :: AbCryptUtil)) a
 
 decrypt_impl :: AbCryptUtil -> InputStream.InputStream -> String -> IO (JavaArray (Int8))
 decrypt_impl this inputStream key = do
-        outputStream <- newIORef (javaNull)
-        flip finally (do
+    javaCatchReturn $ do
+        outputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast (jget outputStream)))
             Control.Monad.void (StreamUtil.close ((jget (this).streamUtil)) (javaCast inputStream))
             ) $ do
-            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) inputStream (javaCast (jio (ByteArrayOutputStream.new_))) (jnewArray (16384) 0))) :: ByteArrayOutputStream.ByteArrayOutputStream))
-            abCrypt <- (AbCrypt.new_1 (jget ((jio (KeySpecFactory.getInstance))).dESEDE))
+            jset outputStream ((javaCast (jio (StreamUtil.get ((jget (this).streamUtil)) inputStream (javaCast (jio (ByteArrayOutputStream.new_))) (jnewArray (16384) 0 :: JavaArray (Int8)))) :: ByteArrayOutputStream.ByteArrayOutputStream))
+            abCrypt <- (AbCrypt.new_1 (jget ((jio (KeySpecFactory.getInstance_j0))).dESEDE))
             Control.Monad.void (AbCrypt.init abCrypt key)
-            (AbCrypt.decrypt abCrypt (jio (ByteArrayOutputStream.toByteArray ((jget outputStream)))))
+            javaReturn =<< (AbCrypt.decrypt abCrypt (jio (ByteArrayOutputStream.toByteArray ((jget outputStream)))))
 
 

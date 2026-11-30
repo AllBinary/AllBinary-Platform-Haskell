@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.hud.basic
 module VelocityWidget (module VelocityWidget, module BasicHud) where
 
-import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, get, get_super, get_impl, add, add_super, add_impl, set, set_super, set_impl, reduce, reduce_super, reduce_impl, paint, paint_super, paint_impl, kILOMETERS_PER_HOUR_STR, totalChars, velocity, maxVelocity, string, totalDigits, powerOfTenVelocity, primitiveLongUtil, offset, offset2)
+import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, get, get_super, get_impl, add, add_super, add_impl, set, set_super, set_impl, reduce, reduce_super, reduce_impl, paint, paint_super, paint_impl, kILOMETERS_PER_HOUR_STR, totalChars, velocity, maxVelocity, string, totalDigits, powerOfTenVelocity, primitiveLongUtil, offset, offset2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified MathUtil -- org.allbinary.logic.math.MathUtil
 import qualified PrimitiveLongSingleton -- org.allbinary.logic.math.PrimitiveLongSingleton
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
+
+default (Int, Int64, Double)
 
 data VelocityWidget = VelocityWidget
     { header_ :: JavaHeader
@@ -69,6 +73,40 @@ instance Eq VelocityWidget where
 instance JavaObjectClass VelocityWidget where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.hud.basic.VelocityWidget"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicHud.BasicHud) a => JavaFieldOf.JFieldOf n VelocityWidget a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "kILOMETERS_PER_HOUR_STR" VelocityWidget a where
+    jfieldOf object = object.kILOMETERS_PER_HOUR_STR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalChars" VelocityWidget a where
+    jfieldOf object = object.totalChars
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "velocity" VelocityWidget a where
+    jfieldOf object = object.velocity
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxVelocity" VelocityWidget a where
+    jfieldOf object = object.maxVelocity
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "string" VelocityWidget a where
+    jfieldOf object = object.string
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalDigits" VelocityWidget a where
+    jfieldOf object = object.totalDigits
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "powerOfTenVelocity" VelocityWidget a where
+    jfieldOf object = object.powerOfTenVelocity
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" VelocityWidget a where
+    jfieldOf object = object.primitiveLongUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offset" VelocityWidget a where
+    jfieldOf object = object.offset
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offset2" VelocityWidget a where
+    jfieldOf object = object.offset2
 
 newRecord_ :: IO VelocityWidget
 newRecord_ = do
@@ -98,12 +136,8 @@ initFields_ :: VelocityWidget -> IO ()
 initFields_ this = do
     jset this.kILOMETERS_PER_HOUR_STR ((jarrayFromList [' ', 'k', 'm', '/', 'h'] :: JavaArray Char))
     jset this.totalChars ((jlength (jget (this).kILOMETERS_PER_HOUR_STR)))
-    jset this.velocity (0)
-    jset this.maxVelocity (0)
     jset this.string ((jget ((jio (PrimitiveLongSingleton.getInstance))).zERO))
     jset this.totalDigits (1)
-    jset this.powerOfTenVelocity (0)
-    jset this.primitiveLongUtil (javaNull)
     jset this.offset (0)
     jset this.offset2 (0)
     pure ()
@@ -124,7 +158,7 @@ init_4 this powerOfTenVelocity location direction basicColor = do
         jset (this).velocity (0)
         assignedValue <- (PrimitiveLongUtil.createPowerOfTen powerOfTenVelocity)
         jset (this).primitiveLongUtil (assignedValue)
-        jset (this).base.updateMaxHeight (14)
+        jset (JavaFieldOf.jfieldOf @"updateMaxHeight" (this)) (14)
         pure ()
 
 
@@ -137,7 +171,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 updateMeasurement_impl :: VelocityWidget -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
         font <- (Graphics.getFont graphics)
-        jset (this).base.updateMaxWidth (((jio (Font.getSize font)) * (((5 + (jio (MathUtil.getTotalDigits ((jio (MathUtil.getInstance))) (jget (this).powerOfTenVelocity)))) + 1))))
+        jset (JavaFieldOf.jfieldOf @"updateMaxWidth" (this)) (((jio (Font.getSize font)) * (((5 + (jio (MathUtil.getTotalDigits ((jio (MathUtil.getInstance))) (jget (this).powerOfTenVelocity)))) + 1))))
         Control.Monad.void (BasicHud.updateMeasurement_super this.base graphics)
         jset (this).offset (((jio (MyFontProcessor.defaultStringWidth font (jio (PrimitiveLongUtil.getMaxDigits ((jget (this).primitiveLongUtil)))))) + (jio (MyFontProcessor.defaultStringWidth font 2))))
         jset (this).offset2 ((((jget (this).offset) - (jio (MyFontProcessor.defaultStringWidth font (jget (this).totalDigits)))) - (jio (MyFontProcessor.defaultStringWidth font 2))))
@@ -152,7 +186,7 @@ get_super object_ = (get_impl (javaCast object_ :: VelocityWidget))
 
 get_impl :: VelocityWidget -> IO (Int)
 get_impl this = do
-        pure ((jget (this).velocity))
+        jpure ((jget (this).velocity))
 
 
 add :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -175,7 +209,7 @@ set_super object_ a1 = (set_impl (javaCast object_ :: VelocityWidget)) a1
 
 set_impl :: VelocityWidget -> Int -> IO (())
 set_impl this value = do
-        let lastVelocity = (jget (this).velocity)
+        lastVelocity <- jpure ((jget (this).velocity))
         jset (this).velocity (value)
         when ((jget (this).velocity) > (jget (this).maxVelocity)) $ do
             jset (this).velocity (0)
@@ -187,7 +221,7 @@ set_impl this value = do
             else do
                 assignedValue <- (PrimitiveLongUtil.getCurrentTotalDigits ((jget (this).primitiveLongUtil)))
                 jset (this).totalDigits (assignedValue)
-            jset (this).base.myFontProcessor ((jget (this).base.updateMyFontProcessor))
+            jset (JavaFieldOf.jfieldOf @"myFontProcessor" (this)) ((jget (JavaFieldOf.jfieldOf @"updateMyFontProcessor" (this))))
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AboutCommandProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 
+default (Int, Int64, Double)
+
 data AboutCommandProcessor = AboutCommandProcessor
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq AboutCommandProcessor where
 instance JavaObjectClass AboutCommandProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.AboutCommandProcessor"
 
 instance_ :: AboutCommandProcessor
 {-# NOINLINE instance_ #-}
@@ -87,7 +92,7 @@ init_ this = do
 
 getInstance :: IO (AboutCommandProcessor)
 getInstance = do
-        pure (AboutCommandProcessor.instance_)
+        jpure (AboutCommandProcessor.instance_)
 
 
 process :: (JavaObjectClass this_) => this_ -> CommandListener.CommandListener -> Command.Command -> Canvas.Canvas -> IO (())

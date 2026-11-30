@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScore where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified DataOutputStream -- java.io.DataOutputStream
 import qualified GameInfo -- org.allbinary.game.GameInfo
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data HighScore = HighScore
     { header_ :: JavaHeader
@@ -58,6 +62,22 @@ instance Eq HighScore where
 instance JavaObjectClass HighScore where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScore"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" HighScore a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" HighScore a where
+    jfieldOf object = object.name
+
+instance (a ~ (GameInfo.GameInfo)) => JavaFieldOf.JFieldOf "gameInfo" HighScore a where
+    jfieldOf object = object.gameInfo
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "score" HighScore a where
+    jfieldOf object = object.score
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "scoreString" HighScore a where
+    jfieldOf object = object.scoreString
 
 newRecord_ :: IO HighScore
 newRecord_ = do
@@ -81,11 +101,6 @@ newRecord_ = do
 
 initFields_ :: HighScore -> IO ()
 initFields_ this = do
-    jset this.id (0)
-    jset this.name (javaNull)
-    jset this.gameInfo (javaNull)
-    jset this.score (0)
-    jset this.scoreString (javaNull)
     pure ()
 
 new_4 :: Int -> String -> GameInfo.GameInfo -> Int64 -> IO HighScore
@@ -113,7 +128,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: HighScore))
 
 getId_impl :: HighScore -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -124,7 +139,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: HighScore))
 
 getName_impl :: HighScore -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getScore :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -135,7 +150,7 @@ getScore_super object_ = (getScore_impl (javaCast object_ :: HighScore))
 
 getScore_impl :: HighScore -> IO (Int64)
 getScore_impl this = do
-        pure ((jget (this).score))
+        jpure ((jget (this).score))
 
 
 -- throws Exception
@@ -162,7 +177,7 @@ getGameInfo_super object_ = (getGameInfo_impl (javaCast object_ :: HighScore))
 
 getGameInfo_impl :: HighScore -> IO (GameInfo.GameInfo)
 getGameInfo_impl this = do
-        pure ((jget (this).gameInfo))
+        jpure ((jget (this).gameInfo))
 
 
 getScoreString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -173,7 +188,7 @@ getScoreString_super object_ = (getScoreString_impl (javaCast object_ :: HighSco
 
 getScoreString_impl :: HighScore -> IO (String)
 getScoreString_impl this = do
-        pure ((jget (this).scoreString))
+        jpure ((jget (this).scoreString))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())

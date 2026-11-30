@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ViewHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -43,6 +46,10 @@ import qualified TransformDocumentInterface -- org.allbinary.logic.visual.transf
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements TransformInterface
 data ViewHelper = ViewHelper
@@ -66,6 +73,22 @@ instance Eq ViewHelper where
 instance JavaObjectClass ViewHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "taghelpers.ViewHelper"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ViewHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ViewHelper a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" ViewHelper a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (TransformInterface.TransformInterface)) => JavaFieldOf.JFieldOf "componentInterface" ViewHelper a where
+    jfieldOf object = object.componentInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nO_TYPE" ViewHelper a where
+    jfieldOf object = object.nO_TYPE
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -98,7 +121,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.componentInterface (javaNull)
     jset this.nO_TYPE (0)
     pure ()
 
@@ -111,7 +133,7 @@ new_2 hashMap pageContext = do
 init_2 :: ViewHelper -> HashMap.HashMap -> PageContext.PageContext -> IO ()
 init_2 this hashMap pageContext = do
         initFields_ this
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: TransformInterface.TransformInterface) (TransformFactory.getInstance_3 ((jio (TransformFactory.getInstance))) (jget (this).abeClientInformation) hashMap pageContext))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: TransformInterface.TransformInterface) (TransformFactory.getInstance_j3 ((jio (TransformFactory.getInstance_j0))) (jget (this).abeClientInformation) hashMap pageContext))
         jset (this).componentInterface (assignedValue)
         pure ()
 
@@ -124,7 +146,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: ViewHelper))
 
 getTypeId_impl :: ViewHelper -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget (this).nO_TYPE))
+        jpure ((jget (this).nO_TYPE))
 
 
 -- throws Exception
@@ -136,18 +158,19 @@ view_super object_ = (view_impl (javaCast object_ :: ViewHelper))
 
 view_impl :: ViewHelper -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            error <- newIORef ("Failed to View: ")
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- newIORef =<< jpure ("Failed to View: ")
             if ((jget (this).componentInterface) /= javaNull) then do
                 assignedValue <- (Class.getName ((jio (jobjectGetClass (jget (this).componentInterface)))))
                 jset error (((jget error) ++ javaToString assignedValue))
             else do
                 jset error (((jget error) ++ javaToString "Unknown"))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
-            (TransformInterface.view ((jget (this).componentInterface)))
+            javaReturn =<< (TransformInterface.view ((jget (this).componentInterface)))
 
 
 -- throws Exception
@@ -159,14 +182,14 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: ViewHelper))
 
 toXmlDoc_impl :: ViewHelper -> IO (Document.Document)
 toXmlDoc_impl this = do
-        handle (\(e :: JavaException) -> do
-            error <- newIORef ("Failed to View: ")
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- newIORef =<< jpure ("Failed to View: ")
             if ((jget (this).componentInterface) /= javaNull) then do
                 assignedValue <- (Class.getName ((jio (jobjectGetClass (jget (this).componentInterface)))))
                 jset error (((jget error) ++ javaToString assignedValue))
             else do
                 jset error (((jget error) ++ javaToString "Unknown"))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
@@ -181,7 +204,7 @@ getViewObject_super object_ = (getViewObject_impl (javaCast object_ :: ViewHelpe
 
 getViewObject_impl :: ViewHelper -> IO (TransformInterface.TransformInterface)
 getViewObject_impl this = do
-        pure ((jget (this).componentInterface))
+        jpure ((jget (this).componentInterface))
 
 
 -- throws Exception
@@ -204,7 +227,7 @@ getTransformDocumentInterface_super object_ = (getTransformDocumentInterface_imp
 
 getTransformDocumentInterface_impl :: ViewHelper -> IO (TransformDocumentInterface.TransformDocumentInterface)
 getTransformDocumentInterface_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> TransformDocumentInterface.TransformDocumentInterface -> IO (())

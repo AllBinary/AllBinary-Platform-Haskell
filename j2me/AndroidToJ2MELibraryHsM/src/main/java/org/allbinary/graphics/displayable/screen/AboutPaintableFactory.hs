@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AboutPaintableFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
+
+default (Int, Int64, Double)
 
 data AboutPaintableFactory = AboutPaintableFactory
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq AboutPaintableFactory where
 instance JavaObjectClass AboutPaintableFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.AboutPaintableFactory"
+
+instance (a ~ (JavaArray (Paintable.Paintable))) => JavaFieldOf.JFieldOf "paintableArray" AboutPaintableFactory a where
+    jfieldOf object = object.paintableArray
 
 instance_ :: AboutPaintableFactory
 {-# NOINLINE instance_ #-}
@@ -88,6 +96,6 @@ init_ this = do
 
 getInstance :: IO (AboutPaintableFactory)
 getInstance = do
-        pure (AboutPaintableFactory.instance_)
+        jpure (AboutPaintableFactory.instance_)
 
 

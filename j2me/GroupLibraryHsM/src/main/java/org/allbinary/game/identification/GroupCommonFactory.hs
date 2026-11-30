@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GroupCommonFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
+
+default (Int, Int64, Double)
 
 data GroupCommonFactory = GroupCommonFactory
     { header_ :: JavaHeader
@@ -56,6 +60,22 @@ instance Eq GroupCommonFactory where
 instance JavaObjectClass GroupCommonFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.identification.GroupCommonFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "iD" GroupCommonFactory a where
+    jfieldOf object = object.iD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gROUP_NAME_LABEL" GroupCommonFactory a where
+    jfieldOf object = object.gROUP_NAME_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iD_LABEL" GroupCommonFactory a where
+    jfieldOf object = object.iD_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDDING_LABEL" GroupCommonFactory a where
+    jfieldOf object = object.aDDING_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tO_LABEL" GroupCommonFactory a where
+    jfieldOf object = object.tO_LABEL
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -103,6 +123,6 @@ getInstance = do
         when ((jget GroupCommonFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GroupCommonFactory.instance_ (assignedValue)
-        pure ((javaCast (jget GroupCommonFactory.instance_) :: GroupCommonFactory))
+        jpure ((javaCast (jget GroupCommonFactory.instance_) :: GroupCommonFactory))
 
 

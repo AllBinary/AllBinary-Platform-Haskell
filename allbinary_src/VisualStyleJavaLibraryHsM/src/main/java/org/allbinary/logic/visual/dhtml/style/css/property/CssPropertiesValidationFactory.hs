@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssPropertiesValidationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified ValidationInterface -- org.allbinary.logic.control.validate.Val
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data CssPropertiesValidationFactory = CssPropertiesValidationFactory
     { header_ :: JavaHeader
     }
@@ -57,6 +61,7 @@ instance Eq CssPropertiesValidationFactory where
 instance JavaObjectClass CssPropertiesValidationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.property.CssPropertiesValidationFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -102,14 +107,14 @@ getInstance_overload1 nodeList = do
         forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
             node <- (NodeList.item nodeList index)
             when ((jio (Node.compareTo ((jio (Node.getNodeName node))) (jget ((jio (CssPropertyData.getInstance))).nAME))) == 0) $ do
-                let cssPropertyValidationInterface = (javaCast (jio (CssPropertyValidationFactory.getInstance node)) :: ValidationInterface.ValidationInterface)
+                cssPropertyValidationInterface <- jpure ((javaCast (jio (CssPropertyValidationFactory.getInstance node)) :: ValidationInterface.ValidationInterface))
                 Control.Monad.void (BasicArrayList.add propertiesVector cssPropertyValidationInterface)
-        pure (propertiesVector)
+        jpure (propertiesVector)
 
 
 getInstance_overload2 :: HashMap.HashMap -> IO (BasicArrayList.BasicArrayList)
 getInstance_overload2 hashMap = do
         styles <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        pure (styles)
+        jpure (styles)
 
 

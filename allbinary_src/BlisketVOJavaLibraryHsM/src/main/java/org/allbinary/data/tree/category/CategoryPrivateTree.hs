@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryPrivateTree where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified CategoryView -- same package or java.lang
 import qualified CategoryComponent -- org.allbinary.business.category.CategoryComponent
 import qualified CategoryData -- org.allbinary.business.category.CategoryData
 import qualified CategoryFactoryInterface -- org.allbinary.business.category.CategoryFactoryInterface
@@ -40,6 +44,10 @@ import qualified CryptFileWriter -- org.allbinary.logic.control.crypt.file.Crypt
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data CategoryPrivateTree = CategoryPrivateTree
     { header_ :: JavaHeader
@@ -59,6 +67,13 @@ instance Eq CategoryPrivateTree where
 instance JavaObjectClass CategoryPrivateTree where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.category.CategoryPrivateTree"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CategoryPrivateTree a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CategoryFactoryInterface.CategoryFactoryInterface)) => JavaFieldOf.JFieldOf "categoryFactoryInterface" CategoryPrivateTree a where
+    jfieldOf object = object.categoryFactoryInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +95,6 @@ newRecord_ = do
 initFields_ :: CategoryPrivateTree -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.categoryFactoryInterface (javaNull)
     pure ()
 
 new_1 :: CategoryFactoryInterface.CategoryFactoryInterface -> IO CategoryPrivateTree
@@ -92,7 +106,7 @@ new_1 categoryFactoryInterface = do
 init_1 :: CategoryPrivateTree -> CategoryFactoryInterface.CategoryFactoryInterface -> IO ()
 init_1 this categoryFactoryInterface = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this "CategoryPrivateTree(CategoryFactoryInterface categoryFactoryInterface)")
         jset (this).categoryFactoryInterface (categoryFactoryInterface)
@@ -108,12 +122,12 @@ save_super object_ a1 = (save_impl (javaCast object_ :: CategoryPrivateTree)) a1
 
 save_impl :: CategoryPrivateTree -> CategoryInterface.CategoryInterface -> IO (())
 save_impl this categoryInterface = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Saving Category File: " ++ jconcatObject AbPath.toString (jio (CategoryInterface.getFilePath categoryInterface))) this "save()")
         document <- (CategoryComponent.toXmlDoc ((jio (CategoryComponent.new_1 categoryInterface))))
         cryptFileWriter <- (CryptFileWriter.new_2 (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (CategoryData.getInstance))).eNCRYPTED_EXTENSION))
         Control.Monad.void (CryptFileWriter.write cryptFileWriter (jio (CategoryInterface.getFilePath categoryInterface)) document)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "end" this "save()")
         pure ()
 
@@ -130,10 +144,10 @@ delete_impl this categoryInterface = do
         if (jio (CategoryInterface.isLeaf categoryInterface)) then do
             categoryFile <- (AbFile.createAbFileFromAbPath (jio (CategoryInterface.getFilePath categoryInterface)))
             when (jio (AbFile.delete categoryFile)) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Removed: " ++ jconcatObject AbPath.toString (jio (CategoryInterface.getFilePath categoryInterface))) this "delete(CategoryInterface)")
         else do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Not a leaf unable to remove" this "delete(CategoryInterface)")
         pure ()
 

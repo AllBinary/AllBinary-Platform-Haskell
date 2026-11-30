@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapCellPathHistoryInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory
+
+default (Int, Int64, Double)
 
 data GeographicMapCellPathHistoryInfo = GeographicMapCellPathHistoryInfo
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq GeographicMapCellPathHistoryInfo where
 instance JavaObjectClass GeographicMapCellPathHistoryInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.GeographicMapCellPathHistoryInfo"
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "previousGeographicMapCellPosition" GeographicMapCellPathHistoryInfo a where
+    jfieldOf object = object.previousGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "previousOnPathGeographicMapCellPosition" GeographicMapCellPathHistoryInfo a where
+    jfieldOf object = object.previousOnPathGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "nextUnvisitedOnPathGeographicMapCellPosition" GeographicMapCellPathHistoryInfo a where
+    jfieldOf object = object.nextUnvisitedOnPathGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "nextOnPathGeographicMapCellPosition" GeographicMapCellPathHistoryInfo a where
+    jfieldOf object = object.nextOnPathGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "nextChosenOnPathGeographicMapCellPosition" GeographicMapCellPathHistoryInfo a where
+    jfieldOf object = object.nextChosenOnPathGeographicMapCellPosition
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -112,7 +132,7 @@ getPreviousGeographicMapCellPosition_super object_ = (getPreviousGeographicMapCe
 
 getPreviousGeographicMapCellPosition_impl :: GeographicMapCellPathHistoryInfo -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPreviousGeographicMapCellPosition_impl this = do
-        pure ((jget (this).previousGeographicMapCellPosition))
+        jpure ((jget (this).previousGeographicMapCellPosition))
 
 
 setPreviousGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
@@ -135,7 +155,7 @@ getPreviousOnPathGeographicMapCellPosition_super object_ = (getPreviousOnPathGeo
 
 getPreviousOnPathGeographicMapCellPosition_impl :: GeographicMapCellPathHistoryInfo -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPreviousOnPathGeographicMapCellPosition_impl this = do
-        pure ((jget (this).previousOnPathGeographicMapCellPosition))
+        jpure ((jget (this).previousOnPathGeographicMapCellPosition))
 
 
 setPreviousOnPathGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
@@ -158,7 +178,7 @@ getNextUnvisitedOnPathGeographicMapCellPosition_super object_ = (getNextUnvisite
 
 getNextUnvisitedOnPathGeographicMapCellPosition_impl :: GeographicMapCellPathHistoryInfo -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getNextUnvisitedOnPathGeographicMapCellPosition_impl this = do
-        pure ((jget (this).nextUnvisitedOnPathGeographicMapCellPosition))
+        jpure ((jget (this).nextUnvisitedOnPathGeographicMapCellPosition))
 
 
 setNextUnvisitedOnPathGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
@@ -181,7 +201,7 @@ getNextOnPathGeographicMapCellPosition_super object_ = (getNextOnPathGeographicM
 
 getNextOnPathGeographicMapCellPosition_impl :: GeographicMapCellPathHistoryInfo -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getNextOnPathGeographicMapCellPosition_impl this = do
-        pure ((jget (this).nextOnPathGeographicMapCellPosition))
+        jpure ((jget (this).nextOnPathGeographicMapCellPosition))
 
 
 setNextOnPathGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
@@ -204,7 +224,7 @@ getNextChosenOnPathGeographicMapCellPosition_super object_ = (getNextChosenOnPat
 
 getNextChosenOnPathGeographicMapCellPosition_impl :: GeographicMapCellPathHistoryInfo -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getNextChosenOnPathGeographicMapCellPosition_impl this = do
-        pure ((jget (this).nextChosenOnPathGeographicMapCellPosition))
+        jpure ((jget (this).nextChosenOnPathGeographicMapCellPosition))
 
 
 setNextChosenOnPathGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())

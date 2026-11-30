@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FtpConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified FtpConfigurationData -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified FtpConfigurationInterface
+
+default (Int, Int64, Double)
 
 -- implements FtpConfigurationInterface
 data FtpConfiguration = FtpConfiguration
@@ -56,6 +60,19 @@ instance Eq FtpConfiguration where
 instance JavaObjectClass FtpConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.ftp.configuration.FtpConfiguration"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpServer" FtpConfiguration a where
+    jfieldOf object = object.ftpServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpPath" FtpConfiguration a where
+    jfieldOf object = object.ftpPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpUserName" FtpConfiguration a where
+    jfieldOf object = object.ftpUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "ftpPassword" FtpConfiguration a where
+    jfieldOf object = object.ftpPassword
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,10 +102,6 @@ newRecord_ = do
 
 initFields_ :: FtpConfiguration -> IO ()
 initFields_ this = do
-    jset this.ftpServer (javaNull)
-    jset this.ftpPath (javaNull)
-    jset this.ftpUserName (javaNull)
-    jset this.ftpPassword (javaNull)
     pure ()
 
 new_ :: IO FtpConfiguration
@@ -127,7 +140,7 @@ getServer_super object_ = (getServer_impl (javaCast object_ :: FtpConfiguration)
 
 getServer_impl :: FtpConfiguration -> IO (String)
 getServer_impl this = do
-        pure ((jget (this).ftpServer))
+        jpure ((jget (this).ftpServer))
 
 
 getPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -138,7 +151,7 @@ getPath_super object_ = (getPath_impl (javaCast object_ :: FtpConfiguration))
 
 getPath_impl :: FtpConfiguration -> IO (String)
 getPath_impl this = do
-        pure ((jget (this).ftpPath))
+        jpure ((jget (this).ftpPath))
 
 
 getUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -149,7 +162,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: FtpConfigurat
 
 getUserName_impl :: FtpConfiguration -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).ftpUserName))
+        jpure ((jget (this).ftpUserName))
 
 
 getPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -160,7 +173,7 @@ getPassword_super object_ = (getPassword_impl (javaCast object_ :: FtpConfigurat
 
 getPassword_impl :: FtpConfiguration -> IO (String)
 getPassword_impl this = do
-        pure ((jget (this).ftpPassword))
+        jpure ((jget (this).ftpPassword))
 
 
 setServer :: (JavaObjectClass this_) => this_ -> String -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition
 module ColorAtActionScriptConditionJPanel (module ColorAtActionScriptConditionJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, update, update_super, update_impl, getColorAtXJTextField, getColorAtXJTextField_super, getColorAtXJTextField_impl, setColorAtXJTextField, setColorAtXJTextField_super, setColorAtXJTextField_impl, getColorAtYJTextField, getColorAtYJTextField_super, getColorAtYJTextField_impl, setColorAtYJTextField, setColorAtYJTextField_super, setColorAtYJTextField_impl, getMaxBlueJTextField, getMaxBlueJTextField_super, getMaxBlueJTextField_impl, setMaxBlueJTextField, setMaxBlueJTextField_super, setMaxBlueJTextField_impl, getMaxGreenJTextField, getMaxGreenJTextField_super, getMaxGreenJTextField_impl, setMaxGreenJTextField, setMaxGreenJTextField_super, setMaxGreenJTextField_impl, getMaxRedJTextField, getMaxRedJTextField_super, getMaxRedJTextField_impl, setMaxRedJTextField, setMaxRedJTextField_super, setMaxRedJTextField_impl, getMinBlueJTextField, getMinBlueJTextField_super, getMinBlueJTextField_impl, setMinBlueJTextField, setMinBlueJTextField_super, setMinBlueJTextField_impl, getMinGreenJTextField, getMinGreenJTextField_super, getMinGreenJTextField_impl, setMinGreenJTextField, setMinGreenJTextField_super, setMinGreenJTextField_impl, getMinRedJTextField, getMinRedJTextField_super, getMinRedJTextField_impl, setMinRedJTextField, setMinRedJTextField_super, setMinRedJTextField_impl, getYJLabel, getYJLabel_super, getYJLabel_impl, setYJLabel, setYJLabel_super, setYJLabel_impl, getColorAtActionJDialog, getColorAtActionJDialog_super, getColorAtActionJDialog_impl, setColorAtActionJDialog, setColorAtActionJDialog_super, setColorAtActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, colorAtActionJButtonActionPerformed, colorAtActionJButtonActionPerformed_super, colorAtActionJButtonActionPerformed_impl, logUtil, commonStrings, colorAtActionScriptConditionInterface, blueJLabel, colorAtActionJButton, colorAtActionJDialog, colorAtXJTextField, colorAtYJTextField, colorRangeJLabel, greenJLabel, jLabel1, locationJLabel, maxBlueJTextField, maxGreenJTextField, maxJLabel, maxRedJTextField, minBlueJTextField, minGreenJTextField, minJLabel, minRedJTextField, okJButton, redJLabel, titleJLabel, xJLabel, yJLabel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, update, update_super, update_impl, getColorAtXJTextField, getColorAtXJTextField_super, getColorAtXJTextField_impl, setColorAtXJTextField, setColorAtXJTextField_super, setColorAtXJTextField_impl, getColorAtYJTextField, getColorAtYJTextField_super, getColorAtYJTextField_impl, setColorAtYJTextField, setColorAtYJTextField_super, setColorAtYJTextField_impl, getMaxBlueJTextField, getMaxBlueJTextField_super, getMaxBlueJTextField_impl, setMaxBlueJTextField, setMaxBlueJTextField_super, setMaxBlueJTextField_impl, getMaxGreenJTextField, getMaxGreenJTextField_super, getMaxGreenJTextField_impl, setMaxGreenJTextField, setMaxGreenJTextField_super, setMaxGreenJTextField_impl, getMaxRedJTextField, getMaxRedJTextField_super, getMaxRedJTextField_impl, setMaxRedJTextField, setMaxRedJTextField_super, setMaxRedJTextField_impl, getMinBlueJTextField, getMinBlueJTextField_super, getMinBlueJTextField_impl, setMinBlueJTextField, setMinBlueJTextField_super, setMinBlueJTextField_impl, getMinGreenJTextField, getMinGreenJTextField_super, getMinGreenJTextField_impl, setMinGreenJTextField, setMinGreenJTextField_super, setMinGreenJTextField_impl, getMinRedJTextField, getMinRedJTextField_super, getMinRedJTextField_impl, setMinRedJTextField, setMinRedJTextField_super, setMinRedJTextField_impl, getYJLabel, getYJLabel_super, getYJLabel_impl, setYJLabel, setYJLabel_super, setYJLabel_impl, getColorAtActionJDialog, getColorAtActionJDialog_super, getColorAtActionJDialog_impl, setColorAtActionJDialog, setColorAtActionJDialog_super, setColorAtActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, colorAtActionJButtonActionPerformed, colorAtActionJButtonActionPerformed_super, colorAtActionJButtonActionPerformed_impl, logUtil, commonStrings, colorAtActionScriptConditionInterface, blueJLabel, colorAtActionJButton, colorAtActionJDialog, colorAtXJTextField, colorAtYJTextField, colorRangeJLabel, greenJLabel, jLabel1, locationJLabel, maxBlueJTextField, maxGreenJTextField, maxJLabel, maxRedJTextField, minBlueJTextField, minGreenJTextField, minJLabel, minRedJTextField, okJButton, redJLabel, titleJLabel, xJLabel, yJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,20 +35,23 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ColorAtActionScriptConditionInterface -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JDialog -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
 import qualified Point -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified ColorRangeInterface -- org.allbinary.media.image.analysis.ColorRangeInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
-import qualified JPanel
+import qualified Dimension -- java.awt.Dimension
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JDialog -- javax.swing.JDialog
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+
+default (Int, Int64, Double)
 
 data ColorAtActionScriptConditionJPanel = ColorAtActionScriptConditionJPanel
     { header_ :: JavaHeader
@@ -90,6 +95,85 @@ instance Eq ColorAtActionScriptConditionJPanel where
 instance JavaObjectClass ColorAtActionScriptConditionJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.ColorAtActionScriptConditionJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ColorAtActionScriptConditionInterface.ColorAtActionScriptConditionInterface)) => JavaFieldOf.JFieldOf "colorAtActionScriptConditionInterface" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.colorAtActionScriptConditionInterface
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "blueJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.blueJLabel
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "colorAtActionJButton" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.colorAtActionJButton
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "colorAtActionJDialog" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.colorAtActionJDialog
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "colorAtXJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.colorAtXJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "colorAtYJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.colorAtYJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "colorRangeJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.colorRangeJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "greenJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.greenJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "locationJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.locationJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "maxBlueJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.maxBlueJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "maxGreenJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.maxGreenJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "maxJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.maxJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "maxRedJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.maxRedJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "minBlueJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.minBlueJTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "minGreenJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.minGreenJTextField
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "minJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.minJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "minRedJTextField" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.minRedJTextField
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okJButton" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.okJButton
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "redJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.redJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "titleJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.titleJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "xJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.xJLabel
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "yJLabel" ColorAtActionScriptConditionJPanel a where
+    jfieldOf object = object.yJLabel
 
 newRecord_ :: IO ColorAtActionScriptConditionJPanel
 newRecord_ = do
@@ -153,29 +237,6 @@ initFields_ :: ColorAtActionScriptConditionJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.colorAtActionScriptConditionInterface (javaNull)
-    jset this.blueJLabel (javaNull)
-    jset this.colorAtActionJButton (javaNull)
-    jset this.colorAtActionJDialog (javaNull)
-    jset this.colorAtXJTextField (javaNull)
-    jset this.colorAtYJTextField (javaNull)
-    jset this.colorRangeJLabel (javaNull)
-    jset this.greenJLabel (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.locationJLabel (javaNull)
-    jset this.maxBlueJTextField (javaNull)
-    jset this.maxGreenJTextField (javaNull)
-    jset this.maxJLabel (javaNull)
-    jset this.maxRedJTextField (javaNull)
-    jset this.minBlueJTextField (javaNull)
-    jset this.minGreenJTextField (javaNull)
-    jset this.minJLabel (javaNull)
-    jset this.minRedJTextField (javaNull)
-    jset this.okJButton (javaNull)
-    jset this.redJLabel (javaNull)
-    jset this.titleJLabel (javaNull)
-    jset this.xJLabel (javaNull)
-    jset this.yJLabel (javaNull)
     pure ()
 
 new_1 :: ColorAtActionScriptConditionInterface.ColorAtActionScriptConditionInterface -> IO ColorAtActionScriptConditionJPanel
@@ -251,7 +312,7 @@ getColorAtXJTextField_super object_ = (getColorAtXJTextField_impl (javaCast obje
 
 getColorAtXJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getColorAtXJTextField_impl this = do
-        pure ((jget (this).colorAtXJTextField))
+        jpure ((jget (this).colorAtXJTextField))
 
 
 setColorAtXJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -274,7 +335,7 @@ getColorAtYJTextField_super object_ = (getColorAtYJTextField_impl (javaCast obje
 
 getColorAtYJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getColorAtYJTextField_impl this = do
-        pure ((jget (this).colorAtYJTextField))
+        jpure ((jget (this).colorAtYJTextField))
 
 
 setColorAtYJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -297,7 +358,7 @@ getMaxBlueJTextField_super object_ = (getMaxBlueJTextField_impl (javaCast object
 
 getMaxBlueJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getMaxBlueJTextField_impl this = do
-        pure ((jget (this).maxBlueJTextField))
+        jpure ((jget (this).maxBlueJTextField))
 
 
 setMaxBlueJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -320,7 +381,7 @@ getMaxGreenJTextField_super object_ = (getMaxGreenJTextField_impl (javaCast obje
 
 getMaxGreenJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getMaxGreenJTextField_impl this = do
-        pure ((jget (this).maxGreenJTextField))
+        jpure ((jget (this).maxGreenJTextField))
 
 
 setMaxGreenJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -343,7 +404,7 @@ getMaxRedJTextField_super object_ = (getMaxRedJTextField_impl (javaCast object_ 
 
 getMaxRedJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getMaxRedJTextField_impl this = do
-        pure ((jget (this).maxRedJTextField))
+        jpure ((jget (this).maxRedJTextField))
 
 
 setMaxRedJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -366,7 +427,7 @@ getMinBlueJTextField_super object_ = (getMinBlueJTextField_impl (javaCast object
 
 getMinBlueJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getMinBlueJTextField_impl this = do
-        pure ((jget (this).minBlueJTextField))
+        jpure ((jget (this).minBlueJTextField))
 
 
 setMinBlueJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -389,7 +450,7 @@ getMinGreenJTextField_super object_ = (getMinGreenJTextField_impl (javaCast obje
 
 getMinGreenJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getMinGreenJTextField_impl this = do
-        pure ((jget (this).minGreenJTextField))
+        jpure ((jget (this).minGreenJTextField))
 
 
 setMinGreenJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -412,7 +473,7 @@ getMinRedJTextField_super object_ = (getMinRedJTextField_impl (javaCast object_ 
 
 getMinRedJTextField_impl :: ColorAtActionScriptConditionJPanel -> IO (JTextField.JTextField)
 getMinRedJTextField_impl this = do
-        pure ((jget (this).minRedJTextField))
+        jpure ((jget (this).minRedJTextField))
 
 
 setMinRedJTextField :: (JavaObjectClass this_) => this_ -> JTextField.JTextField -> IO (())
@@ -435,7 +496,7 @@ getYJLabel_super object_ = (getYJLabel_impl (javaCast object_ :: ColorAtActionSc
 
 getYJLabel_impl :: ColorAtActionScriptConditionJPanel -> IO (JLabel.JLabel)
 getYJLabel_impl this = do
-        pure ((jget (this).yJLabel))
+        jpure ((jget (this).yJLabel))
 
 
 setYJLabel :: (JavaObjectClass this_) => this_ -> JLabel.JLabel -> IO (())
@@ -458,7 +519,7 @@ getColorAtActionJDialog_super object_ = (getColorAtActionJDialog_impl (javaCast 
 
 getColorAtActionJDialog_impl :: ColorAtActionScriptConditionJPanel -> IO (JDialog.JDialog)
 getColorAtActionJDialog_impl this = do
-        pure ((jget (this).colorAtActionJDialog))
+        jpure ((jget (this).colorAtActionJDialog))
 
 
 setColorAtActionJDialog :: (JavaObjectClass this_) => this_ -> JDialog.JDialog -> IO (())
@@ -540,16 +601,16 @@ initComponents_impl this = do
         Control.Monad.void (JButton.addActionListener ((jget (this).okJButton)) (jio (ActionListener.new_ >>= anonymousColorAtActionScriptConditionJPanel0_ this)))
         colorAtActionJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).colorAtActionJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).colorAtActionJDialog))))) colorAtActionJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup colorAtActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))) (jget this.okJButton)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) False))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.blueJLabel)))) (jget this.greenJLabel)))) (jget this.redJLabel)))) (jget this.colorRangeJLabel)))))) 29 29 29))))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jget this.locationJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.xJLabel)))) 18 18 18))))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.minBlueJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))) (jget this.minGreenJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))) (jget this.minJLabel) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.minRedJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))) (jget this.colorAtXJTextField) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))))) 16 16 16))))))) 6 6 6))) (jget this.yJLabel)))) 24 24 24))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))) (jget this.maxJLabel) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) 1 1 1))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) False))) (jget this.maxBlueJTextField) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))) (jget this.maxRedJTextField) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 43 (Prelude.maxBound :: Int16)))) (jget this.maxGreenJTextField) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 43 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))))) (jget this.colorAtYJTextField) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 44 (Prelude.maxBound :: Int16)))))) 22 22 22))))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jget this.titleJLabel)))) 33 33 33)))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup colorAtActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout)))))) (jget this.titleJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) 15 15 15))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.xJLabel)))) (jget this.locationJLabel)))) (jget this.colorAtXJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.yJLabel)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.minJLabel)))) (jget this.colorRangeJLabel)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.minRedJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.redJLabel)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.greenJLabel)))) (jget this.minGreenJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.blueJLabel)))) (jget this.minBlueJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 17 (Prelude.maxBound :: Int16)))) (jget this.okJButton)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) 14 14 14))) (jget this.colorAtYJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.maxJLabel)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.maxRedJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.maxGreenJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.maxBlueJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup colorAtActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).tRAILING)))) (jget this.okJButton)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING) False))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.blueJLabel)))) (jget this.greenJLabel)))) (jget this.redJLabel)))) (jget this.colorRangeJLabel)))))) 29 29 29))))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jget this.locationJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.xJLabel)))) 18 18 18))))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.minBlueJTextField) (GroupLayout.dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))) (jget this.minGreenJTextField) (GroupLayout.dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))) (jget this.minJLabel) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.minRedJTextField) (GroupLayout.dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))) (jget this.colorAtXJTextField) (GroupLayout.dEFAULT_SIZE) 40 (Prelude.maxBound :: Int16)))))) 16 16 16))))))) 6 6 6))) (jget this.yJLabel)))) 24 24 24))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).tRAILING)))) (jget this.maxJLabel) (jget (GroupLayout.alignment).lEADING) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget (GroupLayout.alignment).lEADING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) 1 1 1))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING) False))) (jget this.maxBlueJTextField) (jget (GroupLayout.alignment).tRAILING)))) (jget this.maxRedJTextField) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 43 (Prelude.maxBound :: Int16)))) (jget this.maxGreenJTextField) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.pREFERRED_SIZE) 43 (GroupLayout.pREFERRED_SIZE)))))))) (jget this.colorAtYJTextField) (jget (GroupLayout.alignment).lEADING) (GroupLayout.dEFAULT_SIZE) 44 (Prelude.maxBound :: Int16)))))) 22 22 22))))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) (jget this.titleJLabel)))) 33 33 33)))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup colorAtActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout)))))) (jget this.titleJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) 15 15 15))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.xJLabel)))) (jget this.locationJLabel)))) (jget this.colorAtXJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.yJLabel)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.minJLabel)))) (jget this.colorRangeJLabel)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.minRedJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.redJLabel)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.greenJLabel)))) (jget this.minGreenJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup colorAtActionJDialogLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.blueJLabel)))) (jget this.minBlueJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED) 17 (Prelude.maxBound :: Int16)))) (jget this.okJButton)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup colorAtActionJDialogLayout))) 14 14 14))) (jget this.colorAtYJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.maxJLabel)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.maxRedJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.maxGreenJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.maxBlueJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))))))))))
         Control.Monad.void (JPanel.setPreferredSize this (jio (Dimension.new_2 100 0)))
         Control.Monad.void (JButton.setText ((jget (this).colorAtActionJButton)) "Edit")
         Control.Monad.void (JButton.addActionListener ((jget (this).colorAtActionJButton)) (jio (ActionListener.new_ >>= anonymousColorAtActionScriptConditionJPanel1_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel1)) "Color At:")
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) 15 (Prelude.maxBound :: Int16)))) (jget this.colorAtActionJButton))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel1)))) (jget this.colorAtActionJButton))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget (LayoutStyle.componentPlacement).rELATED) 15 (Prelude.maxBound :: Int16)))) (jget this.colorAtActionJButton))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel1)))) (jget this.colorAtActionJButton))))))
         pure ()
 
 

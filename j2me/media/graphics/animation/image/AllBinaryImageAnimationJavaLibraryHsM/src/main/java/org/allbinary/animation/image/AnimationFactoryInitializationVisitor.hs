@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AnimationFactoryInitializationVisitor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified PositionStrings -- org.allbinary.math.PositionStrings
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data AnimationFactoryInitializationVisitor = AnimationFactoryInitializationVisitor
     { header_ :: JavaHeader
@@ -58,6 +62,25 @@ instance Eq AnimationFactoryInitializationVisitor where
 instance JavaObjectClass AnimationFactoryInitializationVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AnimationFactoryInitializationVisitor"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" AnimationFactoryInitializationVisitor a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" AnimationFactoryInitializationVisitor a where
+    jfieldOf object = object.height
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" AnimationFactoryInitializationVisitor a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" AnimationFactoryInitializationVisitor a where
+    jfieldOf object = object.dy
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "originalDx" AnimationFactoryInitializationVisitor a where
+    jfieldOf object = object.originalDx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "originalDy" AnimationFactoryInitializationVisitor a where
+    jfieldOf object = object.originalDy
 
 newRecord_ :: IO AnimationFactoryInitializationVisitor
 newRecord_ = do
@@ -76,12 +99,6 @@ newRecord_ = do
 
 initFields_ :: AnimationFactoryInitializationVisitor -> IO ()
 initFields_ this = do
-    jset this.width (0)
-    jset this.height (0)
-    jset this.dx (0)
-    jset this.dy (0)
-    jset this.originalDx (0)
-    jset this.originalDy (0)
     pure ()
 
 new_ :: IO AnimationFactoryInitializationVisitor

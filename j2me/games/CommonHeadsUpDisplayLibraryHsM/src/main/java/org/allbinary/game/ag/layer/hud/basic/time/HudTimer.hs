@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HudTimer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified PrimitiveLongSingleton -- org.allbinary.logic.math.PrimitiveLon
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
 import qualified GameTickTimeDelayHelper -- org.allbinary.time.GameTickTimeDelayHelper
 import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTimeDelayHelperFactory
+
+default (Int, Int64, Double)
 
 data HudTimer = HudTimer
     { header_ :: JavaHeader
@@ -61,6 +65,34 @@ instance Eq HudTimer where
 instance JavaObjectClass HudTimer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.time.HudTimer"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "startTime" HudTimer a where
+    jfieldOf object = object.startTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "hundredthTime" HudTimer a where
+    jfieldOf object = object.hundredthTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "maxTime" HudTimer a where
+    jfieldOf object = object.maxTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "modifier" HudTimer a where
+    jfieldOf object = object.modifier
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "hundrethsString" HudTimer a where
+    jfieldOf object = object.hundrethsString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalDigits" HudTimer a where
+    jfieldOf object = object.totalDigits
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" HudTimer a where
+    jfieldOf object = object.primitiveLongUtil
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "mAX" HudTimer a where
+    jfieldOf object = object.mAX
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" HudTimer a where
+    jfieldOf object = object.gameTickTimeDelayHelper
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,12 +126,8 @@ newRecord_ = do
 initFields_ :: HudTimer -> IO ()
 initFields_ this = do
     jset this.startTime ((Prelude.fromIntegral ((Prelude.negate 1) :: Int)))
-    jset this.hundredthTime (0)
-    jset this.maxTime (0)
-    jset this.modifier (0)
     jset this.hundrethsString ((jget ((jio (PrimitiveLongSingleton.getInstance))).zERO))
     jset this.totalDigits (1)
-    jset this.primitiveLongUtil (javaNull)
     jset this.mAX ((jarrayFromList ['L', 'O', 'L'] :: JavaArray Char))
     jset this.gameTickTimeDelayHelper =<< (GameTickTimeDelayHelperFactory.getInstance)
     pure ()
@@ -140,7 +168,7 @@ get_super object_ = (get_impl (javaCast object_ :: HudTimer))
 
 get_impl :: HudTimer -> IO (Int64)
 get_impl this = do
-        pure ((jget (this).hundredthTime))
+        jpure ((jget (this).hundredthTime))
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -151,8 +179,8 @@ update_super object_ = (update_impl (javaCast object_ :: HudTimer))
 
 update_impl :: HudTimer -> IO (())
 update_impl this = do
-        let lastLowerTime = (jget (this).hundredthTime)
-        currentTime <- newIORef ((((((jget (this).modifier) + (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) - (jget (this).startTime))) :: Int64)
+        lastLowerTime <- jpure ((jget (this).hundredthTime))
+        currentTime <- newIORef =<< jpure ((((((jget (this).modifier) + (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) - (jget (this).startTime))) :: Int64)
         when ((jget currentTime) < 0) $ do
             jset currentTime (0)
         jset (this).hundredthTime (((jget currentTime) `quot` 100))
@@ -199,7 +227,7 @@ getTimeChars_super object_ = (getTimeChars_impl (javaCast object_ :: HudTimer))
 
 getTimeChars_impl :: HudTimer -> IO (JavaArray (Char))
 getTimeChars_impl this = do
-        pure ((jget (this).hundrethsString))
+        jpure ((jget (this).hundrethsString))
 
 
 getCurrentTotalDigits :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -210,6 +238,6 @@ getCurrentTotalDigits_super object_ = (getCurrentTotalDigits_impl (javaCast obje
 
 getCurrentTotalDigits_impl :: HudTimer -> IO (Int)
 getCurrentTotalDigits_impl this = do
-        pure ((jget (this).totalDigits))
+        jpure ((jget (this).totalDigits))
 
 

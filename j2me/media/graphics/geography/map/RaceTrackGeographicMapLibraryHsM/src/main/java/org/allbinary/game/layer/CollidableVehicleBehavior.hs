@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module CollidableVehicleBehavior (module CollidableVehicleBehavior, module CollidableDestroyableDamageableBehavior) where
 
-import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, collide, collide_super, collide_impl, collideInterface, collideInterface_super, collideInterface_impl, collideVehicle, collideVehicle_super, collideVehicle_impl, collideFriction, collideFriction_super, collideFriction_impl, totalImpactVelocity, halfImpactVelocityX, halfImpactVelocityY)
+import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, collide, collide_super, collide_impl, collideInterface, collideInterface_super, collideInterface_impl, collideVehicle, collideVehicle_super, collideVehicle_impl, collideFriction, collideFriction_super, collideFriction_impl, totalImpactVelocity, halfImpactVelocityX, halfImpactVelocityY)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified CollisionTypeFactory -- org.allbinary.game.collision.CollisionT
 import qualified CollidableDestroyableDamageableBehavior -- org.allbinary.game.layer.special.CollidableDestroyableDamageableBehavior
 import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer
 
+default (Int, Int64, Double)
+
 data CollidableVehicleBehavior = CollidableVehicleBehavior
     { header_ :: JavaHeader
     , base :: CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior
@@ -68,6 +72,19 @@ instance Eq CollidableVehicleBehavior where
 instance JavaObjectClass CollidableVehicleBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.CollidableVehicleBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior) a => JavaFieldOf.JFieldOf n CollidableVehicleBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalImpactVelocity" CollidableVehicleBehavior a where
+    jfieldOf object = object.totalImpactVelocity
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "halfImpactVelocityX" CollidableVehicleBehavior a where
+    jfieldOf object = object.halfImpactVelocityX
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "halfImpactVelocityY" CollidableVehicleBehavior a where
+    jfieldOf object = object.halfImpactVelocityY
 
 newRecord_ :: IO CollidableVehicleBehavior
 newRecord_ = do
@@ -87,8 +104,6 @@ newRecord_ = do
 initFields_ :: CollidableVehicleBehavior -> IO ()
 initFields_ this = do
     jset this.totalImpactVelocity (0)
-    jset this.halfImpactVelocityX (0)
-    jset this.halfImpactVelocityY (0)
     pure ()
 
 new_1 :: Bool -> IO CollidableVehicleBehavior
@@ -117,7 +132,7 @@ collide_impl this ownerLayer collidableInterfaceCompositeInterface = do
         collisionTypeFactory <- (CollisionTypeFactory.getInstance)
         collisionType <- (CollidableBaseBehavior.getCollisionTypeWith ((jio (CollidableCompositeLayer.getCollidableInferface collidableInterfaceCompositeInterface))) (javaCast ownerLayer))
         if (collisionType == (jget (collisionTypeFactory).pICKUP)) then do
-            let collidableDestroyableDamageableLayer = ((javaCast ownerLayer :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
+            collidableDestroyableDamageableLayer <- jpure (((javaCast ownerLayer :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)))
             Control.Monad.void (PickupBehavior.doPickupLayer ((jio (CollidableDestroyableDamageableLayer.getPickupBehavior collidableDestroyableDamageableLayer))) (javaCast collidableInterfaceCompositeInterface :: PickedUpLayerInterface.PickedUpLayerInterface))
         else if (collisionType == (jget (collisionTypeFactory).cOLLISION)) then do
             Control.Monad.void (CollidableDestroyableDamageableBehavior.collide_super this.base ownerLayer collidableInterfaceCompositeInterface)
@@ -146,11 +161,11 @@ collideVehicle_super object_ a1 a2 = (collideVehicle_impl (javaCast object_ :: C
 
 collideVehicle_impl :: CollidableVehicleBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> VehiclePropertiesCompositeInterface.VehiclePropertiesCompositeInterface -> IO (())
 collideVehicle_impl this ownerLayer vehiclePropertiesCompositeInterface = do
-        let ownerVehicleLayerInterface = ((javaCast ownerLayer :: VehiclePropertiesCompositeInterface.VehiclePropertiesCompositeInterface))
+        ownerVehicleLayerInterface <- jpure (((javaCast ownerLayer :: VehiclePropertiesCompositeInterface.VehiclePropertiesCompositeInterface)))
         ownerVehicleProperties <- (VehiclePropertiesCompositeInterface.getVehicleProperties ownerVehicleLayerInterface)
         vehicleProperties <- (VehiclePropertiesCompositeInterface.getVehicleProperties vehiclePropertiesCompositeInterface)
-        let impactVelocityX = ((jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityXBasicDecimalP ((jio (VehicleProperties.getVelocityProperties ownerVehicleProperties)))))))) - (jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityXBasicDecimalP ((jio (VehicleProperties.getVelocityProperties vehicleProperties)))))))))
-        let impactVelocityY = ((jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityYBasicDecimalP ((jio (VehicleProperties.getVelocityProperties ownerVehicleProperties)))))))) - (jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityYBasicDecimalP ((jio (VehicleProperties.getVelocityProperties vehicleProperties)))))))))
+        impactVelocityX <- jpure (((jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityXBasicDecimalP ((jio (VehicleProperties.getVelocityProperties ownerVehicleProperties)))))))) - (jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityXBasicDecimalP ((jio (VehicleProperties.getVelocityProperties vehicleProperties))))))))))
+        impactVelocityY <- jpure (((jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityYBasicDecimalP ((jio (VehicleProperties.getVelocityProperties ownerVehicleProperties)))))))) - (jio (BasicDecimal.getUnscaled ((jio (VelocityProperties.getVelocityYBasicDecimalP ((jio (VehicleProperties.getVelocityProperties vehicleProperties))))))))))
         if (impactVelocityX /= 0) then do
             jset (this).halfImpactVelocityX (((impactVelocityX `Data.Bits.shiftR` 1)))
             Control.Monad.void (BasicDecimal.addlong ((jio (VelocityProperties.getVelocityXBasicDecimalP ((jio (VehicleProperties.getVelocityProperties ownerVehicleProperties)))))) (jget (this).halfImpactVelocityX))

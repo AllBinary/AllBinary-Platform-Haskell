@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.data.tables.transform.info
 module TransformInfoEntity (module TransformInfoEntity, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, insert, insert_super, insert_impl, delete, delete_super, delete_impl, get, get_super, get_impl, getObjectConfigs, getObjectConfigs_super, getObjectConfigs_impl, getNames, getNames_super, getNames_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, update, update_super, update_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName, abeClientInformation, transformInfoFactoryInterface, transformInfoObjectConfigAndManipulatorFactoryInterface, transformInfoObjectConfigGeneratorFactoryInterface)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, insert, insert_super, insert_impl, delete, delete_super, delete_impl, get, get_super, get_impl, getObjectConfigs, getObjectConfigs_super, getObjectConfigs_impl, getNames, getNames_super, getNames_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, update, update_super, update_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName, abeClientInformation, transformInfoFactoryInterface, transformInfoObjectConfigAndManipulatorFactoryInterface, transformInfoObjectConfigGeneratorFactoryInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -60,7 +62,11 @@ import qualified TransformInfoFactoryInterface -- org.allbinary.logic.visual.tra
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfoObjectConfigAndManipulatorFactoryBase -- org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigAndManipulatorFactoryBase
 import qualified TransformInfoObjectConfigGeneratorFactoryInterface -- org.allbinary.logic.visual.transform.info.objectConfig.generator.TransformInfoObjectConfigGeneratorFactoryInterface
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformInfoEntityInterface
+
+default (Int, Int64, Double)
 
 -- implements TransformInfoEntityInterface
 data TransformInfoEntity = TransformInfoEntity
@@ -86,6 +92,28 @@ instance Eq TransformInfoEntity where
 instance JavaObjectClass TransformInfoEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.transform.info.TransformInfoEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n TransformInfoEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoEntity a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" TransformInfoEntity a where
+    jfieldOf object = object.tableName
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" TransformInfoEntity a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (TransformInfoFactoryInterface.TransformInfoFactoryInterface)) => JavaFieldOf.JFieldOf "transformInfoFactoryInterface" TransformInfoEntity a where
+    jfieldOf object = object.transformInfoFactoryInterface
+
+instance (a ~ (TransformInfoObjectConfigAndManipulatorFactoryBase.TransformInfoObjectConfigAndManipulatorFactoryBase)) => JavaFieldOf.JFieldOf "transformInfoObjectConfigAndManipulatorFactoryInterface" TransformInfoEntity a where
+    jfieldOf object = object.transformInfoObjectConfigAndManipulatorFactoryInterface
+
+instance (a ~ (TransformInfoObjectConfigGeneratorFactoryInterface.TransformInfoObjectConfigGeneratorFactoryInterface)) => JavaFieldOf.JFieldOf "transformInfoObjectConfigGeneratorFactoryInterface" TransformInfoEntity a where
+    jfieldOf object = object.transformInfoObjectConfigGeneratorFactoryInterface
 
 newRecord_ :: IO TransformInfoEntity
 newRecord_ = do
@@ -106,7 +134,7 @@ newRecord_ = do
     jregisterMethod header_ "getObjectConfigs" (\() -> getObjectConfigs_impl this)
     jregisterMethod header_ "getNames" (\() -> getNames_impl this)
     jregisterMethod header_ "createTableStatement" (\() -> createTableStatement_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     jregisterMethod header_ "update" (\() -> update_impl this)
     jregisterMethod header_ "dropTable" (\() -> dropTable_impl this)
     pure this
@@ -116,9 +144,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.tableName ("transforminfo")
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.transformInfoFactoryInterface (javaNull)
-    jset this.transformInfoObjectConfigAndManipulatorFactoryInterface (javaNull)
-    jset this.transformInfoObjectConfigGeneratorFactoryInterface (javaNull)
     pure ()
 
 new_3 :: TransformInfoObjectConfigGeneratorFactoryInterface.TransformInfoObjectConfigGeneratorFactoryInterface -> TransformInfoObjectConfigAndManipulatorFactoryBase.TransformInfoObjectConfigAndManipulatorFactoryBase -> TransformInfoFactoryInterface.TransformInfoFactoryInterface -> IO TransformInfoEntity
@@ -147,13 +172,13 @@ insert_super object_ a1 = (insert_impl (javaCast object_ :: TransformInfoEntity)
 
 insert_impl :: TransformInfoEntity -> BasicArrayList.BasicArrayList -> IO (())
 insert_impl this values = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this (jget this.base.base.base.base.base.iNSERT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this (jget (JavaFieldOf.jfieldOf @"iNSERT" this)) e)
             ) $ do
             Control.Monad.void (AbSqlBean.insert_super this.base values)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this (jget this.base.base.base.base.base.iNSERT))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this (jget (JavaFieldOf.jfieldOf @"iNSERT" this)))
         pure ()
 
 
@@ -165,13 +190,13 @@ delete_super object_ a1 = (delete_impl (javaCast object_ :: TransformInfoEntity)
 
 delete_impl :: TransformInfoEntity -> String -> IO (())
 delete_impl this value = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this (jget ((jget (this).base.base.base.base.base.commonStrings)).delete) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).delete) e)
             ) $ do
-            Control.Monad.void (AbSqlBean.deleteWhere_super this.base (jget ((jio (TransformInfoData.getInstance))).nAME) value)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this (jget ((jget (this).base.base.base.base.base.commonStrings)).delete))
+            Control.Monad.void (AbSqlBean.deleteWhere_j2_super this.base (jget ((jio (TransformInfoData.getInstance))).nAME) value)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).delete))
         pure ()
 
 
@@ -192,15 +217,15 @@ get_impl this name propertiesHashMap pageContext = do
         if (hashMap /= javaNull) then do
             anyType <- (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIG))
             when (anyType /= javaNull) $ do
-                let string = (javaCast anyType :: String)
+                string <- jpure ((javaCast anyType :: String))
                 Control.Monad.void (HashMap.put hashMap (jget (transformInfoData).oBJECTCONFIG) (jio (jnewString (jio (Encoder.decode string)))))
             objectData <- (HashMap.get hashMap (jget (transformInfoData).dATA))
             when (objectData /= javaNull) $ do
-                let string = (javaCast objectData :: String)
+                string <- jpure ((javaCast objectData :: String))
                 Control.Monad.void (HashMap.put hashMap (jget (transformInfoData).dATA) (jio (jnewString (jio (Encoder.decode string)))))
             javaReturn =<< (TransformInfoFactoryInterface.getInstance ((jget (this).transformInfoFactoryInterface)) hashMap propertiesHashMap pageContext)
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: TransformInfoInterface.TransformInfoInterface))
 
 
 -- throws Exception
@@ -216,11 +241,11 @@ getObjectConfigs_impl this storeName = do
         objectConfigColumnVector <- (AbSqlBean.getColumnWhere this (jget ((jio (TransformInfoData.getInstance))).oBJECTCONFIG) (jget ((jio (StoreFrontData.getInstance))).nAME) storeName)
         size <- (BasicArrayList.size objectConfigColumnVector)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            objectConfigString <- newIORef ((javaCast (jio (BasicArrayList.get objectConfigColumnVector i)) :: String))
+            objectConfigString <- newIORef =<< jpure ((javaCast (jio (BasicArrayList.get objectConfigColumnVector i)) :: String))
             assignedValue <- (jnewString (jio (Encoder.decode (jget objectConfigString))))
             jset objectConfigString (assignedValue)
-            Control.Monad.void (BasicArrayList.add objectConfigVector (jio (TransformInfoObjectConfigAndManipulatorFactoryBase.getInstance ((jget (this).transformInfoObjectConfigAndManipulatorFactoryInterface)) (jget (this).abeClientInformation) (javaCast this :: TransformInfoInterface.TransformInfoInterface) (jio (DomDocumentHelper.create_1 (jget objectConfigString))))))
-        pure (objectConfigVector)
+            Control.Monad.void (BasicArrayList.add objectConfigVector (jio (TransformInfoObjectConfigAndManipulatorFactoryBase.getInstance_j3 ((jget (this).transformInfoObjectConfigAndManipulatorFactoryInterface)) (jget (this).abeClientInformation) (javaCast this :: TransformInfoInterface.TransformInfoInterface) (jio (DomDocumentHelper.create_j1 (jget objectConfigString))))))
+        jpure (objectConfigVector)
 
 
 -- throws Exception
@@ -236,9 +261,9 @@ getNames_impl this storeName = do
         columnVector <- (AbSqlBean.getColumnWhere this (jget ((jio (TransformInfoData.getInstance))).nAME) (jget ((jio (StoreFrontData.getInstance))).nAME) storeName)
         size <- (BasicArrayList.size columnVector)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let viewNameString = (javaCast (jio (BasicArrayList.get columnVector i)) :: String)
+            viewNameString <- jpure ((javaCast (jio (BasicArrayList.get columnVector i)) :: String))
             Control.Monad.void (BasicArrayList.add viewNameVector viewNameString)
-        pure (viewNameVector)
+        jpure (viewNameVector)
 
 
 createTableStatement :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -251,40 +276,40 @@ createTableStatement_impl :: TransformInfoEntity -> IO (String)
 createTableStatement_impl this = do
         transformInfoData <- (TransformInfoData.getInstance)
         stringBuffer <- (StringMaker.new_)
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_TABLE))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).cREATE_TABLE))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).tableName))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).sTART))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).sTART))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (StoreFrontData.getInstance))).nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).oBJECTFILENAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).oBJECT))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).oBJECTCONFIGFILENAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).oBJECTCONFIG))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).tEMPLATEFILENAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).tEMPLATE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).dATAFILENAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).dATA))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).bLOB_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).bLOB_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (EntryData.getInstance))).lASTMODIFIED))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (EntryData.getInstance))).tIMECREATED))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).pRIMARY_KEY))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).pRIMARY_KEY))
         Control.Monad.void (StringMaker.append stringBuffer (jget (transformInfoData).nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).eND))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).eND))
         (StringMaker.toString stringBuffer)
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: TransformInfoEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: TransformInfoEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: TransformInfoEntity))
@@ -302,7 +327,7 @@ update_super object_ a1 = (update_impl (javaCast object_ :: TransformInfoEntity)
 
 update_impl :: TransformInfoEntity -> HashMap.HashMap -> IO (())
 update_impl this updatedValues = do
-        Control.Monad.void (AbSqlBean.updateWhere_super this.base (jget ((jio (TransformInfoData.getInstance))).nAME) (javaCast (jio (HashMap.get updatedValues (jget ((jio (TransformInfoData.getInstance))).nAME))) :: String) updatedValues)
+        Control.Monad.void (AbSqlBean.updateWhere_j3_super this.base (jget ((jio (TransformInfoData.getInstance))).nAME) (javaCast (jio (HashMap.get updatedValues (jget ((jio (TransformInfoData.getInstance))).nAME))) :: String) updatedValues)
         pure ()
 
 

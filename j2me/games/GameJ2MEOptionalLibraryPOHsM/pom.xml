@@ -27,7 +27,7 @@
 
     <modules>
         
-        <module>../../ProgressLazyJ2MEJavaLibraryHsM</module>
+        <!--<module>../../ProgressLazyJ2MEJavaLibraryHsM</module>-->
         <!--
                 <module>../../games/GameScoresBaseHTMLLibraryHsM</module>
                 <module>../../games/GameScoresJ2MEJavaLibraryHsM</module>
@@ -36,7 +36,7 @@
                 <module>../../games/GameScoresRemoteAndLocalLibraryHsM</module>
         -->
 <!-- in GameJ2MELibraryPOM <module>../../media/graphics/ImageCacheJ2MEJavaLibraryHsM</module>-->
-        <module>../../media/graphics/ImageCacheLazyJ2MEJavaLibraryHsM</module>
+        <!--<module>../../media/graphics/ImageCacheLazyJ2MEJavaLibraryHsM</module>-->
         <!--        <module>../../media/graphics/ImageCacheOpenGLESJavaLibraryHsM</module>-->
         <module>../../media/graphics/LazyGameResourceNoneJavaLibraryHsM</module>
 
@@ -65,7 +65,7 @@
 
         <module>../../media/sound/J2SEMediaMIDPMinimalJavaLibraryHsM</module>
 <!--        <module>../../media/sound/NotDeviceSpecificMIDP2JavaLibraryHsM</module>-->
-        <module>../../media/sound/MediaMIDP2ForHTMLJavaLibraryHsM</module>
+        <!--<module>../../media/sound/MediaMIDP2ForHTMLJavaLibraryHsM</module>-->
 
         <!--
                 <module>../../../../work/j2me/ScreenCaptureAndroidJavaLibraryHsM</module>

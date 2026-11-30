@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicUserRole where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicUserRoles -- same package or java.lang
 import qualified BasicArrayList -- same package or java.lang
 import qualified Serializable -- java.io.Serializable
+
+default (Int, Int64, Double)
 
 -- implements Serializable
 data BasicUserRole = BasicUserRole
@@ -57,6 +61,22 @@ instance Eq BasicUserRole where
 instance JavaObjectClass BasicUserRole where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.BasicUserRole"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "m_int_RoleId" BasicUserRole a where
+    jfieldOf object = object.m_int_RoleId
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "role" BasicUserRole a where
+    jfieldOf object = object.role
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "displayValue" BasicUserRole a where
+    jfieldOf object = object.displayValue
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "sessionTimeout" BasicUserRole a where
+    jfieldOf object = object.sessionTimeout
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "sessionInactivityTimeout" BasicUserRole a where
+    jfieldOf object = object.sessionInactivityTimeout
 
 newRecord_ :: IO BasicUserRole
 newRecord_ = do
@@ -79,11 +99,6 @@ newRecord_ = do
 
 initFields_ :: BasicUserRole -> IO ()
 initFields_ this = do
-    jset this.m_int_RoleId (0)
-    jset this.role (javaNull)
-    jset this.displayValue (javaNull)
-    jset this.sessionTimeout (0)
-    jset this.sessionInactivityTimeout (0)
     pure ()
 
 new_4 :: String -> Int -> Int64 -> Int64 -> IO BasicUserRole
@@ -124,7 +139,7 @@ getRoleId_super object_ = (getRoleId_impl (javaCast object_ :: BasicUserRole))
 
 getRoleId_impl :: BasicUserRole -> IO (Int)
 getRoleId_impl this = do
-        pure ((jget (this).m_int_RoleId))
+        jpure ((jget (this).m_int_RoleId))
 
 
 getRole :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -135,7 +150,7 @@ getRole_super object_ = (getRole_impl (javaCast object_ :: BasicUserRole))
 
 getRole_impl :: BasicUserRole -> IO (String)
 getRole_impl this = do
-        pure ((jget (this).role))
+        jpure ((jget (this).role))
 
 
 getSessionTimeout :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -146,7 +161,7 @@ getSessionTimeout_super object_ = (getSessionTimeout_impl (javaCast object_ :: B
 
 getSessionTimeout_impl :: BasicUserRole -> IO (Int64)
 getSessionTimeout_impl this = do
-        pure ((jget (this).sessionTimeout))
+        jpure ((jget (this).sessionTimeout))
 
 
 getSessionInactivityTimeout :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -157,7 +172,7 @@ getSessionInactivityTimeout_super object_ = (getSessionInactivityTimeout_impl (j
 
 getSessionInactivityTimeout_impl :: BasicUserRole -> IO (Int64)
 getSessionInactivityTimeout_impl this = do
-        pure ((jget (this).sessionInactivityTimeout))
+        jpure ((jget (this).sessionInactivityTimeout))
 
 
 equals :: (JavaObjectClass this_) => this_ -> BasicUserRole -> IO (Bool)
@@ -170,8 +185,8 @@ equals_impl :: BasicUserRole -> BasicUserRole -> IO (Bool)
 equals_impl this basicUserRole = do
     javaCatchReturn $ do
         when ((jio (BasicUserRole.getRoleId this)) == (jio (BasicUserRole.getRoleId basicUserRole))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

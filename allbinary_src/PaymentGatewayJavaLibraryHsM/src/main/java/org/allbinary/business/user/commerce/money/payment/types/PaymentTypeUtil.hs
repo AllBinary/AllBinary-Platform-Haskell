@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentTypeUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,6 +56,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data PaymentTypeUtil = PaymentTypeUtil
     { header_ :: JavaHeader
@@ -77,6 +83,25 @@ instance Eq PaymentTypeUtil where
 instance JavaObjectClass PaymentTypeUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.PaymentTypeUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentTypeUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PaymentTypeUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAYMENTGATEWAYFILEPATHSTRING" PaymentTypeUtil a where
+    jfieldOf object = object.pAYMENTGATEWAYFILEPATHSTRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGMETHODSFILENAME" PaymentTypeUtil a where
+    jfieldOf object = object.sHIPPINGMETHODSFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "defaultName" PaymentTypeUtil a where
+    jfieldOf object = object.defaultName
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "paymentTypeVector" PaymentTypeUtil a where
+    jfieldOf object = object.paymentTypeVector
 
 instance_ :: PaymentTypeUtil
 {-# NOINLINE instance_ #-}
@@ -111,7 +136,6 @@ initFields_ :: PaymentTypeUtil -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.pAYMENTGATEWAYFILEPATHSTRING (javaNull)
     jset this.sHIPPINGMETHODSFILENAME ("paymentGatewayTypes.xml")
     jset this.defaultName (javaNull)
     jset this.paymentTypeVector =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
@@ -127,7 +151,7 @@ staticInit_ = do
 
 getInstance :: IO (PaymentTypeUtil)
 getInstance = do
-        pure (PaymentTypeUtil.instance_)
+        jpure (PaymentTypeUtil.instance_)
 
 new_ :: IO PaymentTypeUtil
 new_ = do
@@ -139,7 +163,7 @@ init_ :: PaymentTypeUtil -> IO ()
 init_ this = do
         initFields_ this
         stringBuffer <- (StringMaker.new_)
-        let sep = (jget ((jio (AbPathData.getInstance))).sEPARATOR)
+        sep <- jpure ((jget ((jio (AbPathData.getInstance))).sEPARATOR))
         Control.Monad.void (StringMaker.append stringBuffer sep)
         Control.Monad.void (StringMaker.append stringBuffer "generic")
         Control.Monad.void (StringMaker.append stringBuffer sep)
@@ -182,7 +206,7 @@ get_impl this paymentTypeString = do
     javaCatchReturn $ do
         size <- (BasicArrayList.size ((jget (this).paymentTypeVector)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let paymentType = (javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: PaymentType.PaymentType)
+            paymentType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: PaymentType.PaymentType))
             when ((Prelude.fromEnum (Prelude.compare (jio (BasicPaymentType.getName ((jio (PaymentType.getBasicPaymentType paymentType))))) paymentTypeString) - 1) == 0) $ do
                 javaReturn (paymentType)
         javaThrow ((JavaException "Exception" ("Unknown PaymentType: " ++ paymentTypeString)))
@@ -197,7 +221,7 @@ initDefault_super object_ a1 = (initDefault_impl (javaCast object_ :: PaymentTyp
 
 initDefault_impl :: PaymentTypeUtil -> String -> IO (())
 initDefault_impl this storeName = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("initDefault Payment: " ++ (jget (this).defaultName)) this "initDefault")
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).defaultName))) $ do
             stringBuffer <- (StringMaker.new_)
@@ -206,15 +230,15 @@ initDefault_impl this storeName = do
             Control.Monad.void (StringMaker.append stringBuffer storeName)
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).sEPARATOR))
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).pAYMENTGATEWAYFILEPATHSTRING))
-            let abPath = (javaCast (jio (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) (jget (this).sHIPPINGMETHODSFILENAME))) :: AbPath.AbPath)
+            abPath <- jpure ((javaCast (jio (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) (jget (this).sHIPPINGMETHODSFILENAME))) :: AbPath.AbPath))
             data_ <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoObjectConfigData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoObjectConfigData.getInstance))).eNCRYPTED_EXTENSION)))) abPath)
-            document <- (DomDocumentHelper.create_1 data_)
+            document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 data_))
             nodeList <- (Document.getElementsByTagName document (jget PaymentGatewaysData.nAME))
             forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 node <- (NodeList.item nodeList index)
                 defaultPaymentGatewayNode <- (DomSearchHelper.getNode (jget ((jio (EntryData.getInstance))).dEFAULT) (jio (Node.getChildNodes node)))
-                defaultPaymentGatewayNodeValue <- (DomNodeHelper.getTextNodeValue defaultPaymentGatewayNode)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+                defaultPaymentGatewayNodeValue <- (DomNodeHelper.getTextNodeValue_j1 defaultPaymentGatewayNode)
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("DefaultPaymentGatewayNodeValue: " ++ defaultPaymentGatewayNodeValue) this "initDefault")
                 when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) defaultPaymentGatewayNodeValue))) $ do
                     jset (this).defaultName (defaultPaymentGatewayNodeValue)
@@ -231,7 +255,7 @@ getDefault_super object_ a1 = (getDefault_impl (javaCast object_ :: PaymentTypeU
 getDefault_impl :: PaymentTypeUtil -> String -> IO (PaymentType.PaymentType)
 getDefault_impl this storeName = do
     javaCatchReturn $ do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "getDefault")
         Control.Monad.void (PaymentTypeUtil.initDefault this storeName)
         when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).defaultName)))) $ do
@@ -261,9 +285,9 @@ difference_impl this a_PaymentTypeVector = do
         diff <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size ((jget (this).paymentTypeVector)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let paymentType = (javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: PaymentType.PaymentType)
+            paymentType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: PaymentType.PaymentType))
             when (Prelude.not (jio (BasicArrayList.contains a_PaymentTypeVector paymentType))) $ do
                 Control.Monad.void (BasicArrayList.add diff paymentType)
-        pure (diff)
+        jpure (diff)
 
 

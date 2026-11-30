@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericProfiles where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,6 +56,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 -- implements DomDocumentMappingInterface
 data GenericProfiles = GenericProfiles
@@ -76,6 +80,19 @@ instance Eq GenericProfiles where
 instance JavaObjectClass GenericProfiles where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.GenericProfiles"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfiles a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "hashMap" GenericProfiles a where
+    jfieldOf object = object.hashMap
+
+instance (a ~ (DefaultListModelHelper.DefaultListModelHelper)) => JavaFieldOf.JFieldOf "profilesDefaultListModelHelper" GenericProfiles a where
+    jfieldOf object = object.profilesDefaultListModelHelper
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fileName" GenericProfiles a where
+    jfieldOf object = object.fileName
 
 dEFAULT_PROFILES_PATH :: String
 dEFAULT_PROFILES_PATH = "./modules/configs/profiles/"
@@ -116,9 +133,6 @@ newRecord_ = do
 initFields_ :: GenericProfiles -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.hashMap (javaNull)
-    jset this.profilesDefaultListModelHelper (javaNull)
-    jset this.fileName (javaNull)
     pure ()
 
 new_1 :: String -> IO GenericProfiles
@@ -136,12 +150,12 @@ init_1 this fileName = do
         assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         jset (this).hashMap (assignedValue)
         if (jio (File.isFile ((jio (File.new_1 fileName))))) then do
-            let bytes = (jnewArray (100000) 0)
+            bytes <- jpure ((jnewArray (100000) 0 :: JavaArray (Int8)))
             idFile <- (FileInputStream.new_1 fileName)
             length <- (FileInputStream.read idFile bytes)
             data_ <- (jnewString bytes)
-            let endIndex = (jstringLastIndexOf data_ '>')
-            document <- (DomDocumentHelper.create_1 (Prelude.take (((endIndex + 1)) - (0)) (Prelude.drop (0) data_)))
+            endIndex <- jpure ((jstringLastIndexOf data_ '>'))
+            document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (Prelude.take (((endIndex + 1)) - (0)) (Prelude.drop (0) data_))))
             nodeList <- (Document.getElementsByTagName document (jget GenericProfilesData.nAME))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Profiles Specified: " ++ javaToString (jio (NodeList.getLength nodeList))) this "Contructor")
             if (nodeList /= javaNull) then do
@@ -182,7 +196,7 @@ getDefaultListModelHelper_super object_ = (getDefaultListModelHelper_impl (javaC
 
 getDefaultListModelHelper_impl :: GenericProfiles -> IO (DefaultListModelHelper.DefaultListModelHelper)
 getDefaultListModelHelper_impl this = do
-        pure ((jget (this).profilesDefaultListModelHelper))
+        jpure ((jget (this).profilesDefaultListModelHelper))
 
 
 -- throws Exception
@@ -194,11 +208,11 @@ get_super object_ a1 = (get_impl (javaCast object_ :: GenericProfiles)) a1
 
 get_impl :: GenericProfiles -> String -> IO (GenericProfile.GenericProfile)
 get_impl this name = do
-        let genericProfile = (javaCast (jio (HashMap.get ((jget (this).hashMap)) name)) :: GenericProfile.GenericProfile)
+        genericProfile <- jpure ((javaCast (jio (HashMap.get ((jget (this).hashMap)) name)) :: GenericProfile.GenericProfile))
         when (genericProfile == javaNull) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("No Generic Profile Named: " ++ name) ++ " availability was: ") ++ jconcatObject HashMap.toString (jget (this).hashMap)) this (jget (commonStrings).gET))
-        pure (genericProfile)
+        jpure (genericProfile)
 
 
 -- throws Exception
@@ -245,11 +259,11 @@ toXmlNode_impl this document = do
         node <- (Document.createElement document (jget GenericProfilesData.nAME))
         set <- (HashMap.keySet ((jget (this).hashMap)))
         nameArray <- (Set.toArray set)
-        let size = (jlength nameArray)
+        size <- jpure ((jlength nameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let genericProfile = (javaCast (jio (HashMap.get ((jget (this).hashMap)) (javaCast (jindex nameArray (index)) :: String))) :: GenericProfile.GenericProfile)
+            genericProfile <- jpure ((javaCast (jio (HashMap.get ((jget (this).hashMap)) (javaCast (jindex nameArray (index)) :: String))) :: GenericProfile.GenericProfile))
             Control.Monad.void (Node.appendChild node (jio (GenericProfile.toXmlNode genericProfile document)))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -261,10 +275,10 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: GenericProfiles))
 
 toXmlDoc_impl :: GenericProfiles -> IO (Document.Document)
 toXmlDoc_impl this = do
-        document <- (DomDocumentHelper.create)
+        document <- (DomDocumentHelper.create_j0)
         node <- (GenericProfiles.toXmlNode this document)
         Control.Monad.void (Document.appendChild document node)
-        pure (document)
+        jpure (document)
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score.remote
 module XmlRpcRemoteHighScoresClient (module XmlRpcRemoteHighScoresClient, module XmlRpcAbeClient) where
 
-import XmlRpcAbeClient hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, get, get_super, get_impl, logUtil, page)
+import XmlRpcAbeClient hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, get, get_super, get_impl, logUtil, page)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified XmlRpcClient -- org.apache.xmlrpc.XmlRpcClient
 import qualified XmlRpcException -- org.apache.xmlrpc.XmlRpcException
 
+default (Int, Int64, Double)
+
 data XmlRpcRemoteHighScoresClient = XmlRpcRemoteHighScoresClient
     { header_ :: JavaHeader
     , base :: XmlRpcAbeClient.XmlRpcAbeClient
@@ -67,6 +71,16 @@ instance Eq XmlRpcRemoteHighScoresClient where
 instance JavaObjectClass XmlRpcRemoteHighScoresClient where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.remote.XmlRpcRemoteHighScoresClient"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (XmlRpcAbeClient.XmlRpcAbeClient) a => JavaFieldOf.JFieldOf n XmlRpcRemoteHighScoresClient a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" XmlRpcRemoteHighScoresClient a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "page" XmlRpcRemoteHighScoresClient a where
+    jfieldOf object = object.page
 
 newRecord_ :: IO XmlRpcRemoteHighScoresClient
 newRecord_ = do
@@ -76,13 +90,12 @@ newRecord_ = do
     page <- newIORef ""
     let this = XmlRpcRemoteHighScoresClient header_ base logUtil page
     jregisterLevel header_ this
-    jregisterMethod header_ "get" (\() -> get_impl this)
+    jregisterMethod header_ "get_2" (\() -> get_impl this)
     pure this
 
 initFields_ :: XmlRpcRemoteHighScoresClient -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.page (javaNull)
     pure ()
 
 new_3 :: AbeClientInformationInterface.AbeClientInformationInterface -> String -> String -> IO XmlRpcRemoteHighScoresClient
@@ -103,7 +116,7 @@ init_3 this clientInfo page remoteMethod = do
 
 -- throws Exception
 get :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> CryptInterface.CryptInterface -> IO (Any.Any)
-get object_ a1 a2 = jmethod object_ "get" (\() -> (get_impl (javaCast object_ :: XmlRpcRemoteHighScoresClient))) () (jtoObject a1) a2
+get object_ a1 a2 = jmethod object_ "get_2" (\() -> (get_impl (javaCast object_ :: XmlRpcRemoteHighScoresClient))) () (jtoObject a1) a2
 
 get_super :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> CryptInterface.CryptInterface -> IO (Any.Any)
 get_super object_ a1 a2 = (get_impl (javaCast object_ :: XmlRpcRemoteHighScoresClient)) (jtoObject a1) a2
@@ -112,32 +125,32 @@ get_impl :: XmlRpcRemoteHighScoresClient -> JavaObject -> CryptInterface.CryptIn
 get_impl this anyTypeObject_ cryptInterface = do
     let anyType = jtoObject anyTypeObject_
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget this.base.tRYING_OTHER_SERVERS) ++ (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) e))) this (jget ((jget (this).base.commonStrings)).gET) e)
-            if (Prelude.not (Data.List.isPrefixOf (jget this.base.hOST_NOT_RESOLVED) (Control.Exception.displayException e))) then do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"tRYING_OTHER_SERVERS" this)) ++ (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) (javaCast e)))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET) e)
+            if (Prelude.not (Data.List.isPrefixOf (jget (JavaFieldOf.jfieldOf @"hOST_NOT_RESOLVED" this)) (Control.Exception.displayException e))) then do
                 javaReturn =<< (fmap jtoObject (XmlRpcAbeClient.tryAnother this anyType))
             else do
-                javaThrow ((JavaException "Exception" (jget this.base.hOST_NOT_RESOLVED_MSG)))
+                javaThrow ((JavaException "Exception" (jget (JavaFieldOf.jfieldOf @"hOST_NOT_RESOLVED_MSG" this))))
             ) $ do
             param <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             serverUrl <- newIORef =<< (AbeClientInformationInterface.getLicenseServer ((jio (XmlRpcAbeClient.getClientInfo this))) (jio (XmlRpcAbeClient.getServer this)))
-            let index = (jstringLastIndexOf (jget serverUrl) '/')
+            index <- jpure ((jstringLastIndexOf (jget serverUrl) '/'))
             jset serverUrl (((Prelude.take (((index + 1)) - (0)) (Prelude.drop (0) (jget serverUrl))) ++ (jget (this).page)))
             stringBuffer <- (StringMaker.new_)
-            Control.Monad.void (StringMaker.append stringBuffer (jget this.base.tRYING))
+            Control.Monad.void (StringMaker.append stringBuffer (jget (JavaFieldOf.jfieldOf @"tRYING" this)))
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (XmlRpcAbeClient.getServer this)))
-            Control.Monad.void (StringMaker.append stringBuffer (jget this.base.sEP))
+            Control.Monad.void (StringMaker.append stringBuffer (jget (JavaFieldOf.jfieldOf @"sEP" this)))
             Control.Monad.void (StringMaker.append stringBuffer (jget serverUrl))
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.commonStrings)).gET))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET))
             xmlRpcClient <- (XmlRpcClient.new_1 (jget serverUrl))
             Control.Monad.void (XmlRpcAbeClient.setClient this xmlRpcClient)
             Control.Monad.void (XmlRpcClient.setBasicAuthentication xmlRpcClient (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-            let hashtable = (javaCast anyType :: ABHashtable.ABHashtable)
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget this.base.cLIENT_INFO) ++ (jio (ABHashtable.toString hashtable))) this (jget ((jget (this).base.commonStrings)).gET))
+            hashtable <- jpure ((javaCast anyType :: ABHashtable.ABHashtable))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"cLIENT_INFO" this)) ++ (jio (ABHashtable.toString hashtable))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET))
             Control.Monad.void (BasicArrayList.add param hashtable)
             result <- (XmlRpcClient.executeWithCrypt xmlRpcClient (jio (XmlRpcAbeClient.getRemoteMethod this)) param cryptInterface)
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget this.base.rESULT) ++ (jio (Any.toString result))) this (jget ((jget (this).base.commonStrings)).gET))
-            isOnline <- pure (True)
-            pure ((jtoObject result))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"rESULT" this)) ++ (jio (Any.toString result))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET))
+            jset XmlRpcAbeClient.isOnline (True)
+            javaReturn ((jtoObject result))
 
 

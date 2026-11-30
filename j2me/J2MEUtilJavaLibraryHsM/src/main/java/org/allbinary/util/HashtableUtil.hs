@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HashtableUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BasicArrayList -- same package or java.lang
 import qualified Enumeration -- java.util.Enumeration
 import qualified JsType -- jsinterop.annotations.JsType
 
+default (Int, Int64, Double)
+
 data HashtableUtil = HashtableUtil
     { header_ :: JavaHeader
     , enumerationUtil :: IORef (EnumerationUtil.EnumerationUtil)
@@ -56,6 +60,10 @@ instance Eq HashtableUtil where
 instance JavaObjectClass HashtableUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.HashtableUtil"
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" HashtableUtil a where
+    jfieldOf object = object.enumerationUtil
 
 instance_ :: HashtableUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +104,7 @@ init_ this = do
 
 getInstance :: IO (HashtableUtil)
 getInstance = do
-        pure (HashtableUtil.instance_)
+        jpure (HashtableUtil.instance_)
 
 
 putAll :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> ABHashtable.ABHashtable -> IO (())
@@ -108,9 +116,9 @@ putAll_super object_ a1 a2 = (putAll_impl (javaCast object_ :: HashtableUtil)) a
 putAll_impl :: HashtableUtil -> ABHashtable.ABHashtable -> ABHashtable.ABHashtable -> IO (())
 putAll_impl this fromHashtable hashtable = do
         enumeration <- (ABHashtable.keys fromHashtable)
-        keyCanBeNull <- newIORef (javaNull)
-        valueCanBeNull <- newIORef (javaNull)
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        keyCanBeNull <- newIORef =<< jpure (javaNull)
+        valueCanBeNull <- newIORef =<< jpure (javaNull)
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
             assignedValue <- (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)
             jset keyCanBeNull (assignedValue)
             assignedValue <- (ABHashtable.get hashtable (jget keyCanBeNull))
@@ -130,13 +138,13 @@ getKeysAsArray_super object_ a1 = (getKeysAsArray_impl (javaCast object_ :: Hash
 
 getKeysAsArray_impl :: HashtableUtil -> ABHashtable.ABHashtable -> IO (JavaArray (Any.Any))
 getKeysAsArray_impl this hashtable = do
-        let objectArray = (jnewArray ((jio (ABHashtable.size hashtable))) javaNull)
-        index <- newIORef (0 :: Int)
+        objectArray <- jpure ((jnewArray ((jio (ABHashtable.size hashtable))) javaNull))
+        index <- newIORef =<< jpure (0 :: Int)
         enumeration <- (ABHashtable.keys hashtable)
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
             assignedValue <- (fmap jtoObject (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration))
             jsetIndex objectArray ((jpostIncrement index (+ 1))) (assignedValue)
-        pure (objectArray)
+        jpure (objectArray)
 
 
 getKeysAsList :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> IO (BasicArrayList.BasicArrayList)
@@ -149,8 +157,8 @@ getKeysAsList_impl :: HashtableUtil -> ABHashtable.ABHashtable -> IO (BasicArray
 getKeysAsList_impl this hashtable = do
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListS.new_1 (jio (ABHashtable.size hashtable))))
         enumeration <- (ABHashtable.keys hashtable)
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
             Control.Monad.void (BasicArrayList.add list (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)))
-        pure (list)
+        jpure (list)
 
 

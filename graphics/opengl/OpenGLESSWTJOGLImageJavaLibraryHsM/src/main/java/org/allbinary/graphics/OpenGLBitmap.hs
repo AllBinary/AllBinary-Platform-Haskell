@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics
 module OpenGLBitmap (module OpenGLBitmap, module PlatformBitmapBase) where
 
-import PlatformBitmapBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getImage, getImage_super, getImage_impl, getDepth, getDepth_super, getDepth_impl, getPixels, getPixels_super, getPixels_impl, setPixels, setPixels_super, setPixels_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, recycle, recycle_super, recycle_impl, image)
+import PlatformBitmapBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getImage, getImage_super, getImage_impl, getDepth, getDepth_super, getDepth_impl, getPixels, getPixels_super, getPixels_impl, setPixels, setPixels_super, setPixels_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, recycle, recycle_super, recycle_impl, image)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified PlatformBitmapBase -- org.allbinary.platform.graphics.PlatformB
 import qualified SwtImmutableImage -- org.microemu.device.swt.SwtImmutableImage
 import qualified SwtMutableImage -- org.microemu.device.swt.SwtMutableImage
 
+default (Int, Int64, Double)
+
 data OpenGLBitmap = OpenGLBitmap
     { header_ :: JavaHeader
     , base :: PlatformBitmapBase.PlatformBitmapBase
@@ -45,6 +49,13 @@ instance Eq OpenGLBitmap where
 instance JavaObjectClass OpenGLBitmap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.OpenGLBitmap"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlatformBitmapBase.PlatformBitmapBase) a => JavaFieldOf.JFieldOf n OpenGLBitmap a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" OpenGLBitmap a where
+    jfieldOf object = object.image
 
 newRecord_ :: IO OpenGLBitmap
 newRecord_ = do
@@ -64,7 +75,6 @@ newRecord_ = do
 
 initFields_ :: OpenGLBitmap -> IO ()
 initFields_ this = do
-    jset this.image (javaNull)
     pure ()
 
 new_1 :: (JavaObjectClass o1) => o1 -> IO OpenGLBitmap
@@ -90,7 +100,7 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: OpenGLBitmap))
 
 getImage_impl :: OpenGLBitmap -> IO (Image.Image)
 getImage_impl this = do
-        pure ((jget (this).image))
+        jpure ((jget (this).image))
 
 
 getDepth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -103,10 +113,10 @@ getDepth_impl :: OpenGLBitmap -> IO (Int)
 getDepth_impl this = do
     javaCatchReturn $ do
         if (jio (Image.isMutable ((jget (this).image)))) then do
-            let mutableImage = (javaCast (jget (this).image) :: SwtMutableImage.SwtMutableImage)
+            mutableImage <- jpure ((javaCast (jget (this).image) :: SwtMutableImage.SwtMutableImage))
             javaReturn =<< (SwtMutableImage.getDepth mutableImage)
         else do
-            let immutableImage = (javaCast (jget (this).image) :: SwtImmutableImage.SwtImmutableImage)
+            immutableImage <- jpure ((javaCast (jget (this).image) :: SwtImmutableImage.SwtImmutableImage))
             javaReturn =<< (SwtImmutableImage.getDepth immutableImage)
 
 
@@ -119,10 +129,10 @@ getPixels_super object_ a1 a2 a3 a4 a5 a6 a7 = (getPixels_impl (javaCast object_
 getPixels_impl :: OpenGLBitmap -> JavaArray (Int) -> Int -> Int -> Int -> Int -> Int -> Int -> IO (())
 getPixels_impl this pixels offset stride x y width height = do
         if (jio (Image.isMutable ((jget (this).image)))) then do
-            let mutableImage = (javaCast (jget (this).image) :: SwtMutableImage.SwtMutableImage)
+            mutableImage <- jpure ((javaCast (jget (this).image) :: SwtMutableImage.SwtMutableImage))
             Control.Monad.void (SwtMutableImage.getRGB mutableImage pixels offset stride x y width height)
         else do
-            let immutableImage = (javaCast (jget (this).image) :: SwtImmutableImage.SwtImmutableImage)
+            immutableImage <- jpure ((javaCast (jget (this).image) :: SwtImmutableImage.SwtImmutableImage))
             Control.Monad.void (SwtImmutableImage.getRGB immutableImage pixels offset stride x y width height)
         pure ()
 

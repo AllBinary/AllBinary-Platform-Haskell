@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.configuration
 module GameDifficultyOptions (module GameDifficultyOptions, module CommandForm) where
 
-import CommandForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, open, open_super, open_impl, close, close_super, close_impl, save, save_super, save_impl, initCommands, initCommands_super, initCommands_impl, update, update_super, update_impl, add, add_super, add_impl, getChoiceGroup, getChoiceGroup_super, getChoiceGroup_impl, setSelectedId, setSelectedId_super, setSelectedId_impl, getSelectedId, getSelectedId_super, getSelectedId_impl, getSelectedText, getSelectedText_super, getSelectedText_impl, meUtil, list)
+import CommandForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, open, open_super, open_impl, close, close_super, close_impl, save, save_super, save_impl, initCommands, initCommands_super, initCommands_impl, update, update_super, update_impl, add, add_super, add_impl, getChoiceGroup, getChoiceGroup_super, getChoiceGroup_impl, setSelectedId, setSelectedId_super, setSelectedId_impl, getSelectedId, getSelectedId_super, getSelectedId_impl, getSelectedText, getSelectedText_super, getSelectedText_impl, meUtil, list)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified LcduiItem -- same package or java.lang
 import qualified Choice -- javax.microedition.lcdui.Choice
 import qualified ChoiceGroup -- javax.microedition.lcdui.ChoiceGroup
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
@@ -47,6 +50,8 @@ import qualified CommandForm -- org.allbinary.graphics.displayable.screen.Comman
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
+
+default (Int, Int64, Double)
 
 data GameDifficultyOptions = GameDifficultyOptions
     { header_ :: JavaHeader
@@ -67,6 +72,16 @@ instance Eq GameDifficultyOptions where
 instance JavaObjectClass GameDifficultyOptions where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameDifficultyOptions"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CommandForm.CommandForm) a => JavaFieldOf.JFieldOf n GameDifficultyOptions a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MIDPUtil.MIDPUtil)) => JavaFieldOf.JFieldOf "meUtil" GameDifficultyOptions a where
+    jfieldOf object = object.meUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" GameDifficultyOptions a where
+    jfieldOf object = object.list
 
 newRecord_ :: IO GameDifficultyOptions
 newRecord_ = do
@@ -91,7 +106,6 @@ newRecord_ = do
 initFields_ :: GameDifficultyOptions -> IO ()
 initFields_ this = do
     jset this.meUtil =<< (MIDPUtil.getInstance)
-    jset this.list (javaNull)
     pure ()
 
 new_5 :: CommandListener.CommandListener -> String -> BasicArrayList.BasicArrayList -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO GameDifficultyOptions
@@ -105,7 +119,7 @@ init_5 this commandListener title list backgrounBasicColor foregroundBasicColor 
         CommandForm.init_4 this.base (commandListener) (title) (backgrounBasicColor) (foregroundBasicColor)
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         jset (this).list (list)
         Control.Monad.void (GameDifficultyOptions.update this)
         Control.Monad.void (GameDifficultyOptions.initCommands this commandListener)
@@ -207,16 +221,16 @@ getChoiceGroup_super object_ a1 a2 a3 = (getChoiceGroup_impl (javaCast object_ :
 
 getChoiceGroup_impl :: GameDifficultyOptions -> BasicArrayList.BasicArrayList -> String -> Int -> IO (ChoiceGroup.ChoiceGroup)
 getChoiceGroup_impl this list name option = do
-        let mETHOD_NAME = "addChoiceGroup"
-        let nAME = "Adding Choice: "
+        mETHOD_NAME <- jpure ("addChoiceGroup")
+        nAME <- jpure ("Adding Choice: ")
         choiceGroup <- (ChoiceGroup.new_4 name option (jio (StringUtil.getArrayInstance ((jio (StringUtil.getInstance))))) (NullImage.nULL_IMAGE_ARRAY))
         size <- (BasicArrayList.size list)
-        anyType <- newIORef (javaNull)
+        anyType <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset anyType ((jindex ((jget (list).objectArray)) (index)))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) nAME))) (jio (Any.toString ((jget anyType))))))))) this mETHOD_NAME)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) nAME))) (jio (Any.toString ((jget anyType))))))))) this mETHOD_NAME)
             Control.Monad.void (ChoiceGroup.append choiceGroup (jio (Any.toString ((jget anyType)))) (NullImage.nULL_IMAGE))
-        pure (choiceGroup)
+        jpure (choiceGroup)
 
 
 setSelectedId :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -227,7 +241,7 @@ setSelectedId_super object_ a1 = (setSelectedId_impl (javaCast object_ :: GameDi
 
 setSelectedId_impl :: GameDifficultyOptions -> Int -> IO (())
 setSelectedId_impl this id = do
-        let choiceGroup = (javaCast (jio (CommandForm.get this 0)) :: ChoiceGroup.ChoiceGroup)
+        choiceGroup <- jpure ((javaCast (jio (CommandForm.get this 0)) :: ChoiceGroup.ChoiceGroup))
         Control.Monad.void (ChoiceGroup.setSelectedIndex choiceGroup id True)
         pure ()
 
@@ -240,7 +254,7 @@ getSelectedId_super object_ = (getSelectedId_impl (javaCast object_ :: GameDiffi
 
 getSelectedId_impl :: GameDifficultyOptions -> IO (Int)
 getSelectedId_impl this = do
-        let choiceGroup = (javaCast (jio (CommandForm.get this 0)) :: ChoiceGroup.ChoiceGroup)
+        choiceGroup <- jpure ((javaCast (jio (CommandForm.get this 0)) :: ChoiceGroup.ChoiceGroup))
         (ChoiceGroup.getSelectedIndex choiceGroup)
 
 
@@ -252,8 +266,8 @@ getSelectedText_super object_ = (getSelectedText_impl (javaCast object_ :: GameD
 
 getSelectedText_impl :: GameDifficultyOptions -> IO (Int)
 getSelectedText_impl this = do
-        let choiceGroup = (javaCast (jio (CommandForm.get this 0)) :: ChoiceGroup.ChoiceGroup)
-        let value = (jio (jparseInt (jio (ChoiceGroup.getString choiceGroup (jio (ChoiceGroup.getSelectedIndex choiceGroup))))))
-        pure (value)
+        choiceGroup <- jpure ((javaCast (jio (CommandForm.get this 0)) :: ChoiceGroup.ChoiceGroup))
+        value <- jpure ((jio (jparseInt (jio (ChoiceGroup.getString choiceGroup (jio (ChoiceGroup.getSelectedIndex choiceGroup)))))))
+        jpure (value)
 
 

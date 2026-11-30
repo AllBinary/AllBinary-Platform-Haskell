@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicColor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data BasicColor = BasicColor
     { header_ :: JavaHeader
@@ -64,6 +68,37 @@ instance Eq BasicColor where
 instance JavaObjectClass BasicColor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.BasicColor"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" BasicColor a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "value" BasicColor a where
+    jfieldOf object = object.value
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "redComponent" BasicColor a where
+    jfieldOf object = object.redComponent
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "greenComponent" BasicColor a where
+    jfieldOf object = object.greenComponent
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "blueComponent" BasicColor a where
+    jfieldOf object = object.blueComponent
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "alphaComponent" BasicColor a where
+    jfieldOf object = object.alphaComponent
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "red" BasicColor a where
+    jfieldOf object = object.red
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "green" BasicColor a where
+    jfieldOf object = object.green
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "blue" BasicColor a where
+    jfieldOf object = object.blue
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "alpha" BasicColor a where
+    jfieldOf object = object.alpha
 
 newRecord_ :: IO BasicColor
 newRecord_ = do
@@ -92,16 +127,6 @@ newRecord_ = do
 
 initFields_ :: BasicColor -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.value (0)
-    jset this.redComponent (0.0)
-    jset this.greenComponent (0.0)
-    jset this.blueComponent (0.0)
-    jset this.alphaComponent (0.0)
-    jset this.red (0)
-    jset this.green (0)
-    jset this.blue (0)
-    jset this.alpha (0)
     pure ()
 
 new_3 :: Int -> Int -> String -> IO BasicColor
@@ -114,7 +139,7 @@ init_3 :: BasicColor -> Int -> Int -> String -> IO ()
 init_3 this alphaValue value name = do
         initFields_ this
         jset (this).name (name)
-        tempValue <- newIORef (0 :: Int)
+        tempValue <- newIORef =<< jpure (0 :: Int)
         basicColorUtil <- (BasicColorUtil.getInstance)
         if (jget (basicColorUtil).isAlpha) then do
             if (jget (basicColorUtil).ffOpaque) then do
@@ -123,16 +148,16 @@ init_3 this alphaValue value name = do
                 jset tempValue ((0x00000000 Data.Bits..|. value))
         else do
             jset tempValue (value)
-        let alphaInt = (((((jget tempValue) `Data.Bits.shiftR` 24)) Data.Bits..&. 255))
+        alphaInt <- jpure ((((((jget tempValue) `Data.Bits.shiftR` 24)) Data.Bits..&. 255)))
         jset (this).alpha ((Prelude.fromIntegral alphaInt))
         jset (this).alphaComponent ((((Prelude.fromIntegral alphaInt)) / 255.0))
-        let redInt = (((((jget tempValue) `Data.Bits.shiftR` 16)) Data.Bits..&. 255))
+        redInt <- jpure ((((((jget tempValue) `Data.Bits.shiftR` 16)) Data.Bits..&. 255)))
         jset (this).red ((Prelude.fromIntegral redInt))
         jset (this).redComponent ((((Prelude.fromIntegral redInt)) / 255.0))
-        let greenInt = (((((jget tempValue) `Data.Bits.shiftR` 8)) Data.Bits..&. 255))
+        greenInt <- jpure ((((((jget tempValue) `Data.Bits.shiftR` 8)) Data.Bits..&. 255)))
         jset (this).green ((Prelude.fromIntegral greenInt))
         jset (this).greenComponent ((((Prelude.fromIntegral greenInt)) / 255.0))
-        let blueInt = ((((jget tempValue)) Data.Bits..&. 255))
+        blueInt <- jpure (((((jget tempValue)) Data.Bits..&. 255)))
         jset (this).blue ((Prelude.fromIntegral blueInt))
         jset (this).blueComponent ((((Prelude.fromIntegral blueInt)) / 255.0))
         jset (this).value ((jget tempValue))
@@ -147,7 +172,7 @@ intValue_super object_ = (intValue_impl (javaCast object_ :: BasicColor))
 
 intValue_impl :: BasicColor -> IO (Int)
 intValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 toInt :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -158,7 +183,7 @@ toInt_super object_ = (toInt_impl (javaCast object_ :: BasicColor))
 
 toInt_impl :: BasicColor -> IO (Int)
 toInt_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -192,7 +217,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: BasicColor))
 
 getName_impl :: BasicColor -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getRedComponent :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -203,7 +228,7 @@ getRedComponent_super object_ = (getRedComponent_impl (javaCast object_ :: Basic
 
 getRedComponent_impl :: BasicColor -> IO (Float)
 getRedComponent_impl this = do
-        pure ((jget (this).redComponent))
+        jpure ((jget (this).redComponent))
 
 
 getGreenComponent :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -214,7 +239,7 @@ getGreenComponent_super object_ = (getGreenComponent_impl (javaCast object_ :: B
 
 getGreenComponent_impl :: BasicColor -> IO (Float)
 getGreenComponent_impl this = do
-        pure ((jget (this).greenComponent))
+        jpure ((jget (this).greenComponent))
 
 
 getBlueComponent :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -225,7 +250,7 @@ getBlueComponent_super object_ = (getBlueComponent_impl (javaCast object_ :: Bas
 
 getBlueComponent_impl :: BasicColor -> IO (Float)
 getBlueComponent_impl this = do
-        pure ((jget (this).blueComponent))
+        jpure ((jget (this).blueComponent))
 
 
 getAlphaComponent :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -236,6 +261,6 @@ getAlphaComponent_super object_ = (getAlphaComponent_impl (javaCast object_ :: B
 
 getAlphaComponent_impl :: BasicColor -> IO (Float)
 getAlphaComponent_impl this = do
-        pure ((jget (this).alphaComponent))
+        jpure ((jget (this).alphaComponent))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssElementView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data CssElementView = CssElementView
@@ -77,6 +83,34 @@ instance Eq CssElementView where
 instance JavaObjectClass CssElementView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.CssElementView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CssElementView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CssElementView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tITLE" CssElementView a where
+    jfieldOf object = object.tITLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESCRIPTION" CssElementView a where
+    jfieldOf object = object.dESCRIPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "value" CssElementView a where
+    jfieldOf object = object.value
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "title" CssElementView a where
+    jfieldOf object = object.title
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" CssElementView a where
+    jfieldOf object = object.description
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "cssElementVector" CssElementView a where
+    jfieldOf object = object.cssElementVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "cssPropertyVector" CssElementView a where
+    jfieldOf object = object.cssPropertyVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -110,11 +144,6 @@ initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.tITLE ("title")
     jset this.dESCRIPTION ("description")
-    jset this.value (javaNull)
-    jset this.title (javaNull)
-    jset this.description (javaNull)
-    jset this.cssElementVector (javaNull)
-    jset this.cssPropertyVector (javaNull)
     pure ()
 
 new_ :: IO CssElementView
@@ -143,31 +172,31 @@ new_1 node = do
 init_1 :: CssElementView -> Node.Node -> IO ()
 init_1 this node = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Value: "))) (jget (this).value)))) "\nTitle: "))) (jget (this).title)))) "\nDescription: "))) (jget (this).description)))))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             javaThrow ((JavaException "Exception" "CssElementView"))
             ) $ do
             valueNode <- (DomSearchHelper.getNode (DomData.vALUE) (jio (Node.getChildNodes node)))
-            assignedValue <- (DomNodeHelper.getTextNodeValue valueNode)
+            assignedValue <- (DomNodeHelper.getTextNodeValue_j1 valueNode)
             jset (this).value (assignedValue)
             titleValueNode <- (DomSearchHelper.getNodeNoThrow (jget (this).tITLE) (jio (Node.getChildNodes node)))
             if (titleValueNode /= javaNull) then do
-                assignedValue <- (DomNodeHelper.getTextNodeValue titleValueNode)
+                assignedValue <- (DomNodeHelper.getTextNodeValue_j1 titleValueNode)
                 jset (this).title (assignedValue)
             else do
                 stringUtil <- (StringUtil.getInstance)
                 jset (this).title ((jget (stringUtil).eMPTY_STRING))
             descriptionValueNode <- (DomSearchHelper.getNodeNoThrow (jget (this).dESCRIPTION) (jio (Node.getChildNodes node)))
             if (descriptionValueNode /= javaNull) then do
-                assignedValue <- (DomNodeHelper.getTextNodeValue descriptionValueNode)
+                assignedValue <- (DomNodeHelper.getTextNodeValue_j1 descriptionValueNode)
                 jset (this).description (assignedValue)
             else do
                 jset (this).description ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Value: "))) (jget (this).value)))) "\nTitle: "))) (jget (this).title)))) "\nDescription: "))) (jget (this).description)))))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
             cssElementStyleNodeVector <- (DomSearchHelper.getAllNodes (jget ((jio (CssElementData.getInstance))).nAME) (jio (Node.getChildNodes node)))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Child Css Elements: " ++ javaToString (jio (BasicArrayList.size cssElementStyleNodeVector))) this "CssElementView()")
             assignedValue <- (CssElementsValidationFactory.getInstance cssElementStyleNodeVector)
             jset (this).cssElementVector (assignedValue)
@@ -185,7 +214,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: CssElementView))
 
 getValue_impl :: CssElementView -> IO (String)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -200,7 +229,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (DomData.vALUE) (jget (this).value))
         Control.Monad.void (HashMap.put hashMap (jget (this).tITLE) (jget (this).title))
         Control.Monad.void (HashMap.put hashMap (jget (this).dESCRIPTION) (jget (this).description))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -213,17 +242,17 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: CssElementView
 toXmlNode_impl :: CssElementView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         hashMap <- (CssElementView.toHashMap this)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("CssView HashMap: " ++ (jio (HashMap.toString hashMap))) this "toXmlNode")
-        node <- (ModDomHelper.createNodeWithValueNodes document (jget ((jio (CssElementData.getInstance))).nAME) hashMap)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (jget ((jio (CssElementData.getInstance))).nAME) hashMap))
         size <- (BasicArrayList.size ((jget (this).cssPropertyVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let cssPropertyDomNodeInterface = (javaCast (jio (BasicArrayList.get ((jget (this).cssPropertyVector)) index)) :: DomNodeInterface.DomNodeInterface)
+            cssPropertyDomNodeInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).cssPropertyVector)) index)) :: DomNodeInterface.DomNodeInterface))
             Control.Monad.void (Node.appendChild node (jio (DomNodeInterface.toXmlNode cssPropertyDomNodeInterface document)))
         size2 <- (BasicArrayList.size ((jget (this).cssElementVector)))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
-            let cssElementDomNodeInterface = (javaCast (jio (BasicArrayList.get ((jget (this).cssElementVector)) index)) :: DomNodeInterface.DomNodeInterface)
+            cssElementDomNodeInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).cssElementVector)) index)) :: DomNodeInterface.DomNodeInterface))
             Control.Monad.void (Node.appendChild node (jio (DomNodeInterface.toXmlNode cssElementDomNodeInterface document)))
-        pure (node)
+        jpure (node)
 
 

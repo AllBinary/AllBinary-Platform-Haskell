@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GraphicsFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GraphicsFeature -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data GraphicsFeatureFactory = GraphicsFeatureFactory
     { header_ :: JavaHeader
@@ -59,6 +63,34 @@ instance Eq GraphicsFeatureFactory where
 instance JavaObjectClass GraphicsFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GraphicsFeatureFactory"
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "nONE" GraphicsFeatureFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "tRANSPARENT_IMAGE_CREATION" GraphicsFeatureFactory a where
+    jfieldOf object = object.tRANSPARENT_IMAGE_CREATION
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "iMAGE_GRAPHICS" GraphicsFeatureFactory a where
+    jfieldOf object = object.iMAGE_GRAPHICS
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "iMAGE_ROTATION_ON_THE_FLY" GraphicsFeatureFactory a where
+    jfieldOf object = object.iMAGE_ROTATION_ON_THE_FLY
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "iMAGE_TO_ARRAY_GRAPHICS" GraphicsFeatureFactory a where
+    jfieldOf object = object.iMAGE_TO_ARRAY_GRAPHICS
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "sPRITE_QUARTER_ROTATION_GRAPHICS" GraphicsFeatureFactory a where
+    jfieldOf object = object.sPRITE_QUARTER_ROTATION_GRAPHICS
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "sPRITE_FULL_GRAPHICS" GraphicsFeatureFactory a where
+    jfieldOf object = object.sPRITE_FULL_GRAPHICS
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "vECTOR_GRAPHICS" GraphicsFeatureFactory a where
+    jfieldOf object = object.vECTOR_GRAPHICS
+
+instance (a ~ (GraphicsFeature.GraphicsFeature)) => JavaFieldOf.JFieldOf "vECTOR_TO_IMAGE_GRAPHICS" GraphicsFeatureFactory a where
+    jfieldOf object = object.vECTOR_TO_IMAGE_GRAPHICS
 
 instance_ :: GraphicsFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -102,7 +134,7 @@ initFields_ this = do
 
 getInstance :: IO (GraphicsFeatureFactory)
 getInstance = do
-        pure (GraphicsFeatureFactory.instance_)
+        jpure (GraphicsFeatureFactory.instance_)
 
 new_ :: IO GraphicsFeatureFactory
 new_ = do

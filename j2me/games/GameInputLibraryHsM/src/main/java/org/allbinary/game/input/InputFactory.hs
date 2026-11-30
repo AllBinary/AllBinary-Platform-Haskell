@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data InputFactory = InputFactory
     { header_ :: JavaHeader
@@ -62,6 +66,28 @@ instance Eq InputFactory where
 instance JavaObjectClass InputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.InputFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_CODE_LABEL" InputFactory a where
+    jfieldOf object = object.kEY_CODE_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEVICE_ID_LABEL" InputFactory a where
+    jfieldOf object = object.dEVICE_ID_LABEL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX" InputFactory a where
+    jfieldOf object = object.mAX
+
+instance (a ~ (JavaArray (Input.Input))) => JavaFieldOf.JFieldOf "inputIntegerArray" InputFactory a where
+    jfieldOf object = object.inputIntegerArray
+
+instance (a ~ (Input.Input)) => JavaFieldOf.JFieldOf "nO_INPUT" InputFactory a where
+    jfieldOf object = object.nO_INPUT
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -105,7 +131,7 @@ getInstance = do
         when ((jget InputFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset InputFactory.instance_ (assignedValue)
-        pure ((javaCast (jget InputFactory.instance_) :: InputFactory))
+        jpure ((javaCast (jget InputFactory.instance_) :: InputFactory))
 
 new_ :: IO InputFactory
 new_ = do
@@ -116,7 +142,7 @@ new_ = do
 init_ :: InputFactory -> IO ()
 init_ this = do
         initFields_ this
-        let size = (jlength (jget (this).inputIntegerArray))
+        size <- jpure ((jlength (jget (this).inputIntegerArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).inputIntegerArray)) (index) ((jget (this).nO_INPUT))
         pure ()
@@ -149,6 +175,6 @@ getInstanceById_impl this id = do
         when ((jget id) > (jlength (jget (this).inputIntegerArray))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Warning id: "))) (jget id)))))) this (jget ((jget (this).commonStrings)).gET_INSTANCE))
             javaReturn ((jget (this).nO_INPUT))
-        pure ((jindex ((jget (this).inputIntegerArray)) ((jget id))))
+        jpure ((jindex ((jget (this).inputIntegerArray)) ((jget id))))
 
 

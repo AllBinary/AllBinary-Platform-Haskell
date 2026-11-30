@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.waypoint
 module CollidableWaypointBehavior (module CollidableWaypointBehavior, module CollidableRTSBehavior) where
 
-import CollidableRTSBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, isCollisionInterface, isCollisionInterface_super, isCollisionInterface_impl, collideInterface, collideInterface_super, collideInterface_impl)
+import CollidableRTSBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, isCollisionInterface, isCollisionInterface_super, isCollisionInterface_impl, collideInterface, collideInterface_super, collideInterface_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CollidableCompositeLayer -- org.allbinary.game.layer.Collidable
 import qualified CollidableRTSBehavior -- org.allbinary.game.layer.CollidableRTSBehavior
 import qualified CollidableInterfaceCompositeInterface -- org.allbinary.game.collision.CollidableInterfaceCompositeInterface
 
+default (Int, Int64, Double)
+
 data CollidableWaypointBehavior = CollidableWaypointBehavior
     { header_ :: JavaHeader
     , base :: CollidableRTSBehavior.CollidableRTSBehavior
@@ -53,6 +57,10 @@ instance Eq CollidableWaypointBehavior where
 instance JavaObjectClass CollidableWaypointBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.CollidableWaypointBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableRTSBehavior.CollidableRTSBehavior) a => JavaFieldOf.JFieldOf n CollidableWaypointBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO CollidableWaypointBehavior
 newRecord_ = do
@@ -92,7 +100,7 @@ isCollision_super object_ a1 a2 = (isCollision_impl (javaCast object_ :: Collida
 
 isCollision_impl :: CollidableWaypointBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableCompositeLayer.CollidableCompositeLayer -> IO (Bool)
 isCollision_impl this ownerLayer collisionLayer = do
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -115,7 +123,7 @@ isCollisionInterface_super object_ a1 a2 = (isCollisionInterface_impl (javaCast 
 
 isCollisionInterface_impl :: CollidableWaypointBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface -> IO (Bool)
 isCollisionInterface_impl this ownerLayer collidableInterface = do
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception

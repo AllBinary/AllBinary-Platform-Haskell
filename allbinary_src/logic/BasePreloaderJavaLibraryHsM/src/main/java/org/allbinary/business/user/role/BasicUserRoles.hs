@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BasicUserRoles where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified BasicUserRole -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data BasicUserRoles = BasicUserRoles
     { header_ :: JavaHeader
     , roleVector :: IORef (BasicArrayList.BasicArrayList)
@@ -52,6 +56,10 @@ instance Eq BasicUserRoles where
 instance JavaObjectClass BasicUserRoles where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.BasicUserRoles"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "roleVector" BasicUserRoles a where
+    jfieldOf object = object.roleVector
 
 instance_ :: BasicUserRoles
 {-# NOINLINE instance_ #-}
@@ -91,7 +99,7 @@ init_ this = do
 
 getInstance :: IO (BasicUserRoles)
 getInstance = do
-        pure (BasicUserRoles.instance_)
+        jpure (BasicUserRoles.instance_)
 
 
 -- throws Exception
@@ -107,7 +115,7 @@ getRole_impl this role = do
         roleVector <- (BasicUserRoles.getAll this)
         size <- (BasicArrayList.size roleVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let userRole = (javaCast (jio (BasicArrayList.get roleVector index)) :: BasicUserRole.BasicUserRole)
+            userRole <- jpure ((javaCast (jio (BasicArrayList.get roleVector index)) :: BasicUserRole.BasicUserRole))
             when ((Prelude.fromEnum (Prelude.compare role (jio (BasicUserRole.toString userRole))) - 1) == 0) $ do
                 javaReturn (userRole)
         javaThrow ((JavaException "Exception" "Unable to get role - Unknown Role"))
@@ -121,6 +129,6 @@ getAll_super object_ = (getAll_impl (javaCast object_ :: BasicUserRoles))
 
 getAll_impl :: BasicUserRoles -> IO (BasicArrayList.BasicArrayList)
 getAll_impl this = do
-        pure ((jget (this).roleVector))
+        jpure ((jget (this).roleVector))
 
 

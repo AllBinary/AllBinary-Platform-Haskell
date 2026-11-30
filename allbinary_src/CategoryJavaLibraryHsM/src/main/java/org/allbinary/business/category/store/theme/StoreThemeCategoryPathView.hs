@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.category.store.theme
 module StoreThemeCategoryPathView (module StoreThemeCategoryPathView, module CategoryView) where
 
-import CategoryView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, toXmlNode, toXmlNode_super, toXmlNode_impl)
+import CategoryView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, toXmlNode, toXmlNode_super, toXmlNode_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified ThemeValidation -- org.allbinary.logic.visual.theme.ThemeValida
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data StoreThemeCategoryPathView = StoreThemeCategoryPathView
     { header_ :: JavaHeader
@@ -61,6 +65,10 @@ instance Eq StoreThemeCategoryPathView where
 instance JavaObjectClass StoreThemeCategoryPathView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.store.theme.StoreThemeCategoryPathView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CategoryView.CategoryView) a => JavaFieldOf.JFieldOf n StoreThemeCategoryPathView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO StoreThemeCategoryPathView
 newRecord_ = do
@@ -100,13 +108,13 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: StoreThemeCate
 toXmlNode_impl :: StoreThemeCategoryPathView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (CategoryView.toXmlNode_super this.base document)
-        let storeThemeCategoryInterface = (javaCast (jio (CategoryView.getCategoryInterface this)) :: StoreThemeCategoryInterface.StoreThemeCategoryInterface)
+        storeThemeCategoryInterface <- jpure ((javaCast (jio (CategoryView.getCategoryInterface this)) :: StoreThemeCategoryInterface.StoreThemeCategoryInterface))
         themeArray <- (BasicArrayList.toArray ((jio (StoreThemeCategoryInterface.getThemes storeThemeCategoryInterface))))
-        let size = (jlength themeArray)
+        size <- jpure ((jlength themeArray))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let themeValidation = (javaCast (jindex themeArray (i)) :: ThemeValidation.ThemeValidation)
-            let domNodeInterface = (javaCast (jio (ThemePropertiesView.new_1 (javaCast themeValidation :: ThemeInterface.ThemeInterface))) :: DomNodeInterface.DomNodeInterface)
+            themeValidation <- jpure ((javaCast (jindex themeArray (i)) :: ThemeValidation.ThemeValidation))
+            domNodeInterface <- jpure ((javaCast (jio (ThemePropertiesView.new_1 (javaCast themeValidation :: ThemeInterface.ThemeInterface))) :: DomNodeInterface.DomNodeInterface))
             Control.Monad.void (Node.appendChild node (jio (DomNodeInterface.toXmlNode domNodeInterface document)))
-        pure (node)
+        jpure (node)
 
 

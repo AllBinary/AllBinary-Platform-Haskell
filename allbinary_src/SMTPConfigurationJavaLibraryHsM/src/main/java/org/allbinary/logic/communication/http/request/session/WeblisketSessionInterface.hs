@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WeblisketSessionInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified OrderInterface -- org.allbinary.business.user.commerce.inventory.order.OrderInterface
 import qualified UserRole -- org.allbinary.business.user.role.UserRole
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data WeblisketSessionInterface = WeblisketSessionInterface
@@ -51,6 +55,7 @@ instance Eq WeblisketSessionInterface where
 instance JavaObjectClass WeblisketSessionInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.session.WeblisketSessionInterface"
 
 fromHeader_ :: JavaHeader -> WeblisketSessionInterface
 fromHeader_ header = WeblisketSessionInterface header
@@ -225,24 +230,32 @@ setAttempts_impl :: WeblisketSessionInterface -> Int -> IO (())
 setAttempts_impl this value = javaAbstractMethod "setAttempts"
 
 
-setAuthenticated :: (JavaObjectClass this_) => this_ -> IO (())
-setAuthenticated object_ = jmethod object_ "setAuthenticated" (\() -> (setAuthenticated_impl (javaCast object_ :: WeblisketSessionInterface))) ()
+setAuthenticated_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+setAuthenticated_j0 object_ = jmethod object_ "setAuthenticated" (\() -> (setAuthenticated_j0_impl (javaCast object_ :: WeblisketSessionInterface))) ()
 
-setAuthenticated_super :: (JavaObjectClass this_) => this_ -> IO (())
-setAuthenticated_super object_ = (setAuthenticated_impl (javaCast object_ :: WeblisketSessionInterface))
+setAuthenticated_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+setAuthenticated_j0_super object_ = (setAuthenticated_j0_impl (javaCast object_ :: WeblisketSessionInterface))
 
-setAuthenticated_impl :: WeblisketSessionInterface -> IO (())
-setAuthenticated_impl this = javaAbstractMethod "setAuthenticated"
+setAuthenticated_j0_impl :: WeblisketSessionInterface -> IO (())
+setAuthenticated_j0_impl this = javaAbstractMethod "setAuthenticated"
 
 
-setAuthenticated_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
-setAuthenticated_1 object_ a1 = jmethod object_ "setAuthenticated_1" (\() -> (setAuthenticated_1_impl (javaCast object_ :: WeblisketSessionInterface))) () a1
+setAuthenticated_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
+setAuthenticated_j1 object_ a1 = jmethod object_ "setAuthenticated_1" (\() -> (setAuthenticated_j1_impl (javaCast object_ :: WeblisketSessionInterface))) () a1
 
-setAuthenticated_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
-setAuthenticated_1_super object_ a1 = (setAuthenticated_1_impl (javaCast object_ :: WeblisketSessionInterface)) a1
+setAuthenticated_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
+setAuthenticated_j1_super object_ a1 = (setAuthenticated_j1_impl (javaCast object_ :: WeblisketSessionInterface)) a1
 
-setAuthenticated_1_impl :: WeblisketSessionInterface -> Bool -> IO (())
-setAuthenticated_1_impl this value = javaAbstractMethod "setAuthenticated"
+setAuthenticated_j1_impl :: WeblisketSessionInterface -> Bool -> IO (())
+setAuthenticated_j1_impl this value = javaAbstractMethod "setAuthenticated"
+
+-- The Java overloads of setAuthenticated by their parameter count
+class JArity_WeblisketSessionInterface_setAuthenticated f_ where
+    setAuthenticated :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_WeblisketSessionInterface_setAuthenticated (this_ -> IO r_) where
+    setAuthenticated = setAuthenticated_j0
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (())) => JArity_WeblisketSessionInterface_setAuthenticated (this_ -> a1 -> IO r_) where
+    setAuthenticated = setAuthenticated_j1
 
 
 setPassword :: (JavaObjectClass this_) => this_ -> String -> IO (())

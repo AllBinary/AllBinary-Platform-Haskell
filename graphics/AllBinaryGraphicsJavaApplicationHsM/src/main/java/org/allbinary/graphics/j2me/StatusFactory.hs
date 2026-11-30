@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StatusFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified MyFrame -- same package or java.lang
 import qualified JLabel -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data StatusFactory = StatusFactory
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq StatusFactory where
 instance JavaObjectClass StatusFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.StatusFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StatusFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sETSTATUS" StatusFactory a where
+    jfieldOf object = object.sETSTATUS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATUS_LABEL" StatusFactory a where
+    jfieldOf object = object.sTATUS_LABEL
 
 instance_ :: StatusFactory
 {-# NOINLINE instance_ #-}
@@ -97,7 +111,7 @@ init_ this = do
 
 getInstance :: IO (StatusFactory)
 getInstance = do
-        pure (StatusFactory.instance_)
+        jpure (StatusFactory.instance_)
 
 
 setStatusNoLog :: (JavaObjectClass this_) => this_ -> String -> IO (())

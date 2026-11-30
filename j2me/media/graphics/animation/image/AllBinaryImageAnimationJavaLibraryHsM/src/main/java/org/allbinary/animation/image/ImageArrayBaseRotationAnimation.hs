@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageArrayBaseRotationAnimation (module ImageArrayBaseRotationAnimation, module RotationAnimation) where
 
-import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, setAlpha, setAlpha_super, setAlpha_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, setFrame, setFrame_super, setFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, setImageArray, setImageArray_super, setImageArray_impl, paintXY, paintXY_super, paintXY_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, imageModifierUtil, originalImageArray, imageArray, currentImage, totalFrames, anchor)
+import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, setAlpha, setAlpha_super, setAlpha_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, setFrame, setFrame_super, setFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, setImageArray, setImageArray_super, setImageArray_impl, paintXY, paintXY_super, paintXY_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, imageModifierUtil, originalImageArray, imageArray, currentImage, totalFrames, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified ImageModifierUtil -- org.allbinary.media.image.ImageModifierUtil
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 
+default (Int, Int64, Double)
+
 data ImageArrayBaseRotationAnimation = ImageArrayBaseRotationAnimation
     { header_ :: JavaHeader
     , base :: RotationAnimation.RotationAnimation
@@ -70,6 +74,28 @@ instance Eq ImageArrayBaseRotationAnimation where
 instance JavaObjectClass ImageArrayBaseRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArrayBaseRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RotationAnimation.RotationAnimation) a => JavaFieldOf.JFieldOf n ImageArrayBaseRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ImageModifierUtil.ImageModifierUtil)) => JavaFieldOf.JFieldOf "imageModifierUtil" ImageArrayBaseRotationAnimation a where
+    jfieldOf object = object.imageModifierUtil
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "originalImageArray" ImageArrayBaseRotationAnimation a where
+    jfieldOf object = object.originalImageArray
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "imageArray" ImageArrayBaseRotationAnimation a where
+    jfieldOf object = object.imageArray
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "currentImage" ImageArrayBaseRotationAnimation a where
+    jfieldOf object = object.currentImage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalFrames" ImageArrayBaseRotationAnimation a where
+    jfieldOf object = object.totalFrames
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageArrayBaseRotationAnimation a where
+    jfieldOf object = object.anchor
 
 newRecord_ :: IO ImageArrayBaseRotationAnimation
 newRecord_ = do
@@ -99,10 +125,7 @@ newRecord_ = do
 initFields_ :: ImageArrayBaseRotationAnimation -> IO ()
 initFields_ this = do
     jset this.imageModifierUtil =<< (ImageModifierUtil.getInstanceOrCreate)
-    jset this.originalImageArray (javaNull)
     jset this.imageArray (NullImage.nULL_IMAGE_ARRAY)
-    jset this.currentImage (javaNull)
-    jset this.totalFrames (0)
     jset this.anchor ((jget Anchor.tOP_LEFT))
     pure ()
 
@@ -114,12 +137,12 @@ new_3 originalImageArray angleInfo animationBehavior = do
 
 init_3 :: ImageArrayBaseRotationAnimation -> JavaArray (Image.Image) -> AngleInfo.AngleInfo -> AnimationBehavior.AnimationBehavior -> IO ()
 init_3 this originalImageArray angleInfo animationBehavior = do
-        RotationAnimation.init_3 this.base (angleInfo) (jio (CircularIndexUtil.createInstance (360 `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo angleInfo))))))))) (animationBehavior)
+        RotationAnimation.init_3 this.base (angleInfo) (jio (CircularIndexUtil.createInstance (360 `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo angleInfo))))) :: Int)))) (animationBehavior)
         initFields_ this
         pure () -- super(...) is in the record above
         jset (this).originalImageArray (originalImageArray)
         Control.Monad.void (ImageArrayBaseRotationAnimation.setImageArray this (jio (ImageModifierUtil.getImageArray ((jget (this).imageModifierUtil)) originalImageArray)))
-        jset (this).currentImage ((jindex ((jget (this).imageArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil)))))))
+        jset (this).currentImage ((jindex ((jget (this).imageArray)) ((jio (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))))))
         pure ()
 
 
@@ -143,11 +166,11 @@ setAlpha_super object_ a1 = (setAlpha_impl (javaCast object_ :: ImageArrayBaseRo
 
 setAlpha_impl :: ImageArrayBaseRotationAnimation -> Int -> IO (())
 setAlpha_impl this alpha = do
-        when ((jget (this).base.base.base.alphaP) /= alpha) $ do
+        when ((jget (JavaFieldOf.jfieldOf @"alphaP" (this))) /= alpha) $ do
             Control.Monad.void (RotationAnimation.setAlpha_super this.base alpha)
             Control.Monad.void (ImageModifierUtil.reset ((jget (this).imageModifierUtil)))
-            index <- (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil)))
-            Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (this).base.base.base.alphaP))
+            index <- (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
+            Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
         pure ()
 
 
@@ -160,8 +183,8 @@ nextRotation_super object_ = (nextRotation_impl (javaCast object_ :: ImageArrayB
 nextRotation_impl :: ImageArrayBaseRotationAnimation -> IO (())
 nextRotation_impl this = do
         Control.Monad.void (RotationAnimation.nextRotation_super this.base)
-        index <- (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil)))
-        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (this).base.base.base.alphaP))
+        index <- (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
+        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
         jset (this).currentImage ((jindex ((jget (this).imageArray)) (index)))
         pure ()
 
@@ -175,8 +198,8 @@ previousRotation_super object_ = (previousRotation_impl (javaCast object_ :: Ima
 previousRotation_impl :: ImageArrayBaseRotationAnimation -> IO (())
 previousRotation_impl this = do
         Control.Monad.void (RotationAnimation.previousRotation_super this.base)
-        index <- (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil)))
-        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (this).base.base.base.alphaP))
+        index <- (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
+        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
         jset (this).currentImage ((jindex ((jget (this).imageArray)) (index)))
         pure ()
 
@@ -190,8 +213,8 @@ setFrame_super object_ a1 = (setFrame_impl (javaCast object_ :: ImageArrayBaseRo
 setFrame_impl :: ImageArrayBaseRotationAnimation -> Int -> IO (())
 setFrame_impl this index2 = do
         Control.Monad.void (RotationAnimation.setFrame_super this.base index2)
-        index <- (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil)))
-        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (this).base.base.base.alphaP))
+        index <- (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
+        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jindex ((jget (this).originalImageArray)) (index)) (jindex ((jget (this).imageArray)) (index)) index (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
         jset (this).currentImage ((jindex ((jget (this).imageArray)) (index)))
         pure ()
 
@@ -229,7 +252,7 @@ setImageArray_impl this imageArray = do
         jset (this).imageArray (imageArray)
         jset (this).totalFrames ((jlength imageArray))
         assignedValue <- (CircularIndexUtil.createInstance (jget (this).totalFrames))
-        jset (this).base.circularIndexUtil (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)) (assignedValue)
         pure ()
 
 
@@ -255,10 +278,10 @@ close_super object_ = (close_impl (javaCast object_ :: ImageArrayBaseRotationAni
 close_impl :: ImageArrayBaseRotationAnimation -> IO (())
 close_impl this = do
         disposalUtil <- (DisposalUtil.getInstance)
-        let size2 = (jlength (jget (this).imageArray))
+        size2 <- jpure ((jlength (jget (this).imageArray)))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).imageArray)) (index)))
-        let size = (jlength (jget (this).originalImageArray))
+        size <- jpure ((jlength (jget (this).originalImageArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).originalImageArray)) (index)))
         Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jget (this).currentImage))
@@ -275,10 +298,10 @@ finalize_super object_ = (finalize_impl (javaCast object_ :: ImageArrayBaseRotat
 finalize_impl :: ImageArrayBaseRotationAnimation -> IO (())
 finalize_impl this = do
         disposalUtil <- (DisposalUtil.getInstance)
-        let size2 = (jlength (jget (this).imageArray))
+        size2 <- jpure ((jlength (jget (this).imageArray)))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).imageArray)) (index)))
-        let size = (jlength (jget (this).originalImageArray))
+        size <- jpure ((jlength (jget (this).originalImageArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jindex ((jget (this).originalImageArray)) (index)))
         Control.Monad.void (DisposalUtil.disposeImage disposalUtil (jget (this).currentImage))

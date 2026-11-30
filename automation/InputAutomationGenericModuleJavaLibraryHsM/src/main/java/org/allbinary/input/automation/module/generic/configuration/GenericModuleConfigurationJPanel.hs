@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.generic.configuration
 module GenericModuleConfigurationJPanel (module GenericModuleConfigurationJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initComponents, initComponents_super, initComponents_impl, savedCaptureJRadioButtonActionPerformed, savedCaptureJRadioButtonActionPerformed_super, savedCaptureJRadioButtonActionPerformed_impl, screenCaptureJRadioButtonActionPerformed, screenCaptureJRadioButtonActionPerformed_super, screenCaptureJRadioButtonActionPerformed_impl, captureMotionAnalysisJCheckBoxActionPerformed, captureMotionAnalysisJCheckBoxActionPerformed_super, captureMotionAnalysisJCheckBoxActionPerformed_impl, captureComparisonJCheckBoxActionPerformed, captureComparisonJCheckBoxActionPerformed_super, captureComparisonJCheckBoxActionPerformed_impl, updateProfileUI, updateProfileUI_super, updateProfileUI_impl, selectFirstElement, selectFirstElement_super, selectFirstElement_impl, updateProfileOptions, updateProfileOptions_super, updateProfileOptions_impl, getBlankGenericProfileActionsJPanel, getBlankGenericProfileActionsJPanel_super, getBlankGenericProfileActionsJPanel_impl, setBlankGenericProfileActionsJPanel, setBlankGenericProfileActionsJPanel_super, setBlankGenericProfileActionsJPanel_impl, getGenericProfiles, getGenericProfiles_super, getGenericProfiles_impl, setGenericProfiles, setGenericProfiles_super, setGenericProfiles_impl, getSelectedGenericProfile, getSelectedGenericProfile_super, getSelectedGenericProfile_impl, setSelectedGenericProfile, setSelectedGenericProfile_super, setSelectedGenericProfile_impl, genericProfilesJListValueChanged, genericProfilesJListValueChanged_super, genericProfilesJListValueChanged_impl, deleteProfileJButtonActionPerformed, deleteProfileJButtonActionPerformed_super, deleteProfileJButtonActionPerformed_impl, okNewProfileJButtonActionPerformed, okNewProfileJButtonActionPerformed_super, okNewProfileJButtonActionPerformed_impl, newProfileJButtonActionPerformed, newProfileJButtonActionPerformed_super, newProfileJButtonActionPerformed_impl, logUtil, stringUtil, commonStrings, genericProfiles, selectedGenericProfile, blankGenericProfileActionsJPanel, buttonGroup2, captureComparisonJCheckBox, captureMotionAnalysisJCheckBox, deleteProfileJButton, genericJTabbedPane, genericProfilesJList, genericProfilesJPanel, genericProfilesJScrollPane, jLabel1, jLabel2, jLabel3, jPanel1, newProfileJButton, newProfileJDialog, newProfileNameJLabel, newProfileNameJTextField, okNewProfileJButton, savedCaptureJRadioButton, screenCaptureJRadioButton)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initComponents, initComponents_super, initComponents_impl, savedCaptureJRadioButtonActionPerformed, savedCaptureJRadioButtonActionPerformed_super, savedCaptureJRadioButtonActionPerformed_impl, screenCaptureJRadioButtonActionPerformed, screenCaptureJRadioButtonActionPerformed_super, screenCaptureJRadioButtonActionPerformed_impl, captureMotionAnalysisJCheckBoxActionPerformed, captureMotionAnalysisJCheckBoxActionPerformed_super, captureMotionAnalysisJCheckBoxActionPerformed_impl, captureComparisonJCheckBoxActionPerformed, captureComparisonJCheckBoxActionPerformed_super, captureComparisonJCheckBoxActionPerformed_impl, updateProfileUI, updateProfileUI_super, updateProfileUI_impl, selectFirstElement, selectFirstElement_super, selectFirstElement_impl, updateProfileOptions, updateProfileOptions_super, updateProfileOptions_impl, getBlankGenericProfileActionsJPanel, getBlankGenericProfileActionsJPanel_super, getBlankGenericProfileActionsJPanel_impl, setBlankGenericProfileActionsJPanel, setBlankGenericProfileActionsJPanel_super, setBlankGenericProfileActionsJPanel_impl, getGenericProfiles, getGenericProfiles_super, getGenericProfiles_impl, setGenericProfiles, setGenericProfiles_super, setGenericProfiles_impl, getSelectedGenericProfile, getSelectedGenericProfile_super, getSelectedGenericProfile_impl, setSelectedGenericProfile, setSelectedGenericProfile_super, setSelectedGenericProfile_impl, genericProfilesJListValueChanged, genericProfilesJListValueChanged_super, genericProfilesJListValueChanged_impl, deleteProfileJButtonActionPerformed, deleteProfileJButtonActionPerformed_super, deleteProfileJButtonActionPerformed_impl, okNewProfileJButtonActionPerformed, okNewProfileJButtonActionPerformed_super, okNewProfileJButtonActionPerformed_impl, newProfileJButtonActionPerformed, newProfileJButtonActionPerformed_super, newProfileJButtonActionPerformed_impl, logUtil, stringUtil, commonStrings, genericProfiles, selectedGenericProfile, blankGenericProfileActionsJPanel, buttonGroup2, captureComparisonJCheckBox, captureMotionAnalysisJCheckBox, deleteProfileJButton, genericJTabbedPane, genericProfilesJList, genericProfilesJPanel, genericProfilesJScrollPane, jLabel1, jLabel2, jLabel3, jPanel1, newProfileJButton, newProfileJDialog, newProfileNameJLabel, newProfileNameJTextField, okNewProfileJButton, savedCaptureJRadioButton, screenCaptureJRadioButton)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,26 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified JDialog -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified ButtonGroup -- same package or java.lang
-import qualified JTabbedPane -- same package or java.lang
-import qualified JScrollPane -- same package or java.lang
-import qualified JList -- same package or java.lang
-import qualified JRadioButton -- same package or java.lang
-import qualified JCheckBox -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
-import qualified ListSelectionListener -- same package or java.lang
-import qualified ListSelectionEvent -- same package or java.lang
-import qualified Insets -- same package or java.lang
 import qualified Any -- same package or java.lang
-import qualified JPanel -- same package or java.lang
 import qualified DefaultListModelHelper -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -63,8 +46,30 @@ import qualified GenericProfileActionsJPanel -- org.allbinary.input.automation.m
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
-import qualified JPanel
+import qualified Dimension -- java.awt.Dimension
+import qualified GridLayout -- java.awt.GridLayout
+import qualified Insets -- java.awt.Insets
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified BorderFactory -- javax.swing.BorderFactory
+import qualified ButtonGroup -- javax.swing.ButtonGroup
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JCheckBox -- javax.swing.JCheckBox
+import qualified JDialog -- javax.swing.JDialog
+import qualified JLabel -- javax.swing.JLabel
+import qualified JList -- javax.swing.JList
+import qualified JPanel -- javax.swing.JPanel
+import qualified JRadioButton -- javax.swing.JRadioButton
+import qualified JScrollPane -- javax.swing.JScrollPane
+import qualified JTabbedPane -- javax.swing.JTabbedPane
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+import qualified ListSelectionEvent -- javax.swing.event.ListSelectionEvent
+import qualified ListSelectionListener -- javax.swing.event.ListSelectionListener
 import qualified GenericModuleConfigurationInterface
+
+default (Int, Int64, Double)
 
 -- implements GenericModuleConfigurationInterface
 data GenericModuleConfigurationJPanel = GenericModuleConfigurationJPanel
@@ -109,6 +114,85 @@ instance Eq GenericModuleConfigurationJPanel where
 instance JavaObjectClass GenericModuleConfigurationJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.GenericModuleConfigurationJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n GenericModuleConfigurationJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GenericProfiles.GenericProfiles)) => JavaFieldOf.JFieldOf "genericProfiles" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.genericProfiles
+
+instance (a ~ (GenericProfile.GenericProfile)) => JavaFieldOf.JFieldOf "selectedGenericProfile" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.selectedGenericProfile
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "blankGenericProfileActionsJPanel" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.blankGenericProfileActionsJPanel
+
+instance (a ~ (ButtonGroup.ButtonGroup)) => JavaFieldOf.JFieldOf "buttonGroup2" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.buttonGroup2
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "captureComparisonJCheckBox" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.captureComparisonJCheckBox
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "captureMotionAnalysisJCheckBox" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.captureMotionAnalysisJCheckBox
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "deleteProfileJButton" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.deleteProfileJButton
+
+instance (a ~ (JTabbedPane.JTabbedPane)) => JavaFieldOf.JFieldOf "genericJTabbedPane" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.genericJTabbedPane
+
+instance (a ~ (JList.JList)) => JavaFieldOf.JFieldOf "genericProfilesJList" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.genericProfilesJList
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "genericProfilesJPanel" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.genericProfilesJPanel
+
+instance (a ~ (JScrollPane.JScrollPane)) => JavaFieldOf.JFieldOf "genericProfilesJScrollPane" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.genericProfilesJScrollPane
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel2" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.jLabel2
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel3" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.jLabel3
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel1" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.jPanel1
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "newProfileJButton" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.newProfileJButton
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "newProfileJDialog" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.newProfileJDialog
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "newProfileNameJLabel" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.newProfileNameJLabel
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "newProfileNameJTextField" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.newProfileNameJTextField
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okNewProfileJButton" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.okNewProfileJButton
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "savedCaptureJRadioButton" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.savedCaptureJRadioButton
+
+instance (a ~ (JRadioButton.JRadioButton)) => JavaFieldOf.JFieldOf "screenCaptureJRadioButton" GenericModuleConfigurationJPanel a where
+    jfieldOf object = object.screenCaptureJRadioButton
 
 newRecord_ :: IO GenericModuleConfigurationJPanel
 newRecord_ = do
@@ -167,28 +251,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.stringUtil =<< (StringUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.genericProfiles (javaNull)
-    jset this.selectedGenericProfile (javaNull)
-    jset this.blankGenericProfileActionsJPanel (javaNull)
-    jset this.buttonGroup2 (javaNull)
-    jset this.captureComparisonJCheckBox (javaNull)
-    jset this.captureMotionAnalysisJCheckBox (javaNull)
-    jset this.deleteProfileJButton (javaNull)
-    jset this.genericJTabbedPane (javaNull)
-    jset this.genericProfilesJList (javaNull)
-    jset this.genericProfilesJPanel (javaNull)
-    jset this.genericProfilesJScrollPane (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.jLabel2 (javaNull)
-    jset this.jLabel3 (javaNull)
-    jset this.jPanel1 (javaNull)
-    jset this.newProfileJButton (javaNull)
-    jset this.newProfileJDialog (javaNull)
-    jset this.newProfileNameJLabel (javaNull)
-    jset this.newProfileNameJTextField (javaNull)
-    jset this.okNewProfileJButton (javaNull)
-    jset this.savedCaptureJRadioButton (javaNull)
-    jset this.screenCaptureJRadioButton (javaNull)
     pure ()
 
 new_ :: IO GenericModuleConfigurationJPanel
@@ -262,8 +324,8 @@ initComponents_impl this = do
         Control.Monad.void (JLabel.setText ((jget (this).newProfileNameJLabel)) "New Profile Name")
         newProfileJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).newProfileJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).newProfileJDialog))))) newProfileJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup newProfileJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup newProfileJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup newProfileJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 80 80 80))) (jget this.newProfileNameJLabel)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 30 30 30))) (jget this.newProfileNameJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 180 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 100 100 100))) (jget this.okNewProfileJButton)))))))) 35 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup newProfileJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup newProfileJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 10 10 10))) (jget this.newProfileNameJLabel)))) 16 16 16))) (jget this.newProfileNameJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) 20 20 20))) (jget this.okNewProfileJButton))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup newProfileJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup newProfileJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup newProfileJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 80 80 80))) (jget this.newProfileNameJLabel)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 30 30 30))) (jget this.newProfileNameJTextField) (GroupLayout.pREFERRED_SIZE) 180 (GroupLayout.pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 100 100 100))) (jget this.okNewProfileJButton)))))))) 35 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup newProfileJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup newProfileJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup newProfileJDialogLayout))) 10 10 10))) (jget this.newProfileNameJLabel)))) 16 16 16))) (jget this.newProfileNameJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) 20 20 20))) (jget this.okNewProfileJButton))))))
         Control.Monad.void (JPanel.setLayout this (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (JPanel.setMinimumSize this (jio (Dimension.new_2 400 300)))
         Control.Monad.void (JPanel.setPreferredSize this (jio (Dimension.new_2 700 700)))
@@ -282,41 +344,41 @@ initComponents_impl this = do
         Control.Monad.void (JPanel.setPreferredSize ((jget (this).jPanel1)) (jio (Dimension.new_2 1000 100)))
         Control.Monad.void (JRadioButton.setText ((jget (this).screenCaptureJRadioButton)) "Screen Captures")
         Control.Monad.void (JRadioButton.setToolTipText ((jget (this).screenCaptureJRadioButton)) "Records the screen into memory for logical processing")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).screenCaptureJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).screenCaptureJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).screenCaptureJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).screenCaptureJRadioButton)) (jio (ActionListener.new_ >>= anonymousGenericModuleConfigurationJPanel4_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel1)) "Profile Options")
         Control.Monad.void (JLabel.setText ((jget (this).jLabel2)) "Process From:")
         Control.Monad.void (JRadioButton.setText ((jget (this).savedCaptureJRadioButton)) "Saved Images")
         Control.Monad.void (JRadioButton.setToolTipText ((jget (this).savedCaptureJRadioButton)) "Loads images from files for logical processing.  Usually for debugging your profile actions")
-        Control.Monad.void (JRadioButton.setBorder ((jget (this).savedCaptureJRadioButton)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JRadioButton.setBorder ((jget (this).savedCaptureJRadioButton)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JRadioButton.setMargin ((jget (this).savedCaptureJRadioButton)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JRadioButton.addActionListener ((jget (this).savedCaptureJRadioButton)) (jio (ActionListener.new_ >>= anonymousGenericModuleConfigurationJPanel5_ this)))
         Control.Monad.void (JCheckBox.setText ((jget (this).captureMotionAnalysisJCheckBox)) "Motion Analysis")
         Control.Monad.void (JCheckBox.setToolTipText ((jget (this).captureMotionAnalysisJCheckBox)) "Uses image comparison and contraints to locate moving objects")
-        Control.Monad.void (JCheckBox.setBorder ((jget (this).captureMotionAnalysisJCheckBox)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JCheckBox.setBorder ((jget (this).captureMotionAnalysisJCheckBox)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JCheckBox.setMargin ((jget (this).captureMotionAnalysisJCheckBox)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JCheckBox.addActionListener ((jget (this).captureMotionAnalysisJCheckBox)) (jio (ActionListener.new_ >>= anonymousGenericModuleConfigurationJPanel6_ this)))
         Control.Monad.void (JCheckBox.setText ((jget (this).captureComparisonJCheckBox)) "Comparison")
         Control.Monad.void (JCheckBox.setToolTipText ((jget (this).captureComparisonJCheckBox)) "Compares the last two input images for multi image logic")
-        Control.Monad.void (JCheckBox.setBorder ((jget (this).captureComparisonJCheckBox)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JCheckBox.setBorder ((jget (this).captureComparisonJCheckBox)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JCheckBox.setMargin ((jget (this).captureComparisonJCheckBox)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JCheckBox.addActionListener ((jget (this).captureComparisonJCheckBox)) (jio (ActionListener.new_ >>= anonymousGenericModuleConfigurationJPanel7_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel3)) "Image Processing:")
         Control.Monad.void (JLabel.setToolTipText ((jget (this).jLabel3)) "Turns on/off various extended image processing")
         jPanel1Layout <- (GroupLayout.new_1 (jget (this).jPanel1))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel1)) jPanel1Layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel1Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup jPanel1Layout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.screenCaptureJRadioButton)))) (jget this.jLabel1)))) (jget this.jLabel2)))) (jget this.savedCaptureJRadioButton)))) (jget this.captureMotionAnalysisJCheckBox)))) (jget this.captureComparisonJCheckBox)))) (jget this.jLabel3)))))) 22 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup jPanel1Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup jPanel1Layout))) (jget this.jLabel1)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel2)))) 7 7 7))) (jget this.screenCaptureJRadioButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.savedCaptureJRadioButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel3)))) 7 7 7))) (jget this.captureComparisonJCheckBox)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.captureMotionAnalysisJCheckBox)))) 106 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel1Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup jPanel1Layout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget (GroupLayout.alignment).lEADING)))) (jget this.screenCaptureJRadioButton)))) (jget this.jLabel1)))) (jget this.jLabel2)))) (jget this.savedCaptureJRadioButton)))) (jget this.captureMotionAnalysisJCheckBox)))) (jget this.captureComparisonJCheckBox)))) (jget this.jLabel3)))))) 22 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup jPanel1Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup jPanel1Layout))) (jget this.jLabel1)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel2)))) 7 7 7))) (jget this.screenCaptureJRadioButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.savedCaptureJRadioButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel3)))) 7 7 7))) (jget this.captureComparisonJCheckBox)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.captureMotionAnalysisJCheckBox)))) 106 (Prelude.maxBound :: Int16))))))
         genericProfilesJPanelLayout <- (GroupLayout.new_1 (jget (this).genericProfilesJPanel))
         Control.Monad.void (JPanel.setLayout ((jget (this).genericProfilesJPanel)) genericProfilesJPanelLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup genericProfilesJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jget this.newProfileJButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.deleteProfileJButton)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jget this.genericProfilesJScrollPane) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jPanel1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 119 (Prelude.maxBound :: Int16)))))))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup genericProfilesJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.newProfileJButton)))) (jget this.deleteProfileJButton)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.jPanel1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 246 (Prelude.maxBound :: Int16)))) (jget this.genericProfilesJScrollPane) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 246 (Prelude.maxBound :: Int16))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup genericProfilesJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jget this.newProfileJButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.deleteProfileJButton)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jget this.genericProfilesJScrollPane) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) 119 (Prelude.maxBound :: Int16)))))))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup genericProfilesJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup genericProfilesJPanelLayout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget (GroupLayout.alignment).bASELINE)))) (jget this.newProfileJButton)))) (jget this.deleteProfileJButton)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup genericProfilesJPanelLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) 246 (Prelude.maxBound :: Int16)))) (jget this.genericProfilesJScrollPane) (GroupLayout.dEFAULT_SIZE) 246 (Prelude.maxBound :: Int16))))))))
         Control.Monad.void (JTabbedPane.addTab ((jget (this).genericJTabbedPane)) "Profiles" (jget this.genericProfilesJPanel))
         blankGenericProfileActionsJPanelLayout <- (GroupLayout.new_1 (jget (this).blankGenericProfileActionsJPanel))
         Control.Monad.void (JPanel.setLayout ((jget (this).blankGenericProfileActionsJPanel)) blankGenericProfileActionsJPanelLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup blankGenericProfileActionsJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankGenericProfileActionsJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 395 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup blankGenericProfileActionsJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankGenericProfileActionsJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 275 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup blankGenericProfileActionsJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankGenericProfileActionsJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 395 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup blankGenericProfileActionsJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup blankGenericProfileActionsJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 275 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JTabbedPane.addTab ((jget (this).genericJTabbedPane)) "Actions" (jget this.blankGenericProfileActionsJPanel))
         Control.Monad.void (JPanel.add this (jget (this).genericJTabbedPane))
         pure ()
@@ -330,7 +392,7 @@ savedCaptureJRadioButtonActionPerformed_super object_ a1 = (savedCaptureJRadioBu
 
 savedCaptureJRadioButtonActionPerformed_impl :: GenericModuleConfigurationJPanel -> ActionEvent.ActionEvent -> IO (())
 savedCaptureJRadioButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "savedCaptureJRadioButtonActionPerformed" e)
             ) $ do
             when (jio (JRadioButton.isSelected ((jget (this).savedCaptureJRadioButton)))) $ do
@@ -350,7 +412,7 @@ screenCaptureJRadioButtonActionPerformed_super object_ a1 = (screenCaptureJRadio
 
 screenCaptureJRadioButtonActionPerformed_impl :: GenericModuleConfigurationJPanel -> ActionEvent.ActionEvent -> IO (())
 screenCaptureJRadioButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "screenCaptureJRadioButtonActionPerformed" e)
             ) $ do
             when (jio (JRadioButton.isSelected ((jget (this).screenCaptureJRadioButton)))) $ do
@@ -370,7 +432,7 @@ captureMotionAnalysisJCheckBoxActionPerformed_super object_ a1 = (captureMotionA
 
 captureMotionAnalysisJCheckBoxActionPerformed_impl :: GenericModuleConfigurationJPanel -> ActionEvent.ActionEvent -> IO (())
 captureMotionAnalysisJCheckBoxActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "captureComparisonJCheckBoxActionPerformed" e)
             ) $ do
             if (jio (JCheckBox.isSelected ((jget (this).captureMotionAnalysisJCheckBox)))) then do
@@ -389,7 +451,7 @@ captureComparisonJCheckBoxActionPerformed_super object_ a1 = (captureComparisonJ
 
 captureComparisonJCheckBoxActionPerformed_impl :: GenericModuleConfigurationJPanel -> ActionEvent.ActionEvent -> IO (())
 captureComparisonJCheckBoxActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "captureComparisonJCheckBoxActionPerformed" e)
             ) $ do
             if (jio (JCheckBox.isSelected ((jget (this).captureComparisonJCheckBox)))) then do
@@ -416,9 +478,9 @@ updateProfileUI_impl this profileNameString = do
             Control.Monad.void (GenericProfile.setGenericProfileActions ((jio (GenericModuleConfigurationJPanel.getSelectedGenericProfile this))) (jio (GenericProfileActions.new_2 genericProfileActionsJPanel profileNameString)))
             Control.Monad.void (GenericProfileActionsJPanel.setGenericProfileActions genericProfileActionsJPanel (jio (GenericProfile.getGenericProfileActions ((jio (GenericModuleConfigurationJPanel.getSelectedGenericProfile this))))))
             Control.Monad.void (GenericProfileActionsJPanel.selectFirstElement genericProfileActionsJPanel)
-            let layout = (javaCast (jio (JPanel.getLayout ((jio (GenericModuleConfigurationJPanel.getBlankGenericProfileActionsJPanel this))))) :: GroupLayout.GroupLayout)
-            Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 395 (Prelude.maxBound :: Int16)))) genericProfileActionsJPanel (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))
-            Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 256 (Prelude.maxBound :: Int16)))) genericProfileActionsJPanel (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))
+            layout <- jpure ((javaCast (jio (JPanel.getLayout ((jio (GenericModuleConfigurationJPanel.getBlankGenericProfileActionsJPanel this))))) :: GroupLayout.GroupLayout))
+            Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) 0 395 (Prelude.maxBound :: Int16)))) genericProfileActionsJPanel (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE))))
+            Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) 0 256 (Prelude.maxBound :: Int16)))) genericProfileActionsJPanel (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE))))
             Control.Monad.void (GenericModuleConfigurationJPanel.updateProfileOptions this)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Setting Configuration Profile JPanel" this "updateProfileUI")
         else do
@@ -460,7 +522,7 @@ updateProfileOptions_impl this = do
         Control.Monad.void (JCheckBox.setSelected ((jget (this).captureMotionAnalysisJCheckBox)) False)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let genericProfileDataWorkerType = (javaCast (jio (BasicArrayList.get vector index)) :: GenericProfileDataWorkerType.GenericProfileDataWorkerType)
+            genericProfileDataWorkerType <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: GenericProfileDataWorkerType.GenericProfileDataWorkerType))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((jio (GenericProfile.getName genericProfile)) ++ " has GenericProfileDataWorkerType: ") ++ (jio (GenericProfileDataWorkerType.toString genericProfileDataWorkerType))) this "updateProfileOptions")
             if (genericProfileDataWorkerType == (jget GenericProfileDataWorkerType.sCREEN_CAPTURE)) then do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Screen Capture Selected" this "updateProfileOptions")
@@ -489,7 +551,7 @@ getBlankGenericProfileActionsJPanel_super object_ = (getBlankGenericProfileActio
 
 getBlankGenericProfileActionsJPanel_impl :: GenericModuleConfigurationJPanel -> IO (JPanel.JPanel)
 getBlankGenericProfileActionsJPanel_impl this = do
-        pure ((jget (this).blankGenericProfileActionsJPanel))
+        jpure ((jget (this).blankGenericProfileActionsJPanel))
 
 
 setBlankGenericProfileActionsJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -512,7 +574,7 @@ getGenericProfiles_super object_ = (getGenericProfiles_impl (javaCast object_ ::
 
 getGenericProfiles_impl :: GenericModuleConfigurationJPanel -> IO (GenericProfiles.GenericProfiles)
 getGenericProfiles_impl this = do
-        pure ((jget (this).genericProfiles))
+        jpure ((jget (this).genericProfiles))
 
 
 setGenericProfiles :: (JavaObjectClass this_) => this_ -> GenericProfiles.GenericProfiles -> IO (())
@@ -535,7 +597,7 @@ getSelectedGenericProfile_super object_ = (getSelectedGenericProfile_impl (javaC
 
 getSelectedGenericProfile_impl :: GenericModuleConfigurationJPanel -> IO (GenericProfile.GenericProfile)
 getSelectedGenericProfile_impl this = do
-        pure ((jget (this).selectedGenericProfile))
+        jpure ((jget (this).selectedGenericProfile))
 
 
 setSelectedGenericProfile :: (JavaObjectClass this_) => this_ -> GenericProfile.GenericProfile -> IO (())
@@ -558,10 +620,10 @@ genericProfilesJListValueChanged_super object_ a1 = (genericProfilesJListValueCh
 
 genericProfilesJListValueChanged_impl :: GenericModuleConfigurationJPanel -> ListSelectionEvent.ListSelectionEvent -> IO (())
 genericProfilesJListValueChanged_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "genericProfilesJListValueChanged" e)
             ) $ do
-            let profileNameString = (javaCast (jio (JList.getSelectedValue ((jget (this).genericProfilesJList)))) :: String)
+            profileNameString <- jpure ((javaCast (jio (JList.getSelectedValue ((jget (this).genericProfilesJList)))) :: String))
             Control.Monad.void (GenericModuleConfigurationJPanel.updateProfileUI this profileNameString)
         pure ()
 
@@ -574,12 +636,12 @@ deleteProfileJButtonActionPerformed_super object_ a1 = (deleteProfileJButtonActi
 
 deleteProfileJButtonActionPerformed_impl :: GenericModuleConfigurationJPanel -> ActionEvent.ActionEvent -> IO (())
 deleteProfileJButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "deleteProfileJButtonActionPerformed" e)
             ) $ do
             anyType <- (JList.getSelectedValues ((jget (this).genericProfilesJList)))
             forM_ [0 .. (jlength anyType) - 1] $ \index -> javaIteration (pure ()) $ do
-                let nextSelectedValueString = (javaCast (jindex anyType (index)) :: String)
+                nextSelectedValueString <- jpure ((javaCast (jindex anyType (index)) :: String))
                 Control.Monad.void (GenericProfiles.remove ((jio (GenericModuleConfigurationJPanel.getGenericProfiles this))) nextSelectedValueString)
             Control.Monad.void (GenericModuleConfigurationJPanel.selectFirstElement this)
         pure ()
@@ -593,7 +655,7 @@ okNewProfileJButtonActionPerformed_super object_ a1 = (okNewProfileJButtonAction
 
 okNewProfileJButtonActionPerformed_impl :: GenericModuleConfigurationJPanel -> ActionEvent.ActionEvent -> IO (())
 okNewProfileJButtonActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "okNewProfileJButtonActionPerformed" e)
             ) $ do
             newProfileName <- (JTextField.getText ((jget (this).newProfileNameJTextField)))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai.scroller
 module HorizontalScreenPatrolAI (module HorizontalScreenPatrolAI, module BasicAI) where
 
-import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, nextDirection, nextDirection_super, nextDirection_impl, keyDirection, displayInfoSingleton, firingX, firedIndex, mAX_FIRE, timeDelayHelper, secondaryPlayerQueue, sound, sOUND)
+import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, nextDirection, nextDirection_super, nextDirection_impl, keyDirection, displayInfoSingleton, firingX, firedIndex, mAX_FIRE, timeDelayHelper, secondaryPlayerQueue, sound, sOUND)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified GameInfo -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified BasicAI -- org.allbinary.game.ai.BasicAI
 import qualified GameInput -- org.allbinary.game.input.GameInput
@@ -48,6 +51,8 @@ import qualified SecondaryPlayerQueueFactory -- org.allbinary.media.audio.Second
 import qualified Sound -- org.allbinary.media.audio.Sound
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data HorizontalScreenPatrolAI = HorizontalScreenPatrolAI
     { header_ :: JavaHeader
@@ -74,6 +79,34 @@ instance Eq HorizontalScreenPatrolAI where
 instance JavaObjectClass HorizontalScreenPatrolAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.scroller.HorizontalScreenPatrolAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicAI.BasicAI) a => JavaFieldOf.JFieldOf n HorizontalScreenPatrolAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "keyDirection" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.keyDirection
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "firingX" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.firingX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "firedIndex" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.firedIndex
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_FIRE" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.mAX_FIRE
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (PlayerQueue.PlayerQueue)) => JavaFieldOf.JFieldOf "secondaryPlayerQueue" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.secondaryPlayerQueue
+
+instance (a ~ (Sound.Sound)) => JavaFieldOf.JFieldOf "sound" HorizontalScreenPatrolAI a where
+    jfieldOf object = object.sound
 
 {-# NOINLINE sOUND #-}
 sOUND = unsafePerformIO ((SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 433))
@@ -105,7 +138,6 @@ initFields_ this = do
     jset this.mAX_FIRE (28)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 240)
     jset this.secondaryPlayerQueue =<< (SecondaryPlayerQueueFactory.getInstance)
-    jset this.sound (javaNull)
     pure ()
 
 new_3 :: ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO HorizontalScreenPatrolAI
@@ -146,8 +178,8 @@ processAI_impl this allBinaryLayerManager = do
                 Control.Monad.void (PlayerQueue.add ((jget (this).secondaryPlayerQueue)) (jget (this).sound))
             when ((currentOwnerLayerX < (jget (this).firingX)) && (currentOwnerLayerX > (Prelude.negate (jio (AllBinaryLayer.getWidth layerInterface))))) $ do
                 Control.Monad.void (BasicAI.processKeyAI_super this.base (Canvas.kEY_NUM1))
-                let gameLayerManager = (javaCast allBinaryLayerManager :: AllBinaryGameLayerManager.AllBinaryGameLayerManager)
-                fIRE <- newIORef (((((jio (GameInfo.getCurrentLevel ((jio (AllBinaryGameLayerManager.getGameInfo gameLayerManager))))) + 12)) `Data.Bits.shiftR` 2) :: Int)
+                gameLayerManager <- jpure ((javaCast allBinaryLayerManager :: AllBinaryGameLayerManager.AllBinaryGameLayerManager))
+                fIRE <- newIORef =<< jpure (((((jio (GameInfo.getCurrentLevel ((jio (AllBinaryGameLayerManager.getGameInfo gameLayerManager))))) + 12)) `Data.Bits.shiftR` 2) :: Int)
                 when ((jget fIRE) > (jget (this).mAX_FIRE)) $ do
                     jset fIRE ((jget (this).mAX_FIRE))
                 when ((jget (this).firedIndex) > (jget fIRE)) $ do

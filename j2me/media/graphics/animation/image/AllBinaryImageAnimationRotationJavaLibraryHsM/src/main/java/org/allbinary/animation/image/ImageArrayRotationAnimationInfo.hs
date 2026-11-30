@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageArrayRotationAnimationInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
+
+default (Int, Int64, Double)
 
 data ImageArrayRotationAnimationInfo = ImageArrayRotationAnimationInfo
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq ImageArrayRotationAnimationInfo where
 instance JavaObjectClass ImageArrayRotationAnimationInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArrayRotationAnimationInfo"
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "imageArray" ImageArrayRotationAnimationInfo a where
+    jfieldOf object = object.imageArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "angleIncrement" ImageArrayRotationAnimationInfo a where
+    jfieldOf object = object.angleIncrement
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalAngle" ImageArrayRotationAnimationInfo a where
+    jfieldOf object = object.totalAngle
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" ImageArrayRotationAnimationInfo a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" ImageArrayRotationAnimationInfo a where
+    jfieldOf object = object.dy
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,11 +105,6 @@ newRecord_ = do
 
 initFields_ :: ImageArrayRotationAnimationInfo -> IO ()
 initFields_ this = do
-    jset this.imageArray (javaNull)
-    jset this.angleIncrement (0)
-    jset this.totalAngle (0)
-    jset this.dx (0)
-    jset this.dy (0)
     pure ()
 
 new_5 :: JavaArray (Image.Image) -> Int -> Int -> Int -> Int -> IO ImageArrayRotationAnimationInfo
@@ -129,7 +144,7 @@ getImageArray_super object_ = (getImageArray_impl (javaCast object_ :: ImageArra
 
 getImageArray_impl :: ImageArrayRotationAnimationInfo -> IO (JavaArray (Image.Image))
 getImageArray_impl this = do
-        pure ((jget (this).imageArray))
+        jpure ((jget (this).imageArray))
 
 
 getAngleInfoP :: (JavaObjectClass this_) => this_ -> IO (AngleInfo.AngleInfo)
@@ -163,7 +178,7 @@ getTotalAngle_super object_ = (getTotalAngle_impl (javaCast object_ :: ImageArra
 
 getTotalAngle_impl :: ImageArrayRotationAnimationInfo -> IO (Int)
 getTotalAngle_impl this = do
-        pure ((jget (this).totalAngle))
+        jpure ((jget (this).totalAngle))
 
 
 setDx :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -186,7 +201,7 @@ getDx_super object_ = (getDx_impl (javaCast object_ :: ImageArrayRotationAnimati
 
 getDx_impl :: ImageArrayRotationAnimationInfo -> IO (Int)
 getDx_impl this = do
-        pure ((jget (this).dx))
+        jpure ((jget (this).dx))
 
 
 setDy :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -209,6 +224,6 @@ getDy_super object_ = (getDy_impl (javaCast object_ :: ImageArrayRotationAnimati
 
 getDy_impl :: ImageArrayRotationAnimationInfo -> IO (Int)
 getDy_impl this = do
-        pure ((jget (this).dy))
+        jpure ((jget (this).dy))
 
 

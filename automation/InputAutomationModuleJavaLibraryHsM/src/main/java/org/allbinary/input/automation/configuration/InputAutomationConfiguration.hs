@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,7 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified File -- java.io.File
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified JAXBContext -- javax.xml.bind.JAXBContext
 import qualified Marshaller -- javax.xml.bind.Marshaller
 import qualified XmlAccessType -- javax.xml.bind.annotation.XmlAccessType
@@ -50,11 +52,13 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Document -- org.w3c.dom.Document
 
+default (Int, Int64, Double)
+
 data InputAutomationConfiguration = InputAutomationConfiguration
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
     , installed :: IORef (Bool)
-    , inputAutomationModuleConfigurationList :: IORef (List.List)
+    , inputAutomationModuleConfigurationList :: IORef (JavaList.JavaList)
     }
 
 instance JavaNull InputAutomationConfiguration where
@@ -69,6 +73,16 @@ instance Eq InputAutomationConfiguration where
 instance JavaObjectClass InputAutomationConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.configuration.InputAutomationConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "installed" InputAutomationConfiguration a where
+    jfieldOf object = object.installed
+
+instance (a ~ (JavaList.JavaList)) => JavaFieldOf.JFieldOf "inputAutomationModuleConfigurationList" InputAutomationConfiguration a where
+    jfieldOf object = object.inputAutomationModuleConfigurationList
 
 fILENAME :: String
 fILENAME = "InputAutomationConfig.xml"
@@ -96,8 +110,6 @@ newRecord_ = do
 initFields_ :: InputAutomationConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.installed (False)
-    jset this.inputAutomationModuleConfigurationList (javaNull)
     pure ()
 
 new_ :: IO InputAutomationConfiguration
@@ -126,7 +138,7 @@ isInstalled_super object_ = (isInstalled_impl (javaCast object_ :: InputAutomati
 
 isInstalled_impl :: InputAutomationConfiguration -> IO (Bool)
 isInstalled_impl this = do
-        pure ((jget (this).installed))
+        jpure ((jget (this).installed))
 
 
 setInstalled :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -142,15 +154,15 @@ setInstalled_impl this installed = do
         pure ()
 
 
-getInputAutomationModuleConfigurationList :: (JavaObjectClass this_) => this_ -> IO (List.List)
+getInputAutomationModuleConfigurationList :: (JavaObjectClass this_) => this_ -> IO (JavaList.JavaList)
 getInputAutomationModuleConfigurationList object_ = jmethod object_ "getInputAutomationModuleConfigurationList" (\() -> (getInputAutomationModuleConfigurationList_impl (javaCast object_ :: InputAutomationConfiguration))) ()
 
-getInputAutomationModuleConfigurationList_super :: (JavaObjectClass this_) => this_ -> IO (List.List)
+getInputAutomationModuleConfigurationList_super :: (JavaObjectClass this_) => this_ -> IO (JavaList.JavaList)
 getInputAutomationModuleConfigurationList_super object_ = (getInputAutomationModuleConfigurationList_impl (javaCast object_ :: InputAutomationConfiguration))
 
-getInputAutomationModuleConfigurationList_impl :: InputAutomationConfiguration -> IO (List.List)
+getInputAutomationModuleConfigurationList_impl :: InputAutomationConfiguration -> IO (JavaList.JavaList)
 getInputAutomationModuleConfigurationList_impl this = do
-        pure ((jget (this).inputAutomationModuleConfigurationList))
+        jpure ((jget (this).inputAutomationModuleConfigurationList))
 
 
 -- throws Exception
@@ -162,9 +174,9 @@ save_super object_ = (save_impl (javaCast object_ :: InputAutomationConfiguratio
 
 save_impl :: InputAutomationConfiguration -> IO (())
 save_impl this = do
-        document <- (DomDocumentHelper.create)
+        document <- (DomDocumentHelper.create_j0)
         file <- (File.new_1 fILENAME)
-        Control.Monad.void (FileUtil.copy ((jio (FileUtil.getInstance))) (jio (AbPath.new_2 (jio (File.getAbsolutePath file)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))) (jio (AbPath.new_2 (javaToString (jio (File.getAbsolutePath file)) ++ ".bak.xml") (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))))
+        Control.Monad.void (FileUtil.copy ((jio (FileUtil.getInstance))) (jio (AbPath.new_2 (jio (File.getAbsolutePath file)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))) (jio (AbPath.new_2 ((jio (File.getAbsolutePath file)) ++ ".bak.xml") (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))))
         jaxbContext <- (JAXBContext.newInstance (JavaClass "InputAutomationConfiguration"))
         marshaller <- (JAXBContext.createMarshaller jaxbContext)
         Control.Monad.void (Marshaller.setProperty marshaller (Marshaller.jAXB_FORMATTED_OUTPUT) True)

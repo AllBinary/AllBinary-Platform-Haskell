@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.actions.script.condition.processors.output
 module ImageActionScriptOutputJPanel (module ImageActionScriptOutputJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, update, update_super, update_impl, setImageTypeJlistModel, setImageTypeJlistModel_super, setImageTypeJlistModel_impl, getCapturedImageActionJDialog, getCapturedImageActionJDialog_super, getCapturedImageActionJDialog_impl, setCapturedImageActionJDialog, setCapturedImageActionJDialog_super, setCapturedImageActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, displayJCheckBoxActionPerformed, displayJCheckBoxActionPerformed_super, displayJCheckBoxActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, capturedImageActionJButtonActionPerformed, capturedImageActionJButtonActionPerformed_super, capturedImageActionJButtonActionPerformed_impl, logUtil, commonStrings, capturedImageActionScriptOutputInterface, capturedImageActionJButton, capturedImageActionJDialog, displayJCheckBox, itemTypesJList, jLabel1, jScrollPane1, okJButton, saveJCheckBox, titleJLabel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, update, update_super, update_impl, setImageTypeJlistModel, setImageTypeJlistModel_super, setImageTypeJlistModel_impl, getCapturedImageActionJDialog, getCapturedImageActionJDialog_super, getCapturedImageActionJDialog_impl, setCapturedImageActionJDialog, setCapturedImageActionJDialog_super, setCapturedImageActionJDialog_impl, initComponents, initComponents_super, initComponents_impl, displayJCheckBoxActionPerformed, displayJCheckBoxActionPerformed_super, displayJCheckBoxActionPerformed_impl, okJButtonActionPerformed, okJButtonActionPerformed_super, okJButtonActionPerformed_impl, capturedImageActionJButtonActionPerformed, capturedImageActionJButtonActionPerformed_super, capturedImageActionJButtonActionPerformed_impl, logUtil, commonStrings, capturedImageActionScriptOutputInterface, capturedImageActionJButton, capturedImageActionJDialog, displayJCheckBox, itemTypesJList, jLabel1, jScrollPane1, okJButton, saveJCheckBox, titleJLabel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,25 +38,29 @@ import qualified ImageActionScriptOutputInterface -- same package or java.lang
 import qualified ImageTypes -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified DefaultListModel -- same package or java.lang
-import qualified JDialog -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JCheckBox -- same package or java.lang
-import qualified JScrollPane -- same package or java.lang
-import qualified JList -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified Insets -- same package or java.lang
-import qualified AbstractListModel -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified InputImageType -- org.allbinary.input.media.image.InputImageType
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified Dimension -- java.awt.Dimension
+import qualified Insets -- java.awt.Insets
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified AbstractListModel -- javax.swing.AbstractListModel
+import qualified BorderFactory -- javax.swing.BorderFactory
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JCheckBox -- javax.swing.JCheckBox
+import qualified JDialog -- javax.swing.JDialog
+import qualified JLabel -- javax.swing.JLabel
+import qualified JList -- javax.swing.JList
+import qualified JPanel -- javax.swing.JPanel
+import qualified JScrollPane -- javax.swing.JScrollPane
+import qualified LayoutStyle -- javax.swing.LayoutStyle
 -- import javax.swing.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 data ImageActionScriptOutputJPanel = ImageActionScriptOutputJPanel
     { header_ :: JavaHeader
@@ -85,6 +91,46 @@ instance Eq ImageActionScriptOutputJPanel where
 instance JavaObjectClass ImageActionScriptOutputJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.actions.script.condition.processors.output.ImageActionScriptOutputJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n ImageActionScriptOutputJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageActionScriptOutputInterface.ImageActionScriptOutputInterface)) => JavaFieldOf.JFieldOf "capturedImageActionScriptOutputInterface" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.capturedImageActionScriptOutputInterface
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "capturedImageActionJButton" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.capturedImageActionJButton
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "capturedImageActionJDialog" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.capturedImageActionJDialog
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "displayJCheckBox" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.displayJCheckBox
+
+instance (a ~ (JList.JList)) => JavaFieldOf.JFieldOf "itemTypesJList" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.itemTypesJList
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JScrollPane.JScrollPane)) => JavaFieldOf.JFieldOf "jScrollPane1" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.jScrollPane1
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "okJButton" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.okJButton
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "saveJCheckBox" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.saveJCheckBox
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "titleJLabel" ImageActionScriptOutputJPanel a where
+    jfieldOf object = object.titleJLabel
 
 newRecord_ :: IO ImageActionScriptOutputJPanel
 newRecord_ = do
@@ -119,16 +165,6 @@ initFields_ :: ImageActionScriptOutputJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.capturedImageActionScriptOutputInterface (javaNull)
-    jset this.capturedImageActionJButton (javaNull)
-    jset this.capturedImageActionJDialog (javaNull)
-    jset this.displayJCheckBox (javaNull)
-    jset this.itemTypesJList (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.jScrollPane1 (javaNull)
-    jset this.okJButton (javaNull)
-    jset this.saveJCheckBox (javaNull)
-    jset this.titleJLabel (javaNull)
     pure ()
 
 new_1 :: ImageActionScriptOutputInterface.ImageActionScriptOutputInterface -> IO ImageActionScriptOutputJPanel
@@ -159,10 +195,10 @@ set_impl this = do
         Control.Monad.void (ImageActionScriptOutputJPanel.setImageTypeJlistModel this)
         imageTypes <- (ImageActionScriptOutputInterface.getImageTypes ((jget (this).capturedImageActionScriptOutputInterface)))
         vector <- (ImageTypes.getVector imageTypes)
-        let selectedArray = (jnewArray ((jio (BasicArrayList.size vector))) 0)
+        selectedArray <- jpure ((jnewArray ((jio (BasicArrayList.size vector))) 0 :: JavaArray (Int)))
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let imageType = (javaCast (jio (BasicArrayList.get vector index)) :: InputImageType.InputImageType)
+            imageType <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: InputImageType.InputImageType))
             assignedValue <- (InputImageType.getIndex imageType)
             jsetIndex selectedArray ((jpostIncrement  (+ 1))) (assignedValue)
         Control.Monad.void (JList.setSelectedIndices ((jget (this).itemTypesJList)) selectedArray)
@@ -209,7 +245,7 @@ setImageTypeJlistModel_impl this = do
         vector <- (InputImageType.getAllAsVector)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let imageType = (javaCast (jio (BasicArrayList.get vector index)) :: InputImageType.InputImageType)
+            imageType <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: InputImageType.InputImageType))
             Control.Monad.void (DefaultListModel.addElement defaultListModel (jio (InputImageType.getName imageType)))
         Control.Monad.void (JList.setModel ((jget (this).itemTypesJList)) defaultListModel)
         pure ()
@@ -223,7 +259,7 @@ getCapturedImageActionJDialog_super object_ = (getCapturedImageActionJDialog_imp
 
 getCapturedImageActionJDialog_impl :: ImageActionScriptOutputJPanel -> IO (JDialog.JDialog)
 getCapturedImageActionJDialog_impl this = do
-        pure ((jget (this).capturedImageActionJDialog))
+        jpure ((jget (this).capturedImageActionJDialog))
 
 
 setCapturedImageActionJDialog :: (JavaObjectClass this_) => this_ -> JDialog.JDialog -> IO (())
@@ -269,26 +305,26 @@ initComponents_impl this = do
         Control.Monad.void (JButton.setText ((jget (this).okJButton)) "OK")
         Control.Monad.void (JButton.addActionListener ((jget (this).okJButton)) (jio (ActionListener.new_ >>= anonymousImageActionScriptOutputJPanel0_ this)))
         Control.Monad.void (JCheckBox.setText ((jget (this).saveJCheckBox)) "Save To File")
-        Control.Monad.void (JCheckBox.setBorder ((jget (this).saveJCheckBox)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JCheckBox.setBorder ((jget (this).saveJCheckBox)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JCheckBox.setMargin ((jget (this).saveJCheckBox)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JCheckBox.setText ((jget (this).displayJCheckBox)) "Display")
-        Control.Monad.void (JCheckBox.setBorder ((jget (this).displayJCheckBox)) (jio (createEmptyBorder ((jget (javax.swing).borderFactory)) 0 0 0 0)))
+        Control.Monad.void (JCheckBox.setBorder ((jget (this).displayJCheckBox)) (jio (BorderFactory.createEmptyBorder 0 0 0 0)))
         Control.Monad.void (JCheckBox.setMargin ((jget (this).displayJCheckBox)) (jio (Insets.new_4 0 0 0 0)))
         Control.Monad.void (JCheckBox.addActionListener ((jget (this).displayJCheckBox)) (jio (ActionListener.new_ >>= anonymousImageActionScriptOutputJPanel1_ this)))
         Control.Monad.void (JList.setModel ((jget (this).itemTypesJList)) (jio (AbstractListModel.new_ >>= anonymousImageActionScriptOutputJPanel2_ this)))
         Control.Monad.void (JScrollPane.setViewportView ((jget (this).jScrollPane1)) (jget (this).itemTypesJList))
         capturedImageActionJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).capturedImageActionJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).capturedImageActionJDialog))))) capturedImageActionJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup capturedImageActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) 61 61 61))) (jget this.titleJLabel)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.displayJCheckBox)))) (jget this.saveJCheckBox) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) 84 84 84))) (jget this.okJButton)))))))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout)))))) (jget this.jScrollPane1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 216 (Prelude.maxBound :: Int16)))))))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup capturedImageActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) (jget this.titleJLabel)))) 5 5 5))) (jget this.jScrollPane1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 105 (Prelude.maxBound :: Int16)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.saveJCheckBox)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.displayJCheckBox)))) 9 9 9))) (jget this.okJButton)))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup capturedImageActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) 61 61 61))) (jget this.titleJLabel)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout)))))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.displayJCheckBox)))) (jget this.saveJCheckBox) (jget (GroupLayout.alignment).tRAILING)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) 84 84 84))) (jget this.okJButton)))))))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout)))))) (jget this.jScrollPane1) (GroupLayout.dEFAULT_SIZE) 216 (Prelude.maxBound :: Int16)))))))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup capturedImageActionJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup capturedImageActionJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup capturedImageActionJDialogLayout))) (jget this.titleJLabel)))) 5 5 5))) (jget this.jScrollPane1) (GroupLayout.dEFAULT_SIZE) 105 (Prelude.maxBound :: Int16)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.saveJCheckBox)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.displayJCheckBox)))) 9 9 9))) (jget this.okJButton)))))))))
         Control.Monad.void (JPanel.setMinimumSize this (jio (Dimension.new_2 100 0)))
         Control.Monad.void (JButton.setText ((jget (this).capturedImageActionJButton)) "Edit")
         Control.Monad.void (JButton.addActionListener ((jget (this).capturedImageActionJButton)) (jio (ActionListener.new_ >>= anonymousImageActionScriptOutputJPanel3_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel1)) "Capture Image:")
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.capturedImageActionJButton))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel1)))) (jget this.capturedImageActionJButton))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jLabel1)))) (jget (LayoutStyle.componentPlacement).rELATED) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.capturedImageActionJButton))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel1)))) (jget this.capturedImageActionJButton))))))
         pure ()
 
 
@@ -356,11 +392,11 @@ anonymousImageActionScriptOutputJPanel2_ (this :: ImageActionScriptOutputJPanel)
     pure anonymous_
 
 anonymousImageActionScriptOutputJPanel2_getSize (this :: ImageActionScriptOutputJPanel) (strings :: IORef (JavaArray (String))) (anonymous_ :: AbstractListModel.AbstractListModel) = ( do
-                pure ((jlength strings))
+                jpure ((jlength (jget strings)))
  ) :: IO (Int)
 
 anonymousImageActionScriptOutputJPanel2_getElementAt (this :: ImageActionScriptOutputJPanel) (strings :: IORef (JavaArray (String))) (anonymous_ :: AbstractListModel.AbstractListModel) (i :: Int) = ( do
-                pure ((jindex strings (i)))
+                jpure ((jindex ((jget strings)) (i)))
  ) :: IO (Any.Any)
 
 -- Java anonymous class new ActionListener() {...}

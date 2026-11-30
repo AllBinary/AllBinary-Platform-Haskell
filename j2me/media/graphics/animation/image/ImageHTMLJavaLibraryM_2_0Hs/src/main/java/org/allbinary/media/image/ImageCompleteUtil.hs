@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCompleteUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified PlaynImage -- org.microemu.device.playn.PlaynImage
 import qualified CoreImage -- playn.core.CoreImage
 
+default (Int, Int64, Double)
+
 data ImageCompleteUtil = ImageCompleteUtil
     { header_ :: JavaHeader
     , iSREADY :: IORef (String)
@@ -56,6 +60,13 @@ instance Eq ImageCompleteUtil where
 instance JavaObjectClass ImageCompleteUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageCompleteUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iSREADY" ImageCompleteUtil a where
+    jfieldOf object = object.iSREADY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMPLETE" ImageCompleteUtil a where
+    jfieldOf object = object.cOMPLETE
 
 instance_ :: ImageCompleteUtil
 {-# NOINLINE instance_ #-}
@@ -99,7 +110,7 @@ init_ this = do
 
 getInstance :: IO (ImageCompleteUtil)
 getInstance = do
-        pure (ImageCompleteUtil.instance_)
+        jpure (ImageCompleteUtil.instance_)
 
 
 -- throws Exception
@@ -124,18 +135,18 @@ isReady_super object_ a1 a2 a3 = (isReady_impl (javaCast object_ :: ImageComplet
 isReady_impl :: ImageCompleteUtil -> Image.Image -> String -> TimeDelayHelper.TimeDelayHelper -> IO (Bool)
 isReady_impl this image name timeDelayHelper = do
     javaCatchReturn $ do
-        let playnImage = (javaCast image :: PlaynImage.PlaynImage)
-        let playnCoreImage = (javaCast (jio (PlaynImage.getImage playnImage)) :: CoreImage.CoreImage)
+        playnImage <- jpure ((javaCast image :: PlaynImage.PlaynImage))
+        playnCoreImage <- jpure ((javaCast (jio (PlaynImage.getImage playnImage)) :: CoreImage.CoreImage))
         when ((Prelude.not (jio (CoreImage.isReady playnCoreImage))) || (((jio (CoreImage.width playnCoreImage)) + (jio (CoreImage.height playnCoreImage))) <= 0)) $ do
             Control.Monad.void (ImageCompleteUtil.handleTimeout this name)
-            javaReturn (False)
+            javaReturn (False :: Bool)
         when (Prelude.not (jio (Image.isReady image))) $ do
             Control.Monad.void (Image.init image (jio (Image.getImage image)))
             when (Prelude.not (jio (Image.isReady image))) $ do
                 Control.Monad.void (PreLogUtil.put ("Waiting for Not Ready Image: " ++ (jio (Image.getName image))) this (jget (this).iSREADY))
         commonStrings <- (CommonStrings.getInstance)
         Control.Monad.void (PreLogUtil.put ((jget (this).cOMPLETE) ++ (jio (Image.getName image))) this (jget (commonStrings).sUCCESS))
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception

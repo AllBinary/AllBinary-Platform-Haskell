@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.io
 module AbFileInputStream (module AbFileInputStream, module InputStream) where
 
-import InputStream hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, mark, mark_super, mark_impl, markSupported, markSupported_super, markSupported_impl, reset, reset_super, reset_impl, available, available_super, available_impl, close, close_super, close_impl, getChannel, getChannel_super, getChannel_impl, read, read_super, read_impl, read_1, read_1_super, read_1_impl, read, read_3, read_3_super, read_3_impl, read, skip, skip_super, skip_impl, fileInputStream)
+import InputStream hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, mark, mark_super, mark_impl, markSupported, markSupported_super, markSupported_impl, reset, reset_super, reset_impl, available, available_super, available_impl, close, close_super, close_impl, getChannel, getChannel_super, getChannel_impl, read_j0, read_j0_super, read_j0_impl, read, read_j1, read_j1_super, read_j1_impl, read, read_j3, read_j3_super, read_j3_impl, read, skip, skip_super, skip_impl, fileInputStream)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified IOException -- java.io.IOException
 import qualified InputStream -- java.io.InputStream
 import qualified FileChannel -- java.nio.channels.FileChannel
 
+default (Int, Int64, Double)
+
 data AbFileInputStream = AbFileInputStream
     { header_ :: JavaHeader
     , base :: InputStream.InputStream
@@ -56,6 +60,13 @@ instance Eq AbFileInputStream where
 instance JavaObjectClass AbFileInputStream where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.AbFileInputStream"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InputStream.InputStream) a => JavaFieldOf.JFieldOf n AbFileInputStream a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (FileInputStream.FileInputStream)) => JavaFieldOf.JFieldOf "fileInputStream" AbFileInputStream a where
+    jfieldOf object = object.fileInputStream
 
 newRecord_ :: IO AbFileInputStream
 newRecord_ = do
@@ -70,15 +81,14 @@ newRecord_ = do
     jregisterMethod header_ "available" (\() -> available_impl this)
     jregisterMethod header_ "close" (\() -> close_impl this)
     jregisterMethod header_ "getChannel" (\() -> getChannel_impl this)
-    jregisterMethod header_ "read" (\() -> read_impl this)
-    jregisterMethod header_ "read_1" (\() -> read_1_impl this)
-    jregisterMethod header_ "read_3" (\() -> read_3_impl this)
+    jregisterMethod header_ "read" (\() -> read_j0_impl this)
+    jregisterMethod header_ "read_1" (\() -> read_j1_impl this)
+    jregisterMethod header_ "read_3" (\() -> read_j3_impl this)
     jregisterMethod header_ "skip" (\() -> skip_impl this)
     pure this
 
 initFields_ :: AbFileInputStream -> IO ()
 initFields_ this = do
-    jset this.fileInputStream (javaNull)
     pure ()
 
 new_1 :: FileInputStream.FileInputStream -> IO AbFileInputStream
@@ -168,39 +178,49 @@ getChannel_impl this = do
 
 
 -- throws IOException
-read :: (JavaObjectClass this_) => this_ -> IO (Int)
-read object_ = jmethod object_ "read" (\() -> (read_impl (javaCast object_ :: AbFileInputStream))) ()
+read_j0 :: (JavaObjectClass this_) => this_ -> IO (Int)
+read_j0 object_ = jmethod object_ "read" (\() -> (read_j0_impl (javaCast object_ :: AbFileInputStream))) ()
 
-read_super :: (JavaObjectClass this_) => this_ -> IO (Int)
-read_super object_ = (read_impl (javaCast object_ :: AbFileInputStream))
+read_j0_super :: (JavaObjectClass this_) => this_ -> IO (Int)
+read_j0_super object_ = (read_j0_impl (javaCast object_ :: AbFileInputStream))
 
-read_impl :: AbFileInputStream -> IO (Int)
-read_impl this = do
+read_j0_impl :: AbFileInputStream -> IO (Int)
+read_j0_impl this = do
         (FileInputStream.read ((jget (this).fileInputStream)))
 
 
 -- throws IOException
-read_1 :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (Int)
-read_1 object_ a1 = jmethod object_ "read_1" (\() -> (read_1_impl (javaCast object_ :: AbFileInputStream))) () a1
+read_j1 :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (Int)
+read_j1 object_ a1 = jmethod object_ "read_1" (\() -> (read_j1_impl (javaCast object_ :: AbFileInputStream))) () a1
 
-read_1_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (Int)
-read_1_super object_ a1 = (read_1_impl (javaCast object_ :: AbFileInputStream)) a1
+read_j1_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (Int)
+read_j1_super object_ a1 = (read_j1_impl (javaCast object_ :: AbFileInputStream)) a1
 
-read_1_impl :: AbFileInputStream -> JavaArray (Int8) -> IO (Int)
-read_1_impl this b = do
+read_j1_impl :: AbFileInputStream -> JavaArray (Int8) -> IO (Int)
+read_j1_impl this b = do
         (FileInputStream.read ((jget (this).fileInputStream)) b)
 
 
 -- throws IOException
-read_3 :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> Int -> Int -> IO (Int)
-read_3 object_ a1 a2 a3 = jmethod object_ "read_3" (\() -> (read_3_impl (javaCast object_ :: AbFileInputStream))) () a1 a2 a3
+read_j3 :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> Int -> Int -> IO (Int)
+read_j3 object_ a1 a2 a3 = jmethod object_ "read_3" (\() -> (read_j3_impl (javaCast object_ :: AbFileInputStream))) () a1 a2 a3
 
-read_3_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> Int -> Int -> IO (Int)
-read_3_super object_ a1 a2 a3 = (read_3_impl (javaCast object_ :: AbFileInputStream)) a1 a2 a3
+read_j3_super :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> Int -> Int -> IO (Int)
+read_j3_super object_ a1 a2 a3 = (read_j3_impl (javaCast object_ :: AbFileInputStream)) a1 a2 a3
 
-read_3_impl :: AbFileInputStream -> JavaArray (Int8) -> Int -> Int -> IO (Int)
-read_3_impl this buffer offset count = do
+read_j3_impl :: AbFileInputStream -> JavaArray (Int8) -> Int -> Int -> IO (Int)
+read_j3_impl this buffer offset count = do
         (FileInputStream.read ((jget (this).fileInputStream)) buffer offset count)
+
+-- The Java overloads of read by their parameter count
+class JArity_AbFileInputStream_read f_ where
+    read :: f_
+instance (JavaObjectClass this_, r_ ~ (Int)) => JArity_AbFileInputStream_read (this_ -> IO r_) where
+    read = read_j0
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Int8)), r_ ~ (Int)) => JArity_AbFileInputStream_read (this_ -> a1 -> IO r_) where
+    read = read_j1
+instance (JavaObjectClass this_, a1 ~ (JavaArray (Int8)), a2 ~ (Int), a3 ~ (Int), r_ ~ (Int)) => JArity_AbFileInputStream_read (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    read = read_j3
 
 
 -- throws IOException
@@ -212,6 +232,6 @@ skip_super object_ a1 = (skip_impl (javaCast object_ :: AbFileInputStream)) a1
 
 skip_impl :: AbFileInputStream -> Int64 -> IO (Int64)
 skip_impl this n = do
-        (FileInputStream.skip ((jget (this).fileInputStream)) n)
+        (fmap Prelude.fromIntegral (FileInputStream.skip ((jget (this).fileInputStream)) n))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ExceptionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified JsType -- jsinterop.annotations.JsType
+
+default (Int, Int64, Double)
 
 data ExceptionUtil = ExceptionUtil
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq ExceptionUtil where
 instance JavaObjectClass ExceptionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.exception.ExceptionUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nONE" ExceptionUtil a where
+    jfieldOf object = object.nONE
 
 instance_ :: ExceptionUtil
 {-# NOINLINE instance_ #-}
@@ -81,7 +89,7 @@ initFields_ this = do
 
 getInstance :: IO (ExceptionUtil)
 getInstance = do
-        pure (ExceptionUtil.instance_)
+        jpure (ExceptionUtil.instance_)
 
 new_ :: IO ExceptionUtil
 new_ = do
@@ -105,6 +113,6 @@ getStackTrace_super object_ a1 = (getStackTrace_impl (javaCast object_ :: Except
 getStackTrace_impl :: ExceptionUtil -> JavaException -> IO (String)
 getStackTrace_impl this e = do
         Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
-        pure ((jget (this).nONE))
+        jpure ((jget (this).nONE))
 
 

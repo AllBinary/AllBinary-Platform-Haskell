@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module URIResolverStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data URIResolverStrings = URIResolverStrings
     { header_ :: JavaHeader
@@ -56,6 +60,31 @@ instance Eq URIResolverStrings where
 instance JavaObjectClass URIResolverStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.URIResolverStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMPORT_URL" URIResolverStrings a where
+    jfieldOf object = object.iMPORT_URL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aTTEMPT" URIResolverStrings a where
+    jfieldOf object = object.aTTEMPT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bASE" URIResolverStrings a where
+    jfieldOf object = object.bASE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEW_PATH" URIResolverStrings a where
+    jfieldOf object = object.nEW_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOTE" URIResolverStrings a where
+    jfieldOf object = object.nOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uRL_GLOBAL" URIResolverStrings a where
+    jfieldOf object = object.uRL_GLOBAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEQUIRED_EXTENSION" URIResolverStrings a where
+    jfieldOf object = object.rEQUIRED_EXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOLVE" URIResolverStrings a where
+    jfieldOf object = object.rESOLVE
 
 instance_ :: URIResolverStrings
 {-# NOINLINE instance_ #-}
@@ -107,6 +136,6 @@ init_ this = do
 
 getInstance :: IO (URIResolverStrings)
 getInstance = do
-        pure (URIResolverStrings.instance_)
+        jpure (URIResolverStrings.instance_)
 
 

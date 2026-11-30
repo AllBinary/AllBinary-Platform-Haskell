@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Memory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Runtime -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 
+default (Int, Int64, Double)
+
 data Memory = Memory
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq Memory where
 instance JavaObjectClass Memory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.system.Memory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,15 +90,15 @@ getInfo = do
         maxUtilizedMemoryAvailable <- (Runtime.maxMemory ((jio (Runtime.getRuntime))))
         memoryUsed <- (Runtime.totalMemory ((jio (Runtime.getRuntime))))
         Control.Monad.void (StringMaker.append stringBuffer "APK Memory: Available: ")
-        Control.Monad.void (StringMaker.appendlong stringBuffer maxUtilizedMemoryAvailable)
+        Control.Monad.void (StringMaker.appendlong stringBuffer (maxUtilizedMemoryAvailable))
         Control.Monad.void (StringMaker.append stringBuffer "/")
         Control.Monad.void (StringMaker.appendlong stringBuffer (Prelude.fromInteger (jnumericInteger (jio (Runtime.maxMemory ((jio (Runtime.getRuntime))))))))
         Control.Monad.void (StringMaker.append stringBuffer " Used: ")
-        Control.Monad.void (StringMaker.appendlong stringBuffer memoryUsed)
+        Control.Monad.void (StringMaker.appendlong stringBuffer (memoryUsed))
         Control.Monad.void (StringMaker.append stringBuffer " Free: ")
         Control.Monad.void (StringMaker.appendlong stringBuffer (maxUtilizedMemoryAvailable - memoryUsed))
         Control.Monad.void (StringMaker.append stringBuffer "/")
-        Control.Monad.void (StringMaker.appendlong stringBuffer (Prelude.fromInteger (jnumericInteger ((jio (Runtime.maxMemory ((jio (Runtime.getRuntime))))) - memoryUsed))))
+        Control.Monad.void (StringMaker.appendlong stringBuffer ((jio (Runtime.maxMemory ((jio (Runtime.getRuntime))))) - memoryUsed))
         (StringMaker.toString stringBuffer)
 
 

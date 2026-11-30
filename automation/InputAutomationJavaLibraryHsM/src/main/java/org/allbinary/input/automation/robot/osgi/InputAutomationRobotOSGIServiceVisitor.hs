@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationRobotOSGIServiceVisitor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified OSGIServiceInterface -- org.allbinary.osgi.OSGIServiceInterface
 import qualified OSGIServiceVisitorInterface -- org.allbinary.osgi.OSGIServiceVisitorInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements OSGIServiceVisitorInterface
 data InputAutomationRobotOSGIServiceVisitor = InputAutomationRobotOSGIServiceVisitor
     { header_ :: JavaHeader
@@ -59,6 +63,13 @@ instance Eq InputAutomationRobotOSGIServiceVisitor where
 instance JavaObjectClass InputAutomationRobotOSGIServiceVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.osgi.InputAutomationRobotOSGIServiceVisitor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationRobotOSGIServiceVisitor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationRobotOSGIServiceVisitor a where
+    jfieldOf object = object.commonStrings
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -123,16 +134,17 @@ visit_overload2_super object_ a1 = (visit_overload2_impl (javaCast object_ :: In
 
 visit_overload2_impl :: InputAutomationRobotOSGIServiceVisitor -> OSGIServiceInterface.OSGIServiceInterface -> IO (Bool)
 visit_overload2_impl this osgiServiceInterface = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "visit" e)
-            pure (False)
+            javaReturn (False)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "visit")
-            let inputAutomationRobotServiceInterface = (javaCast osgiServiceInterface :: InputAutomationRobotServiceInterface.InputAutomationRobotServiceInterface)
+            inputAutomationRobotServiceInterface <- jpure ((javaCast osgiServiceInterface :: InputAutomationRobotServiceInterface.InputAutomationRobotServiceInterface))
             inputRobotInterfaceArray <- (InputAutomationRobotServiceInterface.getInputRobotInterfaceArray inputAutomationRobotServiceInterface)
             forM_ [0 .. (jlength inputRobotInterfaceArray) - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Adding: " ++ (jio (InputRobotInterface.getName ((jindex inputRobotInterfaceArray (index)))))) this "visit")
                 Control.Monad.void (InputRobotFactory.add ((jio (InputRobotFactory.getInstance))) (jindex inputRobotInterfaceArray (index)))
-            pure (True)
+            javaReturn (True)
 
 

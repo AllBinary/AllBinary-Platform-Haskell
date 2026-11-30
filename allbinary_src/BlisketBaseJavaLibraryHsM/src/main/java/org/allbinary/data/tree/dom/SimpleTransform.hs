@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SimpleTransform where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified Document -- org.w3c.dom.Document
 
+default (Int, Int64, Double)
+
 data SimpleTransform = SimpleTransform
     { header_ :: JavaHeader
     , xsltFilePath :: IORef (AbPath.AbPath)
@@ -59,6 +63,13 @@ instance Eq SimpleTransform where
 instance JavaObjectClass SimpleTransform where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.SimpleTransform"
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "xsltFilePath" SimpleTransform a where
+    jfieldOf object = object.xsltFilePath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "dataFilePath" SimpleTransform a where
+    jfieldOf object = object.dataFilePath
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,8 +89,6 @@ newRecord_ = do
 
 initFields_ :: SimpleTransform -> IO ()
 initFields_ this = do
-    jset this.xsltFilePath (javaNull)
-    jset this.dataFilePath (javaNull)
     pure ()
 
 new_2 :: AbPath.AbPath -> AbPath.AbPath -> IO SimpleTransform
@@ -106,8 +115,8 @@ transform_super object_ = (transform_impl (javaCast object_ :: SimpleTransform))
 transform_impl :: SimpleTransform -> IO (String)
 transform_impl this = do
         inputStream <- (AbFileLocalInputStream.new_1 (jio (AbFile.createAbFileFromAbPath (jget (this).xsltFilePath))))
-        document <- (DomDocumentHelper.create_1 (jio (AbFileLocalInputStream.new_1 (jio (AbFile.createAbFileFromAbPath (jget (this).dataFilePath))))))
-        result <- (XslHelper.translate_2 ((jio (XslHelper.getInstance))) (jio (StreamSource.new_1 inputStream)) (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 (jio (XmlDocumentHelper.toString document)))))))
-        pure (result)
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (jio (AbFileLocalInputStream.new_1 (jio (AbFile.createAbFileFromAbPath (jget (this).dataFilePath)))))))
+        result <- (XslHelper.translate_j2 ((jio (XslHelper.getInstance))) (jio (StreamSource.new_1 inputStream)) (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 (jio (XmlDocumentHelper.toString document)))))))
+        jpure (result)
 
 

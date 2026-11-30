@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.system.os.android
 module AndroidOS (module AndroidOS, module GenericOperatingSystem) where
 
-import GenericOperatingSystem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isOverScan, isOverScan_super, isOverScan_impl, getOverScanXPercent, getOverScanXPercent_super, getOverScanXPercent_impl, getOverScanYPercent, getOverScanYPercent_super, getOverScanYPercent_impl, toString, toString_super, toString_impl, stringBuffer, dEVICE_ID, dEVICE_SOFTWARE_VERSION, lINE_1_NUMBER, oUYA)
+import GenericOperatingSystem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isOverScan, isOverScan_super, isOverScan_impl, getOverScanXPercent, getOverScanXPercent_super, getOverScanXPercent_impl, getOverScanYPercent, getOverScanYPercent_super, getOverScanYPercent_impl, toString, toString_super, toString_impl, stringBuffer, dEVICE_ID, dEVICE_SOFTWARE_VERSION, lINE_1_NUMBER, oUYA)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AndroidInfoFactory -- org.allbinary.android.AndroidInfoFactory
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified GenericOperatingSystem -- org.allbinary.logic.system.os.GenericOperatingSystem
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data AndroidOS = AndroidOS
     { header_ :: JavaHeader
@@ -60,6 +64,25 @@ instance Eq AndroidOS where
 instance JavaObjectClass AndroidOS where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.android.AndroidOS"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GenericOperatingSystem.GenericOperatingSystem) a => JavaFieldOf.JFieldOf n AndroidOS a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "stringBuffer" AndroidOS a where
+    jfieldOf object = object.stringBuffer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEVICE_ID" AndroidOS a where
+    jfieldOf object = object.dEVICE_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEVICE_SOFTWARE_VERSION" AndroidOS a where
+    jfieldOf object = object.dEVICE_SOFTWARE_VERSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lINE_1_NUMBER" AndroidOS a where
+    jfieldOf object = object.lINE_1_NUMBER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oUYA" AndroidOS a where
+    jfieldOf object = object.oUYA
 
 newRecord_ :: IO AndroidOS
 newRecord_ = do
@@ -99,7 +122,7 @@ init_ this = do
         initFields_ this
         sDK_VERSION <- (AndroidInfoFactory.getVersion ((jio (AndroidInfoFactory.getInstance))))
         when (sDK_VERSION > 10) $ do
-            jset (this).base.scalable (True)
+            jset (JavaFieldOf.jfieldOf @"scalable" (this)) (True)
         properties <- (AndroidSystemProperties.getInstance)
         commonStrings <- (CommonSeps.getInstance)
         Control.Monad.void (StringMaker.append ((jget (this).stringBuffer)) (jget (this).dEVICE_ID))
@@ -176,8 +199,8 @@ isOverScan_impl this = do
     javaCatchReturn $ do
         properties <- (AndroidSystemProperties.getInstance)
         when ((jstringIndexOf (Prelude.map Data.Char.toLower (jio (AndroidSystemProperties.getDevice properties))) (jget (this).oUYA) 0) >= 0) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 getOverScanXPercent :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -188,7 +211,7 @@ getOverScanXPercent_super object_ = (getOverScanXPercent_impl (javaCast object_ 
 
 getOverScanXPercent_impl :: AndroidOS -> IO (Int)
 getOverScanXPercent_impl this = do
-        pure (90)
+        jpure (90)
 
 
 getOverScanYPercent :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -199,7 +222,7 @@ getOverScanYPercent_super object_ = (getOverScanYPercent_impl (javaCast object_ 
 
 getOverScanYPercent_impl :: AndroidOS -> IO (Int)
 getOverScanYPercent_impl this = do
-        pure (90)
+        jpure (90)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

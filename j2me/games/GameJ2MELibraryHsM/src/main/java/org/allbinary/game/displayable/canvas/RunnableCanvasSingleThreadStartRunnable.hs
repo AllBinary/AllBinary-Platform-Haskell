@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module RunnableCanvasSingleThreadStartRunnable (module RunnableCanvasSingleThreadStartRunnable, module GameRunnable) where
 
-import GameRunnable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, run, run_super, run_impl, processLoopSleep, processLoopSleep_super, processLoopSleep_impl, logUtil, runnableCanvas)
+import GameRunnable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, run, run_super, run_impl, processLoopSleep, processLoopSleep_super, processLoopSleep_impl, logUtil, runnableCanvas)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,10 +34,13 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified MyCanvas -- same package or java.lang
 import qualified RunnableCanvas -- org.allbinary.canvas.RunnableCanvas
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified GameRunnable
+
+default (Int, Int64, Double)
 
 data RunnableCanvasSingleThreadStartRunnable = RunnableCanvasSingleThreadStartRunnable
     { header_ :: JavaHeader
@@ -56,6 +61,16 @@ instance Eq RunnableCanvasSingleThreadStartRunnable where
 instance JavaObjectClass RunnableCanvasSingleThreadStartRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.RunnableCanvasSingleThreadStartRunnable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameRunnable.GameRunnable) a => JavaFieldOf.JFieldOf n RunnableCanvasSingleThreadStartRunnable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RunnableCanvasSingleThreadStartRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (RunnableCanvas.RunnableCanvas)) => JavaFieldOf.JFieldOf "runnableCanvas" RunnableCanvasSingleThreadStartRunnable a where
+    jfieldOf object = object.runnableCanvas
 
 newRecord_ :: IO RunnableCanvasSingleThreadStartRunnable
 newRecord_ = do
@@ -72,7 +87,6 @@ newRecord_ = do
 initFields_ :: RunnableCanvasSingleThreadStartRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.runnableCanvas (javaNull)
     pure ()
 
 new_1 :: RunnableCanvas.RunnableCanvas -> IO RunnableCanvasSingleThreadStartRunnable
@@ -97,7 +111,7 @@ run_super object_ = (run_impl (javaCast object_ :: RunnableCanvasSingleThreadSta
 
 run_impl :: RunnableCanvasSingleThreadStartRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             ) $ do

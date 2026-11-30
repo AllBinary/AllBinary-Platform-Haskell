@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbeHttpRequestInfoData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data AbeHttpRequestInfoData = AbeHttpRequestInfoData
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq AbeHttpRequestInfoData where
 instance JavaObjectClass AbeHttpRequestInfoData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.AbeHttpRequestInfoData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hTTP_USER_AGENT" AbeHttpRequestInfoData a where
+    jfieldOf object = object.hTTP_USER_AGENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOTE_ADDRESS" AbeHttpRequestInfoData a where
+    jfieldOf object = object.rEMOTE_ADDRESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOTE_HOST" AbeHttpRequestInfoData a where
+    jfieldOf object = object.rEMOTE_HOST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOTE_HOST_BY_ADDRESS" AbeHttpRequestInfoData a where
+    jfieldOf object = object.rEMOTE_HOST_BY_ADDRESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOTE_PORT" AbeHttpRequestInfoData a where
+    jfieldOf object = object.rEMOTE_PORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEQUEST_FILE_PATH" AbeHttpRequestInfoData a where
+    jfieldOf object = object.rEQUEST_FILE_PATH
 
 instance_ :: AbeHttpRequestInfoData
 {-# NOINLINE instance_ #-}
@@ -91,7 +114,7 @@ initFields_ this = do
 
 getInstance :: IO (AbeHttpRequestInfoData)
 getInstance = do
-        pure (AbeHttpRequestInfoData.instance_)
+        jpure (AbeHttpRequestInfoData.instance_)
 
 new_ :: IO AbeHttpRequestInfoData
 new_ = do

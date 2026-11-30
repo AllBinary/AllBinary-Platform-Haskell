@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module CollidableRTSBehavior (module CollidableRTSBehavior, module CollidableDestroyableDamageableBehavior) where
 
-import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, collideNone, collideNone_super, collideNone_impl)
+import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, collideNone, collideNone_super, collideNone_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CollisionType -- org.allbinary.game.collision.CollisionType
 import qualified CollisionTypeFactory -- org.allbinary.game.collision.CollisionTypeFactory
 import qualified CollidableDestroyableDamageableBehavior -- org.allbinary.game.layer.special.CollidableDestroyableDamageableBehavior
 
+default (Int, Int64, Double)
+
 data CollidableRTSBehavior = CollidableRTSBehavior
     { header_ :: JavaHeader
     , base :: CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior
@@ -55,6 +59,10 @@ instance Eq CollidableRTSBehavior where
 instance JavaObjectClass CollidableRTSBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.CollidableRTSBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior) a => JavaFieldOf.JFieldOf n CollidableRTSBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO CollidableRTSBehavior
 newRecord_ = do
@@ -102,10 +110,10 @@ isCollision_impl this ownerLayer collidableInterfaceCompositeInterface = do
             javaReturn =<< (CollidableDestroyableDamageableBehavior.isCollision_super this.base ownerLayer collidableInterfaceCompositeInterface)
         else do
             if (((((jio (CollidableCompositeLayer.getX2 collidableInterfaceCompositeInterface)) <= (jio (CollidableCompositeLayer.getXP ownerLayer))) || ((jio (CollidableCompositeLayer.getY2 collidableInterfaceCompositeInterface)) <= (jio (CollidableCompositeLayer.getYP ownerLayer)))) || ((jio (CollidableCompositeLayer.getYP collidableInterfaceCompositeInterface)) >= (jio (CollidableCompositeLayer.getY2 ownerLayer)))) || ((jio (CollidableCompositeLayer.getXP collidableInterfaceCompositeInterface)) >= (jio (CollidableCompositeLayer.getX2 ownerLayer)))) then do
-                javaReturn (False)
+                javaReturn (False :: Bool)
             else do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ValidationOnlyTempUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,10 +33,16 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified TransformInfoInterface -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ValidationComponentInterface -- org.allbinary.logic.control.validate.ValidationComponentInterface
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data ValidationOnlyTempUtil = ValidationOnlyTempUtil
     { header_ :: JavaHeader
@@ -53,6 +61,10 @@ instance Eq ValidationOnlyTempUtil where
 instance JavaObjectClass ValidationOnlyTempUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.ValidationOnlyTempUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ValidationOnlyTempUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: ValidationOnlyTempUtil
 {-# NOINLINE instance_ #-}
@@ -81,7 +93,7 @@ initFields_ this = do
 
 getInstance :: IO (ValidationOnlyTempUtil)
 getInstance = do
-        pure (ValidationOnlyTempUtil.instance_)
+        jpure (ValidationOnlyTempUtil.instance_)
 
 new_ :: IO ValidationOnlyTempUtil
 new_ = do
@@ -105,14 +117,15 @@ view_super object_ a1 = (view_impl (javaCast object_ :: ValidationOnlyTempUtil))
 
 view_impl :: ValidationOnlyTempUtil -> ValidationComponentInterface.ValidationComponentInterface -> IO (String)
 view_impl this validationComponentInterface = do
+    javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (ValidationComponentInterface.getName ((jio (ValidationComponentInterface.getTransformInfoInterface validationComponentInterface)))))) this "view()")
-            pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName ((jio (ValidationComponentInterface.getTransformInfoInterface validationComponentInterface)))))) this "view()")
+            javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

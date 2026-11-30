@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.drop
 module DropLayerProcessor (module DropLayerProcessor, module BasicLayerProcessor) where
 
-import BasicLayerProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, lAYER_PROCESSOR)
+import BasicLayerProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, lAYER_PROCESSOR)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerMana
 import qualified BasicLayerProcessor -- org.allbinary.layer.BasicLayerProcessor
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data DropLayerProcessor = DropLayerProcessor
     { header_ :: JavaHeader
     , base :: BasicLayerProcessor.BasicLayerProcessor
@@ -55,6 +59,10 @@ instance Eq DropLayerProcessor where
 instance JavaObjectClass DropLayerProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.drop.DropLayerProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicLayerProcessor.BasicLayerProcessor) a => JavaFieldOf.JFieldOf n DropLayerProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 lAYER_PROCESSOR :: BasicLayerProcessor.BasicLayerProcessor
 {-# NOINLINE lAYER_PROCESSOR #-}
@@ -89,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (BasicLayerProcessor.BasicLayerProcessor)
 getInstance = do
-        pure (DropLayerProcessor.lAYER_PROCESSOR)
+        jpure (DropLayerProcessor.lAYER_PROCESSOR)
 
 
 -- throws Exception
@@ -103,8 +111,8 @@ process_impl :: DropLayerProcessor -> AllBinaryLayerManager.AllBinaryLayerManage
 process_impl this allBinaryLayerManager = do
         list <- (BasicLayerProcessor.getList this)
         size <- (BasicArrayList.size list)
-        layerInterface <- newIORef (javaNull)
-        dropLayerInterface <- newIORef (javaNull)
+        layerInterface <- newIORef =<< jpure (javaNull)
+        dropLayerInterface <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset layerInterface ((javaCast (jindex ((jget (list).objectArray)) (index)) :: AllBinaryLayer.AllBinaryLayer))
             jset dropLayerInterface ((javaCast (jget layerInterface) :: DropLayerInterface.DropLayerInterface))

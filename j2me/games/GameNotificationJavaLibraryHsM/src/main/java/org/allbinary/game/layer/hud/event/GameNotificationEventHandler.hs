@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.hud.event
 module GameNotificationEventHandler (module GameNotificationEventHandler, module BasicEventHandler) where
 
-import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, instance_, enabled)
+import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, instance_, enabled)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified NullEventListener -- org.allbinary.logic.util.event.NullEventLi
 import qualified BasicEventHandler -- org.allbinary.logic.util.event.handler.BasicEventHandler
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data GameNotificationEventHandler = GameNotificationEventHandler
     { header_ :: JavaHeader
     , base :: BasicEventHandler.BasicEventHandler
@@ -58,6 +62,13 @@ instance Eq GameNotificationEventHandler where
 instance JavaObjectClass GameNotificationEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.hud.event.GameNotificationEventHandler"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEventHandler.BasicEventHandler) a => JavaFieldOf.JFieldOf n GameNotificationEventHandler a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "enabled" GameNotificationEventHandler a where
+    jfieldOf object = object.enabled
 
 instance_ :: GameNotificationEventHandler
 {-# NOINLINE instance_ #-}
@@ -101,8 +112,8 @@ removeAllListeners_super object_ = (removeAllListeners_impl (javaCast object_ ::
 
 removeAllListeners_impl :: GameNotificationEventHandler -> IO (())
 removeAllListeners_impl this = do
-        eventListenerInterface <- newIORef ((javaCast NullEventListener.nULL_EVENT_LISTENER :: EventListenerInterface.EventListenerInterface))
-        let list = (jget (this).base.eventListenerInterfaceList)
+        eventListenerInterface <- newIORef =<< jpure ((javaCast NullEventListener.nULL_EVENT_LISTENER :: EventListenerInterface.EventListenerInterface))
+        list <- jpure ((jget (JavaFieldOf.jfieldOf @"eventListenerInterfaceList" (this))))
         when ((jio (BasicArrayList.size list)) > 0) $ do
             jset eventListenerInterface ((javaCast (jindex ((jget (list).objectArray)) (0)) :: EventListenerInterface.EventListenerInterface))
         Control.Monad.void (BasicEventHandler.removeAllListeners_super this.base)
@@ -113,7 +124,7 @@ removeAllListeners_impl this = do
 
 getInstance :: IO (GameNotificationEventHandler)
 getInstance = do
-        pure (GameNotificationEventHandler.instance_)
+        jpure (GameNotificationEventHandler.instance_)
 
 
 -- throws Exception
@@ -128,7 +139,7 @@ process_impl this eventObject eventListenerInterface = do
     javaCatchReturn $ do
         when (Prelude.not (jget (this).enabled)) $ do
             javaReturn (())
-        let gameNotificationListenerInterface = (javaCast eventListenerInterface :: GameNotificationListenerInterface.GameNotificationListenerInterface)
+        gameNotificationListenerInterface <- jpure ((javaCast eventListenerInterface :: GameNotificationListenerInterface.GameNotificationListenerInterface))
         Control.Monad.void (GameNotificationListenerInterface.onGameNotificationEvent gameNotificationListenerInterface (javaCast eventObject :: GameNotificationEvent.GameNotificationEvent))
     pure ()
 

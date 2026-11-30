@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified BooleanUtil -- org.allbinary.logic.java.bool.BooleanUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data InitInfo = InitInfo
     { header_ :: JavaHeader
     , tESTING :: IORef (String)
@@ -65,6 +69,28 @@ instance Eq InitInfo where
 instance JavaObjectClass InitInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.InitInfo"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTING" InitInfo a where
+    jfieldOf object = object.tESTING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAINPATH" InitInfo a where
+    jfieldOf object = object.mAINPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTHTMLPATH" InitInfo a where
+    jfieldOf object = object.tESTHTMLPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testing" InitInfo a where
+    jfieldOf object = object.testing
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "mainPath" InitInfo a where
+    jfieldOf object = object.mainPath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "testHtmlPath" InitInfo a where
+    jfieldOf object = object.testHtmlPath
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasRead" InitInfo a where
+    jfieldOf object = object.hasRead
 
 instance_ :: InitInfo
 {-# NOINLINE instance_ #-}
@@ -88,8 +114,8 @@ newRecord_ = do
     hasRead <- newIORef False
     let this = InitInfo header_ tESTING mAINPATH tESTHTMLPATH testing mainPath testHtmlPath hasRead
     jregisterLevel header_ this
-    jregisterMethod header_ "set" (\() -> set_impl this)
-    jregisterMethod header_ "set_1" (\() -> set_1_impl this)
+    jregisterMethod header_ "set" (\() -> set_j0_impl this)
+    jregisterMethod header_ "set_1" (\() -> set_j1_impl this)
     jregisterMethod header_ "get" (\() -> get_impl this)
     jregisterMethod header_ "setHasRead" (\() -> setHasRead_impl this)
     jregisterMethod header_ "updateIfNeeded" (\() -> updateIfNeeded_impl this)
@@ -120,7 +146,7 @@ initFields_ this = do
 
 getInstance :: IO (InitInfo)
 getInstance = do
-        pure (InitInfo.instance_)
+        jpure (InitInfo.instance_)
 
 new_ :: IO InitInfo
 new_ = do
@@ -136,15 +162,15 @@ init_ this = do
 
 
 -- throws InitException
-set :: (JavaObjectClass this_) => this_ -> IO (())
-set object_ = jmethod object_ "set" (\() -> (set_impl (javaCast object_ :: InitInfo))) ()
+set_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+set_j0 object_ = jmethod object_ "set" (\() -> (set_j0_impl (javaCast object_ :: InitInfo))) ()
 
-set_super :: (JavaObjectClass this_) => this_ -> IO (())
-set_super object_ = (set_impl (javaCast object_ :: InitInfo))
+set_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+set_j0_super object_ = (set_j0_impl (javaCast object_ :: InitInfo))
 
-set_impl :: InitInfo -> IO (())
-set_impl this = do
-        handle (\(e :: JavaException) -> do
+set_j0_impl :: InitInfo -> IO (())
+set_j0_impl this = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE "error" "InitInfo" "set()" e)
             ) $ do
@@ -163,15 +189,15 @@ set_impl this = do
         pure ()
 
 
-set_1 :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
-set_1 object_ a1 = jmethod object_ "set_1" (\() -> (set_1_impl (javaCast object_ :: InitInfo))) () a1
+set_j1 :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
+set_j1 object_ a1 = jmethod object_ "set_1" (\() -> (set_j1_impl (javaCast object_ :: InitInfo))) () a1
 
-set_1_super :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
-set_1_super object_ a1 = (set_1_impl (javaCast object_ :: InitInfo)) a1
+set_j1_super :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
+set_j1_super object_ a1 = (set_j1_impl (javaCast object_ :: InitInfo)) a1
 
-set_1_impl :: InitInfo -> HashMap.HashMap -> IO (())
-set_1_impl this hashMap = do
-        handle (\(e :: JavaException) -> do
+set_j1_impl :: InitInfo -> HashMap.HashMap -> IO (())
+set_j1_impl this hashMap = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE "error" "InitInfo" "set()" e)
             ) $ do
@@ -182,6 +208,14 @@ set_1_impl this hashMap = do
             jset (this).testHtmlPath (assignedValue)
         pure ()
 
+-- The Java overloads of set by their parameter count
+class JArity_InitInfo_set f_ where
+    set :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_InitInfo_set (this_ -> IO r_) where
+    set = set_j0
+instance (JavaObjectClass this_, a1 ~ (HashMap.HashMap), r_ ~ (())) => JArity_InitInfo_set (this_ -> a1 -> IO r_) where
+    set = set_j1
+
 
 get :: (JavaObjectClass this_) => this_ -> IO (())
 get object_ = jmethod object_ "get" (\() -> (get_impl (javaCast object_ :: InitInfo))) ()
@@ -191,17 +225,18 @@ get_super object_ = (get_impl (javaCast object_ :: InitInfo))
 
 get_impl :: InitInfo -> IO (())
 get_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE "error" "InitInfo" "set()" e)
-            pure (())
+            javaReturn (())
             ) $ do
             jset (this).testing (javaNull)
             jset (this).mainPath (javaNull)
             jset (this).testHtmlPath (javaNull)
             initInfoEntity <- (InitInfoEntity.new_)
             Control.Monad.void (InitInfoEntity.get initInfoEntity)
-        pure ()
+    pure ()
 
 
 setHasRead :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -224,15 +259,16 @@ updateIfNeeded_super object_ = (updateIfNeeded_impl (javaCast object_ :: InitInf
 
 updateIfNeeded_impl :: InitInfo -> IO (())
 updateIfNeeded_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE "error" "InitInfo" "updateIfNeeded()" e)
-            pure (())
+            javaReturn (())
             ) $ do
             when (Prelude.not (jget (this).hasRead)) $ do
                 jset (this).hasRead (True)
                 Control.Monad.void (InitInfo.get this)
-        pure ()
+    pure ()
 
 
 isTesting :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -243,13 +279,14 @@ isTesting_super object_ = (isTesting_impl (javaCast object_ :: InitInfo))
 
 isTesting_impl :: InitInfo -> IO (Bool)
 isTesting_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE "error" "InitInfo" "updateIfNeeded()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (InitInfo.updateIfNeeded this)
-            (BooleanUtil.getFromString ((jio (BooleanUtil.getInstance))) (jget (this).testing))
+            javaReturn =<< (BooleanUtil.getFromString ((jio (BooleanUtil.getInstance))) (jget (this).testing))
 
 
 getTesting :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -261,7 +298,7 @@ getTesting_super object_ = (getTesting_impl (javaCast object_ :: InitInfo))
 getTesting_impl :: InitInfo -> IO (String)
 getTesting_impl this = do
         Control.Monad.void (InitInfo.updateIfNeeded this)
-        pure ((jget (this).testing))
+        jpure ((jget (this).testing))
 
 
 getTestHtmlPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -277,7 +314,7 @@ getTestHtmlPath_impl this = do
         if ((jget (this).testHtmlPath) /= javaNull) then do
             javaReturn =<< (AbPath.toString ((jget (this).testHtmlPath)))
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: String))
 
 
 getMainPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -293,7 +330,7 @@ getMainPath_impl this = do
         if ((jget (this).mainPath) /= javaNull) then do
             javaReturn =<< (AbPath.toString ((jget (this).mainPath)))
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: String))
 
 
 setTesting :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -340,7 +377,7 @@ isMainPathValid_super object_ a1 = (isMainPathValid_impl (javaCast object_ :: In
 
 isMainPathValid_impl :: InitInfo -> AbPath.AbPath -> IO (Bool)
 isMainPathValid_impl this abPath = do
-        pure (True)
+        jpure (True)
 
 
 isTestHtmlPathValid :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (Bool)
@@ -351,7 +388,7 @@ isTestHtmlPathValid_super object_ a1 = (isTestHtmlPathValid_impl (javaCast objec
 
 isTestHtmlPathValid_impl :: InitInfo -> AbPath.AbPath -> IO (Bool)
 isTestHtmlPathValid_impl this abPath = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -378,6 +415,6 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget (this).tESTING) (jio (InitInfo.getTesting this)))
         Control.Monad.void (HashMap.put hashMap (jget (this).mAINPATH) (jio (InitInfo.getMainPath this)))
         Control.Monad.void (HashMap.put hashMap (jget (this).tESTHTMLPATH) (jio (InitInfo.getTestHtmlPath this)))
-        pure (hashMap)
+        jpure (hashMap)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module GameCanvasInputProcessor (module GameCanvasInputProcessor, module InputProcessor) where
 
-import InputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, removeGameKeyEvent, removeGameKeyEvent_super, removeGameKeyEvent_impl, logUtil, allBinaryGameCanvas, downGameKeyEventHandler, upGameKeyEventHandler, downKeyEventHandler, smallIntegerSingletonFactory, inputToGameKeyMapping, nONE, gameKeyEventFactory)
+import InputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, removeGameKeyEvent, removeGameKeyEvent_super, removeGameKeyEvent_impl, logUtil, allBinaryGameCanvas, downGameKeyEventHandler, upGameKeyEventHandler, downKeyEventHandler, smallIntegerSingletonFactory, inputToGameKeyMapping, nONE, gameKeyEventFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,13 @@ import qualified PersistentInputMapping -- same package or java.lang
 import qualified DownGameKeyEventHandlerBase -- same package or java.lang
 import qualified DownKeyEventHandlerBase -- same package or java.lang
 import qualified UpGameKeyEventHandlerBase -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified GameKey -- org.allbinary.game.input.GameKey
 import qualified GameKeyEventSourceInterface -- org.allbinary.game.input.GameKeyEventSourceInterface
@@ -53,6 +62,8 @@ import qualified InputToGameKeyMapping -- org.allbinary.game.input.mapping.Input
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data GameCanvasInputProcessor = GameCanvasInputProcessor
     { header_ :: JavaHeader
@@ -80,6 +91,37 @@ instance Eq GameCanvasInputProcessor where
 instance JavaObjectClass GameCanvasInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.GameCanvasInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InputProcessor.InputProcessor) a => JavaFieldOf.JFieldOf n GameCanvasInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameCanvasInputProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AllBinaryGameCanvas.AllBinaryGameCanvas)) => JavaFieldOf.JFieldOf "allBinaryGameCanvas" GameCanvasInputProcessor a where
+    jfieldOf object = object.allBinaryGameCanvas
+
+instance (a ~ (DownGameKeyEventHandler.DownGameKeyEventHandler)) => JavaFieldOf.JFieldOf "downGameKeyEventHandler" GameCanvasInputProcessor a where
+    jfieldOf object = object.downGameKeyEventHandler
+
+instance (a ~ (UpGameKeyEventHandler.UpGameKeyEventHandler)) => JavaFieldOf.JFieldOf "upGameKeyEventHandler" GameCanvasInputProcessor a where
+    jfieldOf object = object.upGameKeyEventHandler
+
+instance (a ~ (DownKeyEventHandler.DownKeyEventHandler)) => JavaFieldOf.JFieldOf "downKeyEventHandler" GameCanvasInputProcessor a where
+    jfieldOf object = object.downKeyEventHandler
+
+instance (a ~ (SmallIntegerSingletonFactory.SmallIntegerSingletonFactory)) => JavaFieldOf.JFieldOf "smallIntegerSingletonFactory" GameCanvasInputProcessor a where
+    jfieldOf object = object.smallIntegerSingletonFactory
+
+instance (a ~ (InputToGameKeyMapping.InputToGameKeyMapping)) => JavaFieldOf.JFieldOf "inputToGameKeyMapping" GameCanvasInputProcessor a where
+    jfieldOf object = object.inputToGameKeyMapping
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" GameCanvasInputProcessor a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (GameKeyEventFactory.GameKeyEventFactory)) => JavaFieldOf.JFieldOf "gameKeyEventFactory" GameCanvasInputProcessor a where
+    jfieldOf object = object.gameKeyEventFactory
 
 newRecord_ :: IO GameCanvasInputProcessor
 newRecord_ = do
@@ -104,7 +146,6 @@ newRecord_ = do
 initFields_ :: GameCanvasInputProcessor -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.allBinaryGameCanvas (javaNull)
     jset this.downGameKeyEventHandler =<< (DownGameKeyEventHandler.getInstance)
     jset this.upGameKeyEventHandler =<< (UpGameKeyEventHandler.getInstance)
     jset this.downKeyEventHandler =<< (DownKeyEventHandler.getInstance)
@@ -137,8 +178,8 @@ keyPressedByDevice_super object_ a1 a2 = (keyPressedByDevice_impl (javaCast obje
 
 keyPressedByDevice_impl :: GameCanvasInputProcessor -> Int -> Int -> IO (())
 keyPressedByDevice_impl this keyCode deviceId = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Key Event Error" this (jget ((jget (this).base.gameInputStrings)).aDD_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Key Event Error" this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).aDD_KEY_EVENT) e)
             ) $ do
             gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).inputToGameKeyMapping)) (javaCast (jget (this).allBinaryGameCanvas)) keyCode)
             if (gameKey /= (jget (this).nONE)) then do
@@ -146,7 +187,7 @@ keyPressedByDevice_impl this keyCode deviceId = do
                 Control.Monad.void (DownGameKeyEventHandler.fireEvent ((jget (this).downGameKeyEventHandler)) (javaCast gameKeyEvent))
                 Control.Monad.void (DownGameKeyEventHandlerBase.fireEvent ((jio (DownGameKeyEventHandler.getInstanceForDevice ((jget (this).downGameKeyEventHandler)) deviceId))) (javaCast gameKeyEvent))
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).base.gameInputStrings)).aDD_KEY_EVENT))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).nO_KEY)))) keyCode))))) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).aDD_KEY_EVENT))
             keyCodeAsInteger <- (SmallIntegerSingletonFactory.getAtNoThrow ((jget (this).smallIntegerSingletonFactory)) keyCode)
             Control.Monad.void (DownKeyEventHandler.fireEventI ((jget (this).downKeyEventHandler)) keyCodeAsInteger)
             Control.Monad.void (DownKeyEventHandlerBase.fireEventI ((jio (DownKeyEventHandler.getInstanceForDevice ((jget (this).downKeyEventHandler)) deviceId))) keyCodeAsInteger)
@@ -173,17 +214,17 @@ removeGameKeyEvent_super object_ a1 a2 a3 a4 = (removeGameKeyEvent_impl (javaCas
 
 removeGameKeyEvent_impl :: GameCanvasInputProcessor -> Canvas.Canvas -> Int -> Int -> Bool -> IO (())
 removeGameKeyEvent_impl this canvas keyCode deviceId repeated = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Key Event Error" this (jget ((jget (this).base.gameInputStrings)).rEMOVE_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Key Event Error" this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).rEMOVE_KEY_EVENT) e)
             ) $ do
             gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).inputToGameKeyMapping)) canvas keyCode)
             if (gameKey /= (jget (this).nONE)) then do
-                let gameKeyEventSourceInterface = (javaCast canvas :: GameKeyEventSourceInterface.GameKeyEventSourceInterface)
+                gameKeyEventSourceInterface <- jpure ((javaCast canvas :: GameKeyEventSourceInterface.GameKeyEventSourceInterface))
                 gameKeyEvent <- (GameKeyEventFactory.getInstanceForInput ((jget (this).gameKeyEventFactory)) gameKeyEventSourceInterface (javaCast gameKey))
                 Control.Monad.void (UpGameKeyEventHandler.fireEvent ((jget (this).upGameKeyEventHandler)) (javaCast gameKeyEvent))
                 Control.Monad.void (UpGameKeyEventHandlerBase.fireEvent ((jio (UpGameKeyEventHandler.getInstanceForDevice ((jget (this).upGameKeyEventHandler)) deviceId))) (javaCast gameKeyEvent))
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).base.gameInputStrings)).rEMOVE_KEY_EVENT))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).nO_KEY)))) keyCode))))) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).rEMOVE_KEY_EVENT))
         pure ()
 
 

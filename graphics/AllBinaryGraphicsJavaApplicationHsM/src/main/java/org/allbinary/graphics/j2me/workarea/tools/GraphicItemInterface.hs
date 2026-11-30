@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GraphicItemInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,14 +36,16 @@ import qualified GHC.Float
 import qualified Color -- same package or java.lang
 import qualified Points -- same package or java.lang
 import qualified Graphics -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
-import qualified KeyEvent -- same package or java.lang
 import qualified MutableTreeNode -- javax.swing.tree.MutableTreeNode
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified CanvasDom -- org.allbinary.graphics.j2me.workarea.canvas.CanvasDom
 import qualified IntegerDimension -- org.allbinary.graphics.j2me.workarea.canvas.IntegerDimension
 import qualified Node -- org.w3c.dom.Node
+import qualified KeyEvent -- java.awt.event.KeyEvent
+import qualified MouseEvent -- java.awt.event.MouseEvent
 -- import java.awt.*
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data GraphicItemInterface = GraphicItemInterface
@@ -60,6 +64,7 @@ instance Eq GraphicItemInterface where
 instance JavaObjectClass GraphicItemInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.GraphicItemInterface"
 
 fromHeader_ :: JavaHeader -> GraphicItemInterface
 fromHeader_ header = GraphicItemInterface header

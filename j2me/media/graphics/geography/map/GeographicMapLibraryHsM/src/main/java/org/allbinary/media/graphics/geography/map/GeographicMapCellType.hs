@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapCellType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GeographicMapCellTypeFactory -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
+
+default (Int, Int64, Double)
 
 data GeographicMapCellType = GeographicMapCellType
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq GeographicMapCellType where
 instance JavaObjectClass GeographicMapCellType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellType"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GeographicMapCellType a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "type_" GeographicMapCellType a where
+    jfieldOf object = object.type_
 
 nULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY :: JavaArray (GeographicMapCellType)
 nULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY = (jnewArray (0) javaNull)
@@ -75,7 +86,6 @@ newRecord_ = do
 initFields_ :: GeographicMapCellType -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.type_ (0)
     pure ()
 
 new_2 :: Int -> Int -> IO GeographicMapCellType
@@ -107,7 +117,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: GeographicMapCellType
 
 getType_impl :: GeographicMapCellType -> IO (Int)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -118,6 +128,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: GeographicMapCellTy
 
 toString_impl :: GeographicMapCellType -> IO (String)
 toString_impl this = do
-        pure ((javaToString (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) (jget (this).type_)))))
+        jpure ((javaToString (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) (jget (this).type_)))))
 
 

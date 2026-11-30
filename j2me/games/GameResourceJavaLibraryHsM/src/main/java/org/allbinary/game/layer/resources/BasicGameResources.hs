@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicGameResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data BasicGameResources = BasicGameResources
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,16 @@ instance Eq BasicGameResources where
 instance JavaObjectClass BasicGameResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.resources.BasicGameResources"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicGameResources a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE" BasicGameResources a where
+    jfieldOf object = object.rESOURCE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_DESTROY" BasicGameResources a where
+    jfieldOf object = object.rESOURCE_DESTROY
 
 stringBuffer :: StringMaker.StringMaker
 {-# NOINLINE stringBuffer #-}
@@ -110,11 +124,11 @@ init_super object_ a1 a2 = (init_impl (javaCast object_ :: BasicGameResources)) 
 
 init_impl :: BasicGameResources -> String -> JavaArray (String) -> IO (())
 init_impl this rOOT sIZE = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iNIT) e)
             ) $ do
-            let scale = (jio (GameConfiguration.getValue ((jget ((jio (GameConfigurationCentral.getInstance))).sCALE))))
+            scale <- jpure ((jio (GameConfiguration.getValue ((jget ((jio (GameConfigurationCentral.getInstance))).sCALE)))))
             if ((scale > 1) && ((scale - 1) < (jlength sIZE))) then do
                 Control.Monad.void (BasicGameResources.append this rOOT (jindex sIZE ((scale - 1))))
             else do
@@ -131,7 +145,7 @@ append_super object_ a1 a2 = (append_impl (javaCast object_ :: BasicGameResource
 
 append_impl :: BasicGameResources -> String -> String -> IO (())
 append_impl this rOOT sizeString = do
-        let dESTROY = "_destroy"
+        dESTROY <- jpure ("_destroy")
         string <- (BasicGameResources.getString this)
         Control.Monad.void (StringMaker.delete BasicGameResources.stringBuffer 0 (jio (StringMaker.length BasicGameResources.stringBuffer)))
         Control.Monad.void (StringMaker.append BasicGameResources.stringBuffer rOOT)

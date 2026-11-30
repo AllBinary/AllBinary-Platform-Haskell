@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedLineReader where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified FileReader -- java.io.FileReader
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbFileNativeUtil -- org.allbinary.logic.io.file.AbFileNativeUtil
 
+default (Int, Int64, Double)
+
 data BufferedLineReader = BufferedLineReader
     { header_ :: JavaHeader
     , tmpIn :: IORef (BufferedReader.BufferedReader)
@@ -53,6 +57,10 @@ instance Eq BufferedLineReader where
 instance JavaObjectClass BufferedLineReader where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.BufferedLineReader"
+
+instance (a ~ (BufferedReader.BufferedReader)) => JavaFieldOf.JFieldOf "tmpIn" BufferedLineReader a where
+    jfieldOf object = object.tmpIn
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,7 +83,6 @@ newRecord_ = do
 
 initFields_ :: BufferedLineReader -> IO ()
 initFields_ this = do
-    jset this.tmpIn (javaNull)
     pure ()
 
 new_1 :: AbFile.AbFile -> IO BufferedLineReader
@@ -135,7 +142,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: BufferedLineReader))
 
 getSize_impl :: BufferedLineReader -> IO (Int64)
 getSize_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getCurrent :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -146,6 +153,6 @@ getCurrent_super object_ = (getCurrent_impl (javaCast object_ :: BufferedLineRea
 
 getCurrent_impl :: BufferedLineReader -> IO (Int)
 getCurrent_impl this = do
-        pure (0)
+        jpure (0)
 
 

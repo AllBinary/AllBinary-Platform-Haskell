@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PooledImageArrayRotationAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified ImageToRotationImageArrayUtil -- org.allbinary.media.image.ImageToRotationImageArrayUtil
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data PooledImageArrayRotationAnimationFactory = PooledImageArrayRotationAnimationFactory
     { header_ :: JavaHeader
@@ -63,6 +67,13 @@ instance Eq PooledImageArrayRotationAnimationFactory where
 instance JavaObjectClass PooledImageArrayRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.PooledImageArrayRotationAnimationFactory"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "allBinaryImageRotationAnimationInfo" PooledImageArrayRotationAnimationFactory a where
+    jfieldOf object = object.allBinaryImageRotationAnimationInfo
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" PooledImageArrayRotationAnimationFactory a where
+    jfieldOf object = object.animationBehaviorFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,23 +96,22 @@ newRecord_ = do
 initFields_ :: PooledImageArrayRotationAnimationFactory -> IO ()
 initFields_ this = do
     jset this.allBinaryImageRotationAnimationInfo ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT))
-    jset this.animationBehaviorFactory (javaNull)
     pure ()
 
 
 -- throws Exception
 createFactory :: Image.Image -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO (PooledImageArrayRotationAnimationFactory)
 createFactory image animationBehaviorFactory = do
-        let totalAngle = (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE))
-        let angleIncrement = ((totalAngle `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance)))))))
+        totalAngle <- jpure ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))
+        angleIncrement <- jpure (((totalAngle `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance))))))))
         (new_7 image (jio (Image.getWidth image)) (jio (Image.getHeight image)) (Prelude.negate (((jio (Image.getWidth image)) `Data.Bits.shiftR` 2))) (Prelude.negate (((jio (Image.getHeight image)) `Data.Bits.shiftR` 2))) angleIncrement animationBehaviorFactory)
 
 
 -- throws Exception
 createDXY :: Image.Image -> Int -> Int -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO (PooledImageArrayRotationAnimationFactory)
 createDXY image dx dy animationBehaviorFactory = do
-        let totalAngle = (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE))
-        let angleIncrement = ((totalAngle `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance)))))))
+        totalAngle <- jpure ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))
+        angleIncrement <- jpure (((totalAngle `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance))))))))
         (new_7 image (jio (Image.getWidth image)) (jio (Image.getHeight image)) dx dy angleIncrement animationBehaviorFactory)
 
 new_7 :: Image.Image -> Int -> Int -> Int -> Int -> Int -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO PooledImageArrayRotationAnimationFactory
@@ -114,7 +124,7 @@ init_7 :: PooledImageArrayRotationAnimationFactory -> Image.Image -> Int -> Int 
 init_7 this image width height dx dy angleIncrement animationBehaviorFactory = do
         initFields_ this
         jset (this).animationBehaviorFactory (animationBehaviorFactory)
-        let totalAngle = (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE))
+        totalAngle <- jpure ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))
         imageArray <- (ImageToRotationImageArrayUtil.generate ((jio (ImageToRotationImageArrayUtil.getInstance))) image angleIncrement totalAngle)
         assignedValue <- (fmap jtoObject (ImageArrayRotationAnimationInfo.new_5 imageArray angleIncrement totalAngle dx dy))
         jset (this).allBinaryImageRotationAnimationInfo (assignedValue)

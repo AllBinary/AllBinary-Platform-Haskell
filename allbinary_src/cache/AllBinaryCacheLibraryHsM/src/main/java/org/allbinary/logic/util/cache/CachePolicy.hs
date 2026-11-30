@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CachePolicy where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data CachePolicy = CachePolicy
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq CachePolicy where
 instance JavaObjectClass CachePolicy where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.CachePolicy"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" CachePolicy a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "maxTime" CachePolicy a where
+    jfieldOf object = object.maxTime
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "maxSize" CachePolicy a where
+    jfieldOf object = object.maxSize
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,9 +89,6 @@ newRecord_ = do
 
 initFields_ :: CachePolicy -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.maxTime (0)
-    jset this.maxSize (0)
     pure ()
 
 new_3 :: String -> Int64 -> Int64 -> IO CachePolicy
@@ -90,8 +101,8 @@ init_3 :: CachePolicy -> String -> Int64 -> Int64 -> IO ()
 init_3 this name maxTime maxSize = do
         initFields_ this
         jset (this).name (name)
-        Control.Monad.void (CachePolicy.setMaxTime this maxTime)
-        Control.Monad.void (CachePolicy.setMaxSize this maxSize)
+        Control.Monad.void (CachePolicy.setMaxTime this (maxTime))
+        Control.Monad.void (CachePolicy.setMaxSize this (maxSize))
         pure ()
 
 
@@ -103,7 +114,7 @@ getMaxTime_super object_ = (getMaxTime_impl (javaCast object_ :: CachePolicy))
 
 getMaxTime_impl :: CachePolicy -> IO (Int64)
 getMaxTime_impl this = do
-        pure ((jget (this).maxTime))
+        jpure ((jget (this).maxTime))
 
 
 setMaxTime :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -126,7 +137,7 @@ getMaxSize_super object_ = (getMaxSize_impl (javaCast object_ :: CachePolicy))
 
 getMaxSize_impl :: CachePolicy -> IO (Int64)
 getMaxSize_impl this = do
-        pure ((jget (this).maxSize))
+        jpure ((jget (this).maxSize))
 
 
 setMaxSize :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -149,6 +160,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: CachePolicy))
 
 getName_impl :: CachePolicy -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

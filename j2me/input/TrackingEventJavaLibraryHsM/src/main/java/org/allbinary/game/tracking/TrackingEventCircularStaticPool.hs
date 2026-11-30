@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TrackingEventCircularStaticPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified TrackingEvent -- same package or java.lang
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified AllBinaryEventCircularPool -- org.allbinary.logic.util.event.AllBinaryEventCircularPool
 
+default (Int, Int64, Double)
+
 data TrackingEventCircularStaticPool = TrackingEventCircularStaticPool
     { header_ :: JavaHeader
     , eVENT_POOL :: IORef (AllBinaryEventCircularPool.AllBinaryEventCircularPool)
@@ -53,6 +57,10 @@ instance Eq TrackingEventCircularStaticPool where
 instance JavaObjectClass TrackingEventCircularStaticPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.tracking.TrackingEventCircularStaticPool"
+
+instance (a ~ (AllBinaryEventCircularPool.AllBinaryEventCircularPool)) => JavaFieldOf.JFieldOf "eVENT_POOL" TrackingEventCircularStaticPool a where
+    jfieldOf object = object.eVENT_POOL
 
 instance_ :: IORef (TrackingEventCircularStaticPool)
 {-# NOINLINE instance_ #-}
@@ -92,7 +100,7 @@ init_ this = do
 
 getInstance :: IO (TrackingEventCircularStaticPool)
 getInstance = do
-        pure ((jget TrackingEventCircularStaticPool.instance_))
+        jpure ((jget TrackingEventCircularStaticPool.instance_))
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -116,8 +124,8 @@ getNextInstance_super object_ a1 = (getNextInstance_impl (javaCast object_ :: Tr
 
 getNextInstance_impl :: TrackingEventCircularStaticPool -> AllBinaryLayer.AllBinaryLayer -> IO (TrackingEvent.TrackingEvent)
 getNextInstance_impl this layerInterface = do
-        let trackingEvent = (javaCast (jio (AllBinaryEventCircularPool.getNextInstance ((jget (this).eVENT_POOL)))) :: TrackingEvent.TrackingEvent)
+        trackingEvent <- jpure ((javaCast (jio (AllBinaryEventCircularPool.getNextInstance ((jget (this).eVENT_POOL)))) :: TrackingEvent.TrackingEvent))
         Control.Monad.void (TrackingEvent.setLayerInterfaceForCircularStaticPool trackingEvent layerInterface)
-        pure (trackingEvent)
+        jpure (trackingEvent)
 
 

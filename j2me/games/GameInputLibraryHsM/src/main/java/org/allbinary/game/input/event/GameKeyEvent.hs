@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.event
 module GameKeyEvent (module GameKeyEvent, module AllBinaryEventObject) where
 
-import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createEvent, createEvent_super, createEvent_impl, init, init_super, init_impl, setRepeatEvents, setRepeatEvents_super, setRepeatEvents_impl, hasRepeatEvents, hasRepeatEvents_super, hasRepeatEvents_impl, getKey, getKey_super, getKey_impl, toString, toString_super, toString_impl, getOriginalKey, getOriginalKey_super, getOriginalKey_impl, setOriginalKey, setOriginalKey_super, setOriginalKey_impl, getGameActionKey, getGameActionKey_super, getGameActionKey_impl, setGameActionKey, setGameActionKey_super, setGameActionKey_impl, getSourceId, getSourceId_super, getSourceId_impl, nONE, sourceId, repeated, key, gameActionKey, originalKey)
+import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createEvent, createEvent_super, createEvent_impl, init, init_super, init_impl, setRepeatEvents, setRepeatEvents_super, setRepeatEvents_impl, hasRepeatEvents, hasRepeatEvents_super, hasRepeatEvents_impl, getKey, getKey_super, getKey_impl, toString, toString_super, toString_impl, getOriginalKey, getOriginalKey_super, getOriginalKey_impl, setOriginalKey, setOriginalKey_super, setOriginalKey_impl, getGameActionKey, getGameActionKey_super, getGameActionKey_impl, setGameActionKey, setGameActionKey_super, setGameActionKey_impl, getSourceId, getSourceId_super, getSourceId_impl, nONE, sourceId, repeated, key, gameActionKey, originalKey)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Any -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
+
+default (Int, Int64, Double)
 
 data GameKeyEvent = GameKeyEvent
     { header_ :: JavaHeader
@@ -59,6 +63,25 @@ instance Eq GameKeyEvent where
 instance JavaObjectClass GameKeyEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.event.GameKeyEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryEventObject.AllBinaryEventObject) a => JavaFieldOf.JFieldOf n GameKeyEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sourceId" GameKeyEvent a where
+    jfieldOf object = object.sourceId
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "repeated" GameKeyEvent a where
+    jfieldOf object = object.repeated
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "key" GameKeyEvent a where
+    jfieldOf object = object.key
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gameActionKey" GameKeyEvent a where
+    jfieldOf object = object.gameActionKey
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "originalKey" GameKeyEvent a where
+    jfieldOf object = object.originalKey
 
 nONE :: GameKeyEvent
 {-# NOINLINE nONE #-}
@@ -89,11 +112,6 @@ newRecord_ = do
 
 initFields_ :: GameKeyEvent -> IO ()
 initFields_ this = do
-    jset this.sourceId (0)
-    jset this.repeated (False)
-    jset this.key (0)
-    jset this.gameActionKey (0)
-    jset this.originalKey (0)
     pure ()
 
 
@@ -155,7 +173,7 @@ hasRepeatEvents_super object_ = (hasRepeatEvents_impl (javaCast object_ :: GameK
 
 hasRepeatEvents_impl :: GameKeyEvent -> IO (Bool)
 hasRepeatEvents_impl this = do
-        pure ((jget (this).repeated))
+        jpure ((jget (this).repeated))
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -166,7 +184,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: GameKeyEvent))
 
 getKey_impl :: GameKeyEvent -> IO (Int)
 getKey_impl this = do
-        pure ((jget (this).key))
+        jpure ((jget (this).key))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -191,7 +209,7 @@ getOriginalKey_super object_ = (getOriginalKey_impl (javaCast object_ :: GameKey
 
 getOriginalKey_impl :: GameKeyEvent -> IO (Int)
 getOriginalKey_impl this = do
-        pure ((jget (this).originalKey))
+        jpure ((jget (this).originalKey))
 
 
 setOriginalKey :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -214,7 +232,7 @@ getGameActionKey_super object_ = (getGameActionKey_impl (javaCast object_ :: Gam
 
 getGameActionKey_impl :: GameKeyEvent -> IO (Int)
 getGameActionKey_impl this = do
-        pure ((jget (this).gameActionKey))
+        jpure ((jget (this).gameActionKey))
 
 
 setGameActionKey :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -237,6 +255,6 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: GameKeyEvent)
 
 getSourceId_impl :: GameKeyEvent -> IO (Int)
 getSourceId_impl this = do
-        pure ((jget (this).sourceId))
+        jpure ((jget (this).sourceId))
 
 

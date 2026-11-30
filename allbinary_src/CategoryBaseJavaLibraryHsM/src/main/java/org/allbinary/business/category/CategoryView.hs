@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,10 @@ import qualified InterfaceUtil -- org.allbinary.logic.java.anyType.InterfaceUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data CategoryView = CategoryView
@@ -65,6 +71,13 @@ instance Eq CategoryView where
 instance JavaObjectClass CategoryView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.CategoryView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CategoryView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CategoryInterface.CategoryInterface)) => JavaFieldOf.JFieldOf "categoryInterface" CategoryView a where
+    jfieldOf object = object.categoryInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,7 +100,6 @@ newRecord_ = do
 initFields_ :: CategoryView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.categoryInterface (javaNull)
     pure ()
 
 new_1 :: CategoryInterface.CategoryInterface -> IO CategoryView
@@ -111,7 +123,7 @@ getCategoryInterface_super object_ = (getCategoryInterface_impl (javaCast object
 
 getCategoryInterface_impl :: CategoryView -> IO (CategoryInterface.CategoryInterface)
 getCategoryInterface_impl this = do
-        pure ((jget (this).categoryInterface))
+        jpure ((jget (this).categoryInterface))
 
 
 -- throws Exception
@@ -125,16 +137,16 @@ toXmlNode_impl :: CategoryView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (Document.createElement document (jget ((jio (CategoryData.getInstance))).nAME))
         childCategoryVector <- (CategoryInterface.getChildNodes ((jget (this).categoryInterface)))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Children: " ++ javaToString (jio (BasicArrayList.size childCategoryVector))) this "toXmlNode")
         size <- (BasicArrayList.size childCategoryVector)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
             anyType <- (BasicArrayList.get childCategoryVector i)
-            categoryPropertiesInterface <- newIORef (javaNull)
+            categoryPropertiesInterface <- newIORef =<< jpure (javaNull)
             if (jio (InterfaceUtil.isImplemented "CategoryPropertiesInterface" anyType)) then do
                 jset categoryPropertiesInterface ((javaCast anyType :: CategoryPropertiesInterface.CategoryPropertiesInterface))
             else if (jio (InterfaceUtil.isImplemented "CategoryInterface" anyType)) then do
-                let categoryInterface = (javaCast anyType :: CategoryInterface.CategoryInterface)
+                categoryInterface <- jpure ((javaCast anyType :: CategoryInterface.CategoryInterface))
                 assignedValue <- (CategoryInterface.getProperties categoryInterface)
                 jset categoryPropertiesInterface (assignedValue)
             else do
@@ -142,6 +154,6 @@ toXmlNode_impl this document = do
                 javaThrow ((JavaException "Exception" (("CategoryView found unknown object.\n" ++ "Show Testing:") ++ isImpl)))
             childCategoryNode <- (CategoryPropertiesView.toXmlNode ((jio (CategoryPropertiesView.new_1 (jget categoryPropertiesInterface)))) document)
             Control.Monad.void (Node.appendChild node childCategoryNode)
-        pure (node)
+        jpure (node)
 
 

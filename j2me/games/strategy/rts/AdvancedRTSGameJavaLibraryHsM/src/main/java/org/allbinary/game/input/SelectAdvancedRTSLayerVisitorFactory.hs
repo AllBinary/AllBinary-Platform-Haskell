@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SelectAdvancedRTSLayerVisitorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified SelectedRTSLayersPlayerGameInput -- same package or java.lang
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified SelectRTSLayerVisitorFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements SelectRTSLayerVisitorFactoryInterface
 data SelectAdvancedRTSLayerVisitorFactory = SelectAdvancedRTSLayerVisitorFactory
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq SelectAdvancedRTSLayerVisitorFactory where
 instance JavaObjectClass SelectAdvancedRTSLayerVisitorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.SelectAdvancedRTSLayerVisitorFactory"
 
 instance_ :: SelectAdvancedRTSLayerVisitorFactory
 {-# NOINLINE instance_ #-}
@@ -80,7 +85,7 @@ initFields_ this = do
 
 getInstance :: IO (SelectAdvancedRTSLayerVisitorFactory)
 getInstance = do
-        pure (SelectAdvancedRTSLayerVisitorFactory.instance_)
+        jpure (SelectAdvancedRTSLayerVisitorFactory.instance_)
 
 new_ :: IO SelectAdvancedRTSLayerVisitorFactory
 new_ = do

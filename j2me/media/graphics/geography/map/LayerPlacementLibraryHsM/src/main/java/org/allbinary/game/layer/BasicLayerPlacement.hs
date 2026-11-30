@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicLayerPlacement where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LayerPlacementType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data BasicLayerPlacement = BasicLayerPlacement
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq BasicLayerPlacement where
 instance JavaObjectClass BasicLayerPlacement where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.BasicLayerPlacement"
+
+instance (a ~ (LayerPlacementType.LayerPlacementType)) => JavaFieldOf.JFieldOf "layerType" BasicLayerPlacement a where
+    jfieldOf object = object.layerType
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" BasicLayerPlacement a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" BasicLayerPlacement a where
+    jfieldOf object = object.height
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,9 +89,6 @@ newRecord_ = do
 
 initFields_ :: BasicLayerPlacement -> IO ()
 initFields_ this = do
-    jset this.layerType (javaNull)
-    jset this.width (0)
-    jset this.height (0)
     pure ()
 
 new_3 :: LayerPlacementType.LayerPlacementType -> Int -> Int -> IO BasicLayerPlacement
@@ -103,7 +114,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: BasicLayerPlacement
 
 getWidth_impl :: BasicLayerPlacement -> IO (Int)
 getWidth_impl this = do
-        pure ((jget (this).width))
+        jpure ((jget (this).width))
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -114,7 +125,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: BasicLayerPlaceme
 
 getHeight_impl :: BasicLayerPlacement -> IO (Int)
 getHeight_impl this = do
-        pure ((jget (this).height))
+        jpure ((jget (this).height))
 
 
 getLayerType :: (JavaObjectClass this_) => this_ -> IO (LayerPlacementType.LayerPlacementType)
@@ -125,7 +136,7 @@ getLayerType_super object_ = (getLayerType_impl (javaCast object_ :: BasicLayerP
 
 getLayerType_impl :: BasicLayerPlacement -> IO (LayerPlacementType.LayerPlacementType)
 getLayerType_impl this = do
-        pure ((jget (this).layerType))
+        jpure ((jget (this).layerType))
 
 
 setLayerType :: (JavaObjectClass this_) => this_ -> LayerPlacementType.LayerPlacementType -> IO (())

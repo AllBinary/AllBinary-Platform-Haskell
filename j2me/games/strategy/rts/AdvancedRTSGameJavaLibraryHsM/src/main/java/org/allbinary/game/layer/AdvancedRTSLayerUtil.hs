@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,6 +17,7 @@
 module AdvancedRTSLayerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallI
 import qualified BaseRaceTrackGeographicMap -- org.allbinary.media.graphics.geography.map.racetrack.BaseRaceTrackGeographicMap
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data AdvancedRTSLayerUtil = AdvancedRTSLayerUtil
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq AdvancedRTSLayerUtil where
 instance JavaObjectClass AdvancedRTSLayerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AdvancedRTSLayerUtil"
 
 instance_ :: AdvancedRTSLayerUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (AdvancedRTSLayerUtil)
 getInstance = do
-        pure (AdvancedRTSLayerUtil.instance_)
+        jpure (AdvancedRTSLayerUtil.instance_)
 
 
 createFakeRTSLayerHashtable :: (JavaObjectClass this_) => this_ -> BaseRaceTrackGeographicMap.BaseRaceTrackGeographicMap -> IO (ABHashtable.ABHashtable)
@@ -102,6 +107,6 @@ createFakeRTSLayerHashtable_impl :: AdvancedRTSLayerUtil -> BaseRaceTrackGeograp
 createFakeRTSLayerHashtable_impl this baseRaceTrackGeographicMap = do
         hashtable <- (RTSLayerUtil.createFakeRTSLayerHashtable ((jio (RTSLayerUtil.getInstance))) baseRaceTrackGeographicMap)
         Control.Monad.void (ABHashtable.put hashtable (WorkWaypoint.iD) (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 50)))
-        pure (hashtable)
+        jpure (hashtable)
 
 

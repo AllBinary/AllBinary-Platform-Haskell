@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.apache.commons.fileupload
 module FileItemUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -21,6 +23,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified FileItemStream -- same package or java.lang
 import qualified FileItem -- same package or java.lang
+import qualified URL -- same package or java.lang
 import qualified ByteArrayOutputStream -- java.io.ByteArrayOutputStream
 import qualified InputStream -- java.io.InputStream
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -28,6 +31,8 @@ import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbFileNativeUtil -- org.allbinary.logic.io.file.AbFileNativeUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data FileItemUtil = FileItemUtil
     { header_ :: JavaHeader
@@ -47,6 +52,13 @@ instance Eq FileItemUtil where
 instance JavaObjectClass FileItemUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.apache.commons.fileupload.FileItemUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FileItemUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT_CHARSET" FileItemUtil a where
+    jfieldOf object = object.dEFAULT_CHARSET
 
 instance_ :: FileItemUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +102,7 @@ init_ this = do
 
 getInstance :: IO (FileItemUtil)
 getInstance = do
-        pure (FileItemUtil.instance_)
+        jpure (FileItemUtil.instance_)
 
 
 -- Java overloads of getString: calls the overload for the types of the arguments
@@ -133,10 +145,11 @@ getBytes_super object_ a1 = (getBytes_impl (javaCast object_ :: FileItemUtil)) a
 
 getBytes_impl :: FileItemUtil -> FileItemStream.FileItemStream -> IO (JavaArray (Int8))
 getBytes_impl this fileItem = do
+    javaCatchReturn $ do
         streamUtil <- (StreamUtil.getInstance)
-        inputStream <- newIORef (javaNull)
-        outputStream <- newIORef (javaNull)
-        flip finally (do
+        inputStream <- newIORef =<< jpure (javaNull)
+        outputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close streamUtil (javaCast (jget outputStream)))
             Control.Monad.void (StreamUtil.close streamUtil (javaCast (jget inputStream)))
             ) $ do
@@ -153,8 +166,8 @@ getBytes_impl this fileItem = do
                 Control.Monad.void (StringMaker.append stringBuffer " name = ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (FileItemStream.getName fileItem)))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "write()")
-            jset outputStream ((javaCast (jio (StreamUtil.get streamUtil (jget inputStream) (javaCast (jget outputStream)) (jnewArray (16384) 0))) :: ByteArrayOutputStream.ByteArrayOutputStream))
-            (ByteArrayOutputStream.toByteArray ((jget outputStream)))
+            jset outputStream ((javaCast (jio (StreamUtil.get streamUtil (jget inputStream) (javaCast (jget outputStream)) (jnewArray (16384) 0 :: JavaArray (Int8)))) :: ByteArrayOutputStream.ByteArrayOutputStream))
+            javaReturn =<< (ByteArrayOutputStream.toByteArray ((jget outputStream)))
 
 
 -- throws Exception

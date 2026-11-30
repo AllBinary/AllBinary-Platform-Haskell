@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinarySensor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLo
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified AllBinarySensorListener
+
+default (Int, Int64, Double)
 
 -- implements AllBinarySensorListener
 data AllBinarySensor = AllBinarySensor
@@ -55,6 +59,13 @@ instance Eq AllBinarySensor where
 instance JavaObjectClass AllBinarySensor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.AllBinarySensor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AllBinarySensor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AllBinarySensor a where
+    jfieldOf object = object.commonStrings
 
 nULL_ALLBINARY_SENSOR :: AllBinarySensor
 {-# NOINLINE nULL_ALLBINARY_SENSOR #-}
@@ -135,7 +146,7 @@ setMax max = do
 
 getMax :: IO (Int)
 getMax = do
-        pure ((jget AllBinarySensor.max))
+        jpure ((jget AllBinarySensor.max))
 
 
 getId :: (JavaObjectClass this_) => this_ -> IO (Int)

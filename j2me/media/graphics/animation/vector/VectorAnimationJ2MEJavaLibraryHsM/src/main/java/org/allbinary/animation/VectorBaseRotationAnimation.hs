@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation
 module VectorBaseRotationAnimation (module VectorBaseRotationAnimation, module RotationAnimation) where
 
-import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getFrame, getFrame_super, getFrame_impl, setFrame, setFrame_super, setFrame_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, getPoints, getPoints_super, getPoints_impl, setPoints, setPoints_super, setPoints_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, currentPoints)
+import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getFrame, getFrame_super, getFrame_impl, setFrame, setFrame_super, setFrame_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, getPoints, getPoints_super, getPoints_impl, setPoints, setPoints_super, setPoints_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, currentPoints)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified RotationAnimation
 import qualified VectorAnimationInterface
 
+default (Int, Int64, Double)
+
 -- implements VectorAnimationInterface
 data VectorBaseRotationAnimation = VectorBaseRotationAnimation
     { header_ :: JavaHeader
@@ -67,6 +71,13 @@ instance Eq VectorBaseRotationAnimation where
 instance JavaObjectClass VectorBaseRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.VectorBaseRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RotationAnimation.RotationAnimation) a => JavaFieldOf.JFieldOf n VectorBaseRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (JavaArray (JavaArray (Int))))) => JavaFieldOf.JFieldOf "currentPoints" VectorBaseRotationAnimation a where
+    jfieldOf object = object.currentPoints
 
 newRecord_ :: IO VectorBaseRotationAnimation
 newRecord_ = do
@@ -104,7 +115,7 @@ new_4 angleInfo currentPoints basicColor animationBehavior = do
 
 init_4 :: VectorBaseRotationAnimation -> AngleInfo.AngleInfo -> JavaArray (JavaArray (JavaArray (Int))) -> BasicColor.BasicColor -> AnimationBehavior.AnimationBehavior -> IO ()
 init_4 this angleInfo currentPoints basicColor animationBehavior = do
-        RotationAnimation.init_3 this.base (angleInfo) (jio (CircularIndexUtil.createInstance (360 `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo angleInfo))))))))) (animationBehavior)
+        RotationAnimation.init_3 this.base (angleInfo) (jio (CircularIndexUtil.createInstance (360 `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo angleInfo))))) :: Int)))) (animationBehavior)
         initFields_ this
         pure () -- super(...) is in the record above
         Control.Monad.void (VectorBaseRotationAnimation.setPoints this currentPoints)
@@ -132,7 +143,7 @@ getFrame_super object_ = (getFrame_impl (javaCast object_ :: VectorBaseRotationA
 
 getFrame_impl :: VectorBaseRotationAnimation -> IO (Int)
 getFrame_impl this = do
-        (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil)))
+        (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
 
 
 setFrame :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -143,7 +154,7 @@ setFrame_super object_ a1 = (setFrame_impl (javaCast object_ :: VectorBaseRotati
 
 setFrame_impl :: VectorBaseRotationAnimation -> Int -> IO (())
 setFrame_impl this index = do
-        Control.Monad.void (CircularIndexUtil.setIndex ((jget (this).base.circularIndexUtil)) index)
+        Control.Monad.void (CircularIndexUtil.setIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))) index)
         pure ()
 
 
@@ -155,7 +166,7 @@ nextFrame_super object_ = (nextFrame_impl (javaCast object_ :: VectorBaseRotatio
 
 nextFrame_impl :: VectorBaseRotationAnimation -> IO (())
 nextFrame_impl this = do
-        Control.Monad.void (CircularIndexUtil.next ((jget (this).base.circularIndexUtil)))
+        Control.Monad.void (CircularIndexUtil.next ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
         pure ()
 
 
@@ -167,7 +178,7 @@ previousFrame_super object_ = (previousFrame_impl (javaCast object_ :: VectorBas
 
 previousFrame_impl :: VectorBaseRotationAnimation -> IO (())
 previousFrame_impl this = do
-        Control.Monad.void (CircularIndexUtil.previous ((jget (this).base.circularIndexUtil)))
+        Control.Monad.void (CircularIndexUtil.previous ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
         pure ()
 
 
@@ -179,7 +190,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: VectorBaseRotationAni
 
 getSize_impl :: VectorBaseRotationAnimation -> IO (Int)
 getSize_impl this = do
-        pure ((jlength (jget (this).currentPoints)))
+        jpure ((jlength (jget (this).currentPoints)))
 
 
 setSequence :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -212,18 +223,18 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: VectorBaseRo
 
 paintXY_impl :: VectorBaseRotationAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        Control.Monad.void (BasicColorSetUtil.setBasicColorP ((jget (this).base.base.base.basicSetColorUtil)) graphics (jget (this).base.base.base.basicColor))
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this "paintVectors" e)
+        Control.Monad.void (BasicColorSetUtil.setBasicColorP ((jget (JavaFieldOf.jfieldOf @"basicSetColorUtil" (this)))) graphics (jget (JavaFieldOf.jfieldOf @"basicColor" (this))))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "paintVectors" e)
             ) $ do
-            nextPointX <- newIORef (0 :: Int)
-            nextPointY <- newIORef (0 :: Int)
-            nextPoint <- newIORef (javaNull)
-            point <- newIORef (javaNull)
-            let currentPointsFrame = (jindex ((jget (this).currentPoints)) ((jio (CircularIndexUtil.getIndex ((jget (this).base.circularIndexUtil))))))
-            let size = (jlength currentPointsFrame)
-            index <- newIORef ((size - 2) :: Int)
-            fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (loop) $ do
+            nextPointX <- newIORef =<< jpure (0 :: Int)
+            nextPointY <- newIORef =<< jpure (0 :: Int)
+            nextPoint <- newIORef =<< jpure (javaNull)
+            point <- newIORef =<< jpure (javaNull)
+            currentPointsFrame <- jpure ((jindex ((jget (this).currentPoints)) ((jio (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))))))
+            size <- jpure ((jlength currentPointsFrame))
+            index <- newIORef =<< jpure ((size - 2) :: Int)
+            fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (loop) $ do
                 jset nextPoint ((jindex currentPointsFrame ((jget index))))
                 jset point ((jindex currentPointsFrame (((jget index) + 1))))
                 jset nextPointX ((jindex ((jget nextPoint)) (0)))
@@ -243,7 +254,7 @@ getPoints_super object_ a1 = (getPoints_impl (javaCast object_ :: VectorBaseRota
 
 getPoints_impl :: VectorBaseRotationAnimation -> Int -> IO (JavaArray (JavaArray (Int)))
 getPoints_impl this frame = do
-        pure ((jindex ((jget (this).currentPoints)) (frame)))
+        jpure ((jindex ((jget (this).currentPoints)) (frame)))
 
 
 setPoints :: (JavaObjectClass this_) => this_ -> JavaArray (JavaArray (JavaArray (Int))) -> IO (())
@@ -256,7 +267,7 @@ setPoints_impl :: VectorBaseRotationAnimation -> JavaArray (JavaArray (JavaArray
 setPoints_impl this currentPoints = do
         jset (this).currentPoints (currentPoints)
         assignedValue <- (CircularIndexUtil.createInstance (jlength (jget (this).currentPoints)))
-        jset (this).base.circularIndexUtil (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)) (assignedValue)
         pure ()
 
 

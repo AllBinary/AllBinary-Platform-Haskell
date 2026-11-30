@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AngleInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 
+default (Int, Int64, Double)
+
 data AngleInfo = AngleInfo
     { header_ :: JavaHeader
     , angleIncrementInfo :: IORef (AngleIncrementInfo.AngleIncrementInfo)
@@ -60,6 +64,16 @@ instance Eq AngleInfo where
 instance JavaObjectClass AngleInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.AngleInfo"
+
+instance (a ~ (AngleIncrementInfo.AngleIncrementInfo)) => JavaFieldOf.JFieldOf "angleIncrementInfo" AngleInfo a where
+    jfieldOf object = object.angleIncrementInfo
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "angle" AngleInfo a where
+    jfieldOf object = object.angle
+
+instance (a ~ (FrameUtil.FrameUtil)) => JavaFieldOf.JFieldOf "frameUtil" AngleInfo a where
+    jfieldOf object = object.frameUtil
 
 aNGLE :: String
 aNGLE = "Angle: "
@@ -81,7 +95,6 @@ newRecord_ = do
 
 initFields_ :: AngleInfo -> IO ()
 initFields_ this = do
-    jset this.angleIncrementInfo (javaNull)
     jset this.angle (0)
     jset this.frameUtil =<< (FrameUtil.getInstance)
     pure ()
@@ -112,7 +125,7 @@ adjustAngle_super object_ a1 = (adjustAngle_impl (javaCast object_ :: AngleInfo)
 
 adjustAngle_impl :: AngleInfo -> Int -> IO (())
 adjustAngle_impl this frame = do
-        let newAngle = (((Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jget (this).angleIncrementInfo))))) * frame) - 90)
+        newAngle <- jpure ((((Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jget (this).angleIncrementInfo)))) :: Int) * frame) - 90))
         Control.Monad.void (AngleInfo.setAngle this (Prelude.fromIntegral (jio (FrameUtil.adjustAngleToFrameAngle ((jget (this).frameUtil)) newAngle))))
         pure ()
 
@@ -125,7 +138,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: AngleInfo))
 
 getAngle_impl :: AngleInfo -> IO (Int16)
 getAngle_impl this = do
-        pure ((jget (this).angle))
+        jpure ((jget (this).angle))
 
 
 setAngle :: (JavaObjectClass this_) => this_ -> Int16 -> IO (())
@@ -148,7 +161,7 @@ getAngleIncrementInfo_super object_ = (getAngleIncrementInfo_impl (javaCast obje
 
 getAngleIncrementInfo_impl :: AngleInfo -> IO (AngleIncrementInfo.AngleIncrementInfo)
 getAngleIncrementInfo_impl this = do
-        pure ((jget (this).angleIncrementInfo))
+        jpure ((jget (this).angleIncrementInfo))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

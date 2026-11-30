@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image.sprite
 module SpriteIndexedAnimation (module SpriteIndexedAnimation, module IndexedAnimation) where
 
-import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, paintFrame, paintFrame_super, paintFrame_impl, paintXY, paintXY_super, paintXY_impl, paint, paint_super, paint_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, getSize, getSize_super, getSize_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, isLastFrame, isLastFrame_super, isLastFrame_impl, getLastFrame, getLastFrame_super, getLastFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, sprite, image, basicColorArray)
+import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, paintFrame, paintFrame_super, paintFrame_impl, paintXY, paintXY_super, paintXY_impl, paint, paint_super, paint_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, getSize, getSize_super, getSize_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, isLastFrame, isLastFrame_super, isLastFrame_impl, getLastFrame, getLastFrame_super, getLastFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, sprite, image, basicColorArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 
+default (Int, Int64, Double)
+
 -- implements ColorCompositeInterface
 data SpriteIndexedAnimation = SpriteIndexedAnimation
     { header_ :: JavaHeader
@@ -66,6 +70,19 @@ instance Eq SpriteIndexedAnimation where
 instance JavaObjectClass SpriteIndexedAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.sprite.SpriteIndexedAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (IndexedAnimation.IndexedAnimation) a => JavaFieldOf.JFieldOf n SpriteIndexedAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Sprite.Sprite)) => JavaFieldOf.JFieldOf "sprite" SpriteIndexedAnimation a where
+    jfieldOf object = object.sprite
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" SpriteIndexedAnimation a where
+    jfieldOf object = object.image
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "basicColorArray" SpriteIndexedAnimation a where
+    jfieldOf object = object.basicColorArray
 
 newRecord_ :: IO SpriteIndexedAnimation
 newRecord_ = do
@@ -98,9 +115,6 @@ newRecord_ = do
 
 initFields_ :: SpriteIndexedAnimation -> IO ()
 initFields_ this = do
-    jset this.sprite (javaNull)
-    jset this.image (javaNull)
-    jset this.basicColorArray (javaNull)
     pure ()
 
 new_4 :: Sprite.Sprite -> Image.Image -> JavaArray (BasicColor.BasicColor) -> AnimationBehavior.AnimationBehavior -> IO SpriteIndexedAnimation
@@ -142,7 +156,7 @@ setBasicColorP_super object_ a1 = (setBasicColorP_impl (javaCast object_ :: Spri
 
 setBasicColorP_impl :: SpriteIndexedAnimation -> BasicColor.BasicColor -> IO (())
 setBasicColorP_impl this basicColor = do
-        forM_ [0 .. (jlength (jget (this).basicColorArray)) - 1] $ \index -> javaIteration (pure ()) $ do
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. (jlength (jget (this).basicColorArray)) - 1] $ \index -> javaIteration (pure ()) $ do
             when (basicColor == (jindex ((jget (this).basicColorArray)) (index))) $ do
                 Control.Monad.void (SpriteIndexedAnimation.setFrame this index)
                 throwIO JavaBreak
@@ -271,9 +285,9 @@ isLastFrame_impl :: SpriteIndexedAnimation -> IO (Bool)
 isLastFrame_impl this = do
     javaCatchReturn $ do
         if ((jio (Sprite.getFrame ((jget (this).sprite)))) == ((jio (SpriteIndexedAnimation.getSize this)) - 1)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getLastFrame :: (JavaObjectClass this_) => this_ -> IO (Int)

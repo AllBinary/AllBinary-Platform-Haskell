@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlayerOwnedRTSLayers where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data PlayerOwnedRTSLayers = PlayerOwnedRTSLayers
     { header_ :: JavaHeader
     , rtsLayerList :: IORef (BasicArrayList.BasicArrayList)
@@ -52,6 +56,10 @@ instance Eq PlayerOwnedRTSLayers where
 instance JavaObjectClass PlayerOwnedRTSLayers where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.PlayerOwnedRTSLayers"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "rtsLayerList" PlayerOwnedRTSLayers a where
+    jfieldOf object = object.rtsLayerList
 
 newRecord_ :: IO PlayerOwnedRTSLayers
 newRecord_ = do

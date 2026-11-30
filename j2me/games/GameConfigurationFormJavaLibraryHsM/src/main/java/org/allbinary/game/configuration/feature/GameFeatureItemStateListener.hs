@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameFeatureItemStateListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified GameFeatureFactory -- same package or java.lang
 import qualified GameFeature -- same package or java.lang
 import qualified GameFeatureUtil -- same package or java.lang
+import qualified CommandForm -- same package or java.lang
 import qualified ChoiceGroup -- javax.microedition.lcdui.ChoiceGroup
 import qualified LcduiItem -- javax.microedition.lcdui.LcduiItem
 import qualified ItemStateListener -- javax.microedition.lcdui.ItemStateListener
@@ -46,6 +49,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 -- implements ItemStateListener
 data GameFeatureItemStateListener = GameFeatureItemStateListener
@@ -66,6 +71,13 @@ instance Eq GameFeatureItemStateListener where
 instance JavaObjectClass GameFeatureItemStateListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GameFeatureItemStateListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameFeatureItemStateListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameOptionsForm.GameOptionsForm)) => JavaFieldOf.JFieldOf "gameOptionsForm" GameFeatureItemStateListener a where
+    jfieldOf object = object.gameOptionsForm
 
 toggleList :: IORef (BasicArrayList.BasicArrayList)
 {-# NOINLINE toggleList #-}
@@ -91,7 +103,6 @@ newRecord_ = do
 initFields_ :: GameFeatureItemStateListener -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.gameOptionsForm (javaNull)
     pure ()
 
 new_1 :: GameOptionsForm.GameOptionsForm -> IO GameFeatureItemStateListener
@@ -131,7 +142,7 @@ itemStateChanged_super object_ a1 = (itemStateChanged_impl (javaCast object_ :: 
 
 itemStateChanged_impl :: GameFeatureItemStateListener -> LcduiItem.LcduiItem -> IO (())
 itemStateChanged_impl this item = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "itemStateChanged" e)
             ) $ do

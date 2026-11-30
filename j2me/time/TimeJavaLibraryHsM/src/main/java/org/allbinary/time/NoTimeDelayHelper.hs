@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.time
 module NoTimeDelayHelper (module NoTimeDelayHelper, module TimeDelayHelper) where
 
-import TimeDelayHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isTimeTNT, isTimeTNT_super, isTimeTNT_impl, isTimeSinceTNT, isTimeSinceTNT_super, isTimeSinceTNT_impl, isTime, isTime_super, isTime_impl, isTimeSince, isTimeSince_super, isTimeSince_impl, sINGLETON)
+import TimeDelayHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isTimeTNT, isTimeTNT_super, isTimeTNT_impl, isTimeSinceTNT, isTimeSinceTNT_super, isTimeSinceTNT_impl, isTime, isTime_super, isTime_impl, isTimeSince, isTimeSince_super, isTimeSince_impl, sINGLETON)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TimeDelayHelper
+
+default (Int, Int64, Double)
 
 data NoTimeDelayHelper = NoTimeDelayHelper
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq NoTimeDelayHelper where
 instance JavaObjectClass NoTimeDelayHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.NoTimeDelayHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TimeDelayHelper.TimeDelayHelper) a => JavaFieldOf.JFieldOf n NoTimeDelayHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 sINGLETON :: NoTimeDelayHelper
 {-# NOINLINE sINGLETON #-}
@@ -94,7 +102,7 @@ isTimeTNT_super object_ = (isTimeTNT_impl (javaCast object_ :: NoTimeDelayHelper
 
 isTimeTNT_impl :: NoTimeDelayHelper -> IO (Bool)
 isTimeTNT_impl this = do
-        pure (True)
+        jpure (True)
 
 
 isTimeSinceTNT :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -105,7 +113,7 @@ isTimeSinceTNT_super object_ a1 = (isTimeSinceTNT_impl (javaCast object_ :: NoTi
 
 isTimeSinceTNT_impl :: NoTimeDelayHelper -> Int -> IO (Bool)
 isTimeSinceTNT_impl this delay = do
-        pure (True)
+        jpure (True)
 
 
 isTime :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Bool)
@@ -116,7 +124,7 @@ isTime_super object_ a1 = (isTime_impl (javaCast object_ :: NoTimeDelayHelper)) 
 
 isTime_impl :: NoTimeDelayHelper -> Int64 -> IO (Bool)
 isTime_impl this currentTime = do
-        pure (True)
+        jpure (True)
 
 
 isTimeSince :: (JavaObjectClass this_) => this_ -> Int -> Int64 -> IO (Bool)
@@ -127,6 +135,6 @@ isTimeSince_super object_ a1 a2 = (isTimeSince_impl (javaCast object_ :: NoTimeD
 
 isTimeSince_impl :: NoTimeDelayHelper -> Int -> Int64 -> IO (Bool)
 isTimeSince_impl this delay currentTime = do
-        pure (True)
+        jpure (True)
 
 

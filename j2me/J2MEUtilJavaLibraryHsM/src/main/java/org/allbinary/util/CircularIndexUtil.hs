@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CircularIndexUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data CircularIndexUtil = CircularIndexUtil
     { header_ :: JavaHeader
     , index :: IORef (Int)
@@ -57,6 +61,16 @@ instance Eq CircularIndexUtil where
 instance JavaObjectClass CircularIndexUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.CircularIndexUtil"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "index" CircularIndexUtil a where
+    jfieldOf object = object.index
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastIndex" CircularIndexUtil a where
+    jfieldOf object = object.lastIndex
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "size" CircularIndexUtil a where
+    jfieldOf object = object.size
 
 nULL_CIRCULAR_INDEX_UTIL :: CircularIndexUtil
 {-# NOINLINE nULL_CIRCULAR_INDEX_UTIL #-}
@@ -112,7 +126,7 @@ next_impl this = do
             jset (this).index (0)
         else do
             jset (this).index ((jget (this).index) + 1)
-        pure ((jget (this).index))
+        jpure ((jget (this).index))
 
 
 previous :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -127,7 +141,7 @@ previous_impl this = do
             jset (this).index ((jget (this).lastIndex))
         else do
             jset (this).index ((jget (this).index) - 1)
-        pure ((jget (this).index))
+        jpure ((jget (this).index))
 
 
 setIndex :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -153,7 +167,7 @@ getIndex_super object_ = (getIndex_impl (javaCast object_ :: CircularIndexUtil))
 
 getIndex_impl :: CircularIndexUtil -> IO (Int)
 getIndex_impl this = do
-        pure ((jget (this).index))
+        jpure ((jget (this).index))
 
 
 createInstance :: Int -> IO (CircularIndexUtil)
@@ -188,7 +202,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: CircularIndexUtil))
 
 getSize_impl :: CircularIndexUtil -> IO (Int)
 getSize_impl this = do
-        pure ((jget (this).size))
+        jpure ((jget (this).size))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

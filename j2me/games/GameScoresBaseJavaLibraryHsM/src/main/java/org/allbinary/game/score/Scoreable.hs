@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Scoreable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified ScoreableInterface
+
+default (Int, Int64, Double)
 
 -- implements ScoreableInterface
 data Scoreable = Scoreable
@@ -52,6 +56,10 @@ instance Eq Scoreable where
 instance JavaObjectClass Scoreable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.Scoreable"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "points" Scoreable a where
+    jfieldOf object = object.points
 
 {-# NOINLINE iD #-}
 iD = unsafePerformIO ((SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 3) >>= newIORef)
@@ -77,7 +85,6 @@ newRecord_ = do
 
 initFields_ :: Scoreable -> IO ()
 initFields_ this = do
-    jset this.points (0)
     pure ()
 
 new_1 :: Int -> IO Scoreable
@@ -137,6 +144,6 @@ getPoints_super object_ = (getPoints_impl (javaCast object_ :: Scoreable))
 
 getPoints_impl :: Scoreable -> IO (Int)
 getPoints_impl this = do
-        pure ((jget (this).points))
+        jpure ((jget (this).points))
 
 

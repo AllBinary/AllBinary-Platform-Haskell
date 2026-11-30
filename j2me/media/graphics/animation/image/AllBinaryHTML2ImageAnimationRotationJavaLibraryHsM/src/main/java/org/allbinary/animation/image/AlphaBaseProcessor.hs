@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AlphaBaseProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified ImageModifierUtil -- org.allbinary.media.image.ImageModifierUtil
 
+default (Int, Int64, Double)
+
 data AlphaBaseProcessor = AlphaBaseProcessor
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq AlphaBaseProcessor where
 instance JavaObjectClass AlphaBaseProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AlphaBaseProcessor"
 
 instance_ :: AlphaBaseProcessor
 {-# NOINLINE instance_ #-}
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (AlphaBaseProcessor)
 getInstance = do
-        pure (AlphaBaseProcessor.instance_)
+        jpure (AlphaBaseProcessor.instance_)
 
 
 setAlpha :: (JavaObjectClass this_) => this_ -> ImageModifierUtil.ImageModifierUtil -> Image.Image -> Image.Image -> Int -> IO (())

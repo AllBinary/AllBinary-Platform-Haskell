@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Basket where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified InventoryEntityFactory -- org.allbinary.data.tables.user.commer
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified BasketInterface
 
+default (Int, Int64, Double)
+
 -- implements BasketInterface
 -- implements Serializable
 data Basket = Basket
@@ -62,6 +66,10 @@ instance Eq Basket where
 instance JavaObjectClass Basket where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.basket.Basket"
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "items" Basket a where
+    jfieldOf object = object.items
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -118,7 +126,7 @@ addItem_impl this id num = do
             oldNumStr <- (jnewString (javaCast (jio (HashMap.get ((jget (this).items)) id)) :: String))
             oldNumInt <- (jparseInt oldNumStr)
             numInt <- (jparseInt num)
-            let newNumInt = (Prelude.fromIntegral ((oldNumInt + numInt)) :: Int)
+            newNumInt <- jpure ((Prelude.fromIntegral ((oldNumInt + numInt)) :: Int))
             Control.Monad.void (HashMap.put ((jget (this).items)) id (javaToString newNumInt))
         else do
             Control.Monad.void (HashMap.put ((jget (this).items)) id num)
@@ -164,10 +172,10 @@ getTotalWeight_impl this = do
         totalWeight <- (Money.new_)
         when ((jio (HashMap.size itemsAndNumberInBasket)) > 0) $ do
             items <- (HashMap.keySet itemsAndNumberInBasket)
-            product <- newIORef ("")
-            weightFloat <- newIORef (javaNull)
+            product <- newIORef =<< jpure ("")
+            weightFloat <- newIORef =<< jpure (javaNull)
             itemArray <- (Set.toArray items)
-            let size = (jlength itemArray)
+            size <- jpure ((jlength itemArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (jnewString (javaCast (jindex itemArray (index)) :: String))
                 jset product (assignedValue)
@@ -186,7 +194,7 @@ getNumberOfItems_super object_ = (getNumberOfItems_impl (javaCast object_ :: Bas
 
 getNumberOfItems_impl :: Basket -> IO (Int)
 getNumberOfItems_impl this = do
-        pure ((Prelude.fromIntegral ((jio (HashMap.size ((jget (this).items))))) :: Int))
+        jpure ((Prelude.fromIntegral ((jio (HashMap.size ((jget (this).items))))) :: Int))
 
 
 getIds :: (JavaObjectClass this_) => this_ -> IO (Set.Set)
@@ -198,7 +206,7 @@ getIds_super object_ = (getIds_impl (javaCast object_ :: Basket))
 getIds_impl :: Basket -> IO (Set.Set)
 getIds_impl this = do
         set <- (HashMap.keySet ((jget (this).items)))
-        pure (set)
+        jpure (set)
 
 
 getItems :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -209,7 +217,7 @@ getItems_super object_ = (getItems_impl (javaCast object_ :: Basket))
 
 getItems_impl :: Basket -> IO (HashMap.HashMap)
 getItems_impl this = do
-        pure ((jget (this).items))
+        jpure ((jget (this).items))
 
 
 getNumberOf :: (JavaObjectClass this_) => this_ -> String -> IO (Int)
@@ -220,7 +228,7 @@ getNumberOf_super object_ a1 = (getNumberOf_impl (javaCast object_ :: Basket)) a
 
 getNumberOf_impl :: Basket -> String -> IO (Int)
 getNumberOf_impl this product = do
-        let numStr = (javaCast (jio (HashMap.get ((jget (this).items)) product)) :: String)
+        numStr <- jpure ((javaCast (jio (HashMap.get ((jget (this).items)) product)) :: String))
         (jparseInt numStr)
 
 
@@ -238,15 +246,15 @@ getSubTotal_impl this = do
         when ((jio (HashMap.size itemsAndNumberInBasket)) > 0) $ do
             items <- (HashMap.keySet itemsAndNumberInBasket)
             inventoryEntityFactory <- (InventoryEntityFactory.getInstance)
-            let inventoryEntity = (javaCast (jio (InventoryEntityFactory.getInventoryEntityInstance inventoryEntityFactory)) :: InventoryEntity.InventoryEntity)
+            inventoryEntity <- jpure ((javaCast (jio (InventoryEntityFactory.getInventoryEntityInstance inventoryEntityFactory)) :: InventoryEntity.InventoryEntity))
             itemArray <- (Set.toArray items)
-            let size = (jlength itemArray)
+            size <- jpure ((jlength itemArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 product <- (jnewString (javaCast (jindex itemArray (index)) :: String))
                 itemInterface <- (InventoryEntity.getItem inventoryEntity product)
                 productTotal <- (ItemInterface.getPrice itemInterface)
                 Control.Monad.void (Money.multiply productTotal (jio (Basket.getNumberOf this product)))
                 Control.Monad.void (Money.add subTotal (jio (Money.toString productTotal)))
-        pure (subTotal)
+        jpure (subTotal)
 
 

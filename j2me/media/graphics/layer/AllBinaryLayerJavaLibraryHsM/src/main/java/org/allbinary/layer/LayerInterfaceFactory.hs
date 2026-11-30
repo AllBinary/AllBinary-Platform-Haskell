@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 
+default (Int, Int64, Double)
+
 data LayerInterfaceFactory = LayerInterfaceFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -63,6 +67,16 @@ instance Eq LayerInterfaceFactory where
 instance JavaObjectClass LayerInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.LayerInterfaceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LayerInterfaceFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" LayerInterfaceFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hASHTABLE_LABEL" LayerInterfaceFactory a where
+    jfieldOf object = object.hASHTABLE_LABEL
 
 sINGLETON :: LayerInterfaceFactory
 {-# NOINLINE sINGLETON #-}
@@ -107,7 +121,7 @@ init_ this = do
 
 getInstance :: IO (LayerInterfaceFactory)
 getInstance = do
-        pure (LayerInterfaceFactory.sINGLETON)
+        jpure (LayerInterfaceFactory.sINGLETON)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -134,8 +148,8 @@ getNexInstance_impl :: LayerInterfaceFactory -> ABHashtable.ABHashtable -> Int -
 getNexInstance_impl this hashtable x y z = do
         commonStrings <- (CommonStrings.getInstance)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).hASHTABLE_LABEL)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) hashtable))))))) this (jget (commonStrings).gET_INSTANCE))
-        let typeInteger = (javaCast (jio (ABHashtable.get hashtable (javaCast Layer.iD :: Any.Any))) :: Int)
-        let layerInterfaceFactoryInterface = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((typeInteger - 1))) :: LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface)
+        typeInteger <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast Layer.iD :: Any.Any))) :: Int))
+        layerInterfaceFactoryInterface <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((typeInteger - 1))) :: LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface))
         (LayerInterfaceFactoryInterface.getNextInstance layerInterfaceFactoryInterface hashtable x y z)
 
 

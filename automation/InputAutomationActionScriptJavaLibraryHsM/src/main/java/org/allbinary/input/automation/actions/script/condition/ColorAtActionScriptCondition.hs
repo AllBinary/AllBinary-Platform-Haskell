@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition
 module ColorAtActionScriptCondition (module ColorAtActionScriptCondition, module BasicProfileActionScriptCondition) where
 
-import BasicProfileActionScriptCondition hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, getPoint, getPoint_super, getPoint_impl, setPoint, setPoint_super, setPoint_impl, showDialog, showDialog_super, showDialog_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, shouldProcess, shouldProcess_super, shouldProcess_impl, log, log_super, log_impl, getColorRangeInterface, getColorRangeInterface_super, getColorRangeInterface_impl, setColorRangeInterface, setColorRangeInterface_super, setColorRangeInterface_impl, logUtil, colorAtActionScriptConditionJPanel, point, colorRangeInterface, nAME)
+import BasicProfileActionScriptCondition hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, getPoint, getPoint_super, getPoint_impl, setPoint, setPoint_super, setPoint_impl, showDialog, showDialog_super, showDialog_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, shouldProcess, shouldProcess_super, shouldProcess_impl, log, log_super, log_impl, getColorRangeInterface, getColorRangeInterface_super, getColorRangeInterface_impl, setColorRangeInterface, setColorRangeInterface_super, setColorRangeInterface_impl, logUtil, colorAtActionScriptConditionJPanel, point, colorRangeInterface, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -59,6 +61,8 @@ import qualified NodeList -- org.w3c.dom.NodeList
 import qualified BasicProfileActionScriptCondition
 import qualified ColorAtActionScriptConditionInterface
 
+default (Int, Int64, Double)
+
 -- implements ColorAtActionScriptConditionInterface
 data ColorAtActionScriptCondition = ColorAtActionScriptCondition
     { header_ :: JavaHeader
@@ -81,6 +85,22 @@ instance Eq ColorAtActionScriptCondition where
 instance JavaObjectClass ColorAtActionScriptCondition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.ColorAtActionScriptCondition"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicProfileActionScriptCondition.BasicProfileActionScriptCondition) a => JavaFieldOf.JFieldOf n ColorAtActionScriptCondition a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ColorAtActionScriptCondition a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ColorAtActionScriptConditionJPanel.ColorAtActionScriptConditionJPanel)) => JavaFieldOf.JFieldOf "colorAtActionScriptConditionJPanel" ColorAtActionScriptCondition a where
+    jfieldOf object = object.colorAtActionScriptConditionJPanel
+
+instance (a ~ (Point.Point)) => JavaFieldOf.JFieldOf "point" ColorAtActionScriptCondition a where
+    jfieldOf object = object.point
+
+instance (a ~ (ColorRangeInterface.ColorRangeInterface)) => JavaFieldOf.JFieldOf "colorRangeInterface" ColorAtActionScriptCondition a where
+    jfieldOf object = object.colorRangeInterface
 
 nAME :: String
 nAME = "If Color At"
@@ -111,8 +131,6 @@ newRecord_ = do
 initFields_ :: ColorAtActionScriptCondition -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.colorAtActionScriptConditionJPanel (javaNull)
-    jset this.point (javaNull)
     jset this.colorRangeInterface ((javaCast (jio (ColorRange.new_)) :: ColorRangeInterface.ColorRangeInterface))
     pure ()
 
@@ -135,30 +153,30 @@ init_1 this node = do
             forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 childNode <- (NodeList.item nodeList index)
                 if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.lOCATION_X))) == 0) then do
-                    locationX <- (DomNodeHelper.getTextNodeValue childNode)
+                    locationX <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     assignedValue <- (jparseInt locationX)
                     jset ((jget (this).point)).x (assignedValue)
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.lOCATION_Y))) == 0) then do
-                    locationY <- (DomNodeHelper.getTextNodeValue childNode)
+                    locationY <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     assignedValue <- (jparseInt locationY)
                     jset ((jget (this).point)).y (assignedValue)
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.mIN_RED))) == 0) then do
-                    string <- (DomNodeHelper.getTextNodeValue childNode)
+                    string <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ColorRangeInterface.setMinRed ((jio (ColorAtActionScriptCondition.getColorRangeInterface this))) (jio (jparseInt string)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.mAX_RED))) == 0) then do
-                    string <- (DomNodeHelper.getTextNodeValue childNode)
+                    string <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ColorRangeInterface.setMaxRed ((jio (ColorAtActionScriptCondition.getColorRangeInterface this))) (jio (jparseInt string)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.mIN_GREEN))) == 0) then do
-                    string <- (DomNodeHelper.getTextNodeValue childNode)
+                    string <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ColorRangeInterface.setMinGreen ((jio (ColorAtActionScriptCondition.getColorRangeInterface this))) (jio (jparseInt string)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.mAX_GREEN))) == 0) then do
-                    string <- (DomNodeHelper.getTextNodeValue childNode)
+                    string <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ColorRangeInterface.setMaxGreen ((jio (ColorAtActionScriptCondition.getColorRangeInterface this))) (jio (jparseInt string)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.mIN_BLUE))) == 0) then do
-                    string <- (DomNodeHelper.getTextNodeValue childNode)
+                    string <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ColorRangeInterface.setMinBlue ((jio (ColorAtActionScriptCondition.getColorRangeInterface this))) (jio (jparseInt string)))
                 else when ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ColorAtActionScriptConditionData.mAX_BLUE))) == 0) $ do
-                    string <- (DomNodeHelper.getTextNodeValue childNode)
+                    string <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (ColorRangeInterface.setMaxBlue ((jio (ColorAtActionScriptCondition.getColorRangeInterface this))) (jio (jparseInt string)))
         else do
             javaThrow ((JavaException "Exception" "Color At Action Script Condition Node Null"))
@@ -203,7 +221,7 @@ getPoint_super object_ = (getPoint_impl (javaCast object_ :: ColorAtActionScript
 
 getPoint_impl :: ColorAtActionScriptCondition -> IO (Point.Point)
 getPoint_impl this = do
-        pure ((jget (this).point))
+        jpure ((jget (this).point))
 
 
 setPoint :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
@@ -248,7 +266,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget ColorAtActionScriptConditionData.mIN_BLUE) (javaToString (jio (ColorRangeInterface.getMinBlue ((jio (ColorAtActionScriptCondition.getColorRangeInterface this)))))))
         Control.Monad.void (HashMap.put hashMap (jget ColorAtActionScriptConditionData.mAX_BLUE) (javaToString (jio (ColorRangeInterface.getMaxBlue ((jio (ColorAtActionScriptCondition.getColorRangeInterface this)))))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -262,7 +280,7 @@ toXmlNode_impl :: ColorAtActionScriptCondition -> Document.Document -> IO (Node.
 toXmlNode_impl this document = do
         node <- (BasicProfileActionScriptCondition.toXmlNode_super this.base document)
         Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNodeWithValueNodes document (jget ColorAtActionScriptConditionData.nAME) (jio (ColorAtActionScriptCondition.toHashMap this)))))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -275,15 +293,15 @@ shouldProcess_super object_ a1 = (shouldProcess_impl (javaCast object_ :: ColorA
 shouldProcess_impl :: ColorAtActionScriptCondition -> Int64 -> IO (Bool)
 shouldProcess_impl this frame = do
     javaCatchReturn $ do
-        let capturedBufferedImageCacheable = (javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (CapturedBufferedImagesCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) (Prelude.fromIntegral frame :: Int64))) :: BufferedImageFrameCacheable.BufferedImageFrameCacheable)
+        capturedBufferedImageCacheable <- jpure ((javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (CapturedBufferedImagesCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) (Prelude.fromIntegral frame :: Int64))) :: BufferedImageFrameCacheable.BufferedImageFrameCacheable))
         bufferedImage <- (BufferedImageFrameCacheable.getBufferedImage capturedBufferedImageCacheable)
         automaticCacheInterface <- (ColorCacheFactory.getInstance)
-        let colorInteger = ((jio (BufferedImage.getRGB bufferedImage (jget ((jio (ColorAtActionScriptCondition.getPoint this))).x) (jget ((jio (ColorAtActionScriptCondition.getPoint this))).y))))
-        let colorCacheable = (javaCast (jio (AutomaticCacheInterface.get automaticCacheInterface colorInteger)) :: ColorCacheable.ColorCacheable)
+        colorInteger <- jpure (((jio (BufferedImage.getRGB bufferedImage (jget ((jio (ColorAtActionScriptCondition.getPoint this))).x) (jget ((jio (ColorAtActionScriptCondition.getPoint this))).y)))))
+        colorCacheable <- jpure ((javaCast (jio (AutomaticCacheInterface.get automaticCacheInterface colorInteger)) :: ColorCacheable.ColorCacheable))
         color <- (ColorCacheable.getColor colorCacheable)
         when (jio (ColorRangeInterface.isInRange ((jget (this).colorRangeInterface)) color)) $ do
             javaReturn =<< (BasicProfileActionScriptCondition.shouldProcess_super this.base frame)
-        pure (False)
+        jpure (False)
 
 
 log :: (JavaObjectClass this_) => this_ -> IO (())
@@ -307,7 +325,7 @@ getColorRangeInterface_super object_ = (getColorRangeInterface_impl (javaCast ob
 
 getColorRangeInterface_impl :: ColorAtActionScriptCondition -> IO (ColorRangeInterface.ColorRangeInterface)
 getColorRangeInterface_impl this = do
-        pure ((jget (this).colorRangeInterface))
+        jpure ((jget (this).colorRangeInterface))
 
 
 setColorRangeInterface :: (JavaObjectClass this_) => this_ -> ColorRangeInterface.ColorRangeInterface -> IO (())

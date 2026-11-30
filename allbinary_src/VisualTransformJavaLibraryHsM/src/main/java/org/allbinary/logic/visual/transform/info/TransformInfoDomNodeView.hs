@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.info
 module TransformInfoDomNodeView (module TransformInfoDomNodeView, module TransformInfoDomNode) where
 
-import TransformInfoDomNode hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, toXmlNode, toXmlNode_super, toXmlNode_impl)
+import TransformInfoDomNode hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, toXmlNode, toXmlNode_super, toXmlNode_impl, new_2_overload1, init_2_overload1, new_1_overload1, init_1_overload1, new_2_overload2, init_2_overload2, new_1_overload2, init_1_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified NamedNodeMap -- org.w3c.dom.NamedNodeMap
 import qualified Node -- org.w3c.dom.Node
 import qualified TransformInfoDomNode
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data TransformInfoDomNodeView = TransformInfoDomNodeView
     { header_ :: JavaHeader
@@ -59,6 +63,10 @@ instance Eq TransformInfoDomNodeView where
 instance JavaObjectClass TransformInfoDomNodeView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoDomNodeView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TransformInfoDomNode.TransformInfoDomNode) a => JavaFieldOf.JFieldOf n TransformInfoDomNodeView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO TransformInfoDomNodeView
 newRecord_ = do
@@ -174,6 +182,6 @@ toXmlNode_impl this document = do
             mappedNameAttr <- (Document.createAttribute document (jget (transformInfoData).mAPPED))
             Control.Monad.void (Attr.setValue mappedNameAttr (jio (TransformInfoDomNode.getMappedName this)))
             Control.Monad.void (NamedNodeMap.setNamedItem componentNodeAttributes mappedNameAttr)
-        pure (subViewNode)
+        jpure (subViewNode)
 
 

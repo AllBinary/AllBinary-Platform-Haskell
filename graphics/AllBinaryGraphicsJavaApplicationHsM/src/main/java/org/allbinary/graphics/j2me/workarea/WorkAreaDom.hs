@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WorkAreaDom where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data WorkAreaDom = WorkAreaDom
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -55,6 +59,13 @@ instance Eq WorkAreaDom where
 instance JavaObjectClass WorkAreaDom where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.WorkAreaDom"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" WorkAreaDom a where
+    jfieldOf object = object.name
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "canvasNodeList" WorkAreaDom a where
+    jfieldOf object = object.canvasNodeList
 
 wORKAREA :: String
 wORKAREA = "workArea"
@@ -84,8 +95,6 @@ newRecord_ = do
 
 initFields_ :: WorkAreaDom -> IO ()
 initFields_ this = do
-    jset this.name ("")
-    jset this.canvasNodeList (javaNull)
     pure ()
 
 new_1 :: Document.Document -> IO WorkAreaDom
@@ -102,7 +111,7 @@ init_1 this document = do
             numberOfworkAreas <- (NodeList.getLength workAreaNodeList)
             if (numberOfworkAreas == 1) then do
                 numberOfNodes <- (NodeList.getLength workAreaNodeList)
-                nameNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) nAME (jio (NodeList.getChildNodes ((jio (NodeList.item workAreaNodeList 0))))))
+                nameNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) nAME (jio (NodeList.getChildNodes ((jio (NodeList.item workAreaNodeList 0)))))))
                 nameTextNode <- (Node.getFirstChild nameNode)
                 assignedValue <- (Node.getNodeValue nameTextNode)
                 jset (this).name (assignedValue)
@@ -123,7 +132,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: WorkAreaDom))
 
 getName_impl :: WorkAreaDom -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getCanvasNodes :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -134,6 +143,6 @@ getCanvasNodes_super object_ = (getCanvasNodes_impl (javaCast object_ :: WorkAre
 
 getCanvasNodes_impl :: WorkAreaDom -> IO (BasicArrayList.BasicArrayList)
 getCanvasNodes_impl this = do
-        pure ((jget (this).canvasNodeList))
+        jpure ((jget (this).canvasNodeList))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransactionResultEntityFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,8 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransactionResultEntity -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransactionResultEntityFactory = TransactionResultEntityFactory
     { header_ :: JavaHeader
@@ -52,6 +60,10 @@ instance Eq TransactionResultEntityFactory where
 instance JavaObjectClass TransactionResultEntityFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.commerce.money.payment.transaction.TransactionResultEntityFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransactionResultEntityFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransactionResultEntityFactory
 {-# NOINLINE instance_ #-}
@@ -80,7 +92,7 @@ initFields_ this = do
 
 getInstance :: IO (TransactionResultEntityFactory)
 getInstance = do
-        pure (TransactionResultEntityFactory.instance_)
+        jpure (TransactionResultEntityFactory.instance_)
 
 new_ :: IO TransactionResultEntityFactory
 new_ = do
@@ -103,12 +115,13 @@ getTransactionResultEntityInstance_super object_ = (getTransactionResultEntityIn
 
 getTransactionResultEntityInstance_impl :: TransactionResultEntityFactory -> IO (TransactionResultEntity.TransactionResultEntity)
 getTransactionResultEntityInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eNTITYFACTORYERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eNTITYFACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: TransactionResultEntity.TransactionResultEntity))
             ) $ do
-            (TransactionResultEntity.new_)
+            javaReturn =<< (TransactionResultEntity.new_)
 
 

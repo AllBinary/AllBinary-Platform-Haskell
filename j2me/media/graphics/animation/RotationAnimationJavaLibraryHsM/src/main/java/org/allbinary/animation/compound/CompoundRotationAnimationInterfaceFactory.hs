@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.compound
 module CompoundRotationAnimationInterfaceFactory (module CompoundRotationAnimationInterfaceFactory, module CompoundAnimationInterfaceFactory) where
 
-import CompoundAnimationInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createArray, createArray_super, createArray_impl, createAnimation, createAnimation_super, createAnimation_impl)
+import CompoundAnimationInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createArray, createArray_super, createArray_impl, createAnimation, createAnimation_super, createAnimation_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified RotationAnimation -- org.allbinary.animation.RotationAnimation
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified CompoundAnimationInterfaceFactory
 
+default (Int, Int64, Double)
+
 data CompoundRotationAnimationInterfaceFactory = CompoundRotationAnimationInterfaceFactory
     { header_ :: JavaHeader
     , base :: CompoundAnimationInterfaceFactory.CompoundAnimationInterfaceFactory
@@ -57,6 +61,10 @@ instance Eq CompoundRotationAnimationInterfaceFactory where
 instance JavaObjectClass CompoundRotationAnimationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.compound.CompoundRotationAnimationInterfaceFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CompoundAnimationInterfaceFactory.CompoundAnimationInterfaceFactory) a => JavaFieldOf.JFieldOf n CompoundRotationAnimationInterfaceFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO CompoundRotationAnimationInterfaceFactory
 newRecord_ = do
@@ -96,7 +104,7 @@ createArray_super object_ a1 = (createArray_impl (javaCast object_ :: CompoundRo
 
 createArray_impl :: CompoundRotationAnimationInterfaceFactory -> Int -> IO (JavaArray (Animation.Animation))
 createArray_impl this size = do
-        pure ((jnewArray (size) javaNull))
+        jpure ((jnewArray (size) javaNull :: JavaArray (Animation.Animation)))
 
 
 createAnimation :: (JavaObjectClass this_) => this_ -> JavaArray (Animation.Animation) -> IO (Animation.Animation)
@@ -107,6 +115,6 @@ createAnimation_super object_ a1 = (createAnimation_impl (javaCast object_ :: Co
 
 createAnimation_impl :: CompoundRotationAnimationInterfaceFactory -> JavaArray (Animation.Animation) -> IO (Animation.Animation)
 createAnimation_impl this animationInterfaceArray = do
-        (fmap (\value_ -> javaCast value_ :: Animation.Animation) (CompoundRotationAnimation.new_2 (javaCast animationInterfaceArray :: JavaArray (RotationAnimation.RotationAnimation)) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).base.animationBehaviorFactory))))))
+        (fmap (\value_ -> javaCast value_ :: Animation.Animation) (CompoundRotationAnimation.new_2 (javaCast animationInterfaceArray :: JavaArray (RotationAnimation.RotationAnimation)) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (JavaFieldOf.jfieldOf @"animationBehaviorFactory" (this))))))))
 
 

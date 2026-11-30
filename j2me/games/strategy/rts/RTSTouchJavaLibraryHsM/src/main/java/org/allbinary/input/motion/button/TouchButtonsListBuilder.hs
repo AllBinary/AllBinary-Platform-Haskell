@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module TouchButtonsListBuilder (module TouchButtonsListBuilder, module BaseTouchInput) where
 
-import BaseTouchInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addList, addList_super, addList_impl, add, add_super, add_impl, baseTouchInputList)
+import BaseTouchInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addList, addList_super, addList_impl, add, add_super, add_impl, baseTouchInputList)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BaseTouchInput
+
+default (Int, Int64, Double)
 
 data TouchButtonsListBuilder = TouchButtonsListBuilder
     { header_ :: JavaHeader
@@ -54,6 +58,13 @@ instance Eq TouchButtonsListBuilder where
 instance JavaObjectClass TouchButtonsListBuilder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonsListBuilder"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseTouchInput.BaseTouchInput) a => JavaFieldOf.JFieldOf n TouchButtonsListBuilder a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "baseTouchInputList" TouchButtonsListBuilder a where
+    jfieldOf object = object.baseTouchInputList
 
 newRecord_ :: IO TouchButtonsListBuilder
 newRecord_ = do
@@ -92,7 +103,7 @@ addList_super object_ a1 = (addList_impl (javaCast object_ :: TouchButtonsListBu
 addList_impl :: TouchButtonsListBuilder -> BasicArrayList.BasicArrayList -> IO (())
 addList_impl this list = do
         size <- (BasicArrayList.size ((jget (this).baseTouchInputList)))
-        baseTouchInput <- newIORef (javaNull)
+        baseTouchInput <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset baseTouchInput ((javaCast (jio (BasicArrayList.get ((jget (this).baseTouchInputList)) index)) :: BaseTouchInput.BaseTouchInput))
             Control.Monad.void (BasicArrayList.addAllList list (jio (BaseTouchInput.getList ((jget baseTouchInput)))))

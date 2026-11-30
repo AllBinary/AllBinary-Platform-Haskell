@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module XmlRpcAbeClient where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified NullXmlRpcHandler -- org.apache.xmlrpc.NullXmlRpcHandler
 import qualified XmlRpcClient -- org.apache.xmlrpc.XmlRpcClient
 import qualified XmlRpcHandler -- org.apache.xmlrpc.XmlRpcHandler
+
+default (Int, Int64, Double)
 
 data XmlRpcAbeClient = XmlRpcAbeClient
     { header_ :: JavaHeader
@@ -83,6 +87,73 @@ instance Eq XmlRpcAbeClient where
 instance JavaObjectClass XmlRpcAbeClient where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.xmlrpc.XmlRpcAbeClient"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" XmlRpcAbeClient a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" XmlRpcAbeClient a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "remoteMethod" XmlRpcAbeClient a where
+    jfieldOf object = object.remoteMethod
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "clientInfo" XmlRpcAbeClient a where
+    jfieldOf object = object.clientInfo
+
+instance (a ~ (XmlRpcHandler.XmlRpcHandler)) => JavaFieldOf.JFieldOf "client" XmlRpcAbeClient a where
+    jfieldOf object = object.client
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "server" XmlRpcAbeClient a where
+    jfieldOf object = object.server
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "start" XmlRpcAbeClient a where
+    jfieldOf object = object.start
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxServers" XmlRpcAbeClient a where
+    jfieldOf object = object.maxServers
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDone" XmlRpcAbeClient a where
+    jfieldOf object = object.isDone
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART_SERVER" XmlRpcAbeClient a where
+    jfieldOf object = object.sTART_SERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tRYING" XmlRpcAbeClient a where
+    jfieldOf object = object.tRYING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sEP" XmlRpcAbeClient a where
+    jfieldOf object = object.sEP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLIENT_INFO" XmlRpcAbeClient a where
+    jfieldOf object = object.cLIENT_INFO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESULT" XmlRpcAbeClient a where
+    jfieldOf object = object.rESULT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVALID" XmlRpcAbeClient a where
+    jfieldOf object = object.iNVALID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXCEPTION_IN_CLIENT" XmlRpcAbeClient a where
+    jfieldOf object = object.eXCEPTION_IN_CLIENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sERVER_REPORTED_ERROR" XmlRpcAbeClient a where
+    jfieldOf object = object.sERVER_REPORTED_ERROR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNKNOWN_ERROR" XmlRpcAbeClient a where
+    jfieldOf object = object.uNKNOWN_ERROR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tRYING_OTHER_SERVERS" XmlRpcAbeClient a where
+    jfieldOf object = object.tRYING_OTHER_SERVERS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hOST_NOT_RESOLVED_MSG" XmlRpcAbeClient a where
+    jfieldOf object = object.hOST_NOT_RESOLVED_MSG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hOST_NOT_RESOLVED" XmlRpcAbeClient a where
+    jfieldOf object = object.hOST_NOT_RESOLVED
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "myRandomFactory" XmlRpcAbeClient a where
+    jfieldOf object = object.myRandomFactory
 
 isOnline :: IORef (Bool)
 {-# NOINLINE isOnline #-}
@@ -141,13 +212,7 @@ initFields_ :: XmlRpcAbeClient -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.remoteMethod (javaNull)
-    jset this.clientInfo (javaNull)
     jset this.client ((javaCast NullXmlRpcHandler.nULL_XML_RPC_HANDLER :: XmlRpcHandler.XmlRpcHandler))
-    jset this.server (0)
-    jset this.start (0)
-    jset this.maxServers (0)
-    jset this.isDone (False)
     jset this.sTART_SERVER ("Start With Server #")
     jset this.tRYING ("Trying Server #")
     jset this.sEP ((jget ((jio (CommonLabels.getInstance))).cOLON_SEP))
@@ -202,7 +267,7 @@ get_impl :: XmlRpcAbeClient -> JavaObject -> IO (Any.Any)
 get_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
         Control.Monad.void (ForcedLogUtil.log (jget ((jget (this).commonStrings)).nOT_IMPLEMENTED) this)
-        pure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
+        jpure ((jtoObject (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
 
 
 -- throws Exception
@@ -235,7 +300,7 @@ getClientInfo_super object_ = (getClientInfo_impl (javaCast object_ :: XmlRpcAbe
 
 getClientInfo_impl :: XmlRpcAbeClient -> IO (AbeClientInformationInterface.AbeClientInformationInterface)
 getClientInfo_impl this = do
-        pure ((jget (this).clientInfo))
+        jpure ((jget (this).clientInfo))
 
 
 getClient :: (JavaObjectClass this_) => this_ -> IO (XmlRpcHandler.XmlRpcHandler)
@@ -246,7 +311,7 @@ getClient_super object_ = (getClient_impl (javaCast object_ :: XmlRpcAbeClient))
 
 getClient_impl :: XmlRpcAbeClient -> IO (XmlRpcHandler.XmlRpcHandler)
 getClient_impl this = do
-        pure ((jget (this).client))
+        jpure ((jget (this).client))
 
 
 setClient :: (JavaObjectClass this_) => this_ -> XmlRpcClient.XmlRpcClient -> IO (())
@@ -269,7 +334,7 @@ getServer_super object_ = (getServer_impl (javaCast object_ :: XmlRpcAbeClient))
 
 getServer_impl :: XmlRpcAbeClient -> IO (Int)
 getServer_impl this = do
-        pure ((jget (this).server))
+        jpure ((jget (this).server))
 
 
 setServer :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -292,7 +357,7 @@ getStart_super object_ = (getStart_impl (javaCast object_ :: XmlRpcAbeClient))
 
 getStart_impl :: XmlRpcAbeClient -> IO (Int)
 getStart_impl this = do
-        pure ((jget (this).start))
+        jpure ((jget (this).start))
 
 
 setStart :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -315,7 +380,7 @@ getMaxServers_super object_ = (getMaxServers_impl (javaCast object_ :: XmlRpcAbe
 
 getMaxServers_impl :: XmlRpcAbeClient -> IO (Int)
 getMaxServers_impl this = do
-        pure ((jget (this).maxServers))
+        jpure ((jget (this).maxServers))
 
 
 setMaxServers :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -338,7 +403,7 @@ isIsDone_super object_ = (isIsDone_impl (javaCast object_ :: XmlRpcAbeClient))
 
 isIsDone_impl :: XmlRpcAbeClient -> IO (Bool)
 isIsDone_impl this = do
-        pure ((jget (this).isDone))
+        jpure ((jget (this).isDone))
 
 
 setIsDone :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -361,6 +426,6 @@ getRemoteMethod_super object_ = (getRemoteMethod_impl (javaCast object_ :: XmlRp
 
 getRemoteMethod_impl :: XmlRpcAbeClient -> IO (String)
 getRemoteMethod_impl this = do
-        pure ((jget (this).remoteMethod))
+        jpure ((jget (this).remoteMethod))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DefaultGameInitializationListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Thread -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -42,6 +45,8 @@ import qualified FeatureResourceInitializationUtil -- org.allbinary.game.resourc
 import qualified SWTJOGLProcessor -- org.allbinary.graphics.threed.SWTJOGLProcessor
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
+
+default (Int, Int64, Double)
 
 -- implements GameInitializedListenerInterface
 data DefaultGameInitializationListener = DefaultGameInitializationListener
@@ -63,6 +68,16 @@ instance Eq DefaultGameInitializationListener where
 instance JavaObjectClass DefaultGameInitializationListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.init.DefaultGameInitializationListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DefaultGameInitializationListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (SWTJOGLProcessor.SWTJOGLProcessor)) => JavaFieldOf.JFieldOf "swtJOGLProcessor" DefaultGameInitializationListener a where
+    jfieldOf object = object.swtJOGLProcessor
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "firstTime" DefaultGameInitializationListener a where
+    jfieldOf object = object.firstTime
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -125,13 +140,13 @@ onGameInitialized_super object_ a1 = (onGameInitialized_impl (javaCast object_ :
 
 onGameInitialized_impl :: DefaultGameInitializationListener -> GameInitializedEvent.GameInitializedEvent -> IO (())
 onGameInitialized_impl this gameInitializedEvent = do
-        let oN_GAME_INITIALIZED = "onGameInitialized"
+        oN_GAME_INITIALIZED <- jpure ("onGameInitialized")
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this oN_GAME_INITIALIZED e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this oN_GAME_INITIALIZED)
-            fix $ \loop -> when (Prelude.not (jio (SWTJOGLProcessor.isHolderCreated ((jget (this).swtJOGLProcessor))))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (Prelude.not (jio (SWTJOGLProcessor.isHolderCreated ((jget (this).swtJOGLProcessor))))) $ javaIteration (loop) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).uPDATE) this oN_GAME_INITIALIZED)
                 Control.Monad.void (threadDelay (Prelude.fromIntegral 20 * 1000))
             Control.Monad.void (FeatureResourceInitializationUtil.init ((jio (FeatureResourceInitializationUtil.getInstance))) (jio (GameInitializedEvent.getLevel gameInitializedEvent)))

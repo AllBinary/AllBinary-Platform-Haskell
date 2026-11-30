@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.generic.configuration.profile.actions.script
 module ActionScriptItemJPanel (module ActionScriptItemJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNewActionScriptInputJPanel, getNewActionScriptInputJPanel_super, getNewActionScriptInputJPanel_impl, setNewActionScriptInputJPanel, setNewActionScriptInputJPanel_super, setNewActionScriptInputJPanel_impl, getRemoveJPanel, getRemoveJPanel_super, getRemoveJPanel_impl, setRemoveJPanel, setRemoveJPanel_super, setRemoveJPanel_impl, getScriptItemJPanel, getScriptItemJPanel_super, getScriptItemJPanel_impl, setScriptItemJPanel, setScriptItemJPanel_super, setScriptItemJPanel_impl, getNewActionScriptConditionJPanel, getNewActionScriptConditionJPanel_super, getNewActionScriptConditionJPanel_impl, setNewActionScriptConditionJPanel, setNewActionScriptConditionJPanel_super, setNewActionScriptConditionJPanel_impl, getChildActionScriptConditionJPanel, getChildActionScriptConditionJPanel_super, getChildActionScriptConditionJPanel_impl, setChildActionScriptConditionJPanel, setChildActionScriptConditionJPanel_super, setChildActionScriptConditionJPanel_impl, initComponents, initComponents_super, initComponents_impl, childActionScriptConditionJPanel, newActionScriptConditionJPanel, newActionScriptInputJPanel, removeJPanel, scriptItemJPanel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNewActionScriptInputJPanel, getNewActionScriptInputJPanel_super, getNewActionScriptInputJPanel_impl, setNewActionScriptInputJPanel, setNewActionScriptInputJPanel_super, setNewActionScriptInputJPanel_impl, getRemoveJPanel, getRemoveJPanel_super, getRemoveJPanel_impl, setRemoveJPanel, setRemoveJPanel_super, setRemoveJPanel_impl, getScriptItemJPanel, getScriptItemJPanel_super, getScriptItemJPanel_impl, setScriptItemJPanel, setScriptItemJPanel_super, setScriptItemJPanel_impl, getNewActionScriptConditionJPanel, getNewActionScriptConditionJPanel_super, getNewActionScriptConditionJPanel_impl, setNewActionScriptConditionJPanel, setNewActionScriptConditionJPanel_super, setNewActionScriptConditionJPanel_impl, getChildActionScriptConditionJPanel, getChildActionScriptConditionJPanel_super, getChildActionScriptConditionJPanel_impl, setChildActionScriptConditionJPanel, setChildActionScriptConditionJPanel_super, setChildActionScriptConditionJPanel_impl, initComponents, initComponents_super, initComponents_impl, childActionScriptConditionJPanel, newActionScriptConditionJPanel, newActionScriptInputJPanel, removeJPanel, scriptItemJPanel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,10 +34,13 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified GridLayout -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified JPanel
+import qualified Dimension -- java.awt.Dimension
+import qualified GridLayout -- java.awt.GridLayout
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JPanel -- javax.swing.JPanel
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+
+default (Int, Int64, Double)
 
 data ActionScriptItemJPanel = ActionScriptItemJPanel
     { header_ :: JavaHeader
@@ -59,6 +64,25 @@ instance Eq ActionScriptItemJPanel where
 instance JavaObjectClass ActionScriptItemJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.actions.script.ActionScriptItemJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n ActionScriptItemJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "childActionScriptConditionJPanel" ActionScriptItemJPanel a where
+    jfieldOf object = object.childActionScriptConditionJPanel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "newActionScriptConditionJPanel" ActionScriptItemJPanel a where
+    jfieldOf object = object.newActionScriptConditionJPanel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "newActionScriptInputJPanel" ActionScriptItemJPanel a where
+    jfieldOf object = object.newActionScriptInputJPanel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "removeJPanel" ActionScriptItemJPanel a where
+    jfieldOf object = object.removeJPanel
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "scriptItemJPanel" ActionScriptItemJPanel a where
+    jfieldOf object = object.scriptItemJPanel
 
 newRecord_ :: IO ActionScriptItemJPanel
 newRecord_ = do
@@ -86,11 +110,6 @@ newRecord_ = do
 
 initFields_ :: ActionScriptItemJPanel -> IO ()
 initFields_ this = do
-    jset this.childActionScriptConditionJPanel (javaNull)
-    jset this.newActionScriptConditionJPanel (javaNull)
-    jset this.newActionScriptInputJPanel (javaNull)
-    jset this.removeJPanel (javaNull)
-    jset this.scriptItemJPanel (javaNull)
     pure ()
 
 new_ :: IO ActionScriptItemJPanel
@@ -115,7 +134,7 @@ getNewActionScriptInputJPanel_super object_ = (getNewActionScriptInputJPanel_imp
 
 getNewActionScriptInputJPanel_impl :: ActionScriptItemJPanel -> IO (JPanel.JPanel)
 getNewActionScriptInputJPanel_impl this = do
-        pure ((jget (this).newActionScriptInputJPanel))
+        jpure ((jget (this).newActionScriptInputJPanel))
 
 
 setNewActionScriptInputJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -138,7 +157,7 @@ getRemoveJPanel_super object_ = (getRemoveJPanel_impl (javaCast object_ :: Actio
 
 getRemoveJPanel_impl :: ActionScriptItemJPanel -> IO (JPanel.JPanel)
 getRemoveJPanel_impl this = do
-        pure ((jget (this).removeJPanel))
+        jpure ((jget (this).removeJPanel))
 
 
 setRemoveJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -161,7 +180,7 @@ getScriptItemJPanel_super object_ = (getScriptItemJPanel_impl (javaCast object_ 
 
 getScriptItemJPanel_impl :: ActionScriptItemJPanel -> IO (JPanel.JPanel)
 getScriptItemJPanel_impl this = do
-        pure ((jget (this).scriptItemJPanel))
+        jpure ((jget (this).scriptItemJPanel))
 
 
 setScriptItemJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -184,7 +203,7 @@ getNewActionScriptConditionJPanel_super object_ = (getNewActionScriptConditionJP
 
 getNewActionScriptConditionJPanel_impl :: ActionScriptItemJPanel -> IO (JPanel.JPanel)
 getNewActionScriptConditionJPanel_impl this = do
-        pure ((jget (this).newActionScriptConditionJPanel))
+        jpure ((jget (this).newActionScriptConditionJPanel))
 
 
 setNewActionScriptConditionJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -207,7 +226,7 @@ getChildActionScriptConditionJPanel_super object_ = (getChildActionScriptConditi
 
 getChildActionScriptConditionJPanel_impl :: ActionScriptItemJPanel -> IO (JPanel.JPanel)
 getChildActionScriptConditionJPanel_impl this = do
-        pure ((jget (this).childActionScriptConditionJPanel))
+        jpure ((jget (this).childActionScriptConditionJPanel))
 
 
 setChildActionScriptConditionJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -243,16 +262,16 @@ initComponents_impl this = do
         Control.Monad.void (JPanel.setLayout ((jget (this).newActionScriptInputJPanel)) (jio (GridLayout.new_2 1 0)))
         childActionScriptConditionJPanelLayout <- (GroupLayout.new_1 (jget (this).childActionScriptConditionJPanel))
         Control.Monad.void (JPanel.setLayout ((jget (this).childActionScriptConditionJPanel)) childActionScriptConditionJPanelLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup childActionScriptConditionJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup childActionScriptConditionJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 229 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup childActionScriptConditionJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup childActionScriptConditionJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 8 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup childActionScriptConditionJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup childActionScriptConditionJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 229 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup childActionScriptConditionJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup childActionScriptConditionJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 8 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JPanel.setLayout ((jget (this).newActionScriptConditionJPanel)) (jio (GridLayout.new_2 1 0)))
         Control.Monad.void (JPanel.setLayout ((jget (this).scriptItemJPanel)) (jio (GridLayout.new_2 1 1)))
         Control.Monad.void (JPanel.setLayout ((jget (this).removeJPanel)) (jio (GridLayout.new_2 1 1)))
         Control.Monad.void (JPanel.setMinimumSize ((jget (this).removeJPanel)) (jio (Dimension.new_2 30 20)))
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.scriptItemJPanel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 167 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.removeJPanel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 56 (Prelude.maxBound :: Int16)))))) (jget this.newActionScriptInputJPanel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16)))) (jget this.newActionScriptConditionJPanel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16)))) (jget this.childActionScriptConditionJPanel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.scriptItemJPanel) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 31 (Prelude.maxBound :: Int16)))) (jget this.removeJPanel) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 31 (Prelude.maxBound :: Int16)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.childActionScriptConditionJPanel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.newActionScriptConditionJPanel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 28 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.newActionScriptInputJPanel) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 30 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.scriptItemJPanel) (GroupLayout.pREFERRED_SIZE) 167 (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.removeJPanel) (GroupLayout.dEFAULT_SIZE) 56 (Prelude.maxBound :: Int16)))))) (jget this.newActionScriptInputJPanel) (GroupLayout.dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16)))) (jget this.newActionScriptConditionJPanel) (GroupLayout.dEFAULT_SIZE) 229 (Prelude.maxBound :: Int16)))) (jget this.childActionScriptConditionJPanel) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.scriptItemJPanel) (GroupLayout.dEFAULT_SIZE) 31 (Prelude.maxBound :: Int16)))) (jget this.removeJPanel) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 31 (Prelude.maxBound :: Int16)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.childActionScriptConditionJPanel) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.newActionScriptConditionJPanel) (GroupLayout.pREFERRED_SIZE) 28 (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.newActionScriptInputJPanel) (GroupLayout.pREFERRED_SIZE) 30 (GroupLayout.pREFERRED_SIZE))))))
         pure ()
 
 

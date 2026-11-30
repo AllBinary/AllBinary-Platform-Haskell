@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.generic.configuration.profile.actions.script
 module GenericProfileActionScript (module GenericProfileActionScript, module DefaultMutableTreeNode) where
 
-import DefaultMutableTreeNode hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addCondition, addCondition_super, addCondition_impl, removeCondition, removeCondition_super, removeCondition_impl, toHashMap, toHashMap_super, toHashMap_impl, getProfileActionConditionInterfaceVector, getProfileActionConditionInterfaceVector_super, getProfileActionConditionInterfaceVector_impl, setProfileActionConditionInterfaceVector, setProfileActionConditionInterfaceVector_super, setProfileActionConditionInterfaceVector_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, logUtil, commonStrings, genericProfileActionJPanel, profileActionConditionInterfaceVector, nAME)
+import DefaultMutableTreeNode hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addCondition, addCondition_super, addCondition_impl, removeCondition, removeCondition_super, removeCondition_impl, toHashMap, toHashMap_super, toHashMap_impl, getProfileActionConditionInterfaceVector, getProfileActionConditionInterfaceVector_super, getProfileActionConditionInterfaceVector_impl, setProfileActionConditionInterfaceVector, setProfileActionConditionInterfaceVector_super, setProfileActionConditionInterfaceVector_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, logUtil, commonStrings, genericProfileActionJPanel, profileActionConditionInterfaceVector, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 -- implements ProfileActionScriptNodeInterface
 data GenericProfileActionScript = GenericProfileActionScript
     { header_ :: JavaHeader
@@ -71,6 +75,22 @@ instance Eq GenericProfileActionScript where
 instance JavaObjectClass GenericProfileActionScript where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.actions.script.GenericProfileActionScript"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (DefaultMutableTreeNode.DefaultMutableTreeNode) a => JavaFieldOf.JFieldOf n GenericProfileActionScript a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfileActionScript a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GenericProfileActionScript a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GenericProfileActionJPanel.GenericProfileActionJPanel)) => JavaFieldOf.JFieldOf "genericProfileActionJPanel" GenericProfileActionScript a where
+    jfieldOf object = object.genericProfileActionJPanel
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "profileActionConditionInterfaceVector" GenericProfileActionScript a where
+    jfieldOf object = object.profileActionConditionInterfaceVector
 
 nAME :: String
 nAME = "Root"
@@ -98,8 +118,6 @@ initFields_ :: GenericProfileActionScript -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.genericProfileActionJPanel (javaNull)
-    jset this.profileActionConditionInterfaceVector (javaNull)
     pure ()
 
 new_2 :: GenericProfileActionJPanel.GenericProfileActionJPanel -> Node.Node -> IO GenericProfileActionScript
@@ -179,7 +197,7 @@ toHashMap_impl :: GenericProfileActionScript -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 getProfileActionConditionInterfaceVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -190,7 +208,7 @@ getProfileActionConditionInterfaceVector_super object_ = (getProfileActionCondit
 
 getProfileActionConditionInterfaceVector_impl :: GenericProfileActionScript -> IO (BasicArrayList.BasicArrayList)
 getProfileActionConditionInterfaceVector_impl this = do
-        pure ((jget (this).profileActionConditionInterfaceVector))
+        jpure ((jget (this).profileActionConditionInterfaceVector))
 
 
 setProfileActionConditionInterfaceVector :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -218,8 +236,8 @@ toXmlNode_impl this document = do
         vector <- (GenericProfileActionScript.getProfileActionConditionInterfaceVector this)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let profileActionConditionInterface = (javaCast (jio (BasicArrayList.get vector index)) :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface)
+            profileActionConditionInterface <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface))
             Control.Monad.void (Node.appendChild node (jio (ProfileActionScriptConditionInterface.toXmlNode profileActionConditionInterface document)))
-        pure (node)
+        jpure (node)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified HelpSet -- javax.help.HelpSet
 import qualified RunnableInterface -- org.allbinary.thread.RunnableInterface
 -- import javax.swing.*
 
+default (Int, Int64, Double)
+
 data InputAutomationModuleFactoryInterface = InputAutomationModuleFactoryInterface
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq InputAutomationModuleFactoryInterface where
 instance JavaObjectClass InputAutomationModuleFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.InputAutomationModuleFactoryInterface"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,7 +98,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: InputAutomationModule
 
 getName_impl :: InputAutomationModuleFactoryInterface -> IO (String)
 getName_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getConfigurationJPanel :: (JavaObjectClass this_) => this_ -> IO (JPanel.JPanel)
@@ -104,7 +109,7 @@ getConfigurationJPanel_super object_ = (getConfigurationJPanel_impl (javaCast ob
 
 getConfigurationJPanel_impl :: InputAutomationModuleFactoryInterface -> IO (JPanel.JPanel)
 getConfigurationJPanel_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getHelpSet :: (JavaObjectClass this_) => this_ -> IO (HelpSet.HelpSet)
@@ -115,7 +120,7 @@ getHelpSet_super object_ = (getHelpSet_impl (javaCast object_ :: InputAutomation
 
 getHelpSet_impl :: InputAutomationModuleFactoryInterface -> IO (HelpSet.HelpSet)
 getHelpSet_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -127,6 +132,6 @@ getInstance_super object_ = (getInstance_impl (javaCast object_ :: InputAutomati
 
 getInstance_impl :: InputAutomationModuleFactoryInterface -> IO (RunnableInterface.RunnableInterface)
 getInstance_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

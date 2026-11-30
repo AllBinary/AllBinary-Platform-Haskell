@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.racetrack
 module RaceTrackGeographicMapCellType (module RaceTrackGeographicMapCellType, module GeographicMapCellType) where
 
-import GeographicMapCellType hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTravelCost, getTravelCost_super, getTravelCost_impl, name, travelCost)
+import GeographicMapCellType hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTravelCost, getTravelCost_super, getTravelCost_impl, name, travelCost)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography.map.GeographicMapCellType
+
+default (Int, Int64, Double)
 
 data RaceTrackGeographicMapCellType = RaceTrackGeographicMapCellType
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq RaceTrackGeographicMapCellType where
 instance JavaObjectClass RaceTrackGeographicMapCellType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellType"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellType.GeographicMapCellType) a => JavaFieldOf.JFieldOf n RaceTrackGeographicMapCellType a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" RaceTrackGeographicMapCellType a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "travelCost" RaceTrackGeographicMapCellType a where
+    jfieldOf object = object.travelCost
 
 newRecord_ :: IO RaceTrackGeographicMapCellType
 newRecord_ = do
@@ -68,8 +82,6 @@ newRecord_ = do
 
 initFields_ :: RaceTrackGeographicMapCellType -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.travelCost (0)
     pure ()
 
 new_4 :: String -> Int -> Int -> Int -> IO RaceTrackGeographicMapCellType
@@ -96,6 +108,6 @@ getTravelCost_super object_ = (getTravelCost_impl (javaCast object_ :: RaceTrack
 
 getTravelCost_impl :: RaceTrackGeographicMapCellType -> IO (Int)
 getTravelCost_impl this = do
-        pure ((jget (this).travelCost))
+        jpure ((jget (this).travelCost))
 
 

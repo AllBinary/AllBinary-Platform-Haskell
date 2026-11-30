@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PartnerIdentifierFileUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data PartnerIdentifierFileUtil = PartnerIdentifierFileUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -54,6 +58,13 @@ instance Eq PartnerIdentifierFileUtil where
 instance JavaObjectClass PartnerIdentifierFileUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PartnerIdentifierFileUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE_NAME" PartnerIdentifierFileUtil a where
+    jfieldOf object = object.fILE_NAME
 
 instance_ :: PartnerIdentifierFileUtil
 {-# NOINLINE instance_ #-}
@@ -94,7 +105,7 @@ init_ this = do
 
 getInstance :: IO (PartnerIdentifierFileUtil)
 getInstance = do
-        pure (PartnerIdentifierFileUtil.instance_)
+        jpure (PartnerIdentifierFileUtil.instance_)
 
 
 get :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -105,13 +116,14 @@ get_super object_ = (get_impl (javaCast object_ :: PartnerIdentifierFileUtil))
 
 get_impl :: PartnerIdentifierFileUtil -> IO (String)
 get_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET) e)
-            pure ((jget ((jio (StringUtil.getInstance))).nULL_STRING))
+            javaReturn ((jget ((jio (StringUtil.getInstance))).nULL_STRING))
             ) $ do
             resourceUtil <- (ResourceUtil.getInstance)
-            let partnerString = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
-            pure (partnerString)
+            partnerString <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn (partnerString)
 
 

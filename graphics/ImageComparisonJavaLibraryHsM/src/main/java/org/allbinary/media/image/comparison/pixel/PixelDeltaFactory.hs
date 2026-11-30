@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PixelDeltaFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified ColorDelta -- org.allbinary.media.image.comparison.color.ColorD
 import qualified ColorDeltaFactory -- org.allbinary.media.image.comparison.color.ColorDeltaFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data PixelDeltaFactory = PixelDeltaFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,10 @@ instance Eq PixelDeltaFactory where
 instance JavaObjectClass PixelDeltaFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.pixel.PixelDeltaFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PixelDeltaFactory a where
+    jfieldOf object = object.logUtil
 
 cacheInterface :: IORef (AutomaticCacheInterface.AutomaticCacheInterface)
 {-# NOINLINE cacheInterface #-}
@@ -90,9 +98,9 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        let instance_ = "PixelDeltaFactory"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        instance_ <- jpure ("PixelDeltaFactory")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) instance_ sTATIC_BLOCK e)
             ) $ do
             Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) instance_ sTATIC_BLOCK)
@@ -118,10 +126,10 @@ getInstance :: Int -> Int -> Int -> Int -> IO (PixelDelta.PixelDelta)
 getInstance x y rgb1 rgb2 = do
         point <- (PointFactory.createXY ((jio (PointFactory.getInstance))) x y)
         colorDelta <- (ColorDeltaFactory.getInstance rgb1 rgb2)
-        pixelDelta <- newIORef ((javaCast (jio (AutomaticCacheInterface.get ((jget PixelDeltaFactory.cacheInterface)) (jio (PixelDelta.getKey_2 point colorDelta)))) :: PixelDelta.PixelDelta))
+        pixelDelta <- newIORef =<< jpure ((javaCast (jio (AutomaticCacheInterface.get ((jget PixelDeltaFactory.cacheInterface)) (jio (PixelDelta.getKey_j2 point colorDelta)))) :: PixelDelta.PixelDelta))
         when ((jget pixelDelta) == javaNull) $ do
             assignedValue <- (PixelDelta.new_2 point colorDelta)
             jset pixelDelta (assignedValue)
-        pure ((jget pixelDelta))
+        jpure ((jget pixelDelta))
 
 

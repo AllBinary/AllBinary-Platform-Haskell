@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic.life
 module LivesHudWidget (module LivesHudWidget, module BasicHud) where
 
-import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, setX, setX_super, setX_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getLifeInterface, getLifeInterface_super, getLifeInterface_impl, lifeInterface, xArray, animationInterface)
+import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, setX, setX_super, setX_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getLifeInterface, getLifeInterface_super, getLifeInterface_impl, lifeInterface, xArray, animationInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFac
 import qualified DisplayChangeEvent -- org.allbinary.graphics.displayable.event.DisplayChangeEvent
 import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInterface
 
+default (Int, Int64, Double)
+
 -- implements PaintableInterface
 data LivesHudWidget = LivesHudWidget
     { header_ :: JavaHeader
@@ -62,6 +66,19 @@ instance Eq LivesHudWidget where
 instance JavaObjectClass LivesHudWidget where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.life.LivesHudWidget"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicHud.BasicHud) a => JavaFieldOf.JFieldOf n LivesHudWidget a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Life.Life)) => JavaFieldOf.JFieldOf "lifeInterface" LivesHudWidget a where
+    jfieldOf object = object.lifeInterface
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "xArray" LivesHudWidget a where
+    jfieldOf object = object.xArray
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" LivesHudWidget a where
+    jfieldOf object = object.animationInterface
 
 newRecord_ :: IO LivesHudWidget
 newRecord_ = do
@@ -83,9 +100,6 @@ newRecord_ = do
 
 initFields_ :: LivesHudWidget -> IO ()
 initFields_ this = do
-    jset this.lifeInterface (javaNull)
-    jset this.xArray (javaNull)
-    jset this.animationInterface (javaNull)
     pure ()
 
 new_4 :: Animation.Animation -> Life.Life -> Int -> Int -> IO LivesHudWidget
@@ -100,11 +114,11 @@ init_4 this animationInterface lifeInterface location direction = do
         initFields_ this
         pure () -- super(...) is in the record above
         jset (this).lifeInterface (lifeInterface)
-        let size = (Prelude.fromIntegral (jio (Life.getMaxlives ((jio (LivesHudWidget.getLifeInterface this))))))
-        jset (this).xArray ((jnewArray (size) 0))
+        size <- jpure ((Prelude.fromIntegral (jio (Life.getMaxlives ((jio (LivesHudWidget.getLifeInterface this))))) :: Int))
+        jset (this).xArray ((jnewArray (size) 0 :: JavaArray (Int)))
         jset (this).animationInterface (animationInterface)
-        jset (this).base.updateMaxWidth (((Prelude.fromIntegral (jio (Life.getMaxlives ((jget (this).lifeInterface))))) * 16))
-        jset (this).base.updateMaxHeight (16)
+        jset (JavaFieldOf.jfieldOf @"updateMaxWidth" (this)) (((Prelude.fromIntegral (jio (Life.getMaxlives ((jget (this).lifeInterface)))) :: Int) * 16))
+        jset (JavaFieldOf.jfieldOf @"updateMaxHeight" (this)) (16)
         pure ()
 
 
@@ -117,7 +131,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 updateMeasurement_impl :: LivesHudWidget -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
         Control.Monad.void (BasicHud.updateMeasurement_super this.base graphics)
-        let maxLives = (Prelude.fromIntegral (jio (Life.getMaxlives ((jio (LivesHudWidget.getLifeInterface this))))))
+        maxLives <- jpure ((Prelude.fromIntegral (jio (Life.getMaxlives ((jio (LivesHudWidget.getLifeInterface this))))) :: Int))
         forM_ [0 .. maxLives - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).xArray)) (index) (((jio (BasicHud.getX this)) + ((index * 16))))
         pure ()
@@ -132,7 +146,7 @@ onDisplayChangeEvent_super object_ a1 = (onDisplayChangeEvent_impl (javaCast obj
 onDisplayChangeEvent_impl :: LivesHudWidget -> DisplayChangeEvent.DisplayChangeEvent -> IO (())
 onDisplayChangeEvent_impl this displayChangeEvent = do
         Control.Monad.void (BasicHud.onDisplayChangeEvent_super this.base displayChangeEvent)
-        jset (this).base.myFontProcessor ((jget (this).base.updateMyFontProcessor))
+        jset (JavaFieldOf.jfieldOf @"myFontProcessor" (this)) ((jget (JavaFieldOf.jfieldOf @"updateMyFontProcessor" (this))))
         pure ()
 
 
@@ -145,7 +159,7 @@ setX_super object_ a1 = (setX_impl (javaCast object_ :: LivesHudWidget)) a1
 setX_impl :: LivesHudWidget -> Int -> IO (())
 setX_impl this x = do
         Control.Monad.void (BasicHud.setX_super this.base x)
-        jset (this).base.myFontProcessor ((jget (this).base.updateMyFontProcessor))
+        jset (JavaFieldOf.jfieldOf @"myFontProcessor" (this)) ((jget (JavaFieldOf.jfieldOf @"updateMyFontProcessor" (this))))
         pure ()
 
 
@@ -157,9 +171,9 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: LivesHudWidget)) a1
 
 paint_impl :: LivesHudWidget -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (MyFontProcessor.process ((jget (this).base.myFontProcessor)) graphics)
-        index <- newIORef ((Prelude.fromIntegral (jio (Life.get ((jio (LivesHudWidget.getLifeInterface this)))))) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        Control.Monad.void (MyFontProcessor.process ((jget (JavaFieldOf.jfieldOf @"myFontProcessor" (this)))) graphics)
+        index <- newIORef =<< jpure ((Prelude.fromIntegral (jio (Life.get ((jio (LivesHudWidget.getLifeInterface this))))) :: Int) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (Animation.paintXY ((jget (this).animationInterface)) graphics (jindex ((jget (this).xArray)) ((jget index))) (jio (BasicHud.getY this)))
         pure ()
 
@@ -183,6 +197,6 @@ getLifeInterface_super object_ = (getLifeInterface_impl (javaCast object_ :: Liv
 
 getLifeInterface_impl :: LivesHudWidget -> IO (Life.Life)
 getLifeInterface_impl this = do
-        pure ((jget (this).lifeInterface))
+        jpure ((jget (this).lifeInterface))
 
 

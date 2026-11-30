@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbFile where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified AbFileInterface
 
+default (Int, Int64, Double)
+
 -- implements AbFileInterface
 data AbFile = AbFile
     { header_ :: JavaHeader
@@ -60,6 +64,10 @@ instance Eq AbFile where
 instance JavaObjectClass AbFile where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.AbFile"
+
+instance (a ~ (File.File)) => JavaFieldOf.JFieldOf "file" AbFile a where
+    jfieldOf object = object.file
 
 nULL_FILE :: AbFile
 {-# NOINLINE nULL_FILE #-}
@@ -112,7 +120,6 @@ newRecord_ = do
 
 initFields_ :: AbFile -> IO ()
 initFields_ this = do
-    jset this.file (javaNull)
     pure ()
 
 
@@ -164,7 +171,7 @@ getFile_super object_ = (getFile_impl (javaCast object_ :: AbFile))
 
 getFile_impl :: AbFile -> IO (File.File)
 getFile_impl this = do
-        pure ((jget (this).file))
+        jpure ((jget (this).file))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -353,7 +360,7 @@ lastModified_super object_ = (lastModified_impl (javaCast object_ :: AbFile))
 
 lastModified_impl :: AbFile -> IO (Int64)
 lastModified_impl this = do
-        (File.lastModified ((jget (this).file)))
+        (fmap Prelude.fromIntegral (File.lastModified ((jget (this).file))))
 
 
 length :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -433,7 +440,7 @@ listFiles_super object_ = (listFiles_impl (javaCast object_ :: AbFile))
 
 listFiles_impl :: AbFile -> IO (JavaArray (Any.Any))
 listFiles_impl this = do
-        pure ((javaCast (jio (File.listFiles ((jget (this).file)))) :: JavaArray (Any.Any)))
+        jpure ((javaCast (jio (File.listFiles ((jget (this).file)))) :: JavaArray (Any.Any)))
 
 
 listFilesFileNameFilter :: (JavaObjectClass this_) => this_ -> FilenameFilter.FilenameFilter -> IO (JavaArray (Any.Any))
@@ -444,7 +451,7 @@ listFilesFileNameFilter_super object_ a1 = (listFilesFileNameFilter_impl (javaCa
 
 listFilesFileNameFilter_impl :: AbFile -> FilenameFilter.FilenameFilter -> IO (JavaArray (Any.Any))
 listFilesFileNameFilter_impl this filter = do
-        pure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
+        jpure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
 
 
 listFilesFileFilter :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> IO (JavaArray (Any.Any))
@@ -455,7 +462,7 @@ listFilesFileFilter_super object_ a1 = (listFilesFileFilter_impl (javaCast objec
 
 listFilesFileFilter_impl :: AbFile -> FileFilter.FileFilter -> IO (JavaArray (Any.Any))
 listFilesFileFilter_impl this filter = do
-        pure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
+        jpure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
 
 
 mkdir :: (JavaObjectClass this_) => this_ -> IO (Bool)

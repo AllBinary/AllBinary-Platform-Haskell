@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullVehicleLayer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified GeographicMapCellPositionTracking -- org.allbinary.media.graphi
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified VehicleLayerInterface
 
+default (Int, Int64, Double)
+
 -- implements VehicleLayerInterface
 data NullVehicleLayer = NullVehicleLayer
     { header_ :: JavaHeader
@@ -58,6 +62,7 @@ instance Eq NullVehicleLayer where
 instance JavaObjectClass NullVehicleLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.NullVehicleLayer"
 
 nULL_VEHICLE_LAYER :: NullVehicleLayer
 {-# NOINLINE nULL_VEHICLE_LAYER #-}

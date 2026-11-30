@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OnDemandLoader where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data OnDemandLoader = OnDemandLoader
     { header_ :: JavaHeader
     , onDemandResourcesFactory :: IORef (OnDemandResourcesFactory.OnDemandResourcesFactory)
@@ -65,6 +69,16 @@ instance Eq OnDemandLoader where
 instance JavaObjectClass OnDemandLoader where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.resources.OnDemandLoader"
+
+instance (a ~ (OnDemandResourcesFactory.OnDemandResourcesFactory)) => JavaFieldOf.JFieldOf "onDemandResourcesFactory" OnDemandLoader a where
+    jfieldOf object = object.onDemandResourcesFactory
+
+instance (a ~ (GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory.GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory)) => JavaFieldOf.JFieldOf "gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory" OnDemandLoader a where
+    jfieldOf object = object.gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory
+
+instance (a ~ (BaseResourceAnimationInterfaceFactoryInterfaceFactory.BaseResourceAnimationInterfaceFactoryInterfaceFactory)) => JavaFieldOf.JFieldOf "resourceAnimationInterfaceFactoryInterfaceFactory" OnDemandLoader a where
+    jfieldOf object = object.resourceAnimationInterfaceFactoryInterfaceFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,9 +101,6 @@ newRecord_ = do
 
 initFields_ :: OnDemandLoader -> IO ()
 initFields_ this = do
-    jset this.onDemandResourcesFactory (javaNull)
-    jset this.gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory (javaNull)
-    jset this.resourceAnimationInterfaceFactoryInterfaceFactory (javaNull)
     pure ()
 
 new_3 :: OnDemandResourcesFactory.OnDemandResourcesFactory -> GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory.GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory -> BaseResourceAnimationInterfaceFactoryInterfaceFactory.BaseResourceAnimationInterfaceFactoryInterfaceFactory -> IO OnDemandLoader
@@ -137,11 +148,11 @@ initAll_super object_ a1 a2 = (initAll_impl (javaCast object_ :: OnDemandLoader)
 
 initAll_impl :: OnDemandLoader -> ImageCache.ImageCache -> String -> IO (())
 initAll_impl this imageCache loadingString = do
-        index <- newIORef (0 :: Int)
-        let portion = 120
-        onDemandResources <- newIORef (javaNull)
+        index <- newIORef =<< jpure (0 :: Int)
+        portion <- jpure (120)
+        onDemandResources <- newIORef =<< jpure (javaNull)
         onDemandIndex <- newIORef =<< (OnDemandResourcesFactory.size ((jget (this).onDemandResourcesFactory)))
-        fix $ \loop -> when ((jpreIncrement onDemandIndex (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement onDemandIndex (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (OnDemandResourcesFactory.remove ((jget (this).onDemandResourcesFactory)) (jget onDemandIndex))
             jset onDemandResources (assignedValue)
             when ((jget onDemandResources) /= OnDemandResources.nULL_ON_DEMAND_RESOURCES) $ do
@@ -160,13 +171,13 @@ initLevel_super object_ a1 a2 a3 a4 = (initLevel_impl (javaCast object_ :: OnDem
 initLevel_impl :: OnDemandLoader -> LayerPlacementInterfaceBasicArrayListFactoryInterface.LayerPlacementInterfaceBasicArrayListFactoryInterface -> ImageCache.ImageCache -> Int -> String -> IO (())
 initLevel_impl this layerPlacementInterfaceBasicArrayListFactoryInterface imageCache level loadingString = do
         commonStrings <- (CommonStrings.getInstance)
-        let portion = 120
-        index <- newIORef (0 :: Int)
+        portion <- jpure (120)
+        index <- newIORef =<< jpure (0 :: Int)
         onDemandArray <- (LayerPlacementInterfaceBasicArrayListFactoryInterface.getOnDemandResources layerPlacementInterfaceBasicArrayListFactoryInterface)
         Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (commonStrings).sTART)))) (jlength onDemandArray)))))) this "initLevel")
-        onDemandResources <- newIORef (javaNull)
-        onDemandIndex <- newIORef ((jlength onDemandArray) :: Int)
-        fix $ \loop -> when ((jpreIncrement onDemandIndex (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        onDemandResources <- newIORef =<< jpure (javaNull)
+        onDemandIndex <- newIORef =<< jpure ((jlength onDemandArray) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement onDemandIndex (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (OnDemandResourcesFactory.remove ((jget (this).onDemandResourcesFactory)) (jindex onDemandArray ((jget onDemandIndex))))
             jset onDemandResources (assignedValue)
             when ((jget onDemandResources) /= OnDemandResources.nULL_ON_DEMAND_RESOURCES) $ do

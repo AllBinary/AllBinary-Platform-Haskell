@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -14,10 +15,11 @@
 --   
 -- Generated Code Do Not Modify
 -- package org.allbinary.media.audio
-module NullJ2SEControl (module NullJ2SEControl, module Control) where
+module NullJ2SEControl (module NullJ2SEControl, module SampledControl) where
 
-import Control hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9)
+import SampledControl hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,13 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Type -- same package or java.lang
-import qualified Control -- javax.sound.sampled.Control
+import qualified SampledControl -- javax.sound.sampled.SampledControl
+
+default (Int, Int64, Double)
 
 data NullJ2SEControl = NullJ2SEControl
     { header_ :: JavaHeader
-    , base :: Control.Control
+    , base :: SampledControl.SampledControl
     }
 
 instance JavaNull NullJ2SEControl where
@@ -52,10 +56,14 @@ instance Eq NullJ2SEControl where
 instance JavaObjectClass NullJ2SEControl where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.NullJ2SEControl"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SampledControl.SampledControl) a => JavaFieldOf.JFieldOf n NullJ2SEControl a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO NullJ2SEControl
 newRecord_ = do
-    base <- Control.newRecord_
+    base <- SampledControl.newRecord_
     let header_ = base.header_
     let this = NullJ2SEControl header_ base
     jregisterLevel header_ this
@@ -73,7 +81,7 @@ new_1 type_ = do
 
 init_1 :: NullJ2SEControl -> Type.Type -> IO ()
 init_1 this type_ = do
-        Control.init_1 this.base (type_)
+        SampledControl.init_1 this.base (type_)
         initFields_ this
         pure () -- super(...) is in the record above
         pure ()

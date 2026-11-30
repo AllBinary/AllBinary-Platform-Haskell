@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MediaPlayerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Thread -- same package or java.lang
 import qualified MediaPlayer -- android.media.MediaPlayer
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 data MediaPlayerUtil = MediaPlayerUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -52,6 +56,10 @@ instance Eq MediaPlayerUtil where
 instance JavaObjectClass MediaPlayerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.MediaPlayerUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MediaPlayerUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: MediaPlayerUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (MediaPlayerUtil)
 getInstance = do
-        pure (MediaPlayerUtil.instance_)
+        jpure (MediaPlayerUtil.instance_)
 
 
 -- throws Exception
@@ -102,10 +110,10 @@ waitForMediaPlayer_super object_ a1 = (waitForMediaPlayer_impl (javaCast object_
 
 waitForMediaPlayer_impl :: MediaPlayerUtil -> MediaPlayer.MediaPlayer -> IO (())
 waitForMediaPlayer_impl this mediaPlayer = do
-        let mESSAGE = "Not Stopped Waiting"
-        let mETHOD_NAME = "wait"
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jio (MediaPlayer.isPlaying mediaPlayer)) && ((jget index) < 50)) $ javaIteration (loop) $ do
+        mESSAGE <- jpure ("Not Stopped Waiting")
+        mETHOD_NAME <- jpure ("wait")
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jio (MediaPlayer.isPlaying mediaPlayer)) && ((jget index) < 50)) $ javaIteration (loop) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) mESSAGE this mETHOD_NAME)
             Control.Monad.void (threadDelay (Prelude.fromIntegral 100 * 1000))
             jset index ((jget index) + 1)

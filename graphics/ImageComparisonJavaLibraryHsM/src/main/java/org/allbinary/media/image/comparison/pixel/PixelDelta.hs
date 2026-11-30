@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PixelDelta where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableI
 import qualified ColorDelta -- org.allbinary.media.image.comparison.color.ColorDelta
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 -- implements CacheableInterface
 data PixelDelta = PixelDelta
     { header_ :: JavaHeader
@@ -59,6 +63,16 @@ instance Eq PixelDelta where
 instance JavaObjectClass PixelDelta where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.pixel.PixelDelta"
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "point" PixelDelta a where
+    jfieldOf object = object.point
+
+instance (a ~ (ColorDelta.ColorDelta)) => JavaFieldOf.JFieldOf "colorDelta" PixelDelta a where
+    jfieldOf object = object.colorDelta
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "key" PixelDelta a where
+    jfieldOf object = object.key
 
 newRecord_ :: IO PixelDelta
 newRecord_ = do
@@ -69,7 +83,7 @@ newRecord_ = do
     let this = PixelDelta header_ point colorDelta key
     jregisterLevel header_ this
     CacheableInterface.registerInterface_ header_
-    jregisterMethod header_ "getKey" (\() -> getKey_impl this)
+    jregisterMethod header_ "getKey" (\() -> getKey_j0_impl this)
     jregisterMethod header_ "getPoint" (\() -> getPoint_impl this)
     jregisterMethod header_ "setPoint" (\() -> setPoint_impl this)
     jregisterMethod header_ "getColorDelta" (\() -> getColorDelta_impl this)
@@ -79,9 +93,6 @@ newRecord_ = do
 
 initFields_ :: PixelDelta -> IO ()
 initFields_ this = do
-    jset this.point (javaNull)
-    jset this.colorDelta (javaNull)
-    jset this.key (javaNull)
     pure ()
 
 new_2 :: GPoint.GPoint -> ColorDelta.ColorDelta -> IO PixelDelta
@@ -95,25 +106,33 @@ init_2 this point colorDelta = do
         initFields_ this
         Control.Monad.void (PixelDelta.setPoint this point)
         Control.Monad.void (PixelDelta.setColorDelta this colorDelta)
-        assignedValue <- (PixelDelta.getKey_2 (jio (PixelDelta.getPoint this)) (jio (PixelDelta.getColorDelta this)))
+        assignedValue <- (PixelDelta.getKey_j2 (jio (PixelDelta.getPoint this)) (jio (PixelDelta.getColorDelta this)))
         jset (this).key (assignedValue)
         pure ()
 
 
-getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
-getKey object_ = jmethod object_ "getKey" (\() -> (getKey_impl (javaCast object_ :: PixelDelta))) ()
+getKey_j0 :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
+getKey_j0 object_ = jmethod object_ "getKey" (\() -> (getKey_j0_impl (javaCast object_ :: PixelDelta))) ()
 
-getKey_super :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
-getKey_super object_ = (getKey_impl (javaCast object_ :: PixelDelta))
+getKey_j0_super :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
+getKey_j0_super object_ = (getKey_j0_impl (javaCast object_ :: PixelDelta))
 
-getKey_impl :: PixelDelta -> IO (Any.Any)
-getKey_impl this = do
-        pure ((jtoObject (jget (this).key)))
+getKey_j0_impl :: PixelDelta -> IO (Any.Any)
+getKey_j0_impl this = do
+        jpure ((jtoObject (jget (this).key)))
 
 
-getKey_2 :: GPoint.GPoint -> ColorDelta.ColorDelta -> IO (Any.Any)
-getKey_2 point colorDelta = do
-        (fmap jtoObject (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.new_))) (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) point))))) (jget ((jio (CommonSeps.getInstance))).uNDERSCORE)))) (jio (Any.toString ((jio (ColorDelta.getKey colorDelta))))))))))
+getKey_j2 :: GPoint.GPoint -> ColorDelta.ColorDelta -> IO (Any.Any)
+getKey_j2 point colorDelta = do
+        (fmap jtoObject (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.new_))) (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) point))))) (jget ((jio (CommonSeps.getInstance))).uNDERSCORE)))) (jio (Any.toString ((jio (ColorDelta.getKey_j0 colorDelta))))))))))
+
+-- The Java overloads of getKey by their parameter count
+class JArity_PixelDelta_getKey f_ where
+    getKey :: f_
+instance (JavaObjectClass this_, r_ ~ (Any.Any)) => JArity_PixelDelta_getKey (this_ -> IO r_) where
+    getKey = getKey_j0
+instance (a1 ~ (GPoint.GPoint), a2 ~ (ColorDelta.ColorDelta), r_ ~ (Any.Any)) => JArity_PixelDelta_getKey (a1 -> a2 -> IO r_) where
+    getKey = getKey_j2
 
 
 getPoint :: (JavaObjectClass this_) => this_ -> IO (GPoint.GPoint)
@@ -124,7 +143,7 @@ getPoint_super object_ = (getPoint_impl (javaCast object_ :: PixelDelta))
 
 getPoint_impl :: PixelDelta -> IO (GPoint.GPoint)
 getPoint_impl this = do
-        pure ((jget (this).point))
+        jpure ((jget (this).point))
 
 
 setPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
@@ -147,7 +166,7 @@ getColorDelta_super object_ = (getColorDelta_impl (javaCast object_ :: PixelDelt
 
 getColorDelta_impl :: PixelDelta -> IO (ColorDelta.ColorDelta)
 getColorDelta_impl this = do
-        pure ((jget (this).colorDelta))
+        jpure ((jget (this).colorDelta))
 
 
 setColorDelta :: (JavaObjectClass this_) => this_ -> ColorDelta.ColorDelta -> IO (())

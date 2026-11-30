@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShapeTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ShapeType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ShapeTypeFactory = ShapeTypeFactory
     { header_ :: JavaHeader
@@ -56,6 +60,28 @@ instance Eq ShapeTypeFactory where
 instance JavaObjectClass ShapeTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.ShapeTypeFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_LINE" ShapeTypeFactory a where
+    jfieldOf object = object.kEY_LINE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_CIRCLE" ShapeTypeFactory a where
+    jfieldOf object = object.kEY_CIRCLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_RECTANGLE" ShapeTypeFactory a where
+    jfieldOf object = object.kEY_RECTANGLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_RECT" ShapeTypeFactory a where
+    jfieldOf object = object.kEY_RECT
+
+instance (a ~ (ShapeType.ShapeType)) => JavaFieldOf.JFieldOf "lINE" ShapeTypeFactory a where
+    jfieldOf object = object.lINE
+
+instance (a ~ (ShapeType.ShapeType)) => JavaFieldOf.JFieldOf "cIRCLE" ShapeTypeFactory a where
+    jfieldOf object = object.cIRCLE
+
+instance (a ~ (ShapeType.ShapeType)) => JavaFieldOf.JFieldOf "rECTANGLE" ShapeTypeFactory a where
+    jfieldOf object = object.rECTANGLE
 
 instance_ :: ShapeTypeFactory
 {-# NOINLINE instance_ #-}
@@ -87,10 +113,12 @@ initFields_ this = do
     jset this.kEY_CIRCLE ("circle")
     jset this.kEY_RECTANGLE ("rectangle")
     jset this.kEY_RECT ("rect")
-    jset this.lINE =<< (ShapeType.new_1 (jget this.kEY_LINE))
-    jset this.cIRCLE =<< (ShapeType.new_1 (jget this.kEY_CIRCLE))
-    jset this.rECTANGLE =<< (ShapeType.new_1 (jget this.kEY_RECTANGLE))
     pure ()
+
+
+getInstance :: IO (ShapeTypeFactory)
+getInstance = do
+        jpure (ShapeTypeFactory.instance_)
 
 new_ :: IO ShapeTypeFactory
 new_ = do
@@ -100,11 +128,13 @@ new_ = do
 
 init_ :: ShapeTypeFactory -> IO ()
 init_ this = do
-    initFields_ this
-
-
-getInstance :: IO (ShapeTypeFactory)
-getInstance = do
-        pure (ShapeTypeFactory.instance_)
+        initFields_ this
+        assignedValue <- (ShapeType.new_1 (jget (this).kEY_LINE))
+        jset (this).lINE (assignedValue)
+        assignedValue <- (ShapeType.new_1 (jget (this).kEY_CIRCLE))
+        jset (this).cIRCLE (assignedValue)
+        assignedValue <- (ShapeType.new_1 (jget (this).kEY_RECTANGLE))
+        jset (this).rECTANGLE (assignedValue)
+        pure ()
 
 

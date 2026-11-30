@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module KeySingletonFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data KeySingletonFactory = KeySingletonFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -55,6 +59,10 @@ instance Eq KeySingletonFactory where
 instance JavaObjectClass KeySingletonFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.KeySingletonFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" KeySingletonFactory a where
+    jfieldOf object = object.logUtil
 
 keyStringHashtable :: IORef (ABHashtable.ABHashtable)
 {-# NOINLINE keyStringHashtable #-}
@@ -88,8 +96,8 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) "KeySingleFactory" sTATIC_BLOCK e)
             ) $ do
             forM_ [0 .. (jlength (jget keyArray)) - 1] $ \index -> javaIteration (pure ()) $ do
@@ -112,16 +120,16 @@ init_ this = do
 
 getHashtable :: IO (ABHashtable.ABHashtable)
 getHashtable = do
-        pure ((jget KeySingletonFactory.keyStringHashtable))
+        jpure ((jget KeySingletonFactory.keyStringHashtable))
 
 
 getInstance :: Int -> IO (Int)
 getInstance index = do
-        pure ((index))
+        jpure ((index))
 
 
 getArray :: IO (JavaArray (Int))
 getArray = do
-        pure ((jget KeySingletonFactory.keyArray))
+        jpure ((jget KeySingletonFactory.keyArray))
 
 

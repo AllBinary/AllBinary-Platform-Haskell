@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DbWorkFlowFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified WorkFlowWrapper -- same package or java.lang
 import qualified WorkFlowInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DynamicObjectData -- org.allbinary.business.DynamicObjectData
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -42,6 +45,10 @@ import qualified AbeFactory -- org.allbinary.logic.system.loader.AbeFactory
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data DbWorkFlowFactory = DbWorkFlowFactory
     { header_ :: JavaHeader
@@ -60,6 +67,10 @@ instance Eq DbWorkFlowFactory where
 instance JavaObjectClass DbWorkFlowFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.workflow.DbWorkFlowFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DbWorkFlowFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: DbWorkFlowFactory
 {-# NOINLINE instance_ #-}
@@ -77,7 +88,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = DbWorkFlowFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_2" (\() -> getInstance_2_impl this)
+    jregisterMethod header_ "getInstance_2" (\() -> getInstance_j2_impl this)
     pure this
 
 initFields_ :: DbWorkFlowFactory -> IO ()
@@ -86,9 +97,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (DbWorkFlowFactory)
-getInstance = do
-        pure (DbWorkFlowFactory.instance_)
+getInstance_j0 :: IO (DbWorkFlowFactory)
+getInstance_j0 = do
+        jpure (DbWorkFlowFactory.instance_)
 
 new_ :: IO DbWorkFlowFactory
 new_ = do
@@ -104,27 +115,36 @@ init_ this = do
 
 
 -- throws Exception, LicensingException
-getInstance_2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (WorkFlowInterface.WorkFlowInterface)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: DbWorkFlowFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (WorkFlowInterface.WorkFlowInterface)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: DbWorkFlowFactory))) () a1 a2
 
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (WorkFlowInterface.WorkFlowInterface)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: DbWorkFlowFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (WorkFlowInterface.WorkFlowInterface)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: DbWorkFlowFactory)) a1 a2
 
-getInstance_2_impl :: DbWorkFlowFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (WorkFlowInterface.WorkFlowInterface)
-getInstance_2_impl this abeClientInformation hashMap = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+getInstance_j2_impl :: DbWorkFlowFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> HashMap.HashMap -> IO (WorkFlowInterface.WorkFlowInterface)
+getInstance_j2_impl this abeClientInformation hashMap = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "getInstance(HashMap)" e)
             javaThrow (e)
             ) $ do
-            let className = (javaCast (jio (HashMap.get hashMap (DynamicObjectData.nAME))) :: String)
-            let params = (jnewArray (1) javaNull)
-            let classes = (jnewArray (1) javaNull)
+            className <- jpure ((javaCast (jio (HashMap.get hashMap (DynamicObjectData.nAME))) :: String))
+            params <- jpure ((jnewArray (1) javaNull))
+            classes <- jpure ((jnewArray (1) javaNull))
             assignedValue <- (jobjectGetClass hashMap)
             jsetIndex classes (0) (assignedValue)
             jsetIndex params (0) ((jtoObject (javaCast hashMap :: Any.Any)))
-            anyType <- (AbeFactory.getInstance_4 ((jio (AbeFactory.getInstance))) abeClientInformation className classes params)
-            pure ((javaCast (jio (WorkFlowWrapper.new_1 anyType)) :: WorkFlowInterface.WorkFlowInterface))
+            anyType <- (AbeFactory.getInstance_j4 ((jio (AbeFactory.getInstance_j0))) abeClientInformation className classes params)
+            javaReturn ((javaCast (jio (WorkFlowWrapper.new_1 anyType)) :: WorkFlowInterface.WorkFlowInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_DbWorkFlowFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (DbWorkFlowFactory)) => JArity_DbWorkFlowFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (HashMap.HashMap), r_ ~ (WorkFlowInterface.WorkFlowInterface)) => JArity_DbWorkFlowFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 

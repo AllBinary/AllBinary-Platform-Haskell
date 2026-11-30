@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UpdateMyFontProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data UpdateMyFontProperties = UpdateMyFontProperties
     { header_ :: JavaHeader
@@ -57,6 +61,28 @@ instance Eq UpdateMyFontProperties where
 instance JavaObjectClass UpdateMyFontProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.paint.help.UpdateMyFontProperties"
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "actionStringArray" UpdateMyFontProperties a where
+    jfieldOf object = object.actionStringArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "keymappingBeginWidthArray" UpdateMyFontProperties a where
+    jfieldOf object = object.keymappingBeginWidthArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "actionStringDeltaXArray" UpdateMyFontProperties a where
+    jfieldOf object = object.actionStringDeltaXArray
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "inputDeltaXArray" UpdateMyFontProperties a where
+    jfieldOf object = object.inputDeltaXArray
+
+instance (a ~ (JavaArray (JavaArray (String)))) => JavaFieldOf.JFieldOf "sepArray" UpdateMyFontProperties a where
+    jfieldOf object = object.sepArray
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "sepWidthArray" UpdateMyFontProperties a where
+    jfieldOf object = object.sepWidthArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "charHeight" UpdateMyFontProperties a where
+    jfieldOf object = object.charHeight
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,7 +112,6 @@ initFields_ this = do
     jset this.inputDeltaXArray ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY_ARRAY))
     jset this.sepArray ((jget ((jio (StringUtil.getInstance))).oNE_EMPTY_STRING_ARRAY_OF_ARRAYS))
     jset this.sepWidthArray ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY_ARRAY))
-    jset this.charHeight (0)
     pure ()
 
 new_ :: IO UpdateMyFontProperties

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EndGameInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GameInfo -- org.allbinary.game.GameInfo
 import qualified MyCanvas -- org.allbinary.graphics.displayable.MyCanvas
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data EndGameInfo = EndGameInfo
     { header_ :: JavaHeader
@@ -55,6 +59,19 @@ instance Eq EndGameInfo where
 instance JavaObjectClass EndGameInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.EndGameInfo"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nORMAL_GAME_OVER" EndGameInfo a where
+    jfieldOf object = object.nORMAL_GAME_OVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nORMAL_GAME_OVER_WIN" EndGameInfo a where
+    jfieldOf object = object.nORMAL_GAME_OVER_WIN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gameOverStr" EndGameInfo a where
+    jfieldOf object = object.gameOverStr
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "winStr" EndGameInfo a where
+    jfieldOf object = object.winStr
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -120,7 +137,7 @@ getGameOverStr_super object_ = (getGameOverStr_impl (javaCast object_ :: EndGame
 
 getGameOverStr_impl :: EndGameInfo -> IO (String)
 getGameOverStr_impl this = do
-        pure ((jget (this).gameOverStr))
+        jpure ((jget (this).gameOverStr))
 
 
 setGameOverStr :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -143,7 +160,7 @@ getWinStr_super object_ = (getWinStr_impl (javaCast object_ :: EndGameInfo))
 
 getWinStr_impl :: EndGameInfo -> IO (String)
 getWinStr_impl this = do
-        pure ((jget (this).winStr))
+        jpure ((jget (this).winStr))
 
 
 setWinStr :: (JavaObjectClass this_) => this_ -> String -> IO (())

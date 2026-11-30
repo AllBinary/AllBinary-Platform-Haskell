@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Points where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified PointsInterface
+
+default (Int, Int64, Double)
 
 -- implements PointsInterface
 data Points = Points
@@ -53,6 +57,10 @@ instance Eq Points where
 instance JavaObjectClass Points where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.Points"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "pointVector" Points a where
+    jfieldOf object = object.pointVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -76,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: Points -> IO ()
 initFields_ this = do
-    jset this.pointVector (javaNull)
     pure ()
 
 new_ :: IO Points
@@ -113,7 +120,7 @@ getPoints_super object_ = (getPoints_impl (javaCast object_ :: Points))
 
 getPoints_impl :: Points -> IO (BasicArrayList.BasicArrayList)
 getPoints_impl this = do
-        pure ((jget (this).pointVector))
+        jpure ((jget (this).pointVector))
 
 
 addPoints :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -138,9 +145,9 @@ isValid_impl :: Points -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
         if ((jio (BasicArrayList.size ((jget (this).pointVector)))) > 1) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)

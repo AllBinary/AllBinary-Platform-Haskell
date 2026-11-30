@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Direction where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data Direction = Direction
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq Direction where
 instance JavaObjectClass Direction where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.direction.Direction"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" Direction a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "otherName" Direction a where
+    jfieldOf object = object.otherName
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "value" Direction a where
+    jfieldOf object = object.value
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "frameFactor" Direction a where
+    jfieldOf object = object.frameFactor
 
 directionArray :: IORef (JavaArray (Direction))
 {-# NOINLINE directionArray #-}
@@ -76,10 +93,6 @@ newRecord_ = do
 
 initFields_ :: Direction -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.otherName (javaNull)
-    jset this.value (0)
-    jset this.frameFactor (0)
     pure ()
 
 new_4 :: String -> String -> Int -> Int -> IO Direction
@@ -101,7 +114,7 @@ init_4 this name otherName value frameFactor = do
 
 getInstance :: Int -> IO (Direction)
 getInstance direction = do
-        pure ((jindex ((jget Direction.directionArray)) (direction)))
+        jpure ((jindex ((jget Direction.directionArray)) (direction)))
 
 
 getValue :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -112,7 +125,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: Direction))
 
 getValue_impl :: Direction -> IO (Int)
 getValue_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 getFrameFactor :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -123,7 +136,7 @@ getFrameFactor_super object_ = (getFrameFactor_impl (javaCast object_ :: Directi
 
 getFrameFactor_impl :: Direction -> IO (Int)
 getFrameFactor_impl this = do
-        pure ((jget (this).frameFactor))
+        jpure ((jget (this).frameFactor))
 
 
 getOtherName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -134,7 +147,7 @@ getOtherName_super object_ = (getOtherName_impl (javaCast object_ :: Direction))
 
 getOtherName_impl :: Direction -> IO (String)
 getOtherName_impl this = do
-        pure ((jget (this).otherName))
+        jpure ((jget (this).otherName))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -145,7 +158,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: Direction))
 
 getName_impl :: Direction -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

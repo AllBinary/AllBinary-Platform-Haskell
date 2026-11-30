@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module WaypointCellPositionHistory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified CellPosition -- org.allbinary.graphics.CellPosition
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data WaypointCellPositionHistory = WaypointCellPositionHistory
     { header_ :: JavaHeader
     , positionList :: IORef (BasicArrayList.BasicArrayList)
@@ -54,6 +58,13 @@ instance Eq WaypointCellPositionHistory where
 instance JavaObjectClass WaypointCellPositionHistory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.WaypointCellPositionHistory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "positionList" WaypointCellPositionHistory a where
+    jfieldOf object = object.positionList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "layerList" WaypointCellPositionHistory a where
+    jfieldOf object = object.layerList
 
 sINGLETON :: WaypointCellPositionHistory
 {-# NOINLINE sINGLETON #-}
@@ -101,7 +112,7 @@ init_ this = do
 
 getInstance :: IO (WaypointCellPositionHistory)
 getInstance = do
-        pure (WaypointCellPositionHistory.sINGLETON)
+        jpure (WaypointCellPositionHistory.sINGLETON)
 
 
 add :: (JavaObjectClass this_) => this_ -> CellPosition.CellPosition -> AllBinaryLayer.AllBinaryLayer -> IO (())
@@ -153,8 +164,8 @@ removeLayer_super object_ a1 = (removeLayer_impl (javaCast object_ :: WaypointCe
 
 removeLayer_impl :: WaypointCellPositionHistory -> AllBinaryLayer.AllBinaryLayer -> IO (())
 removeLayer_impl this layerInterface = do
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
             assignedValue <- (BasicArrayList.indexOf ((jget (this).layerList)) layerInterface)
             jset index (assignedValue)
             when ((jget index) >= 0) $ do
@@ -198,8 +209,8 @@ anyCellPositionWithDrop_impl this list = do
     javaCatchReturn $ do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when (jio (WaypointCellPositionHistory.isCellPositionWithDrop this (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 getLayerInterface :: (JavaObjectClass this_) => this_ -> CellPosition.CellPosition -> IO (AllBinaryLayer.AllBinaryLayer)

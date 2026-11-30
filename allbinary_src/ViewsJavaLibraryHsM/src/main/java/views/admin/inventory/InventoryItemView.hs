@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.admin.inventory
 module InventoryItemView (module InventoryItemView, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTypeId, getTypeId_super, getTypeId_impl, getFormData, getFormData_super, getFormData_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, getItemInterface, getItemInterface_super, getItemInterface_impl, view, view_super, view_impl, processImageFiles, processImageFiles_super, processImageFiles_impl, setRequestHashMap, setRequestHashMap_super, setRequestHashMap_impl, getRequestHashMap, getRequestHashMap_super, getRequestHashMap_impl, logUtil, basicItemData, request, imageFileName, mediaData, itemInterface, downloadableItemVector, requestHashMap, tYPE_ID)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTypeId, getTypeId_super, getTypeId_impl, getFormData, getFormData_super, getFormData_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, getItemInterface, getItemInterface_super, getItemInterface_impl, view, view_super, view_impl, processImageFiles, processImageFiles_super, processImageFiles_impl, setRequestHashMap, setRequestHashMap_super, setRequestHashMap_impl, getRequestHashMap, getRequestHashMap_super, getRequestHashMap_impl, logUtil, basicItemData, request, imageFileName, mediaData, itemInterface, downloadableItemVector, requestHashMap, tYPE_ID)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,7 @@ import qualified InventoryUploadMediaUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified PageContext -- same package or java.lang
 import qualified WeblisketSession -- same package or java.lang
+import qualified RequestParams -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified Set -- java.util.Set
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -63,6 +66,10 @@ import qualified MediaData -- org.allbinary.logic.visual.media.MediaData
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements RequestMapInterface
 data InventoryItemView = InventoryItemView
@@ -90,6 +97,34 @@ instance Eq InventoryItemView where
 instance JavaObjectClass InventoryItemView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.inventory.InventoryItemView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n InventoryItemView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventoryItemView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" InventoryItemView a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" InventoryItemView a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "imageFileName" InventoryItemView a where
+    jfieldOf object = object.imageFileName
+
+instance (a ~ (MediaData.MediaData)) => JavaFieldOf.JFieldOf "mediaData" InventoryItemView a where
+    jfieldOf object = object.mediaData
+
+instance (a ~ (ItemInterface.ItemInterface)) => JavaFieldOf.JFieldOf "itemInterface" InventoryItemView a where
+    jfieldOf object = object.itemInterface
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "downloadableItemVector" InventoryItemView a where
+    jfieldOf object = object.downloadableItemVector
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "requestHashMap" InventoryItemView a where
+    jfieldOf object = object.requestHashMap
 
 tYPE_ID :: IORef (Int)
 {-# NOINLINE tYPE_ID #-}
@@ -124,12 +159,6 @@ initFields_ :: InventoryItemView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.request (javaNull)
-    jset this.imageFileName ("")
-    jset this.mediaData (javaNull)
-    jset this.itemInterface (javaNull)
-    jset this.downloadableItemVector (javaNull)
-    jset this.requestHashMap (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO InventoryItemView
@@ -170,7 +199,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: InventoryItemView
 
 getTypeId_impl :: InventoryItemView -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget InventoryItemView.tYPE_ID))
+        jpure ((jget InventoryItemView.tYPE_ID))
 
 
 -- throws Exception
@@ -185,7 +214,7 @@ getFormData_impl this = do
         Control.Monad.void (InventoryItemView.setRequestHashMap this (jio (MultipartRequestParams.toHashMap ((jio (MultipartRequestParams.new_1 (jget (this).request)))))))
         imageFileItemObject <- (HashMap.get ((jio (InventoryItemView.getRequestHashMap this))) (jget ((jget this.basicItemData)).iMAGE))
         when (jio (HttpFileUploadUtil.isValid ((jio (HttpFileUploadUtil.getInstance))) imageFileItemObject)) $ do
-            let fileItem = (javaCast imageFileItemObject :: FileItem.FileItem)
+            fileItem <- jpure ((javaCast imageFileItemObject :: FileItem.FileItem))
             when ((fileItem /= javaNull) && ((jio (FileItem.getSize fileItem)) > 1)) $ do
                 assignedValue <- (HttpRequestUtil.generateFileName ((jio (HttpRequestUtil.getInstance))) (jio (FileItem.getName fileItem)))
                 jset (this).imageFileName (assignedValue)
@@ -195,7 +224,7 @@ getFormData_impl this = do
                 jset (this).mediaData (assignedValue)
                 assignedValue <- (PathUtil.getWithoutExtension pathUtil (jget (this).imageFileName))
                 jset (this).imageFileName (assignedValue)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer "Uploaded File Data: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).imageFileName))
@@ -215,7 +244,7 @@ addDomNodeInterfaces_super object_ = (addDomNodeInterfaces_impl (javaCast object
 addDomNodeInterfaces_impl :: InventoryItemView -> IO (())
 addDomNodeInterfaces_impl this = do
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        downloadableItem <- newIORef (javaNull)
+        downloadableItem <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size ((jget (this).downloadableItemVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset downloadableItem ((javaCast (jio (BasicArrayList.get ((jget (this).downloadableItemVector)) index)) :: DownloadableItem.DownloadableItem))
@@ -232,7 +261,7 @@ getItemInterface_super object_ = (getItemInterface_impl (javaCast object_ :: Inv
 
 getItemInterface_impl :: InventoryItemView -> IO (ItemInterface.ItemInterface)
 getItemInterface_impl this = do
-        pure ((jget (this).itemInterface))
+        jpure ((jget (this).itemInterface))
 
 
 -- throws Exception
@@ -244,13 +273,14 @@ view_super object_ = (view_impl (javaCast object_ :: InventoryItemView))
 
 view_impl :: InventoryItemView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
             Control.Monad.void (InventoryItemView.addDomNodeInterfaces this)
-            (HttpStoreComponentView.view_super this.base)
+            javaReturn =<< (HttpStoreComponentView.view_super this.base)
 
 
 -- throws Exception
@@ -264,13 +294,13 @@ processImageFiles_impl :: InventoryItemView -> IO (())
 processImageFiles_impl this = do
         set <- (HashMap.keySet ((jio (InventoryItemView.getRequestHashMap this))))
         fieldNameArray <- (Set.toArray set)
-        let size = (jlength fieldNameArray)
+        size <- jpure ((jlength fieldNameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let fieldName = (javaCast (jindex fieldNameArray (index)) :: String)
+            fieldName <- jpure ((javaCast (jindex fieldNameArray (index)) :: String))
             when ((Prelude.fromEnum (Prelude.compare fieldName (jget ((jget this.basicItemData)).iMAGE)) - 1) == 0) $ do
                 storeFrontInterface <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance (jio (WeblisketSession.getStoreName ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
                 inventoryUploadMediaUtil <- (InventoryUploadMediaUtil.new_2 storeFrontInterface (jget (this).itemInterface))
-                let fileItem = (javaCast (jio (HashMap.get ((jio (InventoryItemView.getRequestHashMap this))) (jget ((jget this.basicItemData)).iMAGE))) :: FileItem.FileItem)
+                fileItem <- jpure ((javaCast (jio (HashMap.get ((jio (InventoryItemView.getRequestHashMap this))) (jget ((jget this.basicItemData)).iMAGE))) :: FileItem.FileItem))
                 assignedValue <- (InventoryUploadMediaUtil.saveFiles inventoryUploadMediaUtil (jio (FileItem.get fileItem)) (jget (this).imageFileName) (jget (this).mediaData))
                 jset (this).itemInterface (assignedValue)
         pure ()
@@ -296,6 +326,6 @@ getRequestHashMap_super object_ = (getRequestHashMap_impl (javaCast object_ :: I
 
 getRequestHashMap_impl :: InventoryItemView -> IO (HashMap.HashMap)
 getRequestHashMap_impl this = do
-        pure ((jget (this).requestHashMap))
+        jpure ((jget (this).requestHashMap))
 
 

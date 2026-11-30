@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.layer.event
 module LayerManagerEvent (module LayerManagerEvent, module AllBinaryEventObject) where
 
-import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getLayerInterface, getLayerInterface_super, getLayerInterface_impl, setLayerInterface, setLayerInterface_super, setLayerInterface_impl, toString, toString_super, toString_impl, layerInterface, crud)
+import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getLayerInterface, getLayerInterface_super, getLayerInterface_impl, setLayerInterface, setLayerInterface_super, setLayerInterface_impl, toString, toString_super, toString_impl, layerInterface, crud)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified LayerManager -- org.allbinary.layer.LayerManager
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
+
+default (Int, Int64, Double)
 
 data LayerManagerEvent = LayerManagerEvent
     { header_ :: JavaHeader
@@ -56,6 +60,16 @@ instance Eq LayerManagerEvent where
 instance JavaObjectClass LayerManagerEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.event.LayerManagerEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryEventObject.AllBinaryEventObject) a => JavaFieldOf.JFieldOf n LayerManagerEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "layerInterface" LayerManagerEvent a where
+    jfieldOf object = object.layerInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "crud" LayerManagerEvent a where
+    jfieldOf object = object.crud
 
 newRecord_ :: IO LayerManagerEvent
 newRecord_ = do
@@ -73,7 +87,6 @@ newRecord_ = do
 initFields_ :: LayerManagerEvent -> IO ()
 initFields_ this = do
     jset this.layerInterface (AllBinaryLayer.nULL_ALLBINARY_LAYER)
-    jset this.crud (javaNull)
     pure ()
 
 new_2 :: LayerManager.LayerManager -> String -> IO LayerManagerEvent
@@ -99,7 +112,7 @@ getLayerInterface_super object_ = (getLayerInterface_impl (javaCast object_ :: L
 
 getLayerInterface_impl :: LayerManagerEvent -> IO (AllBinaryLayer.AllBinaryLayer)
 getLayerInterface_impl this = do
-        pure ((jget (this).layerInterface))
+        jpure ((jget (this).layerInterface))
 
 
 setLayerInterface :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> IO (())

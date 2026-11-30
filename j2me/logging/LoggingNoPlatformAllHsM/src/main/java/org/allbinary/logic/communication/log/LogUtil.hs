@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Log -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data LogUtil = LogUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq LogUtil where
 instance JavaObjectClass LogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogUtil"
 
 instance_ :: LogUtil
 {-# NOINLINE instance_ #-}
@@ -79,7 +84,7 @@ initFields_ this = do
 
 getInstance :: IO (LogUtil)
 getInstance = do
-        pure (LogUtil.instance_)
+        jpure (LogUtil.instance_)
 
 new_ :: IO LogUtil
 new_ = do

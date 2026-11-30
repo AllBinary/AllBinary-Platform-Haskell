@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BaseMenuBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified AllBinaryGameCanvas -- same package or java.lang
 import qualified DisplayChangeEvent -- org.allbinary.graphics.displayable.event.DisplayChangeEvent
 import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
 
+default (Int, Int64, Double)
+
 data BaseMenuBehavior = BaseMenuBehavior
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq BaseMenuBehavior where
 instance JavaObjectClass BaseMenuBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.BaseMenuBehavior"
 
 instance_ :: BaseMenuBehavior
 {-# NOINLINE instance_ #-}
@@ -92,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (BaseMenuBehavior)
 getInstance = do
-        pure (BaseMenuBehavior.instance_)
+        jpure (BaseMenuBehavior.instance_)
 
 
 -- throws Exception

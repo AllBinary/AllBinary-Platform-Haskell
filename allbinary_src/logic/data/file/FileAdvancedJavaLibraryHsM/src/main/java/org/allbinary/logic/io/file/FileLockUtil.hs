@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileLockUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbFileOutputStream -- org.allbinary.logic.io.AbFileOutputStream
 import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 
+default (Int, Int64, Double)
+
 data FileLockUtil = FileLockUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,10 @@ instance Eq FileLockUtil where
 instance JavaObjectClass FileLockUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FileLockUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FileLockUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: FileLockUtil
 {-# NOINLINE instance_ #-}
@@ -91,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (FileLockUtil)
 getInstance = do
-        pure (FileLockUtil.instance_)
+        jpure (FileLockUtil.instance_)
 
 new_ :: IO FileLockUtil
 new_ = do
@@ -119,7 +127,7 @@ getAll_impl this vector isReturnOnFailure = do
         fileLockVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let file = (javaCast (jio (BasicArrayList.get vector index)) :: AbFile.AbFile)
+            file <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: AbFile.AbFile))
             fileLock <- (FileLockUtil.getLock this file)
             if (fileLock /= javaNull) then do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("File Lock Obtained: " ++ (jio (AbFile.getAbsolutePath file))) this "getAll")
@@ -128,7 +136,7 @@ getAll_impl this vector isReturnOnFailure = do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Total Locks Obtained: " ++ javaToString (jio (BasicArrayList.size fileLockVector))) this "getAll")
                 javaReturn (fileLockVector)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Total Locks Obtained: " ++ javaToString (jio (BasicArrayList.size fileLockVector))) this "getAll")
-        pure (fileLockVector)
+        jpure (fileLockVector)
 
 
 -- throws Exception
@@ -177,13 +185,14 @@ getLock_overload1_super object_ a1 = (getLock_overload1_impl (javaCast object_ :
 
 getLock_overload1_impl :: FileLockUtil -> AbFile.AbFile -> IO (FileLock.FileLock)
 getLock_overload1_impl this file = do
-        flip finally (do
+    javaCatchReturn $ do
+        flip Control.Exception.finally (do
             pure ()
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Exception returns null" this "getLock" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: FileLock.FileLock))
             ) $ do
-            (FileLockUtil.getLock this (jio (AbFileOutputStream.createFromAbFileAppend file True)))
+            javaReturn =<< (FileLockUtil.getLock this (jio (AbFileOutputStream.createFromAbFileAppend file True)))
 
 
 -- throws Exception
@@ -195,15 +204,16 @@ getLock_overload2_super object_ a1 = (getLock_overload2_impl (javaCast object_ :
 
 getLock_overload2_impl :: FileLockUtil -> AbFileOutputStream.AbFileOutputStream -> IO (FileLock.FileLock)
 getLock_overload2_impl this fileOutputStream = do
-        flip finally (do
+    javaCatchReturn $ do
+        flip Control.Exception.finally (do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Finally - Closing FileOutputStream" this "getLock")
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast fileOutputStream))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Exception returns null" this "getLock" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: FileLock.FileLock))
             ) $ do
             fileLock <- (FileLockUtil.getLock this (jio (AbFileOutputStream.getChannel fileOutputStream)))
-            pure (fileLock)
+            javaReturn (fileLock)
 
 
 -- throws Exception
@@ -215,14 +225,15 @@ getLock_overload3_super object_ a1 = (getLock_overload3_impl (javaCast object_ :
 
 getLock_overload3_impl :: FileLockUtil -> FileChannel.FileChannel -> IO (FileLock.FileLock)
 getLock_overload3_impl this fileChannel = do
-        flip finally (do
+    javaCatchReturn $ do
+        flip Control.Exception.finally (do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Finally - Closing FileChannel" this "getLock")
             Control.Monad.void (FileChannel.close fileChannel)
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Exception returns null" this "getLock" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: FileLock.FileLock))
             ) $ do
             fileLock <- (FileChannel.tryLock fileChannel)
-            pure (fileLock)
+            javaReturn (fileLock)
 
 

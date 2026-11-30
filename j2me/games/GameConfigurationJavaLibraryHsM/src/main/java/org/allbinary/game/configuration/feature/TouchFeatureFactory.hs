@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TouchFeature -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TouchFeatureFactory = TouchFeatureFactory
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq TouchFeatureFactory where
 instance JavaObjectClass TouchFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.TouchFeatureFactory"
+
+instance (a ~ (TouchFeature.TouchFeature)) => JavaFieldOf.JFieldOf "tOUCH_ENABLED" TouchFeatureFactory a where
+    jfieldOf object = object.tOUCH_ENABLED
+
+instance (a ~ (TouchFeature.TouchFeature)) => JavaFieldOf.JFieldOf "sHOW_SCREEN_BUTTONS" TouchFeatureFactory a where
+    jfieldOf object = object.sHOW_SCREEN_BUTTONS
+
+instance (a ~ (TouchFeature.TouchFeature)) => JavaFieldOf.JFieldOf "aUTO_HIDE_SHOW_SCREEN_BUTTONS" TouchFeatureFactory a where
+    jfieldOf object = object.aUTO_HIDE_SHOW_SCREEN_BUTTONS
+
+instance (a ~ (TouchFeature.TouchFeature)) => JavaFieldOf.JFieldOf "hIDE_SCREEN_BUTTONS" TouchFeatureFactory a where
+    jfieldOf object = object.hIDE_SCREEN_BUTTONS
 
 instance_ :: TouchFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -86,7 +103,7 @@ initFields_ this = do
 
 getInstance :: IO (TouchFeatureFactory)
 getInstance = do
-        pure (TouchFeatureFactory.instance_)
+        jpure (TouchFeatureFactory.instance_)
 
 new_ :: IO TouchFeatureFactory
 new_ = do

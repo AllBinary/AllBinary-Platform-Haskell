@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DeleteCloud where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data DeleteCloud = DeleteCloud
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,10 @@ instance Eq DeleteCloud where
 instance JavaObjectClass DeleteCloud where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.DeleteCloud"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DeleteCloud a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -101,9 +109,10 @@ delete_super object_ a1 a2 a3 = (delete_impl (javaCast object_ :: DeleteCloud)) 
 
 delete_impl :: DeleteCloud -> String -> Int -> Int -> IO (Bool)
 delete_impl this prePath current total = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to copy installer files into cloud" this "initialize()" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             when (jio (AbIOSystem.isType ((jio (AbIOSystem.getInstance))) "com.vobject.appengine.java.io")) $ do
                 stringBuffer <- (StringMaker.new_)
@@ -111,16 +120,16 @@ delete_impl this prePath current total = do
                 Control.Monad.void (StringMaker.append stringBuffer prePath)
                 path <- (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
                 file <- (AbFile.createAbFileFromAbPath path)
-                fileBasicArrayList <- (Directory.search ((jio (Directory.getInstance))) file True)
+                fileBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (Directory.search_j2 ((jio (Directory.getInstance))) file True))
                 size <- (BasicArrayList.size fileBasicArrayList)
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer "Searched: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (AbPath.toFileSystemString path)))
                 Control.Monad.void (StringMaker.append stringBuffer " BasicArrayList: ")
                 Control.Monad.void (StringMaker.appendint stringBuffer size)
-                let portion = ((size `quot` total) + 1)
-                let start = (portion * current)
-                end <- newIORef ((start + portion) :: Int)
+                portion <- jpure (((size `quot` total) + 1))
+                start <- jpure ((portion * current))
+                end <- newIORef =<< jpure ((start + portion) :: Int)
                 when ((jget end) > size) $ do
                     jset end (size)
                 Control.Monad.void (StringMaker.append stringBuffer " Section: ")
@@ -128,15 +137,15 @@ delete_impl this prePath current total = do
                 Control.Monad.void (StringMaker.append stringBuffer " - ")
                 Control.Monad.void (StringMaker.appendint stringBuffer (jget end))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "initialize()")
-                nextFile <- newIORef (javaNull)
+                nextFile <- newIORef =<< jpure (javaNull)
                 forM_ [start .. (jget end) - 1] $ \index -> javaIteration (pure ()) $ do
                     jset nextFile ((javaCast (jio (BasicArrayList.get fileBasicArrayList index)) :: AbFile.AbFile))
-                    handle (\(e :: JavaException) -> do
+                    Control.Exception.handle (\(e :: JavaException) -> do
                         pure ()
                         ) $ do
                         when ((jstringIndexOf (jio (AbFile.getPath ((jget nextFile)))) (jget ((jio (FileUploadData.getInstance))).fILE) 0) < 0) $ do
                             Control.Monad.void (AbFile.delete ((jget nextFile)))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Deleted Files From Cloud" this "initialize()")
-            pure (True)
+            javaReturn (True :: Bool)
 
 

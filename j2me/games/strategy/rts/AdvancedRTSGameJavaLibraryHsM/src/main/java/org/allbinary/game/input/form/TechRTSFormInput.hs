@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.form
 module TechRTSFormInput (module TechRTSFormInput, module RTSFormInput) where
 
-import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processGameSpecific, processGameSpecific_super, processGameSpecific_impl, eVENT, noMoneyGameNotificationEvent)
+import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processGameSpecific, processGameSpecific_super, processGameSpecific_impl, eVENT, noMoneyGameNotificationEvent)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,13 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LogUtil -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified RTSGameStrings -- org.allbinary.game.layer.RTSGameStrings
 import qualified RTSInterface -- org.allbinary.game.layer.RTSInterface
 import qualified RTSPlayerLayerInterface -- org.allbinary.game.layer.RTSPlayerLayerInterface
@@ -58,6 +67,8 @@ import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.ma
 import qualified GeographicMapCompositeInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCompositeInterface
 import qualified RTSFormInput
 
+default (Int, Int64, Double)
+
 data TechRTSFormInput = TechRTSFormInput
     { header_ :: JavaHeader
     , base :: RTSFormInput.RTSFormInput
@@ -77,6 +88,16 @@ instance Eq TechRTSFormInput where
 instance JavaObjectClass TechRTSFormInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.TechRTSFormInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSFormInput.RTSFormInput) a => JavaFieldOf.JFieldOf n TechRTSFormInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (AllBinaryEventObject.AllBinaryEventObject)) => JavaFieldOf.JFieldOf "eVENT" TechRTSFormInput a where
+    jfieldOf object = object.eVENT
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "noMoneyGameNotificationEvent" TechRTSFormInput a where
+    jfieldOf object = object.noMoneyGameNotificationEvent
 
 newRecord_ :: IO TechRTSFormInput
 newRecord_ = do
@@ -93,7 +114,6 @@ newRecord_ = do
 initFields_ :: TechRTSFormInput -> IO ()
 initFields_ this = do
     jset this.eVENT =<< (AllBinaryEventObject.new_1 this)
-    jset this.noMoneyGameNotificationEvent (javaNull)
     pure ()
 
 new_1 :: JavaArray (Group.Group) -> IO TechRTSFormInput
@@ -123,8 +143,8 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: TechRTSFormInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         Control.Monad.void (RTSFormInput.setAllBinaryGameLayerManager_super this.base allBinaryGameLayerManager)
-        let geographicMapCompositeInterface = (javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).noMoneyGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         pure ()
 
@@ -141,14 +161,14 @@ processGameSpecific_impl this associatedRtsLayer rtsPlayerLayerInterface layerMa
         Control.Monad.void (RTSFormInput.process_super this.base layerManager)
         commonStrings <- (CommonStrings.getInstance)
         stringMaker <- (StringMaker.new_)
-        let technologyRTSInterfaceImageItem = (javaCast item :: TechnologyRTSInterfaceImageItem.TechnologyRTSInterfaceImageItem)
+        technologyRTSInterfaceImageItem <- jpure ((javaCast item :: TechnologyRTSInterfaceImageItem.TechnologyRTSInterfaceImageItem))
         rtsInterface <- (TechnologyRTSInterfaceImageItem.getRtsInterface technologyRTSInterfaceImageItem)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendboolean ((jio (StringMaker.append stringMaker "isUpgradeable: "))) (jio (RTSInterface.isUpgradeable rtsInterface))))))) this (jget (commonStrings).pROCESS))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendboolean ((jio (StringMaker.append stringMaker "isUpgradeable: "))) (jio (RTSInterface.isUpgradeable rtsInterface))))))) this (jget (commonStrings).pROCESS))
         when (jio (RTSInterface.isUpgradeable rtsInterface)) $ do
             cost <- (RTSInterface.getUpgradeCost rtsInterface)
             capital <- (RTSPlayerLayerInterface.getCapital rtsPlayerLayerInterface)
             Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint stringMaker cost))) "<="))) (jio (Capital.getTotalMoney capital))))))) this (jget (commonStrings).pROCESS))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint stringMaker cost))) "<="))) (jio (Capital.getTotalMoney capital))))))) this (jget (commonStrings).pROCESS))
             if (cost <= (jio (Capital.getTotalMoney capital))) then do
                 Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (BuildingSound.getInstance)))
                 Control.Monad.void (Capital.removeMoney capital cost)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogConfig where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,9 +42,11 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data LogConfig = LogConfig
     { header_ :: JavaHeader
-    , isEnabled :: IORef (Bool)
+    , isEnabledField :: IORef (Bool)
     , name :: IORef (String)
     , description :: IORef (String)
     , path :: IORef (String)
@@ -61,6 +65,22 @@ instance Eq LogConfig where
 instance JavaObjectClass LogConfig where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.config.LogConfig"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isEnabledField" LogConfig a where
+    jfieldOf object = object.isEnabledField
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" LogConfig a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" LogConfig a where
+    jfieldOf object = object.description
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "path" LogConfig a where
+    jfieldOf object = object.path
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fileName" LogConfig a where
+    jfieldOf object = object.fileName
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -71,12 +91,12 @@ toString_super object_ = jobjectToString object_
 newRecord_ :: IO LogConfig
 newRecord_ = do
     header_ <- newJavaHeader
-    isEnabled <- newIORef False
+    isEnabledField <- newIORef False
     name <- newIORef ""
     description <- newIORef ""
     path <- newIORef ""
     fileName <- newIORef ""
-    let this = LogConfig header_ isEnabled name description path fileName
+    let this = LogConfig header_ isEnabledField name description path fileName
     jregisterLevel header_ this
     jregisterMethod header_ "getName" (\() -> getName_impl this)
     jregisterMethod header_ "isEnabled" (\() -> isEnabled_impl this)
@@ -93,11 +113,6 @@ newRecord_ = do
 
 initFields_ :: LogConfig -> IO ()
 initFields_ this = do
-    jset this.isEnabled (False)
-    jset this.name (javaNull)
-    jset this.description (javaNull)
-    jset this.path (javaNull)
-    jset this.fileName (javaNull)
     pure ()
 
 new_4 :: String -> String -> String -> String -> IO LogConfig
@@ -109,7 +124,7 @@ new_4 aName aDescription aPath aFileName = do
 init_4 :: LogConfig -> String -> String -> String -> String -> IO ()
 init_4 this aName aDescription aPath aFileName = do
         initFields_ this
-        jset (this).isEnabled (False)
+        jset (this).isEnabledField (False)
         jset (this).name (aName)
         jset (this).description (aDescription)
         jset (this).path (aPath)
@@ -126,18 +141,18 @@ init_1 :: LogConfig -> Node.Node -> IO ()
 init_1 this node = do
         initFields_ this
         enabledValueNode <- (DomSearchHelper.getNode (jget ((jio (EntryData.getInstance))).eNABLE) (jio (Node.getChildNodes node)))
-        isEnabledString <- (DomNodeHelper.getTextNodeValue enabledValueNode)
+        isEnabledString <- (DomNodeHelper.getTextNodeValue_j1 enabledValueNode)
         assignedValue <- (BooleanUtil.getFromString ((jio (BooleanUtil.getInstance))) isEnabledString)
-        jset (this).isEnabled (assignedValue)
+        jset (this).isEnabledField (assignedValue)
         logConfigData <- (LogConfigData.getInstance)
         nameValueNode <- (DomSearchHelper.getNode (jget (logConfigData).nAME) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue nameValueNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 nameValueNode)
         jset (this).name (assignedValue)
         descriptionValueNode <- (DomSearchHelper.getNode (jget (logConfigData).dESCRIPTION) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue descriptionValueNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 descriptionValueNode)
         jset (this).description (assignedValue)
         fileValueNode <- (DomSearchHelper.getNode (jget (logConfigData).fILE) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue fileValueNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 fileValueNode)
         jset (this).fileName (assignedValue)
         pure ()
 
@@ -150,7 +165,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: LogConfig))
 
 getName_impl :: LogConfig -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 isEnabled :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -161,7 +176,7 @@ isEnabled_super object_ = (isEnabled_impl (javaCast object_ :: LogConfig))
 
 isEnabled_impl :: LogConfig -> IO (Bool)
 isEnabled_impl this = do
-        pure ((jget (this).isEnabled))
+        jpure ((jget (this).isEnabledField))
 
 
 enable :: (JavaObjectClass this_) => this_ -> IO (())
@@ -172,7 +187,7 @@ enable_super object_ = (enable_impl (javaCast object_ :: LogConfig))
 
 enable_impl :: LogConfig -> IO (())
 enable_impl this = do
-        jset (this).isEnabled (True)
+        jset (this).isEnabledField (True)
         pure ()
 
 
@@ -184,7 +199,7 @@ disable_super object_ = (disable_impl (javaCast object_ :: LogConfig))
 
 disable_impl :: LogConfig -> IO (())
 disable_impl this = do
-        jset (this).isEnabled (False)
+        jset (this).isEnabledField (False)
         pure ()
 
 
@@ -196,7 +211,7 @@ getDescription_super object_ = (getDescription_impl (javaCast object_ :: LogConf
 
 getDescription_impl :: LogConfig -> IO (String)
 getDescription_impl this = do
-        pure ((jget (this).description))
+        jpure ((jget (this).description))
 
 
 getFileName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -207,7 +222,7 @@ getFileName_super object_ = (getFileName_impl (javaCast object_ :: LogConfig))
 
 getFileName_impl :: LogConfig -> IO (String)
 getFileName_impl this = do
-        pure ((jget (this).fileName))
+        jpure ((jget (this).fileName))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -268,6 +283,6 @@ getTypeVector_super object_ = (getTypeVector_impl (javaCast object_ :: LogConfig
 getTypeVector_impl :: LogConfig -> IO (BasicArrayList.BasicArrayList)
 getTypeVector_impl this = do
         logKeyVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        pure (logKeyVector)
+        jpure (logKeyVector)
 
 

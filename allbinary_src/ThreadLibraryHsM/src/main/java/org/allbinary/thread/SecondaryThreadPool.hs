@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.thread
 module SecondaryThreadPool (module SecondaryThreadPool, module ThreadPool) where
 
-import ThreadPool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, runTask, runTask_super, runTask_impl, startTask, startTask_super, startTask_impl, completedTask, completedTask_super, completedTask_impl, instance_)
+import ThreadPool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, runTask, runTask_super, runTask_impl, startTask, startTask_super, startTask_impl, completedTask, completedTask_super, completedTask_impl, instance_)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified ThreadPool
 
+default (Int, Int64, Double)
+
 data SecondaryThreadPool = SecondaryThreadPool
     { header_ :: JavaHeader
     , base :: ThreadPool.ThreadPool
@@ -57,6 +61,10 @@ instance Eq SecondaryThreadPool where
 instance JavaObjectClass SecondaryThreadPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.SecondaryThreadPool"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ThreadPool.ThreadPool) a => JavaFieldOf.JFieldOf n SecondaryThreadPool a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 instance_ :: ThreadPool.ThreadPool
 {-# NOINLINE instance_ #-}
@@ -80,7 +88,7 @@ initFields_ this = do
 
 getInstance :: IO (ThreadPool.ThreadPool)
 getInstance = do
-        pure (SecondaryThreadPool.instance_)
+        jpure (SecondaryThreadPool.instance_)
 
 new_3 :: String -> Int -> Int -> IO SecondaryThreadPool
 new_3 poolName numThreads priority = do
@@ -104,7 +112,7 @@ runTask_super object_ a1 = (runTask_impl (javaCast object_ :: SecondaryThreadPoo
 
 runTask_impl :: SecondaryThreadPool -> Runnable.Runnable -> IO (())
 runTask_impl this task = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) task))))) (jio jcurrentTimeMillis)))))) this (jget ((jget (this).base.threadPoolStrings)).aDD_TASK))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) task))))) (jio jcurrentTimeMillis)))))) this (jget ((jget (JavaFieldOf.jfieldOf @"threadPoolStrings" (this)))).aDD_TASK))
         Control.Monad.void (ThreadPool.runTask_super this.base task)
         pure ()
 
@@ -117,7 +125,7 @@ startTask_super object_ a1 = (startTask_impl (javaCast object_ :: SecondaryThrea
 
 startTask_impl :: SecondaryThreadPool -> Runnable.Runnable -> IO (())
 startTask_impl this task = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.threadPoolStrings)).sTART_TASK)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) task))))) (jio jcurrentTimeMillis)))))) this (jget ((jget (this).base.commonStrings)).rUN))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"threadPoolStrings" (this)))).sTART_TASK)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) task))))) (jio jcurrentTimeMillis)))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
         pure ()
 
 
@@ -129,7 +137,7 @@ completedTask_super object_ a1 = (completedTask_impl (javaCast object_ :: Second
 
 completedTask_impl :: SecondaryThreadPool -> Runnable.Runnable -> IO (())
 completedTask_impl this task = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.threadPoolStrings)).cOMPLETE_TASK)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) task))))) (jio jcurrentTimeMillis)))))) this (jget ((jget (this).base.commonStrings)).rUN))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"threadPoolStrings" (this)))).cOMPLETE_TASK)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) task))))) (jio jcurrentTimeMillis)))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
         pure ()
 
 

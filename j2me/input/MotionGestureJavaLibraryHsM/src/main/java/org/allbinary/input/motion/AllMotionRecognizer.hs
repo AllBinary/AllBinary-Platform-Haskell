@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion
 module AllMotionRecognizer (module AllMotionRecognizer, module MotionRecognizer) where
 
-import MotionRecognizer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processStartMotionEvent, processStartMotionEvent_super, processStartMotionEvent_impl, processEndMotionEvent, processEndMotionEvent_super, processEndMotionEvent_impl, processDraggedMotionEvent, processDraggedMotionEvent_super, processDraggedMotionEvent_impl, processMovedMotionEvent, processMovedMotionEvent_super, processMovedMotionEvent_impl, processScrolledMotionEvent, processScrolledMotionEvent_super, processScrolledMotionEvent_impl, getMotionGestureRecognizer, getMotionGestureRecognizer_super, getMotionGestureRecognizer_impl, logUtil, motionGestureRecognizer, touchButtonProcessing, touchButtonRecognizer, id, index, pointCircularPool, lastX, lastY)
+import MotionRecognizer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processStartMotionEvent, processStartMotionEvent_super, processStartMotionEvent_impl, processEndMotionEvent, processEndMotionEvent_super, processEndMotionEvent_impl, processDraggedMotionEvent, processDraggedMotionEvent_super, processDraggedMotionEvent_impl, processMovedMotionEvent, processMovedMotionEvent_super, processMovedMotionEvent_impl, processScrolledMotionEvent, processScrolledMotionEvent_super, processScrolledMotionEvent_impl, getMotionGestureRecognizer, getMotionGestureRecognizer_super, getMotionGestureRecognizer_impl, logUtil, motionGestureRecognizer, touchButtonProcessing, touchButtonRecognizer, id, index, pointCircularPool, lastX, lastY)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified TouchButtonRecognizer -- org.allbinary.input.motion.button.Touc
 import qualified MotionGestureRecognizer -- org.allbinary.input.motion.gesture.MotionGestureRecognizer
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified MotionRecognizer
+
+default (Int, Int64, Double)
 
 data AllMotionRecognizer = AllMotionRecognizer
     { header_ :: JavaHeader
@@ -63,6 +67,31 @@ instance Eq AllMotionRecognizer where
 instance JavaObjectClass AllMotionRecognizer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.AllMotionRecognizer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MotionRecognizer.MotionRecognizer) a => JavaFieldOf.JFieldOf n AllMotionRecognizer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AllMotionRecognizer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (MotionGestureRecognizer.MotionGestureRecognizer)) => JavaFieldOf.JFieldOf "motionGestureRecognizer" AllMotionRecognizer a where
+    jfieldOf object = object.motionGestureRecognizer
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "touchButtonProcessing" AllMotionRecognizer a where
+    jfieldOf object = object.touchButtonProcessing
+
+instance (a ~ (TouchButtonRecognizer.TouchButtonRecognizer)) => JavaFieldOf.JFieldOf "touchButtonRecognizer" AllMotionRecognizer a where
+    jfieldOf object = object.touchButtonRecognizer
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" AllMotionRecognizer a where
+    jfieldOf object = object.id
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastX" AllMotionRecognizer a where
+    jfieldOf object = object.lastX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastY" AllMotionRecognizer a where
+    jfieldOf object = object.lastY
 
 index :: IORef (Int)
 {-# NOINLINE index #-}
@@ -96,12 +125,7 @@ newRecord_ = do
 initFields_ :: AllMotionRecognizer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.motionGestureRecognizer (javaNull)
     jset this.touchButtonProcessing (False)
-    jset this.touchButtonRecognizer (javaNull)
-    jset this.id (0)
-    jset this.lastX (0)
-    jset this.lastY (0)
     pure ()
 
 new_ :: IO AllMotionRecognizer
@@ -134,7 +158,7 @@ processStartMotionEvent_impl this x y deviceId modifiers = do
         when (jio (TouchButtonRecognizer.pressTouchButtonInput ((jget (this).touchButtonRecognizer)) x y deviceId)) $ do
             jset (this).touchButtonProcessing (True)
         when (Prelude.not (jget (this).touchButtonProcessing)) $ do
-            let point = (javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint)
+            point <- jpure ((javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint))
             Control.Monad.void (CustomGPoint.setX point x)
             Control.Monad.void (CustomGPoint.setY point y)
             Control.Monad.void (MotionGestureRecognizer.processPressedMotionEvent ((jget (this).motionGestureRecognizer)) (javaCast point) deviceId modifiers)
@@ -153,7 +177,7 @@ processEndMotionEvent_impl this x y deviceId modifiers = do
         when (jio (TouchButtonRecognizer.releaseTouchButtonInput ((jget (this).touchButtonRecognizer)) x y deviceId)) $ do
             pure ()
         when (Prelude.not (jget (this).touchButtonProcessing)) $ do
-            let point = (javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint)
+            point <- jpure ((javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint))
             Control.Monad.void (CustomGPoint.setX point x)
             Control.Monad.void (CustomGPoint.setY point y)
             Control.Monad.void (MotionGestureRecognizer.processReleasedMotionEvent ((jget (this).motionGestureRecognizer)) (javaCast point) deviceId modifiers)
@@ -174,7 +198,7 @@ processDraggedMotionEvent_impl this x y deviceId modifiers = do
         when (jget (this).touchButtonProcessing) $ do
             Control.Monad.void (TouchButtonRecognizer.pressTouchButtonInput ((jget (this).touchButtonRecognizer)) x y deviceId)
         when (Prelude.not (jget (this).touchButtonProcessing)) $ do
-            let point = (javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint)
+            point <- jpure ((javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint))
             Control.Monad.void (CustomGPoint.setX point x)
             Control.Monad.void (CustomGPoint.setY point y)
             Control.Monad.void (MotionGestureRecognizer.processDraggedMotionEvent ((jget (this).motionGestureRecognizer)) (javaCast point) deviceId modifiers)
@@ -193,7 +217,7 @@ processMovedMotionEvent_impl this x y deviceId modifiers = do
         when ((x /= (jget (this).lastX)) || (y /= (jget (this).lastY))) $ do
             jset (this).lastX (x)
             jset (this).lastY (y)
-            let point = (javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint)
+            point <- jpure ((javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint))
             Control.Monad.void (CustomGPoint.setX point x)
             Control.Monad.void (CustomGPoint.setY point y)
             Control.Monad.void (MotionGestureRecognizer.processMovedMotionEvent ((jget (this).motionGestureRecognizer)) (javaCast point) deviceId modifiers)
@@ -209,7 +233,7 @@ processScrolledMotionEvent_super object_ a1 a2 a3 a4 = (processScrolledMotionEve
 
 processScrolledMotionEvent_impl :: AllMotionRecognizer -> Int -> Int -> Int -> Int -> IO (())
 processScrolledMotionEvent_impl this x y deviceId modifiers = do
-        let point = (javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint)
+        point <- jpure ((javaCast (jio (GPointCircularPool.getNextInstance AllMotionRecognizer.pointCircularPool)) :: CustomGPoint.CustomGPoint))
         Control.Monad.void (CustomGPoint.setX point x)
         Control.Monad.void (CustomGPoint.setY point y)
         Control.Monad.void (MotionGestureRecognizer.processScrolledMotionEvent ((jget (this).motionGestureRecognizer)) (javaCast point) deviceId modifiers)
@@ -224,6 +248,6 @@ getMotionGestureRecognizer_super object_ = (getMotionGestureRecognizer_impl (jav
 
 getMotionGestureRecognizer_impl :: AllMotionRecognizer -> IO (MotionGestureRecognizer.MotionGestureRecognizer)
 getMotionGestureRecognizer_impl this = do
-        pure ((jget (this).motionGestureRecognizer))
+        jpure ((jget (this).motionGestureRecognizer))
 
 

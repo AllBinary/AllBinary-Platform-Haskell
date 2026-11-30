@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.unit
 module UnitWaypointBehavior2 (module UnitWaypointBehavior2, module UnitWaypointBehavior) where
 
-import UnitWaypointBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initRange, initRange_super, initRange_impl, getNextUnvisitedPathGeographicMapCellPosition, getNextUnvisitedPathGeographicMapCellPosition_super, getNextUnvisitedPathGeographicMapCellPosition_impl, isRunning, isRunning_super, isRunning_impl, processTick, processTick_super, processTick_impl, onEnemyMovement, onEnemyMovement_super, onEnemyMovement_impl, processPossibleTarget, processPossibleTarget_super, processPossibleTarget_impl, teleportIfNoProgress, teleportIfNoProgress_super, teleportIfNoProgress_impl, setTarget, setTarget_super, setTarget_impl, setTargetPath, setTargetPath_super, setTargetPath_impl, setGeographicMapCellHistoryPath, setGeographicMapCellHistoryPath_super, setGeographicMapCellHistoryPath_impl, processWaypoint, processWaypoint_super, processWaypoint_impl, wander, wander_super, wander_impl, visitIfAtMidPoint, visitIfAtMidPoint_super, visitIfAtMidPoint_impl, processTargetList, processTargetList_super, processTargetList_impl, processTargeting, processTargeting_super, processTargeting_impl, updateCurrentPathGeographicMapCellPosition, updateCurrentPathGeographicMapCellPosition_super, updateCurrentPathGeographicMapCellPosition_impl, setWaypointPath, setWaypointPath_super, setWaypointPath_impl, runWaypointPathTask, runWaypointPathTask_super, runWaypointPathTask_impl, removeWaypoint, removeWaypoint_super, removeWaypoint_impl, clearTarget, clearTarget_super, clearTarget_impl, isWaypointListEmptyOrOnlyTargets, isWaypointListEmptyOrOnlyTargets_super, isWaypointListEmptyOrOnlyTargets_impl, isCloseRange, isCloseRange_super, isCloseRange_impl, isInSensorRange, isInSensorRange_super, isInSensorRange_impl, getCurrentTargetingStateString, getCurrentTargetingStateString_super, getCurrentTargetingStateString_impl, addWaypointFromUser, addWaypointFromUser_super, addWaypointFromUser_impl, addBuildingChase, addBuildingChase_super, addBuildingChase_impl, buildingChase, buildingChase_super, buildingChase_impl, logUtil, unitWaypointStrings, basicColorFactory, layerDistanceUtil, pathFindingThreadPool, progressTimeDelayHelper, wanderPathsList, waypointPathRunnable, sensorRange, closeRange, nextUnvisitedPathGeographicMapCellPosition, afterNextUnvisitedPathGeographicMapCellPosition, waitingOnTargetPath, waitingOnWaypointPath, targetWithoutCachedPathLayerInterface, runningWaypointPathList, tARGET_DISTANCE, tARGET_LAYER, buildingSteeringVisitor)
+import UnitWaypointBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initRange, initRange_super, initRange_impl, getNextUnvisitedPathGeographicMapCellPosition, getNextUnvisitedPathGeographicMapCellPosition_super, getNextUnvisitedPathGeographicMapCellPosition_impl, isRunning, isRunning_super, isRunning_impl, processTick, processTick_super, processTick_impl, onEnemyMovement, onEnemyMovement_super, onEnemyMovement_impl, processPossibleTarget, processPossibleTarget_super, processPossibleTarget_impl, teleportIfNoProgress, teleportIfNoProgress_super, teleportIfNoProgress_impl, setTarget, setTarget_super, setTarget_impl, setTargetPath, setTargetPath_super, setTargetPath_impl, setGeographicMapCellHistoryPath, setGeographicMapCellHistoryPath_super, setGeographicMapCellHistoryPath_impl, processWaypoint, processWaypoint_super, processWaypoint_impl, wander, wander_super, wander_impl, visitIfAtMidPoint, visitIfAtMidPoint_super, visitIfAtMidPoint_impl, processTargetList, processTargetList_super, processTargetList_impl, processTargeting, processTargeting_super, processTargeting_impl, updateCurrentPathGeographicMapCellPosition, updateCurrentPathGeographicMapCellPosition_super, updateCurrentPathGeographicMapCellPosition_impl, setWaypointPath, setWaypointPath_super, setWaypointPath_impl, runWaypointPathTask, runWaypointPathTask_super, runWaypointPathTask_impl, removeWaypoint, removeWaypoint_super, removeWaypoint_impl, clearTarget, clearTarget_super, clearTarget_impl, isWaypointListEmptyOrOnlyTargets, isWaypointListEmptyOrOnlyTargets_super, isWaypointListEmptyOrOnlyTargets_impl, isCloseRange, isCloseRange_super, isCloseRange_impl, isInSensorRange, isInSensorRange_super, isInSensorRange_impl, getCurrentTargetingStateString, getCurrentTargetingStateString_super, getCurrentTargetingStateString_impl, addWaypointFromUser, addWaypointFromUser_super, addWaypointFromUser_impl, addBuildingChase, addBuildingChase_super, addBuildingChase_impl, buildingChase, buildingChase_super, buildingChase_impl, logUtil, unitWaypointStrings, basicColorFactory, layerDistanceUtil, pathFindingThreadPool, progressTimeDelayHelper, wanderPathsList, waypointPathRunnable, sensorRange, closeRange, nextUnvisitedPathGeographicMapCellPosition, afterNextUnvisitedPathGeographicMapCellPosition, waitingOnTargetPath, waitingOnWaypointPath, targetWithoutCachedPathLayerInterface, runningWaypointPathList, tARGET_DISTANCE, tARGET_LAYER, buildingSteeringVisitor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,12 +37,20 @@ import qualified GHC.Float
 import qualified UnitWaypointStrings -- same package or java.lang
 import qualified UnitLayer -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified BuildingSteeringVisitor -- same package or java.lang
 import qualified Waypoint2LogHelper -- same package or java.lang
 import qualified CommonSeps -- same package or java.lang
 import qualified GeographicMapCellHistory -- same package or java.lang
 import qualified CaptionAnimationHelperBase -- same package or java.lang
 import qualified WaypointBehaviorBase -- same package or java.lang
 import qualified UnitWaypointBehavior -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicVelocityProperties -- same package or java.lang
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified SteeringVisitor -- org.allbinary.game.layer.SteeringVisitor
@@ -71,6 +81,8 @@ import qualified PathFindingThreadPool -- org.allbinary.thread.PathFindingThread
 import qualified ThreadPool -- org.allbinary.thread.ThreadPool
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified UnitWaypointBehavior
+
+default (Int, Int64, Double)
 
 data UnitWaypointBehavior2 = UnitWaypointBehavior2
     { header_ :: JavaHeader
@@ -105,6 +117,58 @@ instance Eq UnitWaypointBehavior2 where
 instance JavaObjectClass UnitWaypointBehavior2 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.unit.UnitWaypointBehavior2"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (UnitWaypointBehavior.UnitWaypointBehavior) a => JavaFieldOf.JFieldOf n UnitWaypointBehavior2 a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UnitWaypointBehavior2 a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (UnitWaypointStrings.UnitWaypointStrings)) => JavaFieldOf.JFieldOf "unitWaypointStrings" UnitWaypointBehavior2 a where
+    jfieldOf object = object.unitWaypointStrings
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" UnitWaypointBehavior2 a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (LayerDistanceUtil.LayerDistanceUtil)) => JavaFieldOf.JFieldOf "layerDistanceUtil" UnitWaypointBehavior2 a where
+    jfieldOf object = object.layerDistanceUtil
+
+instance (a ~ (ThreadPool.ThreadPool)) => JavaFieldOf.JFieldOf "pathFindingThreadPool" UnitWaypointBehavior2 a where
+    jfieldOf object = object.pathFindingThreadPool
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "progressTimeDelayHelper" UnitWaypointBehavior2 a where
+    jfieldOf object = object.progressTimeDelayHelper
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "wanderPathsList" UnitWaypointBehavior2 a where
+    jfieldOf object = object.wanderPathsList
+
+instance (a ~ (WaypointPathRunnableBase.WaypointPathRunnableBase)) => JavaFieldOf.JFieldOf "waypointPathRunnable" UnitWaypointBehavior2 a where
+    jfieldOf object = object.waypointPathRunnable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sensorRange" UnitWaypointBehavior2 a where
+    jfieldOf object = object.sensorRange
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "closeRange" UnitWaypointBehavior2 a where
+    jfieldOf object = object.closeRange
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "nextUnvisitedPathGeographicMapCellPosition" UnitWaypointBehavior2 a where
+    jfieldOf object = object.nextUnvisitedPathGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "afterNextUnvisitedPathGeographicMapCellPosition" UnitWaypointBehavior2 a where
+    jfieldOf object = object.afterNextUnvisitedPathGeographicMapCellPosition
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "waitingOnTargetPath" UnitWaypointBehavior2 a where
+    jfieldOf object = object.waitingOnTargetPath
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "waitingOnWaypointPath" UnitWaypointBehavior2 a where
+    jfieldOf object = object.waitingOnWaypointPath
+
+instance (a ~ (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)) => JavaFieldOf.JFieldOf "targetWithoutCachedPathLayerInterface" UnitWaypointBehavior2 a where
+    jfieldOf object = object.targetWithoutCachedPathLayerInterface
+
+instance (a ~ (BuildingSteeringVisitor.BuildingSteeringVisitor)) => JavaFieldOf.JFieldOf "buildingSteeringVisitor" UnitWaypointBehavior2 a where
+    jfieldOf object = object.buildingSteeringVisitor
 
 runningWaypointPathList :: BasicArrayList.BasicArrayList
 {-# NOINLINE runningWaypointPathList #-}
@@ -145,7 +209,7 @@ newRecord_ = do
     jregisterMethod header_ "onEnemyMovement" (\() -> onEnemyMovement_impl this)
     jregisterMethod header_ "processPossibleTarget" (\() -> processPossibleTarget_impl this)
     jregisterMethod header_ "teleportIfNoProgress" (\() -> teleportIfNoProgress_impl this)
-    jregisterMethod header_ "setTarget" (\() -> setTarget_impl this)
+    jregisterMethod header_ "setTarget_2" (\() -> setTarget_impl this)
     jregisterMethod header_ "setTargetPath" (\() -> setTargetPath_impl this)
     jregisterMethod header_ "setGeographicMapCellHistoryPath" (\() -> setGeographicMapCellHistoryPath_impl this)
     jregisterMethod header_ "processWaypoint" (\() -> processWaypoint_impl this)
@@ -174,17 +238,12 @@ initFields_ this = do
     jset this.basicColorFactory =<< (BasicColorFactory.getInstance)
     jset this.layerDistanceUtil =<< (LayerDistanceUtil.getInstance)
     jset this.pathFindingThreadPool =<< (PathFindingThreadPool.getInstance)
-    jset this.progressTimeDelayHelper (javaNull)
-    jset this.wanderPathsList (javaNull)
-    jset this.waypointPathRunnable (javaNull)
     jset this.sensorRange (0)
     jset this.closeRange (0)
     jset this.nextUnvisitedPathGeographicMapCellPosition (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
     jset this.afterNextUnvisitedPathGeographicMapCellPosition (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
-    jset this.waitingOnTargetPath (False)
-    jset this.waitingOnWaypointPath (False)
     jset this.targetWithoutCachedPathLayerInterface =<< (CollidableDestroyableDamageableLayer.getNullInstance)
-    jset this.buildingSteeringVisitor =<< (BuildingSteeringVisitor.new_)
+    jset this.buildingSteeringVisitor =<< (BuildingSteeringVisitor.new_1 this)
     pure ()
 
 new_2 :: UnitLayer.UnitLayer -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> IO UnitWaypointBehavior2
@@ -203,7 +262,7 @@ init_2 this ownerAdvancedRTSGameLayer fakeWaypoint = do
         assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         jset (this).wanderPathsList (assignedValue)
         features <- (Features.getInstance)
-        jset (this).waypointPathRunnable ((if (jio (J2MEUtil.isHTML)) then (jio (MultipassWaypointPathRunnable.new_)) else (jio (WaypointPathRunnable.new_))))
+        jset (this).waypointPathRunnable ((if (jio (J2MEUtil.isHTML)) then (javaCast ((jio (MultipassWaypointPathRunnable.new_))) :: WaypointPathRunnableBase.WaypointPathRunnableBase) else (javaCast ((jio (WaypointPathRunnable.new_))) :: WaypointPathRunnableBase.WaypointPathRunnableBase)))
         pure ()
 
 
@@ -218,7 +277,7 @@ initRange_impl this weaponRange = do
         Control.Monad.void (UnitWaypointBehavior.initRange_super this.base weaponRange)
         jset (this).closeRange (weaponRange)
         jset (this).sensorRange ((weaponRange * 4))
-        Control.Monad.void (Waypoint2LogHelper.initRange ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (jget (this).closeRange) (jget (this).sensorRange))
+        Control.Monad.void (Waypoint2LogHelper.initRange ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (jget (this).closeRange) (jget (this).sensorRange))
         pure ()
 
 
@@ -230,7 +289,7 @@ getNextUnvisitedPathGeographicMapCellPosition_super object_ = (getNextUnvisitedP
 
 getNextUnvisitedPathGeographicMapCellPosition_impl :: UnitWaypointBehavior2 -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getNextUnvisitedPathGeographicMapCellPosition_impl this = do
-        pure ((jget (this).nextUnvisitedPathGeographicMapCellPosition))
+        jpure ((jget (this).nextUnvisitedPathGeographicMapCellPosition))
 
 
 isRunning :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -243,9 +302,9 @@ isRunning_impl :: UnitWaypointBehavior2 -> IO (Bool)
 isRunning_impl this = do
     javaCatchReturn $ do
         if (jio (WaypointPathRunnableBase.isRunning ((jget (this).waypointPathRunnable)))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -311,14 +370,14 @@ processPossibleTarget_super object_ a1 a2 = (processPossibleTarget_impl (javaCas
 
 processPossibleTarget_impl :: UnitWaypointBehavior2 -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> Int -> IO (())
 processPossibleTarget_impl this layerInterface anotherTargetDistance = do
-        let isShorterThanCurrentTargetDistance = ((jio (UnitWaypointBehavior.getCurrentTargetDistance this)) > anotherTargetDistance)
-        let isCurrentTargetDestroyed = (((jget (this).base.currentTargetLayerInterfaceP) /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) && (jio (CollidableDestroyableDamageableLayer.isDestroyed ((jget (this).base.currentTargetLayerInterfaceP)))))
-        Control.Monad.void (Waypoint2LogHelper.processPossibleTarget ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance isShorterThanCurrentTargetDistance isCurrentTargetDestroyed)
+        isShorterThanCurrentTargetDistance <- jpure (((jio (UnitWaypointBehavior.getCurrentTargetDistance this)) > anotherTargetDistance))
+        isCurrentTargetDestroyed <- jpure ((((jget (this).base.currentTargetLayerInterfaceP) /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) && (jio (CollidableDestroyableDamageableLayer.isDestroyed ((jget (this).base.currentTargetLayerInterfaceP))))))
+        Control.Monad.void (Waypoint2LogHelper.processPossibleTarget ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance isShorterThanCurrentTargetDistance isCurrentTargetDestroyed)
         if (((jio (UnitWaypointBehavior2.isWaypointListEmptyOrOnlyTargets this)) && (jio (UnitWaypointBehavior2.isInSensorRange this (javaCast layerInterface) anotherTargetDistance))) && ((isShorterThanCurrentTargetDistance || isCurrentTargetDestroyed))) then do
-            Control.Monad.void (Waypoint2LogHelper.processSetTarget ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance)
+            Control.Monad.void (Waypoint2LogHelper.processSetTarget ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance)
             Control.Monad.void (UnitWaypointBehavior2.setTarget this layerInterface anotherTargetDistance)
         else when ((jio (UnitWaypointBehavior2.isCloseRange this layerInterface anotherTargetDistance)) && ((isShorterThanCurrentTargetDistance || isCurrentTargetDestroyed))) $ do
-            Control.Monad.void (Waypoint2LogHelper.processPossibleTargetCloser ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance)
+            Control.Monad.void (Waypoint2LogHelper.processPossibleTargetCloser ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance)
             Control.Monad.void (UnitWaypointBehavior2.setTarget this layerInterface anotherTargetDistance)
         pure ()
 
@@ -336,21 +395,21 @@ teleportIfNoProgress_impl this = do
             when ((jio (TimeDelayHelper.isTimeTNT ((jget (this).progressTimeDelayHelper)))) && ((jget (this).nextUnvisitedPathGeographicMapCellPosition) /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)) $ do
                 Control.Monad.void (UnitLayer.teleportTo ((jget (this).base.associatedAdvancedRTSGameLayer)) (jget (this).nextUnvisitedPathGeographicMapCellPosition))
             when (jio (TimeDelayHelper.isTimeTNT ((jio (UnitWaypointBehavior.getCompleteTimeDelayHelper this))))) $ do
-                let geographicMapCellPosition = (javaCast (jio (BasicArrayList.get ((jio (GeographicMapCellHistory.getTracked ((jget (this).base.currentGeographicMapCellHistoryP))))) ((jio (GeographicMapCellHistory.getSize ((jget (this).base.currentGeographicMapCellHistoryP)))) - 1))) :: GeographicMapCellPosition.GeographicMapCellPosition)
+                geographicMapCellPosition <- jpure ((javaCast (jio (BasicArrayList.get ((jio (GeographicMapCellHistory.getTracked ((jget (this).base.currentGeographicMapCellHistoryP))))) ((jio (GeographicMapCellHistory.getSize ((jget (this).base.currentGeographicMapCellHistoryP)))) - 1))) :: GeographicMapCellPosition.GeographicMapCellPosition))
                 Control.Monad.void (UnitLayer.teleportTo ((jget (this).base.associatedAdvancedRTSGameLayer)) geographicMapCellPosition)
         pure ()
 
 
 -- throws Exception
 setTarget :: (JavaObjectClass this_) => this_ -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> Int -> IO (())
-setTarget object_ a1 a2 = jmethod object_ "setTarget" (\() -> (setTarget_impl (javaCast object_ :: UnitWaypointBehavior2))) () a1 a2
+setTarget object_ a1 a2 = jmethod object_ "setTarget_2" (\() -> (setTarget_impl (javaCast object_ :: UnitWaypointBehavior2))) () a1 a2
 
 setTarget_super :: (JavaObjectClass this_) => this_ -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> Int -> IO (())
 setTarget_super object_ a1 a2 = (setTarget_impl (javaCast object_ :: UnitWaypointBehavior2)) a1 a2
 
 setTarget_impl :: UnitWaypointBehavior2 -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> Int -> IO (())
 setTarget_impl this layerInterface anotherTargetDistance = do
-        Control.Monad.void (Waypoint2LogHelper.setTarget ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance)
+        Control.Monad.void (Waypoint2LogHelper.setTarget ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast layerInterface) anotherTargetDistance)
         Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).tARGET) (jget ((jio (BasicColorFactory.getInstance))).gREEN))
         Control.Monad.void (UnitLayer.setLoad ((jget (this).base.associatedAdvancedRTSGameLayer)) 0)
         Control.Monad.void (UnitWaypointBehavior.setCurrentTargetDistance this anotherTargetDistance)
@@ -359,7 +418,7 @@ setTarget_impl this layerInterface anotherTargetDistance = do
         Control.Monad.void (BasicArrayList.clear ((jget (this).base.targetList)))
         when ((Prelude.not (jio (UnitWaypointBehavior2.isCloseRange this layerInterface anotherTargetDistance))) && (jio (UnitWaypointBehavior.canInsertWaypoint this 0 (jget (this).base.currentTargetLayerInterfaceP)))) $ do
             geographicMapCellPosition <- (UnitLayer.getCurrentGeographicMapCellPosition ((jget (this).base.associatedAdvancedRTSGameLayer)))
-            let pathFindingLayerInterface = ((javaCast (jget (this).base.currentTargetLayerInterfaceP) :: PathFindingLayerInterface.PathFindingLayerInterface))
+            pathFindingLayerInterface <- jpure (((javaCast (jget (this).base.currentTargetLayerInterfaceP) :: PathFindingLayerInterface.PathFindingLayerInterface)))
             waypoint <- (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior pathFindingLayerInterface))))
             list <- (WaypointBase.getPathsListFromCacheOnly waypoint geographicMapCellPosition)
             Control.Monad.void (UnitWaypointBehavior.setWaypointPathsList this list)
@@ -382,12 +441,12 @@ setTargetPath_impl this = do
     javaCatchReturn $ do
         when ((jget (this).base.currentTargetLayerInterfaceP) /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) $ do
             when (jio (CollidableDestroyableDamageableLayer.isDestroyed ((jget (this).base.currentTargetLayerInterfaceP)))) $ do
-                Control.Monad.void (Waypoint2LogHelper.setTargetPath ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
+                Control.Monad.void (Waypoint2LogHelper.setTargetPath ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
                 Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).kILL) (jget ((jget (this).basicColorFactory)).oRANGE))
                 Control.Monad.void (UnitWaypointBehavior2.clearTarget this)
                 javaReturn (())
             when ((jtoObject (jget (this).base.currentTargetLayerInterfaceP)) == (jtoObject (jio (WaypointPathRunnableBase.getTargetLayer ((jget (this).waypointPathRunnable)))))) $ do
-                Control.Monad.void (Waypoint2LogHelper.setTargetPathIgnoreNewPath ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this))
+                Control.Monad.void (Waypoint2LogHelper.setTargetPathIgnoreNewPath ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this))
                 Control.Monad.void (UnitWaypointBehavior.insertWaypoint this 0 (jget (this).base.currentTargetLayerInterfaceP))
                 Control.Monad.void (UnitWaypointBehavior.setRandomGeographicMapCellHistory this (jget (this).base.waypointPathsListP))
     pure ()
@@ -420,23 +479,23 @@ processWaypoint_impl this = do
     javaCatchReturn $ do
         size <- (BasicArrayList.size ((jget (this).base.targetList)))
         when (size > 0) $ do
-            let targetLayer = (javaCast (jio (BasicArrayList.get ((jget (this).base.targetList)) 0)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
-            Control.Monad.void (Waypoint2LogHelper.processWaypoint ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast targetLayer) size)
+            targetLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).base.targetList)) 0)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
+            Control.Monad.void (Waypoint2LogHelper.processWaypoint ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast targetLayer) size)
             if (jio (AdvancedRTSGameLayer.isDestroyed targetLayer)) then do
                 Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).wAYPOINT_DESTROYED_SHORT) (jget ((jget (this).basicColorFactory)).yELLOW))
                 Control.Monad.void (UnitWaypointBehavior2.removeWaypoint this (javaCast targetLayer) (jget ((jget (this).unitWaypointStrings)).wAYPOINT_DESTROYED))
             else do
                 geographicMapCellPosition <- (UnitLayer.getCurrentGeographicMapCellPosition ((jget (this).base.associatedAdvancedRTSGameLayer)))
                 if (jio (UnitWaypointBehavior.isTrackingWaypoint this)) then do
-                    Control.Monad.void (Waypoint2LogHelper.processWaypointTracked ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this))
+                    Control.Monad.void (Waypoint2LogHelper.processWaypointTracked ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this))
                     when (jio (UnitWaypointBehavior2.visitIfAtMidPoint this geographicMapCellPosition)) $ do
-                        Control.Monad.void (Waypoint2LogHelper.processWaypointTrackedVisit ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) geographicMapCellPosition)
+                        Control.Monad.void (Waypoint2LogHelper.processWaypointTrackedVisit ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) geographicMapCellPosition)
                     when ((jio (GeographicMapCellHistory.isAllVisited2 ((jget (this).base.currentGeographicMapCellHistoryP)))) && ((jget (this).base.currentTargetLayerInterfaceP) /= (jio (CollidableDestroyableDamageableLayer.getNullInstance)))) $ do
-                        let oldWaypointLayer = (javaCast (jget (this).base.currentTargetLayerInterfaceP) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+                        oldWaypointLayer <- jpure ((javaCast (jget (this).base.currentTargetLayerInterfaceP) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
                         Control.Monad.void (WaypointBase.visit ((jio (WaypointBehaviorBase.getWaypoint ((jio (AdvancedRTSGameLayer.getWaypointBehavior oldWaypointLayer)))))) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
                         Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).aLL_VISITED_SHORT) (jget ((jget (this).basicColorFactory)).gREEN))
                         Control.Monad.void (UnitWaypointBehavior2.removeWaypoint this (javaCast (javaCast (jget (this).base.currentTargetLayerInterfaceP) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)) (jget ((jget (this).unitWaypointStrings)).aLL_VISITED))
-                else when (((jget (this).base.currentTargetLayerInterfaceP) == javaNull) || (jget (this).base.base.waypointOverridesAttacking)) $ do
+                else when (((jget (this).base.currentTargetLayerInterfaceP) == javaNull) || (jget (JavaFieldOf.jfieldOf @"waypointOverridesAttacking" (this)))) $ do
                     list <- (WaypointBase.getPathsListFromCacheOnly ((jio (WaypointBehaviorBase.getWaypoint ((jio (AdvancedRTSGameLayer.getWaypointBehavior targetLayer)))))) geographicMapCellPosition)
                     Control.Monad.void (UnitWaypointBehavior.setWaypointPathsList this list)
                     when ((jget (this).base.waypointPathsListP) == javaNull) $ do
@@ -458,7 +517,7 @@ wander_super object_ = (wander_impl (javaCast object_ :: UnitWaypointBehavior2))
 wander_impl :: UnitWaypointBehavior2 -> IO (())
 wander_impl this = do
         when (jio (GeographicMapCellHistory.isAllVisited2 ((jget (this).base.currentGeographicMapCellHistoryP)))) $ do
-            Control.Monad.void (Waypoint2LogHelper.wander ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
+            Control.Monad.void (Waypoint2LogHelper.wander ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
             Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).wANDERING) (jget ((jget (this).basicColorFactory)).rED))
             Control.Monad.void (BasicArrayList.clear ((jget (this).wanderPathsList)))
             Control.Monad.void (BasicArrayList.add ((jget (this).wanderPathsList)) (jio (UnitLayer.getSurroundingGeographicMapCellPositionList ((jget (this).base.associatedAdvancedRTSGameLayer)))))
@@ -478,11 +537,11 @@ visitIfAtMidPoint_super object_ a1 = (visitIfAtMidPoint_impl (javaCast object_ :
 visitIfAtMidPoint_impl :: UnitWaypointBehavior2 -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Bool)
 visitIfAtMidPoint_impl this geographicMapCellPosition = do
     javaCatchReturn $ do
-        let unitLayer = (jget (this).base.associatedAdvancedRTSGameLayer)
+        unitLayer <- jpure ((jget (this).base.associatedAdvancedRTSGameLayer))
         when ((geographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) && ((jget (this).nextUnvisitedPathGeographicMapCellPosition) == geographicMapCellPosition)) $ do
             point <- (GeographicMapCellPosition.getMidPoint geographicMapCellPosition)
             afterNextPoint <- (GeographicMapCellPosition.getMidPoint ((jget (this).afterNextUnvisitedPathGeographicMapCellPosition)))
-            beyondMidPoint <- newIORef (True :: Bool)
+            beyondMidPoint <- newIORef =<< jpure (True :: Bool)
             if ((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) == (jio (GeographicMapCellPosition.getColumn ((jget (this).afterNextUnvisitedPathGeographicMapCellPosition))))) then do
                 pure ()
             else if ((jio (GPoint.getX point)) < (jio (GPoint.getX afterNextPoint))) then do
@@ -501,7 +560,7 @@ visitIfAtMidPoint_impl this geographicMapCellPosition = do
                     jset beyondMidPoint (False)
             when (jget beyondMidPoint) $ do
                 javaReturn =<< (GeographicMapCellHistory.visit ((jget (this).base.currentGeographicMapCellHistoryP)) geographicMapCellPosition)
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -516,7 +575,7 @@ processTargetList_impl this = do
         assignedValue <- (CollidableDestroyableDamageableLayer.getNullInstance)
         jset (this).targetWithoutCachedPathLayerInterface (assignedValue)
         forM_ [((jio (BasicArrayList.size ((jio (UnitWaypointBehavior.getPossibleTargetList this))))) - 1), ((jio (BasicArrayList.size ((jio (UnitWaypointBehavior.getPossibleTargetList this))))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let layerInterface = (javaCast (jio (BasicArrayList.get ((jio (UnitWaypointBehavior.getPossibleTargetList this))) index)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+            layerInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jio (UnitWaypointBehavior.getPossibleTargetList this))) index)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
             if (jio (AdvancedRTSGameLayer.isDestroyed layerInterface)) then do
                 Control.Monad.void (BasicArrayList.remove ((jio (UnitWaypointBehavior.getPossibleTargetList this))) layerInterface)
             else do
@@ -541,20 +600,20 @@ processTargeting_impl this = do
     javaCatchReturn $ do
         if (((jget (this).base.currentTargetLayerInterfaceP) /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) && (((jio (UnitWaypointBehavior2.isInSensorRange this (jget (this).base.currentTargetLayerInterfaceP) (jio (UnitWaypointBehavior.getCurrentTargetDistance this)))) || (jio (UnitWaypointBehavior.isTrackingWaypoint this))))) then do
             when (jio (CollidableDestroyableDamageableLayer.isDestroyed ((jget (this).base.currentTargetLayerInterfaceP)))) $ do
-                Control.Monad.void (Waypoint2LogHelper.targetDestroyed ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
+                Control.Monad.void (Waypoint2LogHelper.targetDestroyed ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
                 Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).kILL) (jget ((jget (this).basicColorFactory)).oRANGE))
                 Control.Monad.void (UnitWaypointBehavior2.clearTarget this)
                 javaReturn (())
-            dx <- newIORef (0 :: Int)
-            dy <- newIORef (0 :: Int)
+            dx <- newIORef =<< jpure (0 :: Int)
+            dy <- newIORef =<< jpure (0 :: Int)
             if (jio (UnitWaypointBehavior.isTrackingWaypoint this)) then do
                 Control.Monad.void (UnitWaypointBehavior2.updateCurrentPathGeographicMapCellPosition this)
                 point <- (GeographicMapCellPosition.getMidPoint ((jget (this).nextUnvisitedPathGeographicMapCellPosition)))
                 jset dx ((((jio (UnitLayer.getXP ((jget (this).base.associatedAdvancedRTSGameLayer)))) + (jio (UnitLayer.getHalfWidth ((jget (this).base.associatedAdvancedRTSGameLayer))))) - (jio (GPoint.getX point))))
                 jset dy ((((jio (UnitLayer.getYP ((jget (this).base.associatedAdvancedRTSGameLayer)))) + (jio (UnitLayer.getHalfHeight ((jget (this).base.associatedAdvancedRTSGameLayer))))) - (jio (GPoint.getY point))))
-                Control.Monad.void (Waypoint2LogHelper.processTargeting ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (jget dx) (jget dy))
+                Control.Monad.void (Waypoint2LogHelper.processTargeting ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (jget dx) (jget dy))
             else do
-                Control.Monad.void (Waypoint2LogHelper.processTargetingNonWayPoint ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (jget dx) (jget dy))
+                Control.Monad.void (Waypoint2LogHelper.processTargetingNonWayPoint ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (jget dx) (jget dy))
                 jset dx (((((jio (UnitLayer.getXP ((jget (this).base.associatedAdvancedRTSGameLayer)))) + (jio (UnitLayer.getHalfWidth ((jget (this).base.associatedAdvancedRTSGameLayer)))))) - (((jio (CollidableDestroyableDamageableLayer.getXP ((jget (this).base.currentTargetLayerInterfaceP)))) + (jio (CollidableDestroyableDamageableLayer.getHalfWidth ((jget (this).base.currentTargetLayerInterfaceP))))))))
                 jset dy (((((jio (UnitLayer.getYP ((jget (this).base.associatedAdvancedRTSGameLayer)))) + (jio (UnitLayer.getHalfHeight ((jget (this).base.associatedAdvancedRTSGameLayer)))))) - (((jio (CollidableDestroyableDamageableLayer.getYP ((jget (this).base.currentTargetLayerInterfaceP)))) + (jio (CollidableDestroyableDamageableLayer.getHalfHeight ((jget (this).base.currentTargetLayerInterfaceP))))))))
             Control.Monad.void (UnitLayer.trackToDXY ((jget (this).base.associatedAdvancedRTSGameLayer)) (jget dx) (jget dy))
@@ -562,7 +621,7 @@ processTargeting_impl this = do
             if (jio (PathFindingLayerInterface.isDestroyed ((jio (UnitLayer.getParentLayer ((jget (this).base.associatedAdvancedRTSGameLayer))))))) then do
                 Control.Monad.void (UnitWaypointBehavior2.wander this)
             else do
-                when (jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.showMoreCaptionStates) $ do
+                when (jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).showMoreCaptionStates) $ do
                     Control.Monad.void (CaptionAnimationHelperBase.update ((jio (UnitLayer.getCaptionAnimationHelper ((jget (this).base.associatedAdvancedRTSGameLayer))))) (jget ((jget (this).unitWaypointStrings)).sTOP) (jget ((jget (this).basicColorFactory)).yELLOW))
                 Control.Monad.void (UnitLayer.allStop ((jget (this).base.associatedAdvancedRTSGameLayer)))
     pure ()
@@ -598,7 +657,7 @@ setWaypointPath_impl :: UnitWaypointBehavior2 -> AdvancedRTSGameLayer.AdvancedRT
 setWaypointPath_impl this waypointLayer = do
         if ((jio (BasicArrayList.size ((jget (this).base.waypointPathsListP)))) /= 0) then do
             Control.Monad.void (UnitWaypointBehavior.setCurrentTargetLayerInterface this (javaCast waypointLayer))
-            let mAX = (2147483647 :: Int)
+            mAX <- jpure ((2147483647 :: Int))
             Control.Monad.void (UnitWaypointBehavior.setCurrentTargetDistance this mAX)
             Control.Monad.void (UnitWaypointBehavior.setRandomGeographicMapCellHistory this (jget (this).base.waypointPathsListP))
         else do
@@ -636,11 +695,11 @@ removeWaypoint_super object_ a1 a2 = (removeWaypoint_impl (javaCast object_ :: U
 
 removeWaypoint_impl :: UnitWaypointBehavior2 -> RTSLayer.RTSLayer -> String -> IO (())
 removeWaypoint_impl this waypointLayer reason = do
-        Control.Monad.void (Waypoint2LogHelper.removeWaypoint ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast waypointLayer) reason)
+        Control.Monad.void (Waypoint2LogHelper.removeWaypoint ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (javaCast waypointLayer) reason)
         Control.Monad.void (BasicArrayList.remove ((jget (this).base.targetList)) waypointLayer)
-        Control.Monad.void (Waypoint2LogHelper.removeWaypointList ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (jget (this).base.targetList))
+        Control.Monad.void (Waypoint2LogHelper.removeWaypointList ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast this) (jget (this).base.targetList))
         when ((jtoObject (jget (this).base.currentTargetLayerInterfaceP)) == (jtoObject waypointLayer)) $ do
-            Control.Monad.void (Waypoint2LogHelper.removeWaypointClear ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
+            Control.Monad.void (Waypoint2LogHelper.removeWaypointClear ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
             Control.Monad.void (UnitWaypointBehavior2.clearTarget this)
         pure ()
 
@@ -654,10 +713,10 @@ clearTarget_super object_ = (clearTarget_impl (javaCast object_ :: UnitWaypointB
 
 clearTarget_impl :: UnitWaypointBehavior2 -> IO (())
 clearTarget_impl this = do
-        Control.Monad.void (Waypoint2LogHelper.clearTarget ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
+        Control.Monad.void (Waypoint2LogHelper.clearTarget ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)))
         Control.Monad.void (UnitWaypointBehavior.setCurrentTargetLayerInterface this (jio (CollidableDestroyableDamageableLayer.getNullInstance)))
         Control.Monad.void (UnitWaypointBehavior.setTrackingWaypoint this False)
-        let mAX = (2147483647 :: Int)
+        mAX <- jpure ((2147483647 :: Int))
         Control.Monad.void (UnitWaypointBehavior.setCurrentTargetDistance this mAX)
         Control.Monad.void (TrackingEventHandler.fireEvent ((jio (TrackingEventHandler.getInstance))) (javaCast (jio (UnitLayer.getTrackingEvent ((jget (this).base.associatedAdvancedRTSGameLayer))))))
         pure ()
@@ -672,14 +731,14 @@ isWaypointListEmptyOrOnlyTargets_super object_ = (isWaypointListEmptyOrOnlyTarge
 isWaypointListEmptyOrOnlyTargets_impl :: UnitWaypointBehavior2 -> IO (Bool)
 isWaypointListEmptyOrOnlyTargets_impl this = do
     javaCatchReturn $ do
-        let list = (jget (this).base.targetList)
+        list <- jpure ((jget (this).base.targetList))
         when ((jio (BasicArrayList.size list)) == 0) $ do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let layerInterface = (javaCast (jio (BasicArrayList.get list index)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+            layerInterface <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
             when (jio (AdvancedRTSGameLayer.isWaypointListEmptyOrOnlyTargets layerInterface)) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 
 isCloseRange :: (JavaObjectClass this_) => this_ -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> Int -> IO (Bool)
@@ -690,7 +749,7 @@ isCloseRange_super object_ a1 a2 = (isCloseRange_impl (javaCast object_ :: UnitW
 
 isCloseRange_impl :: UnitWaypointBehavior2 -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> Int -> IO (Bool)
 isCloseRange_impl this layerInterface targetDistance = do
-        pure ((targetDistance < ((jget (this).closeRange) + (jio (AdvancedRTSGameLayer.getHalfHeight layerInterface)))))
+        jpure ((targetDistance < ((jget (this).closeRange) + (jio (AdvancedRTSGameLayer.getHalfHeight layerInterface)))))
 
 
 isInSensorRange :: (JavaObjectClass this_) => this_ -> CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer -> Int -> IO (Bool)
@@ -701,7 +760,7 @@ isInSensorRange_super object_ a1 a2 = (isInSensorRange_impl (javaCast object_ ::
 
 isInSensorRange_impl :: UnitWaypointBehavior2 -> CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer -> Int -> IO (Bool)
 isInSensorRange_impl this layerInterface targetDistance = do
-        pure ((targetDistance < ((jget (this).sensorRange) + (jio (CollidableDestroyableDamageableLayer.getHalfHeight layerInterface)))))
+        jpure ((targetDistance < ((jget (this).sensorRange) + (jio (CollidableDestroyableDamageableLayer.getHalfHeight layerInterface)))))
 
 
 getCurrentTargetingStateString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -735,7 +794,7 @@ addWaypointFromUser_impl :: UnitWaypointBehavior2 -> AdvancedRTSGameLayer.Advanc
 addWaypointFromUser_impl this advancedRTSGameLayer = do
         when (jio (AdvancedRTSGameLayer.isDestroyed advancedRTSGameLayer)) $ do
             javaThrow ((JavaException "Exception" ("Trying to add a dead: " ++ jconcatObject AdvancedRTSGameLayer.toString advancedRTSGameLayer)))
-        Control.Monad.void (Waypoint2LogHelper.addWaypointFromUser ((jget ((jget (this).base.associatedAdvancedRTSGameLayer)).base.base.waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast advancedRTSGameLayer))
+        Control.Monad.void (Waypoint2LogHelper.addWaypointFromUser ((jget (javaCast ((jget (this).base.associatedAdvancedRTSGameLayer)) :: RTSLayer.RTSLayer).waypoint2LogHelperP)) (javaCast (jget (this).base.associatedAdvancedRTSGameLayer)) (javaCast advancedRTSGameLayer))
         Control.Monad.void (BasicArrayList.clear ((jget (this).base.targetList)))
         Control.Monad.void (BasicArrayList.add ((jget (this).base.targetList)) advancedRTSGameLayer)
         Control.Monad.void (UnitWaypointBehavior2.clearTarget this)
@@ -751,8 +810,8 @@ addBuildingChase_super object_ a1 a2 = (addBuildingChase_impl (javaCast object_ 
 
 addBuildingChase_impl :: UnitWaypointBehavior2 -> AllBinaryLayer.AllBinaryLayer -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 addBuildingChase_impl this allbinaryLayer cellPosition = do
-        when (Prelude.not (jio (BuildingSteeringVisitor.contains ((jio (BuildingSteeringVisitor.getList ((jget (this).buildingSteeringVisitor))))) allbinaryLayer))) $ do
-            Control.Monad.void (BuildingSteeringVisitor.add ((jio (BuildingSteeringVisitor.getList ((jget (this).buildingSteeringVisitor))))) allbinaryLayer)
+        when (Prelude.not (jio (BasicArrayList.contains ((jio (BuildingSteeringVisitor.getList ((jget (this).buildingSteeringVisitor))))) allbinaryLayer))) $ do
+            Control.Monad.void (BasicArrayList.add ((jio (BuildingSteeringVisitor.getList ((jget (this).buildingSteeringVisitor))))) allbinaryLayer)
             Control.Monad.void (BasicArrayList.add ((jio (BuildingSteeringVisitor.getPositionList ((jget (this).buildingSteeringVisitor))))) cellPosition)
         when (Prelude.not (jio (BasicArrayList.contains ((jio (UnitWaypointBehavior.getSteeringVisitorList this))) (jget (this).buildingSteeringVisitor)))) $ do
             Control.Monad.void (BasicArrayList.add ((jio (UnitWaypointBehavior.getSteeringVisitorList this))) (jget (this).buildingSteeringVisitor))

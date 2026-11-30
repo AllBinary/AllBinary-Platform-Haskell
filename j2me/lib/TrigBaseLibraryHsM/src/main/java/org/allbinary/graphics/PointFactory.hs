@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PointFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data PointFactory = PointFactory
     { header_ :: JavaHeader
     , zERO_ZERO :: IORef (GPoint.GPoint)
@@ -54,6 +58,10 @@ instance Eq PointFactory where
 instance JavaObjectClass PointFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.PointFactory"
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "zERO_ZERO" PointFactory a where
+    jfieldOf object = object.zERO_ZERO
 
 instance_ :: PointFactory
 {-# NOINLINE instance_ #-}
@@ -84,7 +92,7 @@ initFields_ this = do
 
 getInstance :: IO (PointFactory)
 getInstance = do
-        pure (PointFactory.instance_)
+        jpure (PointFactory.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())

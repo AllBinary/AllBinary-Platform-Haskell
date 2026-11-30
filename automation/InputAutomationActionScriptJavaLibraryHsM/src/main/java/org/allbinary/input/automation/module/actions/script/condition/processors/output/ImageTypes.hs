@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageTypes where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data ImageTypes = ImageTypes
     { header_ :: JavaHeader
     , vector :: IORef (BasicArrayList.BasicArrayList)
@@ -61,6 +65,10 @@ instance Eq ImageTypes where
 instance JavaObjectClass ImageTypes where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.actions.script.condition.processors.output.ImageTypes"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" ImageTypes a where
+    jfieldOf object = object.vector
 
 newRecord_ :: IO ImageTypes
 newRecord_ = do
@@ -103,7 +111,7 @@ init_1 this node = do
         forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
             childNode <- (NodeList.item nodeList index)
             if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget ImageActionScriptOutputData.tYPE))) == 0) then do
-                nextImageTypeString <- (DomNodeHelper.getTextNodeValue childNode)
+                nextImageTypeString <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                 Control.Monad.void (BasicArrayList.add ((jio (ImageTypes.getVector this))) (jio (InputImageType.getInstance nextImageTypeString)))
             else do
                 javaThrow ((JavaException "Exception" "ImageTypes Unknown Node"))
@@ -116,7 +124,7 @@ valueOf anyType = do
         forM_ [0 .. (jlength anyType) - 1] $ \index -> javaIteration (pure ()) $ do
             imageType <- (InputImageType.getInstance (javaCast (jindex anyType (index)) :: String))
             Control.Monad.void (BasicArrayList.add ((jio (ImageTypes.getVector imageTypes))) imageType)
-        pure (imageTypes)
+        jpure (imageTypes)
 
 
 getVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -127,7 +135,7 @@ getVector_super object_ = (getVector_impl (javaCast object_ :: ImageTypes))
 
 getVector_impl :: ImageTypes -> IO (BasicArrayList.BasicArrayList)
 getVector_impl this = do
-        pure ((jget (this).vector))
+        jpure ((jget (this).vector))
 
 
 -- throws Exception
@@ -142,9 +150,9 @@ toXmlNode_impl this document = do
         newNode <- (Document.createElement document (jget ImageActionScriptOutputData.tYPES))
         size <- (BasicArrayList.size ((jget (this).vector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let imageType = (javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: InputImageType.InputImageType)
+            imageType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: InputImageType.InputImageType))
             Control.Monad.void (Node.appendChild newNode (jio (ModDomHelper.createTextNode document (jget ImageActionScriptOutputData.tYPE) (jio (InputImageType.getName imageType)))))
-        pure (newNode)
+        jpure (newNode)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -159,7 +167,7 @@ toString_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer "ImageTypes: ")
         size <- (BasicArrayList.size ((jget (this).vector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let imageType = (javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: InputImageType.InputImageType)
+            imageType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: InputImageType.InputImageType))
             Control.Monad.void (StringMaker.append stringBuffer (jio (InputImageType.getName imageType)))
             when (index < (size - 1)) $ do
                 Control.Monad.void (StringMaker.append stringBuffer ", ")

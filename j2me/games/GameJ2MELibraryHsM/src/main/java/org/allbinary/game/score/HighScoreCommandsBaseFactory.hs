@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScoreCommandsBaseFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data HighScoreCommandsBaseFactory = HighScoreCommandsBaseFactory
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq HighScoreCommandsBaseFactory where
 instance JavaObjectClass HighScoreCommandsBaseFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoreCommandsBaseFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HighScoreCommandsBaseFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (Command.Command))) => JavaFieldOf.JFieldOf "hIGH_SCORE_COMMANDS" HighScoreCommandsBaseFactory a where
+    jfieldOf object = object.hIGH_SCORE_COMMANDS
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -74,7 +85,6 @@ newRecord_ = do
 initFields_ :: HighScoreCommandsBaseFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.hIGH_SCORE_COMMANDS (javaNull)
     pure ()
 
 new_1 :: JavaArray (Command.Command) -> IO HighScoreCommandsBaseFactory
@@ -101,8 +111,8 @@ isHighScoreCommand_impl this command = do
     javaCatchReturn $ do
         forM_ [((jlength (jget (this).hIGH_SCORE_COMMANDS)) - 1), ((jlength (jget (this).hIGH_SCORE_COMMANDS)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when (command == (jindex ((jget (this).hIGH_SCORE_COMMANDS)) (index))) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -117,7 +127,7 @@ getIndex_impl this command = do
     javaCatchReturn $ do
         forM_ [((jlength (jget (this).hIGH_SCORE_COMMANDS)) - 1), ((jlength (jget (this).hIGH_SCORE_COMMANDS)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when (command == (jindex ((jget (this).hIGH_SCORE_COMMANDS)) (index))) $ do
-                javaReturn (index)
+                javaReturn (index :: Int)
         javaThrow ((JavaException "Exception" "No Such Command"))
 
 

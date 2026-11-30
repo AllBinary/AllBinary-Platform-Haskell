@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScoresFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified HighScoresResultsListener -- same package or java.lang
 import qualified HighScoresHelperBaseInterface -- same package or java.lang
 import qualified GameInfo -- org.allbinary.game.GameInfo
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data HighScoresFactoryInterface = HighScoresFactoryInterface
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq HighScoresFactoryInterface where
 instance JavaObjectClass HighScoresFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoresFactoryInterface"
 
 fromHeader_ :: JavaHeader -> HighScoresFactoryInterface
 fromHeader_ header = HighScoresFactoryInterface header

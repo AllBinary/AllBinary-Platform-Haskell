@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CapitalEventHandlerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified CapitalEventHandler -- same package or java.lang
 import qualified Group -- org.allbinary.game.identification.Group
 
+default (Int, Int64, Double)
+
 data CapitalEventHandlerFactory = CapitalEventHandlerFactory
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq CapitalEventHandlerFactory where
 instance JavaObjectClass CapitalEventHandlerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.capital.event.CapitalEventHandlerFactory"
 
 capitalEventHandlerArray :: JavaArray (CapitalEventHandler.CapitalEventHandler)
 capitalEventHandlerArray = (jnewArray (10) javaNull)
@@ -93,8 +98,8 @@ staticInit_ = do
 
 getInstance :: Group.Group -> IO (CapitalEventHandler.CapitalEventHandler)
 getInstance groupInterface = do
-        let groupId = (Prelude.fromIntegral (jio (Group.getGroupId groupInterface)))
-        pure ((jindex CapitalEventHandlerFactory.capitalEventHandlerArray (groupId)))
+        groupId <- jpure ((Prelude.fromIntegral (jio (Group.getGroupId groupInterface)) :: Int))
+        jpure ((jindex CapitalEventHandlerFactory.capitalEventHandlerArray (groupId)))
 
 
 removeAll :: IO (())

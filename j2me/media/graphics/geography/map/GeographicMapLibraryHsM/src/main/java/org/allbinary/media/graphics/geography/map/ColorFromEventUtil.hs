@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorFromEventUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryGameCanvas -- org.allbinary.game.displayable.canvas.Al
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 
+default (Int, Int64, Double)
+
 data ColorFromEventUtil = ColorFromEventUtil
     { header_ :: JavaHeader
     , yELLOW :: IORef (BasicColor.BasicColor)
@@ -55,6 +59,13 @@ instance Eq ColorFromEventUtil where
 instance JavaObjectClass ColorFromEventUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.ColorFromEventUtil"
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "yELLOW" ColorFromEventUtil a where
+    jfieldOf object = object.yELLOW
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cOLOR_INT" ColorFromEventUtil a where
+    jfieldOf object = object.cOLOR_INT
 
 instance_ :: ColorFromEventUtil
 {-# NOINLINE instance_ #-}
@@ -95,7 +106,7 @@ init_ this = do
 
 getInstance :: IO (ColorFromEventUtil)
 getInstance = do
-        pure (ColorFromEventUtil.instance_)
+        jpure (ColorFromEventUtil.instance_)
 
 
 getForegroundColor :: (JavaObjectClass this_) => this_ -> AllBinaryGameCanvas.AllBinaryGameCanvas -> IO (BasicColor.BasicColor)
@@ -106,12 +117,12 @@ getForegroundColor_super object_ a1 = (getForegroundColor_impl (javaCast object_
 
 getForegroundColor_impl :: ColorFromEventUtil -> AllBinaryGameCanvas.AllBinaryGameCanvas -> IO (BasicColor.BasicColor)
 getForegroundColor_impl this gameCanvasInterface = do
-        color <- newIORef ((jget (this).yELLOW))
-        let geographicMapCompositeInterface = (javaCast (jio (AllBinaryGameCanvas.getLayerManager gameCanvasInterface)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        color <- newIORef =<< jpure ((jget (this).yELLOW))
+        geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvas.getLayerManager gameCanvasInterface)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         when (geographicMapInterface /= javaNull) $ do
             foregroundBasicColor <- (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)
             jset color (foregroundBasicColor)
-        pure ((jget color))
+        jpure ((jget color))
 
 

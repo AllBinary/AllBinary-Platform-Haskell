@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullPriorityRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PriorityRunnable
+
+default (Int, Int64, Double)
 
 -- implements PriorityRunnable
 data NullPriorityRunnable = NullPriorityRunnable
@@ -50,6 +54,7 @@ instance Eq NullPriorityRunnable where
 instance JavaObjectClass NullPriorityRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.NullPriorityRunnable"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,7 +97,7 @@ getPriority_super object_ = (getPriority_impl (javaCast object_ :: NullPriorityR
 
 getPriority_impl :: NullPriorityRunnable -> IO (Int)
 getPriority_impl this = do
-        pure (0)
+        jpure (0)
 
 
 isDone :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -103,7 +108,7 @@ isDone_super object_ = (isDone_impl (javaCast object_ :: NullPriorityRunnable))
 
 isDone_impl :: NullPriorityRunnable -> IO (Bool)
 isDone_impl this = do
-        pure (True)
+        jpure (True)
 
 
 reset :: (JavaObjectClass this_) => this_ -> IO (())

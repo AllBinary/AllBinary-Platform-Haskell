@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackStartPointUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo
 import qualified PathFindingNode -- org.allbinary.media.graphics.geography.pathfinding.PathFindingNode
 
+default (Int, Int64, Double)
+
 data RaceTrackStartPointUtil = RaceTrackStartPointUtil
     { header_ :: JavaHeader
     }
@@ -56,6 +60,7 @@ instance Eq RaceTrackStartPointUtil where
 instance JavaObjectClass RaceTrackStartPointUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackStartPointUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,8 +94,8 @@ init_ this = do
 get :: BasicGeographicMap.BasicGeographicMap -> PathFindingInfo.PathFindingInfo -> Int -> IO (GPoint.GPoint)
 get geographicMapInterface pathFindingInfo index = do
         list <- (PathFindingInfo.getStartPathFindingNodeList pathFindingInfo)
-        let startPathFindingNode = (javaCast (jio (BasicArrayList.get list index)) :: PathFindingNode.PathFindingNode)
-        let geographicMapCellPosition = (jget (startPathFindingNode).geographicMapCellPosition)
+        startPathFindingNode <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: PathFindingNode.PathFindingNode))
+        geographicMapCellPosition <- jpure ((jget (startPathFindingNode).geographicMapCellPosition))
         point <- (GeographicMapCellPosition.getPoint geographicMapCellPosition)
         (PointFactory.createXY ((jio (PointFactory.getInstance))) (jio (GPoint.getX point)) ((jio (GPoint.getY point)) + (jio (AllBinaryTiledLayer.getHalfCellHeight ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))))
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RepaintBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified NullRunnable -- org.allbinary.thread.NullRunnable
 
+default (Int, Int64, Double)
+
 data RepaintBehavior = RepaintBehavior
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,13 @@ instance Eq RepaintBehavior where
 instance JavaObjectClass RepaintBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.RepaintBehavior"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RepaintBehavior a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" RepaintBehavior a where
+    jfieldOf object = object.nAME
 
 instance_ :: RepaintBehavior
 {-# NOINLINE instance_ #-}
@@ -100,7 +111,7 @@ init_ this = do
 
 getInstance :: IO (RepaintBehavior)
 getInstance = do
-        pure (RepaintBehavior.instance_)
+        jpure (RepaintBehavior.instance_)
 
 
 repaint :: (JavaObjectClass this_) => this_ -> Canvas.Canvas -> IO (())

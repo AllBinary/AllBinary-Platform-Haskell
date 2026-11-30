@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module CollidableCompositeLayer (module CollidableCompositeLayer, module AllBinaryGameLayer) where
 
-import AllBinaryGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNullInstance, getNullInstance_super, getNullInstance_impl, getArtificialIntelligenceInterface, getArtificialIntelligenceInterface_super, getArtificialIntelligenceInterface_impl, getCollidableInferface, getCollidableInferface_super, getCollidableInferface_impl, setCollidableInferface, setCollidableInferface_super, setCollidableInferface_impl, implmentsCollidableInterface, implmentsCollidableInterface_super, implmentsCollidableInterface_impl, toStringAppend, toStringAppend_super, toStringAppend_impl, toString, toString_super, toString_impl, nULL_COLLIDABLE_COMPOSITE_LAYER, collidableInferface)
+import AllBinaryGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNullInstance, getNullInstance_super, getNullInstance_impl, getArtificialIntelligenceInterface, getArtificialIntelligenceInterface_super, getArtificialIntelligenceInterface_impl, getCollidableInferface, getCollidableInferface_super, getCollidableInferface_impl, setCollidableInferface, setCollidableInferface_super, setCollidableInferface_impl, implmentsCollidableInterface, implmentsCollidableInterface_super, implmentsCollidableInterface_impl, toStringAppend, toStringAppend_super, toStringAppend_impl, toString, toString_super, toString_impl, nULL_COLLIDABLE_COMPOSITE_LAYER, collidableInferface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified AllBinaryGameLayer
 
+default (Int, Int64, Double)
+
 -- implements CollidableInterfaceCompositeInterface
 data CollidableCompositeLayer = CollidableCompositeLayer
     { header_ :: JavaHeader
@@ -69,6 +73,13 @@ instance Eq CollidableCompositeLayer where
 instance JavaObjectClass CollidableCompositeLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.CollidableCompositeLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryGameLayer.AllBinaryGameLayer) a => JavaFieldOf.JFieldOf n CollidableCompositeLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CollidableBaseBehavior.CollidableBaseBehavior)) => JavaFieldOf.JFieldOf "collidableInferface" CollidableCompositeLayer a where
+    jfieldOf object = object.collidableInferface
 
 {-# NOINLINE nULL_COLLIDABLE_COMPOSITE_LAYER #-}
 nULL_COLLIDABLE_COMPOSITE_LAYER = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -100,7 +111,7 @@ getNullInstance = do
         when ((jget CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (RectangleFactory.sINGLETON) (ViewPositionBase.nULL_VIEW_POSITION) (javaCast (jio (CollidableNeverCollideBehaviorFactory.getInstance)))))
             jset CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER (assignedValue)
-        pure ((javaCast (jget CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER) :: CollidableCompositeLayer))
+        jpure ((javaCast (jget CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER) :: CollidableCompositeLayer))
 
 new_4 :: String -> Rectangle.Rectangle -> ViewPositionBase.ViewPositionBase -> CollidableBaseBehaviorFactory.CollidableBaseBehaviorFactory -> IO CollidableCompositeLayer
 new_4 name layerInfo viewPosition collidableBaseBehaviorFactory = do
@@ -126,7 +137,7 @@ getArtificialIntelligenceInterface_super object_ = (getArtificialIntelligenceInt
 
 getArtificialIntelligenceInterface_impl :: CollidableCompositeLayer -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
 getArtificialIntelligenceInterface_impl this = do
-        Control.Monad.void (ForcedLogUtil.log (jget ((jget (this).base.commonStrings)).nOT_IMPLEMENTED) this)
+        Control.Monad.void (ForcedLogUtil.log (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED) this)
         (fmap (\value_ -> javaCast value_ :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface) (ArtificialIntelligence.getInstance))
 
 
@@ -138,7 +149,7 @@ getCollidableInferface_super object_ = (getCollidableInferface_impl (javaCast ob
 
 getCollidableInferface_impl :: CollidableCompositeLayer -> IO (CollidableBaseBehavior.CollidableBaseBehavior)
 getCollidableInferface_impl this = do
-        pure ((jget (this).collidableInferface))
+        jpure ((jget (this).collidableInferface))
 
 
 setCollidableInferface :: (JavaObjectClass this_) => this_ -> CollidableBaseBehavior.CollidableBaseBehavior -> IO (())
@@ -161,7 +172,7 @@ implmentsCollidableInterface_super object_ = (implmentsCollidableInterface_impl 
 
 implmentsCollidableInterface_impl :: CollidableCompositeLayer -> IO (Bool)
 implmentsCollidableInterface_impl this = do
-        pure (True)
+        jpure (True)
 
 
 toStringAppend :: (JavaObjectClass this_) => this_ -> StringMaker.StringMaker -> IO (())

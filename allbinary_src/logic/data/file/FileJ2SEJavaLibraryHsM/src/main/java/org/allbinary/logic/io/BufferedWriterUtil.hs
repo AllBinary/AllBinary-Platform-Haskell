@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedWriterUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data BufferedWriterUtil = BufferedWriterUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -61,6 +65,19 @@ instance Eq BufferedWriterUtil where
 instance JavaObjectClass BufferedWriterUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.BufferedWriterUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BufferedWriterUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BufferedWriterUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonLabels.CommonLabels)) => JavaFieldOf.JFieldOf "commonLabels" BufferedWriterUtil a where
+    jfieldOf object = object.commonLabels
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOVING_OLD" BufferedWriterUtil a where
+    jfieldOf object = object.rEMOVING_OLD
 
 instance_ :: BufferedWriterUtil
 {-# NOINLINE instance_ #-}
@@ -107,7 +124,7 @@ init_ this = do
 
 getInstance :: IO (BufferedWriterUtil)
 getInstance = do
-        pure (BufferedWriterUtil.instance_)
+        jpure (BufferedWriterUtil.instance_)
 
 
 -- Java overloads of overwrite: calls the overload for the types of the arguments

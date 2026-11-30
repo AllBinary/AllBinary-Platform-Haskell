@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module GameInputMappingCanvas (module GameInputMappingCanvas, module GameCommandCanvas) where
 
-import GameCommandCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, close, close_super, close_impl, initCommands, initCommands_super, initCommands_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, addGameKey, addGameKey_super, addGameKey_impl, processInputMapping, processInputMapping_super, processInputMapping_impl, setSelectedAction, setSelectedAction_super, setSelectedAction_impl, gameActionCrud, gameActionCrud_super, gameActionCrud_impl, addNewMapping, addNewMapping_super, addNewMapping_impl, deleteCurrentMapping, deleteCurrentMapping_super, deleteCurrentMapping_impl, setDefault, setDefault_super, setDefault_impl, update, update_super, update_impl, paint, paint_super, paint_impl, paintable, nAME, dISPLAY, dEFAULT, helpPaintable, colorFillPaintable, inputMapping, nONE, abeClientInformation, selectedGameKey, selectedInput, inputFactory)
+import GameCommandCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, close, close_super, close_impl, initCommands, initCommands_super, initCommands_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, addGameKey, addGameKey_super, addGameKey_impl, processInputMapping, processInputMapping_super, processInputMapping_impl, setSelectedAction, setSelectedAction_super, setSelectedAction_impl, gameActionCrud, gameActionCrud_super, gameActionCrud_impl, addNewMapping, addNewMapping_super, addNewMapping_impl, deleteCurrentMapping, deleteCurrentMapping_super, deleteCurrentMapping_impl, setDefault, setDefault_super, setDefault_impl, update, update_super, update_impl, paint, paint_super, paint_impl, paintable, nAME, dISPLAY, dEFAULT, helpPaintable, colorFillPaintable, inputMapping, nONE, abeClientInformation, selectedGameKey, selectedInput, inputFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,12 @@ import qualified InputToGameKeyMapping -- same package or java.lang
 import qualified RepaintBehavior -- same package or java.lang
 import qualified ItemPaintable -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified GameCommandCanvas -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -62,6 +70,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified GameCommandCanvas
+
+default (Int, Int64, Double)
 
 -- implements InputMappingInterface
 data GameInputMappingCanvas = GameInputMappingCanvas
@@ -90,6 +100,37 @@ instance Eq GameInputMappingCanvas where
 instance JavaObjectClass GameInputMappingCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.GameInputMappingCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameCommandCanvas.GameCommandCanvas) a => JavaFieldOf.JFieldOf n GameInputMappingCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ProcessPaintable.ProcessPaintable)) => JavaFieldOf.JFieldOf "paintable" GameInputMappingCanvas a where
+    jfieldOf object = object.paintable
+
+instance (a ~ (InputMappingHelpPaintable.InputMappingHelpPaintable)) => JavaFieldOf.JFieldOf "helpPaintable" GameInputMappingCanvas a where
+    jfieldOf object = object.helpPaintable
+
+instance (a ~ (ColorFillBasePaintable.ColorFillBasePaintable)) => JavaFieldOf.JFieldOf "colorFillPaintable" GameInputMappingCanvas a where
+    jfieldOf object = object.colorFillPaintable
+
+instance (a ~ (PersistentInputMapping.PersistentInputMapping)) => JavaFieldOf.JFieldOf "inputMapping" GameInputMappingCanvas a where
+    jfieldOf object = object.inputMapping
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" GameInputMappingCanvas a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" GameInputMappingCanvas a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "selectedGameKey" GameInputMappingCanvas a where
+    jfieldOf object = object.selectedGameKey
+
+instance (a ~ (Input.Input)) => JavaFieldOf.JFieldOf "selectedInput" GameInputMappingCanvas a where
+    jfieldOf object = object.selectedInput
+
+instance (a ~ (InputFactory.InputFactory)) => JavaFieldOf.JFieldOf "inputFactory" GameInputMappingCanvas a where
+    jfieldOf object = object.inputFactory
 
 nAME :: String
 nAME = "GameInputMappingCanvas"
@@ -137,12 +178,7 @@ newRecord_ = do
 
 initFields_ :: GameInputMappingCanvas -> IO ()
 initFields_ this = do
-    jset this.paintable (javaNull)
-    jset this.helpPaintable (javaNull)
-    jset this.colorFillPaintable (javaNull)
-    jset this.inputMapping (javaNull)
     jset this.nONE ((jget ((jio (GameKeyFactory.getInstance))).nONE))
-    jset this.abeClientInformation (javaNull)
     jset this.selectedGameKey ((jget (this).nONE))
     jset this.selectedInput ((javaCast (jget (this).nONE) :: Input.Input))
     jset this.inputFactory =<< (InputFactory.getInstance)
@@ -159,7 +195,7 @@ init_4 this abeClientInformation commandListener allBinaryGameLayerManager helpP
         GameCommandCanvas.init_4 this.base (commandListener) (GameInputMappingCanvas.nAME) (jio (AllBinaryGameLayerManager.getBackgroundBasicColor allBinaryGameLayerManager)) (jio (AllBinaryGameLayerManager.getForegroundBasicColor allBinaryGameLayerManager))
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.commonStrings)).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         when (helpPaintable == javaNull) $ do
             javaThrow ((JavaException "Exception" "Help Paintable Exception"))
         jset (this).abeClientInformation (abeClientInformation)
@@ -168,7 +204,7 @@ init_4 this abeClientInformation commandListener allBinaryGameLayerManager helpP
         jset (this).inputMapping (assignedValue)
         assignedValue <- (ProcessPaintable.new_)
         jset (this).paintable (assignedValue)
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: ColorFillBasePaintable.ColorFillBasePaintable) (ColorFillPaintableFactory.getInstance_2 ((jio (ColorFillPaintableFactory.getInstance))) (jio (AllBinaryGameLayerManager.getBackgroundBasicColor allBinaryGameLayerManager)) False))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: ColorFillBasePaintable.ColorFillBasePaintable) (ColorFillPaintableFactory.getInstance_j2 ((jio (ColorFillPaintableFactory.getInstance_j0))) (jio (AllBinaryGameLayerManager.getBackgroundBasicColor allBinaryGameLayerManager)) False))
         jset (this).colorFillPaintable (assignedValue)
         pure ()
 
@@ -263,11 +299,11 @@ addGameKey_super object_ a1 a2 = (addGameKey_impl (javaCast object_ :: GameInput
 
 addGameKey_impl :: GameInputMappingCanvas -> Int -> Bool -> IO (())
 addGameKey_impl this keyCode repeated = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) "Key Event Error" this (jget ((jget (this).base.gameInputStrings)).aDD_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Key Event Error" this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).aDD_KEY_EVENT) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Raw Device Key Code: "))) (Numeric.showHex keyCode "")))))) this (jget ((jget (this).base.gameInputStrings)).aDD_KEY_EVENT))
-            gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).base.inputToGameKeyMapping)) (javaCast this) keyCode)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Raw Device Key Code: "))) (Numeric.showHex keyCode "")))))) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).aDD_KEY_EVENT))
+            gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (JavaFieldOf.jfieldOf @"inputToGameKeyMapping" (this)))) (javaCast this) keyCode)
             input <- (InputFactory.getInstanceById ((jget (this).inputFactory)) keyCode)
             Control.Monad.void (GameInputMappingCanvas.processInputMapping this gameKey input)
         pure ()
@@ -284,10 +320,10 @@ processInputMapping_impl :: GameInputMappingCanvas -> GameKey.GameKey -> Input.I
 processInputMapping_impl this gameKey input = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "Start Passed GameKey: ")
-        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) gameKey)))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) gameKey)))
         Control.Monad.void (StringMaker.append stringBuffer " Input: ")
-        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) input)))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.base.commonStrings)).pROCESS))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) input)))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pROCESS))
         if ((jget (this).selectedGameKey) /= (jget (this).nONE)) then do
             Control.Monad.void (GameInputMappingCanvas.gameActionCrud this gameKey input)
         else do
@@ -303,11 +339,11 @@ setSelectedAction_super object_ a1 = (setSelectedAction_impl (javaCast object_ :
 
 setSelectedAction_impl :: GameInputMappingCanvas -> GameKey.GameKey -> IO (())
 setSelectedAction_impl this gameKey = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Selected GameKey: "))) (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) gameKey))))))) this "setSelectedAction")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Selected GameKey: "))) (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) gameKey))))))) this "setSelectedAction")
         jset (this).selectedGameKey (gameKey)
         jset (this).selectedInput ((javaCast (jget (this).nONE) :: Input.Input))
         Control.Monad.void (InputMappingHelpPaintable.update ((jget (this).helpPaintable)) (jget (this).selectedGameKey) (jget (this).selectedInput))
-        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (this).base.repaintBehavior)) (javaCast this))
+        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (JavaFieldOf.jfieldOf @"repaintBehavior" (this)))) (javaCast this))
         pure ()
 
 
@@ -322,18 +358,18 @@ gameActionCrud_impl :: GameInputMappingCanvas -> GameKey.GameKey -> Input.Input 
 gameActionCrud_impl this gameKey input = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "Start GameKey: ")
-        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) (jget (this).selectedGameKey))))
+        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) (jget (this).selectedGameKey))))
         Control.Monad.void (StringMaker.append stringBuffer " Input: ")
-        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) (jget (this).selectedInput))))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "gameActionCrud")
+        Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) (jget (this).selectedInput))))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this "gameActionCrud")
         if ((jtoObject (jget (this).selectedInput)) == (jtoObject (jget (this).nONE))) then do
             list <- (InputToGameKeyMapping.getMappedInput ((jio (PersistentInputMapping.getInputMapping ((jget (this).inputMapping))))) (javaCast (jget (this).selectedGameKey)))
             isInputAlreadyMappedToSelectedAction <- (BasicArrayList.contains list input)
             if isInputAlreadyMappedToSelectedAction then do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Already Mapped Input: "))) (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) input))))))) this "gameActionCrud")
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Already Mapped Input: "))) (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) input))))))) this "gameActionCrud")
                 jset (this).selectedInput (input)
                 Control.Monad.void (InputMappingHelpPaintable.update ((jget (this).helpPaintable)) (jget (this).selectedGameKey) (jget (this).selectedInput))
-                Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (this).base.repaintBehavior)) (javaCast this))
+                Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (JavaFieldOf.jfieldOf @"repaintBehavior" (this)))) (javaCast this))
             else do
                 Control.Monad.void (GameInputMappingCanvas.addNewMapping this gameKey input)
         else if (jio (PersistentInputMapping.isDelete ((jget (this).inputMapping)) input)) then do
@@ -352,21 +388,21 @@ addNewMapping_super object_ a1 a2 = (addNewMapping_impl (javaCast object_ :: Gam
 
 addNewMapping_impl :: GameInputMappingCanvas -> GameKey.GameKey -> Input.Input -> IO (())
 addNewMapping_impl this gameKey input = do
-        let mETHOD_NAME = "addNewMapping"
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this mETHOD_NAME)
+        mETHOD_NAME <- jpure ("addNewMapping")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this mETHOD_NAME)
         isInputAlreadyMapped <- (InputToGameKeyMapping.isMapped ((jio (PersistentInputMapping.getInputMapping ((jget (this).inputMapping))))) input)
         if ((Prelude.not isInputAlreadyMapped) && (Prelude.not (jio (PersistentInputMapping.isSystemInput ((jget (this).inputMapping)) input)))) then do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Add Key Mapping : GameKey: ")
-            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) (jget (this).selectedGameKey))))
+            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) (jget (this).selectedGameKey))))
             Control.Monad.void (StringMaker.append stringBuffer " Input: ")
-            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) (jget (this).selectedInput))))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
+            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) (jget (this).selectedInput))))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
             Control.Monad.void (InputToGameKeyMapping.add ((jio (PersistentInputMapping.getInputMapping ((jget (this).inputMapping))))) (javaCast (jget (this).selectedGameKey)) input)
             jset (this).selectedInput (input)
             Control.Monad.void (GameInputMappingCanvas.update this)
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to" this mETHOD_NAME)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to" this mETHOD_NAME)
             Control.Monad.void (GameInputMappingCanvas.setSelectedAction this gameKey)
         pure ()
 
@@ -380,21 +416,21 @@ deleteCurrentMapping_super object_ = (deleteCurrentMapping_impl (javaCast object
 
 deleteCurrentMapping_impl :: GameInputMappingCanvas -> IO (())
 deleteCurrentMapping_impl this = do
-        let mETHOD_NAME = "deleteCurrentMapping"
+        mETHOD_NAME <- jpure ("deleteCurrentMapping")
         list <- (InputToGameKeyMapping.getMappedInput ((jio (PersistentInputMapping.getInputMapping ((jget (this).inputMapping))))) (javaCast (jget (this).selectedGameKey)))
         if ((jio (BasicArrayList.size list)) > 1) then do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Start GameKey: ")
             Control.Monad.void (StringMaker.append stringBuffer "Remove Key Mapping: GameKey: ")
-            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) (jget (this).selectedGameKey))))
+            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) (jget (this).selectedGameKey))))
             Control.Monad.void (StringMaker.append stringBuffer " Input: ")
-            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) (jget (this).selectedInput))))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
+            Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) (jget (this).selectedInput))))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
             Control.Monad.void (InputToGameKeyMapping.remove ((jio (PersistentInputMapping.getInputMapping ((jget (this).inputMapping))))) (javaCast (jget (this).selectedGameKey)) (jget (this).selectedInput))
             jset (this).selectedInput ((javaCast (jget (this).nONE) :: Input.Input))
             Control.Monad.void (GameInputMappingCanvas.update this)
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Can't Remove Last Key Mapping" this mETHOD_NAME)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Can't Remove Last Key Mapping" this mETHOD_NAME)
         pure ()
 
 
@@ -409,7 +445,7 @@ setDefault_impl :: GameInputMappingCanvas -> IO (())
 setDefault_impl this = do
         Control.Monad.void (PersistentInputMapping.setDefault ((jget (this).inputMapping)) (jget (this).abeClientInformation))
         Control.Monad.void (InputMappingHelpPaintable.update ((jget (this).helpPaintable)) (jget (this).nONE) (javaCast (jget (this).nONE)))
-        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (this).base.repaintBehavior)) (javaCast this))
+        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (JavaFieldOf.jfieldOf @"repaintBehavior" (this)))) (javaCast this))
         pure ()
 
 
@@ -424,7 +460,7 @@ update_impl :: GameInputMappingCanvas -> IO (())
 update_impl this = do
         Control.Monad.void (PersistentInputMapping.update ((jget (this).inputMapping)) (jget (this).abeClientInformation))
         Control.Monad.void (InputMappingHelpPaintable.update ((jget (this).helpPaintable)) (jget (this).selectedGameKey) (jget (this).selectedInput))
-        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (this).base.repaintBehavior)) (javaCast this))
+        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (JavaFieldOf.jfieldOf @"repaintBehavior" (this)))) (javaCast this))
         pure ()
 
 

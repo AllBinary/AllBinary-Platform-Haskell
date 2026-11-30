@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.android.api5
 module ActivityFractureUtilAPI5 (module ActivityFractureUtilAPI5, module ActivityFractureUtilAPI1) where
 
-import ActivityFractureUtilAPI1 hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, isTouch, isTouch_super, isTouch_impl, isMultiTouch, isMultiTouch_super, isMultiTouch_impl, isMultiTouchDistinct, isMultiTouchDistinct_super, isMultiTouchDistinct_impl, isFeature, isFeature_super, isFeature_impl, instance5, fEATURE_TOUCHSCREEN_MULTITOUCH, fEATURE_TOUCHSCREEN, fEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT)
+import ActivityFractureUtilAPI1 hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, isTouch, isTouch_super, isTouch_impl, isMultiTouch, isMultiTouch_super, isMultiTouch_impl, isMultiTouchDistinct, isMultiTouchDistinct_super, isMultiTouchDistinct_impl, isFeature, isFeature_super, isFeature_impl, instance5, fEATURE_TOUCHSCREEN_MULTITOUCH, fEATURE_TOUCHSCREEN, fEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified ActivityFractureUtilAPI1 -- org.allbinary.android.api1.ActivityFractureUtilAPI1
 import qualified TouchScreenFactory -- org.allbinary.input.motion.button.TouchScreenFactory
 
+default (Int, Int64, Double)
+
 data ActivityFractureUtilAPI5 = ActivityFractureUtilAPI5
     { header_ :: JavaHeader
     , base :: ActivityFractureUtilAPI1.ActivityFractureUtilAPI1
@@ -59,6 +63,19 @@ instance Eq ActivityFractureUtilAPI5 where
 instance JavaObjectClass ActivityFractureUtilAPI5 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.api5.ActivityFractureUtilAPI5"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ActivityFractureUtilAPI1.ActivityFractureUtilAPI1) a => JavaFieldOf.JFieldOf n ActivityFractureUtilAPI5 a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fEATURE_TOUCHSCREEN_MULTITOUCH" ActivityFractureUtilAPI5 a where
+    jfieldOf object = object.fEATURE_TOUCHSCREEN_MULTITOUCH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fEATURE_TOUCHSCREEN" ActivityFractureUtilAPI5 a where
+    jfieldOf object = object.fEATURE_TOUCHSCREEN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT" ActivityFractureUtilAPI5 a where
+    jfieldOf object = object.fEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT
 
 instance5 :: ActivityFractureUtilAPI5
 {-# NOINLINE instance5 #-}
@@ -101,7 +118,7 @@ init_ this = do
 
 getInstance :: IO (ActivityFractureUtilAPI5)
 getInstance = do
-        pure (ActivityFractureUtilAPI5.instance5)
+        jpure (ActivityFractureUtilAPI5.instance5)
 
 
 process :: (JavaObjectClass this_) => this_ -> Activity.Activity -> IO (())

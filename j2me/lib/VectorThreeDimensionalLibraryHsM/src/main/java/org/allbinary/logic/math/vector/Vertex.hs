@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Vertex where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified BasicDecimal -- org.allbinary.logic.math.BasicDecimal
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified PositionStrings -- org.allbinary.math.PositionStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data Vertex = Vertex
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq Vertex where
 instance JavaObjectClass Vertex where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.vector.Vertex"
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "x" Vertex a where
+    jfieldOf object = object.x
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "y" Vertex a where
+    jfieldOf object = object.y
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "z" Vertex a where
+    jfieldOf object = object.z
 
 newRecord_ :: IO Vertex
 newRecord_ = do
@@ -69,9 +83,9 @@ newRecord_ = do
 
 initFields_ :: Vertex -> IO ()
 initFields_ this = do
-    jset this.x =<< (BasicDecimal.new_1 0)
-    jset this.y =<< (BasicDecimal.new_1 0)
-    jset this.z =<< (BasicDecimal.new_1 0)
+    jset this.x =<< (BasicDecimal.new_1 (0 :: Int64))
+    jset this.y =<< (BasicDecimal.new_1 (0 :: Int64))
+    jset this.z =<< (BasicDecimal.new_1 (0 :: Int64))
     pure ()
 
 new_ :: IO Vertex

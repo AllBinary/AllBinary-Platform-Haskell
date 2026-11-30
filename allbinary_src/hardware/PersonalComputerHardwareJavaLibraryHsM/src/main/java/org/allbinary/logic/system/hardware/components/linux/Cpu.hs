@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Cpu where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 -- implements CpuInterface
 -- implements HardwareComponentInterface
 data Cpu = Cpu
@@ -72,6 +76,19 @@ instance Eq Cpu where
 instance JavaObjectClass Cpu where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.components.linux.Cpu"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Cpu a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" Cpu a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cPUFILE" Cpu a where
+    jfieldOf object = object.cPUFILE
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "cpuHashMap" Cpu a where
+    jfieldOf object = object.cpuHashMap
 
 newRecord_ :: IO Cpu
 newRecord_ = do
@@ -84,8 +101,8 @@ newRecord_ = do
     jregisterLevel header_ this
     CpuInterface.registerInterface_ header_
     HardwareComponentInterface.registerInterface_ header_
-    jregisterMethod header_ "init" (\() -> init_impl this)
-    jregisterMethod header_ "init_2" (\() -> init_2_impl this)
+    jregisterMethod header_ "init_Method" (\() -> init_Method_j1_impl this)
+    jregisterMethod header_ "init_Method_2" (\() -> init_Method_j2_impl this)
     jregisterMethod header_ "getProcessor" (\() -> getProcessor_impl this)
     jregisterMethod header_ "getVendorId" (\() -> getVendorId_impl this)
     jregisterMethod header_ "getCpuFamily" (\() -> getCpuFamily_impl this)
@@ -104,7 +121,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.cPUFILE ("/proc/cpuinfo")
-    jset this.cpuHashMap (javaNull)
     pure ()
 
 new_1 :: String -> IO Cpu
@@ -116,7 +132,7 @@ new_1 filePath = do
 init_1 :: Cpu -> String -> IO ()
 init_1 this filePath = do
         initFields_ this
-        Control.Monad.void (Cpu.init this filePath)
+        Control.Monad.void (Cpu.init_Method_j1 this filePath)
         pure ()
 
 new_ :: IO Cpu
@@ -128,40 +144,40 @@ new_ = do
 init_ :: Cpu -> IO ()
 init_ this = do
         initFields_ this
-        Control.Monad.void (Cpu.init this (jget (this).cPUFILE))
+        Control.Monad.void (Cpu.init_Method_j1 this (jget (this).cPUFILE))
         pure ()
 
 
 -- throws Exception
-init :: (JavaObjectClass this_) => this_ -> String -> IO (())
-init object_ a1 = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: Cpu))) () a1
+init_Method_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (())
+init_Method_j1 object_ a1 = jmethod object_ "init_Method" (\() -> (init_Method_j1_impl (javaCast object_ :: Cpu))) () a1
 
-init_super :: (JavaObjectClass this_) => this_ -> String -> IO (())
-init_super object_ a1 = (init_impl (javaCast object_ :: Cpu)) a1
+init_Method_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (())
+init_Method_j1_super object_ a1 = (init_Method_j1_impl (javaCast object_ :: Cpu)) a1
 
-init_impl :: Cpu -> String -> IO (())
-init_impl this filePath = do
-        let lineNumberReader = javaNull
-        handle (\(e :: JavaException) -> do
+init_Method_j1_impl :: Cpu -> String -> IO (())
+init_Method_j1_impl this filePath = do
+        lineNumberReader <- jpure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oS))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Cpu Data: "))) (jio (Cpu.toString this))))))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             javaThrow (e)
             ) $ do
-            Control.Monad.void (Cpu.init_2 this lineNumberReader filePath)
+            Control.Monad.void (Cpu.init_Method_j2 this lineNumberReader filePath)
         pure ()
 
 
 -- throws Exception
-init_2 :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
-init_2 object_ a1 a2 = jmethod object_ "init_2" (\() -> (init_2_impl (javaCast object_ :: Cpu))) () a1 a2
+init_Method_j2 :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
+init_Method_j2 object_ a1 a2 = jmethod object_ "init_Method_2" (\() -> (init_Method_j2_impl (javaCast object_ :: Cpu))) () a1 a2
 
-init_2_super :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
-init_2_super object_ a1 a2 = (init_2_impl (javaCast object_ :: Cpu)) a1 a2
+init_Method_j2_super :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
+init_Method_j2_super object_ a1 a2 = (init_Method_j2_impl (javaCast object_ :: Cpu)) a1 a2
 
-init_2_impl :: Cpu -> LineNumberReader.LineNumberReader -> String -> IO (())
-init_2_impl this lineNumberReader filePath = do
+init_Method_j2_impl :: Cpu -> LineNumberReader.LineNumberReader -> String -> IO (())
+init_Method_j2_impl this lineNumberReader filePath = do
         lineNumberReader <- newIORef lineNumberReader
-        flip finally (do
+        flip Control.Exception.finally (do
             when ((jget lineNumberReader) /= javaNull) $ do
                 Control.Monad.void (LineNumberReader.close ((jget lineNumberReader)))
             ) $ do
@@ -171,21 +187,21 @@ init_2_impl this lineNumberReader filePath = do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             jset (this).cpuHashMap (assignedValue)
             when ((jget lineNumberReader) == javaNull) $ do
-                fileVector <- (SubDirectory.search ((jio (SubDirectory.getInstance))) filePath (jio (AbFile.createAbFile (jget ((jio (FilePathData.getInstance))).pATH_START))))
+                fileVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jio (SubDirectory.getInstance))) filePath (jio (AbFile.createAbFile (jget ((jio (FilePathData.getInstance))).pATH_START)))))
                 when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oS))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Cpu File BasicArrayList Size: "))) (jio (BasicArrayList.size fileVector))))))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
                 when (Prelude.not (jio (BasicArrayList.isEmpty fileVector))) $ do
-                    let file = (javaCast (jio (BasicArrayList.get fileVector 0)) :: AbFile.AbFile)
+                    file <- jpure ((javaCast (jio (BasicArrayList.get fileVector 0)) :: AbFile.AbFile))
                     assignedValue <- (LineNumberReader.new_1 (jio (FileReader.new_1 (jio (AbFile.getPath file)))))
                     jset lineNumberReader (assignedValue)
             when ((jget lineNumberReader) /= javaNull) $ do
                 nextLine <- newIORef =<< (LineNumberReader.readLine ((jget lineNumberReader)))
-                fix $ \loop -> when (((jget lineNumberReader) /= javaNull) && ((jget nextLine) /= javaNull)) $ javaIteration (loop) $ do
-                    let index = (jstringIndexOf (jget nextLine) ':' 0)
+                fix $ \loop -> pure () >>= \() -> when ((jget nextLine) /= javaNull) $ javaIteration (loop) $ do
+                    index <- jpure ((jstringIndexOf (jget nextLine) ':' 0))
                     when (index >= 0) $ do
-                        let key = (Prelude.take ((index) - (0)) (Prelude.drop (0) (jget nextLine)))
-                        let valueIndex = (index + 1)
-                        let value = (Prelude.take (((Prelude.length (jget nextLine))) - (valueIndex)) (Prelude.drop (valueIndex) (jget nextLine)))
+                        key <- jpure ((Prelude.take ((index) - (0)) (Prelude.drop (0) (jget nextLine))))
+                        valueIndex <- jpure ((index + 1))
+                        value <- jpure ((Prelude.take (((Prelude.length (jget nextLine))) - (valueIndex)) (Prelude.drop (valueIndex) (jget nextLine))))
                         when ((jstringIndexOf key (jio (CpuInfo.toString CpuInfo.pROCESSOR)) 0) >= 0) $ do
                             Control.Monad.void (HashMap.put ((jget (this).cpuHashMap)) (CpuInfo.pROCESSOR) value)
                         when ((jstringIndexOf key (jio (CpuInfo.toString CpuInfo.vENDORID)) 0) >= 0) $ do
@@ -206,6 +222,14 @@ init_2_impl this lineNumberReader filePath = do
                     jset nextLine (assignedValue)
         pure ()
 
+-- The Java overloads of init_Method by their parameter count
+class JArity_Cpu_init_Method f_ where
+    init_Method :: f_
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (())) => JArity_Cpu_init_Method (this_ -> a1 -> IO r_) where
+    init_Method = init_Method_j1
+instance (JavaObjectClass this_, a1 ~ (LineNumberReader.LineNumberReader), a2 ~ (String), r_ ~ (())) => JArity_Cpu_init_Method (this_ -> a1 -> a2 -> IO r_) where
+    init_Method = init_Method_j2
+
 
 getProcessor :: (JavaObjectClass this_) => this_ -> IO (String)
 getProcessor object_ = jmethod object_ "getProcessor" (\() -> (getProcessor_impl (javaCast object_ :: Cpu))) ()
@@ -215,7 +239,7 @@ getProcessor_super object_ = (getProcessor_impl (javaCast object_ :: Cpu))
 
 getProcessor_impl :: Cpu -> IO (String)
 getProcessor_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.pROCESSOR))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.pROCESSOR))) :: String))
 
 
 getVendorId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -226,7 +250,7 @@ getVendorId_super object_ = (getVendorId_impl (javaCast object_ :: Cpu))
 
 getVendorId_impl :: Cpu -> IO (String)
 getVendorId_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.vENDORID))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.vENDORID))) :: String))
 
 
 getCpuFamily :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -237,7 +261,7 @@ getCpuFamily_super object_ = (getCpuFamily_impl (javaCast object_ :: Cpu))
 
 getCpuFamily_impl :: Cpu -> IO (String)
 getCpuFamily_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.cPUFAMILY))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.cPUFAMILY))) :: String))
 
 
 getModel :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -248,7 +272,7 @@ getModel_super object_ = (getModel_impl (javaCast object_ :: Cpu))
 
 getModel_impl :: Cpu -> IO (String)
 getModel_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.mODEL))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.mODEL))) :: String))
 
 
 getModelName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -259,7 +283,7 @@ getModelName_super object_ = (getModelName_impl (javaCast object_ :: Cpu))
 
 getModelName_impl :: Cpu -> IO (String)
 getModelName_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.mODELNAME))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.mODELNAME))) :: String))
 
 
 getStepping :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -270,7 +294,7 @@ getStepping_super object_ = (getStepping_impl (javaCast object_ :: Cpu))
 
 getStepping_impl :: Cpu -> IO (String)
 getStepping_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.sTEPPING))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.sTEPPING))) :: String))
 
 
 getCpuSpeed :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -281,7 +305,7 @@ getCpuSpeed_super object_ = (getCpuSpeed_impl (javaCast object_ :: Cpu))
 
 getCpuSpeed_impl :: Cpu -> IO (String)
 getCpuSpeed_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.cPUMHZ))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.cPUMHZ))) :: String))
 
 
 getCacheSize :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -292,7 +316,7 @@ getCacheSize_super object_ = (getCacheSize_impl (javaCast object_ :: Cpu))
 
 getCacheSize_impl :: Cpu -> IO (String)
 getCacheSize_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.cACHESIZE))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).cpuHashMap)) (CpuInfo.cACHESIZE))) :: String))
 
 
 -- Java overloads of compareTo: calls the overload for the types of the arguments
@@ -310,7 +334,7 @@ compareTo_overload1_super object_ a1 = (compareTo_overload1_impl (javaCast objec
 
 compareTo_overload1_impl :: Cpu -> CpuInterface.CpuInterface -> IO (Bool)
 compareTo_overload1_impl this cpuInterface = do
-        pure (True)
+        jpure (True)
 
 
 compareTo_overload2 :: (JavaObjectClass this_) => this_ -> HardwareComponentInterface.HardwareComponentInterface -> IO (Bool)
@@ -321,7 +345,7 @@ compareTo_overload2_super object_ a1 = (compareTo_overload2_impl (javaCast objec
 
 compareTo_overload2_impl :: Cpu -> HardwareComponentInterface.HardwareComponentInterface -> IO (Bool)
 compareTo_overload2_impl this componentInterface = do
-        pure (True)
+        jpure (True)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

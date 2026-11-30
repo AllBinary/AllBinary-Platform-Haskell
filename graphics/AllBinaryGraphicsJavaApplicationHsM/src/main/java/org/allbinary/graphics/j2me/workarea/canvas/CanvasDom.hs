@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CanvasDom where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,7 +36,6 @@ import qualified GHC.Float
 import qualified IntegerDimension -- same package or java.lang
 import qualified Grid -- same package or java.lang
 import qualified CanvasJPanel -- same package or java.lang
-import qualified Document -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified Set -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
@@ -50,6 +51,9 @@ import qualified LinesGraphicItem -- org.allbinary.graphics.j2me.workarea.tools.
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified Node -- org.w3c.dom.Node
+import qualified Document -- org.w3c.dom.Document
+
+default (Int, Int64, Double)
 
 data CanvasDom = CanvasDom
     { header_ :: JavaHeader
@@ -72,6 +76,22 @@ instance Eq CanvasDom where
 instance JavaObjectClass CanvasDom where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.canvas.CanvasDom"
+
+instance (a ~ (GraphicsStrings.GraphicsStrings)) => JavaFieldOf.JFieldOf "graphicsStrings" CanvasDom a where
+    jfieldOf object = object.graphicsStrings
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "graphicItemHashMap" CanvasDom a where
+    jfieldOf object = object.graphicItemHashMap
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "angle" CanvasDom a where
+    jfieldOf object = object.angle
+
+instance (a ~ (IntegerDimension.IntegerDimension)) => JavaFieldOf.JFieldOf "dimension" CanvasDom a where
+    jfieldOf object = object.dimension
+
+instance (a ~ (Grid.Grid)) => JavaFieldOf.JFieldOf "grid" CanvasDom a where
+    jfieldOf object = object.grid
 
 fRAME :: String
 fRAME = "frame"
@@ -137,10 +157,6 @@ newRecord_ = do
 initFields_ :: CanvasDom -> IO ()
 initFields_ this = do
     jset this.graphicsStrings =<< (GraphicsStrings.getInstance)
-    jset this.graphicItemHashMap (javaNull)
-    jset this.angle (0.0)
-    jset this.dimension (javaNull)
-    jset this.grid (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -176,39 +192,39 @@ init_1_overload1 this canvasNode = do
         if ((Prelude.fromEnum (Prelude.compare name (CanvasDom.fRAME)) - 1) == 0) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             jset (this).graphicItemHashMap (assignedValue)
-            angleNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) rOTATE (jio (Node.getChildNodes canvasNode)))
+            angleNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) rOTATE (jio (Node.getChildNodes canvasNode))))
             angleTextNode <- (Node.getFirstChild angleNode)
-            let angle = (jio (Node.getNodeValue angleTextNode))
-            Control.Monad.void (CanvasDom.setAngle this angle)
-            sizeNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) sIZE (jio (Node.getChildNodes canvasNode)))
-            xNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) x (jio (Node.getChildNodes sizeNode)))
+            angle <- jpure ((jio (Node.getNodeValue angleTextNode)))
+            Control.Monad.void (CanvasDom.setAngle this (angle))
+            sizeNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) sIZE (jio (Node.getChildNodes canvasNode))))
+            xNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) x (jio (Node.getChildNodes sizeNode))))
             xTextNode <- (Node.getFirstChild xNode)
-            let x = (Prelude.fromIntegral ((jio (Node.getNodeValue xTextNode))) :: Int)
-            yNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) y (jio (Node.getChildNodes sizeNode)))
+            x_Local <- jpure ((Prelude.fromIntegral ((jio (Node.getNodeValue xTextNode))) :: Int))
+            yNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) y (jio (Node.getChildNodes sizeNode))))
             yTextNode <- (Node.getFirstChild yNode)
-            let y = (Prelude.fromIntegral ((jio (Node.getNodeValue yTextNode))) :: Int)
-            Control.Monad.void (CanvasDom.setWorkArea this x y)
-            zoomNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) zOOM (jio (Node.getChildNodes canvasNode)))
+            y_Local <- jpure ((Prelude.fromIntegral ((jio (Node.getNodeValue yTextNode))) :: Int))
+            Control.Monad.void (CanvasDom.setWorkArea this x_Local y_Local)
+            zoomNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) zOOM (jio (Node.getChildNodes canvasNode))))
             zoomTextNode <- (Node.getFirstChild zoomNode)
             Control.Monad.void (Grid.setZoom ((jget (this).grid)) (Prelude.fromIntegral ((jio (Node.getNodeValue zoomTextNode))) :: Int))
-            gridNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) gRID (jio (Node.getChildNodes canvasNode)))
-            gridSizeNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) sIZE (jio (Node.getChildNodes gridNode)))
-            gridXNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) x (jio (Node.getChildNodes gridSizeNode)))
+            gridNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) gRID (jio (Node.getChildNodes canvasNode))))
+            gridSizeNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) sIZE (jio (Node.getChildNodes gridNode))))
+            gridXNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) x (jio (Node.getChildNodes gridSizeNode))))
             gridXTextNode <- (Node.getFirstChild gridXNode)
-            let gridX = (Prelude.fromIntegral ((jio (Node.getNodeValue gridXTextNode))) :: Int)
-            gridYNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) y (jio (Node.getChildNodes gridSizeNode)))
+            gridX <- jpure ((Prelude.fromIntegral ((jio (Node.getNodeValue gridXTextNode))) :: Int))
+            gridYNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) y (jio (Node.getChildNodes gridSizeNode))))
             gridYTextNode <- (Node.getFirstChild gridYNode)
-            let gridY = (Prelude.fromIntegral ((jio (Node.getNodeValue gridYTextNode))) :: Int)
+            gridY <- jpure ((Prelude.fromIntegral ((jio (Node.getNodeValue gridYTextNode))) :: Int))
             Control.Monad.void (CanvasDom.setGrid this gridX gridY)
-            enableNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) eNABLED (jio (Node.getChildNodes gridNode)))
+            enableNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) eNABLED (jio (Node.getChildNodes gridNode))))
             enableTextNode <- (Node.getFirstChild enableNode)
             Control.Monad.void (Grid.showGrid ((jget (this).grid)) (jio (Node.getNodeValue enableTextNode)))
-            possibleNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) pOSSIBLE (jio (Node.getChildNodes gridNode)))
+            possibleNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) pOSSIBLE (jio (Node.getChildNodes gridNode))))
             possibleTextNode <- (Node.getFirstChild possibleNode)
             jset ((jget (this).grid)).isGridPossible ((jio (Node.getNodeValue possibleTextNode)))
             graphicItemNodeList <- (DomHelper.getChildrenWithoutTextNodes ((jio (DomHelper.getInstance))) gRAPHICITEMS (jio (Node.getChildNodes canvasNode)))
             when (graphicItemNodeList /= javaNull) $ do
-                assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (GraphicItemFactory.getInstance_1 ((jio (GraphicItemFactory.getInstance))) graphicItemNodeList))
+                assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (GraphicItemFactory.getInstance_j1 ((jio (GraphicItemFactory.getInstance_j0))) graphicItemNodeList)))
                 jset (this).graphicItemHashMap (assignedValue)
         else do
             javaThrow ((JavaException "Exception" ("Frame Element Not Found but Found: " ++ name)))
@@ -244,7 +260,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: CanvasDom))
 
 getAngle_impl :: CanvasDom -> IO (Double)
 getAngle_impl this = do
-        pure ((jget (this).angle))
+        jpure ((jget (this).angle))
 
 
 getGraphicItemHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -255,7 +271,7 @@ getGraphicItemHashMap_super object_ = (getGraphicItemHashMap_impl (javaCast obje
 
 getGraphicItemHashMap_impl :: CanvasDom -> IO (HashMap.HashMap)
 getGraphicItemHashMap_impl this = do
-        pure ((jget (this).graphicItemHashMap))
+        jpure ((jget (this).graphicItemHashMap))
 
 
 setAngle :: (JavaObjectClass this_) => this_ -> Double -> IO (())
@@ -278,8 +294,8 @@ setWorkArea_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
 setWorkArea_super object_ a1 a2 = (setWorkArea_impl (javaCast object_ :: CanvasDom)) a1 a2
 
 setWorkArea_impl :: CanvasDom -> Int -> Int -> IO (())
-setWorkArea_impl this x y = do
-        Control.Monad.void (CanvasDom.setDimension this (jio (IntegerDimension.new_2 x y)))
+setWorkArea_impl this x_Local y_Local = do
+        Control.Monad.void (CanvasDom.setDimension this (jio (IntegerDimension.new_2 x_Local y_Local)))
         pure ()
 
 
@@ -306,16 +322,16 @@ getPointNode_super object_ a1 a2 = (getPointNode_impl (javaCast object_ :: Canva
 getPointNode_impl :: CanvasDom -> GPoint.GPoint -> String -> IO (Node.Node)
 getPointNode_impl this point pointName = do
         document <- (WorkAreaJPanel.getDocument)
-        let pointNode = (javaCast (jio (Document.createElement document pointName)) :: Node.Node)
-        let xNode = (javaCast (jio (Document.createElement document x)) :: Node.Node)
-        let xTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (GPoint.getX point))))) :: Node.Node)
+        pointNode <- jpure ((javaCast (jio (Document.createElement document pointName)) :: Node.Node))
+        xNode <- jpure ((javaCast (jio (Document.createElement document x)) :: Node.Node))
+        xTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (GPoint.getX point))))) :: Node.Node))
         Control.Monad.void (Node.appendChild xNode xTextNode)
-        let yNode = (javaCast (jio (Document.createElement document y)) :: Node.Node)
-        let yTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (GPoint.getY point))))) :: Node.Node)
+        yNode <- jpure ((javaCast (jio (Document.createElement document y)) :: Node.Node))
+        yTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (GPoint.getY point))))) :: Node.Node))
         Control.Monad.void (Node.appendChild yNode yTextNode)
         Control.Monad.void (Node.appendChild pointNode xNode)
         Control.Monad.void (Node.appendChild pointNode yNode)
-        pure (pointNode)
+        jpure (pointNode)
 
 
 -- throws Exception
@@ -328,34 +344,34 @@ toDom_super object_ = (toDom_impl (javaCast object_ :: CanvasDom))
 toDom_impl :: CanvasDom -> IO (Node.Node)
 toDom_impl this = do
         document <- (WorkAreaJPanel.getDocument)
-        let frameNode = (javaCast (jio (Document.createElement document fRAME)) :: Node.Node)
-        let angleNode = (javaCast (jio (Document.createElement document rOTATE)) :: Node.Node)
-        let angleTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (CanvasDom.getAngle this))))) :: Node.Node)
+        frameNode <- jpure ((javaCast (jio (Document.createElement document fRAME)) :: Node.Node))
+        angleNode <- jpure ((javaCast (jio (Document.createElement document rOTATE)) :: Node.Node))
+        angleTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (CanvasDom.getAngle this))))) :: Node.Node))
         Control.Monad.void (Node.appendChild angleNode angleTextNode)
-        let sizeNode = (javaCast (jio (CanvasDom.getPointNode this (jio (PointFactory.createXY ((jio (PointFactory.getInstance))) (jio (IntegerDimension.getWidth ((jio (CanvasDom.getDimension this))))) (jio (IntegerDimension.getHeight ((jio (CanvasDom.getDimension this))))))) sIZE)) :: Node.Node)
-        let zoomNode = (javaCast (jio (Document.createElement document zOOM)) :: Node.Node)
-        let zoomTextNode = (javaCast (jio (Document.createTextNode document (javaToString (Prelude.fromIntegral ((jio (Grid.getZoom ((jio (CanvasDom.getGrid this)))))) :: Int)))) :: Node.Node)
+        sizeNode <- jpure ((javaCast (jio (CanvasDom.getPointNode this (jio (PointFactory.createXY ((jio (PointFactory.getInstance))) (jio (IntegerDimension.getWidth ((jio (CanvasDom.getDimension this))))) (jio (IntegerDimension.getHeight ((jio (CanvasDom.getDimension this))))))) sIZE)) :: Node.Node))
+        zoomNode <- jpure ((javaCast (jio (Document.createElement document zOOM)) :: Node.Node))
+        zoomTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (Prelude.fromIntegral ((jio (Grid.getZoom ((jio (CanvasDom.getGrid this)))))) :: Int)))) :: Node.Node))
         Control.Monad.void (Node.appendChild zoomNode zoomTextNode)
-        let gridNode = (javaCast (jio (Document.createElement document gRID)) :: Node.Node)
-        let gridSizeNode = (javaCast (jio (CanvasDom.getPointNode this (jget ((jio (CanvasDom.getGrid this))).grid) sIZE)) :: Node.Node)
+        gridNode <- jpure ((javaCast (jio (Document.createElement document gRID)) :: Node.Node))
+        gridSizeNode <- jpure ((javaCast (jio (CanvasDom.getPointNode this (jget ((jio (CanvasDom.getGrid this))).grid) sIZE)) :: Node.Node))
         Control.Monad.void (Node.appendChild gridNode gridSizeNode)
-        let enableNode = (javaCast (jio (Document.createElement document eNABLED)) :: Node.Node)
-        let enableTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (Grid.isGridOn ((jio (CanvasDom.getGrid this)))))))) :: Node.Node)
+        enableNode <- jpure ((javaCast (jio (Document.createElement document eNABLED)) :: Node.Node))
+        enableTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (Grid.isGridOn_Method ((jio (CanvasDom.getGrid this)))))))) :: Node.Node))
         Control.Monad.void (Node.appendChild enableNode enableTextNode)
         Control.Monad.void (Node.appendChild gridNode enableNode)
-        let possibleNode = (javaCast (jio (Document.createElement document pOSSIBLE)) :: Node.Node)
-        let possibleTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (Grid.isGridPossible ((jio (CanvasDom.getGrid this)))))))) :: Node.Node)
+        possibleNode <- jpure ((javaCast (jio (Document.createElement document pOSSIBLE)) :: Node.Node))
+        possibleTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (Grid.isGridPossible_Method ((jio (CanvasDom.getGrid this)))))))) :: Node.Node))
         Control.Monad.void (Node.appendChild possibleNode possibleTextNode)
         Control.Monad.void (Node.appendChild gridNode possibleNode)
-        let realSizeNode = (javaCast (jio (Document.createElement document rEAL_SIZE)) :: Node.Node)
+        realSizeNode <- jpure ((javaCast (jio (Document.createElement document rEAL_SIZE)) :: Node.Node))
         vectorCenterGenerator <- (VectorCenterGenerator.new_)
         Control.Monad.void (VectorCenterGenerator.calculate vectorCenterGenerator (jio (CanvasDom.getGraphicItemHashMap this)))
-        let widthNode = (javaCast (jio (Document.createElement document (jget ((jget (this).graphicsStrings)).wIDTH))) :: Node.Node)
-        let widthTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (VectorCenterGenerator.getWidth vectorCenterGenerator))))) :: Node.Node)
+        widthNode <- jpure ((javaCast (jio (Document.createElement document (jget ((jget (this).graphicsStrings)).wIDTH))) :: Node.Node))
+        widthTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (VectorCenterGenerator.getWidth vectorCenterGenerator))))) :: Node.Node))
         Control.Monad.void (Node.appendChild widthNode widthTextNode)
         Control.Monad.void (Node.appendChild realSizeNode widthNode)
-        let heightNode = (javaCast (jio (Document.createElement document (jget ((jget (this).graphicsStrings)).hEIGHT))) :: Node.Node)
-        let heightTextNode = (javaCast (jio (Document.createTextNode document (javaToString (jio (VectorCenterGenerator.getHeight vectorCenterGenerator))))) :: Node.Node)
+        heightNode <- jpure ((javaCast (jio (Document.createElement document (jget ((jget (this).graphicsStrings)).hEIGHT))) :: Node.Node))
+        heightTextNode <- jpure ((javaCast (jio (Document.createTextNode document (javaToString (jio (VectorCenterGenerator.getHeight vectorCenterGenerator))))) :: Node.Node))
         Control.Monad.void (Node.appendChild heightNode heightTextNode)
         Control.Monad.void (Node.appendChild realSizeNode heightNode)
         Control.Monad.void (Node.appendChild frameNode angleNode)
@@ -363,16 +379,16 @@ toDom_impl this = do
         Control.Monad.void (Node.appendChild frameNode zoomNode)
         Control.Monad.void (Node.appendChild frameNode gridNode)
         Control.Monad.void (Node.appendChild frameNode realSizeNode)
-        let graphicItemNode = (javaCast (jio (Document.createElement document gRAPHICITEMS)) :: Node.Node)
+        graphicItemNode <- jpure ((javaCast (jio (Document.createElement document gRAPHICITEMS)) :: Node.Node))
         graphicItemArray <- (Set.toArray ((jio (HashMap.keySet ((jio (CanvasDom.getGraphicItemHashMap this)))))))
-        let size = (jlength graphicItemArray)
+        size <- jpure ((jlength graphicItemArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let item = (javaCast (jio (HashMap.get ((jget (this).graphicItemHashMap)) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface)
+            item <- jpure ((javaCast (jio (HashMap.get ((jget (this).graphicItemHashMap)) (jindex graphicItemArray (index)))) :: GraphicItemInterface.GraphicItemInterface))
             when ((jio (GraphicItemInterface.getName item)) == (jio (LinesGraphicItem.getStaticName))) $ do
                 when (jio (GraphicItemInterface.isValid item)) $ do
                     Control.Monad.void (Node.appendChild graphicItemNode (jio (GraphicItemInterface.toDom item this)))
         Control.Monad.void (Node.appendChild frameNode graphicItemNode)
-        pure (frameNode)
+        jpure (frameNode)
 
 
 getDimension :: (JavaObjectClass this_) => this_ -> IO (IntegerDimension.IntegerDimension)
@@ -383,7 +399,7 @@ getDimension_super object_ = (getDimension_impl (javaCast object_ :: CanvasDom))
 
 getDimension_impl :: CanvasDom -> IO (IntegerDimension.IntegerDimension)
 getDimension_impl this = do
-        pure ((jget (this).dimension))
+        jpure ((jget (this).dimension))
 
 
 setDimension :: (JavaObjectClass this_) => this_ -> IntegerDimension.IntegerDimension -> IO (())
@@ -406,6 +422,6 @@ getGrid_super object_ = (getGrid_impl (javaCast object_ :: CanvasDom))
 
 getGrid_impl :: CanvasDom -> IO (Grid.Grid)
 getGrid_impl this = do
-        pure ((jget (this).grid))
+        jpure ((jget (this).grid))
 
 

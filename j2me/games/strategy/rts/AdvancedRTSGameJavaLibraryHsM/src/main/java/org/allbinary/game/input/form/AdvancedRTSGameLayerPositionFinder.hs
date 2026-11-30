@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AdvancedRTSGameLayerPositionFinder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified DropCellPositionHistory -- org.allbinary.media.graphics.geography.map.drop.DropCellPositionHistory
 
+default (Int, Int64, Double)
+
 -- implements LayerPositionFinderInterface
 data AdvancedRTSGameLayerPositionFinder = AdvancedRTSGameLayerPositionFinder
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq AdvancedRTSGameLayerPositionFinder where
 instance JavaObjectClass AdvancedRTSGameLayerPositionFinder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.AdvancedRTSGameLayerPositionFinder"
 
 instance_ :: AdvancedRTSGameLayerPositionFinder
 {-# NOINLINE instance_ #-}
@@ -81,7 +86,7 @@ initFields_ this = do
 
 getInstance :: IO (AdvancedRTSGameLayerPositionFinder)
 getInstance = do
-        pure (AdvancedRTSGameLayerPositionFinder.instance_)
+        jpure (AdvancedRTSGameLayerPositionFinder.instance_)
 
 new_ :: IO AdvancedRTSGameLayerPositionFinder
 new_ = do
@@ -108,6 +113,6 @@ getLayerInterface_impl this geographicMapCellPosition = do
         when ((jget layerInterface) == AllBinaryLayer.nULL_ALLBINARY_LAYER) $ do
             assignedValue <- (WaypointCellPositionHistory.getLayerInterface ((jio (WaypointCellPositionHistory.getInstance))) (javaCast geographicMapCellPosition))
             jset layerInterface (assignedValue)
-        pure ((jget layerInterface))
+        jpure ((jget layerInterface))
 
 

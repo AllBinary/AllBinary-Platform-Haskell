@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLFeatureUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data OpenGLFeatureUtil = OpenGLFeatureUtil
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq OpenGLFeatureUtil where
 instance JavaObjectClass OpenGLFeatureUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLFeatureUtil"
 
 instance_ :: OpenGLFeatureUtil
 {-# NOINLINE instance_ #-}
@@ -74,7 +79,7 @@ initFields_ this = do
 
 getInstance :: IO (OpenGLFeatureUtil)
 getInstance = do
-        pure (OpenGLFeatureUtil.instance_)
+        jpure (OpenGLFeatureUtil.instance_)
 
 new_ :: IO OpenGLFeatureUtil
 new_ = do
@@ -97,6 +102,6 @@ isAnyThreed_super object_ = (isAnyThreed_impl (javaCast object_ :: OpenGLFeature
 
 isAnyThreed_impl :: OpenGLFeatureUtil -> IO (Bool)
 isAnyThreed_impl this = do
-        pure (False)
+        jpure (False)
 
 

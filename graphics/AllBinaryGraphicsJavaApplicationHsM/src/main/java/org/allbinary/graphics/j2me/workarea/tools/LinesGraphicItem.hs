@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LinesGraphicItem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,8 +40,6 @@ import qualified Graphics2D -- same package or java.lang
 import qualified BasicStroke -- same package or java.lang
 import qualified PointsUtil -- same package or java.lang
 import qualified Graphics -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
-import qualified KeyEvent -- same package or java.lang
 import qualified BasicColor -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -61,8 +61,12 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified KeyEvent -- java.awt.event.KeyEvent
+import qualified MouseEvent -- java.awt.event.MouseEvent
 -- import java.awt.*
 import qualified GraphicItemInterface
+
+default (Int, Int64, Double)
 
 -- implements GraphicItemInterface
 data LinesGraphicItem = LinesGraphicItem
@@ -92,6 +96,40 @@ instance Eq LinesGraphicItem where
 instance JavaObjectClass LinesGraphicItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.LinesGraphicItem"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LinesGraphicItem a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" LinesGraphicItem a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GameInputStrings.GameInputStrings)) => JavaFieldOf.JFieldOf "gameInputStrings" LinesGraphicItem a where
+    jfieldOf object = object.gameInputStrings
+
+instance (a ~ (DefaultMutableTreeNode.DefaultMutableTreeNode)) => JavaFieldOf.JFieldOf "treeNode" LinesGraphicItem a where
+    jfieldOf object = object.treeNode
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "pointTreeNodeVector" LinesGraphicItem a where
+    jfieldOf object = object.pointTreeNodeVector
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "currentMousePoint" LinesGraphicItem a where
+    jfieldOf object = object.currentMousePoint
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "fulcrumPoint" LinesGraphicItem a where
+    jfieldOf object = object.fulcrumPoint
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "active" LinesGraphicItem a where
+    jfieldOf object = object.active
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "theta" LinesGraphicItem a where
+    jfieldOf object = object.theta
+
+instance (a ~ (Color.Color)) => JavaFieldOf.JFieldOf "color" LinesGraphicItem a where
+    jfieldOf object = object.color
+
+instance (a ~ (Points.Points)) => JavaFieldOf.JFieldOf "points" LinesGraphicItem a where
+    jfieldOf object = object.points
 
 rECT :: String
 rECT = "rect"
@@ -180,14 +218,9 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.gameInputStrings =<< (GameInputStrings.getInstance)
-    jset this.treeNode (javaNull)
-    jset this.pointTreeNodeVector (javaNull)
-    jset this.currentMousePoint (javaNull)
-    jset this.fulcrumPoint (javaNull)
     jset this.active (False)
     jset this.theta (0.0)
     jset this.color =<< (Color.new_1 (jio (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).wHITE)))))
-    jset this.points (javaNull)
     pure ()
 
 new_ :: IO LinesGraphicItem
@@ -201,7 +234,7 @@ init_ this = do
         initFields_ this
         assignedValue <- (Points.new_)
         jset (this).points (assignedValue)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             ) $ do
             Control.Monad.void (LinesGraphicItem.init this)
@@ -224,12 +257,12 @@ init_1 this linesNode = do
         lineNodes <- (DomHelper.getWithoutTextNodes ((jio (DomHelper.getInstance))) (jio (Node.getChildNodes linesNode)))
         numberOfLines <- (BasicArrayList.size lineNodes)
         forM_ [0 .. numberOfLines - 1] $ \index -> javaIteration (pure ()) $ do
-            let lineNode = (javaCast (jio (BasicArrayList.get lineNodes index)) :: Node.Node)
+            lineNode <- jpure ((javaCast (jio (BasicArrayList.get lineNodes index)) :: Node.Node))
             pointNodes <- (DomHelper.getWithoutTextNodes ((jio (DomHelper.getInstance))) (jio (Node.getChildNodes lineNode)))
-            pointOneNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PointsDomUtil.getInstance))).pOINTONE) pointNodes)
+            pointOneNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PointsDomUtil.getInstance))).pOINTONE) pointNodes))
             Control.Monad.void (LinesGraphicItem.addPoint this (jio (Node.getChildNodes pointOneNode)))
             when (index == (numberOfLines - 1)) $ do
-                pointTwoNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PointsDomUtil.getInstance))).pOINTTWO) pointNodes)
+                pointTwoNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PointsDomUtil.getInstance))).pOINTTWO) pointNodes))
                 Control.Monad.void (LinesGraphicItem.addPoint this (jio (Node.getChildNodes pointTwoNode)))
         when (numberOfLines == 0) $ do
             javaThrow ((JavaException "Exception" "Lines node does not contain a line"))
@@ -283,10 +316,10 @@ setRotate_super object_ a1 = (setRotate_impl (javaCast object_ :: LinesGraphicIt
 setRotate_impl :: LinesGraphicItem -> Double -> IO (())
 setRotate_impl this theta = do
         theta <- newIORef theta
-        fix $ \loop -> when ((jget theta) > (2 * Math.pI)) $ javaIteration (loop) $ do
-            jset theta (((jget theta) - (2 * Math.pI)))
-        fix $ \loop -> when ((jget theta) < 0.0) $ javaIteration (loop) $ do
-            jset theta (((jget theta) + (2 * Math.pI)))
+        fix $ \loop -> pure () >>= \() -> when ((jget theta) > (2.0 * (Prelude.pi :: Double))) $ javaIteration (loop) $ do
+            jset theta (((jget theta) - (2.0 * (Prelude.pi :: Double))))
+        fix $ \loop -> pure () >>= \() -> when ((jget theta) < 0.0) $ javaIteration (loop) $ do
+            jset theta (((jget theta) + (2.0 * (Prelude.pi :: Double))))
         jset (this).theta ((jget theta))
         pure ()
 
@@ -335,7 +368,7 @@ getTreeNode_super object_ = (getTreeNode_impl (javaCast object_ :: LinesGraphicI
 
 getTreeNode_impl :: LinesGraphicItem -> IO (MutableTreeNode.MutableTreeNode)
 getTreeNode_impl this = do
-        pure ((javaCast (jget (this).treeNode) :: MutableTreeNode.MutableTreeNode))
+        jpure ((javaCast (jget (this).treeNode) :: MutableTreeNode.MutableTreeNode))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -346,12 +379,12 @@ getName_super object_ = (getName_impl (javaCast object_ :: LinesGraphicItem))
 
 getName_impl :: LinesGraphicItem -> IO (String)
 getName_impl this = do
-        pure (LinesGraphicItem.nAME)
+        jpure (LinesGraphicItem.nAME)
 
 
 getStaticName :: IO (String)
 getStaticName = do
-        pure (LinesGraphicItem.nAME)
+        jpure (LinesGraphicItem.nAME)
 
 
 -- Java overloads of addPoint: calls the overload for the types of the arguments
@@ -371,12 +404,12 @@ addPoint_overload1_super object_ a1 = (addPoint_overload1_impl (javaCast object_
 addPoint_overload1_impl :: LinesGraphicItem -> NodeList.NodeList -> IO (())
 addPoint_overload1_impl this pointNodes = do
         list <- (DomHelper.getWithoutTextNodes ((jio (DomHelper.getInstance))) pointNodes)
-        xNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PositionStrings.getInstance))).x) list)
+        xNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PositionStrings.getInstance))).x) list))
         xTextNode <- (Node.getFirstChild xNode)
-        let xInteger = (Prelude.fromIntegral ((jio (Node.getNodeValue xTextNode))) :: Int)
-        yNode <- (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PositionStrings.getInstance))).y) list)
+        xInteger <- jpure ((Prelude.fromIntegral ((jio (Node.getNodeValue xTextNode))) :: Int))
+        yNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (DomHelper.searchNodeList ((jio (DomHelper.getInstance))) (jget ((jio (PositionStrings.getInstance))).y) list))
         yTextNode <- (Node.getFirstChild yNode)
-        let yInteger = (Prelude.fromIntegral ((jio (Node.getNodeValue yTextNode))) :: Int)
+        yInteger <- jpure ((Prelude.fromIntegral ((jio (Node.getNodeValue yTextNode))) :: Int))
         point <- (PointFactory.createXY ((jio (PointFactory.getInstance))) (xInteger) (yInteger))
         Control.Monad.void (LinesGraphicItem.addPoint this point)
         pure ()
@@ -405,15 +438,15 @@ removePoint_super object_ = (removePoint_impl (javaCast object_ :: LinesGraphicI
 
 removePoint_impl :: LinesGraphicItem -> IO (GPoint.GPoint)
 removePoint_impl this = do
-        point <- newIORef (javaNull)
+        point <- newIORef =<< jpure (javaNull)
         when ((jio (Points.getSize ((jget (this).points)))) > 0) $ do
-            let lastPoint = ((jio (Points.getSize ((jget (this).points)))) - 1)
+            lastPoint <- jpure (((jio (Points.getSize ((jget (this).points)))) - 1))
             jset point ((javaCast (jio (BasicArrayList.removeAt ((jio (Points.getPoints ((jget (this).points))))) lastPoint)) :: GPoint.GPoint))
-            let index = ((jio (BasicArrayList.size ((jget (this).pointTreeNodeVector)))) - 1)
+            index <- jpure (((jio (BasicArrayList.size ((jget (this).pointTreeNodeVector)))) - 1))
             when (index > 0) $ do
                 Control.Monad.void (DefaultMutableTreeNode.remove ((jget (this).treeNode)) (javaCast (jio (BasicArrayList.get ((jget (this).pointTreeNodeVector)) index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode))
                 Control.Monad.void (BasicArrayList.remove ((jget (this).pointTreeNodeVector)) index)
-        pure ((jget point))
+        jpure ((jget point))
 
 
 isActive :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -424,7 +457,7 @@ isActive_super object_ = (isActive_impl (javaCast object_ :: LinesGraphicItem))
 
 isActive_impl :: LinesGraphicItem -> IO (Bool)
 isActive_impl this = do
-        pure ((jget (this).active))
+        jpure ((jget (this).active))
 
 
 deactivate :: (JavaObjectClass this_) => this_ -> IO (())
@@ -462,7 +495,7 @@ duplicatePoints_impl :: LinesGraphicItem -> BasicArrayList.BasicArrayList -> IO 
 duplicatePoints_impl this list = do
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let point = (javaCast (jio (BasicArrayList.get list index)) :: GPoint.GPoint)
+            point <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: GPoint.GPoint))
             when (point /= javaNull) $ do
                 Control.Monad.void (BasicArrayList.add ((jio (Points.getPoints ((jget (this).points))))) (jio (PointFactory.createXY ((jio (PointFactory.getInstance))) (jio (GPoint.getX point)) (jio (GPoint.getY point)))))
                 Control.Monad.void (BasicArrayList.add ((jget (this).pointTreeNodeVector)) (jio (DefaultMutableTreeNode.new_1 (jio (GPoint.toString point)))))
@@ -482,7 +515,7 @@ duplicate_impl this = do
         linesGraphicItem <- (new_)
         Control.Monad.void (LinesGraphicItem.duplicatePoints linesGraphicItem (jio (Points.getPoints ((jget (this).points)))))
         Control.Monad.void (LinesGraphicItem.deactivate linesGraphicItem)
-        pure ((javaCast linesGraphicItem :: GraphicItemInterface.GraphicItemInterface))
+        jpure ((javaCast linesGraphicItem :: GraphicItemInterface.GraphicItemInterface))
 
 
 getAngle :: (JavaObjectClass this_) => this_ -> IO (Double)
@@ -493,7 +526,7 @@ getAngle_super object_ = (getAngle_impl (javaCast object_ :: LinesGraphicItem))
 
 getAngle_impl :: LinesGraphicItem -> IO (Double)
 getAngle_impl this = do
-        pure (((jget (this).theta) * 180 / pi))
+        jpure (((jget (this).theta) * 180 / pi))
 
 
 setFulcrumPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
@@ -516,10 +549,10 @@ paint_super object_ a1 a2 a3 a4 a5 = (paint_impl (javaCast object_ :: LinesGraph
 
 paint_impl :: LinesGraphicItem -> Graphics.Graphics -> Double -> IntegerDimension.IntegerDimension -> Int -> Int -> IO (())
 paint_impl this g canvasAngle dimension x y = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "mouseMoved" e)
             ) $ do
-            let graphics = (javaCast g :: Graphics2D.Graphics2D)
+            graphics <- jpure ((javaCast g :: Graphics2D.Graphics2D))
             Control.Monad.void (Graphics2D.setColor graphics (jio (LinesGraphicItem.getColor this)))
             Control.Monad.void (Graphics2D.setStroke graphics (jio (BasicStroke.new_1 x)))
             when ((jio (LinesGraphicItem.isActive this)) && ((jget (this).currentMousePoint) /= javaNull)) $ do
@@ -528,11 +561,11 @@ paint_impl this g canvasAngle dimension x y = do
             when ((jio (LinesGraphicItem.isActive this)) && ((jget (this).currentMousePoint) /= javaNull)) $ do
                 jset (this).currentMousePoint ((javaCast (jio (BasicArrayList.removeAt ((jio (Points.getPoints ((jget (this).points))))) ((jio (Points.getSize ((jget (this).points)))) - 1))) :: GPoint.GPoint))
             size <- (BasicArrayList.size tempPointVector)
-            firstPoint <- newIORef (javaNull)
+            firstPoint <- newIORef =<< jpure (javaNull)
             when (size > 0) $ do
                 jset firstPoint ((javaCast (jio (BasicArrayList.get tempPointVector 0)) :: GPoint.GPoint))
             forM_ [1 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let secondPoint = (javaCast (jio (BasicArrayList.get tempPointVector index)) :: GPoint.GPoint)
+                secondPoint <- jpure ((javaCast (jio (BasicArrayList.get tempPointVector index)) :: GPoint.GPoint))
                 Control.Monad.void (Graphics2D.drawLine graphics ((((jio (GPoint.getX ((jget firstPoint)))) * x)) - ((x `quot` 4))) ((((jio (GPoint.getY ((jget firstPoint)))) * y)) - ((y `quot` 4))) ((((jio (GPoint.getX secondPoint)) * x)) - ((x `quot` 4))) ((((jio (GPoint.getY secondPoint)) * y)) - ((y `quot` 4))))
                 jset firstPoint (secondPoint)
         pure ()
@@ -569,7 +602,7 @@ getPointsInterface_super object_ = (getPointsInterface_impl (javaCast object_ ::
 
 getPointsInterface_impl :: LinesGraphicItem -> IO (Points.Points)
 getPointsInterface_impl this = do
-        pure ((jget (this).points))
+        jpure ((jget (this).points))
 
 
 setPointsInterface :: (JavaObjectClass this_) => this_ -> Points.Points -> IO (())
@@ -592,7 +625,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: LinesGraphicItem))
 
 getColor_impl :: LinesGraphicItem -> IO (Color.Color)
 getColor_impl this = do
-        pure ((jget (this).color))
+        jpure ((jget (this).color))
 
 
 setColor :: (JavaObjectClass this_) => this_ -> Color.Color -> IO (())
@@ -615,7 +648,7 @@ mouseClicked_super object_ a1 a2 a3 = (mouseClicked_impl (javaCast object_ :: Li
 
 mouseClicked_impl :: LinesGraphicItem -> MouseEvent.MouseEvent -> Int -> Int -> IO (())
 mouseClicked_impl this mouseEvent x y = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "mouseMoved" e)
             ) $ do
             mousePoint <- (PointFactory.createXY ((jio (PointFactory.getInstance))) (jget ((jio (MouseEvent.getPoint mouseEvent))).x) (jget ((jio (MouseEvent.getPoint mouseEvent))).y))
@@ -693,7 +726,7 @@ mouseMoved_super object_ a1 a2 a3 = (mouseMoved_impl (javaCast object_ :: LinesG
 
 mouseMoved_impl :: LinesGraphicItem -> MouseEvent.MouseEvent -> Int -> Int -> IO (())
 mouseMoved_impl this mouseEvent x y = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "mouseMoved" e)
             ) $ do
             mousePoint <- (PointFactory.createXY ((jio (PointFactory.getInstance))) (jget ((jio (MouseEvent.getPoint mouseEvent))).x) (jget ((jio (MouseEvent.getPoint mouseEvent))).y))
@@ -710,7 +743,7 @@ keyPressed_super object_ a1 = (keyPressed_impl (javaCast object_ :: LinesGraphic
 
 keyPressed_impl :: LinesGraphicItem -> KeyEvent.KeyEvent -> IO (())
 keyPressed_impl this keyEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget this.gameInputStrings)).kEY_PRESSED) e)
             ) $ do
             keyCode <- (KeyEvent.getKeyCode keyEvent)

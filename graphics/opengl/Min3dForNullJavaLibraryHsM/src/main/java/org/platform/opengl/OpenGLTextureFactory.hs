@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.platform.opengl
 module OpenGLTextureFactory (module OpenGLTextureFactory, module PlatformTextureBaseFactory) where
 
-import PlatformTextureBaseFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, load, load_super, load_impl, instance_, gluUtils)
+import PlatformTextureBaseFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, load, load_super, load_impl, instance_, gluUtils)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -25,6 +27,8 @@ import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified PlatformTextureBaseFactory -- org.allbinary.platform.opengles.PlatformTextureBaseFactory
 
+default (Int, Int64, Double)
+
 data OpenGLTextureFactory = OpenGLTextureFactory
     { header_ :: JavaHeader
     , base :: PlatformTextureBaseFactory.PlatformTextureBaseFactory
@@ -43,6 +47,13 @@ instance Eq OpenGLTextureFactory where
 instance JavaObjectClass OpenGLTextureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.platform.opengl.OpenGLTextureFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlatformTextureBaseFactory.PlatformTextureBaseFactory) a => JavaFieldOf.JFieldOf n OpenGLTextureFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (OpenGLGLUUtils.OpenGLGLUUtils)) => JavaFieldOf.JFieldOf "gluUtils" OpenGLTextureFactory a where
+    jfieldOf object = object.gluUtils
 
 instance_ :: OpenGLTextureFactory
 {-# NOINLINE instance_ #-}
@@ -66,7 +77,7 @@ initFields_ this = do
 
 getInstance :: IO (OpenGLTextureFactory)
 getInstance = do
-        pure (OpenGLTextureFactory.instance_)
+        jpure (OpenGLTextureFactory.instance_)
 
 new_ :: IO OpenGLTextureFactory
 new_ = do

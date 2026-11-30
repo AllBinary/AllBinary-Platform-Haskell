@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module J2SEMath where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data J2SEMath = J2SEMath
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq J2SEMath where
 instance JavaObjectClass J2SEMath where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.J2SEMath"
 
 instance_ :: J2SEMath
 {-# NOINLINE instance_ #-}
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (J2SEMath)
 getInstance = do
-        pure (J2SEMath.instance_)
+        jpure (J2SEMath.instance_)
 
 
 round :: (JavaObjectClass this_) => this_ -> Float -> IO (Int)
@@ -97,7 +102,7 @@ round_super object_ a1 = (round_impl (javaCast object_ :: J2SEMath)) a1
 
 round_impl :: J2SEMath -> Float -> IO (Int)
 round_impl this value = do
-        pure ((Prelude.truncate value))
+        jpure ((Prelude.truncate value))
 
 
 abs :: (JavaObjectClass this_) => this_ -> Float -> IO (Float)
@@ -108,7 +113,7 @@ abs_super object_ a1 = (abs_impl (javaCast object_ :: J2SEMath)) a1
 
 abs_impl :: J2SEMath -> Float -> IO (Float)
 abs_impl this value = do
-        pure ((if ((value < 0.0)) then (Prelude.negate value) else value))
+        jpure ((if ((value < 0.0)) then (Prelude.negate value) else value))
 
 
 absdouble :: (JavaObjectClass this_) => this_ -> Double -> IO (Double)
@@ -119,6 +124,6 @@ absdouble_super object_ a1 = (absdouble_impl (javaCast object_ :: J2SEMath)) a1
 
 absdouble_impl :: J2SEMath -> Double -> IO (Double)
 absdouble_impl this value = do
-        pure ((if ((value < 0.0)) then (Prelude.negate value) else value))
+        jpure ((if ((value < 0.0)) then (Prelude.negate value) else value))
 
 

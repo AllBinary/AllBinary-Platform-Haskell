@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CreateGameRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,13 @@ import qualified DemoGameMidletEvent -- same package or java.lang
 import qualified DemoGameMidletStateFactory -- same package or java.lang
 import qualified DemoGameMidletEventHandler -- same package or java.lang
 import qualified GameCanvasRunnableInterface -- same package or java.lang
+import qualified AllBinaryMidlet -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified ProgressCanvas -- org.allbinary.graphics.canvas.transition.progress.ProgressCanvas
 import qualified ProgressCanvasFactory -- org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory
 import qualified MyCommandsFactory -- org.allbinary.graphics.displayable.command.MyCommandsFactory
@@ -44,6 +53,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified Runnable
+
+default (Int, Int64, Double)
 
 -- implements Runnable
 data CreateGameRunnable = CreateGameRunnable
@@ -67,6 +78,22 @@ instance Eq CreateGameRunnable where
 instance JavaObjectClass CreateGameRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.CreateGameRunnable"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CreateGameRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CreateGameRunnable a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (DemoGameMidlet.DemoGameMidlet)) => JavaFieldOf.JFieldOf "demoGameMidlet" CreateGameRunnable a where
+    jfieldOf object = object.demoGameMidlet
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" CreateGameRunnable a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (DemoGameMidletEvent.DemoGameMidletEvent)) => JavaFieldOf.JFieldOf "startGameMidletEvent" CreateGameRunnable a where
+    jfieldOf object = object.startGameMidletEvent
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,9 +119,6 @@ initFields_ :: CreateGameRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.demoGameMidlet (javaNull)
-    jset this.hashtable (javaNull)
-    jset this.startGameMidletEvent (javaNull)
     pure ()
 
 new_2 :: DemoGameMidlet.DemoGameMidlet -> ABHashtable.ABHashtable -> IO CreateGameRunnable
@@ -121,7 +145,7 @@ run_super object_ = (run_impl (javaCast object_ :: CreateGameRunnable))
 
 run_impl :: CreateGameRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART_RUNNABLE) this (jget ((jget (this).commonStrings)).rUN))

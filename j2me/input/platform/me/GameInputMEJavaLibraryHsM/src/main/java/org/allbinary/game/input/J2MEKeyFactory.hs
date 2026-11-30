@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module J2MEKeyFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GameKey -- same package or java.lang
 import qualified InputFactory -- same package or java.lang
 import qualified Input -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data J2MEKeyFactory = J2MEKeyFactory
     { header_ :: JavaHeader
     , gameKeyFactory :: IORef (GameKeyFactory.GameKeyFactory)
@@ -53,6 +57,10 @@ instance Eq J2MEKeyFactory where
 instance JavaObjectClass J2MEKeyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.J2MEKeyFactory"
+
+instance (a ~ (GameKeyFactory.GameKeyFactory)) => JavaFieldOf.JFieldOf "gameKeyFactory" J2MEKeyFactory a where
+    jfieldOf object = object.gameKeyFactory
 
 instance_ :: J2MEKeyFactory
 {-# NOINLINE instance_ #-}
@@ -89,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (J2MEKeyFactory)
 getInstance = do
-        pure (J2MEKeyFactory.instance_)
+        jpure (J2MEKeyFactory.instance_)
 
 new_ :: IO J2MEKeyFactory
 new_ = do
@@ -112,10 +120,10 @@ init_super object_ = (init_impl (javaCast object_ :: J2MEKeyFactory))
 
 init_impl :: J2MEKeyFactory -> IO (())
 init_impl this = do
-        let gameKeyArray = (jarrayFromList [(jget ((jget (this).gameKeyFactory)).dOWN), (jget ((jget (this).gameKeyFactory)).fIRE), (jget ((jget (this).gameKeyFactory)).gAME_A), (jget ((jget (this).gameKeyFactory)).gAME_B), (jget ((jget (this).gameKeyFactory)).gAME_C), (jget ((jget (this).gameKeyFactory)).gAME_D), (jget ((jget (this).gameKeyFactory)).kEY_NUM0), (jget ((jget (this).gameKeyFactory)).kEY_NUM1), (jget ((jget (this).gameKeyFactory)).kEY_NUM2), (jget ((jget (this).gameKeyFactory)).kEY_NUM3), (jget ((jget (this).gameKeyFactory)).kEY_NUM4), (jget ((jget (this).gameKeyFactory)).kEY_NUM5), (jget ((jget (this).gameKeyFactory)).kEY_NUM6), (jget ((jget (this).gameKeyFactory)).kEY_NUM7), (jget ((jget (this).gameKeyFactory)).kEY_NUM8), (jget ((jget (this).gameKeyFactory)).kEY_NUM9), (jget ((jget (this).gameKeyFactory)).kEY_POUND), (jget ((jget (this).gameKeyFactory)).kEY_STAR), (jget ((jget (this).gameKeyFactory)).lEFT), (jget ((jget (this).gameKeyFactory)).lEVEL_DOWN), (jget ((jget (this).gameKeyFactory)).lEVEL_UP), (jget ((jget (this).gameKeyFactory)).nONE), (jget ((jget (this).gameKeyFactory)).rIGHT), (jget ((jget (this).gameKeyFactory)).uP)])
+        gameKeyArray <- jpure ((jarrayFromList [(jget ((jget (this).gameKeyFactory)).dOWN), (jget ((jget (this).gameKeyFactory)).fIRE), (jget ((jget (this).gameKeyFactory)).gAME_A), (jget ((jget (this).gameKeyFactory)).gAME_B), (jget ((jget (this).gameKeyFactory)).gAME_C), (jget ((jget (this).gameKeyFactory)).gAME_D), (jget ((jget (this).gameKeyFactory)).kEY_NUM0), (jget ((jget (this).gameKeyFactory)).kEY_NUM1), (jget ((jget (this).gameKeyFactory)).kEY_NUM2), (jget ((jget (this).gameKeyFactory)).kEY_NUM3), (jget ((jget (this).gameKeyFactory)).kEY_NUM4), (jget ((jget (this).gameKeyFactory)).kEY_NUM5), (jget ((jget (this).gameKeyFactory)).kEY_NUM6), (jget ((jget (this).gameKeyFactory)).kEY_NUM7), (jget ((jget (this).gameKeyFactory)).kEY_NUM8), (jget ((jget (this).gameKeyFactory)).kEY_NUM9), (jget ((jget (this).gameKeyFactory)).kEY_POUND), (jget ((jget (this).gameKeyFactory)).kEY_STAR), (jget ((jget (this).gameKeyFactory)).lEFT), (jget ((jget (this).gameKeyFactory)).lEVEL_DOWN), (jget ((jget (this).gameKeyFactory)).lEVEL_UP), (jget ((jget (this).gameKeyFactory)).nONE), (jget ((jget (this).gameKeyFactory)).rIGHT), (jget ((jget (this).gameKeyFactory)).uP)]))
         inputFactory <- (InputFactory.getInstance)
-        index <- newIORef ((jlength gameKeyArray) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength gameKeyArray) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (InputFactory.add inputFactory (jio (GameKey.getId ((jindex gameKeyArray ((jget index)))))) (javaCast (jindex gameKeyArray ((jget index)))))
         pure ()
 
@@ -130,8 +138,8 @@ isSubmission_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isSubmission_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).fIRE))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isDelete :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -144,8 +152,8 @@ isDelete_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isDelete_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).gAME_D))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isBackSpace :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -156,7 +164,7 @@ isBackSpace_super object_ a1 = (isBackSpace_impl (javaCast object_ :: J2MEKeyFac
 
 isBackSpace_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isBackSpace_impl this input = do
-        pure (False)
+        jpure (False)
 
 
 isUp :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -169,8 +177,8 @@ isUp_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isUp_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).uP))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isDown :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -183,8 +191,8 @@ isDown_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isDown_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).dOWN))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isLeft :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -197,8 +205,8 @@ isLeft_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isLeft_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).lEFT))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isRight :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -211,8 +219,8 @@ isRight_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isRight_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).rIGHT))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isEnter :: (JavaObjectClass this_) => this_ -> Input.Input -> IO (Bool)
@@ -225,7 +233,7 @@ isEnter_impl :: J2MEKeyFactory -> Input.Input -> IO (Bool)
 isEnter_impl this input = do
     javaCatchReturn $ do
         when ((jtoObject input) == (jtoObject (jget ((jget (this).gameKeyFactory)).fIRE))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

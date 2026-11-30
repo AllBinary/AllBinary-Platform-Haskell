@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoHttpComposite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,16 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransformInfoHttpInterface -- same package or java.lang
 import qualified TransformInfoInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified WeblisketSession -- org.allbinary.logic.communication.http.request.session.WeblisketSession
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformInfoHttpComposite = TransformInfoHttpComposite
     { header_ :: JavaHeader
@@ -58,6 +65,16 @@ instance Eq TransformInfoHttpComposite where
 instance JavaObjectClass TransformInfoHttpComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoHttpComposite"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoHttpComposite a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TransformInfoHttpComposite a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (TransformInfoHttpInterface.TransformInfoHttpInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" TransformInfoHttpComposite a where
+    jfieldOf object = object.transformInfoInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +100,6 @@ initFields_ :: TransformInfoHttpComposite -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.transformInfoInterface (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO TransformInfoHttpComposite
@@ -95,7 +111,7 @@ new_1 transformInfoInterface = do
 init_1 :: TransformInfoHttpComposite -> TransformInfoInterface.TransformInfoInterface -> IO ()
 init_1 this transformInfoInterface = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         jset (this).transformInfoInterface ((javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
         pure ()
@@ -110,7 +126,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: TransformInfoHttpComposite -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure ((javaCast (jget (this).transformInfoInterface) :: TransformInfoInterface.TransformInfoInterface))
+        jpure ((javaCast (jget (this).transformInfoInterface) :: TransformInfoInterface.TransformInfoInterface))
 
 
 getWeblisketSession :: (JavaObjectClass this_) => this_ -> IO (WeblisketSession.WeblisketSession)

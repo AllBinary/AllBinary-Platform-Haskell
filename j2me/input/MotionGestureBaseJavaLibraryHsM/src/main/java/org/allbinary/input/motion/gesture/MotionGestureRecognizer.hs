@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionGestureRecognizer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified J2SEMath -- org.allbinary.logic.math.J2SEMath
 import qualified BasicEventHandler -- org.allbinary.logic.util.event.handler.BasicEventHandler
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data MotionGestureRecognizer = MotionGestureRecognizer
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -74,6 +78,37 @@ instance Eq MotionGestureRecognizer where
 instance JavaObjectClass MotionGestureRecognizer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.MotionGestureRecognizer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MotionGestureRecognizer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (J2SEMath.J2SEMath)) => JavaFieldOf.JFieldOf "j2seMath" MotionGestureRecognizer a where
+    jfieldOf object = object.j2seMath
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "origin" MotionGestureRecognizer a where
+    jfieldOf object = object.origin
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "previous" MotionGestureRecognizer a where
+    jfieldOf object = object.previous
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "intermediate" MotionGestureRecognizer a where
+    jfieldOf object = object.intermediate
+
+instance (a ~ (Line.Line)) => JavaFieldOf.JFieldOf "line" MotionGestureRecognizer a where
+    jfieldOf object = object.line
+
+instance (a ~ (BasicMotionGesturesHandler.BasicMotionGesturesHandler)) => JavaFieldOf.JFieldOf "motionGesturesHandler" MotionGestureRecognizer a where
+    jfieldOf object = object.motionGesturesHandler
+
+instance (a ~ (BasicEventHandler.BasicEventHandler)) => JavaFieldOf.JFieldOf "movedMotionGesturesHandler" MotionGestureRecognizer a where
+    jfieldOf object = object.movedMotionGesturesHandler
+
+instance (a ~ (BasicEventHandler.BasicEventHandler)) => JavaFieldOf.JFieldOf "scrolledMotionGesturesHandler" MotionGestureRecognizer a where
+    jfieldOf object = object.scrolledMotionGesturesHandler
+
+instance (a ~ (MotionEventCircularPool.MotionEventCircularPool)) => JavaFieldOf.JFieldOf "motionEventCircularPool" MotionGestureRecognizer a where
+    jfieldOf object = object.motionEventCircularPool
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -112,10 +147,6 @@ initFields_ this = do
     jset this.previous ((jget (this).origin))
     jset this.intermediate ((jget (this).origin))
     jset this.line =<< (Line.new_2 (jget (this).origin) (jget (this).origin))
-    jset this.motionGesturesHandler (javaNull)
-    jset this.movedMotionGesturesHandler (javaNull)
-    jset this.scrolledMotionGesturesHandler (javaNull)
-    jset this.motionEventCircularPool (javaNull)
     pure ()
 
 new_1 :: Int -> IO MotionGestureRecognizer
@@ -130,9 +161,9 @@ init_1 this id = do
         assignedValue <- (MotionEventCircularPool.createPool id)
         jset (this).motionEventCircularPool (assignedValue)
         motionGesturesHandler <- newIORef =<< (BasicEventHandler.new_)
-        movedMotionGesturesHandler <- newIORef ((jget motionGesturesHandler))
-        scrolledMotionGesturesHandler <- newIORef ((jget motionGesturesHandler))
-        handle (\(e :: JavaException) -> do
+        movedMotionGesturesHandler <- newIORef =<< jpure ((jget motionGesturesHandler))
+        scrolledMotionGesturesHandler <- newIORef =<< jpure ((jget motionGesturesHandler))
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
@@ -163,7 +194,7 @@ processPressedMotionEvent_impl this current deviceId button = do
         Control.Monad.void (MotionGestureEvent.setPreviousPoint event (jget (this).previous))
         Control.Monad.void (MotionGestureEvent.setCurrentPoint event current)
         Control.Monad.void (BasicMotionGesturesHandler.fireEvent ((jget (this).motionGesturesHandler)) (javaCast event))
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -179,7 +210,7 @@ processReleasedMotionEvent_impl this current deviceId button = do
         Control.Monad.void (MotionGestureEvent.setPreviousPoint event (jget (this).previous))
         Control.Monad.void (MotionGestureEvent.setCurrentPoint event current)
         Control.Monad.void (BasicMotionGesturesHandler.fireEvent ((jget (this).motionGesturesHandler)) (javaCast event))
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -203,12 +234,12 @@ processDraggedMotionEvent_impl this current deviceId buttonMask = do
             jset (this).intermediate (current)
             javaReturn (())
         gradient <- (Line.getGradient ((jget (this).line)))
-        let absGradient = (Prelude.realToFrac (jio (J2SEMath.abs ((jget (this).j2seMath)) (Prelude.realToFrac gradient))))
+        absGradient <- jpure ((Prelude.realToFrac (jio (J2SEMath.abs ((jget (this).j2seMath)) (Prelude.realToFrac gradient)))))
         conf <- (MotionGestureConfigurationFactory.getInstance)
         touchMotionGestureFactory <- (TouchMotionGestureFactory.getInstance)
-        newMotionGesture <- newIORef ((jget (touchMotionGestureFactory).nO_MOTION))
-        diagonalToleranceHigher <- newIORef (12.0 :: Double)
-        diagonalToleranceLower <- newIORef (12.0 :: Double)
+        newMotionGesture <- newIORef =<< jpure ((jget (touchMotionGestureFactory).nO_MOTION))
+        diagonalToleranceHigher <- newIORef =<< jpure (12.0 :: Double)
+        diagonalToleranceLower <- newIORef =<< jpure (12.0 :: Double)
         when (jio (MotionGestureConfiguration.isDiagonalMotionGestureAllowed conf)) $ do
             jset diagonalToleranceHigher ((Prelude.fromIntegral ((90 - (jio (MotionGestureConfiguration.getDiagonalTolerance conf))))))
             jset diagonalToleranceLower ((Prelude.fromIntegral (jio (MotionGestureConfiguration.getDiagonalTolerance conf))))
@@ -256,7 +287,7 @@ processMovedMotionEvent_impl this current deviceId button = do
         Control.Monad.void (MotionGestureEvent.setPreviousPoint event (jget (this).previous))
         Control.Monad.void (MotionGestureEvent.setCurrentPoint event current)
         Control.Monad.void (BasicEventHandler.fireEvent ((jget (this).movedMotionGesturesHandler)) (javaCast event))
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -269,7 +300,7 @@ processScrolledMotionEvent_super object_ a1 a2 a3 = (processScrolledMotionEvent_
 processScrolledMotionEvent_impl :: MotionGestureRecognizer -> GPoint.GPoint -> Int -> Int -> IO (Bool)
 processScrolledMotionEvent_impl this current deviceId button = do
         touchMotionGestureFactory <- (TouchMotionGestureFactory.getInstance)
-        newMotionGesture <- newIORef ((jget (touchMotionGestureFactory).nO_MOTION))
+        newMotionGesture <- newIORef =<< jpure ((jget (touchMotionGestureFactory).nO_MOTION))
         if (button > 0) then do
             jset newMotionGesture ((jget (touchMotionGestureFactory).sCROLL_UP))
         else when (button < 0) $ do
@@ -278,7 +309,7 @@ processScrolledMotionEvent_impl this current deviceId button = do
         Control.Monad.void (MotionGestureEvent.setPreviousPoint event (jget (this).previous))
         Control.Monad.void (MotionGestureEvent.setCurrentPoint event current)
         Control.Monad.void (BasicEventHandler.fireEvent ((jget (this).scrolledMotionGesturesHandler)) (javaCast event))
-        pure (True)
+        jpure (True)
 
 
 getMotionGesturesHandler :: (JavaObjectClass this_) => this_ -> IO (BasicMotionGesturesHandler.BasicMotionGesturesHandler)
@@ -289,6 +320,6 @@ getMotionGesturesHandler_super object_ = (getMotionGesturesHandler_impl (javaCas
 
 getMotionGesturesHandler_impl :: MotionGestureRecognizer -> IO (BasicMotionGesturesHandler.BasicMotionGesturesHandler)
 getMotionGesturesHandler_impl this = do
-        pure ((jget (this).motionGesturesHandler))
+        jpure ((jget (this).motionGesturesHandler))
 
 

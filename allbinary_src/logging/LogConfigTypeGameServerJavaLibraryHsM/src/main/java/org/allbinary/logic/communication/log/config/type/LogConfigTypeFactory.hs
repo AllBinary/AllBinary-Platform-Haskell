@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogConfigTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified LogConfigType -- same package or java.lang
 import qualified BasicArrayList -- same package or java.lang
 import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+
+default (Int, Int64, Double)
 
 data LogConfigTypeFactory = LogConfigTypeFactory
     { header_ :: JavaHeader
@@ -58,6 +62,25 @@ instance Eq LogConfigTypeFactory where
 instance JavaObjectClass LogConfigTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_DESCRIPTION" LogConfigTypeFactory a where
+    jfieldOf object = object.nO_DESCRIPTION
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "iNIT_SERVER" LogConfigTypeFactory a where
+    jfieldOf object = object.iNIT_SERVER
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "lOBBY_SERVER" LogConfigTypeFactory a where
+    jfieldOf object = object.lOBBY_SERVER
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "gAME_SERVER" LogConfigTypeFactory a where
+    jfieldOf object = object.gAME_SERVER
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "gAME_SIMULATOR" LogConfigTypeFactory a where
+    jfieldOf object = object.gAME_SIMULATOR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "cUSTOM_TYPES" LogConfigTypeFactory a where
+    jfieldOf object = object.cUSTOM_TYPES
 
 instance_ :: LogConfigTypeFactory
 {-# NOINLINE instance_ #-}
@@ -95,7 +118,7 @@ initFields_ this = do
 
 getInstance :: IO (LogConfigTypeFactory)
 getInstance = do
-        pure (LogConfigTypeFactory.instance_)
+        jpure (LogConfigTypeFactory.instance_)
 
 new_ :: IO LogConfigTypeFactory
 new_ = do

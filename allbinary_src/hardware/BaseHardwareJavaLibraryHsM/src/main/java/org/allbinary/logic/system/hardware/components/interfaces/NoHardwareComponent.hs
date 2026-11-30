@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NoHardwareComponent where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified HardwareComponentInterface
+
+default (Int, Int64, Double)
 
 -- implements HardwareComponentInterface
 data NoHardwareComponent = NoHardwareComponent
@@ -51,6 +55,7 @@ instance Eq NoHardwareComponent where
 instance JavaObjectClass NoHardwareComponent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.components.interfaces.NoHardwareComponent"
 
 instance_ :: NoHardwareComponent
 {-# NOINLINE instance_ #-}
@@ -83,7 +88,7 @@ init_ this = do
 
 getInstance :: IO (NoHardwareComponent)
 getInstance = do
-        pure (NoHardwareComponent.instance_)
+        jpure (NoHardwareComponent.instance_)
 
 
 compareTo :: (JavaObjectClass this_) => this_ -> HardwareComponentInterface.HardwareComponentInterface -> IO (Bool)
@@ -96,8 +101,8 @@ compareTo_impl :: NoHardwareComponent -> HardwareComponentInterface.HardwareComp
 compareTo_impl this componentInterface = do
     javaCatchReturn $ do
         when ((jtoObject this) == (jtoObject componentInterface)) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -108,6 +113,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: NoHardwareComponent
 
 toString_impl :: NoHardwareComponent -> IO (String)
 toString_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).nULL_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).nULL_STRING))
 
 

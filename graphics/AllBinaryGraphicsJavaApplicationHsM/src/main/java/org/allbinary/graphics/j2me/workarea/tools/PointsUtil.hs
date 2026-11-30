@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PointsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data PointsUtil = PointsUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq PointsUtil where
 instance JavaObjectClass PointsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.PointsUtil"
 
 instance_ :: PointsUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (PointsUtil)
 getInstance = do
-        pure (PointsUtil.instance_)
+        jpure (PointsUtil.instance_)
 
 
 -- throws Exception
@@ -100,6 +105,6 @@ doTransforms_super object_ a1 a2 a3 = (doTransforms_impl (javaCast object_ :: Po
 
 doTransforms_impl :: PointsUtil -> BasicArrayList.BasicArrayList -> Double -> GPoint.GPoint -> IO (BasicArrayList.BasicArrayList)
 doTransforms_impl this pointVector angle fulcrumPoint = do
-        (VectorRotationGenerator.getListAtAngle ((jio (VectorRotationGenerator.getInstance))) (jio (GPoint.getX fulcrumPoint)) (jio (GPoint.getY fulcrumPoint)) pointVector (jio (AngleFactory.getAt ((jio (AngleFactory.getInstance))) (Prelude.fromIntegral angle))))
+        (VectorRotationGenerator.getListAtAngle ((jio (VectorRotationGenerator.getInstance_j0))) (jio (GPoint.getX fulcrumPoint)) (jio (GPoint.getY fulcrumPoint)) pointVector (jio (AngleFactory.getAt ((jio (AngleFactory.getInstance))) (Prelude.truncate angle))))
 
 

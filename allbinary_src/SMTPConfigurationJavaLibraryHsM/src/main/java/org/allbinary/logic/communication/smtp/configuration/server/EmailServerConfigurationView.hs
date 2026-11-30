@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmailServerConfigurationView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data EmailServerConfigurationView = EmailServerConfigurationView
     { header_ :: JavaHeader
@@ -61,6 +65,10 @@ instance Eq EmailServerConfigurationView where
 instance JavaObjectClass EmailServerConfigurationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfigurationView"
+
+instance (a ~ (EmailServerConfigurationInterface.EmailServerConfigurationInterface)) => JavaFieldOf.JFieldOf "emailServerConfigurationInterface" EmailServerConfigurationView a where
+    jfieldOf object = object.emailServerConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: EmailServerConfigurationView -> IO ()
 initFields_ this = do
-    jset this.emailServerConfigurationInterface (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -108,9 +115,9 @@ init_1_overload1 :: EmailServerConfigurationView -> Node.Node -> IO ()
 init_1_overload1 this node = do
         initFields_ this
         childNodeList <- (Node.getChildNodes node)
-        server <- (DomNodeHelper.getTextNodeValue_2 (EmailServerConfigurationData.sERVER) childNodeList)
-        accountName <- (DomNodeHelper.getTextNodeValue_2 (EmailServerConfigurationData.aCCOUNT) childNodeList)
-        password <- (DomNodeHelper.getTextNodeValue_2 (EmailServerConfigurationData.pASSWORD) childNodeList)
+        server <- (DomNodeHelper.getTextNodeValue_j2 (EmailServerConfigurationData.sERVER) childNodeList)
+        accountName <- (DomNodeHelper.getTextNodeValue_j2 (EmailServerConfigurationData.aCCOUNT) childNodeList)
+        password <- (DomNodeHelper.getTextNodeValue_j2 (EmailServerConfigurationData.pASSWORD) childNodeList)
         jset (this).emailServerConfigurationInterface ((javaCast (jio (EmailServerConfiguration.new_3 accountName password server)) :: EmailServerConfigurationInterface.EmailServerConfigurationInterface))
         pure ()
 
@@ -135,7 +142,7 @@ getEmailConfigurationInterface_super object_ = (getEmailConfigurationInterface_i
 
 getEmailConfigurationInterface_impl :: EmailServerConfigurationView -> IO (EmailServerConfigurationInterface.EmailServerConfigurationInterface)
 getEmailConfigurationInterface_impl this = do
-        pure ((jget (this).emailServerConfigurationInterface))
+        jpure ((jget (this).emailServerConfigurationInterface))
 
 
 -- throws Exception
@@ -149,7 +156,7 @@ toXmlNode_impl :: EmailServerConfigurationView -> Document.Document -> IO (Node.
 toXmlNode_impl this document = do
         emailConfigurationMapping <- (EmailServerConfigurationMapping.new_1 (jget (this).emailServerConfigurationInterface))
         hashMap <- (EmailServerConfigurationMapping.toHashMap emailConfigurationMapping)
-        node <- (ModDomHelper.createNodeWithValueNodes document (EmailServerConfigurationData.nAME) hashMap)
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (EmailServerConfigurationData.nAME) hashMap))
+        jpure (node)
 
 

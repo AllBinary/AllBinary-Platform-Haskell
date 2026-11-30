@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseServerInitFileUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified SimpleFileUtil -- org.allbinary.logic.io.file.SimpleFileUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data LicenseServerInitFileUtil = LicenseServerInitFileUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -62,6 +66,16 @@ instance Eq LicenseServerInitFileUtil where
 instance JavaObjectClass LicenseServerInitFileUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LicenseServerInitFileUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LicenseServerInitFileUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" LicenseServerInitFileUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (OutputStream.OutputStream)) => JavaFieldOf.JFieldOf "nULL_OUTPUT_STREAM" LicenseServerInitFileUtil a where
+    jfieldOf object = object.nULL_OUTPUT_STREAM
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -107,12 +121,12 @@ init_super object_ = (init_impl (javaCast object_ :: LicenseServerInitFileUtil))
 
 init_impl :: LicenseServerInitFileUtil -> IO (())
 init_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e)
             ) $ do
-            let filePath = (jget ((jio (LicenseInitInfoUtil.getInstance))).iNITFILENAME)
+            filePath <- jpure ((jget ((jio (LicenseInitInfoUtil.getInstance))).iNITFILENAME))
             Control.Monad.void (LicenseInitInfoUtil.setFilePath ((jio (LicenseInitInfoUtil.getInstance))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-            if (jio (FileFactory.isFile ((jio (FileFactory.getInstance))) filePath)) then do
+            if (jio (FileFactory.isFile ((jio (FileFactory.getInstance_j0))) filePath)) then do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Using Existing License File" this (jget ((jget (this).commonStrings)).iNIT))
             else do
                 Control.Monad.void (LicenseServerInitFileUtil.write this)
@@ -127,22 +141,22 @@ write_super object_ = (write_impl (javaCast object_ :: LicenseServerInitFileUtil
 
 write_impl :: LicenseServerInitFileUtil -> IO (())
 write_impl this = do
-        fileOutputStream <- newIORef ((jget (this).nULL_OUTPUT_STREAM))
-        flip finally (do
+        fileOutputStream <- newIORef =<< jpure ((jget (this).nULL_OUTPUT_STREAM))
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget fileOutputStream)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e)
             ) $ do
             resourceUtil <- (ResourceUtil.getInstance)
-            let filePath = (jget ((jio (LicenseInitInfoUtil.getInstance))).iNITFILENAME)
+            filePath <- jpure ((jget ((jio (LicenseInitInfoUtil.getInstance))).iNITFILENAME))
             inputStream <- (ResourceUtil.getResourceAsStream resourceUtil filePath)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Writing Default License File" this (jget ((jget (this).commonStrings)).iNIT))
             fileStreamFactory <- (FileStreamFactory.getInstance)
             assignedValue <- (fmap (\value_ -> javaCast value_ :: OutputStream.OutputStream) (FileStreamFactory.getFileOutputStreamInstance fileStreamFactory (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) filePath))
             jset fileOutputStream (assignedValue)
-            b <- newIORef (0 :: Int)
-            index <- newIORef (0 :: Int)
-            fix $ \loop -> when True $ javaIteration (loop) $ do
+            b <- newIORef =<< jpure (0 :: Int)
+            index <- newIORef =<< jpure (0 :: Int)
+            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when True $ javaIteration (loop) $ do
                 assignedValue <- (InputStream.read inputStream)
                 jset b (assignedValue)
                 when ((jget b) == (Prelude.negate 1)) $ do

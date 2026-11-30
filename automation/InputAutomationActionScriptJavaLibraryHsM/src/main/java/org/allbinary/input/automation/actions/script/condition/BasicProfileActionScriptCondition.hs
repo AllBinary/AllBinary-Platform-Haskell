@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition
 module BasicProfileActionScriptCondition (module BasicProfileActionScriptCondition, module ProfileActionScriptItem) where
 
-import ProfileActionScriptItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addProcessorNodes, addProcessorNodes_super, addProcessorNodes_impl, init, init_super, init_impl, getConditionJPopupMenu, getConditionJPopupMenu_super, getConditionJPopupMenu_impl, getInputJPopupMenu, getInputJPopupMenu_super, getInputJPopupMenu_impl, getOutputJPopupMenu, getOutputJPopupMenu_super, getOutputJPopupMenu_impl, addProcessor, addProcessor_super, addProcessor_impl, removeProcessor, removeProcessor_super, removeProcessor_impl, removeCondition, removeCondition_super, removeCondition_impl, addCondition, addCondition_super, addCondition_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, getProfileActionConditionInterfaceVector, getProfileActionConditionInterfaceVector_super, getProfileActionConditionInterfaceVector_impl, setProfileActionConditionInterfaceVector, setProfileActionConditionInterfaceVector_super, setProfileActionConditionInterfaceVector_impl, actionPerformed, actionPerformed_super, actionPerformed_impl, getProfileActionProcessorInterfaceVector, getProfileActionProcessorInterfaceVector_super, getProfileActionProcessorInterfaceVector_impl, setProfileActionProcessorInterfaceVector, setProfileActionProcessorInterfaceVector_super, setProfileActionProcessorInterfaceVector_impl, updateTree, updateTree_super, updateTree_impl, shouldProcess, shouldProcess_super, shouldProcess_impl, process, process_super, process_impl, logUtil, profileActionProcessorInterfaceVector, profileActionConditionInterfaceVector)
+import ProfileActionScriptItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addProcessorNodes, addProcessorNodes_super, addProcessorNodes_impl, init, init_super, init_impl, getConditionJPopupMenu, getConditionJPopupMenu_super, getConditionJPopupMenu_impl, getInputJPopupMenu, getInputJPopupMenu_super, getInputJPopupMenu_impl, getOutputJPopupMenu, getOutputJPopupMenu_super, getOutputJPopupMenu_impl, addProcessor, addProcessor_super, addProcessor_impl, removeProcessor, removeProcessor_super, removeProcessor_impl, removeCondition, removeCondition_super, removeCondition_impl, addCondition, addCondition_super, addCondition_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, getProfileActionConditionInterfaceVector, getProfileActionConditionInterfaceVector_super, getProfileActionConditionInterfaceVector_impl, setProfileActionConditionInterfaceVector, setProfileActionConditionInterfaceVector_super, setProfileActionConditionInterfaceVector_impl, actionPerformed, actionPerformed_super, actionPerformed_impl, getProfileActionProcessorInterfaceVector, getProfileActionProcessorInterfaceVector_super, getProfileActionProcessorInterfaceVector_impl, setProfileActionProcessorInterfaceVector, setProfileActionProcessorInterfaceVector_super, setProfileActionProcessorInterfaceVector_impl, updateTree, updateTree_super, updateTree_impl, shouldProcess, shouldProcess_super, shouldProcess_impl, process, process_super, process_impl, logUtil, profileActionProcessorInterfaceVector, profileActionConditionInterfaceVector)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -66,6 +68,8 @@ import qualified NodeList -- org.w3c.dom.NodeList
 -- import javax.swing.*
 import qualified ProfileActionScriptConditionInterface
 
+default (Int, Int64, Double)
+
 -- implements ProfileActionScriptConditionInterface
 data BasicProfileActionScriptCondition = BasicProfileActionScriptCondition
     { header_ :: JavaHeader
@@ -87,6 +91,19 @@ instance Eq BasicProfileActionScriptCondition where
 instance JavaObjectClass BasicProfileActionScriptCondition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.BasicProfileActionScriptCondition"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProfileActionScriptItem.ProfileActionScriptItem) a => JavaFieldOf.JFieldOf n BasicProfileActionScriptCondition a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicProfileActionScriptCondition a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "profileActionProcessorInterfaceVector" BasicProfileActionScriptCondition a where
+    jfieldOf object = object.profileActionProcessorInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "profileActionConditionInterfaceVector" BasicProfileActionScriptCondition a where
+    jfieldOf object = object.profileActionConditionInterfaceVector
 
 newRecord_ :: IO BasicProfileActionScriptCondition
 newRecord_ = do
@@ -121,8 +138,6 @@ newRecord_ = do
 initFields_ :: BasicProfileActionScriptCondition -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.profileActionProcessorInterfaceVector (javaNull)
-    jset this.profileActionConditionInterfaceVector (javaNull)
     pure ()
 
 new_2 :: String -> Node.Node -> IO BasicProfileActionScriptCondition
@@ -217,7 +232,7 @@ getConditionJPopupMenu_impl this = do
         Control.Monad.void (JMenu.add jMenu jMenuItemColorAt)
         Control.Monad.void (JMenu.add jMenu jMenuItemAlways)
         Control.Monad.void (JMenu.add jMenu jMenuItemTimeInterval)
-        pure (jMenu)
+        jpure (jMenu)
 
 
 getInputJPopupMenu :: (JavaObjectClass this_) => this_ -> IO (JMenu.JMenu)
@@ -238,7 +253,7 @@ getInputJPopupMenu_impl this = do
         Control.Monad.void (JMenu.add jMenu jMenuItemKey)
         Control.Monad.void (JMenu.add jMenu jMenuItemMouse)
         Control.Monad.void (JMenu.add jMenu jMenuItemJoystick)
-        pure (jMenu)
+        jpure (jMenu)
 
 
 getOutputJPopupMenu :: (JavaObjectClass this_) => this_ -> IO (JMenu.JMenu)
@@ -253,7 +268,7 @@ getOutputJPopupMenu_impl this = do
         jMenuItemImage <- (JMenuItem.new_1 nEW_IMAGE_OUTPUT)
         Control.Monad.void (JMenuItem.addActionListener jMenuItemImage this)
         Control.Monad.void (JMenu.add jMenu jMenuItemImage)
-        pure (jMenu)
+        jpure (jMenu)
 
 
 addProcessor :: (JavaObjectClass this_) => this_ -> ProfileActionScriptProcessorInterface.ProfileActionScriptProcessorInterface -> IO (())
@@ -325,14 +340,14 @@ toXmlNode_impl this document = do
         profileActionConditionInterfaceVector <- (BasicProfileActionScriptCondition.getProfileActionConditionInterfaceVector this)
         size <- (BasicArrayList.size profileActionConditionInterfaceVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let profileActionConditionInterface = (javaCast (jio (BasicArrayList.get profileActionConditionInterfaceVector index)) :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface)
+            profileActionConditionInterface <- jpure ((javaCast (jio (BasicArrayList.get profileActionConditionInterfaceVector index)) :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface))
             Control.Monad.void (Node.appendChild node (jio (ProfileActionScriptConditionInterface.toXmlNode profileActionConditionInterface document)))
         profileActionProcessorInterfaceVector <- (BasicProfileActionScriptCondition.getProfileActionProcessorInterfaceVector this)
         size2 <- (BasicArrayList.size profileActionProcessorInterfaceVector)
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
-            let profileActionProcessorInterface = (javaCast (jio (BasicArrayList.get profileActionProcessorInterfaceVector index)) :: ProfileActionScriptProcessorInterface.ProfileActionScriptProcessorInterface)
+            profileActionProcessorInterface <- jpure ((javaCast (jio (BasicArrayList.get profileActionProcessorInterfaceVector index)) :: ProfileActionScriptProcessorInterface.ProfileActionScriptProcessorInterface))
             Control.Monad.void (Node.appendChild node (jio (ProfileActionScriptProcessorInterface.toXmlNode profileActionProcessorInterface document)))
-        pure (node)
+        jpure (node)
 
 
 getProfileActionConditionInterfaceVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -343,7 +358,7 @@ getProfileActionConditionInterfaceVector_super object_ = (getProfileActionCondit
 
 getProfileActionConditionInterfaceVector_impl :: BasicProfileActionScriptCondition -> IO (BasicArrayList.BasicArrayList)
 getProfileActionConditionInterfaceVector_impl this = do
-        pure ((jget (this).profileActionConditionInterfaceVector))
+        jpure ((jget (this).profileActionConditionInterfaceVector))
 
 
 setProfileActionConditionInterfaceVector :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -366,13 +381,13 @@ actionPerformed_super object_ a1 = (actionPerformed_impl (javaCast object_ :: Ba
 
 actionPerformed_impl :: BasicProfileActionScriptCondition -> ActionEvent.ActionEvent -> IO (())
 actionPerformed_impl this actionEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Error" this "actionPerformed" e)
             ) $ do
             Control.Monad.void (ProfileActionScriptItem.actionPerformed_super this.base actionEvent)
             if ((jio (ActionEvent.compareTo ((jio (ActionEvent.getActionCommand actionEvent))) dELETE)) == 0) then do
                 when (javaInstanceOf (jio (ProfileActionScriptItem.getParent this)) "ProfileActionScriptNodeInterface") $ do
-                    let profileActionScriptNodeInterface = (javaCast (jio (ProfileActionScriptItem.getParent this)) :: ProfileActionScriptNodeInterface.ProfileActionScriptNodeInterface)
+                    profileActionScriptNodeInterface <- jpure ((javaCast (jio (ProfileActionScriptItem.getParent this)) :: ProfileActionScriptNodeInterface.ProfileActionScriptNodeInterface))
                     Control.Monad.void (ProfileActionScriptNodeInterface.removeCondition profileActionScriptNodeInterface (javaCast this))
                     Control.Monad.void (JTreeInterface.updateJTree ((jio (JTreeInterfaceFactory.getJTreeInterface ((jio (JTreeInterfaceFactory.getInstance)))))))
             else if ((jio (ActionEvent.compareTo ((jio (ActionEvent.getActionCommand actionEvent))) nEW_COLOR_AT)) == 0) then do
@@ -404,7 +419,7 @@ getProfileActionProcessorInterfaceVector_super object_ = (getProfileActionProces
 
 getProfileActionProcessorInterfaceVector_impl :: BasicProfileActionScriptCondition -> IO (BasicArrayList.BasicArrayList)
 getProfileActionProcessorInterfaceVector_impl this = do
-        pure ((jget (this).profileActionProcessorInterfaceVector))
+        jpure ((jget (this).profileActionProcessorInterfaceVector))
 
 
 setProfileActionProcessorInterfaceVector :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -446,10 +461,10 @@ shouldProcess_impl this frame = do
         profileActionConditionInterfaceVector <- (BasicProfileActionScriptCondition.getProfileActionConditionInterfaceVector this)
         size <- (BasicArrayList.size profileActionConditionInterfaceVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let profileActionScriptConditionInterface = (javaCast (jio (BasicArrayList.get profileActionConditionInterfaceVector index)) :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface)
+            profileActionScriptConditionInterface <- jpure ((javaCast (jio (BasicArrayList.get profileActionConditionInterfaceVector index)) :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface))
             when (Prelude.not (jio (ProfileActionScriptConditionInterface.shouldProcess profileActionScriptConditionInterface frame))) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 
 -- throws Exception
@@ -465,7 +480,7 @@ process_impl this frame = do
         profileActionProcessorInterfaceVector <- (BasicProfileActionScriptCondition.getProfileActionProcessorInterfaceVector this)
         size <- (BasicArrayList.size profileActionProcessorInterfaceVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let profileActionScriptProcessorInterface = (javaCast (jio (BasicArrayList.get profileActionProcessorInterfaceVector index)) :: ProfileActionScriptProcessorInterface.ProfileActionScriptProcessorInterface)
+            profileActionScriptProcessorInterface <- jpure ((javaCast (jio (BasicArrayList.get profileActionProcessorInterfaceVector index)) :: ProfileActionScriptProcessorInterface.ProfileActionScriptProcessorInterface))
             Control.Monad.void (ProfileActionScriptProcessorInterface.process profileActionScriptProcessorInterface frame)
         pure ()
 

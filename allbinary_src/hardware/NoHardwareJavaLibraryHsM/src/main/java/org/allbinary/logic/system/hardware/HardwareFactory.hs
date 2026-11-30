@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HardwareFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified NoHardware -- same package or java.lang
 import qualified HardwareInterface -- same package or java.lang
 import qualified OperatingSystemInterface -- org.allbinary.logic.system.os.OperatingSystemInterface
 
+default (Int, Int64, Double)
+
 data HardwareFactory = HardwareFactory
     { header_ :: JavaHeader
     , sINGLETON :: IORef (HardwareInterface.HardwareInterface)
@@ -52,6 +56,10 @@ instance Eq HardwareFactory where
 instance JavaObjectClass HardwareFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.HardwareFactory"
+
+instance (a ~ (HardwareInterface.HardwareInterface)) => JavaFieldOf.JFieldOf "sINGLETON" HardwareFactory a where
+    jfieldOf object = object.sINGLETON
 
 instance_ :: HardwareFactory
 {-# NOINLINE instance_ #-}
@@ -69,7 +77,7 @@ newRecord_ = do
     sINGLETON <- newIORef javaNull
     let this = HardwareFactory header_ sINGLETON
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: HardwareFactory -> IO ()
@@ -78,9 +86,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (HardwareFactory)
-getInstance = do
-        pure (HardwareFactory.instance_)
+getInstance_j0 :: IO (HardwareFactory)
+getInstance_j0 = do
+        jpure (HardwareFactory.instance_)
 
 new_ :: IO HardwareFactory
 new_ = do
@@ -96,17 +104,26 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> OperatingSystemInterface.OperatingSystemInterface -> IO (HardwareInterface.HardwareInterface)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: HardwareFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> OperatingSystemInterface.OperatingSystemInterface -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: HardwareFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> OperatingSystemInterface.OperatingSystemInterface -> IO (HardwareInterface.HardwareInterface)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: HardwareFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> OperatingSystemInterface.OperatingSystemInterface -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: HardwareFactory)) a1
 
-getInstance_1_impl :: HardwareFactory -> OperatingSystemInterface.OperatingSystemInterface -> IO (HardwareInterface.HardwareInterface)
-getInstance_1_impl this os = do
-        handle (\(e :: JavaException) -> do
+getInstance_j1_impl :: HardwareFactory -> OperatingSystemInterface.OperatingSystemInterface -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1_impl this os = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
-            pure ((jget (this).sINGLETON))
+            javaReturn ((jget (this).sINGLETON))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_HardwareFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (HardwareFactory)) => JArity_HardwareFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (OperatingSystemInterface.OperatingSystemInterface), r_ ~ (HardwareInterface.HardwareInterface)) => JArity_HardwareFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

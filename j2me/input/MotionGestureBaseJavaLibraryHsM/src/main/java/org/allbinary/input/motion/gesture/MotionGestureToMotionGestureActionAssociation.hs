@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionGestureToMotionGestureActionAssociation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CompleteMotionGestureInputEvent -- org.allbinary.game.input.CompleteMotionGestureInputEvent
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
+
+default (Int, Int64, Double)
 
 data MotionGestureToMotionGestureActionAssociation = MotionGestureToMotionGestureActionAssociation
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq MotionGestureToMotionGestureActionAssociation where
 instance JavaObjectClass MotionGestureToMotionGestureActionAssociation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.MotionGestureToMotionGestureActionAssociation"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" MotionGestureToMotionGestureActionAssociation a where
+    jfieldOf object = object.list
+
+instance (a ~ (CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent)) => JavaFieldOf.JFieldOf "motionGestureAction" MotionGestureToMotionGestureActionAssociation a where
+    jfieldOf object = object.motionGestureAction
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,8 +86,6 @@ newRecord_ = do
 
 initFields_ :: MotionGestureToMotionGestureActionAssociation -> IO ()
 initFields_ this = do
-    jset this.list (javaNull)
-    jset this.motionGestureAction (javaNull)
     pure ()
 
 new_2 :: BasicArrayList.BasicArrayList -> CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent -> IO MotionGestureToMotionGestureActionAssociation
@@ -101,7 +110,7 @@ getMotionGesture_super object_ = (getMotionGesture_impl (javaCast object_ :: Mot
 
 getMotionGesture_impl :: MotionGestureToMotionGestureActionAssociation -> IO (BasicArrayList.BasicArrayList)
 getMotionGesture_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 
 setMotionGestures :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -124,7 +133,7 @@ getCommandAction_super object_ = (getCommandAction_impl (javaCast object_ :: Mot
 
 getCommandAction_impl :: MotionGestureToMotionGestureActionAssociation -> IO (CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent)
 getCommandAction_impl this = do
-        pure ((jget (this).motionGestureAction))
+        jpure ((jget (this).motionGestureAction))
 
 
 setMotionGestureAction :: (JavaObjectClass this_) => this_ -> CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent -> IO (())
@@ -150,10 +159,10 @@ isMotionGestureArrayEquals_impl this aList = do
     javaCatchReturn $ do
         size <- (BasicArrayList.size aList)
         when ((jio (BasicArrayList.size ((jget (this).list)))) /= size) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \i -> javaIteration (pure ()) $ do
             when ((jindex ((jget (aList).objectArray)) (i)) /= (jindex ((jget ((jget (this).list)).objectArray)) (i))) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 

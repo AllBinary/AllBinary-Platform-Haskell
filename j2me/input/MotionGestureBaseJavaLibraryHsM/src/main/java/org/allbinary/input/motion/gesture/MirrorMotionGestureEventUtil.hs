@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MirrorMotionGestureEventUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified PointFactory -- org.allbinary.graphics.PointFactory
 import qualified MotionEventCircularPool -- org.allbinary.input.motion.gesture.observer.MotionEventCircularPool
 import qualified MotionGestureEvent -- org.allbinary.input.motion.gesture.observer.MotionGestureEvent
 
+default (Int, Int64, Double)
+
 data MirrorMotionGestureEventUtil = MirrorMotionGestureEventUtil
     { header_ :: JavaHeader
     , motionEventCircularPool :: IORef (MotionEventCircularPool.MotionEventCircularPool)
@@ -53,6 +57,10 @@ instance Eq MirrorMotionGestureEventUtil where
 instance JavaObjectClass MirrorMotionGestureEventUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.MirrorMotionGestureEventUtil"
+
+instance (a ~ (MotionEventCircularPool.MotionEventCircularPool)) => JavaFieldOf.JFieldOf "motionEventCircularPool" MirrorMotionGestureEventUtil a where
+    jfieldOf object = object.motionEventCircularPool
 
 instance_ :: MirrorMotionGestureEventUtil
 {-# NOINLINE instance_ #-}
@@ -76,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: MirrorMotionGestureEventUtil -> IO ()
 initFields_ this = do
-    jset this.motionEventCircularPool (javaNull)
     pure ()
 
 new_ :: IO MirrorMotionGestureEventUtil
@@ -110,7 +117,7 @@ mirrorVerticle_impl this motionGestureEvent halfWidth = do
         mirroredCurrentPoint <- (PointFactory.createXY pointFactory currentNewX (jio (GPoint.getY ((jio (MotionGestureEvent.getCurrentPoint motionGestureEvent))))))
         Control.Monad.void (MotionGestureEvent.setPreviousPoint event mirroredPreviousPoint)
         Control.Monad.void (MotionGestureEvent.setCurrentPoint event mirroredCurrentPoint)
-        pure (event)
+        jpure (event)
 
 
 getNewX :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -121,16 +128,16 @@ getNewX_super object_ a1 a2 = (getNewX_impl (javaCast object_ :: MirrorMotionGes
 
 getNewX_impl :: MirrorMotionGestureEventUtil -> Int -> Int -> IO (Int)
 getNewX_impl this x halfWidth = do
-        newX <- newIORef (0 :: Int)
+        newX <- newIORef =<< jpure (0 :: Int)
         if (x > halfWidth) then do
             jset newX ((halfWidth - ((x - halfWidth))))
         else do
             jset newX ((halfWidth + ((halfWidth - x))))
-        pure ((jget newX))
+        jpure ((jget newX))
 
 
 getInstance :: IO (MirrorMotionGestureEventUtil)
 getInstance = do
-        pure (MirrorMotionGestureEventUtil.instance_)
+        jpure (MirrorMotionGestureEventUtil.instance_)
 
 

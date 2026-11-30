@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Aggression where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
+
+default (Int, Int64, Double)
 
 data Aggression = Aggression
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq Aggression where
 instance JavaObjectClass Aggression where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.Aggression"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "ram" Aggression a where
+    jfieldOf object = object.ram
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "projectile" Aggression a where
+    jfieldOf object = object.projectile
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "drops" Aggression a where
+    jfieldOf object = object.drops
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -105,7 +119,7 @@ getRam_super object_ = (getRam_impl (javaCast object_ :: Aggression))
 
 getRam_impl :: Aggression -> IO (Int)
 getRam_impl this = do
-        pure ((jget (this).ram))
+        jpure ((jget (this).ram))
 
 
 setRam :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -128,7 +142,7 @@ getProjectile_super object_ = (getProjectile_impl (javaCast object_ :: Aggressio
 
 getProjectile_impl :: Aggression -> IO (Int)
 getProjectile_impl this = do
-        pure ((jget (this).projectile))
+        jpure ((jget (this).projectile))
 
 
 setProjectile :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -151,7 +165,7 @@ getDrops_super object_ = (getDrops_impl (javaCast object_ :: Aggression))
 
 getDrops_impl :: Aggression -> IO (Int)
 getDrops_impl this = do
-        pure ((jget (this).drops))
+        jpure ((jget (this).drops))
 
 
 setDrops :: (JavaObjectClass this_) => this_ -> Int -> IO (())

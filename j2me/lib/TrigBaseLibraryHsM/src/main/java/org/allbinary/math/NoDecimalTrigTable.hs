@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NoDecimalTrigTable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data NoDecimalTrigTable = NoDecimalTrigTable
     { header_ :: JavaHeader
     , mathUtil :: IORef (MathUtil.MathUtil)
@@ -65,6 +69,22 @@ instance Eq NoDecimalTrigTable where
 instance JavaObjectClass NoDecimalTrigTable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.NoDecimalTrigTable"
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" NoDecimalTrigTable a where
+    jfieldOf object = object.mathUtil
+
+instance (a ~ (JavaArray (Int64))) => JavaFieldOf.JFieldOf "noDecimalSin" NoDecimalTrigTable a where
+    jfieldOf object = object.noDecimalSin
+
+instance (a ~ (JavaArray (Int64))) => JavaFieldOf.JFieldOf "noDecimalCos" NoDecimalTrigTable a where
+    jfieldOf object = object.noDecimalCos
+
+instance (a ~ (JavaArray (Int64))) => JavaFieldOf.JFieldOf "noDecimalTan" NoDecimalTrigTable a where
+    jfieldOf object = object.noDecimalTan
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sCALE" NoDecimalTrigTable a where
+    jfieldOf object = object.sCALE
 
 instance_ :: NoDecimalTrigTable
 {-# NOINLINE instance_ #-}
@@ -96,16 +116,13 @@ newRecord_ = do
 initFields_ :: NoDecimalTrigTable -> IO ()
 initFields_ this = do
     jset this.mathUtil =<< (MathUtil.getInstance)
-    jset this.noDecimalSin (javaNull)
-    jset this.noDecimalCos (javaNull)
-    jset this.noDecimalTan (javaNull)
     jset this.sCALE (10000)
     pure ()
 
 
 getInstance :: IO (NoDecimalTrigTable)
 getInstance = do
-        pure (NoDecimalTrigTable.instance_)
+        jpure (NoDecimalTrigTable.instance_)
 
 new_ :: IO NoDecimalTrigTable
 new_ = do
@@ -116,11 +133,11 @@ new_ = do
 init_ :: NoDecimalTrigTable -> IO ()
 init_ this = do
         initFields_ this
-        let tOTAL_ANGLE = (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE))
-        let mAX_VALUE = ((Prelude.fromIntegral (2147483647 :: Int)))
-        jset (this).noDecimalSin ((jnewArray (tOTAL_ANGLE) 0))
-        jset (this).noDecimalCos ((jnewArray (tOTAL_ANGLE) 0))
-        jset (this).noDecimalTan ((jnewArray ((tOTAL_ANGLE + 1)) 0))
+        tOTAL_ANGLE <- jpure ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))
+        mAX_VALUE <- jpure (((Prelude.fromIntegral (2147483647 :: Int))))
+        jset (this).noDecimalSin ((jnewArray (tOTAL_ANGLE) 0 :: JavaArray (Int64)))
+        jset (this).noDecimalCos ((jnewArray (tOTAL_ANGLE) 0 :: JavaArray (Int64)))
+        jset (this).noDecimalTan ((jnewArray ((tOTAL_ANGLE + 1)) 0 :: JavaArray (Int64)))
         jsetIndex ((jget (this).noDecimalSin)) (0) (0)
         jsetIndex ((jget (this).noDecimalSin)) (1) (174)
         jsetIndex ((jget (this).noDecimalSin)) (2) (348)
@@ -1213,7 +1230,7 @@ sin_super object_ a1 = (sin_impl (javaCast object_ :: NoDecimalTrigTable)) a1
 
 sin_impl :: NoDecimalTrigTable -> Int -> IO (Int64)
 sin_impl this angle = do
-        pure ((jindex ((jget (this).noDecimalSin)) (angle)))
+        jpure ((jindex ((jget (this).noDecimalSin)) (angle)))
 
 
 cos :: (JavaObjectClass this_) => this_ -> Int -> IO (Int64)
@@ -1224,7 +1241,7 @@ cos_super object_ a1 = (cos_impl (javaCast object_ :: NoDecimalTrigTable)) a1
 
 cos_impl :: NoDecimalTrigTable -> Int -> IO (Int64)
 cos_impl this angle = do
-        pure ((jindex ((jget (this).noDecimalCos)) (angle)))
+        jpure ((jindex ((jget (this).noDecimalCos)) (angle)))
 
 
 tan :: (JavaObjectClass this_) => this_ -> Int -> IO (Int64)
@@ -1235,7 +1252,7 @@ tan_super object_ a1 = (tan_impl (javaCast object_ :: NoDecimalTrigTable)) a1
 
 tan_impl :: NoDecimalTrigTable -> Int -> IO (Int64)
 tan_impl this angle = do
-        pure ((jindex ((jget (this).noDecimalTan)) (angle)))
+        jpure ((jindex ((jget (this).noDecimalTan)) (angle)))
 
 
 -- throws Exception
@@ -1248,11 +1265,11 @@ antiTan_super object_ a1 a2 = (antiTan_impl (javaCast object_ :: NoDecimalTrigTa
 antiTan_impl :: NoDecimalTrigTable -> Int -> Int -> IO (Int16)
 antiTan_impl this dx dy = do
     javaCatchReturn $ do
-        let mAX_VALUE = ((Prelude.fromIntegral (2147483647 :: Int)))
-        let mIN_VALUE = ((Prelude.fromIntegral ((-2147483648) :: Int)))
-        ratio <- newIORef (((mAX_VALUE - 1)) :: Int64)
+        mAX_VALUE <- jpure (((Prelude.fromIntegral (2147483647 :: Int))))
+        mIN_VALUE <- jpure (((Prelude.fromIntegral ((-2147483648) :: Int))))
+        ratio <- newIORef =<< jpure (((mAX_VALUE - 1)) :: Int64)
         when (dy /= 0) $ do
-            let dxl = ((Prelude.fromIntegral dx))
+            dxl <- jpure (((Prelude.fromIntegral dx)))
             jset ratio ((((Prelude.fromIntegral (jget (this).sCALE)) * dxl) `quot` (Prelude.fromIntegral dy)))
             when ((dx <= 0) && (dy < 0)) $ do
                 assignedValue <- (MathUtil.abslong ((jget (this).mathUtil)) (jget ratio))
@@ -1261,24 +1278,24 @@ antiTan_impl this dx dy = do
             forM_ [180, 180 + (-1) .. 90 + 1] $ \index -> javaIteration (pure ()) $ do
                 when ((jget ratio) <= (jindex ((jget (this).noDecimalTan)) (index))) $ do
                     if ((jget ratio) > (jindex ((jget (this).noDecimalTan)) ((index - 1)))) then do
-                        javaReturn (((Prelude.fromIntegral index)))
+                        javaReturn (((Prelude.fromIntegral index)) :: Int16)
                     else when (((jindex ((jget (this).noDecimalTan)) ((index - 1))) == mAX_VALUE) && ((jget ratio) > mIN_VALUE)) $ do
-                        javaReturn (((Prelude.fromIntegral index)))
+                        javaReturn (((Prelude.fromIntegral index)) :: Int16)
         else if (((dx < 0) && (dy <= 0))) then do
             forM_ [270, 270 + (-1) .. 180 + 1] $ \index -> javaIteration (pure ()) $ do
                 when (((jget ratio) < (jindex ((jget (this).noDecimalTan)) (index))) && ((jget ratio) >= (jindex ((jget (this).noDecimalTan)) ((index - 1))))) $ do
-                    javaReturn (((Prelude.fromIntegral index)))
+                    javaReturn (((Prelude.fromIntegral index)) :: Int16)
         else if (((dx < 0) && (dy > 0))) then do
             forM_ [(((jlength (jget (this).noDecimalTan)) - 1)), (((jlength (jget (this).noDecimalTan)) - 1)) + (-1) .. 270 + 1] $ \index -> javaIteration (pure ()) $ do
                 when ((jget ratio) < (jindex ((jget (this).noDecimalTan)) (index))) $ do
                     if ((jget ratio) >= (jindex ((jget (this).noDecimalTan)) ((index - 1)))) then do
-                        javaReturn (((Prelude.fromIntegral index)))
+                        javaReturn (((Prelude.fromIntegral index)) :: Int16)
                     else when (((jindex ((jget (this).noDecimalTan)) ((index - 1))) == mAX_VALUE) && ((jget ratio) >= mIN_VALUE)) $ do
-                        javaReturn (((Prelude.fromIntegral index)))
+                        javaReturn (((Prelude.fromIntegral index)) :: Int16)
         else when (((dx >= 0) && (dy >= 0))) $ do
             forM_ [90, 90 + (-1) .. 0 + 1] $ \index -> javaIteration (pure ()) $ do
                 when (((jget ratio) < (jindex ((jget (this).noDecimalTan)) (index))) && ((jget ratio) >= (jindex ((jget (this).noDecimalTan)) ((index - 1))))) $ do
-                    javaReturn (((Prelude.fromIntegral index)))
+                    javaReturn (((Prelude.fromIntegral index)) :: Int16)
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "Invalid Ratio: ")
         Control.Monad.void (StringMaker.appendlong stringBuffer (jget ratio))
@@ -1300,37 +1317,37 @@ antiTanDebug_super object_ a1 a2 a3 a4 = (antiTanDebug_impl (javaCast object_ ::
 
 antiTanDebug_impl :: NoDecimalTrigTable -> Int -> Int -> Int -> Int -> IO (Int16)
 antiTanDebug_impl this screenX screenY targetX targetY = do
-        let mETHOD_NAME = "antiTanDebug"
-        let tARGET_ANGLE = " Targeting angle: "
+        mETHOD_NAME <- jpure ("antiTanDebug")
+        tARGET_ANGLE <- jpure (" Targeting angle: ")
         stringMaker <- (StringMaker.new_)
         Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append stringMaker "screenX: "))) screenX))) " screenY: "))) screenY))) " targetX: "))) targetX))) " targetY: "))) targetY))))) this mETHOD_NAME)
-        let targetX2 = (Prelude.negate targetX)
-        let targetY2 = (Prelude.negate targetY)
-        let screenX2 = (Prelude.negate screenX)
-        let screenY2 = (Prelude.negate screenY)
-        let dx = (jnewArray (4) 0)
+        targetX2 <- jpure ((Prelude.negate targetX))
+        targetY2 <- jpure ((Prelude.negate targetY))
+        screenX2 <- jpure ((Prelude.negate screenX))
+        screenY2 <- jpure ((Prelude.negate screenY))
+        dx <- jpure ((jnewArray (4) 0 :: JavaArray (Int)))
         jsetIndex dx (0) (((screenX - targetX)))
         jsetIndex dx (1) (((screenX - targetX2)))
         jsetIndex dx (2) (((screenX2 - targetX)))
         jsetIndex dx (3) (((screenX2 - targetX2)))
-        let dy = (jnewArray (4) 0)
+        dy <- jpure ((jnewArray (4) 0 :: JavaArray (Int)))
         jsetIndex dy (0) (((screenY - targetY)))
         jsetIndex dy (1) (((screenY - targetY2)))
         jsetIndex dy (2) (((screenY2 - targetY)))
         jsetIndex dy (3) (((screenY2 - targetY2)))
-        angleOfTarget <- newIORef (0 :: Int16)
+        angleOfTarget <- newIORef =<< jpure (0 :: Int16)
         angleFactory <- (AngleFactory.getInstance)
-        angle <- newIORef (javaNull)
+        angle <- newIORef =<< jpure (javaNull)
         forM_ [0 .. (jlength dx) - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0 .. (jlength dy) - 1] $ \index2 -> javaIteration (pure ()) $ do
                 assignedValue <- (NoDecimalTrigTable.antiTan this (jindex dx (index)) (jindex dy (index2)))
                 jset angleOfTarget (assignedValue)
-                assignedValue <- (AngleFactory.getAt angleFactory (Prelude.fromIntegral (jget angleOfTarget)))
+                assignedValue <- (AngleFactory.getAt angleFactory (Prelude.fromIntegral (jget angleOfTarget) :: Int))
                 jset angle (assignedValue)
                 Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                 Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.appendshort ((jio (StringMaker.append ((jio (StringMaker.appendshort ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append stringMaker (jget ((jio (CommonLabels.getInstance))).iNDEX_LABEL)))) index))) " index2: "))) index2))) (jget ((jio (PositionStrings.getInstance))).dX_LABEL)))) (jindex dx (index))))) (jget ((jio (PositionStrings.getInstance))).dY_LABEL)))) (jindex dy (index2))))) tARGET_ANGLE))) (jget angleOfTarget)))) (jget ((jio (CommonSeps.getInstance))).eQUALS)))) (jio (Angle.getValue ((jget angle))))))))) this mETHOD_NAME)
         assignedValue <- (NoDecimalTrigTable.antiTan this (jindex dx (0)) (jindex dy (0)))
         jset angleOfTarget (assignedValue)
-        pure ((jget angleOfTarget))
+        jpure ((jget angleOfTarget))
 
 

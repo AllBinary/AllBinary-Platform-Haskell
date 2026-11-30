@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.waypoint
 module FlagGameResources (module FlagGameResources, module BasicGameResources) where
 
-import BasicGameResources hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, append, append_super, append_impl, nAME, rESOURCE_ICON_ANIMATION, rESOURCE_ICON_BUILD, rESOURCE_ICON, iCON, bUILD, dESTROY, iCON_BUILD, iCON_SIZE)
+import BasicGameResources hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, append, append_super, append_impl, nAME, rESOURCE_ICON_ANIMATION, rESOURCE_ICON_BUILD, rESOURCE_ICON, iCON, bUILD, dESTROY, iCON_BUILD, iCON_SIZE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified StringMaker -- same package or java.lang
 import qualified BasicGameResources -- org.allbinary.game.layer.resources.BasicGameResources
 import qualified GameGraphicsResourceUtil -- org.allbinary.game.layer.resources.GameGraphicsResourceUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data FlagGameResources = FlagGameResources
     { header_ :: JavaHeader
@@ -59,6 +63,25 @@ instance Eq FlagGameResources where
 instance JavaObjectClass FlagGameResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.FlagGameResources"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicGameResources.BasicGameResources) a => JavaFieldOf.JFieldOf n FlagGameResources a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" FlagGameResources a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_ICON_ANIMATION" FlagGameResources a where
+    jfieldOf object = object.rESOURCE_ICON_ANIMATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_ICON_BUILD" FlagGameResources a where
+    jfieldOf object = object.rESOURCE_ICON_BUILD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_ICON" FlagGameResources a where
+    jfieldOf object = object.rESOURCE_ICON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iCON_SIZE" FlagGameResources a where
+    jfieldOf object = object.iCON_SIZE
 
 iCON :: String
 iCON = "_icon"
@@ -126,7 +149,7 @@ append_impl this rOOT sizeString = do
         Control.Monad.void (StringMaker.append BasicGameResources.stringBuffer string)
         Control.Monad.void (StringMaker.append BasicGameResources.stringBuffer sizeString)
         assignedValue <- (StringMaker.toString BasicGameResources.stringBuffer)
-        jset (this).base.rESOURCE_DESTROY (assignedValue)
+        jset (JavaFieldOf.jfieldOf @"rESOURCE_DESTROY" (this)) (assignedValue)
         Control.Monad.void (StringMaker.delete BasicGameResources.stringBuffer 0 (jio (StringMaker.length BasicGameResources.stringBuffer)))
         Control.Monad.void (StringMaker.append BasicGameResources.stringBuffer (FlagGameResources.iCON))
         Control.Monad.void (StringMaker.append BasicGameResources.stringBuffer rOOT)

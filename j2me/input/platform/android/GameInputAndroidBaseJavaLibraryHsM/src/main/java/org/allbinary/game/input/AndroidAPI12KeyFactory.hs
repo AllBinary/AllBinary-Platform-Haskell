@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.input
 module AndroidAPI12KeyFactory (module AndroidAPI12KeyFactory, module AndroidAPI9KeyFactory) where
 
-import AndroidAPI9KeyFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAPI12Instance, getAPI12Instance_super, getAPI12Instance_impl, instance12)
+import AndroidAPI9KeyFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAPI12Instance, getAPI12Instance_super, getAPI12Instance_impl, instance12)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified KeyEvent -- android.view.KeyEvent
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified AndroidAPI9KeyFactory
 
+default (Int, Int64, Double)
+
 data AndroidAPI12KeyFactory = AndroidAPI12KeyFactory
     { header_ :: JavaHeader
     , base :: AndroidAPI9KeyFactory.AndroidAPI9KeyFactory
@@ -44,6 +48,10 @@ instance Eq AndroidAPI12KeyFactory where
 instance JavaObjectClass AndroidAPI12KeyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.AndroidAPI12KeyFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AndroidAPI9KeyFactory.AndroidAPI9KeyFactory) a => JavaFieldOf.JFieldOf n AndroidAPI12KeyFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 {-# NOINLINE instance12 #-}
 instance12 = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -66,7 +74,7 @@ getAPI12Instance = do
         when ((jget AndroidAPI12KeyFactory.instance12) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset AndroidAPI12KeyFactory.instance12 (assignedValue)
-        pure ((javaCast (jget AndroidAPI12KeyFactory.instance12) :: AndroidAPI12KeyFactory))
+        jpure ((javaCast (jget AndroidAPI12KeyFactory.instance12) :: AndroidAPI12KeyFactory))
 
 new_ :: IO AndroidAPI12KeyFactory
 new_ = do

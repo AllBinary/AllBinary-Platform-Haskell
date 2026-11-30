@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TsUtil = TsUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq TsUtil where
 instance JavaObjectClass TsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.TsUtil"
 
 instance_ :: TsUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +101,7 @@ init_ this = do
 
 getInstance :: IO (TsUtil)
 getInstance = do
-        pure (TsUtil.instance_)
+        jpure (TsUtil.instance_)
 
 
 hashCode :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int)
@@ -121,7 +126,7 @@ waitFor_super object_ a1 a2 = (waitFor_impl (javaCast object_ :: TsUtil)) (jtoOb
 waitFor_impl :: TsUtil -> JavaObject -> Int64 -> IO (())
 waitFor_impl this anyObject_ timeoutMillis = do
         let any = jtoObject anyObject_
-        let anyType = (javaCast any :: Any.Any)
+        anyType <- jpure ((javaCast any :: Any.Any))
         Control.Monad.void (jwait anyType timeoutMillis)
         pure ()
 
@@ -135,7 +140,7 @@ getRecord_super object_ a1 a2 = (getRecord_impl (javaCast object_ :: TsUtil)) (j
 getRecord_impl :: TsUtil -> JavaObject -> Int -> IO (JavaArray (Int8))
 getRecord_impl this anyTypeObject_ recordId = do
         let anyType = jtoObject anyTypeObject_
-        pure ((jnewArray (0) 0))
+        jpure ((jnewArray (0) 0 :: JavaArray (Int8)))
 
 
 compareTo :: (JavaObjectClass this_) => this_ -> String -> String -> IO (Int)
@@ -146,7 +151,7 @@ compareTo_super object_ a1 a2 = (compareTo_impl (javaCast object_ :: TsUtil)) a1
 
 compareTo_impl :: TsUtil -> String -> String -> IO (Int)
 compareTo_impl this a b = do
-        pure ((Prelude.fromEnum (Prelude.compare a b) - 1))
+        jpure ((Prelude.fromEnum (Prelude.compare a b) - 1))
 
 
 equalIgnoreCase :: (JavaObjectClass this_) => this_ -> String -> String -> IO (Bool)
@@ -157,7 +162,7 @@ equalIgnoreCase_super object_ a1 a2 = (equalIgnoreCase_impl (javaCast object_ ::
 
 equalIgnoreCase_impl :: TsUtil -> String -> String -> IO (Bool)
 equalIgnoreCase_impl this a b = do
-        pure ((Prelude.map Data.Char.toLower a == Prelude.map Data.Char.toLower b))
+        jpure ((Prelude.map Data.Char.toLower a == Prelude.map Data.Char.toLower b))
 
 
 equalsNotstring :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o2) => this_ -> o1 -> o2 -> IO (Bool)
@@ -181,7 +186,7 @@ toNumberFromChar_super object_ a1 = (toNumberFromChar_impl (javaCast object_ :: 
 
 toNumberFromChar_impl :: TsUtil -> Char -> IO (Int)
 toNumberFromChar_impl this value = do
-        pure ((Prelude.fromIntegral (Prelude.fromEnum value)))
+        jpure ((Prelude.fromIntegral (Prelude.fromEnum value)))
 
 
 toNumber :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -192,7 +197,7 @@ toNumber_super object_ a1 = (toNumber_impl (javaCast object_ :: TsUtil)) a1
 
 toNumber_impl :: TsUtil -> Int -> IO (Int)
 toNumber_impl this value = do
-        pure (value)
+        jpure (value)
 
 
 getByteArray :: (JavaObjectClass this_) => this_ -> String -> IO (JavaArray (Int8))
@@ -203,7 +208,7 @@ getByteArray_super object_ a1 = (getByteArray_impl (javaCast object_ :: TsUtil))
 
 getByteArray_impl :: TsUtil -> String -> IO (JavaArray (Int8))
 getByteArray_impl this string = do
-        pure ((jgetBytes string))
+        jpure ((jgetBytes string))
 
 
 isItemListener :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Bool)
@@ -215,7 +220,7 @@ isItemListener_super object_ a1 = (isItemListener_impl (javaCast object_ :: TsUt
 isItemListener_impl :: TsUtil -> JavaObject -> IO (Bool)
 isItemListener_impl this ownerObject_ = do
         let owner = jtoObject ownerObject_
-        pure (False)
+        jpure (False)
 
 
 printAvailableMethods :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module DisplaysUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified Toolkit -- java.awt.Toolkit
 import qualified PointFactory -- org.allbinary.graphics.PointFactory
 import qualified Rectangle -- org.allbinary.graphics.Rectangle
 
+default (Int, Int64, Double)
+
 data DisplaysUtil = DisplaysUtil
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq DisplaysUtil where
 instance JavaObjectClass DisplaysUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.DisplaysUtil"
 
 instance_ :: DisplaysUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (DisplaysUtil)
 getInstance = do
-        pure (DisplaysUtil.instance_)
+        jpure (DisplaysUtil.instance_)
 
 
 getPrimaryScreenSize :: (JavaObjectClass this_) => this_ -> IO (Rectangle.Rectangle)
@@ -104,7 +109,7 @@ getPrimaryScreenSize_super object_ = (getPrimaryScreenSize_impl (javaCast object
 getPrimaryScreenSize_impl :: DisplaysUtil -> IO (Rectangle.Rectangle)
 getPrimaryScreenSize_impl this = do
         dimension <- (Toolkit.getScreenSize ((jio (Toolkit.getDefaultToolkit))))
-        (Rectangle.new_3 (jget ((jio (PointFactory.getInstance))).zERO_ZERO) (jget (dimension).width) (jget (dimension).height))
+        (Rectangle.new_3 (jget ((jio (PointFactory.getInstance))).zERO_ZERO) (Prelude.fromInteger (jnumericInteger (jget (dimension).width))) (Prelude.fromInteger (jnumericInteger (jget (dimension).height))))
 
 
 getScreenSizesAsRectangleArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Rectangle.Rectangle))
@@ -117,11 +122,11 @@ getScreenSizesAsRectangleArray_impl :: DisplaysUtil -> IO (JavaArray (Rectangle.
 getScreenSizesAsRectangleArray_impl this = do
         graphicsEnvironment <- (GraphicsEnvironment.getLocalGraphicsEnvironment)
         graphicsDeviceArray <- (GraphicsEnvironment.getScreenDevices graphicsEnvironment)
-        graphicsDevice <- newIORef (javaNull)
-        displayMode <- newIORef (javaNull)
-        rectangle <- newIORef (javaNull)
-        let size = (jlength graphicsDeviceArray)
-        let rectangleArray = (jnewArray (size) javaNull)
+        graphicsDevice <- newIORef =<< jpure (javaNull)
+        displayMode <- newIORef =<< jpure (javaNull)
+        rectangle <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength graphicsDeviceArray))
+        rectangleArray <- jpure ((jnewArray (size) javaNull))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset graphicsDevice ((jindex graphicsDeviceArray (index)))
             assignedValue <- (GraphicsDevice.getDisplayMode ((jget graphicsDevice)))
@@ -129,6 +134,6 @@ getScreenSizesAsRectangleArray_impl this = do
             assignedValue <- (Rectangle.new_3 (jget ((jio (PointFactory.getInstance))).zERO_ZERO) (jio (DisplayMode.getWidth ((jget displayMode)))) (jio (DisplayMode.getHeight ((jget displayMode)))))
             jset rectangle (assignedValue)
             jsetIndex rectangleArray (index) ((jget rectangle))
-        pure (rectangleArray)
+        jpure (rectangleArray)
 
 

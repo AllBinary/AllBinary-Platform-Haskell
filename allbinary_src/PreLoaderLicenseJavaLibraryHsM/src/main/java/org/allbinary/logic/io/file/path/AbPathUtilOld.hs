@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbPathUtilOld where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified FilePathData -- org.allbinary.logic.io.file.FilePathData
 import qualified AbFilePath -- org.allbinary.logic.io.path.AbFilePath
@@ -38,6 +41,10 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AbPathUtilOld = AbPathUtilOld
     { header_ :: JavaHeader
@@ -58,6 +65,16 @@ instance Eq AbPathUtilOld where
 instance JavaObjectClass AbPathUtilOld where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.path.AbPathUtilOld"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbPathUtilOld a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbPathData.AbPathData)) => JavaFieldOf.JFieldOf "abPathData" AbPathUtilOld a where
+    jfieldOf object = object.abPathData
+
+instance (a ~ (FilePathData.FilePathData)) => JavaFieldOf.JFieldOf "filePathData" AbPathUtilOld a where
+    jfieldOf object = object.filePathData
 
 instance_ :: AbPathUtilOld
 {-# NOINLINE instance_ #-}
@@ -106,7 +123,7 @@ initFields_ this = do
 
 getInstance :: IO (AbPathUtilOld)
 getInstance = do
-        pure (AbPathUtilOld.instance_)
+        jpure (AbPathUtilOld.instance_)
 
 new_ :: IO AbPathUtilOld
 new_ = do
@@ -164,11 +181,11 @@ getExtension_overload3_impl :: AbPathUtilOld -> String -> IO (String)
 getExtension_overload3_impl this filePath = do
         when ((Prelude.length filePath) < AbPathUtilOld.mIN) $ do
             javaThrow ((JavaException "Exception" "Could not be a file path since its less that 4 characters"))
-        let beginIndex = ((Prelude.length filePath) - AbPathUtilOld.mIN)
-        let extension = (Prelude.drop (beginIndex + 1) filePath)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        beginIndex <- jpure (((Prelude.length filePath) - AbPathUtilOld.mIN))
+        extension <- jpure ((Prelude.drop (beginIndex + 1) filePath))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("FileExtension: " ++ extension) this "getExtension()")
-        pure (extension)
+        jpure (extension)
 
 
 -- Java overloads of getWithoutExtension: calls the overload for the types of the arguments
@@ -214,11 +231,11 @@ getWithoutExtension_overload3_impl :: AbPathUtilOld -> String -> IO (String)
 getWithoutExtension_overload3_impl this filePath = do
         when ((Prelude.length filePath) < AbPathUtilOld.mIN) $ do
             javaThrow ((JavaException "Exception" "Could not be a file path since its less that 4 characters"))
-        let endIndex = ((Prelude.length filePath) - AbPathUtilOld.mIN)
-        let pathWithoutExtension = (Prelude.take ((endIndex) - (0)) (Prelude.drop (0) filePath))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        endIndex <- jpure (((Prelude.length filePath) - AbPathUtilOld.mIN))
+        pathWithoutExtension <- jpure ((Prelude.take ((endIndex) - (0)) (Prelude.drop (0) filePath)))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("FileWithoutExtension: " ++ pathWithoutExtension) this "getWithoutExtension()")
-        pure (pathWithoutExtension)
+        jpure (pathWithoutExtension)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -232,8 +249,8 @@ isValid_impl this path = do
     javaCatchReturn $ do
         when (jio (AbPathUtilOld.isValidStart this path)) $ do
             when (jio (AbPathUtilOld.isValidEnd this path)) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 isValidStart :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -246,9 +263,9 @@ isValidStart_impl :: AbPathUtilOld -> String -> IO (Bool)
 isValidStart_impl this path = do
     javaCatchReturn $ do
         if ((path Prelude.!! 0) == (jget ((jget (this).abPathData)).sEPARATORCHAR)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isValidEnd :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -261,11 +278,11 @@ isValidEnd_impl :: AbPathUtilOld -> String -> IO (Bool)
 isValidEnd_impl this path = do
     javaCatchReturn $ do
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) path)) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         if ((path Prelude.!! ((Prelude.length path) - 1)) == (jget ((jget (this).abPathData)).sEPARATORCHAR)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 adjustStart :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -279,7 +296,7 @@ adjustStart_impl this path = do
         path <- newIORef path
         when (Prelude.not (jio (AbPathUtilOld.isValidStart this (jget path)))) $ do
             jset path (((jget ((jget (this).abPathData)).sEPARATOR) ++ (jget path)))
-        pure ((jget path))
+        jpure ((jget path))
 
 
 adjustEnd :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -293,7 +310,7 @@ adjustEnd_impl this path = do
         path <- newIORef path
         when (Prelude.not (jio (AbPathUtilOld.isValidEnd this (jget path)))) $ do
             jset path (((jget path) ++ (jget ((jget (this).abPathData)).sEPARATOR)))
-        pure ((jget path))
+        jpure ((jget path))
 
 
 adjust :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -310,7 +327,7 @@ adjust_impl this path = do
             javaReturn ((jget ((jget (this).abPathData)).sEPARATOR))
         when ((jstringIndexOf (jget path) "\\" 0) >= 0) $ do
             jset path ((jstringReplace (jget path) '\\' (jget ((jget (this).abPathData)).sEPARATORCHAR)))
-        pure ((jget path))
+        jpure ((jget path))
 
 
 getNameFromPath :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -322,16 +339,16 @@ getNameFromPath_super object_ a1 = (getNameFromPath_impl (javaCast object_ :: Ab
 getNameFromPath_impl :: AbPathUtilOld -> String -> IO (String)
 getNameFromPath_impl this categoryPath = do
     javaCatchReturn $ do
-        endIndex <- newIORef ((jstringLastIndexOf categoryPath (jget ((jget (this).abPathData)).sEPARATOR)) :: Int)
+        endIndex <- newIORef =<< jpure ((jstringLastIndexOf categoryPath (jget ((jget (this).abPathData)).sEPARATOR)) :: Int)
         when ((jget endIndex) < 0) $ do
             jset endIndex ((jstringLastIndexOf categoryPath (jget ((jget (this).filePathData)).sEPARATORCHAR)))
         when ((jget endIndex) < 0) $ do
             javaReturn (categoryPath)
         if ((Prelude.length categoryPath) == ((jget endIndex) + 1)) then do
-            let categoryName = (Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) categoryPath))
+            categoryName <- jpure ((Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) categoryPath)))
             javaReturn =<< (AbPathUtilOld.getNameFromPath this categoryName)
         else do
-            let categoryName = (Prelude.drop ((jget endIndex) + 1) categoryPath)
+            categoryName <- jpure ((Prelude.drop ((jget endIndex) + 1) categoryPath))
             javaReturn (categoryName)
 
 
@@ -345,7 +362,7 @@ removeNameFromPath_super object_ a1 = (removeNameFromPath_impl (javaCast object_
 removeNameFromPath_impl :: AbPathUtilOld -> String -> IO (AbPath.AbPath)
 removeNameFromPath_impl this categoryPath = do
     javaCatchReturn $ do
-        endIndex <- newIORef ((jstringLastIndexOf categoryPath (jget ((jget (this).abPathData)).sEPARATOR)) :: Int)
+        endIndex <- newIORef =<< jpure ((jstringLastIndexOf categoryPath (jget ((jget (this).abPathData)).sEPARATOR)) :: Int)
         when ((jget endIndex) < 0) $ do
             jset endIndex ((jstringLastIndexOf categoryPath (jget ((jget (this).filePathData)).sEPARATORCHAR)))
         when ((jget endIndex) < 0) $ do
@@ -353,7 +370,7 @@ removeNameFromPath_impl this categoryPath = do
         if ((Prelude.length categoryPath) == ((jget endIndex) + 1)) then do
             javaReturn =<< (AbPathUtilOld.removeNameFromPath this (Prelude.take ((((jget endIndex) - 1)) - (0)) (Prelude.drop (0) categoryPath)))
         else do
-            let categoryName = (Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) categoryPath))
+            categoryName <- jpure ((Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) categoryPath)))
             javaReturn =<< (AbPath.new_2 categoryName (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

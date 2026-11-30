@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Group where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GroupCommonFactory -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified GroupInterface
+
+default (Int, Int64, Double)
 
 -- implements GroupInterface
 data Group = Group
@@ -56,6 +60,16 @@ instance Eq Group where
 instance JavaObjectClass Group where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.identification.Group"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" Group a where
+    jfieldOf object = object.name
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "teamId" Group a where
+    jfieldOf object = object.teamId
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "string" Group a where
+    jfieldOf object = object.string
 
 newRecord_ :: IO Group
 newRecord_ = do
@@ -75,7 +89,6 @@ newRecord_ = do
 initFields_ :: Group -> IO ()
 initFields_ this = do
     jset this.name ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-    jset this.teamId (0)
     jset this.string ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     pure ()
 
@@ -101,7 +114,7 @@ getGroupName_super object_ = (getGroupName_impl (javaCast object_ :: Group))
 
 getGroupName_impl :: Group -> IO (String)
 getGroupName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -132,7 +145,7 @@ getGroupId_super object_ = (getGroupId_impl (javaCast object_ :: Group))
 
 getGroupId_impl :: Group -> IO (Int16)
 getGroupId_impl this = do
-        pure ((jget (this).teamId))
+        jpure ((jget (this).teamId))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -143,6 +156,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: Group))
 
 toString_impl :: Group -> IO (String)
 toString_impl this = do
-        pure ((jget (this).string))
+        jpure ((jget (this).string))
 
 

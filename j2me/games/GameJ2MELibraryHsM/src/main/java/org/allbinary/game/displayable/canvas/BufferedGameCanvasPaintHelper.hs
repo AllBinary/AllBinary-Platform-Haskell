@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module BufferedGameCanvasPaintHelper (module BufferedGameCanvasPaintHelper, module ProcessPaintable) where
 
-import ProcessPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, paint, paint_super, paint_impl, gameCanvas, mAX_IMAGES, offScreenImage, previousImage, circularIndexUtil, drawCircularIndexUtil, anchor)
+import ProcessPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, paint, paint_super, paint_impl, gameCanvas, mAX_IMAGES, offScreenImage, previousImage, circularIndexUtil, drawCircularIndexUtil, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified MyCanvas -- org.allbinary.graphics.displayable.MyCanvas
 import qualified ProcessPaintable -- org.allbinary.graphics.paint.ProcessPaintable
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 
+default (Int, Int64, Double)
+
 data BufferedGameCanvasPaintHelper = BufferedGameCanvasPaintHelper
     { header_ :: JavaHeader
     , base :: ProcessPaintable.ProcessPaintable
@@ -66,6 +70,28 @@ instance Eq BufferedGameCanvasPaintHelper where
 instance JavaObjectClass BufferedGameCanvasPaintHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.BufferedGameCanvasPaintHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProcessPaintable.ProcessPaintable) a => JavaFieldOf.JFieldOf n BufferedGameCanvasPaintHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Canvas.Canvas)) => JavaFieldOf.JFieldOf "gameCanvas" BufferedGameCanvasPaintHelper a where
+    jfieldOf object = object.gameCanvas
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "offScreenImage" BufferedGameCanvasPaintHelper a where
+    jfieldOf object = object.offScreenImage
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "previousImage" BufferedGameCanvasPaintHelper a where
+    jfieldOf object = object.previousImage
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" BufferedGameCanvasPaintHelper a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "drawCircularIndexUtil" BufferedGameCanvasPaintHelper a where
+    jfieldOf object = object.drawCircularIndexUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" BufferedGameCanvasPaintHelper a where
+    jfieldOf object = object.anchor
 
 mAX_IMAGES :: Int
 mAX_IMAGES = 4
@@ -118,7 +144,7 @@ process_super object_ = (process_impl (javaCast object_ :: BufferedGameCanvasPai
 
 process_impl :: BufferedGameCanvasPaintHelper -> IO (())
 process_impl this = do
-        let myCanvas = ((javaCast (jget (this).gameCanvas) :: MyCanvas.MyCanvas))
+        myCanvas <- jpure (((javaCast (jget (this).gameCanvas) :: MyCanvas.MyCanvas)))
         Control.Monad.void (MyCanvas.draw myCanvas (jio (Image.getGraphics ((jindex ((jget (this).offScreenImage)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil))))))))))
         Control.Monad.void (CircularIndexUtil.next ((jget (this).circularIndexUtil)))
         Control.Monad.void (CircularIndexUtil.next ((jget (this).drawCircularIndexUtil)))

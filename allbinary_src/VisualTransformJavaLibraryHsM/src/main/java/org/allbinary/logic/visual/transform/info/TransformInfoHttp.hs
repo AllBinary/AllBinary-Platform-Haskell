@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.info
 module TransformInfoHttp (module TransformInfoHttp, module TransformInfo) where
 
-import TransformInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, getWeblisketSession, getWeblisketSession_super, getWeblisketSession_impl, getPageContext, getPageContext_super, getPageContext_impl, getPropertiesHashMap, getPropertiesHashMap_super, getPropertiesHashMap_impl, getTemplateFilePath, getTemplateFilePath_super, getTemplateFilePath_impl, getObjectConfigFilePath, getObjectConfigFilePath_super, getObjectConfigFilePath_impl, getDataFilePath, getDataFilePath_super, getDataFilePath_impl, logUtil, abContext)
+import TransformInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, getWeblisketSession, getWeblisketSession_super, getWeblisketSession_impl, getPageContext, getPageContext_super, getPageContext_impl, getPropertiesHashMap, getPropertiesHashMap_super, getPropertiesHashMap_impl, getTemplateFilePath, getTemplateFilePath_super, getTemplateFilePath_impl, getObjectConfigFilePath, getObjectConfigFilePath_super, getObjectConfigFilePath_impl, getDataFilePath, getDataFilePath_super, getDataFilePath_impl, logUtil, abContext, new_3_overload1, init_3_overload1, new_3_overload2, init_3_overload2, new_3_overload3, init_3_overload3)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransformInfoData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified PageContext -- javax.servlet.jsp.PageContext
@@ -47,8 +50,12 @@ import qualified AbSqlData -- org.allbinary.logic.communication.sql.AbSqlData
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified TransformInfoObjectConfig -- org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfig
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformInfo
 import qualified TransformInfoHttpInterface
+
+default (Int, Int64, Double)
 
 -- implements TransformInfoHttpInterface
 data TransformInfoHttp = TransformInfoHttp
@@ -70,6 +77,16 @@ instance Eq TransformInfoHttp where
 instance JavaObjectClass TransformInfoHttp where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoHttp"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TransformInfo.TransformInfo) a => JavaFieldOf.JFieldOf n TransformInfoHttp a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoHttp a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbContext.AbContext)) => JavaFieldOf.JFieldOf "abContext" TransformInfoHttp a where
+    jfieldOf object = object.abContext
 
 newRecord_ :: IO TransformInfoHttp
 newRecord_ = do
@@ -92,7 +109,6 @@ newRecord_ = do
 initFields_ :: TransformInfoHttp -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.abContext (javaNull)
     pure ()
 
 -- Java overloaded constructors with 3 parameters: call the overload for the types of the arguments
@@ -124,7 +140,7 @@ init_3_overload1 this propertiesHashMap pageContext crud = do
         pure () -- super(...) is in the record above
         assignedValue <- (AbContext.new_2 propertiesHashMap pageContext)
         jset (this).abContext (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Properties HashMap: " ++ (jio (HashMap.toString propertiesHashMap))) this "Constructor(HashMap, PageContext, boolean)")
         Control.Monad.void (TransformInfo.override this propertiesHashMap)
         pure ()
@@ -142,7 +158,7 @@ init_3_overload2 this request propertiesHashMap pageContext = do
         pure () -- super(...) is in the record above
         assignedValue <- (AbContext.new_2 propertiesHashMap pageContext)
         jset (this).abContext (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Properties HashMap: " ++ (jio (HashMap.toString propertiesHashMap))) this "Constructor(HttpServletRequest, HashMap, PageContext)")
         Control.Monad.void (TransformInfoHttp.set this (jio (RequestParams.toHashMap ((jio (RequestParams.new_1 (javaCast request :: HttpServletRequest.HttpServletRequest)))))))
         Control.Monad.void (TransformInfo.override this propertiesHashMap)
@@ -161,7 +177,7 @@ init_3_overload3 this databaseHashMap propertiesHashMap pageContext = do
         pure () -- super(...) is in the record above
         assignedValue <- (AbContext.new_2 propertiesHashMap pageContext)
         jset (this).abContext (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Properties HashMap: " ++ (jio (HashMap.toString propertiesHashMap))) this "Constructor(HashMap, HashMap, PageContext)")
         Control.Monad.void (TransformInfoHttp.set this databaseHashMap)
         pure ()
@@ -179,7 +195,7 @@ init_2 this propertiesHashMap pageContext = do
         pure () -- super(...) is in the record above
         assignedValue <- (AbContext.new_2 propertiesHashMap pageContext)
         jset (this).abContext (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Properties HashMap: " ++ (jio (HashMap.toString propertiesHashMap))) this "Constructor(HashMap, PageContext)")
         Control.Monad.void (TransformInfoHttp.set this propertiesHashMap)
         pure ()
@@ -209,7 +225,7 @@ set_super object_ a1 = (set_impl (javaCast object_ :: TransformInfoHttp)) a1
 
 set_impl :: TransformInfoHttp -> HashMap.HashMap -> IO (())
 set_impl this hashMap = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Properties HashMap: " ++ (jio (HashMap.toString hashMap))) this "set()")
         transformInfoData <- (TransformInfoData.getInstance)
         Control.Monad.void (TransformInfo.setName this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).nAME))) :: String))
@@ -217,7 +233,7 @@ set_impl this hashMap = do
         Control.Monad.void (TransformInfo.setObjectFile this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTFILENAME))) :: String))
         Control.Monad.void (TransformInfo.setObject this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECT))) :: String))
         stringValidationUtil <- (StringValidationUtil.getInstance)
-        let objectConfigString = (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIG))) :: String)
+        objectConfigString <- jpure ((javaCast (jio (HashMap.get hashMap (jget (transformInfoData).oBJECTCONFIG))) :: String))
         if (jio (StringValidationUtil.isValidRequired stringValidationUtil objectConfigString 10 (AbSqlData.mAXBLOB))) then do
             Control.Monad.void (TransformInfo.setObjectConfig this objectConfigString)
         else do
@@ -228,7 +244,7 @@ set_impl this hashMap = do
         Control.Monad.void (TransformInfo.setTemplate this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).tEMPLATE))) :: String))
         Control.Monad.void (TransformInfo.setDataFile this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).dATAFILENAME))) :: String))
         Control.Monad.void (TransformInfo.setData this (javaCast (jio (HashMap.get hashMap (jget (transformInfoData).dATA))) :: String))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformInfo.log this)) this "set()")
         pure ()
 

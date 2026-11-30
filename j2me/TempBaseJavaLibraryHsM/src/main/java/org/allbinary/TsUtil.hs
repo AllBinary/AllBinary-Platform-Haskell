@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TsUtil = TsUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq TsUtil where
 instance JavaObjectClass TsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.TsUtil"
 
 instance_ :: TsUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (TsUtil)
 getInstance = do
-        pure (TsUtil.instance_)
+        jpure (TsUtil.instance_)
 
 
 longBitsToDouble :: (JavaObjectClass this_) => this_ -> Int64 -> IO (Double)
@@ -100,7 +105,7 @@ longBitsToDouble_super object_ a1 = (longBitsToDouble_impl (javaCast object_ :: 
 
 longBitsToDouble_impl :: TsUtil -> Int64 -> IO (Double)
 longBitsToDouble_impl this bits = do
-        pure ((GHC.Float.castWord64ToDouble (Prelude.fromIntegral bits)))
+        jpure ((GHC.Float.castWord64ToDouble (Prelude.fromIntegral bits)))
 
 
 intBitsToFloat :: (JavaObjectClass this_) => this_ -> Int -> IO (Float)
@@ -111,7 +116,7 @@ intBitsToFloat_super object_ a1 = (intBitsToFloat_impl (javaCast object_ :: TsUt
 
 intBitsToFloat_impl :: TsUtil -> Int -> IO (Float)
 intBitsToFloat_impl this bits = do
-        pure ((GHC.Float.castWord32ToFloat (Prelude.fromIntegral bits)))
+        jpure ((GHC.Float.castWord32ToFloat (Prelude.fromIntegral bits)))
 
 
 hashCode :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int)
@@ -136,7 +141,7 @@ waitFor_super object_ a1 a2 = (waitFor_impl (javaCast object_ :: TsUtil)) (jtoOb
 waitFor_impl :: TsUtil -> JavaObject -> Int64 -> IO (())
 waitFor_impl this anyObject_ timeoutMillis = do
         let any = jtoObject anyObject_
-        let anyType = (javaCast any :: Any.Any)
+        anyType <- jpure ((javaCast any :: Any.Any))
         Control.Monad.void (jwait anyType timeoutMillis)
         pure ()
 
@@ -149,6 +154,6 @@ compareTo_super object_ a1 a2 = (compareTo_impl (javaCast object_ :: TsUtil)) a1
 
 compareTo_impl :: TsUtil -> String -> String -> IO (Int)
 compareTo_impl this a b = do
-        pure ((Prelude.fromEnum (Prelude.compare a b) - 1))
+        jpure ((Prelude.fromEnum (Prelude.compare a b) - 1))
 
 

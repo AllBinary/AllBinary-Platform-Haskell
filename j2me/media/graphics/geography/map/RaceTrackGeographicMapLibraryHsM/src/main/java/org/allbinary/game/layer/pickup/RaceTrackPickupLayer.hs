@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.pickup
 module RaceTrackPickupLayer (module RaceTrackPickupLayer, module PickupLayer) where
 
-import PickupLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setTiledLayer, setTiledLayer_super, setTiledLayer_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, nAME, viewPositionEventHandler)
+import PickupLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setTiledLayer, setTiledLayer_super, setTiledLayer_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, nAME, viewPositionEventHandler)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified ViewPosition -- org.allbinary.view.ViewPosition
 import qualified ViewPositionEventHandler -- org.allbinary.view.event.ViewPositionEventHandler
 import qualified PickupLayer
 
+default (Int, Int64, Double)
+
 data RaceTrackPickupLayer = RaceTrackPickupLayer
     { header_ :: JavaHeader
     , base :: PickupLayer.PickupLayer
@@ -63,6 +67,13 @@ instance Eq RaceTrackPickupLayer where
 instance JavaObjectClass RaceTrackPickupLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.pickup.RaceTrackPickupLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PickupLayer.PickupLayer) a => JavaFieldOf.JFieldOf n RaceTrackPickupLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ViewPositionEventHandler.ViewPositionEventHandler)) => JavaFieldOf.JFieldOf "viewPositionEventHandler" RaceTrackPickupLayer a where
+    jfieldOf object = object.viewPositionEventHandler
 
 nAME :: String
 nAME = "RaceTrackPickupLayer"
@@ -105,7 +116,7 @@ setTiledLayer_super object_ a1 = (setTiledLayer_impl (javaCast object_ :: RaceTr
 
 setTiledLayer_impl :: RaceTrackPickupLayer -> AllBinaryTiledLayer.AllBinaryTiledLayer -> IO (())
 setTiledLayer_impl this tiledLayer = do
-        let viewPosition = (javaCast (jio (PickupLayer.getViewPosition this)) :: TileLayerPositionIntoViewPosition.TileLayerPositionIntoViewPosition)
+        viewPosition <- jpure ((javaCast (jio (PickupLayer.getViewPosition this)) :: TileLayerPositionIntoViewPosition.TileLayerPositionIntoViewPosition))
         Control.Monad.void (TileLayerPositionIntoViewPosition.setTiledLayer viewPosition tiledLayer)
         Control.Monad.void (ViewPositionEventHandler.addListener ((jget (this).viewPositionEventHandler)) (javaCast this :: AllBinaryLayer.AllBinaryLayer))
         pure ()

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AnalogInputBuilder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,8 +46,11 @@ import qualified SpecialAnalogRightGameInputProcessor -- same package or java.la
 import qualified SpecialAnalogLeftGameInputProcessor -- same package or java.lang
 import qualified SpecialAnalogLeftTriggerGameInputProcessor -- same package or java.lang
 import qualified SpecialAnalogRightTriggerGameInputProcessor -- same package or java.lang
+import qualified SpecialGameInputProcessor -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified GameInputProcessor -- org.allbinary.game.input.GameInputProcessor
+
+default (Int, Int64, Double)
 
 data AnalogInputBuilder = AnalogInputBuilder
     { header_ :: JavaHeader
@@ -63,6 +68,7 @@ instance Eq AnalogInputBuilder where
 instance JavaObjectClass AnalogInputBuilder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.special.AnalogInputBuilder"
 
 instance_ :: AnalogInputBuilder
 {-# NOINLINE instance_ #-}
@@ -100,7 +106,7 @@ init_ this = do
 
 getInstance :: IO (AnalogInputBuilder)
 getInstance = do
-        pure (AnalogInputBuilder.instance_)
+        jpure (AnalogInputBuilder.instance_)
 
 
 disable :: (JavaObjectClass this_) => this_ -> JavaArray (GameInputProcessor.GameInputProcessor) -> CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer -> IO (())

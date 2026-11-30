@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.communication.http.request
 module MultipartRequestParams (module MultipartRequestParams, module RequestParams) where
 
-import RequestParams hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setSpecial, setSpecial_super, setSpecial_impl, processMultipartRequest, processMultipartRequest_super, processMultipartRequest_impl, toHashMap, toHashMap_super, toHashMap_impl, logUtil, special)
+import RequestParams hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setSpecial, setSpecial_super, setSpecial_impl, processMultipartRequest, processMultipartRequest_super, processMultipartRequest_impl, toHashMap, toHashMap_super, toHashMap_impl, logUtil, special, new_1_overload1, init_1_overload1, new_1_overload2, init_1_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,8 +35,9 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified StdUtil -- org.allbinary.logic.StdUtil
@@ -43,7 +46,11 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 import qualified InvalidContentTypeException -- org.apache.commons.fileupload.FileUploadBase.InvalidContentTypeException
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified RequestParams
+
+default (Int, Int64, Double)
 
 data MultipartRequestParams = MultipartRequestParams
     { header_ :: JavaHeader
@@ -64,6 +71,16 @@ instance Eq MultipartRequestParams where
 instance JavaObjectClass MultipartRequestParams where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.MultipartRequestParams"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RequestParams.RequestParams) a => JavaFieldOf.JFieldOf n MultipartRequestParams a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MultipartRequestParams a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "special" MultipartRequestParams a where
+    jfieldOf object = object.special
 
 newRecord_ :: IO MultipartRequestParams
 newRecord_ = do
@@ -147,26 +164,26 @@ processMultipartRequest_super object_ a1 = (processMultipartRequest_impl (javaCa
 
 processMultipartRequest_impl :: MultipartRequestParams -> HttpServletRequest.HttpServletRequest -> IO (())
 processMultipartRequest_impl this request = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Using Normal RequestParams" this "processMultipartRequest()")
             Control.Monad.void (RequestParams.setMap_super this.base (jio (HttpServletRequest.getParameterMap request)))
             ) $ do
             specialRequest <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             multipartRequestList <- (AbFileUploadFactory.getFileItemStreamList ((jio (AbFileUploadFactory.getInstance))) request)
             when (multipartRequestList /= javaNull) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("FileItem List Size: " ++ javaToString (jio (List.size multipartRequestList))) this "processMultipartRequest()")
-                fileItemArray <- (List.toArray multipartRequestList)
-                let size = (jlength fileItemArray)
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("FileItem List Size: " ++ javaToString (jio (JavaList.size multipartRequestList))) this "processMultipartRequest()")
+                fileItemArray <- (JavaList.toArray multipartRequestList)
+                size <- jpure ((jlength fileItemArray))
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    let fileItem = (javaCast (jindex fileItemArray (index)) :: FileItem.FileItem)
+                    fileItem <- jpure ((javaCast (jindex fileItemArray (index)) :: FileItem.FileItem))
                     name <- (FileItem.getName fileItem)
                     if (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) name)) then do
                         Control.Monad.void (HashMap.put specialRequest (jio (FileItem.getFieldName fileItem)) (jio (FileItem.getString fileItem)))
                     else do
                         Control.Monad.void (HashMap.put specialRequest (jio (FileItem.getFieldName fileItem)) fileItem)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Special Request Data: " ++ (jio (HashMap.toString specialRequest))) this "processMultipartRequest()")
                 Control.Monad.void (MultipartRequestParams.setSpecial this)
                 Control.Monad.void (RequestParams.setMap this (javaCast specialRequest))

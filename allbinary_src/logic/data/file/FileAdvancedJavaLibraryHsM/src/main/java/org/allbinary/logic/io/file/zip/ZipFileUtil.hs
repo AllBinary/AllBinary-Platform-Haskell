@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ZipFileUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data ZipFileUtil = ZipFileUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,13 @@ instance Eq ZipFileUtil where
 instance JavaObjectClass ZipFileUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.zip.ZipFileUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ZipFileUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ZipFileUtil a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: ZipFileUtil
 {-# NOINLINE instance_ #-}
@@ -105,7 +116,7 @@ init_ this = do
 
 getInstance :: IO (ZipFileUtil)
 getInstance = do
-        pure (ZipFileUtil.instance_)
+        jpure (ZipFileUtil.instance_)
 
 
 create :: (JavaObjectClass this_) => this_ -> String -> BasicArrayList.BasicArrayList -> IO (())
@@ -116,7 +127,7 @@ create_super object_ a1 a2 = (create_impl (javaCast object_ :: ZipFileUtil)) a1 
 
 create_impl :: ZipFileUtil -> String -> BasicArrayList.BasicArrayList -> IO (())
 create_impl this outFilename fileBasicArrayList = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "create" e)
             ) $ do
             zipFile <- (AbFile.createAbFile outFilename)
@@ -126,12 +137,12 @@ create_impl this outFilename fileBasicArrayList = do
             outputStream <- (ZipOutputStream.new_1 (jio (AbFileOutputStream.createFromAbFile zipFile)))
             streamUtil <- (StreamUtil.getInstance)
             stringBuffer <- (StringMaker.new_)
-            let byteArray = (jnewArray (16384) 0)
-            fileInputStream <- newIORef (javaNull)
+            byteArray <- jpure ((jnewArray (16384) 0 :: JavaArray (Int8)))
+            fileInputStream <- newIORef =<< jpure (javaNull)
             size <- (BasicArrayList.size fileBasicArrayList)
-            current <- newIORef (0 :: Int)
+            current <- newIORef =<< jpure (0 :: Int)
             forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-                let file = (javaCast (jio (BasicArrayList.get fileBasicArrayList i)) :: AbFile.AbFile)
+                file <- jpure ((javaCast (jio (BasicArrayList.get fileBasicArrayList i)) :: AbFile.AbFile))
                 if (jio (AbFile.isDirectory file)) then do
                     pure ()
                 else when (jio (AbFile.isFile file)) $ do
@@ -140,10 +151,10 @@ create_impl this outFilename fileBasicArrayList = do
                     Control.Monad.void (StringMaker.append stringBuffer " Creating Zip File Entry: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jio (AbFile.getPath file)))
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "create()")
-                    handle (\(e :: JavaException) -> do
+                    Control.Exception.handle (\(e :: JavaException) -> do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Skipping File (Probably Local): " ++ (jio (AbFile.getPath file))) this "create()")
                         ) $ do
-                        assignedValue <- (AbFileInputStream.new_1 file)
+                        assignedValue <- (AbFileInputStream.createFromAbFile file)
                         jset fileInputStream (assignedValue)
                         Control.Monad.void (ZipOutputStream.putNextEntry outputStream (jio (ZipEntry.new_1 (jio (AbFile.getPath file)))))
                         Control.Monad.void (StreamUtil.get streamUtil (javaCast (jget fileInputStream)) (javaCast outputStream) byteArray)
@@ -163,17 +174,17 @@ unzip_super object_ a1 a2 a3 = (unzip_impl (javaCast object_ :: ZipFileUtil)) a1
 
 unzip_impl :: ZipFileUtil -> String -> AbFile.AbFile -> String -> IO (())
 unzip_impl this path zipFile fileName = do
-        let buffer = (jnewArray (16384) 0)
-        inputStream <- newIORef (javaNull)
-        flip finally (do
+        buffer <- jpure ((jnewArray (16384) 0 :: JavaArray (Int8)))
+        inputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget inputStream)))
             ) $ do
-            assignedValue <- (ZipInputStream.new_1 (jio (AbFileInputStream.new_1 zipFile)))
+            assignedValue <- (ZipInputStream.new_1 (jio (AbFileInputStream.createFromAbFile zipFile)))
             jset inputStream (assignedValue)
-            zipEntry <- newIORef (javaNull)
+            zipEntry <- newIORef =<< jpure (javaNull)
             stringBuffer <- (StringMaker.new_)
             fileUtil <- (FileUtil.getInstance)
-            fix $ \loop -> when (((jassign zipEntry ((jio (ZipInputStream.getNextEntry ((jget inputStream))))))) /= javaNull) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (((jassign zipEntry ((jio (ZipInputStream.getNextEntry ((jget inputStream))))))) /= javaNull) $ javaIteration (loop) $ do
                 entryName <- (ZipEntry.getName ((jget zipEntry)))
                 if (jio (ZipEntry.isDirectory ((jget zipEntry)))) then do
                     pure ()
@@ -189,8 +200,8 @@ unzip_impl this path zipFile fileName = do
                     Control.Monad.void (StringMaker.append stringBuffer " getParent: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jio (AbFile.getParent entryFile)))
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "unzip")
-                    dataOutputStream <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) entryFile)
-                    Control.Monad.void (FileUtil.write_3 fileUtil (javaCast (jget inputStream)) dataOutputStream buffer)
+                    dataOutputStream <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) entryFile)
+                    Control.Monad.void (FileUtil.write_j3 fileUtil (javaCast (jget inputStream)) dataOutputStream buffer)
                 Control.Monad.void (ZipInputStream.closeEntry ((jget inputStream)))
         pure ()
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.configuration
 module GameOptionsForm (module GameOptionsForm, module CommandForm) where
 
-import CommandForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, closeClientInformation, closeClientInformation_super, closeClientInformation_impl, addTextFieldsIfSimulated, addTextFieldsIfSimulated_super, addTextFieldsIfSimulated_impl, addTextFields, addTextFields_super, addTextFields_impl, addConfiguration, addConfiguration_super, addConfiguration_impl, initCommands, initCommands_super, initCommands_impl, save, save_super, save_impl, meUtil)
+import CommandForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, closeClientInformation, closeClientInformation_super, closeClientInformation_impl, addTextFieldsIfSimulated, addTextFieldsIfSimulated_super, addTextFieldsIfSimulated_impl, addTextFields, addTextFields_super, addTextFields_impl, addConfiguration, addConfiguration_super, addConfiguration_impl, initCommands, initCommands_super, initCommands_impl, save, save_super, save_impl, meUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,7 @@ import qualified GameConfigurationUtil -- same package or java.lang
 import qualified GameConfigurationCentral -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicPersitance -- same package or java.lang
 import qualified Choice -- javax.microedition.lcdui.Choice
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
@@ -66,6 +69,8 @@ import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data GameOptionsForm = GameOptionsForm
     { header_ :: JavaHeader
     , base :: CommandForm.CommandForm
@@ -84,6 +89,13 @@ instance Eq GameOptionsForm where
 instance JavaObjectClass GameOptionsForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameOptionsForm"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CommandForm.CommandForm) a => JavaFieldOf.JFieldOf n GameOptionsForm a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MIDPUtil.MIDPUtil)) => JavaFieldOf.JFieldOf "meUtil" GameOptionsForm a where
+    jfieldOf object = object.meUtil
 
 newRecord_ :: IO GameOptionsForm
 newRecord_ = do
@@ -116,7 +128,7 @@ init_4 this commandListener title backgrounBasicColor foregroundBasicColor = do
         CommandForm.init_4 this.base (commandListener) (title) (backgrounBasicColor) (foregroundBasicColor)
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         Control.Monad.void (GameOptionsForm.addConfiguration this)
         gameFeatureFormUtil <- (GameFeatureFormUtil.getInstance)
         Control.Monad.void (GameFeatureFormUtil.addChoiceGroup gameFeatureFormUtil (javaCast this) (jio (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance))))) (Choice.eXCLUSIVE))
@@ -149,12 +161,12 @@ addTextFieldsIfSimulated_super object_ = (addTextFieldsIfSimulated_impl (javaCas
 
 addTextFieldsIfSimulated_impl :: GameOptionsForm -> IO (())
 addTextFieldsIfSimulated_impl this = do
-        let key = (jget ((jio (OrientationData.getInstance))).oRIENTATION_SENSOR_INPUT)
+        key <- jpure ((jget ((jio (OrientationData.getInstance))).oRIENTATION_SENSOR_INPUT))
         hashtable <- (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance))))
         when (hashtable /= javaNull) $ do
             listCanBeNull <- (ABHashtable.get hashtable key)
             when (listCanBeNull /= javaNull) $ do
-                let list = (javaCast listCanBeNull :: BasicArrayList.BasicArrayList)
+                list <- jpure ((javaCast listCanBeNull :: BasicArrayList.BasicArrayList))
                 when (jio (BasicArrayList.contains list (jget ((jio (SensorFeatureFactory.getInstance))).sIMULATED_ORIENTATION_SENSORS))) $ do
                     Control.Monad.void (GameOptionsForm.addTextFields this)
         pure ()
@@ -171,8 +183,8 @@ addTextFields_impl this = do
         hashtable <- (GameConfigurationTextInput.getHashtable)
         size <- (ABHashtable.size hashtable)
         objectArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) hashtable)
-        gameConfigurationTextInput <- newIORef (javaNull)
-        textField <- newIORef (javaNull)
+        gameConfigurationTextInput <- newIORef =<< jpure (javaNull)
+        textField <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset gameConfigurationTextInput ((javaCast (jio (ABHashtable.get hashtable (javaCast (jindex objectArray (index)) :: Any.Any))) :: GameConfigurationTextInput.GameConfigurationTextInput))
             assignedValue <- (TextField.new_4 (jio (GameConfigurationTextInput.getLabel ((jget gameConfigurationTextInput)))) (jio (GameConfigurationTextInput.getText ((jget gameConfigurationTextInput)))) 30 (TextField.aNY))
@@ -189,18 +201,18 @@ addConfiguration_super object_ = (addConfiguration_impl (javaCast object_ :: Gam
 
 addConfiguration_impl :: GameOptionsForm -> IO (())
 addConfiguration_impl this = do
-        let mETHOD_NAME = "addConfiguration"
-        let nAME = "Name: "
+        mETHOD_NAME <- jpure ("addConfiguration")
+        nAME <- jpure ("Name: ")
         list <- (GameConfigurationSingleton.getOptionsBasicArrayList ((jio (GameConfigurationSingleton.getInstance))))
-        let gAUGE_CHANGE = (jget ((jio (MyCommandsFactory.getInstance))).gAUGE_CHANGE)
+        gAUGE_CHANGE <- jpure ((jget ((jio (MyCommandsFactory.getInstance))).gAUGE_CHANGE))
         stringMaker <- (StringMaker.new_)
         size <- (BasicArrayList.size list)
-        gameConfiguration <- newIORef (javaNull)
-        gauge <- newIORef (javaNull)
+        gameConfiguration <- newIORef =<< jpure (javaNull)
+        gauge <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset gameConfiguration ((javaCast (jindex ((jget (list).objectArray)) (index)) :: GameConfiguration.GameConfiguration))
             Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker nAME))) (jio (GameConfiguration.toString ((jget gameConfiguration))))))))) this mETHOD_NAME)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker nAME))) (jio (GameConfiguration.toString ((jget gameConfiguration))))))))) this mETHOD_NAME)
             assignedValue <- (GameConfigurationGauge.new_1 (jget gameConfiguration))
             jset gauge (assignedValue)
             Control.Monad.void (GameConfigurationGauge.setDefaultCommand ((jget gauge)) gAUGE_CHANGE)
@@ -235,7 +247,7 @@ save_super object_ a1 = (save_impl (javaCast object_ :: GameOptionsForm)) a1
 save_impl :: GameOptionsForm -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
 save_impl this abeClientInformation = do
         size <- (CommandForm.size this)
-        item <- newIORef (javaNull)
+        item <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (CommandForm.get this index)
             jset item (assignedValue)
@@ -245,7 +257,7 @@ save_impl this abeClientInformation = do
                 Control.Monad.void (GameConfigurationTextInput.update (javaCast (jget item) :: TextField.TextField))
         Control.Monad.void (GameConfigurationUtil.updateCompetitionValue ((jio (GameConfigurationUtil.getInstance))))
         hashtable <- (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
-        let sCALE = (jget ((jio (GameConfigurationCentral.getInstance))).sCALE)
+        sCALE <- jpure ((jget ((jio (GameConfigurationCentral.getInstance))).sCALE))
         Control.Monad.void (ABHashtable.put hashtable (jio (GameConfiguration.getName sCALE)) (javaToString (jio (GameConfiguration.getValue sCALE))))
         keyValuePersistance <- (fmap (\value_ -> javaCast value_ :: KeyValuePersistance.KeyValuePersistance) (GameConfigurationPersistanceSingleton.getInstance))
         Control.Monad.void (KeyValuePersistance.clear keyValuePersistance)
@@ -253,7 +265,7 @@ save_impl this abeClientInformation = do
         list <- (KeyValuePersistance.getIds keyValuePersistance)
         Control.Monad.void (KeyValuePersistance.save keyValuePersistance abeClientInformation hashtable)
         size2 <- (BasicArrayList.size list)
-        integer <- newIORef (javaNull)
+        integer <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             jset integer ((javaCast (jindex ((jget (list).objectArray)) (index)) :: Int))
             Control.Monad.void (KeyValuePersistance.delete keyValuePersistance abeClientInformation (jget integer))

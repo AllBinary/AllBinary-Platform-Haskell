@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Line where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GPoint -- same package or java.lang
 import qualified PointFactory -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data Line = Line
     { header_ :: JavaHeader
@@ -54,6 +58,19 @@ instance Eq Line where
 instance JavaObjectClass Line where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.Line"
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "p1" Line a where
+    jfieldOf object = object.p1
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "p2" Line a where
+    jfieldOf object = object.p2
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "deltaX" Line a where
+    jfieldOf object = object.deltaX
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "deltaY" Line a where
+    jfieldOf object = object.deltaY
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,10 +99,6 @@ newRecord_ = do
 
 initFields_ :: Line -> IO ()
 initFields_ this = do
-    jset this.p1 (javaNull)
-    jset this.p2 (javaNull)
-    jset this.deltaX (0.0)
-    jset this.deltaY (0.0)
     pure ()
 
 new_2 :: GPoint.GPoint -> GPoint.GPoint -> IO Line
@@ -112,7 +125,7 @@ getGradient_super object_ = (getGradient_impl (javaCast object_ :: Line))
 
 getGradient_impl :: Line -> IO (Double)
 getGradient_impl this = do
-        pure (((jio (Line.getDeltaY this)) / (jio (Line.getDeltaX this))))
+        jpure (((jio (Line.getDeltaY this)) / (jio (Line.getDeltaX this))))
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -136,7 +149,7 @@ getDeltaX_super object_ = (getDeltaX_impl (javaCast object_ :: Line))
 
 getDeltaX_impl :: Line -> IO (Double)
 getDeltaX_impl this = do
-        pure ((jget (this).deltaX))
+        jpure ((jget (this).deltaX))
 
 
 getDeltaY :: (JavaObjectClass this_) => this_ -> IO (Double)
@@ -147,7 +160,7 @@ getDeltaY_super object_ = (getDeltaY_impl (javaCast object_ :: Line))
 
 getDeltaY_impl :: Line -> IO (Double)
 getDeltaY_impl this = do
-        pure ((jget (this).deltaY))
+        jpure ((jget (this).deltaY))
 
 
 getP1 :: (JavaObjectClass this_) => this_ -> IO (GPoint.GPoint)
@@ -158,7 +171,7 @@ getP1_super object_ = (getP1_impl (javaCast object_ :: Line))
 
 getP1_impl :: Line -> IO (GPoint.GPoint)
 getP1_impl this = do
-        pure ((jget (this).p1))
+        jpure ((jget (this).p1))
 
 
 getP2 :: (JavaObjectClass this_) => this_ -> IO (GPoint.GPoint)
@@ -169,7 +182,7 @@ getP2_super object_ = (getP2_impl (javaCast object_ :: Line))
 
 getP2_impl :: Line -> IO (GPoint.GPoint)
 getP2_impl this = do
-        pure ((jget (this).p2))
+        jpure ((jget (this).p2))
 
 
 setP1 :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())

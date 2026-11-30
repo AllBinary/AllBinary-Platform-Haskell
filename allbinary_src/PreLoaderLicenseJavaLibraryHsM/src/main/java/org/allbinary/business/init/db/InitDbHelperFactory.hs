@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitDbHelperFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified AbeFactory -- org.allbinary.logic.system.loader.AbeFactory
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 
+default (Int, Int64, Double)
+
 data InitDbHelperFactory = InitDbHelperFactory
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq InitDbHelperFactory where
 instance JavaObjectClass InitDbHelperFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.db.InitDbHelperFactory"
 
 cLASSNAME :: String
 cLASSNAME = "org.allbinary.business.installer.InitDbCrypted"
@@ -89,20 +94,28 @@ init_ this = do
 
 
 -- throws LicensingException
-getInstance :: AbeClientInformationInterface.AbeClientInformationInterface -> DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface -> IO (Any.Any)
-getInstance abeClientInformation databaseConnectionInfoInterface = do
-        let params = (jnewArray (1) javaNull)
-        let classes = (jnewArray (1) javaNull)
+getInstance_j2 :: AbeClientInformationInterface.AbeClientInformationInterface -> DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface -> IO (Any.Any)
+getInstance_j2 abeClientInformation databaseConnectionInfoInterface = do
+        params <- jpure ((jnewArray (1) javaNull))
+        classes <- jpure ((jnewArray (1) javaNull))
         jsetIndex classes (0) ((JavaClass "DatabaseConnectionInfoInterface"))
         jsetIndex params (0) ((jtoObject (javaCast databaseConnectionInfoInterface :: Any.Any)))
-        anyType <- (AbeFactory.getInstance_4 ((jio (AbeFactory.getInstance))) abeClientInformation cLASSNAME classes params)
-        pure ((jtoObject anyType))
+        anyType <- (AbeFactory.getInstance_j4 ((jio (AbeFactory.getInstance_j0))) abeClientInformation cLASSNAME classes params)
+        jpure ((jtoObject anyType))
 
 
 -- throws LicensingException
-getInstance_1 :: AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
-getInstance_1 abeClientInformation = do
-        anyType <- (AbeFactory.getInstance_4 ((jio (AbeFactory.getInstance))) abeClientInformation cLASSNAME javaNull javaNull)
-        pure ((jtoObject anyType))
+getInstance_j1 :: AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
+getInstance_j1 abeClientInformation = do
+        anyType <- (AbeFactory.getInstance_j4 ((jio (AbeFactory.getInstance_j0))) abeClientInformation cLASSNAME javaNull javaNull)
+        jpure ((jtoObject anyType))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_InitDbHelperFactory_getInstance f_ where
+    getInstance :: f_
+instance (a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (DatabaseConnectionInfoInterface.DatabaseConnectionInfoInterface), r_ ~ (Any.Any)) => JArity_InitDbHelperFactory_getInstance (a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
+instance (a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), r_ ~ (Any.Any)) => JArity_InitDbHelperFactory_getInstance (a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

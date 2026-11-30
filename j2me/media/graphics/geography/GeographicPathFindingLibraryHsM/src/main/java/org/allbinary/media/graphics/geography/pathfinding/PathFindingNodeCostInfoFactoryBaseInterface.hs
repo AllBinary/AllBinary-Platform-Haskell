@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PathFindingNodeCostInfoFactoryBaseInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data PathFindingNodeCostInfoFactoryBaseInterface = PathFindingNodeCostInfoFactoryBaseInterface
@@ -51,6 +55,7 @@ instance Eq PathFindingNodeCostInfoFactoryBaseInterface where
 instance JavaObjectClass PathFindingNodeCostInfoFactoryBaseInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBaseInterface"
 
 fromHeader_ :: JavaHeader -> PathFindingNodeCostInfoFactoryBaseInterface
 fromHeader_ header = PathFindingNodeCostInfoFactoryBaseInterface header

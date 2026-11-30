@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformTemplateFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransformTemplateInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified TransformInfoEntity -- org.allbinary.data.tables.transform.info.TransformInfoEntity
@@ -40,6 +43,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfoObjectFactory -- org.allbinary.logic.visual.transform.info.TransformInfoObjectFactory
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformTemplateFactory = TransformTemplateFactory
     { header_ :: JavaHeader
@@ -58,6 +65,10 @@ instance Eq TransformTemplateFactory where
 instance JavaObjectClass TransformTemplateFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.TransformTemplateFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformTemplateFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformTemplateFactory
 {-# NOINLINE instance_ #-}
@@ -75,7 +86,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = TransformTemplateFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_4" (\() -> getInstance_4_impl this)
+    jregisterMethod header_ "getInstance_4" (\() -> getInstance_j4_impl this)
     pure this
 
 initFields_ :: TransformTemplateFactory -> IO ()
@@ -84,9 +95,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TransformTemplateFactory)
-getInstance = do
-        pure (TransformTemplateFactory.instance_)
+getInstance_j0 :: IO (TransformTemplateFactory)
+getInstance_j0 = do
+        jpure (TransformTemplateFactory.instance_)
 
 new_ :: IO TransformTemplateFactory
 new_ = do
@@ -102,22 +113,31 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_4 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformTemplateInterface.TransformTemplateInterface)
-getInstance_4 object_ a1 a2 a3 a4 = jmethod object_ "getInstance_4" (\() -> (getInstance_4_impl (javaCast object_ :: TransformTemplateFactory))) () a1 a2 a3 a4
+getInstance_j4 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformTemplateInterface.TransformTemplateInterface)
+getInstance_j4 object_ a1 a2 a3 a4 = jmethod object_ "getInstance_4" (\() -> (getInstance_j4_impl (javaCast object_ :: TransformTemplateFactory))) () a1 a2 a3 a4
 
-getInstance_4_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformTemplateInterface.TransformTemplateInterface)
-getInstance_4_super object_ a1 a2 a3 a4 = (getInstance_4_impl (javaCast object_ :: TransformTemplateFactory)) a1 a2 a3 a4
+getInstance_j4_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformTemplateInterface.TransformTemplateInterface)
+getInstance_j4_super object_ a1 a2 a3 a4 = (getInstance_j4_impl (javaCast object_ :: TransformTemplateFactory)) a1 a2 a3 a4
 
-getInstance_4_impl :: TransformTemplateFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformTemplateInterface.TransformTemplateInterface)
-getInstance_4_impl this abeClientInformation templateName propertiesHashMap pageContext = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed To Get Instance"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+getInstance_j4_impl :: TransformTemplateFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> HashMap.HashMap -> PageContext.PageContext -> IO (TransformTemplateInterface.TransformTemplateInterface)
+getInstance_j4_impl this abeClientInformation templateName propertiesHashMap pageContext = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed To Get Instance")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((error ++ templateName) ++ "->TemplateFactory") this "getInstance(viewName, HashMap, PageContext)" e)
             javaThrow (e)
             ) $ do
             transformInfoEntity <- (TransformInfoEntityBuilder.getInstance)
-            transformInfoInterface <- (TransformInfoEntity.get transformInfoEntity templateName propertiesHashMap pageContext)
-            pure ((javaCast (jio (TransformInfoObjectFactory.getInstance_2 ((jio (TransformInfoObjectFactory.getInstance))) abeClientInformation transformInfoInterface)) :: TransformTemplateInterface.TransformTemplateInterface))
+            transformInfoInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoInterface.TransformInfoInterface) (TransformInfoEntity.get transformInfoEntity templateName propertiesHashMap pageContext))
+            javaReturn ((javaCast (jio (TransformInfoObjectFactory.getInstance_j2 ((jio (TransformInfoObjectFactory.getInstance_j0))) abeClientInformation transformInfoInterface)) :: TransformTemplateInterface.TransformTemplateInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformTemplateFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TransformTemplateFactory)) => JArity_TransformTemplateFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (String), a3 ~ (HashMap.HashMap), a4 ~ (PageContext.PageContext), r_ ~ (TransformTemplateInterface.TransformTemplateInterface)) => JArity_TransformTemplateFactory_getInstance (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    getInstance = getInstance_j4
 
 

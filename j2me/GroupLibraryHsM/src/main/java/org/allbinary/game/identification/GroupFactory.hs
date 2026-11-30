@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GroupFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data GroupFactory = GroupFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,19 @@ instance Eq GroupFactory where
 instance JavaObjectClass GroupFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.identification.GroupFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GroupFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "nULL_GROUP_ARRAY" GroupFactory a where
+    jfieldOf object = object.nULL_GROUP_ARRAY
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" GroupFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "index" GroupFactory a where
+    jfieldOf object = object.index
 
 instance_ :: GroupFactory
 {-# NOINLINE instance_ #-}
@@ -104,7 +121,7 @@ init_ this = do
 
 getInstance :: IO (GroupFactory)
 getInstance = do
-        pure (GroupFactory.instance_)
+        jpure (GroupFactory.instance_)
 
 
 getNextGroup :: (JavaObjectClass this_) => this_ -> IO (Group.Group)
@@ -115,9 +132,9 @@ getNextGroup_super object_ = (getNextGroup_impl (javaCast object_ :: GroupFactor
 
 getNextGroup_impl :: GroupFactory -> IO (Group.Group)
 getNextGroup_impl this = do
-        let group = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget (this).index))) :: Group.Group)
+        group <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget (this).index))) :: Group.Group))
         jset (this).index ((jget (this).index) + 1)
-        pure (group)
+        jpure (group)
 
 
 getNextGroupByName :: (JavaObjectClass this_) => this_ -> String -> IO (Group.Group)
@@ -130,7 +147,7 @@ getNextGroupByName_impl :: GroupFactory -> String -> IO (Group.Group)
 getNextGroupByName_impl this name = do
         group <- (GroupFactory.getNextGroup this)
         Control.Monad.void (Group.setName group name)
-        pure (group)
+        jpure (group)
 
 
 init :: (JavaObjectClass this_) => this_ -> Int16 -> JavaArray (String) -> IO (())
@@ -143,12 +160,12 @@ init_impl :: GroupFactory -> Int16 -> JavaArray (String) -> IO (())
 init_impl this groups nameArray = do
         stringMaker <- (StringMaker.new_)
         stringUtil <- (StringUtil.getInstance)
-        let tEAM = "Team "
+        tEAM <- jpure ("Team ")
         Control.Monad.void (BasicArrayList.clear ((jget (this).list)))
         jset (this).index (0)
         size <- newIORef =<< (BasicArrayList.size ((jget (this).list)))
-        name <- newIORef ("")
-        fix $ \loop -> when ((jget size) < (Prelude.fromIntegral groups)) $ javaIteration (loop) $ do
+        name <- newIORef =<< jpure ("")
+        fix $ \loop -> pure () >>= \() -> when ((jget size) < (Prelude.fromIntegral groups :: Int)) $ javaIteration (loop) $ do
             jset name ((jget (stringUtil).eMPTY_STRING))
             if ((jget size) < (jlength nameArray)) then do
                 jset name ((jindex nameArray ((jget size))))

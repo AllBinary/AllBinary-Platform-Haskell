@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Rectangle where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GPoint -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data Rectangle = Rectangle
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq Rectangle where
 instance JavaObjectClass Rectangle where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.Rectangle"
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "point" Rectangle a where
+    jfieldOf object = object.point
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" Rectangle a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" Rectangle a where
+    jfieldOf object = object.height
 
 newRecord_ :: IO Rectangle
 newRecord_ = do
@@ -77,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: Rectangle -> IO ()
 initFields_ this = do
-    jset this.point (javaNull)
-    jset this.width (0)
-    jset this.height (0)
     pure ()
 
 new_3 :: GPoint.GPoint -> Int -> Int -> IO Rectangle
@@ -105,7 +116,7 @@ getPoint_super object_ = (getPoint_impl (javaCast object_ :: Rectangle))
 
 getPoint_impl :: Rectangle -> IO (GPoint.GPoint)
 getPoint_impl this = do
-        pure ((jget (this).point))
+        jpure ((jget (this).point))
 
 
 setPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
@@ -128,7 +139,7 @@ getMaxX_super object_ = (getMaxX_impl (javaCast object_ :: Rectangle))
 
 getMaxX_impl :: Rectangle -> IO (Int)
 getMaxX_impl this = do
-        pure (((jio (GPoint.getX ((jget (this).point)))) + (jget (this).width)))
+        jpure (((jio (GPoint.getX ((jget (this).point)))) + (jget (this).width)))
 
 
 getMaxY :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -139,7 +150,7 @@ getMaxY_super object_ = (getMaxY_impl (javaCast object_ :: Rectangle))
 
 getMaxY_impl :: Rectangle -> IO (Int)
 getMaxY_impl this = do
-        pure (((jio (GPoint.getY ((jget (this).point)))) + (jget (this).height)))
+        jpure (((jio (GPoint.getY ((jget (this).point)))) + (jget (this).height)))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -150,7 +161,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: Rectangle))
 
 getWidth_impl :: Rectangle -> IO (Int)
 getWidth_impl this = do
-        pure ((jget (this).width))
+        jpure ((jget (this).width))
 
 
 setWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -173,7 +184,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: Rectangle))
 
 getHeight_impl :: Rectangle -> IO (Int)
 getHeight_impl this = do
-        pure ((jget (this).height))
+        jpure ((jget (this).height))
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())

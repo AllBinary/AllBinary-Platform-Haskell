@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MyGraphicItemEventService where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,12 +33,14 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified EventListenerList -- same package or java.lang
 import qualified Class -- same package or java.lang
-import qualified EventListener -- same package or java.lang
 import qualified MyGraphicItemEventListener -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified MyGraphicItemEvent -- same package or java.lang
+import qualified EventListener -- java.util.EventListener
+import qualified EventListenerList -- javax.swing.event.EventListenerList
+
+default (Int, Int64, Double)
 
 data MyGraphicItemEventService = MyGraphicItemEventService
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq MyGraphicItemEventService where
 instance JavaObjectClass MyGraphicItemEventService where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.event.MyGraphicItemEventService"
 
 listenerList :: IORef (EventListenerList.EventListenerList)
 {-# NOINLINE listenerList #-}
@@ -111,13 +116,13 @@ init_ this = do
 
 addListener :: MyGraphicItemEventListener.MyGraphicItemEventListener -> IO (())
 addListener listener = do
-        Control.Monad.void (EventListenerList.add ((jget MyGraphicItemEventService.listenerList)) (javaCast (jio (jobjectGetClass listener)) :: Class.Class) (javaCast listener :: EventListener.EventListener))
+        Control.Monad.void (EventListenerList.add ((jget MyGraphicItemEventService.listenerList)) (javaCast ((javaCast (jio (jobjectGetClass listener)) :: Class.Class)) :: Class.Class) (javaCast listener :: EventListener.EventListener))
         pure ()
 
 
 removeListener :: MyGraphicItemEventListener.MyGraphicItemEventListener -> IO (())
 removeListener listener = do
-        Control.Monad.void (EventListenerList.remove ((jget MyGraphicItemEventService.listenerList)) (javaCast (jio (jobjectGetClass listener)) :: Class.Class) (javaCast listener :: EventListener.EventListener))
+        Control.Monad.void (EventListenerList.remove ((jget MyGraphicItemEventService.listenerList)) (javaCast ((javaCast (jio (jobjectGetClass listener)) :: Class.Class)) :: Class.Class) (javaCast listener :: EventListener.EventListener))
         pure ()
 
 

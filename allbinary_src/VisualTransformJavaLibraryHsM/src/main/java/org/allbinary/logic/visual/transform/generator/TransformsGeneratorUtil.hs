@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformsGeneratorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,10 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified TransformInfoDomNode -- org.allbinary.logic.visual.transform.info.TransformInfoDomNode
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfoObjectConfigInterface -- org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigInterface
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformsGeneratorUtil = TransformsGeneratorUtil
     { header_ :: JavaHeader
@@ -58,6 +64,10 @@ instance Eq TransformsGeneratorUtil where
 instance JavaObjectClass TransformsGeneratorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.generator.TransformsGeneratorUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformsGeneratorUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformsGeneratorUtil
 {-# NOINLINE instance_ #-}
@@ -75,8 +85,8 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = TransformsGeneratorUtil header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "generateComponentsFromObjectConfig" (\() -> generateComponentsFromObjectConfig_impl this)
-    jregisterMethod header_ "generateComponentsFromObjectConfig_4" (\() -> generateComponentsFromObjectConfig_4_impl this)
+    jregisterMethod header_ "generateComponentsFromObjectConfig" (\() -> generateComponentsFromObjectConfig_j3_impl this)
+    jregisterMethod header_ "generateComponentsFromObjectConfig_4" (\() -> generateComponentsFromObjectConfig_j4_impl this)
     pure this
 
 initFields_ :: TransformsGeneratorUtil -> IO ()
@@ -87,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (TransformsGeneratorUtil)
 getInstance = do
-        pure (TransformsGeneratorUtil.instance_)
+        jpure (TransformsGeneratorUtil.instance_)
 
 new_ :: IO TransformsGeneratorUtil
 new_ = do
@@ -103,36 +113,36 @@ init_ this = do
 
 
 -- throws Exception
-generateComponentsFromObjectConfig :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
-generateComponentsFromObjectConfig object_ a1 a2 a3 = jmethod object_ "generateComponentsFromObjectConfig" (\() -> (generateComponentsFromObjectConfig_impl (javaCast object_ :: TransformsGeneratorUtil))) () a1 a2 a3
+generateComponentsFromObjectConfig_j3 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
+generateComponentsFromObjectConfig_j3 object_ a1 a2 a3 = jmethod object_ "generateComponentsFromObjectConfig" (\() -> (generateComponentsFromObjectConfig_j3_impl (javaCast object_ :: TransformsGeneratorUtil))) () a1 a2 a3
 
-generateComponentsFromObjectConfig_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
-generateComponentsFromObjectConfig_super object_ a1 a2 a3 = (generateComponentsFromObjectConfig_impl (javaCast object_ :: TransformsGeneratorUtil)) a1 a2 a3
+generateComponentsFromObjectConfig_j3_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
+generateComponentsFromObjectConfig_j3_super object_ a1 a2 a3 = (generateComponentsFromObjectConfig_j3_impl (javaCast object_ :: TransformsGeneratorUtil)) a1 a2 a3
 
-generateComponentsFromObjectConfig_impl :: TransformsGeneratorUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
-generateComponentsFromObjectConfig_impl this abeClientInformation transformInfoInterface group = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+generateComponentsFromObjectConfig_j3_impl :: TransformsGeneratorUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
+generateComponentsFromObjectConfig_j3_impl this abeClientInformation transformInfoInterface group = do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Started Group: " ++ group) this "generateComponentsFromObjectConfig(2)")
         transformInfoObjectConfigInterface <- (TransformInfoInterface.getObjectConfigInterface transformInfoInterface)
-        result <- (TransformsGeneratorUtil.generateComponentsFromObjectConfig_4 this abeClientInformation transformInfoObjectConfigInterface transformInfoInterface group)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        result <- (TransformsGeneratorUtil.generateComponentsFromObjectConfig_j4 this abeClientInformation transformInfoObjectConfigInterface transformInfoInterface group)
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("End Group: " ++ group) this "generateComponentsFromObjectConfig(2)")
-        pure (result)
+        jpure (result)
 
 
 -- throws Exception
-generateComponentsFromObjectConfig_4 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
-generateComponentsFromObjectConfig_4 object_ a1 a2 a3 a4 = jmethod object_ "generateComponentsFromObjectConfig_4" (\() -> (generateComponentsFromObjectConfig_4_impl (javaCast object_ :: TransformsGeneratorUtil))) () a1 a2 a3 a4
+generateComponentsFromObjectConfig_j4 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
+generateComponentsFromObjectConfig_j4 object_ a1 a2 a3 a4 = jmethod object_ "generateComponentsFromObjectConfig_4" (\() -> (generateComponentsFromObjectConfig_j4_impl (javaCast object_ :: TransformsGeneratorUtil))) () a1 a2 a3 a4
 
-generateComponentsFromObjectConfig_4_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
-generateComponentsFromObjectConfig_4_super object_ a1 a2 a3 a4 = (generateComponentsFromObjectConfig_4_impl (javaCast object_ :: TransformsGeneratorUtil)) a1 a2 a3 a4
+generateComponentsFromObjectConfig_j4_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
+generateComponentsFromObjectConfig_j4_super object_ a1 a2 a3 a4 = (generateComponentsFromObjectConfig_j4_impl (javaCast object_ :: TransformsGeneratorUtil)) a1 a2 a3 a4
 
-generateComponentsFromObjectConfig_4_impl :: TransformsGeneratorUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
-generateComponentsFromObjectConfig_4_impl this abeClientInformation transformInfoObjectConfigInterface transformInfoInterface group = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+generateComponentsFromObjectConfig_j4_impl :: TransformsGeneratorUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> TransformInfoInterface.TransformInfoInterface -> String -> IO (String)
+generateComponentsFromObjectConfig_j4_impl this abeClientInformation transformInfoObjectConfigInterface transformInfoInterface group = do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Started Group: " ++ group) this "generateComponentsFromObjectConfig()")
         transformInfoObjectConfigComponentVector <- (TransformInfoObjectConfigInterface.getTransformsGroup transformInfoObjectConfigInterface group)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Processing ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size transformInfoObjectConfigComponentVector)))
@@ -143,14 +153,22 @@ generateComponentsFromObjectConfig_4_impl this abeClientInformation transformInf
             javaThrow ((JavaException "Exception" "No Pages Generated For Template."))
         size <- (BasicArrayList.size transformInfoObjectConfigComponentVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let transformInfoObjectConfigComponent = (javaCast (jio (BasicArrayList.get transformInfoObjectConfigComponentVector index)) :: TransformInfoDomNode.TransformInfoDomNode)
+            transformInfoObjectConfigComponent <- jpure ((javaCast (jio (BasicArrayList.get transformInfoObjectConfigComponentVector index)) :: TransformInfoDomNode.TransformInfoDomNode))
             Control.Monad.void (TransformGeneratorUtil.generate ((jio (TransformGeneratorUtil.getInstance))) abeClientInformation transformInfoObjectConfigComponent transformInfoInterface)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Done Group: " ++ group) this "generateComponentsFromObjectConfig()")
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "<!-- Generated all template views successfully for View: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (TransformInfoInterface.getName transformInfoInterface)))
         Control.Monad.void (StringMaker.append stringBuffer "-->")
         (StringMaker.toString stringBuffer)
+
+-- The Java overloads of generateComponentsFromObjectConfig by their parameter count
+class JArity_TransformsGeneratorUtil_generateComponentsFromObjectConfig f_ where
+    generateComponentsFromObjectConfig :: f_
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoInterface.TransformInfoInterface), a3 ~ (String), r_ ~ (String)) => JArity_TransformsGeneratorUtil_generateComponentsFromObjectConfig (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    generateComponentsFromObjectConfig = generateComponentsFromObjectConfig_j3
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface), a3 ~ (TransformInfoInterface.TransformInfoInterface), a4 ~ (String), r_ ~ (String)) => JArity_TransformsGeneratorUtil_generateComponentsFromObjectConfig (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    generateComponentsFromObjectConfig = generateComponentsFromObjectConfig_j4
 
 

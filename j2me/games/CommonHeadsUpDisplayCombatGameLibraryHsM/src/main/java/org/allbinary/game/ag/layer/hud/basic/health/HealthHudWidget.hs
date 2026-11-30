@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic.health
 module HealthHudWidget (module HealthHudWidget, module BasicHud) where
 
-import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, update, update_super, update_impl, setX, setX_super, setX_impl, onHealthChange, onHealthChange_super, onHealthChange_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, healthScale, animationInterface, healthInterface, max, xArray, gameTickTimeDelayHelper, timeDelayHelper, slowBeatTimeDelayHelper, mediumBeatTimeDelayHelper, fastBeatTimeDelayHelper)
+import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, update, update_super, update_impl, setX, setX_super, setX_impl, onHealthChange, onHealthChange_super, onHealthChange_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, healthScale, animationInterface, healthInterface, max, xArray, gameTickTimeDelayHelper, timeDelayHelper, slowBeatTimeDelayHelper, mediumBeatTimeDelayHelper, fastBeatTimeDelayHelper)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified GameTickTimeDelayHelper -- org.allbinary.time.GameTickTimeDelay
 import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTimeDelayHelperFactory
 import qualified NoTimeDelayHelper -- org.allbinary.time.NoTimeDelayHelper
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
+
+default (Int, Int64, Double)
 
 -- implements PaintableInterface
 -- implements HealthListenerInterface
@@ -74,6 +78,40 @@ instance Eq HealthHudWidget where
 instance JavaObjectClass HealthHudWidget where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.health.HealthHudWidget"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicHud.BasicHud) a => JavaFieldOf.JFieldOf n HealthHudWidget a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "healthScale" HealthHudWidget a where
+    jfieldOf object = object.healthScale
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" HealthHudWidget a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (Health.Health)) => JavaFieldOf.JFieldOf "healthInterface" HealthHudWidget a where
+    jfieldOf object = object.healthInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "max" HealthHudWidget a where
+    jfieldOf object = object.max
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "xArray" HealthHudWidget a where
+    jfieldOf object = object.xArray
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" HealthHudWidget a where
+    jfieldOf object = object.gameTickTimeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" HealthHudWidget a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "slowBeatTimeDelayHelper" HealthHudWidget a where
+    jfieldOf object = object.slowBeatTimeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "mediumBeatTimeDelayHelper" HealthHudWidget a where
+    jfieldOf object = object.mediumBeatTimeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "fastBeatTimeDelayHelper" HealthHudWidget a where
+    jfieldOf object = object.fastBeatTimeDelayHelper
 
 newRecord_ :: IO HealthHudWidget
 newRecord_ = do
@@ -102,11 +140,6 @@ newRecord_ = do
 
 initFields_ :: HealthHudWidget -> IO ()
 initFields_ this = do
-    jset this.healthScale (0)
-    jset this.animationInterface (javaNull)
-    jset this.healthInterface (javaNull)
-    jset this.max (0)
-    jset this.xArray (javaNull)
     jset this.gameTickTimeDelayHelper =<< (GameTickTimeDelayHelperFactory.getInstance)
     jset this.timeDelayHelper ((javaCast NoTimeDelayHelper.sINGLETON :: TimeDelayHelper.TimeDelayHelper))
     jset this.slowBeatTimeDelayHelper =<< (TimeDelayHelper.new_1 1280)
@@ -130,9 +163,9 @@ init_4 this animationInterface healthInterface location direction = do
         Control.Monad.void (Health.addListener ((jget (this).healthInterface)) (javaCast this))
         jset (this).healthScale (((((jio (Health.getMaxHealth ((jget (this).healthInterface)))) `quot` 6)) + 1))
         Control.Monad.void (HealthHudWidget.onHealthChange this)
-        jset (this).base.updateMaxWidth (((jio (Health.getMaxHealth healthInterface)) * 16))
-        jset (this).base.updateMaxHeight (16)
-        jset (this).xArray ((jnewArray (30) 0))
+        jset (JavaFieldOf.jfieldOf @"updateMaxWidth" (this)) (((jio (Health.getMaxHealth healthInterface)) * 16))
+        jset (JavaFieldOf.jfieldOf @"updateMaxHeight" (this)) (16)
+        jset (this).xArray ((jnewArray (30) 0 :: JavaArray (Int)))
         Control.Monad.void (HealthHudWidget.update this)
         pure ()
 
@@ -193,7 +226,7 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: HealthHudWidget)) a1
 
 paint_impl :: HealthHudWidget -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (MyFontProcessor.process ((jget (this).base.myFontProcessor)) graphics)
+        Control.Monad.void (MyFontProcessor.process ((jget (JavaFieldOf.jfieldOf @"myFontProcessor" (this)))) graphics)
         forM_ [0 .. (jget (this).max) - 1] $ \index -> javaIteration (pure ()) $ do
             when (jio (TimeDelayHelper.isTime ((jget (this).timeDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) $ do
                 Control.Monad.void (Animation.paintXY ((jget (this).animationInterface)) graphics (jindex ((jget (this).xArray)) (index)) (jio (BasicHud.getY this)))

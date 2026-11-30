@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RandomPatrolFlockingFiringAIFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified GameInput -- org.allbinary.game.input.GameInput
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements ArtificialIntelligenceInterfaceFactoryInterface
 data RandomPatrolFlockingFiringAIFactory = RandomPatrolFlockingFiringAIFactory
     { header_ :: JavaHeader
@@ -58,6 +62,7 @@ instance Eq RandomPatrolFlockingFiringAIFactory where
 instance JavaObjectClass RandomPatrolFlockingFiringAIFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.scroller.RandomPatrolFlockingFiringAIFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -98,7 +103,7 @@ getInstance_super object_ a1 a2 a3 = (getInstance_impl (javaCast object_ :: Rand
 
 getInstance_impl :: RandomPatrolFlockingFiringAIFactory -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
 getInstance_impl this hashtable ownerLayerInterface gameInput = do
-        let artificialIntelligenceInterface = (jnewArray (2) javaNull)
+        artificialIntelligenceInterface <- jpure ((jnewArray (2) javaNull))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface) (RandomPatrolAI.new_3 hashtable ownerLayerInterface gameInput))
         jsetIndex artificialIntelligenceInterface (0) (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface) (TimedFireAI.new_3 1800 ownerLayerInterface gameInput))

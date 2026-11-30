@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapCellPositionEventUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Any -- same package or java.lang
 import qualified CellPositionFactory -- org.allbinary.graphics.CellPositionFactory
 import qualified GeographicMapCellPositionTracking -- org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTracking
 
+default (Int, Int64, Double)
+
 data GeographicMapCellPositionEventUtil = GeographicMapCellPositionEventUtil
     { header_ :: JavaHeader
     , geographicMapCellPositionEvent :: IORef (GeographicMapCellPositionEvent.GeographicMapCellPositionEvent)
@@ -55,6 +59,13 @@ instance Eq GeographicMapCellPositionEventUtil where
 instance JavaObjectClass GeographicMapCellPositionEventUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventUtil"
+
+instance (a ~ (GeographicMapCellPositionEvent.GeographicMapCellPositionEvent)) => JavaFieldOf.JFieldOf "geographicMapCellPositionEvent" GeographicMapCellPositionEventUtil a where
+    jfieldOf object = object.geographicMapCellPositionEvent
+
+instance (a ~ (GeographicMapCellPositionEventHandler.GeographicMapCellPositionEventHandler)) => JavaFieldOf.JFieldOf "geographicMapCellPositionEventHandler" GeographicMapCellPositionEventUtil a where
+    jfieldOf object = object.geographicMapCellPositionEventHandler
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,7 +86,6 @@ newRecord_ = do
 
 initFields_ :: GeographicMapCellPositionEventUtil -> IO ()
 initFields_ this = do
-    jset this.geographicMapCellPositionEvent (javaNull)
     jset this.geographicMapCellPositionEventHandler =<< (GeographicMapCellPositionEventHandler.getInstance)
     pure ()
 

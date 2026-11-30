@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapCellPositionTracking where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified GeographicMapCompositeInterface -- same package or java.lang
 import qualified AllBinaryGameCanvasInterface -- org.allbinary.game.displayable.canvas.AllBinaryGameCanvasInterface
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data GeographicMapCellPositionTracking = GeographicMapCellPositionTracking
     { header_ :: JavaHeader
     , currentGeographicMapCellPosition :: IORef (GeographicMapCellPosition.GeographicMapCellPosition)
@@ -59,6 +63,19 @@ instance Eq GeographicMapCellPositionTracking where
 instance JavaObjectClass GeographicMapCellPositionTracking where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTracking"
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "currentGeographicMapCellPosition" GeographicMapCellPositionTracking a where
+    jfieldOf object = object.currentGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "previousGeographicMapCellPosition" GeographicMapCellPositionTracking a where
+    jfieldOf object = object.previousGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "newGeographicMapCellPosition" GeographicMapCellPositionTracking a where
+    jfieldOf object = object.newGeographicMapCellPosition
+
+instance (a ~ (GeographicMapCellType.GeographicMapCellType)) => JavaFieldOf.JFieldOf "currentCellType" GeographicMapCellPositionTracking a where
+    jfieldOf object = object.currentCellType
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -112,11 +129,11 @@ getCurrentOverCellType_super object_ a1 = (getCurrentOverCellType_impl (javaCast
 
 getCurrentOverCellType_impl :: GeographicMapCellPositionTracking -> BasicGeographicMap.BasicGeographicMap -> IO (GeographicMapCellType.GeographicMapCellType)
 getCurrentOverCellType_impl this geographicMap = do
-        let geographicMapCellPosition = (jget (this).currentGeographicMapCellPosition)
+        geographicMapCellPosition <- jpure ((jget (this).currentGeographicMapCellPosition))
         when (geographicMapCellPosition /= (jget (this).previousGeographicMapCellPosition)) $ do
             assignedValue <- (BasicGeographicMap.getCellTypeAt geographicMap geographicMapCellPosition)
             jset (this).currentCellType (assignedValue)
-        pure ((jget (this).currentCellType))
+        jpure ((jget (this).currentCellType))
 
 
 -- throws Exception
@@ -130,14 +147,14 @@ updateStart_impl :: GeographicMapCellPositionTracking -> AllBinaryGameCanvasInte
 updateStart_impl this gameCanvasInterface layer = do
     javaCatchReturn $ do
         when ((jtoObject gameCanvasInterface) /= (jtoObject SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)) $ do
-            let geographicMapCompositeInterface = (javaCast (jio (AllBinaryGameCanvasInterface.getLayerManager gameCanvasInterface)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-            let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+            geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvasInterface.getLayerManager gameCanvasInterface)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+            geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             assignedValue <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface ((jio (AllBinaryLayer.getXP layer)) + (jio (AllBinaryLayer.getHalfWidth layer))) ((jio (AllBinaryLayer.getYP layer)) + (jio (AllBinaryLayer.getHalfHeight layer))))
             jset (this).newGeographicMapCellPosition (assignedValue)
             when ((jget (this).newGeographicMapCellPosition) /= (jget (this).currentGeographicMapCellPosition)) $ do
                 jset (this).currentGeographicMapCellPosition ((jget (this).newGeographicMapCellPosition))
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 updateEnd :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -151,8 +168,8 @@ updateEnd_impl this = do
     javaCatchReturn $ do
         when ((jget (this).currentGeographicMapCellPosition) /= (jget (this).previousGeographicMapCellPosition)) $ do
             jset (this).previousGeographicMapCellPosition ((jget (this).currentGeographicMapCellPosition))
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 getPreviousGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
@@ -163,7 +180,7 @@ getPreviousGeographicMapCellPosition_super object_ = (getPreviousGeographicMapCe
 
 getPreviousGeographicMapCellPosition_impl :: GeographicMapCellPositionTracking -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPreviousGeographicMapCellPosition_impl this = do
-        pure ((jget (this).previousGeographicMapCellPosition))
+        jpure ((jget (this).previousGeographicMapCellPosition))
 
 
 getCurrentGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
@@ -174,6 +191,6 @@ getCurrentGeographicMapCellPosition_super object_ = (getCurrentGeographicMapCell
 
 getCurrentGeographicMapCellPosition_impl :: GeographicMapCellPositionTracking -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getCurrentGeographicMapCellPosition_impl this = do
-        pure ((jget (this).currentGeographicMapCellPosition))
+        jpure ((jget (this).currentGeographicMapCellPosition))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlTableData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data HtmlTableData = HtmlTableData
     { header_ :: JavaHeader
@@ -61,6 +65,43 @@ instance Eq HtmlTableData where
 instance JavaObjectClass HtmlTableData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.table.HtmlTableData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lEFT" HtmlTableData a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rIGHT" HtmlTableData a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nONE" HtmlTableData a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOP" HtmlTableData a where
+    jfieldOf object = object.tOP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bOTTOM" HtmlTableData a where
+    jfieldOf object = object.bOTTOM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOPBOT" HtmlTableData a where
+    jfieldOf object = object.tOPBOT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIDES" HtmlTableData a where
+    jfieldOf object = object.sIDES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLL" HtmlTableData a where
+    jfieldOf object = object.aLL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bORDERED" HtmlTableData a where
+    jfieldOf object = object.bORDERED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bASIC" HtmlTableData a where
+    jfieldOf object = object.bASIC
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rOWS" HtmlTableData a where
+    jfieldOf object = object.rOWS
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "fRAMES" HtmlTableData a where
+    jfieldOf object = object.fRAMES
 
 instance_ :: HtmlTableData
 {-# NOINLINE instance_ #-}
@@ -120,6 +161,6 @@ init_ this = do
 
 getInstance :: IO (HtmlTableData)
 getInstance = do
-        pure (HtmlTableData.instance_)
+        jpure (HtmlTableData.instance_)
 
 

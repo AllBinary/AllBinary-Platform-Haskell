@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data StoreFrontData = StoreFrontData
     { header_ :: JavaHeader
@@ -82,6 +86,109 @@ instance Eq StoreFrontData where
 instance JavaObjectClass StoreFrontData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.StoreFrontData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cANCEL" StoreFrontData a where
+    jfieldOf object = object.cANCEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECT" StoreFrontData a where
+    jfieldOf object = object.sELECT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSTALL" StoreFrontData a where
+    jfieldOf object = object.iNSTALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSTALL_COMPLETE" StoreFrontData a where
+    jfieldOf object = object.iNSTALL_COMPLETE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" StoreFrontData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENTHOSTNAME" StoreFrontData a where
+    jfieldOf object = object.cURRENTHOSTNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENTHOSTNAMEPATH" StoreFrontData a where
+    jfieldOf object = object.cURRENTHOSTNAMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENTHOMEHOSTNAME" StoreFrontData a where
+    jfieldOf object = object.cURRENTHOMEHOSTNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENTHOMEHOSTNAMEPATH" StoreFrontData a where
+    jfieldOf object = object.cURRENTHOMEHOSTNAMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hOMEHOSTNAME" StoreFrontData a where
+    jfieldOf object = object.hOMEHOSTNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hOMEHOSTNAMEPATH" StoreFrontData a where
+    jfieldOf object = object.hOMEHOSTNAMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hOSTNAME" StoreFrontData a where
+    jfieldOf object = object.hOSTNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hOSTNAMEPATH" StoreFrontData a where
+    jfieldOf object = object.hOSTNAMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTHOMEHOSTNAME" StoreFrontData a where
+    jfieldOf object = object.tESTHOMEHOSTNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTHOMEHOSTNAMEPATH" StoreFrontData a where
+    jfieldOf object = object.tESTHOMEHOSTNAMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTHOSTNAME" StoreFrontData a where
+    jfieldOf object = object.tESTHOSTNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTHOSTNAMEPATH" StoreFrontData a where
+    jfieldOf object = object.tESTHOSTNAMEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGEPATH" StoreFrontData a where
+    jfieldOf object = object.iMAGEPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPATH" StoreFrontData a where
+    jfieldOf object = object.sTATICPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cATEGORYPATH" StoreFrontData a where
+    jfieldOf object = object.cATEGORYPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYCONTROL" StoreFrontData a where
+    jfieldOf object = object.iNVENTORYCONTROL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONFIGURATION" StoreFrontData a where
+    jfieldOf object = object.cONFIGURATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUBSTORES" StoreFrontData a where
+    jfieldOf object = object.sUBSTORES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tAGLOCATION" StoreFrontData a where
+    jfieldOf object = object.tAGLOCATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pACKAGELOCATION" StoreFrontData a where
+    jfieldOf object = object.pACKAGELOCATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fTP" StoreFrontData a where
+    jfieldOf object = object.fTP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fTPPATH" StoreFrontData a where
+    jfieldOf object = object.fTPPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fTPUSERNAME" StoreFrontData a where
+    jfieldOf object = object.fTPUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fTPPASSWORD" StoreFrontData a where
+    jfieldOf object = object.fTPPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTFTP" StoreFrontData a where
+    jfieldOf object = object.tESTFTP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTFTPPATH" StoreFrontData a where
+    jfieldOf object = object.tESTFTPPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTFTPUSERNAME" StoreFrontData a where
+    jfieldOf object = object.tESTFTPUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tESTFTPPASSWORD" StoreFrontData a where
+    jfieldOf object = object.tESTFTPPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECTSTORENAME" StoreFrontData a where
+    jfieldOf object = object.sELECTSTORENAME
 
 instance_ :: StoreFrontData
 {-# NOINLINE instance_ #-}
@@ -185,6 +292,6 @@ init_ this = do
 
 getInstance :: IO (StoreFrontData)
 getInstance = do
-        pure (StoreFrontData.instance_)
+        jpure (StoreFrontData.instance_)
 
 

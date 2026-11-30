@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericProfileDataWorkerType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified GenericProfileDataWorkerTypeInterface
 
+default (Int, Int64, Double)
+
 -- implements GenericProfileDataWorkerTypeInterface
 data GenericProfileDataWorkerType = GenericProfileDataWorkerType
     { header_ :: JavaHeader
@@ -60,6 +64,10 @@ instance Eq GenericProfileDataWorkerType where
 instance JavaObjectClass GenericProfileDataWorkerType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.GenericProfileDataWorkerType"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GenericProfileDataWorkerType a where
+    jfieldOf object = object.name
 
 hashMap :: IORef (HashMap.HashMap)
 {-# NOINLINE hashMap #-}
@@ -96,7 +104,6 @@ newRecord_ = do
 
 initFields_ :: GenericProfileDataWorkerType -> IO ()
 initFields_ this = do
-    jset this.name ("")
     pure ()
 
 new_1 :: String -> IO GenericProfileDataWorkerType
@@ -121,7 +128,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GenericProfileDataWor
 
 getName_impl :: GenericProfileDataWorkerType -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -146,7 +153,7 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: GenericProfile
 toXmlNode_impl :: GenericProfileDataWorkerType -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (ModDomHelper.createTextNode document (jget GenericProfileDataWorkerData.nAME) (jget (this).name))
-        pure (node)
+        jpure (node)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -157,12 +164,12 @@ toString_super object_ = (toString_impl (javaCast object_ :: GenericProfileDataW
 
 toString_impl :: GenericProfileDataWorkerType -> IO (String)
 toString_impl this = do
-        pure (("GenericProfileDataWorkerType: " ++ (jio (GenericProfileDataWorkerType.getName this))))
+        jpure (("GenericProfileDataWorkerType: " ++ (jio (GenericProfileDataWorkerType.getName this))))
 
 
 getInstance :: Node.Node -> IO (GenericProfileDataWorkerType)
 getInstance node = do
-        name <- (DomNodeHelper.getTextNodeValue node)
-        pure ((javaCast (jio (HashMap.get ((jget GenericProfileDataWorkerType.hashMap)) name)) :: GenericProfileDataWorkerType))
+        name <- (DomNodeHelper.getTextNodeValue_j1 node)
+        jpure ((javaCast (jio (HashMap.get ((jget GenericProfileDataWorkerType.hashMap)) name)) :: GenericProfileDataWorkerType))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicQueue where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data BasicQueue = BasicQueue
     { header_ :: JavaHeader
     , queueVector :: IORef (BasicArrayList.BasicArrayList)
@@ -52,6 +56,10 @@ instance Eq BasicQueue where
 instance JavaObjectClass BasicQueue where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.queue.BasicQueue"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "queueVector" BasicQueue a where
+    jfieldOf object = object.queueVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -99,7 +107,7 @@ offer_impl :: BasicQueue -> JavaObject -> IO (Bool)
 offer_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
         Control.Monad.void (BasicArrayList.add ((jget (this).queueVector)) anyType)
-        pure (True)
+        jpure (True)
 
 
 remove :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())
@@ -125,6 +133,6 @@ removeLast_impl :: BasicQueue -> IO (Any.Any)
 removeLast_impl this = do
         anyType <- (BasicArrayList.get ((jget (this).queueVector)) ((jio (BasicArrayList.size ((jget (this).queueVector)))) - 1))
         Control.Monad.void (BasicArrayList.remove ((jget (this).queueVector)) anyType)
-        pure ((jtoObject anyType))
+        jpure ((jtoObject anyType))
 
 

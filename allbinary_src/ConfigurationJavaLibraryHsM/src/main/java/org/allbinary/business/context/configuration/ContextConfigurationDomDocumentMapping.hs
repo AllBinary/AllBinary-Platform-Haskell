@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ContextConfigurationDomDocumentMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified DomDocumentMappingInterface -- org.allbinary.data.tree.dom.docu
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomDocumentMappingInterface
 data ContextConfigurationDomDocumentMapping = ContextConfigurationDomDocumentMapping
     { header_ :: JavaHeader
@@ -57,6 +61,10 @@ instance Eq ContextConfigurationDomDocumentMapping where
 instance JavaObjectClass ContextConfigurationDomDocumentMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfigurationDomDocumentMapping"
+
+instance (a ~ (ContextConfigurationInterface.ContextConfigurationInterface)) => JavaFieldOf.JFieldOf "contextConfigurationInterface" ContextConfigurationDomDocumentMapping a where
+    jfieldOf object = object.contextConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,7 +85,6 @@ newRecord_ = do
 
 initFields_ :: ContextConfigurationDomDocumentMapping -> IO ()
 initFields_ this = do
-    jset this.contextConfigurationInterface (javaNull)
     pure ()
 
 new_1 :: ContextConfigurationInterface.ContextConfigurationInterface -> IO ContextConfigurationDomDocumentMapping
@@ -102,10 +109,10 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: ContextConfiguratio
 
 toXmlDoc_impl :: ContextConfigurationDomDocumentMapping -> IO (Document.Document)
 toXmlDoc_impl this = do
-        document <- (DomDocumentHelper.create)
+        document <- (DomDocumentHelper.create_j0)
         node <- (ContextConfigurationView.toXmlNode ((jio (ContextConfigurationView.new_1 (jget (this).contextConfigurationInterface)))) document)
         Control.Monad.void (Document.appendChild document node)
-        pure (document)
+        jpure (document)
 
 
 -- throws Exception

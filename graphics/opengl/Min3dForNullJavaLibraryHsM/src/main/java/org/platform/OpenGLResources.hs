@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.platform
 module OpenGLResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputStream -- java.io.InputStream
+
+default (Int, Int64, Double)
 
 data OpenGLResources = OpenGLResources
     { header_ :: JavaHeader
@@ -37,6 +41,7 @@ instance Eq OpenGLResources where
 instance JavaObjectClass OpenGLResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.platform.OpenGLResources"
 
 instance_ :: OpenGLResources
 {-# NOINLINE instance_ #-}
@@ -79,7 +84,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLResources)
 getInstance = do
-        pure (OpenGLResources.instance_)
+        jpure (OpenGLResources.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())

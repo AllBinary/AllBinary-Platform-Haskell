@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module VectorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified Vector -- java.util.Vector
 import qualified JsType -- jsinterop.annotations.JsType
 
+default (Int, Int64, Double)
+
 data VectorUtil = VectorUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq VectorUtil where
 instance JavaObjectClass VectorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.VectorUtil"
 
 instance_ :: VectorUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (VectorUtil)
 getInstance = do
-        pure (VectorUtil.instance_)
+        jpure (VectorUtil.instance_)
 
 
 getSize :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int)
@@ -100,7 +105,7 @@ getSize_super object_ a1 = (getSize_impl (javaCast object_ :: VectorUtil)) (jtoO
 getSize_impl :: VectorUtil -> JavaObject -> IO (Int)
 getSize_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
-        let vector = (javaCast anyType :: Vector.Vector)
+        vector <- jpure ((javaCast anyType :: Vector.Vector))
         (Vector.size vector)
 
 
@@ -113,7 +118,7 @@ elementAt_super object_ a1 a2 = (elementAt_impl (javaCast object_ :: VectorUtil)
 elementAt_impl :: VectorUtil -> JavaObject -> Int -> IO (Any.Any)
 elementAt_impl this anyTypeObject_ index = do
         let anyType = jtoObject anyTypeObject_
-        let vector = (javaCast anyType :: Vector.Vector)
+        vector <- jpure ((javaCast anyType :: Vector.Vector))
         (fmap jtoObject (Vector.elementAt vector index))
 
 

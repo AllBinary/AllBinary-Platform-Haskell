@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryPropertiesView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Element -- org.w3c.dom.Element
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data CategoryPropertiesView = CategoryPropertiesView
     { header_ :: JavaHeader
@@ -56,6 +60,10 @@ instance Eq CategoryPropertiesView where
 instance JavaObjectClass CategoryPropertiesView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.properties.CategoryPropertiesView"
+
+instance (a ~ (CategoryPropertiesInterface.CategoryPropertiesInterface)) => JavaFieldOf.JFieldOf "categoryPropertiesInterface" CategoryPropertiesView a where
+    jfieldOf object = object.categoryPropertiesInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,7 +83,6 @@ newRecord_ = do
 
 initFields_ :: CategoryPropertiesView -> IO ()
 initFields_ this = do
-    jset this.categoryPropertiesInterface (javaNull)
     pure ()
 
 new_1 :: CategoryPropertiesInterface.CategoryPropertiesInterface -> IO CategoryPropertiesView
@@ -101,8 +108,8 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: CategoryProper
 toXmlNode_impl :: CategoryPropertiesView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         categoryNode <- (Document.createElement document (jget ((jio (CategoryData.getInstance))).nAME))
-        let newCategoryNode = (javaCast categoryNode :: Element.Element)
+        newCategoryNode <- jpure ((javaCast categoryNode :: Element.Element))
         Control.Monad.void (Element.setAttribute newCategoryNode (jget ((jio (CategoryData.getInstance))).lABEL) (jio (CategoryPropertiesInterface.getValue ((jget (this).categoryPropertiesInterface)))))
-        pure (categoryNode)
+        jpure (categoryNode)
 
 

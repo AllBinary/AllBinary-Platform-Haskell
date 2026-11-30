@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformGeneratorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified InputOutputTypeData -- org.allbinary.logic.io.InputOutputTypeData
@@ -41,6 +44,10 @@ import qualified TransformInfoDomNode -- org.allbinary.logic.visual.transform.in
 import qualified TransformInfoHttpInterface -- org.allbinary.logic.visual.transform.info.TransformInfoHttpInterface
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified StoreFileGenerator -- org.allbinary.logic.visual.transform.info.objectConfig.generator.StoreFileGenerator
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformGeneratorUtil = TransformGeneratorUtil
     { header_ :: JavaHeader
@@ -59,6 +66,10 @@ instance Eq TransformGeneratorUtil where
 instance JavaObjectClass TransformGeneratorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.generator.TransformGeneratorUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformGeneratorUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformGeneratorUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (TransformGeneratorUtil)
 getInstance = do
-        pure (TransformGeneratorUtil.instance_)
+        jpure (TransformGeneratorUtil.instance_)
 
 new_ :: IO TransformGeneratorUtil
 new_ = do
@@ -119,16 +130,16 @@ generate_overload1_super object_ a1 a2 a3 = (generate_overload1_impl (javaCast o
 
 generate_overload1_impl :: TransformGeneratorUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> TransformInfoInterface.TransformInfoInterface -> IO (())
 generate_overload1_impl this abeClientInformation transformInfoInterface ownerTransformInfoInterface = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate a view" this "generate()" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Generating View: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this "generate()")
-            componentInterface <- (fmap (\value_ -> javaCast value_ :: TransformInterface.TransformInterface) (TransformFactory.getInstance_3 ((jio (TransformFactory.getInstance))) abeClientInformation (jio (TransformInfoInterface.getName transformInfoInterface)) ownerTransformInfoInterface))
+            componentInterface <- (fmap (\value_ -> javaCast value_ :: TransformInterface.TransformInterface) (TransformFactory.getInstance_j3 ((jio (TransformFactory.getInstance_j0))) abeClientInformation (jio (TransformInfoInterface.getName transformInfoInterface)) ownerTransformInfoInterface))
             result <- (TransformInterface.view componentInterface)
-            let httpTransformInfoInterface = (javaCast (jio (TransformInterface.getTransformInfoInterface componentInterface)) :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+            httpTransformInfoInterface <- jpure ((javaCast (jio (TransformInterface.getTransformInfoInterface componentInterface)) :: TransformInfoHttpInterface.TransformInfoHttpInterface))
             inputOutputTypeData <- (InputOutputTypeData.getInstance)
             if ((jstringIndexOf result "<HTML>" 0) >= 0) then do
                 Control.Monad.void (HashMap.put ((jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface))) (jget (inputOutputTypeData).nAME) (jget (inputOutputTypeData).dEFAULT))

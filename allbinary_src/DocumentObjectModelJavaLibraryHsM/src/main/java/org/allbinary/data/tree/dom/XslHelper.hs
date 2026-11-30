@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module XslHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified StreamSource -- javax.xml.transform.stream.StreamSource
 import qualified XmlDocumentHelper -- org.allbinary.data.tree.dom.document.XmlDocumentHelper
 import qualified Document -- org.w3c.dom.Document
 
+default (Int, Int64, Double)
+
 data XslHelper = XslHelper
     { header_ :: JavaHeader
     }
@@ -60,6 +64,7 @@ instance Eq XslHelper where
 instance JavaObjectClass XslHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.XslHelper"
 
 instance_ :: XslHelper
 {-# NOINLINE instance_ #-}
@@ -76,12 +81,12 @@ newRecord_ = do
     header_ <- newJavaHeader
     let this = XslHelper header_
     jregisterLevel header_ this
-    jregisterMethod header_ "translate_overload1" (\() -> translate_overload1_impl this)
-    jregisterMethod header_ "translate_4" (\() -> translate_4_impl this)
+    jregisterMethod header_ "translate_overload1" (\() -> translate_j3_overload1_impl this)
+    jregisterMethod header_ "translate_4" (\() -> translate_j4_impl this)
     jregisterMethod header_ "translateTemplate" (\() -> translateTemplate_impl this)
-    jregisterMethod header_ "translate_2_overload1" (\() -> translate_2_overload1_impl this)
-    jregisterMethod header_ "translate_2_overload2" (\() -> translate_2_overload2_impl this)
-    jregisterMethod header_ "translate_overload2" (\() -> translate_overload2_impl this)
+    jregisterMethod header_ "translate_2_overload1" (\() -> translate_j2_overload1_impl this)
+    jregisterMethod header_ "translate_2_overload2" (\() -> translate_j2_overload2_impl this)
+    jregisterMethod header_ "translate_overload2" (\() -> translate_j3_overload2_impl this)
     jregisterMethod header_ "export" (\() -> export_impl this)
     pure this
 
@@ -92,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (XslHelper)
 getInstance = do
-        pure (XslHelper.instance_)
+        jpure (XslHelper.instance_)
 
 new_ :: IO XslHelper
 new_ = do
@@ -108,47 +113,49 @@ init_ this = do
 
 
 -- Java overloads of translate: calls the overload for the types of the arguments
-translate :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o3) => this_ -> o1 -> StreamSource.StreamSource -> o3 -> IO (JavaObject)
-translate this a1 a2 a3
-    | jisInstanceOf a1 (javaNull :: StreamSource.StreamSource) && jisInstanceOf a3 (javaNull :: StreamResult.StreamResult) = fmap jtoObject (translate_overload1 this (javaCast a1 :: StreamSource.StreamSource) a2 (javaCast a3 :: StreamResult.StreamResult))
-    | jisInstanceOf a1 (javaNull :: URIResolver.URIResolver) && jisInstanceOf a3 (javaNull :: StreamSource.StreamSource) = fmap jtoObject (translate_overload2 this (javaCast a1 :: URIResolver.URIResolver) a2 (javaCast a3 :: StreamSource.StreamSource))
-    | otherwise = fmap jtoObject (translate_overload2 this (javaCast a1 :: URIResolver.URIResolver) a2 (javaCast a3 :: StreamSource.StreamSource))
+translate_j3 :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o3) => this_ -> o1 -> StreamSource.StreamSource -> o3 -> IO (JavaObject)
+translate_j3 this a1 a2 a3
+    | jisInstanceOf a1 (javaNull :: StreamSource.StreamSource) && jisInstanceOf a3 (javaNull :: StreamResult.StreamResult) = fmap jtoObject (translate_j3_overload1 this (javaCast a1 :: StreamSource.StreamSource) a2 (javaCast a3 :: StreamResult.StreamResult))
+    | jisInstanceOf a1 (javaNull :: URIResolver.URIResolver) && jisInstanceOf a3 (javaNull :: StreamSource.StreamSource) = fmap jtoObject (translate_j3_overload2 this (javaCast a1 :: URIResolver.URIResolver) a2 (javaCast a3 :: StreamSource.StreamSource))
+    | otherwise = fmap jtoObject (translate_j3_overload2 this (javaCast a1 :: URIResolver.URIResolver) a2 (javaCast a3 :: StreamSource.StreamSource))
 
 -- throws Exception
-translate_overload1 :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
-translate_overload1 object_ a1 a2 a3 = jmethod object_ "translate_overload1" (\() -> (translate_overload1_impl (javaCast object_ :: XslHelper))) () a1 a2 a3
+translate_j3_overload1 :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
+translate_j3_overload1 object_ a1 a2 a3 = jmethod object_ "translate_overload1" (\() -> (translate_j3_overload1_impl (javaCast object_ :: XslHelper))) () a1 a2 a3
 
-translate_overload1_super :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
-translate_overload1_super object_ a1 a2 a3 = (translate_overload1_impl (javaCast object_ :: XslHelper)) a1 a2 a3
+translate_j3_overload1_super :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
+translate_j3_overload1_super object_ a1 a2 a3 = (translate_j3_overload1_impl (javaCast object_ :: XslHelper)) a1 a2 a3
 
-translate_overload1_impl :: XslHelper -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
-translate_overload1_impl this xsltStreamSource xmlStreamSource streamResult = do
-        handle (\(e :: JavaException) -> do
+translate_j3_overload1_impl :: XslHelper -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
+translate_j3_overload1_impl this xsltStreamSource xmlStreamSource streamResult = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             transformerFactory <- (TransformerFactory.newInstance)
             transformer <- (TransformerFactory.newTransformer transformerFactory xsltStreamSource)
             Control.Monad.void (Transformer.transform transformer xmlStreamSource streamResult)
-            (StreamResult.getOutputStream streamResult)
+            javaReturn =<< (StreamResult.getOutputStream streamResult)
 
 
 -- throws Exception
-translate_4 :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
-translate_4 object_ a1 a2 a3 a4 = jmethod object_ "translate_4" (\() -> (translate_4_impl (javaCast object_ :: XslHelper))) () a1 a2 a3 a4
+translate_j4 :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
+translate_j4 object_ a1 a2 a3 a4 = jmethod object_ "translate_4" (\() -> (translate_j4_impl (javaCast object_ :: XslHelper))) () a1 a2 a3 a4
 
-translate_4_super :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
-translate_4_super object_ a1 a2 a3 a4 = (translate_4_impl (javaCast object_ :: XslHelper)) a1 a2 a3 a4
+translate_j4_super :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
+translate_j4_super object_ a1 a2 a3 a4 = (translate_j4_impl (javaCast object_ :: XslHelper)) a1 a2 a3 a4
 
-translate_4_impl :: XslHelper -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
-translate_4_impl this resolver xsltStreamSource xmlStreamSource streamResult = do
-        handle (\(e :: JavaException) -> do
+translate_j4_impl :: XslHelper -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> StreamResult.StreamResult -> IO (OutputStream.OutputStream)
+translate_j4_impl this resolver xsltStreamSource xmlStreamSource streamResult = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             tFactory <- (TransformerFactory.newInstance)
             Control.Monad.void (TransformerFactory.setURIResolver tFactory resolver)
             transformer <- (TransformerFactory.newTransformer tFactory xsltStreamSource)
             Control.Monad.void (Transformer.transform transformer xmlStreamSource streamResult)
-            (StreamResult.getOutputStream streamResult)
+            javaReturn =<< (StreamResult.getOutputStream streamResult)
 
 
 -- throws Exception
@@ -160,68 +167,82 @@ translateTemplate_super object_ a1 a2 = (translateTemplate_impl (javaCast object
 
 translateTemplate_impl :: XslHelper -> Templates.Templates -> StreamSource.StreamSource -> IO (String)
 translateTemplate_impl this templates xmlStreamSource = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             outputStream <- (ByteArrayOutputStream.new_)
             streamResult <- (StreamResult.new_1 outputStream)
             Control.Monad.void (Templates.transform ((jio (Templates.newTransformer templates))) xmlStreamSource streamResult)
-            (StreamResult.toString ((jio (StreamResult.getOutputStream streamResult))))
+            javaReturn =<< (StreamResult.toString ((jio (StreamResult.getOutputStream streamResult))))
 
 
 -- Java overloads of translate: calls the overload for the types of the arguments
-translate_2 :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> StreamSource.StreamSource -> o2 -> IO (String)
-translate_2 this a1 a2
-    | jisInstanceOf a2 (javaNull :: Document.Document) = translate_2_overload1 this a1 (javaCast a2 :: Document.Document)
-    | jisInstanceOf a2 (javaNull :: StreamSource.StreamSource) = translate_2_overload2 this a1 (javaCast a2 :: StreamSource.StreamSource)
-    | otherwise = translate_2_overload2 this a1 (javaCast a2 :: StreamSource.StreamSource)
+translate_j2 :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> StreamSource.StreamSource -> o2 -> IO (String)
+translate_j2 this a1 a2
+    | jisInstanceOf a2 (javaNull :: Document.Document) = translate_j2_overload1 this a1 (javaCast a2 :: Document.Document)
+    | jisInstanceOf a2 (javaNull :: StreamSource.StreamSource) = translate_j2_overload2 this a1 (javaCast a2 :: StreamSource.StreamSource)
+    | otherwise = translate_j2_overload2 this a1 (javaCast a2 :: StreamSource.StreamSource)
 
 -- throws Exception
-translate_2_overload1 :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> Document.Document -> IO (String)
-translate_2_overload1 object_ a1 a2 = jmethod object_ "translate_2_overload1" (\() -> (translate_2_overload1_impl (javaCast object_ :: XslHelper))) () a1 a2
+translate_j2_overload1 :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> Document.Document -> IO (String)
+translate_j2_overload1 object_ a1 a2 = jmethod object_ "translate_2_overload1" (\() -> (translate_j2_overload1_impl (javaCast object_ :: XslHelper))) () a1 a2
 
-translate_2_overload1_super :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> Document.Document -> IO (String)
-translate_2_overload1_super object_ a1 a2 = (translate_2_overload1_impl (javaCast object_ :: XslHelper)) a1 a2
+translate_j2_overload1_super :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> Document.Document -> IO (String)
+translate_j2_overload1_super object_ a1 a2 = (translate_j2_overload1_impl (javaCast object_ :: XslHelper)) a1 a2
 
-translate_2_overload1_impl :: XslHelper -> StreamSource.StreamSource -> Document.Document -> IO (String)
-translate_2_overload1_impl this xsltStreamSource xmlDocument = do
-        handle (\(e :: JavaException) -> do
+translate_j2_overload1_impl :: XslHelper -> StreamSource.StreamSource -> Document.Document -> IO (String)
+translate_j2_overload1_impl this xsltStreamSource xmlDocument = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             outputStream <- (ByteArrayOutputStream.new_)
-            (OutputStream.toString ((jio (XslHelper.translate this xsltStreamSource (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 (jio (XmlDocumentHelper.toString xmlDocument)))))) (jio (StreamResult.new_1 outputStream))))))
+            javaReturn =<< (OutputStream.toString ((jio (XslHelper.translate_j3 this xsltStreamSource (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 (jio (XmlDocumentHelper.toString xmlDocument)))))) (jio (StreamResult.new_1 outputStream))))))
 
 
 -- throws Exception
-translate_2_overload2 :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
-translate_2_overload2 object_ a1 a2 = jmethod object_ "translate_2_overload2" (\() -> (translate_2_overload2_impl (javaCast object_ :: XslHelper))) () a1 a2
+translate_j2_overload2 :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
+translate_j2_overload2 object_ a1 a2 = jmethod object_ "translate_2_overload2" (\() -> (translate_j2_overload2_impl (javaCast object_ :: XslHelper))) () a1 a2
 
-translate_2_overload2_super :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
-translate_2_overload2_super object_ a1 a2 = (translate_2_overload2_impl (javaCast object_ :: XslHelper)) a1 a2
+translate_j2_overload2_super :: (JavaObjectClass this_) => this_ -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
+translate_j2_overload2_super object_ a1 a2 = (translate_j2_overload2_impl (javaCast object_ :: XslHelper)) a1 a2
 
-translate_2_overload2_impl :: XslHelper -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
-translate_2_overload2_impl this xsltStreamSource xmlStreamSource = do
-        handle (\(e :: JavaException) -> do
+translate_j2_overload2_impl :: XslHelper -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
+translate_j2_overload2_impl this xsltStreamSource xmlStreamSource = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             outputStream <- (ByteArrayOutputStream.new_)
-            (OutputStream.toString ((jio (XslHelper.translate this xsltStreamSource xmlStreamSource (jio (StreamResult.new_1 outputStream))))))
+            javaReturn =<< (OutputStream.toString ((jio (XslHelper.translate_j3 this xsltStreamSource xmlStreamSource (jio (StreamResult.new_1 outputStream))))))
 
 
 -- throws Exception
-translate_overload2 :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
-translate_overload2 object_ a1 a2 a3 = jmethod object_ "translate_overload2" (\() -> (translate_overload2_impl (javaCast object_ :: XslHelper))) () a1 a2 a3
+translate_j3_overload2 :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
+translate_j3_overload2 object_ a1 a2 a3 = jmethod object_ "translate_overload2" (\() -> (translate_j3_overload2_impl (javaCast object_ :: XslHelper))) () a1 a2 a3
 
-translate_overload2_super :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
-translate_overload2_super object_ a1 a2 a3 = (translate_overload2_impl (javaCast object_ :: XslHelper)) a1 a2 a3
+translate_j3_overload2_super :: (JavaObjectClass this_) => this_ -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
+translate_j3_overload2_super object_ a1 a2 a3 = (translate_j3_overload2_impl (javaCast object_ :: XslHelper)) a1 a2 a3
 
-translate_overload2_impl :: XslHelper -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
-translate_overload2_impl this resolver xsltStreamSource xmlStreamSource = do
-        handle (\(e :: JavaException) -> do
+translate_j3_overload2_impl :: XslHelper -> URIResolver.URIResolver -> StreamSource.StreamSource -> StreamSource.StreamSource -> IO (String)
+translate_j3_overload2_impl this resolver xsltStreamSource xmlStreamSource = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             outputStream <- (ByteArrayOutputStream.new_)
-            (OutputStream.toString ((jio (XslHelper.translate_4 this resolver xsltStreamSource xmlStreamSource (jio (StreamResult.new_1 outputStream))))))
+            javaReturn =<< (OutputStream.toString ((jio (XslHelper.translate_j4 this resolver xsltStreamSource xmlStreamSource (jio (StreamResult.new_1 outputStream))))))
+
+-- The Java overloads of translate by their parameter count
+class JArity_XslHelper_translate f_ where
+    translate :: f_
+instance (JavaObjectClass this_, JavaObjectClass o1, a2 ~ (StreamSource.StreamSource), JavaObjectClass o3, r_ ~ (JavaObject)) => JArity_XslHelper_translate (this_ -> o1 -> a2 -> o3 -> IO r_) where
+    translate = translate_j3
+instance (JavaObjectClass this_, a1 ~ (URIResolver.URIResolver), a2 ~ (StreamSource.StreamSource), a3 ~ (StreamSource.StreamSource), a4 ~ (StreamResult.StreamResult), r_ ~ (OutputStream.OutputStream)) => JArity_XslHelper_translate (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    translate = translate_j4
+instance (JavaObjectClass this_, a1 ~ (StreamSource.StreamSource), JavaObjectClass o2, r_ ~ (String)) => JArity_XslHelper_translate (this_ -> a1 -> o2 -> IO r_) where
+    translate = translate_j2
 
 
 -- throws Exception
@@ -233,11 +254,11 @@ export_super object_ a1 a2 a3 = (export_impl (javaCast object_ :: XslHelper)) a1
 
 export_impl :: XslHelper -> File.File -> String -> Document.Document -> IO (())
 export_impl this outputFile xsltFilePath xmlDocument = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (File.createNewFile outputFile)
-            Control.Monad.void (XslHelper.translate this (jio (StreamSource.new_1 xsltFilePath)) (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 (jio (XmlDocumentHelper.toString xmlDocument)))))) (jio (StreamResult.new_1 outputFile)))
+            Control.Monad.void (XslHelper.translate_j3 this (jio (StreamSource.new_1 xsltFilePath)) (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 (jio (XmlDocumentHelper.toString xmlDocument)))))) (jio (StreamResult.new_1 outputFile)))
         pure ()
 
 

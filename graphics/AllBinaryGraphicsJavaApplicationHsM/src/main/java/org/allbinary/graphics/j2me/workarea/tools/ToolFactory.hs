@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ToolFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GraphicItemFactory -- same package or java.lang
 import qualified StatusFactory -- org.allbinary.graphics.j2me.StatusFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ToolFactory = ToolFactory
     { header_ :: JavaHeader
@@ -58,6 +62,22 @@ instance Eq ToolFactory where
 instance JavaObjectClass ToolFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.ToolFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ToolFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ToolFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GraphicsItemInterfaceFactoryInterface.GraphicsItemInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "selectedTool" ToolFactory a where
+    jfieldOf object = object.selectedTool
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tool" ToolFactory a where
+    jfieldOf object = object.tool
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECTED_LABEL" ToolFactory a where
+    jfieldOf object = object.sELECTED_LABEL
 
 instance_ :: ToolFactory
 {-# NOINLINE instance_ #-}
@@ -105,7 +125,7 @@ init_ this = do
 
 getInstance :: IO (ToolFactory)
 getInstance = do
-        pure (ToolFactory.instance_)
+        jpure (ToolFactory.instance_)
 
 
 setSelectedTool :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -116,7 +136,7 @@ setSelectedTool_super object_ a1 = (setSelectedTool_impl (javaCast object_ :: To
 
 setSelectedTool_impl :: ToolFactory -> String -> IO (())
 setSelectedTool_impl this tool = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "setSelectionTool" e)
             ) $ do
             Control.Monad.void (StatusFactory.setStatus ((jio (StatusFactory.getInstance))) ((jget (this).sELECTED_LABEL) ++ tool))
@@ -135,11 +155,11 @@ getSelectedToolFactory_impl this = do
     javaCatchReturn $ do
         Control.Monad.void (StatusFactory.setStatus ((jio (StatusFactory.getInstance))) ("Tool In Use: " ++ (jget (this).tool)))
         if ((jget (this).tool) /= javaNull) then do
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: GraphicsItemInterfaceFactoryInterface.GraphicsItemInterfaceFactoryInterface) (GraphicItemFactory.getInstance_1 ((jio (GraphicItemFactory.getInstance))) (jget (this).tool)))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: GraphicsItemInterfaceFactoryInterface.GraphicsItemInterfaceFactoryInterface) (fmap (\value_ -> javaCast value_ :: GraphicsItemInterfaceFactoryInterface.GraphicsItemInterfaceFactoryInterface) (GraphicItemFactory.getInstance_j1 ((jio (GraphicItemFactory.getInstance_j0))) (jget (this).tool))))
             jset (this).selectedTool (assignedValue)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("New Tool: " ++ jconcatObject GraphicsItemInterfaceFactoryInterface.toString (jget (this).selectedTool)) this "getSelectedToolFactory")
             javaReturn ((jget (this).selectedTool))
         else do
-            javaReturn (javaNull)
+            javaReturn ((javaNull :: GraphicsItemInterfaceFactoryInterface.GraphicsItemInterfaceFactoryInterface))
 
 

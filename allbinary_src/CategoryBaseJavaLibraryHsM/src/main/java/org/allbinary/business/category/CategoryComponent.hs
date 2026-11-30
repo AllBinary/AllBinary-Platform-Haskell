@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.category
 module CategoryComponent (module CategoryComponent, module CategoryView) where
 
-import CategoryView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTypeId, getTypeId_super, getTypeId_impl, getTransformDocumentInterface, getTransformDocumentInterface_super, getTransformDocumentInterface_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, setTransformDocumentInterface, setTransformDocumentInterface_super, setTransformDocumentInterface_impl, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, view, view_super, view_impl, nO_TYPE)
+import CategoryView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTypeId, getTypeId_super, getTypeId_impl, getTransformDocumentInterface, getTransformDocumentInterface_super, getTransformDocumentInterface_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, setTransformDocumentInterface, setTransformDocumentInterface_super, setTransformDocumentInterface_impl, toXmlDoc, toXmlDoc_super, toXmlDoc_impl, view, view_super, view_impl, nO_TYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified Document -- org.w3c.dom.Document
 import qualified CategoryView
 
+default (Int, Int64, Double)
+
 -- implements TransformInterface
 data CategoryComponent = CategoryComponent
     { header_ :: JavaHeader
@@ -59,6 +63,13 @@ instance Eq CategoryComponent where
 instance JavaObjectClass CategoryComponent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.CategoryComponent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CategoryView.CategoryView) a => JavaFieldOf.JFieldOf n CategoryComponent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nO_TYPE" CategoryComponent a where
+    jfieldOf object = object.nO_TYPE
 
 newRecord_ :: IO CategoryComponent
 newRecord_ = do
@@ -103,7 +114,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: CategoryComponent
 
 getTypeId_impl :: CategoryComponent -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget (this).nO_TYPE))
+        jpure ((jget (this).nO_TYPE))
 
 
 getTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> IO (TransformDocumentInterface.TransformDocumentInterface)
@@ -114,7 +125,7 @@ getTransformDocumentInterface_super object_ = (getTransformDocumentInterface_imp
 
 getTransformDocumentInterface_impl :: CategoryComponent -> IO (TransformDocumentInterface.TransformDocumentInterface)
 getTransformDocumentInterface_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -126,7 +137,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: CategoryComponent -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> TransformDocumentInterface.TransformDocumentInterface -> IO (())
@@ -149,9 +160,9 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: CategoryComponent))
 
 toXmlDoc_impl :: CategoryComponent -> IO (Document.Document)
 toXmlDoc_impl this = do
-        document <- (DomDocumentHelper.create)
+        document <- (DomDocumentHelper.create_j0)
         Control.Monad.void (Document.appendChild document (jio (CategoryView.toXmlNode ((jio (CategoryView.new_1 (jio (CategoryView.getCategoryInterface this))))) document)))
-        pure (document)
+        jpure (document)
 
 
 -- throws Exception
@@ -163,6 +174,6 @@ view_super object_ = (view_impl (javaCast object_ :: CategoryComponent))
 
 view_impl :: CategoryComponent -> IO (String)
 view_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

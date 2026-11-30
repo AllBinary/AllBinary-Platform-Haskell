@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageComparisonResult where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified ImageUtil -- org.allbinary.media.image.ImageUtil
 import qualified PixelDelta -- org.allbinary.media.image.comparison.pixel.PixelDelta
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ImageComparisonResult = ImageComparisonResult
     { header_ :: JavaHeader
@@ -72,6 +76,52 @@ instance Eq ImageComparisonResult where
 instance JavaObjectClass ImageComparisonResult where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.ImageComparisonResult"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageComparisonResult a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageComparisonResult a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (JavaArray (BufferedImage.BufferedImage))) => JavaFieldOf.JFieldOf "bufferedImages" ImageComparisonResult a where
+    jfieldOf object = object.bufferedImages
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ImageComparisonResult a where
+    jfieldOf object = object.name
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSameHeight" ImageComparisonResult a where
+    jfieldOf object = object.isSameHeight
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSameWidth" ImageComparisonResult a where
+    jfieldOf object = object.isSameWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "imageHeight" ImageComparisonResult a where
+    jfieldOf object = object.imageHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "imageWidth" ImageComparisonResult a where
+    jfieldOf object = object.imageWidth
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "nonMatchingPixelVector" ImageComparisonResult a where
+    jfieldOf object = object.nonMatchingPixelVector
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "frameOne" ImageComparisonResult a where
+    jfieldOf object = object.frameOne
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "frameTwo" ImageComparisonResult a where
+    jfieldOf object = object.frameTwo
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "pixelsThatMatch" ImageComparisonResult a where
+    jfieldOf object = object.pixelsThatMatch
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "pixelsIgnored" ImageComparisonResult a where
+    jfieldOf object = object.pixelsIgnored
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tolerance" ImageComparisonResult a where
+    jfieldOf object = object.tolerance
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "matchingPercent" ImageComparisonResult a where
+    jfieldOf object = object.matchingPercent
 
 newRecord_ :: IO ImageComparisonResult
 newRecord_ = do
@@ -109,17 +159,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.bufferedImages ((jnewArray (2) javaNull))
-    jset this.name (javaNull)
-    jset this.isSameHeight (False)
-    jset this.isSameWidth (False)
-    jset this.imageHeight (0)
-    jset this.imageWidth (0)
-    jset this.nonMatchingPixelVector (javaNull)
-    jset this.frameOne (javaNull)
-    jset this.frameTwo (javaNull)
-    jset this.pixelsThatMatch (0)
-    jset this.pixelsIgnored (0)
-    jset this.tolerance (0)
     jset this.matchingPercent ((Prelude.fromIntegral ((Prelude.negate 1) :: Int)))
     pure ()
 
@@ -176,7 +215,7 @@ getMatchingPercent_impl :: ImageComparisonResult -> IO (Float)
 getMatchingPercent_impl this = do
         when ((jget (this).matchingPercent) == (Prelude.fromIntegral ((Prelude.negate 1) :: Int))) $ do
             jset (this).matchingPercent (((Prelude.fromIntegral (jget (this).pixelsThatMatch)) / (Prelude.fromIntegral (((jget (this).imageWidth) * (jget (this).imageHeight))))))
-        pure ((jget (this).matchingPercent))
+        jpure ((jget (this).matchingPercent))
 
 
 add :: (JavaObjectClass this_) => this_ -> PixelDelta.PixelDelta -> IO (())
@@ -199,7 +238,7 @@ getNonMatchingPixelVector_super object_ = (getNonMatchingPixelVector_impl (javaC
 
 getNonMatchingPixelVector_impl :: ImageComparisonResult -> IO (BasicArrayList.BasicArrayList)
 getNonMatchingPixelVector_impl this = do
-        pure ((jget (this).nonMatchingPixelVector))
+        jpure ((jget (this).nonMatchingPixelVector))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -221,7 +260,7 @@ getBufferedImages_super object_ = (getBufferedImages_impl (javaCast object_ :: I
 
 getBufferedImages_impl :: ImageComparisonResult -> IO (JavaArray (BufferedImage.BufferedImage))
 getBufferedImages_impl this = do
-        pure ((jget (this).bufferedImages))
+        jpure ((jget (this).bufferedImages))
 
 
 getTolerance :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -232,7 +271,7 @@ getTolerance_super object_ = (getTolerance_impl (javaCast object_ :: ImageCompar
 
 getTolerance_impl :: ImageComparisonResult -> IO (Int)
 getTolerance_impl this = do
-        pure ((jget (this).tolerance))
+        jpure ((jget (this).tolerance))
 
 
 setTolerance :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -255,7 +294,7 @@ getFrameOne_super object_ = (getFrameOne_impl (javaCast object_ :: ImageComparis
 
 getFrameOne_impl :: ImageComparisonResult -> IO (Int64)
 getFrameOne_impl this = do
-        pure ((jget (this).frameOne))
+        jpure ((jget (this).frameOne))
 
 
 getFrameTwo :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -266,6 +305,6 @@ getFrameTwo_super object_ = (getFrameTwo_impl (javaCast object_ :: ImageComparis
 
 getFrameTwo_impl :: ImageComparisonResult -> IO (Int64)
 getFrameTwo_impl this = do
-        pure ((jget (this).frameTwo))
+        jpure ((jget (this).frameTwo))
 
 

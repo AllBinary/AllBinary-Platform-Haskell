@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.info
 module TransformInfoBasic (module TransformInfoBasic, module AbContext) where
 
-import AbContext hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getStoreName, getStoreName_super, getStoreName_impl, log, log_super, log_impl, override, override_super, override_impl, getName, getName_super, getName_impl, getObjectFile, getObjectFile_super, getObjectFile_impl, getObject, getObject_super, getObject_impl, getObjectConfigInterface, getObjectConfigInterface_super, getObjectConfigInterface_impl, setObjectConfigInterface, setObjectConfigInterface_super, setObjectConfigInterface_impl, getTemplateFilePath, getTemplateFilePath_super, getTemplateFilePath_impl, getTemplateFile, getTemplateFile_super, getTemplateFile_impl, getTemplate, getTemplate_super, getTemplate_impl, getDataFilePath, getDataFilePath_super, getDataFilePath_impl, getDataFile, getDataFile_super, getDataFile_impl, getDataDocument, getDataDocument_super, getDataDocument_impl, setName, setName_super, setName_impl, setStoreName, setStoreName_super, setStoreName_impl, setObjectFile, setObjectFile_super, setObjectFile_impl, setObject, setObject_super, setObject_impl, setObjectConfigFile, setObjectConfigFile_super, setObjectConfigFile_impl, setTemplateFile, setTemplateFile_super, setTemplateFile_impl, setTemplate, setTemplate_super, setTemplate_impl, setDataFile, setDataFile_super, setDataFile_impl, setData, setData_super, setData_impl, setChild, setChild_super, setChild_impl, isChild, isChild_super, isChild_impl, getImportUriPath, getImportUriPath_super, getImportUriPath_impl, setImportUriPath, setImportUriPath_super, setImportUriPath_impl, getKey, getKey_super, getKey_impl, toVector, toVector_super, toVector_impl, toHashMap, toHashMap_super, toHashMap_impl, getWeblisketSession, getWeblisketSession_super, getWeblisketSession_impl, getPageContext, getPageContext_super, getPageContext_impl, getPropertiesHashMap, getPropertiesHashMap_super, getPropertiesHashMap_impl, storeFrontInterface)
+import AbContext hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getStoreName, getStoreName_super, getStoreName_impl, log, log_super, log_impl, override, override_super, override_impl, getName, getName_super, getName_impl, getObjectFile, getObjectFile_super, getObjectFile_impl, getObject, getObject_super, getObject_impl, getObjectConfigInterface, getObjectConfigInterface_super, getObjectConfigInterface_impl, setObjectConfigInterface, setObjectConfigInterface_super, setObjectConfigInterface_impl, getTemplateFilePath, getTemplateFilePath_super, getTemplateFilePath_impl, getTemplateFile, getTemplateFile_super, getTemplateFile_impl, getTemplate, getTemplate_super, getTemplate_impl, getDataFilePath, getDataFilePath_super, getDataFilePath_impl, getDataFile, getDataFile_super, getDataFile_impl, getDataDocument, getDataDocument_super, getDataDocument_impl, setName, setName_super, setName_impl, setStoreName, setStoreName_super, setStoreName_impl, setObjectFile, setObjectFile_super, setObjectFile_impl, setObject, setObject_super, setObject_impl, setObjectConfigFile, setObjectConfigFile_super, setObjectConfigFile_impl, setTemplateFile, setTemplateFile_super, setTemplateFile_impl, setTemplate, setTemplate_super, setTemplate_impl, setDataFile, setDataFile_super, setDataFile_impl, setData, setData_super, setData_impl, setChild, setChild_super, setChild_impl, isChild, isChild_super, isChild_impl, getImportUriPath, getImportUriPath_super, getImportUriPath_impl, setImportUriPath, setImportUriPath_super, setImportUriPath_impl, getKey, getKey_super, getKey_impl, toVector, toVector_super, toVector_impl, toHashMap, toHashMap_super, toHashMap_impl, getWeblisketSession, getWeblisketSession_super, getWeblisketSession_impl, getPageContext, getPageContext_super, getPageContext_impl, getPropertiesHashMap, getPropertiesHashMap_super, getPropertiesHashMap_impl, storeFrontInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified WeblisketSessionInterface -- org.allbinary.logic.communication.http.request.session.WeblisketSessionInterface
 import qualified TransformInfoHttpInterface
 
+default (Int, Int64, Double)
+
 -- implements TransformInfoHttpInterface
 data TransformInfoBasic = TransformInfoBasic
     { header_ :: JavaHeader
@@ -65,6 +69,13 @@ instance Eq TransformInfoBasic where
 instance JavaObjectClass TransformInfoBasic where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoBasic"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbContext.AbContext) a => JavaFieldOf.JFieldOf n TransformInfoBasic a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" TransformInfoBasic a where
+    jfieldOf object = object.storeFrontInterface
 
 newRecord_ :: IO TransformInfoBasic
 newRecord_ = do
@@ -111,7 +122,6 @@ newRecord_ = do
 
 initFields_ :: TransformInfoBasic -> IO ()
 initFields_ this = do
-    jset this.storeFrontInterface (javaNull)
     pure ()
 
 new_3 :: StoreFrontInterface.StoreFrontInterface -> HashMap.HashMap -> PageContext.PageContext -> IO TransformInfoBasic
@@ -148,7 +158,7 @@ log_super object_ = (log_impl (javaCast object_ :: TransformInfoBasic))
 
 log_impl :: TransformInfoBasic -> IO (String)
 log_impl this = do
-        pure ((jget ((jget this.base.commonStrings)).nOT_IMPLEMENTED))
+        jpure ((jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).nOT_IMPLEMENTED))
 
 
 override :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
@@ -170,7 +180,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: TransformInfoBasic))
 
 getName_impl :: TransformInfoBasic -> IO (String)
 getName_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getObjectFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -181,7 +191,7 @@ getObjectFile_super object_ = (getObjectFile_impl (javaCast object_ :: Transform
 
 getObjectFile_impl :: TransformInfoBasic -> IO (String)
 getObjectFile_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getObject :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -192,7 +202,7 @@ getObject_super object_ = (getObject_impl (javaCast object_ :: TransformInfoBasi
 
 getObject_impl :: TransformInfoBasic -> IO (Any.Any)
 getObject_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 
 getObjectConfigInterface :: (JavaObjectClass this_) => this_ -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
@@ -203,7 +213,7 @@ getObjectConfigInterface_super object_ = (getObjectConfigInterface_impl (javaCas
 
 getObjectConfigInterface_impl :: TransformInfoBasic -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
 getObjectConfigInterface_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setObjectConfigInterface :: (JavaObjectClass this_) => this_ -> TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface -> IO (())
@@ -225,7 +235,7 @@ getTemplateFilePath_super object_ = (getTemplateFilePath_impl (javaCast object_ 
 
 getTemplateFilePath_impl :: TransformInfoBasic -> IO (AbPath.AbPath)
 getTemplateFilePath_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getTemplateFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -236,7 +246,7 @@ getTemplateFile_super object_ = (getTemplateFile_impl (javaCast object_ :: Trans
 
 getTemplateFile_impl :: TransformInfoBasic -> IO (String)
 getTemplateFile_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getTemplate :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -247,7 +257,7 @@ getTemplate_super object_ = (getTemplate_impl (javaCast object_ :: TransformInfo
 
 getTemplate_impl :: TransformInfoBasic -> IO (String)
 getTemplate_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getDataFilePath :: (JavaObjectClass this_) => this_ -> IO (AbPath.AbPath)
@@ -258,7 +268,7 @@ getDataFilePath_super object_ = (getDataFilePath_impl (javaCast object_ :: Trans
 
 getDataFilePath_impl :: TransformInfoBasic -> IO (AbPath.AbPath)
 getDataFilePath_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getDataFile :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -269,7 +279,7 @@ getDataFile_super object_ = (getDataFile_impl (javaCast object_ :: TransformInfo
 
 getDataFile_impl :: TransformInfoBasic -> IO (String)
 getDataFile_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -281,7 +291,7 @@ getDataDocument_super object_ = (getDataDocument_impl (javaCast object_ :: Trans
 
 getDataDocument_impl :: TransformInfoBasic -> IO (Document.Document)
 getDataDocument_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget this.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).nOT_IMPLEMENTED)))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -403,7 +413,7 @@ isChild_super object_ = (isChild_impl (javaCast object_ :: TransformInfoBasic))
 
 isChild_impl :: TransformInfoBasic -> IO (Bool)
 isChild_impl this = do
-        pure (True)
+        jpure (True)
 
 
 getImportUriPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -414,7 +424,7 @@ getImportUriPath_super object_ = (getImportUriPath_impl (javaCast object_ :: Tra
 
 getImportUriPath_impl :: TransformInfoBasic -> IO (String)
 getImportUriPath_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setImportUriPath :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -437,7 +447,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: TransformInfoBasic))
 
 getKey_impl :: TransformInfoBasic -> IO (Any.Any)
 getKey_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 
 -- throws Exception
@@ -449,7 +459,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: TransformInfoBasic)
 
 toVector_impl :: TransformInfoBasic -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -461,7 +471,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: TransformInfoBasi
 
 toHashMap_impl :: TransformInfoBasic -> IO (HashMap.HashMap)
 toHashMap_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getWeblisketSession :: (JavaObjectClass this_) => this_ -> IO (WeblisketSessionInterface.WeblisketSessionInterface)

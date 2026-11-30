@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasePathFindingInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,10 +33,12 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified RaceTrackGeographicMapCellPositionFactoryInitVisitor -- same package or java.lang
 import qualified RaceTrackRoadsGeographicMapCellHistoryFactory -- same package or java.lang
+import qualified BasicGeographicMapCellPositionFactory -- same package or java.lang
 import qualified GeographicMapCellPositionFactoryInterface -- same package or java.lang
 import qualified GeographicMapCellHistory -- same package or java.lang
-import qualified BasicGeographicMapCellPositionFactory -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
 import qualified NullUtil -- org.allbinary.logic.NullUtil
@@ -46,6 +50,8 @@ import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathf
 import qualified PathFindingNode -- org.allbinary.media.graphics.geography.pathfinding.PathFindingNode
 import qualified GeographicMapCellPositionFactoryInitVisitorInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCellPositionFactoryInitVisitorInterface
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data BasePathFindingInfoFactory = BasePathFindingInfoFactory
     { header_ :: JavaHeader
@@ -64,6 +70,10 @@ instance Eq BasePathFindingInfoFactory where
 instance JavaObjectClass BasePathFindingInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.BasePathFindingInfoFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasePathFindingInfoFactory a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,9 +118,7 @@ init_super object_ a1 a2 a3 = (init_impl (javaCast object_ :: BasePathFindingInf
 
 init_impl :: BasePathFindingInfoFactory -> BasicGeographicMap.BasicGeographicMap -> PathFindingInfo.PathFindingInfo -> JavaArray (JavaArray (Int)) -> IO (())
 init_impl this geographicMapInterface pathFindingInfo mapArray = do
-        -- Java nested class RaceTrackGeographicMapCellPositionFactoryInitVisitor: move it to its own module
-
-        Control.Monad.void (BasicGeographicMapCellPositionFactory.visit ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface))) (javaCast (jio (RaceTrackGeographicMapCellPositionFactoryInitVisitor.new_1 this))))
+        Control.Monad.void (BasicGeographicMapCellPositionFactory.visit ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface))) (javaCast (jio (RaceTrackGeographicMapCellPositionFactoryInitVisitor.new_5 this this geographicMapInterface pathFindingInfo mapArray))))
         pure ()
 
 
@@ -151,4 +159,5 @@ getInstancePathFindingInfo_impl :: BasePathFindingInfoFactory -> BasicGeographic
 getInstancePathFindingInfo_impl this geographicMapInterface graphArray = do
         javaThrow ((JavaException "RuntimeException" ""))
 
+-- Java nested class RaceTrackGeographicMapCellPositionFactoryInitVisitor: move it to its own module RaceTrackGeographicMapCellPositionFactoryInitVisitor
 

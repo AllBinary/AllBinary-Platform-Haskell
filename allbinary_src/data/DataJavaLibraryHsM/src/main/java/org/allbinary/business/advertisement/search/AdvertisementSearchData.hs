@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementSearchData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data AdvertisementSearchData = AdvertisementSearchData
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq AdvertisementSearchData where
 instance JavaObjectClass AdvertisementSearchData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.search.AdvertisementSearchData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tITLE" AdvertisementSearchData a where
+    jfieldOf object = object.tITLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRICE" AdvertisementSearchData a where
+    jfieldOf object = object.pRICE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rELEVANCY" AdvertisementSearchData a where
+    jfieldOf object = object.rELEVANCY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pOPULARITY" AdvertisementSearchData a where
+    jfieldOf object = object.pOPULARITY
 
 instance_ :: AdvertisementSearchData
 {-# NOINLINE instance_ #-}
@@ -85,7 +102,7 @@ initFields_ this = do
 
 getInstance :: IO (AdvertisementSearchData)
 getInstance = do
-        pure (AdvertisementSearchData.instance_)
+        jpure (AdvertisementSearchData.instance_)
 
 new_ :: IO AdvertisementSearchData
 new_ = do

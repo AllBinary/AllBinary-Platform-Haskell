@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StatesView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified StreetAddressData -- org.allbinary.business.user.address.StreetAddressData
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
 import qualified ModDomHelper -- org.allbinary.data.tree.dom.ModDomHelper
@@ -41,6 +44,10 @@ import qualified LineReader -- org.allbinary.logic.io.LineReader
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data StatesView = StatesView
@@ -61,6 +68,13 @@ instance Eq StatesView where
 instance JavaObjectClass StatesView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.address.StatesView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StatesView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" StatesView a where
+    jfieldOf object = object.commonStrings
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -106,17 +120,18 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: StatesView)) a
 
 toXmlNode_impl :: StatesView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).fAILURE) this "toXmlNode" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Node.Node))
             ) $ do
             node <- (Document.createElement document (StreetAddressData.sTATES))
-            let statesFile = (((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).lINEDATAPATH)) ++ "states.txt")
+            statesFile <- jpure ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).lINEDATAPATH)) ++ "states.txt"))
             lineReader <- (LineReader.new_1 statesFile)
-            fix $ \loop -> when (jio (LineReader.hasNext lineReader)) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (LineReader.hasNext lineReader)) $ javaIteration (loop) $ do
                 option <- (LineReader.next lineReader)
-                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document (StreetAddressData.sTATE) option)))
-            pure (node)
+                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document (StreetAddressData.sTATE) option)))
+            javaReturn (node)
 
 

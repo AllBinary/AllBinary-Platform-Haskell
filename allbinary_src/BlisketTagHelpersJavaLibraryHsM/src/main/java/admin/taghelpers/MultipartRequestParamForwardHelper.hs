@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MultipartRequestParamForwardHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InventoryItemViewParentTagHelper -- same package or java.lang
+import qualified CustomTagSupport -- same package or java.lang
+import qualified HttpStoreComponentView -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -44,6 +48,10 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified HelperTag -- tags.HelperTag
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data MultipartRequestParamForwardHelper = MultipartRequestParamForwardHelper
     { header_ :: JavaHeader
@@ -67,6 +75,25 @@ instance Eq MultipartRequestParamForwardHelper where
 instance JavaObjectClass MultipartRequestParamForwardHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.MultipartRequestParamForwardHelper"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MultipartRequestParamForwardHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (PageContext.PageContext)) => JavaFieldOf.JFieldOf "pageContext" MultipartRequestParamForwardHelper a where
+    jfieldOf object = object.pageContext
+
+instance (a ~ (RequestMapInterface.RequestMapInterface)) => JavaFieldOf.JFieldOf "requestMapInterface" MultipartRequestParamForwardHelper a where
+    jfieldOf object = object.requestMapInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "page" MultipartRequestParamForwardHelper a where
+    jfieldOf object = object.page
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "command" MultipartRequestParamForwardHelper a where
+    jfieldOf object = object.command
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "paramVector" MultipartRequestParamForwardHelper a where
+    jfieldOf object = object.paramVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,11 +120,6 @@ newRecord_ = do
 initFields_ :: MultipartRequestParamForwardHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.pageContext (javaNull)
-    jset this.requestMapInterface (javaNull)
-    jset this.page (javaNull)
-    jset this.command (javaNull)
-    jset this.paramVector (javaNull)
     pure ()
 
 new_5 :: HelperTag.HelperTag -> String -> String -> BasicArrayList.BasicArrayList -> PageContext.PageContext -> IO MultipartRequestParamForwardHelper
@@ -127,9 +149,9 @@ forward_super object_ = (forward_impl (javaCast object_ :: MultipartRequestParam
 
 forward_impl :: MultipartRequestParamForwardHelper -> IO (())
 forward_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "forward()" e)
             ) $ do
             when (jio (MultipartRequestParamForwardHelper.shouldForward this)) $ do
@@ -150,15 +172,15 @@ getParams_super object_ = (getParams_impl (javaCast object_ :: MultipartRequestP
 getParams_impl :: MultipartRequestParamForwardHelper -> IO (String)
 getParams_impl this = do
         commonSeps <- (CommonSeps.getInstance)
-        let aMP = (jget (commonSeps).aMPERSAND)
-        let qUESTION = (jget (commonSeps).qUESTION)
-        let eQUALS = (jget (commonSeps).eQUALS)
+        aMP <- jpure ((jget (commonSeps).aMPERSAND))
+        qUESTION <- jpure ((jget (commonSeps).qUESTION))
+        eQUALS <- jpure ((jget (commonSeps).eQUALS))
         hashMap <- (RequestMapInterface.getRequestHashMap ((jget (this).requestMapInterface)))
         stringBuffer <- (StringMaker.new_)
         size <- (BasicArrayList.size ((jget (this).paramVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let key = (javaCast (jio (BasicArrayList.get ((jget (this).paramVector)) index)) :: String)
-            let value = (javaCast (jio (HashMap.get hashMap key)) :: String)
+            key <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).paramVector)) index)) :: String))
+            value <- jpure ((javaCast (jio (HashMap.get hashMap key)) :: String))
             if (index /= 0) then do
                 Control.Monad.void (StringMaker.append stringBuffer aMP)
             else do
@@ -179,9 +201,9 @@ shouldForward_impl :: MultipartRequestParamForwardHelper -> IO (Bool)
 shouldForward_impl this = do
     javaCatchReturn $ do
         hashMap <- (RequestMapInterface.getRequestHashMap ((jget (this).requestMapInterface)))
-        let requestCommand = (javaCast (jio (HashMap.get hashMap (GLOBALS2.aDMINCOMMAND))) :: String)
+        requestCommand <- jpure ((javaCast (jio (HashMap.get hashMap (GLOBALS2.aDMINCOMMAND))) :: String))
         when ((jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).command))) || (((Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) requestCommand))) && ((Prelude.fromEnum (Prelude.compare (jget (this).command) requestCommand) - 1) == 0)))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

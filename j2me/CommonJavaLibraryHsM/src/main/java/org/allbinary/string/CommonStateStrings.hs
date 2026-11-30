@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommonStateStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data CommonStateStrings = CommonStateStrings
     { header_ :: JavaHeader
@@ -60,6 +64,43 @@ instance Eq CommonStateStrings where
 instance JavaObjectClass CommonStateStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.string.CommonStateStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONTEXT" CommonStateStrings a where
+    jfieldOf object = object.cONTEXT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fINISH" CommonStateStrings a where
+    jfieldOf object = object.fINISH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE" CommonStateStrings a where
+    jfieldOf object = object.cREATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART" CommonStateStrings a where
+    jfieldOf object = object.sTART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESTART" CommonStateStrings a where
+    jfieldOf object = object.rESTART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESUME" CommonStateStrings a where
+    jfieldOf object = object.rESUME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAUSE" CommonStateStrings a where
+    jfieldOf object = object.pAUSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTOP" CommonStateStrings a where
+    jfieldOf object = object.sTOP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESTROY" CommonStateStrings a where
+    jfieldOf object = object.dESTROY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bIND" CommonStateStrings a where
+    jfieldOf object = object.bIND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_SAVE_INSTANCE_STATE" CommonStateStrings a where
+    jfieldOf object = object.oN_SAVE_INSTANCE_STATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_START_COMMAND" CommonStateStrings a where
+    jfieldOf object = object.oN_START_COMMAND
 
 instance_ :: CommonStateStrings
 {-# NOINLINE instance_ #-}
@@ -119,6 +160,6 @@ init_ this = do
 
 getInstance :: IO (CommonStateStrings)
 getInstance = do
-        pure (CommonStateStrings.instance_)
+        jpure (CommonStateStrings.instance_)
 
 

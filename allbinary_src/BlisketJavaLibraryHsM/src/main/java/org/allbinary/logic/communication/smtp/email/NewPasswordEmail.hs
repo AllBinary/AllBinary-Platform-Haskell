@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NewPasswordEmail where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified UserInterface -- org.allbinary.business.user.UserInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified UserEmailEventNameData -- org.allbinary.logic.communication.smtp.event.UserEmailEventNameData
@@ -42,6 +45,10 @@ import qualified BasicEmailInfo -- org.allbinary.logic.communication.smtp.info.B
 import qualified EmailInfo -- org.allbinary.logic.communication.smtp.info.EmailInfo
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data NewPasswordEmail = NewPasswordEmail
     { header_ :: JavaHeader
@@ -64,6 +71,22 @@ instance Eq NewPasswordEmail where
 instance JavaObjectClass NewPasswordEmail where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.email.NewPasswordEmail"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NewPasswordEmail a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" NewPasswordEmail a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" NewPasswordEmail a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (UserInterface.UserInterface)) => JavaFieldOf.JFieldOf "userInterface" NewPasswordEmail a where
+    jfieldOf object = object.userInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "newPassword" NewPasswordEmail a where
+    jfieldOf object = object.newPassword
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,9 +113,6 @@ initFields_ :: NewPasswordEmail -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.abeClientInformation (javaNull)
-    jset this.userInterface (javaNull)
-    jset this.newPassword (javaNull)
     pure ()
 
 new_3 :: AbeClientInformationInterface.AbeClientInformationInterface -> UserInterface.UserInterface -> String -> IO NewPasswordEmail
@@ -133,17 +153,17 @@ notifyStoreAdmin_super object_ = (notifyStoreAdmin_impl (javaCast object_ :: New
 
 notifyStoreAdmin_impl :: NewPasswordEmail -> IO (())
 notifyStoreAdmin_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "emailAdmin" e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "notifyStoreAdmin" this "notifyStoreAdmin")
-            let emailSubject = ("New Password For User: " ++ (jio (UserInterface.getUserName ((jget (this).userInterface)))))
-            let emailBody = ("New Password: " ++ (jget (this).newPassword))
-            let basicEmailInfo = (javaCast (jio (AdminEmailInfo.new_2 emailSubject emailBody)) :: BasicEmailInfo.BasicEmailInfo)
+            emailSubject <- jpure (("New Password For User: " ++ (jio (UserInterface.getUserName ((jget (this).userInterface))))))
+            emailBody <- jpure (("New Password: " ++ (jget (this).newPassword)))
+            basicEmailInfo <- jpure ((javaCast (jio (AdminEmailInfo.new_2 emailSubject emailBody)) :: BasicEmailInfo.BasicEmailInfo))
             emailInfo <- (EmailInfo.new_1 basicEmailInfo)
-            adminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (AdminUserEmailEventHandlerSingletons.getInstance_2 ((jio (AdminUserEmailEventHandlerSingletons.getInstance))) (jget (this).abeClientInformation) (UserEmailEventNameData.nEWPASSWORD)))
+            adminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (AdminUserEmailEventHandlerSingletons.getInstance_j2 ((jio (AdminUserEmailEventHandlerSingletons.getInstance_j0))) (jget (this).abeClientInformation) (UserEmailEventNameData.nEWPASSWORD)))
             Control.Monad.void (UserEmailEventHandler.receiveEmailInfo adminUserEmailEventHandler (UserEmailEventNameData.nEWPASSWORD) emailInfo)
         pure ()
 
@@ -157,18 +177,18 @@ notifyUser_super object_ = (notifyUser_impl (javaCast object_ :: NewPasswordEmai
 
 notifyUser_impl :: NewPasswordEmail -> IO (())
 notifyUser_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "notifyUser" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Email User" this "notifyUser()")
-            let subject = "New Password"
-            let body = ("New Password: " ++ (jget (this).newPassword))
-            let basicEmailInfo = (javaCast (jio (AdminEmailInfo.new_2 subject body)) :: BasicEmailInfo.BasicEmailInfo)
+            subject <- jpure ("New Password")
+            body <- jpure (("New Password: " ++ (jget (this).newPassword)))
+            basicEmailInfo <- jpure ((javaCast (jio (AdminEmailInfo.new_2 subject body)) :: BasicEmailInfo.BasicEmailInfo))
             emailInfo <- (EmailInfo.new_1 basicEmailInfo)
-            userEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (UserEmailEventHandlerSingletons.getInstance_3 ((jio (UserEmailEventHandlerSingletons.getInstance))) (jget (this).abeClientInformation) (UserEmailEventNameData.nEWPASSWORD) (jget (this).userInterface)))
+            userEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (UserEmailEventHandlerSingletons.getInstance_j3 ((jio (UserEmailEventHandlerSingletons.getInstance_j0))) (jget (this).abeClientInformation) (UserEmailEventNameData.nEWPASSWORD) (jget (this).userInterface)))
             Control.Monad.void (UserEmailEventHandler.receiveEmailInfo userEmailEventHandler (UserEmailEventNameData.nEWPASSWORD) emailInfo)
         pure ()
 

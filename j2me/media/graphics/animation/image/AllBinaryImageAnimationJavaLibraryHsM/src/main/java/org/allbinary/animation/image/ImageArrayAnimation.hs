@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageArrayAnimation (module ImageArrayAnimation, module IndexedAnimation) where
 
-import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, getImage, getImage_super, getImage_impl, getImageArray, getImageArray_super, getImageArray_impl, setImageArray, setImageArray_super, setImageArray_impl, paintXY, paintXY_super, paintXY_impl, imageArray, totalFrames, circularIndexUtil, anchor)
+import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, getImage, getImage_super, getImage_impl, getImageArray, getImageArray_super, getImageArray_impl, setImageArray, setImageArray_super, setImageArray_impl, paintXY, paintXY_super, paintXY_impl, imageArray, totalFrames, circularIndexUtil, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified Anchor -- org.allbinary.graphics.Anchor
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 
+default (Int, Int64, Double)
+
 data ImageArrayAnimation = ImageArrayAnimation
     { header_ :: JavaHeader
     , base :: IndexedAnimation.IndexedAnimation
@@ -62,6 +66,22 @@ instance Eq ImageArrayAnimation where
 instance JavaObjectClass ImageArrayAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArrayAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (IndexedAnimation.IndexedAnimation) a => JavaFieldOf.JFieldOf n ImageArrayAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "imageArray" ImageArrayAnimation a where
+    jfieldOf object = object.imageArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalFrames" ImageArrayAnimation a where
+    jfieldOf object = object.totalFrames
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" ImageArrayAnimation a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageArrayAnimation a where
+    jfieldOf object = object.anchor
 
 newRecord_ :: IO ImageArrayAnimation
 newRecord_ = do
@@ -90,7 +110,6 @@ newRecord_ = do
 initFields_ :: ImageArrayAnimation -> IO ()
 initFields_ this = do
     jset this.imageArray (NullImage.nULL_IMAGE_ARRAY)
-    jset this.totalFrames (0)
     jset this.circularIndexUtil (CircularIndexUtil.nULL_CIRCULAR_INDEX_UTIL)
     jset this.anchor ((jget Anchor.tOP_LEFT))
     pure ()
@@ -177,7 +196,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: ImageArrayAnimation))
 
 getSize_impl :: ImageArrayAnimation -> IO (Int)
 getSize_impl this = do
-        pure ((jget (this).totalFrames))
+        jpure ((jget (this).totalFrames))
 
 
 setSequence :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -210,7 +229,7 @@ getImage_super object_ a1 = (getImage_impl (javaCast object_ :: ImageArrayAnimat
 
 getImage_impl :: ImageArrayAnimation -> Int -> IO (Image.Image)
 getImage_impl this index = do
-        pure ((jindex ((jget (this).imageArray)) (index)))
+        jpure ((jindex ((jget (this).imageArray)) (index)))
 
 
 getImageArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Image.Image))
@@ -221,7 +240,7 @@ getImageArray_super object_ = (getImageArray_impl (javaCast object_ :: ImageArra
 
 getImageArray_impl :: ImageArrayAnimation -> IO (JavaArray (Image.Image))
 getImageArray_impl this = do
-        pure ((jget (this).imageArray))
+        jpure ((jget (this).imageArray))
 
 
 setImageArray :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> IO (())

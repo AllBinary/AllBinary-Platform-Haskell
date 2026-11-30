@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorDeltaFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CachePolicyFactory -- org.allbinary.logic.util.cache.CachePolic
 import qualified CacheTypeFactory -- org.allbinary.logic.util.cache.CacheTypeFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ColorDeltaFactory = ColorDeltaFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -56,6 +60,10 @@ instance Eq ColorDeltaFactory where
 instance JavaObjectClass ColorDeltaFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.color.ColorDeltaFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ColorDeltaFactory a where
+    jfieldOf object = object.logUtil
 
 cacheInterface :: IORef (AutomaticCacheInterface.AutomaticCacheInterface)
 {-# NOINLINE cacheInterface #-}
@@ -86,9 +94,9 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        let instance_ = "ColorDeltaFactory"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        instance_ <- jpure ("ColorDeltaFactory")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) instance_ sTATIC_BLOCK e)
             ) $ do
             Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) instance_ sTATIC_BLOCK)
@@ -112,10 +120,10 @@ init_ this = do
 -- throws Exception
 getInstance :: Int -> Int -> IO (ColorDelta.ColorDelta)
 getInstance rgb1 rgb2 = do
-        colorDelta <- newIORef ((javaCast (jio (AutomaticCacheInterface.get ((jget ColorDeltaFactory.cacheInterface)) (jio (ColorDelta.getKey_2 rgb1 rgb2)))) :: ColorDelta.ColorDelta))
+        colorDelta <- newIORef =<< jpure ((javaCast (jio (AutomaticCacheInterface.get ((jget ColorDeltaFactory.cacheInterface)) (jio (ColorDelta.getKey_j2 rgb1 rgb2)))) :: ColorDelta.ColorDelta))
         when ((jget colorDelta) == javaNull) $ do
             assignedValue <- (ColorDelta.new_2 rgb1 rgb2)
             jset colorDelta (assignedValue)
-        pure ((jget colorDelta))
+        jpure ((jget colorDelta))
 
 

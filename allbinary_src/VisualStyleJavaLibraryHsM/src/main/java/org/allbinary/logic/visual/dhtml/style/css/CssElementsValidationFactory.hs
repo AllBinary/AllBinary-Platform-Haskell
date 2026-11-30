@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssElementsValidationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ValidationInterface -- org.allbinary.logic.control.validate.ValidationInterface
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data CssElementsValidationFactory = CssElementsValidationFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq CssElementsValidationFactory where
 instance JavaObjectClass CssElementsValidationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.CssElementsValidationFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -98,18 +103,18 @@ getInstance_overload1 :: BasicArrayList.BasicArrayList -> IO (BasicArrayList.Bas
 getInstance_overload1 cssElementStyleNodeList = do
         styles <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size cssElementStyleNodeList)
-        cssElementStyleNode <- newIORef (javaNull)
-        cssValidationInterface <- newIORef (javaNull)
+        cssElementStyleNode <- newIORef =<< jpure (javaNull)
+        cssValidationInterface <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset cssElementStyleNode ((javaCast (jio (BasicArrayList.get cssElementStyleNodeList index)) :: Node.Node))
             jset cssValidationInterface ((javaCast (jio (CssElementValidationFactory.getInstance (jget cssElementStyleNode))) :: ValidationInterface.ValidationInterface))
             Control.Monad.void (BasicArrayList.add styles (jget cssValidationInterface))
-        pure (styles)
+        jpure (styles)
 
 
 getInstance_overload2 :: HashMap.HashMap -> IO (BasicArrayList.BasicArrayList)
 getInstance_overload2 hashMap = do
         styles <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        pure (styles)
+        jpure (styles)
 
 

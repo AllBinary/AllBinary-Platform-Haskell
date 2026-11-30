@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OperatingSystemInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CharacterSet -- org.allbinary.logic.java.character.CharacterSet
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data OperatingSystemInterface = OperatingSystemInterface
@@ -50,6 +54,7 @@ instance Eq OperatingSystemInterface where
 instance JavaObjectClass OperatingSystemInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.OperatingSystemInterface"
 
 fromHeader_ :: JavaHeader -> OperatingSystemInterface
 fromHeader_ header = OperatingSystemInterface header

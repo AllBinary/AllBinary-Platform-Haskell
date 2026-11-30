@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbKeys where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified AbeLicenseInterfaceFactory -- org.allbinary.logic.system.security.licensing.AbeLicenseInterfaceFactory
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 
+default (Int, Int64, Double)
+
 data AbKeys = AbKeys
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -54,6 +58,10 @@ instance Eq AbKeys where
 instance JavaObjectClass AbKeys where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.AbKeys"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbKeys a where
+    jfieldOf object = object.logUtil
 
 instance_ :: AbKeys
 {-# NOINLINE instance_ #-}
@@ -82,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (AbKeys)
 getInstance = do
-        pure (AbKeys.instance_)
+        jpure (AbKeys.instance_)
 
 new_ :: IO AbKeys
 new_ = do
@@ -107,12 +115,12 @@ getKey_super object_ a1 a2 = (getKey_impl (javaCast object_ :: AbKeys)) a1 a2
 getKey_impl :: AbKeys -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> IO (String)
 getKey_impl this abeClientInformation keyName = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Getting Key: " ++ keyName) this "getKey")
             when (((((Prelude.fromEnum (Prelude.compare keyName "DirectX 8") - 1) == 0) || ((Prelude.fromEnum (Prelude.compare keyName "DirectX") - 1) == 0)) || ((Prelude.fromEnum (Prelude.compare keyName "Low Level") - 1) == 0)) || ((Prelude.fromEnum (Prelude.compare keyName "System Drivers") - 1) == 0)) $ do
                 javaReturn ("Temp For Input Library")
-            (AbeLicenseInterface.getKey ((jio (AbeLicenseInterfaceFactory.getLicenseInstance ((jio (AbeLicenseInterfaceFactory.getInstance))) abeClientInformation))) keyName)
+            javaReturn =<< (AbeLicenseInterface.getKey ((jio (AbeLicenseInterfaceFactory.getLicenseInstance ((jio (AbeLicenseInterfaceFactory.getInstance))) abeClientInformation))) keyName)
 
 

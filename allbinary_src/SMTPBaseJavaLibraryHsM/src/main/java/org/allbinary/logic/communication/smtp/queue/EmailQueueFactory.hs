@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmailQueueFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicEmailQueue -- same package or java.lang
 import qualified EmailQueueInterface -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data EmailQueueFactory = EmailQueueFactory
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq EmailQueueFactory where
 instance JavaObjectClass EmailQueueFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.queue.EmailQueueFactory"
 
 emailQueueInterface :: IORef (EmailQueueInterface.EmailQueueInterface)
 {-# NOINLINE emailQueueInterface #-}
@@ -87,6 +92,6 @@ init_ this = do
 
 getInstance :: IO (EmailQueueInterface.EmailQueueInterface)
 getInstance = do
-        pure ((jget EmailQueueFactory.emailQueueInterface))
+        jpure ((jget EmailQueueFactory.emailQueueInterface))
 
 

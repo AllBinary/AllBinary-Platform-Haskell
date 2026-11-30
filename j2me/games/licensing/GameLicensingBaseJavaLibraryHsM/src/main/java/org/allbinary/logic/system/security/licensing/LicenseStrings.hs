@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data LicenseStrings = LicenseStrings
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq LicenseStrings where
 instance JavaObjectClass LicenseStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LicenseStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOCKED" LicenseStrings a where
+    jfieldOf object = object.lOCKED
 
 instance_ :: LicenseStrings
 {-# NOINLINE instance_ #-}
@@ -86,6 +94,6 @@ init_ this = do
 
 getInstance :: IO (LicenseStrings)
 getInstance = do
-        pure (LicenseStrings.instance_)
+        jpure (LicenseStrings.instance_)
 
 

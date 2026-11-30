@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified PaymentProcessorInterfaceFactoryInterface -- org.allbinary.busi
 import qualified PaymentTransactionInterfaceFactoryInterface -- org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterfaceFactoryInterface
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data PaymentType = PaymentType
     { header_ :: JavaHeader
     , basicPaymentType :: IORef (BasicPaymentType.BasicPaymentType)
@@ -61,6 +65,16 @@ instance Eq PaymentType where
 instance JavaObjectClass PaymentType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.PaymentType"
+
+instance (a ~ (BasicPaymentType.BasicPaymentType)) => JavaFieldOf.JFieldOf "basicPaymentType" PaymentType a where
+    jfieldOf object = object.basicPaymentType
+
+instance (a ~ (PaymentTransactionInterfaceFactoryInterface.PaymentTransactionInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "paymentTransactionInterfaceFactoryInterface" PaymentType a where
+    jfieldOf object = object.paymentTransactionInterfaceFactoryInterface
+
+instance (a ~ (PaymentProcessorInterfaceFactoryInterface.PaymentProcessorInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "paymentProcessorInterfaceFactoryInterface" PaymentType a where
+    jfieldOf object = object.paymentProcessorInterfaceFactoryInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,9 +99,6 @@ newRecord_ = do
 
 initFields_ :: PaymentType -> IO ()
 initFields_ this = do
-    jset this.basicPaymentType (javaNull)
-    jset this.paymentTransactionInterfaceFactoryInterface (javaNull)
-    jset this.paymentProcessorInterfaceFactoryInterface (javaNull)
     pure ()
 
 new_1 :: BasicPaymentType.BasicPaymentType -> IO PaymentType
@@ -132,7 +143,7 @@ getPaymentTransactionInterfaceFactoryInterface_impl :: PaymentType -> IO (Paymen
 getPaymentTransactionInterfaceFactoryInterface_impl this = do
         when ((jget (this).paymentTransactionInterfaceFactoryInterface) == javaNull) $ do
             javaThrow ((JavaException "Exception" "PaymentTransactionInterfaceFactoryInterface is Null"))
-        pure ((jget (this).paymentTransactionInterfaceFactoryInterface))
+        jpure ((jget (this).paymentTransactionInterfaceFactoryInterface))
 
 
 -- throws Exception
@@ -146,7 +157,7 @@ getPaymentProcessorInterfaceFactoryInterface_impl :: PaymentType -> IO (PaymentP
 getPaymentProcessorInterfaceFactoryInterface_impl this = do
         when ((jget (this).paymentProcessorInterfaceFactoryInterface) == javaNull) $ do
             javaThrow ((JavaException "Exception" "PaymentProcessorInterfaceFactoryInterface is Null"))
-        pure ((jget (this).paymentProcessorInterfaceFactoryInterface))
+        jpure ((jget (this).paymentProcessorInterfaceFactoryInterface))
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -163,7 +174,7 @@ toVector_impl this = do
             Control.Monad.void (BasicArrayList.add vector (jio (Class.getName ((jio (jobjectGetClass (jget (this).paymentTransactionInterfaceFactoryInterface)))))))
         when ((jget (this).paymentProcessorInterfaceFactoryInterface) /= javaNull) $ do
             Control.Monad.void (BasicArrayList.add vector (jio (Class.getName ((jio (jobjectGetClass (jget (this).paymentProcessorInterfaceFactoryInterface)))))))
-        pure (vector)
+        jpure (vector)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -180,7 +191,7 @@ toHashMap_impl this = do
             Control.Monad.void (HashMap.put hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.pAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE)) (jio (Class.getName ((jio (jobjectGetClass (jget (this).paymentTransactionInterfaceFactoryInterface)))))))
         when ((jget (this).paymentProcessorInterfaceFactoryInterface) /= javaNull) $ do
             Control.Monad.void (HashMap.put hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.pAYMENTPROCESSORINTERFACEFACTORYINTERFACE)) (jio (Class.getName ((jio (jobjectGetClass (jget (this).paymentProcessorInterfaceFactoryInterface)))))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 getBasicPaymentType :: (JavaObjectClass this_) => this_ -> IO (BasicPaymentType.BasicPaymentType)
@@ -191,6 +202,6 @@ getBasicPaymentType_super object_ = (getBasicPaymentType_impl (javaCast object_ 
 
 getBasicPaymentType_impl :: PaymentType -> IO (BasicPaymentType.BasicPaymentType)
 getBasicPaymentType_impl this = do
-        pure ((jget (this).basicPaymentType))
+        jpure ((jget (this).basicPaymentType))
 
 

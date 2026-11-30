@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.control.crypt
 module SuperCrypt where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,6 +21,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data SuperCrypt = SuperCrypt
     { header_ :: JavaHeader
@@ -36,6 +40,7 @@ instance Eq SuperCrypt where
 instance JavaObjectClass SuperCrypt where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.crypt.SuperCrypt"
 
 kEYMAX :: IORef (Int)
 {-# NOINLINE kEYMAX #-}
@@ -81,7 +86,7 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: SuperCrypt)) a1
 
 encrypt_impl :: SuperCrypt -> String -> IO (String)
 encrypt_impl this value = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 decrypt :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -92,6 +97,6 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: SuperCrypt)) a1
 
 decrypt_impl :: SuperCrypt -> String -> IO (String)
 decrypt_impl this value = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

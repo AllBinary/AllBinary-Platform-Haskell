@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.util
 module ArrayUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -28,6 +30,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 
+default (Int, Int64, Double)
+
 data ArrayUtil = ArrayUtil
     { header_ :: JavaHeader
     , mathUtil :: IORef (MathUtil.MathUtil)
@@ -45,6 +49,10 @@ instance Eq ArrayUtil where
 instance JavaObjectClass ArrayUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.ArrayUtil"
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" ArrayUtil a where
+    jfieldOf object = object.mathUtil
 
 instance_ :: ArrayUtil
 {-# NOINLINE instance_ #-}
@@ -97,7 +105,7 @@ init_ this = do
 
 getInstance :: IO (ArrayUtil)
 getInstance = do
-        pure (ArrayUtil.instance_)
+        jpure (ArrayUtil.instance_)
 
 
 copyOf :: (JavaObjectClass this_) => this_ -> JavaArray (Any.Any) -> Int -> IO (JavaArray (Any.Any))
@@ -119,9 +127,9 @@ copyOfType_super object_ a1 a2 a3 = (copyOfType_impl (javaCast object_ :: ArrayU
 
 copyOfType_impl :: ArrayUtil -> JavaArray (Any.Any) -> Int -> Class.Class -> IO (JavaArray (Any.Any))
 copyOfType_impl this original newLength newType = do
-        let copy = (jnewArray (newLength) javaNull)
+        copy <- jpure ((jnewArray (newLength) javaNull))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOfbyte :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> Int -> IO (JavaArray (Int8))
@@ -132,9 +140,9 @@ copyOfbyte_super object_ a1 a2 = (copyOfbyte_impl (javaCast object_ :: ArrayUtil
 
 copyOfbyte_impl :: ArrayUtil -> JavaArray (Int8) -> Int -> IO (JavaArray (Int8))
 copyOfbyte_impl this original newLength = do
-        let copy = (jnewArray (newLength) 0)
+        copy <- jpure ((jnewArray (newLength) 0 :: JavaArray (Int8)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOfshort :: (JavaObjectClass this_) => this_ -> JavaArray (Int16) -> Int -> IO (JavaArray (Int16))
@@ -145,9 +153,9 @@ copyOfshort_super object_ a1 a2 = (copyOfshort_impl (javaCast object_ :: ArrayUt
 
 copyOfshort_impl :: ArrayUtil -> JavaArray (Int16) -> Int -> IO (JavaArray (Int16))
 copyOfshort_impl this original newLength = do
-        let copy = (jnewArray (newLength) 0)
+        copy <- jpure ((jnewArray (newLength) 0 :: JavaArray (Int16)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOfint :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> Int -> IO (JavaArray (Int))
@@ -158,9 +166,9 @@ copyOfint_super object_ a1 a2 = (copyOfint_impl (javaCast object_ :: ArrayUtil))
 
 copyOfint_impl :: ArrayUtil -> JavaArray (Int) -> Int -> IO (JavaArray (Int))
 copyOfint_impl this original newLength = do
-        let copy = (jnewArray (newLength) 0)
+        copy <- jpure ((jnewArray (newLength) 0 :: JavaArray (Int)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOflong :: (JavaObjectClass this_) => this_ -> JavaArray (Int64) -> Int -> IO (JavaArray (Int64))
@@ -171,9 +179,9 @@ copyOflong_super object_ a1 a2 = (copyOflong_impl (javaCast object_ :: ArrayUtil
 
 copyOflong_impl :: ArrayUtil -> JavaArray (Int64) -> Int -> IO (JavaArray (Int64))
 copyOflong_impl this original newLength = do
-        let copy = (jnewArray (newLength) 0)
+        copy <- jpure ((jnewArray (newLength) 0 :: JavaArray (Int64)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOfchar :: (JavaObjectClass this_) => this_ -> JavaArray (Char) -> Int -> IO (JavaArray (Char))
@@ -184,9 +192,9 @@ copyOfchar_super object_ a1 a2 = (copyOfchar_impl (javaCast object_ :: ArrayUtil
 
 copyOfchar_impl :: ArrayUtil -> JavaArray (Char) -> Int -> IO (JavaArray (Char))
 copyOfchar_impl this original newLength = do
-        let copy = (jnewArray (newLength) '\0')
+        copy <- jpure ((jnewArray (newLength) '\0' :: JavaArray (Char)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOffloat :: (JavaObjectClass this_) => this_ -> JavaArray (Float) -> Int -> IO (JavaArray (Float))
@@ -197,9 +205,9 @@ copyOffloat_super object_ a1 a2 = (copyOffloat_impl (javaCast object_ :: ArrayUt
 
 copyOffloat_impl :: ArrayUtil -> JavaArray (Float) -> Int -> IO (JavaArray (Float))
 copyOffloat_impl this original newLength = do
-        let copy = (jnewArray (newLength) 0.0)
+        copy <- jpure ((jnewArray (newLength) 0.0 :: JavaArray (Float)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOfdouble :: (JavaObjectClass this_) => this_ -> JavaArray (Double) -> Int -> IO (JavaArray (Double))
@@ -210,9 +218,9 @@ copyOfdouble_super object_ a1 a2 = (copyOfdouble_impl (javaCast object_ :: Array
 
 copyOfdouble_impl :: ArrayUtil -> JavaArray (Double) -> Int -> IO (JavaArray (Double))
 copyOfdouble_impl this original newLength = do
-        let copy = (jnewArray (newLength) 0.0)
+        copy <- jpure ((jnewArray (newLength) 0.0 :: JavaArray (Double)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 copyOfboolean :: (JavaObjectClass this_) => this_ -> JavaArray (Bool) -> Int -> IO (JavaArray (Bool))
@@ -223,9 +231,9 @@ copyOfboolean_super object_ a1 a2 = (copyOfboolean_impl (javaCast object_ :: Arr
 
 copyOfboolean_impl :: ArrayUtil -> JavaArray (Bool) -> Int -> IO (JavaArray (Bool))
 copyOfboolean_impl this original newLength = do
-        let copy = (jnewArray (newLength) False)
+        copy <- jpure ((jnewArray (newLength) False :: JavaArray (Bool)))
         Control.Monad.void (jarraycopy original 0 copy 0 (jio (MathUtil.min ((jget (this).mathUtil)) (jlength original) newLength)))
-        pure (copy)
+        jpure (copy)
 
 
 reverse :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -236,9 +244,9 @@ reverse_super object_ a1 = (reverse_impl (javaCast object_ :: ArrayUtil)) a1
 
 reverse_impl :: ArrayUtil -> JavaArray (Int) -> IO (())
 reverse_impl this intArray = do
-        let length = ((jlength intArray) - 1)
-        temp <- newIORef (0 :: Int)
-        let size = (length `quot` 2)
+        length <- jpure (((jlength intArray) - 1))
+        temp <- newIORef =<< jpure (0 :: Int)
+        size <- jpure ((length `quot` 2))
         forM_ [0 .. size] $ \index -> javaIteration (pure ()) $ do
             jset temp ((jindex intArray (index)))
             jsetIndex intArray (index) ((jindex intArray ((length - index))))
@@ -254,10 +262,10 @@ flip_super object_ a1 a2 a3 = (flip_impl (javaCast object_ :: ArrayUtil)) a1 a2 
 
 flip_impl :: ArrayUtil -> JavaArray (Int) -> Int -> Int -> IO (())
 flip_impl this intArray width height = do
-        let length = (height - 1)
-        temp <- newIORef (0 :: Int)
-        index <- newIORef (0 :: Int)
-        rowIndex <- newIORef (0 :: Int)
+        length <- jpure ((height - 1))
+        temp <- newIORef =<< jpure (0 :: Int)
+        index <- newIORef =<< jpure (0 :: Int)
+        rowIndex <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (length `quot` 2)] $ \y -> javaIteration (pure ()) $ do
             forM_ [0 .. width - 1] $ \x -> javaIteration (pure ()) $ do
                 jset rowIndex (((((length - y)) * width)))
@@ -278,12 +286,12 @@ toStringFromTwoDimensionaArray_impl :: ArrayUtil -> JavaArray (JavaArray (Int)) 
 toStringFromTwoDimensionaArray_impl this twoDimensionalIntArray = do
         stringBuffer <- (StringMaker.new_)
         commonSeps <- (CommonSeps.getInstance)
-        let endIndex = (jlength twoDimensionalIntArray)
-        let endIndex2 = (jlength (jindex twoDimensionalIntArray (0)))
+        endIndex <- jpure ((jlength twoDimensionalIntArray))
+        endIndex2 <- jpure ((jlength (jindex twoDimensionalIntArray (0))))
         forM_ [0 .. endIndex - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).bRACE_OPEN))
             forM_ [0 .. endIndex2 - 1] $ \index2 -> javaIteration (pure ()) $ do
-                Control.Monad.void (StringMaker.appendint stringBuffer (Prelude.fromInteger (jnumericInteger (jindex ((jindex twoDimensionalIntArray (index))) (index2)))))
+                Control.Monad.void (StringMaker.appendint stringBuffer (jindex ((jindex twoDimensionalIntArray (index))) (index2)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).cOMMA_SEP))
             Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).bRACE_CLOSE))
             Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))

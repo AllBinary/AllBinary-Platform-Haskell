@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AcceptableResponseGenerator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,9 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AcceptableResponseUtil -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AcceptableResponseGenerator = AcceptableResponseGenerator
     { header_ :: JavaHeader
@@ -53,6 +60,10 @@ instance Eq AcceptableResponseGenerator where
 instance JavaObjectClass AcceptableResponseGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.AcceptableResponseGenerator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AcceptableResponseGenerator a where
+    jfieldOf object = object.logUtil
 
 instance_ :: AcceptableResponseGenerator
 {-# NOINLINE instance_ #-}
@@ -81,7 +92,7 @@ initFields_ this = do
 
 getInstance :: IO (AcceptableResponseGenerator)
 getInstance = do
-        pure (AcceptableResponseGenerator.instance_)
+        jpure (AcceptableResponseGenerator.instance_)
 
 new_ :: IO AcceptableResponseGenerator
 new_ = do
@@ -105,16 +116,17 @@ get_super object_ a1 = (get_impl (javaCast object_ :: AcceptableResponseGenerato
 
 get_impl :: AcceptableResponseGenerator -> HttpServletRequest.HttpServletRequest -> IO (String)
 get_impl this httpServletRequest = do
+    javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET) e)
             javaThrow (e)
             ) $ do
             acceptableResponseUtil <- (AcceptableResponseUtil.getInstance)
             acceptable <- (HttpServletRequest.getHeader httpServletRequest "accept")
             result <- newIORef =<< (AcceptableResponseUtil.getTagName acceptableResponseUtil 0)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTP))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTP))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Request Type: " ++ acceptable) this (jget (commonStrings).gET))
             when (acceptable /= javaNull) $ do
                 size <- (AcceptableResponseUtil.size acceptableResponseUtil)
@@ -122,8 +134,8 @@ get_impl this httpServletRequest = do
                     when ((Prelude.fromEnum (Prelude.compare acceptable (jio (AcceptableResponseUtil.get acceptableResponseUtil index))) - 1) == 0) $ do
                         assignedValue <- (AcceptableResponseUtil.getTagName acceptableResponseUtil index)
                         jset result (assignedValue)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTP))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTP))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Response Type: " ++ (jget result)) this (jget (commonStrings).gET))
-            pure ((jget result))
+            javaReturn ((jget result))
 
 

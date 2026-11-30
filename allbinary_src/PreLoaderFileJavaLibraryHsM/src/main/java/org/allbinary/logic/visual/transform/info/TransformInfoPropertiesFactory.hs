@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoPropertiesFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransformInfoData -- same package or java.lang
 import qualified TransformInfoProperties -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified DomNodeHelper -- org.allbinary.data.tree.dom.DomNodeHelper
 import qualified DomSearchHelper -- org.allbinary.data.tree.dom.DomSearchHelper
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -41,6 +44,10 @@ import qualified Attr -- org.w3c.dom.Attr
 import qualified NamedNodeMap -- org.w3c.dom.NamedNodeMap
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformInfoPropertiesFactory = TransformInfoPropertiesFactory
     { header_ :: JavaHeader
@@ -59,6 +66,10 @@ instance Eq TransformInfoPropertiesFactory where
 instance JavaObjectClass TransformInfoPropertiesFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoPropertiesFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoPropertiesFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformInfoPropertiesFactory
 {-# NOINLINE instance_ #-}
@@ -76,7 +87,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = TransformInfoPropertiesFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: TransformInfoPropertiesFactory -> IO ()
@@ -85,9 +96,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TransformInfoPropertiesFactory)
-getInstance = do
-        pure (TransformInfoPropertiesFactory.instance_)
+getInstance_j0 :: IO (TransformInfoPropertiesFactory)
+getInstance_j0 = do
+        jpure (TransformInfoPropertiesFactory.instance_)
 
 new_ :: IO TransformInfoPropertiesFactory
 new_ = do
@@ -103,20 +114,20 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> Node.Node -> IO (TransformInfoProperties.TransformInfoProperties)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: TransformInfoPropertiesFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> Node.Node -> IO (TransformInfoProperties.TransformInfoProperties)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: TransformInfoPropertiesFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> Node.Node -> IO (TransformInfoProperties.TransformInfoProperties)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: TransformInfoPropertiesFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> Node.Node -> IO (TransformInfoProperties.TransformInfoProperties)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: TransformInfoPropertiesFactory)) a1
 
-getInstance_1_impl :: TransformInfoPropertiesFactory -> Node.Node -> IO (TransformInfoProperties.TransformInfoProperties)
-getInstance_1_impl this node = do
+getInstance_j1_impl :: TransformInfoPropertiesFactory -> Node.Node -> IO (TransformInfoProperties.TransformInfoProperties)
+getInstance_j1_impl this node = do
         transformInfoChildNodeList <- (Node.getChildNodes node)
         transformInfoData <- (TransformInfoData.getInstance)
         attributes <- (Node.getAttributes node)
-        let attrNode = (javaCast (jio (NamedNodeMap.getNamedItem attributes (jget (transformInfoData).nAME))) :: Attr.Attr)
+        attrNode <- jpure ((javaCast (jio (NamedNodeMap.getNamedItem attributes (jget (transformInfoData).nAME))) :: Attr.Attr))
         name <- (Attr.getValue attrNode)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((jget ((jio (CommonLabels.getInstance))).nEXT) ++ " View Name: ") ++ name) this "toTransformInfoPropertiesHashMap()")
         labelNode <- (DomSearchHelper.getNodeNoThrow (jget (transformInfoData).lABEL) transformInfoChildNodeList)
         label <- newIORef =<< (DomNodeHelper.getTextNodesValue labelNode)
@@ -125,12 +136,20 @@ getInstance_1_impl this node = do
         descriptionNode <- (DomSearchHelper.getNode (jget (transformInfoData).dESCRIPTION) transformInfoChildNodeList)
         description <- (DomNodeHelper.getTextNodesValue descriptionNode)
         objectFileNode <- (DomSearchHelper.getNode (jget (transformInfoData).oBJECTFILENAME) transformInfoChildNodeList)
-        objectFileName <- (DomNodeHelper.getTextNodeValue objectFileNode)
+        objectFileName <- (DomNodeHelper.getTextNodeValue_j1 objectFileNode)
         objectConfigFileNode <- (DomSearchHelper.getNode (jget (transformInfoData).oBJECTCONFIGFILENAME) transformInfoChildNodeList)
-        objectConfigFileName <- (DomNodeHelper.getTextNodeValue objectConfigFileNode)
+        objectConfigFileName <- (DomNodeHelper.getTextNodeValue_j1 objectConfigFileNode)
         templateFileNode <- (DomSearchHelper.getNode (jget (transformInfoData).tEMPLATEFILENAME) transformInfoChildNodeList)
-        templateFileName <- (DomNodeHelper.getTextNodeValue templateFileNode)
+        templateFileName <- (DomNodeHelper.getTextNodeValue_j1 templateFileNode)
         transformInfoProperties <- (TransformInfoProperties.new_6 name (jget label) description objectFileName objectConfigFileName templateFileName)
-        pure (transformInfoProperties)
+        jpure (transformInfoProperties)
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformInfoPropertiesFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TransformInfoPropertiesFactory)) => JArity_TransformInfoPropertiesFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (Node.Node), r_ ~ (TransformInfoProperties.TransformInfoProperties)) => JArity_TransformInfoPropertiesFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

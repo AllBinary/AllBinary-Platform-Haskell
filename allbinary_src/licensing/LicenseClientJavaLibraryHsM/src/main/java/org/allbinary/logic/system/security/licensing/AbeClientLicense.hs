@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbeClientLicense where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified AbeLicenseInterface
 
+default (Int, Int64, Double)
+
 -- implements AbeLicenseInterface
 data AbeClientLicense = AbeClientLicense
     { header_ :: JavaHeader
@@ -66,6 +70,22 @@ instance Eq AbeClientLicense where
 instance JavaObjectClass AbeClientLicense where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.AbeClientLicense"
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" AbeClientLicense a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" AbeClientLicense a where
+    jfieldOf object = object.id
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "servers" AbeClientLicense a where
+    jfieldOf object = object.servers
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special" AbeClientLicense a where
+    jfieldOf object = object.special
+
+instance (a ~ (LicenseType.LicenseType)) => JavaFieldOf.JFieldOf "licenseType" AbeClientLicense a where
+    jfieldOf object = object.licenseType
 
 newRecord_ :: IO AbeClientLicense
 newRecord_ = do
@@ -91,11 +111,6 @@ newRecord_ = do
 
 initFields_ :: AbeClientLicense -> IO ()
 initFields_ this = do
-    jset this.hashtable (javaNull)
-    jset this.id (javaNull)
-    jset this.servers (javaNull)
-    jset this.special ("")
-    jset this.licenseType (javaNull)
     pure ()
 
 new_1 :: ABHashtable.ABHashtable -> IO AbeClientLicense
@@ -115,7 +130,7 @@ init_1 this hashtable = do
             when (javaInstanceOf keyValue "String") $ do
                 Control.Monad.void (ABHashtable.put ((jget (this).hashtable)) (jget (abeClientInformationData).kEY) keyValue)
         jset (this).id ((javaCast (jio (ABHashtable.get hashtable (jget (abeClientInformationData).lICENSEID))) :: String))
-        let vector = (javaCast (jio (ABHashtable.get hashtable (jget (abeClientInformationData).lICENSESERVERS))) :: BasicArrayList.BasicArrayList)
+        vector <- jpure ((javaCast (jio (ABHashtable.get hashtable (jget (abeClientInformationData).lICENSESERVERS))) :: BasicArrayList.BasicArrayList))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         jset (this).servers (assignedValue)
         size <- (BasicArrayList.size vector)
@@ -124,7 +139,7 @@ init_1 this hashtable = do
         stringUtil <- (StringUtil.getInstance)
         Control.Monad.void (AbeClientLicense.setSpecial this (jio (StringUtil.getNonNull stringUtil (javaCast (jio (ABHashtable.get hashtable (jget (abeClientInformationData).sPECIAL))) :: String))))
         licenseTypeString <- (StringUtil.getNonNull stringUtil (javaCast (jio (ABHashtable.get hashtable (jget (abeClientInformationData).lICENSE_TYPE))) :: String))
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: LicenseType.LicenseType) (LicenseTypeFactory.getInstance_1 ((jio (LicenseTypeFactory.getInstance))) licenseTypeString))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: LicenseType.LicenseType) (LicenseTypeFactory.getInstance_j1 ((jio (LicenseTypeFactory.getInstance_j0))) licenseTypeString))
         jset (this).licenseType (assignedValue)
         pure ()
 
@@ -134,9 +149,9 @@ hasRequiredKeys resultHashtable = do
     javaCatchReturn $ do
         abeClientInformationData <- (AbeClientInformationData.getInstance)
         if ((((jio (ABHashtable.containsKey resultHashtable (jget (abeClientInformationData).lICENSEID))) && (jio (ABHashtable.containsKey resultHashtable (jget (abeClientInformationData).lICENSESERVERS)))) && (jio (ABHashtable.containsKey resultHashtable (jget (abeClientInformationData).kEY)))) && (jio (ABHashtable.containsKey resultHashtable (jget (abeClientInformationData).lICENSE_TYPE)))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 hasKey :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -158,7 +173,7 @@ getKey_super object_ a1 = (getKey_impl (javaCast object_ :: AbeClientLicense)) a
 
 getKey_impl :: AbeClientLicense -> String -> IO (String)
 getKey_impl this keyName = do
-        pure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) keyName)) :: String))
+        jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) keyName)) :: String))
 
 
 getLicenseId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -169,7 +184,7 @@ getLicenseId_super object_ = (getLicenseId_impl (javaCast object_ :: AbeClientLi
 
 getLicenseId_impl :: AbeClientLicense -> IO (String)
 getLicenseId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getServers :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -180,7 +195,7 @@ getServers_super object_ = (getServers_impl (javaCast object_ :: AbeClientLicens
 
 getServers_impl :: AbeClientLicense -> IO (BasicArrayList.BasicArrayList)
 getServers_impl this = do
-        pure ((jget (this).servers))
+        jpure ((jget (this).servers))
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -194,8 +209,8 @@ isValid_impl this = do
     javaCatchReturn $ do
         stringValidationUtil <- (StringValidationUtil.getInstance)
         when (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil (jio (AbeClientLicense.getKey this (jget ((jio (AbeClientInformationData.getInstance))).kEY)))))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -207,7 +222,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: AbeClientLicense))
 toString_impl :: AbeClientLicense -> IO (String)
 toString_impl this = do
         stringBuffer <- (StringMaker.new_)
-        let bREAK = "<br/>"
+        bREAK <- jpure ("<br/>")
         Control.Monad.void (StringMaker.append stringBuffer "License Id: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (AbeClientLicense.getLicenseId this)))
         Control.Monad.void (StringMaker.append stringBuffer bREAK)
@@ -220,7 +235,7 @@ toString_impl this = do
         serverVector <- (AbeClientLicense.getServers this)
         size <- (BasicArrayList.size serverVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextServerString = (javaCast (jio (BasicArrayList.get serverVector index)) :: String)
+            nextServerString <- jpure ((javaCast (jio (BasicArrayList.get serverVector index)) :: String))
             Control.Monad.void (StringMaker.append stringBuffer "Server: ")
             Control.Monad.void (StringMaker.append stringBuffer nextServerString)
             Control.Monad.void (StringMaker.append stringBuffer bREAK)
@@ -247,7 +262,7 @@ getSpecial_super object_ = (getSpecial_impl (javaCast object_ :: AbeClientLicens
 
 getSpecial_impl :: AbeClientLicense -> IO (String)
 getSpecial_impl this = do
-        pure ((jget (this).special))
+        jpure ((jget (this).special))
 
 
 getLicenseType :: (JavaObjectClass this_) => this_ -> IO (LicenseType.LicenseType)
@@ -258,6 +273,6 @@ getLicenseType_super object_ = (getLicenseType_impl (javaCast object_ :: AbeClie
 
 getLicenseType_impl :: AbeClientLicense -> IO (LicenseType.LicenseType)
 getLicenseType_impl this = do
-        pure ((jget (this).licenseType))
+        jpure ((jget (this).licenseType))
 
 

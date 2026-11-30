@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SimpleStateTaxModule where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified StoreFrontInterface -- org.allbinary.business.context.modules.storefront.StoreFrontInterface
 import qualified StreetAddress -- org.allbinary.business.user.address.StreetAddress
 import qualified StreetAddressData -- org.allbinary.business.user.address.StreetAddressData
@@ -52,7 +55,11 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TaxModuleInterface
+
+default (Int, Int64, Double)
 
 -- implements TaxModuleInterface
 data SimpleStateTaxModule = SimpleStateTaxModule
@@ -79,6 +86,31 @@ instance Eq SimpleStateTaxModule where
 instance JavaObjectClass SimpleStateTaxModule where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.tax.modules.SimpleStateTaxModule"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SimpleStateTaxModule a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SimpleStateTaxModule a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (StreetAddress.StreetAddress)) => JavaFieldOf.JFieldOf "streetAddress" SimpleStateTaxModule a where
+    jfieldOf object = object.streetAddress
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" SimpleStateTaxModule a where
+    jfieldOf object = object.storeFrontInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLL" SimpleStateTaxModule a where
+    jfieldOf object = object.aLL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATETAXPATH" SimpleStateTaxModule a where
+    jfieldOf object = object.sTATETAXPATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATETAXFILE" SimpleStateTaxModule a where
+    jfieldOf object = object.sTATETAXFILE
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "document" SimpleStateTaxModule a where
+    jfieldOf object = object.document
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,12 +140,9 @@ initFields_ :: SimpleStateTaxModule -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.streetAddress (javaNull)
-    jset this.storeFrontInterface (javaNull)
     jset this.aLL ((jget ((jio (CommonPhoneStrings.getInstance))).sTAR))
     jset this.sTATETAXPATH ("/generic/taxes/")
     jset this.sTATETAXFILE ("stateTaxation.xml")
-    jset this.document (javaNull)
     pure ()
 
 new_ :: IO SimpleStateTaxModule
@@ -143,9 +172,9 @@ getTaxRate_impl this streetAddress storeFrontInterface = do
         jset (this).storeFrontInterface (storeFrontInterface)
         fileAbPath <- (AbPath.new_2 ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)) ++ (jio (StoreFrontInterface.getName ((jget (this).storeFrontInterface))))) ++ (jget (this).sTATETAXPATH)) (jget (this).sTATETAXFILE))
         data_ <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoObjectConfigData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoObjectConfigData.getInstance))).eNCRYPTED_EXTENSION)))) fileAbPath)
-        assignedValue <- (DomDocumentHelper.create_1 data_)
+        assignedValue <- (DomDocumentHelper.create_j1 data_)
         jset (this).document (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAX))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAX))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Tax Doc: " ++ (jio (XmlDocumentHelper.toString (jget (this).document)))) this "getTaxRate")
         state <- newIORef =<< (StreetAddress.getState ((jget (this).streetAddress)))
         country <- (StreetAddress.getCountry ((jget (this).streetAddress)))
@@ -160,10 +189,10 @@ getTaxRate_impl this streetAddress storeFrontInterface = do
             when (((Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil country))) && (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil (jio (StreetAddress.getCountry taxableStreetAddress)))))) && ((Prelude.fromEnum (Prelude.compare country (jio (StreetAddress.getCountry taxableStreetAddress))) - 1) == 0)) $ do
                 when ((((jget state) /= javaNull) && ((jio (StreetAddress.getState taxableStreetAddress)) /= javaNull)) && ((Prelude.fromEnum (Prelude.compare (jget state) (jio (StreetAddress.getState taxableStreetAddress))) - 1) == 0)) $ do
                     rateNode <- (DomSearchHelper.getNode (TaxData.rATE) taxNodeChildren)
-                    taxRate <- (DomNodeHelper.getTextNodeValue rateNode)
-                    let taxRateFloat = ((Prelude.realToFrac (jio (jparseFloat taxRate))) * 0.01)
+                    taxRate <- (DomNodeHelper.getTextNodeValue_j1 rateNode)
+                    taxRateFloat <- jpure (((Prelude.realToFrac (jio (jparseFloat taxRate))) * 0.01))
                     javaReturn (taxRateFloat)
-        pure (0)
+        jpure (0)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> StreetAddress.StreetAddress -> StoreFrontInterface.StoreFrontInterface -> IO (Bool)
@@ -175,18 +204,18 @@ isValid_super object_ a1 a2 = (isValid_impl (javaCast object_ :: SimpleStateTaxM
 isValid_impl :: SimpleStateTaxModule -> StreetAddress.StreetAddress -> StoreFrontInterface.StoreFrontInterface -> IO (Bool)
 isValid_impl this streetAddress storeFrontInterface = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate" this (jget ((jget (this).commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
             jset (this).streetAddress (streetAddress)
             jset (this).storeFrontInterface (storeFrontInterface)
             fileAbPath <- (AbPath.new_2 ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)) ++ (jio (StoreFrontInterface.getName ((jget (this).storeFrontInterface))))) ++ (jget (this).sTATETAXPATH)) (jget (this).sTATETAXFILE))
             data_ <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoObjectConfigData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoObjectConfigData.getInstance))).eNCRYPTED_EXTENSION)))) fileAbPath)
-            assignedValue <- (DomDocumentHelper.create_1 data_)
+            assignedValue <- (DomDocumentHelper.create_j1 data_)
             jset (this).document (assignedValue)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAX))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAX))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Tax Doc: " ++ (jio (XmlDocumentHelper.toString (jget (this).document)))) this (jget ((jget (this).commonStrings)).iS_VALID))
             country <- (StreetAddress.getCountry ((jget (this).streetAddress)))
             rootNode <- (Document.item ((jio (Document.getElementsByTagName ((jget (this).document)) (jget ((jio (TransformInfoObjectConfigData.getInstance))).nAME)))) 0)
@@ -195,7 +224,7 @@ isValid_impl this streetAddress storeFrontInterface = do
                 node <- (NodeList.item nodeList index)
                 taxNodeChildren <- (Node.getChildNodes node)
                 streetAddressNode <- (DomSearchHelper.getNode (StreetAddressData.nAME) taxNodeChildren)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAX))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAX))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer "StreetAddress Node: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jio (Node.getNodeName streetAddressNode)))
@@ -212,6 +241,6 @@ isValid_impl this streetAddress storeFrontInterface = do
                     state <- (StreetAddress.getState ((jget (this).streetAddress)))
                     when (state /= javaNull) $ do
                         javaReturn (True)
-            pure (False)
+            javaReturn (False)
 
 

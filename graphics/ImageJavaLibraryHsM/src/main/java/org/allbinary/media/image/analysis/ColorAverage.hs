@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorAverage where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data ColorAverage = ColorAverage
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq ColorAverage where
 instance JavaObjectClass ColorAverage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.analysis.ColorAverage"
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "avgRed" ColorAverage a where
+    jfieldOf object = object.avgRed
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "avgGreen" ColorAverage a where
+    jfieldOf object = object.avgGreen
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "avgBlue" ColorAverage a where
+    jfieldOf object = object.avgBlue
 
 newRecord_ :: IO ColorAverage
 newRecord_ = do
@@ -73,9 +87,6 @@ newRecord_ = do
 
 initFields_ :: ColorAverage -> IO ()
 initFields_ this = do
-    jset this.avgRed (0.0)
-    jset this.avgGreen (0.0)
-    jset this.avgBlue (0.0)
     pure ()
 
 new_ :: IO ColorAverage
@@ -87,9 +98,9 @@ new_ = do
 init_ :: ColorAverage -> IO ()
 init_ this = do
         initFields_ this
-        Control.Monad.void (ColorAverage.setAvgRed this 0)
-        Control.Monad.void (ColorAverage.setAvgGreen this 0)
-        Control.Monad.void (ColorAverage.setAvgBlue this 0)
+        Control.Monad.void (ColorAverage.setAvgRed this (0 :: Float))
+        Control.Monad.void (ColorAverage.setAvgGreen this (0 :: Float))
+        Control.Monad.void (ColorAverage.setAvgBlue this (0 :: Float))
         pure ()
 
 
@@ -122,7 +133,7 @@ getAvgRed_super object_ = (getAvgRed_impl (javaCast object_ :: ColorAverage))
 
 getAvgRed_impl :: ColorAverage -> IO (Float)
 getAvgRed_impl this = do
-        pure ((jget (this).avgRed))
+        jpure ((jget (this).avgRed))
 
 
 setAvgRed :: (JavaObjectClass this_) => this_ -> Float -> IO (())
@@ -145,7 +156,7 @@ getAvgGreen_super object_ = (getAvgGreen_impl (javaCast object_ :: ColorAverage)
 
 getAvgGreen_impl :: ColorAverage -> IO (Float)
 getAvgGreen_impl this = do
-        pure ((jget (this).avgGreen))
+        jpure ((jget (this).avgGreen))
 
 
 setAvgGreen :: (JavaObjectClass this_) => this_ -> Float -> IO (())
@@ -168,7 +179,7 @@ getAvgBlue_super object_ = (getAvgBlue_impl (javaCast object_ :: ColorAverage))
 
 getAvgBlue_impl :: ColorAverage -> IO (Float)
 getAvgBlue_impl this = do
-        pure ((jget (this).avgBlue))
+        jpure ((jget (this).avgBlue))
 
 
 setAvgBlue :: (JavaObjectClass this_) => this_ -> Float -> IO (())

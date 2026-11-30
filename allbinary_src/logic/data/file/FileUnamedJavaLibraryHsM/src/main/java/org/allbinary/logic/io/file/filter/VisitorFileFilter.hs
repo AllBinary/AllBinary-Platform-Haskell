@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module VisitorFileFilter where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified FileWrapperUtil -- org.allbinary.logic.io.file.FileWrapperUtil
 import qualified VisitorInterface -- org.allbinary.logic.util.visitor.VisitorInterface
 
+default (Int, Int64, Double)
+
 -- implements FileFilter
 data VisitorFileFilter = VisitorFileFilter
     { header_ :: JavaHeader
@@ -55,6 +59,10 @@ instance Eq VisitorFileFilter where
 instance JavaObjectClass VisitorFileFilter where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.filter.VisitorFileFilter"
+
+instance (a ~ (VisitorInterface.VisitorInterface)) => JavaFieldOf.JFieldOf "booleanVisitorInterface" VisitorFileFilter a where
+    jfieldOf object = object.booleanVisitorInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,7 +83,6 @@ newRecord_ = do
 
 initFields_ :: VisitorFileFilter -> IO ()
 initFields_ this = do
-    jset this.booleanVisitorInterface (javaNull)
     pure ()
 
 new_1 :: VisitorInterface.VisitorInterface -> IO VisitorFileFilter
@@ -107,8 +114,8 @@ accept_overload1_super object_ a1 = (accept_overload1_impl (javaCast object_ :: 
 accept_overload1_impl :: VisitorFileFilter -> File.File -> IO (Bool)
 accept_overload1_impl this file = do
         abFile <- (FileWrapperUtil.wrapFile file)
-        let isFileAcceptable = ((javaCast (jio (VisitorInterface.visit ((jget (this).booleanVisitorInterface)) abFile)) :: Bool))
-        pure ((isFileAcceptable || (jio (File.isDirectory file))))
+        isFileAcceptable <- jpure (((javaCast (jio (VisitorInterface.visit ((jget (this).booleanVisitorInterface)) abFile)) :: Bool)))
+        jpure ((isFileAcceptable || (jio (File.isDirectory file))))
 
 
 accept_overload2 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (Bool)
@@ -119,7 +126,7 @@ accept_overload2_super object_ a1 = (accept_overload2_impl (javaCast object_ :: 
 
 accept_overload2_impl :: VisitorFileFilter -> AbFile.AbFile -> IO (Bool)
 accept_overload2_impl this file = do
-        let isFileAcceptable = ((javaCast (jio (VisitorInterface.visit ((jget (this).booleanVisitorInterface)) file)) :: Bool))
-        pure ((isFileAcceptable || (jio (AbFile.isDirectory file))))
+        isFileAcceptable <- jpure (((javaCast (jio (VisitorInterface.visit ((jget (this).booleanVisitorInterface)) file)) :: Bool)))
+        jpure ((isFileAcceptable || (jio (AbFile.isDirectory file))))
 
 

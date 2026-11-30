@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CharacterSet where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data CharacterSet = CharacterSet
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq CharacterSet where
 instance JavaObjectClass CharacterSet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.character.CharacterSet"
 
 newRecord_ :: IO CharacterSet
 newRecord_ = do
@@ -82,6 +87,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: CharacterSet))
 
 toString_impl :: CharacterSet -> IO (String)
 toString_impl this = do
-        pure ("Default Character Set: Empty Implementation")
+        jpure ("Default Character Set: Empty Implementation")
 
 

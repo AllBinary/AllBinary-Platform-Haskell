@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SaveImageComparisonWorker where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ImageComparisonResultsListener
 
+default (Int, Int64, Double)
+
 -- implements ImageComparisonResultsListener
 data SaveImageComparisonWorker = SaveImageComparisonWorker
     { header_ :: JavaHeader
@@ -65,6 +69,19 @@ instance Eq SaveImageComparisonWorker where
 instance JavaObjectClass SaveImageComparisonWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.SaveImageComparisonWorker"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SaveImageComparisonWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SaveImageComparisonWorker a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" SaveImageComparisonWorker a where
+    jfieldOf object = object.running
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "imageComparisonInfoVector" SaveImageComparisonWorker a where
+    jfieldOf object = object.imageComparisonInfoVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,7 +110,6 @@ initFields_ :: SaveImageComparisonWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.running (False)
     jset this.imageComparisonInfoVector =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     pure ()
 
@@ -143,7 +159,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: SaveImageComparis
 
 isRunning_impl :: SaveImageComparisonWorker -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -166,17 +182,17 @@ run_super object_ = (run_impl (javaCast object_ :: SaveImageComparisonWorker))
 
 run_impl :: SaveImageComparisonWorker -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (SaveImageComparisonWorker.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
             Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
-            let imageComparisonResultsEvent = (javaCast (jio (BasicArrayList.get ((jget (this).imageComparisonInfoVector)) 0)) :: ImageComparisonResultsEvent.ImageComparisonResultsEvent)
+            imageComparisonResultsEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).imageComparisonInfoVector)) 0)) :: ImageComparisonResultsEvent.ImageComparisonResultsEvent))
             imageComparisonInfo <- (ImageComparisonResultsEvent.getImageComparisonResult imageComparisonResultsEvent)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (ImageComparisonResult.toString imageComparisonInfo)) this (jget ((jget (this).commonStrings)).rUN))
-            Control.Monad.void (ComparisonImageInputOutput.save_2 ((jio (ComparisonImageInputOutput.new_))) imageComparisonInfo (jio (ImageComparisonResult.getFrameTwo imageComparisonInfo)))
+            Control.Monad.void (ComparisonImageInputOutput.save_j2 ((jio (ComparisonImageInputOutput.new_))) imageComparisonInfo (jio (ImageComparisonResult.getFrameTwo imageComparisonInfo)))
             Control.Monad.void (BasicArrayList.remove ((jget (this).imageComparisonInfoVector)) imageComparisonInfo)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).eLAPSED) ++ javaToString (jio (TimeDelayHelper.getElapsedTNT timeHelper))) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eND) this (jget ((jget (this).commonStrings)).rUN))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResolveCompleteMotionGestureListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicEventHandler -- same package or java.lang
+import qualified CompleteMotionGestureInputEvent -- same package or java.lang
 import qualified CompleteMotionGestureInputEventHandler -- org.allbinary.game.input.CompleteMotionGestureInputEventHandler
 import qualified GameKeyCompleteMotionGestureInputEvent -- org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEvent
 import qualified GameKeyFromMotionGestureEventListener -- org.allbinary.game.input.motion.action.GameKeyFromMotionGestureEventListener
@@ -41,6 +45,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified CompleteMotionGestureListenerInterface
+
+default (Int, Int64, Double)
 
 -- implements CompleteMotionGestureListenerInterface
 data ResolveCompleteMotionGestureListener = ResolveCompleteMotionGestureListener
@@ -60,6 +66,10 @@ instance Eq ResolveCompleteMotionGestureListener where
 instance JavaObjectClass ResolveCompleteMotionGestureListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.observer.ResolveCompleteMotionGestureListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ResolveCompleteMotionGestureListener a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -109,10 +119,10 @@ onMotionGestureCompleted_impl this list = do
         configuration <- (MotionGestureConfigurationFactory.getInstance)
         commandActionsList <- (MotionGestureConfiguration.getAssociateCommandActionsList configuration)
         size <- (BasicArrayList.size commandActionsList)
-        forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let association = (javaCast (jindex ((jget (commandActionsList).objectArray)) (index)) :: MotionGestureToMotionGestureActionAssociation.MotionGestureToMotionGestureActionAssociation)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
+            association <- jpure ((javaCast (jindex ((jget (commandActionsList).objectArray)) (index)) :: MotionGestureToMotionGestureActionAssociation.MotionGestureToMotionGestureActionAssociation))
             when ((jio (MotionGestureToMotionGestureActionAssociation.isMotionGestureArrayEquals association list)) == True) $ do
-                let completeMotionGestureInputEvent = (javaCast (jio (MotionGestureToMotionGestureActionAssociation.getCommandAction association)) :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent)
+                completeMotionGestureInputEvent <- jpure ((javaCast (jio (MotionGestureToMotionGestureActionAssociation.getCommandAction association)) :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent))
                 Control.Monad.void (CompleteMotionGestureInputEventHandler.fireEvent ((jio (CompleteMotionGestureInputEventHandler.getInstance))) (javaCast completeMotionGestureInputEvent))
                 throwIO JavaBreak
         pure ()

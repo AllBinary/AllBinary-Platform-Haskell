@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AnimationFrameToImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified Animation -- org.allbinary.animation.Animation
 
+default (Int, Int64, Double)
+
 data AnimationFrameToImageUtil = AnimationFrameToImageUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq AnimationFrameToImageUtil where
 instance JavaObjectClass AnimationFrameToImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.AnimationFrameToImageUtil"
 
 instance_ :: AnimationFrameToImageUtil
 {-# NOINLINE instance_ #-}
@@ -91,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (AnimationFrameToImageUtil)
 getInstance = do
-        pure (AnimationFrameToImageUtil.instance_)
+        jpure (AnimationFrameToImageUtil.instance_)
 
 
 -- throws Exception
@@ -103,14 +108,14 @@ getInstanceTranslate_super object_ a1 a2 a3 = (getInstanceTranslate_impl (javaCa
 
 getInstanceTranslate_impl :: AnimationFrameToImageUtil -> Int -> Int -> Animation.Animation -> IO (Image.Image)
 getInstanceTranslate_impl this width height animationInterface = do
-        image <- (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass AnimationFrameToImageUtil.instance_))))) ((((width * 3)) `Data.Bits.shiftR` 1)) ((((height * 3)) `Data.Bits.shiftR` 1)))
+        image <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass AnimationFrameToImageUtil.instance_))))) ((((width * 3)) `Data.Bits.shiftR` 1)) ((((height * 3)) `Data.Bits.shiftR` 1))))
         graphics <- (Image.getGraphics image)
-        let tranlateX = ((width `Data.Bits.shiftR` 2))
-        let tranlateY = ((height `Data.Bits.shiftR` 2))
+        tranlateX <- jpure (((width `Data.Bits.shiftR` 2)))
+        tranlateY <- jpure (((height `Data.Bits.shiftR` 2)))
         Control.Monad.void (Graphics.translate graphics tranlateX tranlateY)
         Control.Monad.void (Animation.paintXY animationInterface graphics 0 0)
         Control.Monad.void (Graphics.translate graphics (Prelude.negate tranlateX) (Prelude.negate tranlateY))
-        pure (image)
+        jpure (image)
 
 
 -- throws Exception
@@ -122,9 +127,9 @@ getInstanceWH_super object_ a1 a2 a3 = (getInstanceWH_impl (javaCast object_ :: 
 
 getInstanceWH_impl :: AnimationFrameToImageUtil -> Int -> Int -> Animation.Animation -> IO (Image.Image)
 getInstanceWH_impl this width height animationInterface = do
-        image <- (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass AnimationFrameToImageUtil.instance_))))) width height)
+        image <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCache.get ((jio (GameFeatureImageCacheFactory.getInstance))) (jio (Class.getName ((jio (jobjectGetClass AnimationFrameToImageUtil.instance_))))) width height))
         graphics <- (Image.getGraphics image)
         Control.Monad.void (Animation.paintXY animationInterface graphics 0 0)
-        pure (image)
+        jpure (image)
 
 

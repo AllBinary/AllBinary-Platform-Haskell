@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Email where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified EmailData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified ByteArrayOutputStream -- java.io.ByteArrayOutputStream
 import qualified PrintStream -- java.io.PrintStream
 import qualified HashMap -- java.util.HashMap
@@ -54,7 +57,11 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified EmailInterface
+
+default (Int, Int64, Double)
 
 -- implements EmailInterface
 data Email = Email
@@ -79,6 +86,25 @@ instance Eq Email where
 instance JavaObjectClass Email where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.Email"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Email a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" Email a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (MimeMessage.MimeMessage)) => JavaFieldOf.JFieldOf "msg" Email a where
+    jfieldOf object = object.msg
+
+instance (a ~ (Properties.Properties)) => JavaFieldOf.JFieldOf "properties" Email a where
+    jfieldOf object = object.properties
+
+instance (a ~ (ByteArrayOutputStream.ByteArrayOutputStream)) => JavaFieldOf.JFieldOf "bs" Email a where
+    jfieldOf object = object.bs
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDebug" Email a where
+    jfieldOf object = object.isDebug
 
 dEBUG :: String
 dEBUG = "mail.debug"
@@ -116,8 +142,8 @@ newRecord_ = do
     let this = Email header_ logUtil commonStrings msg properties bs isDebug
     jregisterLevel header_ this
     EmailInterface.registerInterface_ header_
-    jregisterMethod header_ "init" (\() -> init_impl this)
-    jregisterMethod header_ "init_8" (\() -> init_8_impl this)
+    jregisterMethod header_ "init_Method" (\() -> init_Method_j7_impl this)
+    jregisterMethod header_ "init_Method_8" (\() -> init_Method_j8_impl this)
     jregisterMethod header_ "getMimeMessage" (\() -> getMimeMessage_impl this)
     jregisterMethod header_ "getDebugInfo" (\() -> getDebugInfo_impl this)
     jregisterMethod header_ "log" (\() -> log_impl this)
@@ -130,10 +156,6 @@ initFields_ :: Email -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.msg (javaNull)
-    jset this.properties (javaNull)
-    jset this.bs (javaNull)
-    jset this.isDebug (False)
     pure ()
 
 new_7 :: String -> String -> String -> String -> String -> String -> String -> IO Email
@@ -146,7 +168,7 @@ init_7 :: Email -> String -> String -> String -> String -> String -> String -> S
 init_7 this from to subject server textBody htmlAttachment contentBase = do
         initFields_ this
         jset (this).isDebug (False)
-        Control.Monad.void (Email.init this from to subject server textBody htmlAttachment contentBase)
+        Control.Monad.void (Email.init_Method_j7 this from to subject server textBody htmlAttachment contentBase)
         pure ()
 
 new_8 :: String -> String -> String -> String -> String -> String -> String -> Bool -> IO Email
@@ -159,27 +181,27 @@ init_8 :: Email -> String -> String -> String -> String -> String -> String -> S
 init_8 this from to subject server textBody htmlAttachment contentBase isDebug = do
         initFields_ this
         jset (this).isDebug (isDebug)
-        Control.Monad.void (Email.init this from to subject server textBody htmlAttachment contentBase)
+        Control.Monad.void (Email.init_Method_j7 this from to subject server textBody htmlAttachment contentBase)
         pure ()
 
 
 -- throws Exception
-init :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> String -> String -> String -> IO (())
-init object_ a1 a2 a3 a4 a5 a6 a7 = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: Email))) () a1 a2 a3 a4 a5 a6 a7
+init_Method_j7 :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> String -> String -> String -> IO (())
+init_Method_j7 object_ a1 a2 a3 a4 a5 a6 a7 = jmethod object_ "init_Method" (\() -> (init_Method_j7_impl (javaCast object_ :: Email))) () a1 a2 a3 a4 a5 a6 a7
 
-init_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> String -> String -> String -> IO (())
-init_super object_ a1 a2 a3 a4 a5 a6 a7 = (init_impl (javaCast object_ :: Email)) a1 a2 a3 a4 a5 a6 a7
+init_Method_j7_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> String -> String -> String -> IO (())
+init_Method_j7_super object_ a1 a2 a3 a4 a5 a6 a7 = (init_Method_j7_impl (javaCast object_ :: Email)) a1 a2 a3 a4 a5 a6 a7
 
-init_impl :: Email -> String -> String -> String -> String -> String -> String -> String -> IO (())
-init_impl this from to subject server textBody htmlAttachment contentBase = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+init_Method_j7_impl :: Email -> String -> String -> String -> String -> String -> String -> String -> IO (())
+init_Method_j7_impl this from to subject server textBody htmlAttachment contentBase = do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "emailConstructor" e)
             javaThrow (e)
             ) $ do
             stringValidationUtil <- (StringValidationUtil.getInstance)
-            let mimeBodyParts = (jnewArray ((if (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil htmlAttachment))) then 2 else 1)) javaNull)
+            mimeBodyParts <- jpure ((jnewArray ((if (Prelude.not (jio (StringValidationUtil.isEmpty stringValidationUtil htmlAttachment))) then 2 else 1)) javaNull))
             assignedValue <- (MimeBodyPart.new_)
             jsetIndex mimeBodyParts (0) (assignedValue)
             Control.Monad.void (MimeBodyPart.setText ((jindex mimeBodyParts (0))) textBody)
@@ -190,30 +212,30 @@ init_impl this from to subject server textBody htmlAttachment contentBase = do
                     Control.Monad.void (InternetHeaders.addHeader internetHeaders "Content-Base" contentBase)
                 assignedValue <- (MimeBodyPart.new_2 internetHeaders (jgetBytes htmlAttachment))
                 jsetIndex mimeBodyParts (1) (assignedValue)
-            Control.Monad.void (Email.init_8 this server (javaCast javaNull :: Authenticator.Authenticator) (jarrayFromList [(jio (InternetAddress.new_1 from))]) (jarrayFromList [(jio (InternetAddress.new_1 to))]) (javaCast javaNull :: JavaArray (InternetAddress.InternetAddress)) (javaCast javaNull :: JavaArray (InternetAddress.InternetAddress)) subject mimeBodyParts)
+            Control.Monad.void (Email.init_Method_j8 this server (javaNull :: Authenticator.Authenticator) (jarrayFromList [(jio (InternetAddress.new_1 from))]) (jarrayFromList [(jio (InternetAddress.new_1 to))]) (javaNull :: JavaArray (InternetAddress.InternetAddress)) (javaNull :: JavaArray (InternetAddress.InternetAddress)) subject mimeBodyParts)
         pure ()
 
 
 -- throws MessagingException
-init_8 :: (JavaObjectClass this_) => this_ -> String -> Authenticator.Authenticator -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> String -> JavaArray (MimeBodyPart.MimeBodyPart) -> IO (())
-init_8 object_ a1 a2 a3 a4 a5 a6 a7 a8 = jmethod object_ "init_8" (\() -> (init_8_impl (javaCast object_ :: Email))) () a1 a2 a3 a4 a5 a6 a7 a8
+init_Method_j8 :: (JavaObjectClass this_) => this_ -> String -> Authenticator.Authenticator -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> String -> JavaArray (MimeBodyPart.MimeBodyPart) -> IO (())
+init_Method_j8 object_ a1 a2 a3 a4 a5 a6 a7 a8 = jmethod object_ "init_Method_8" (\() -> (init_Method_j8_impl (javaCast object_ :: Email))) () a1 a2 a3 a4 a5 a6 a7 a8
 
-init_8_super :: (JavaObjectClass this_) => this_ -> String -> Authenticator.Authenticator -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> String -> JavaArray (MimeBodyPart.MimeBodyPart) -> IO (())
-init_8_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (init_8_impl (javaCast object_ :: Email)) a1 a2 a3 a4 a5 a6 a7 a8
+init_Method_j8_super :: (JavaObjectClass this_) => this_ -> String -> Authenticator.Authenticator -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> String -> JavaArray (MimeBodyPart.MimeBodyPart) -> IO (())
+init_Method_j8_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (init_Method_j8_impl (javaCast object_ :: Email)) a1 a2 a3 a4 a5 a6 a7 a8
 
-init_8_impl :: Email -> String -> Authenticator.Authenticator -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> String -> JavaArray (MimeBodyPart.MimeBodyPart) -> IO (())
-init_8_impl this server authenticator addresses_from addresses_to addresses_cc addresses_bcc subject mimeBodyParts = do
+init_Method_j8_impl :: Email -> String -> Authenticator.Authenticator -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> JavaArray (InternetAddress.InternetAddress) -> String -> JavaArray (MimeBodyPart.MimeBodyPart) -> IO (())
+init_Method_j8_impl this server authenticator addresses_from addresses_to addresses_cc addresses_bcc subject mimeBodyParts = do
         assignedValue <- (Properties.new_)
         jset (this).properties (assignedValue)
         Control.Monad.void (Properties.put ((jget (this).properties)) (Email.sMTP_HOST) server)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Continuing on Exception: Unable to get HostName" this "init()" e)
             Control.Monad.void (Properties.put ((jget (this).properties)) (Email.sMTP_LOCAL_HOST) "FakeHostName")
             ) $ do
-            let hostName = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+            hostName <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) hostName)) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Unable to get HostName so using fake" this "init()")
                 Control.Monad.void (Properties.put ((jget (this).properties)) (Email.sMTP_LOCAL_HOST) "FakeHostName")
         when (jget (this).isDebug) $ do
@@ -238,6 +260,14 @@ init_8_impl this server authenticator addresses_from addresses_to addresses_cc a
         Control.Monad.void (MimeMessage.setContent ((jget (this).msg)) mimeMultipart)
         pure ()
 
+-- The Java overloads of init_Method by their parameter count
+class JArity_Email_init_Method f_ where
+    init_Method :: f_
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (String), a3 ~ (String), a4 ~ (String), a5 ~ (String), a6 ~ (String), a7 ~ (String), r_ ~ (())) => JArity_Email_init_Method (this_ -> a1 -> a2 -> a3 -> a4 -> a5 -> a6 -> a7 -> IO r_) where
+    init_Method = init_Method_j7
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (Authenticator.Authenticator), a3 ~ (JavaArray (InternetAddress.InternetAddress)), a4 ~ (JavaArray (InternetAddress.InternetAddress)), a5 ~ (JavaArray (InternetAddress.InternetAddress)), a6 ~ (JavaArray (InternetAddress.InternetAddress)), a7 ~ (String), a8 ~ (JavaArray (MimeBodyPart.MimeBodyPart)), r_ ~ (())) => JArity_Email_init_Method (this_ -> a1 -> a2 -> a3 -> a4 -> a5 -> a6 -> a7 -> a8 -> IO r_) where
+    init_Method = init_Method_j8
+
 
 getMimeMessage :: (JavaObjectClass this_) => this_ -> IO (MimeMessage.MimeMessage)
 getMimeMessage object_ = jmethod object_ "getMimeMessage" (\() -> (getMimeMessage_impl (javaCast object_ :: Email))) ()
@@ -247,7 +277,7 @@ getMimeMessage_super object_ = (getMimeMessage_impl (javaCast object_ :: Email))
 
 getMimeMessage_impl :: Email -> IO (MimeMessage.MimeMessage)
 getMimeMessage_impl this = do
-        pure ((jget (this).msg))
+        jpure ((jget (this).msg))
 
 
 getDebugInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -260,7 +290,7 @@ getDebugInfo_impl :: Email -> IO (String)
 getDebugInfo_impl this = do
     javaCatchReturn $ do
         if (jget (this).isDebug) then do
-            javaReturn (("More Logging Before This To Standard Out: " ++ javaToString (jio (jnewString (jio (ByteArrayOutputStream.toString ((jget (this).bs))))))))
+            javaReturn (("More Logging Before This To Standard Out: " ++ (jio (jnewString (jio (ByteArrayOutputStream.toString ((jget (this).bs))))))))
         else do
             javaReturn ("Debugging Is Off")
 
@@ -274,7 +304,7 @@ log_super object_ = (log_impl (javaCast object_ :: Email))
 
 log_impl :: Email -> IO (String)
 log_impl this = do
-        pure (("\nHashMap: " ++ (jio (HashMap.toString ((jio (Email.toHashMap this)))))))
+        jpure (("\nHashMap: " ++ (jio (HashMap.toString ((jio (Email.toHashMap this)))))))
 
 
 -- throws Exception
@@ -286,8 +316,9 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: Email))
 
 toHashMap_impl :: Email -> IO (HashMap.HashMap)
 toHashMap_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "toHashMap()" e)
             javaThrow (e)
             ) $ do
@@ -313,12 +344,12 @@ toHashMap_impl this = do
                 forM_ [0 .. (jlength (jget addresses)) - 1] $ \index -> javaIteration (pure ()) $ do
                     Control.Monad.void (HashMap.put hashMap (EmailData.bCC) (jio (Address.toString ((jindex ((jget addresses)) (index))))))
             Control.Monad.void (HashMap.put hashMap (EmailData.sUBJECT) (jio (MimeMessage.getSubject ((jget (this).msg)))))
-            let mimeMultipart = (javaCast (jio (MimeMessage.getContent ((jget this.msg)))) :: MimeMultipart.MimeMultipart)
+            mimeMultipart <- jpure ((javaCast (jio (MimeMessage.getContent ((jget this.msg)))) :: MimeMultipart.MimeMultipart))
             when (mimeMultipart /= javaNull) $ do
                 forM_ [0 .. (jio (MimeMultipart.getCount mimeMultipart)) - 1] $ \index -> javaIteration (pure ()) $ do
-                    let content = (javaCast (jio (MimeMultipart.getContent ((jio (MimeMultipart.getBodyPart mimeMultipart index))))) :: String)
+                    content <- jpure ((javaCast (jio (MimeMultipart.getContent ((jio (MimeMultipart.getBodyPart mimeMultipart index))))) :: String))
                     Control.Monad.void (HashMap.put hashMap (EmailData.cONTENT) content)
-            pure (hashMap)
+            javaReturn (hashMap)
 
 
 -- throws Exception
@@ -330,8 +361,8 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: Email)) a1
 
 toXmlNode_impl :: Email -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        node <- (ModDomHelper.createNameValueNodes_3 document (EmailData.nAME) (jio (Email.toHashMap this)))
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (EmailData.nAME) (jio (Email.toHashMap this))))
+        jpure (node)
 
 
 -- throws Exception

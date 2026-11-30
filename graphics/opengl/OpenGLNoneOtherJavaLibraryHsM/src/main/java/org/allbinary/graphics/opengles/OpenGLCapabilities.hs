@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OpenGLCapabilities where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data OpenGLCapabilities = OpenGLCapabilities
     { header_ :: JavaHeader
@@ -62,6 +66,43 @@ instance Eq OpenGLCapabilities where
 instance JavaObjectClass OpenGLCapabilities where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLCapabilities"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "cUSTOM_GL_SURFACE_VIEW" OpenGLCapabilities a where
+    jfieldOf object = object.cUSTOM_GL_SURFACE_VIEW
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_1_0" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_1_0
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_1_1" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_1_1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_2_0" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_2_0
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_3_0" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_3_0
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_3_1" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_3_1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_3_2" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_3_2
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION_HIGHER_THAN_EXISTS" OpenGLCapabilities a where
+    jfieldOf object = object.vERSION_HIGHER_THAN_EXISTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glVersion" OpenGLCapabilities a where
+    jfieldOf object = object.glVersion
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "shaderVersion" OpenGLCapabilities a where
+    jfieldOf object = object.shaderVersion
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "glInstanceVersion" OpenGLCapabilities a where
+    jfieldOf object = object.glInstanceVersion
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxTextureSize" OpenGLCapabilities a where
+    jfieldOf object = object.maxTextureSize
 
 instance_ :: OpenGLCapabilities
 {-# NOINLINE instance_ #-}
@@ -117,7 +158,7 @@ initFields_ this = do
 
 getInstance :: IO (OpenGLCapabilities)
 getInstance = do
-        pure (OpenGLCapabilities.instance_)
+        jpure (OpenGLCapabilities.instance_)
 
 new_ :: IO OpenGLCapabilities
 new_ = do
@@ -140,7 +181,7 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: OpenGLCap
 
 isInitialized_impl :: OpenGLCapabilities -> IO (Bool)
 isInitialized_impl this = do
-        pure (True)
+        jpure (True)
 
 
 initCapabilities :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())
@@ -163,7 +204,7 @@ isGlExtensionDrawTexture_super object_ = (isGlExtensionDrawTexture_impl (javaCas
 
 isGlExtensionDrawTexture_impl :: OpenGLCapabilities -> IO (Bool)
 isGlExtensionDrawTexture_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getGlVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -174,7 +215,7 @@ getGlVersion_super object_ = (getGlVersion_impl (javaCast object_ :: OpenGLCapab
 
 getGlVersion_impl :: OpenGLCapabilities -> IO (String)
 getGlVersion_impl this = do
-        pure ((jget (this).glVersion))
+        jpure ((jget (this).glVersion))
 
 
 isVertexBufferObjectSupport :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -185,7 +226,7 @@ isVertexBufferObjectSupport_super object_ = (isVertexBufferObjectSupport_impl (j
 
 isVertexBufferObjectSupport_impl :: OpenGLCapabilities -> IO (Bool)
 isVertexBufferObjectSupport_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isTextureSizeValid :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -196,6 +237,6 @@ isTextureSizeValid_super object_ a1 = (isTextureSizeValid_impl (javaCast object_
 
 isTextureSizeValid_impl :: OpenGLCapabilities -> Int -> IO (Bool)
 isTextureSizeValid_impl this widthAndHeight = do
-        pure (True)
+        jpure (True)
 
 

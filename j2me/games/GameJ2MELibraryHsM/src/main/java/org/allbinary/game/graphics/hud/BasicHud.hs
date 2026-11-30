@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicHud where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -52,6 +54,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data BasicHud = BasicHud
@@ -89,6 +93,64 @@ instance Eq BasicHud where
 instance JavaObjectClass BasicHud where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.graphics.hud.BasicHud"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicHud a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicHud a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CanvasStrings.CanvasStrings)) => JavaFieldOf.JFieldOf "canvasStrings" BasicHud a where
+    jfieldOf object = object.canvasStrings
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" BasicHud a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfo" BasicHud a where
+    jfieldOf object = object.displayInfo
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" BasicHud a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" BasicHud a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "location" BasicHud a where
+    jfieldOf object = object.location
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "direction" BasicHud a where
+    jfieldOf object = object.direction
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bufferZone" BasicHud a where
+    jfieldOf object = object.bufferZone
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bufferZoneY" BasicHud a where
+    jfieldOf object = object.bufferZoneY
+
+instance (a ~ (HudGraphicsPosition.HudGraphicsPosition)) => JavaFieldOf.JFieldOf "hudGraphicsPosition" BasicHud a where
+    jfieldOf object = object.hudGraphicsPosition
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "x" BasicHud a where
+    jfieldOf object = object.x
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" BasicHud a where
+    jfieldOf object = object.y
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" BasicHud a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "color" BasicHud a where
+    jfieldOf object = object.color
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "updateMaxWidth" BasicHud a where
+    jfieldOf object = object.updateMaxWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "updateMaxHeight" BasicHud a where
+    jfieldOf object = object.updateMaxHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offsetY" BasicHud a where
+    jfieldOf object = object.offsetY
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -157,18 +219,8 @@ initFields_ this = do
     jset this.displayInfo =<< (DisplayInfoSingleton.getInstance)
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
-    jset this.location (0)
-    jset this.direction (0)
-    jset this.bufferZone (0)
-    jset this.bufferZoneY (0)
     jset this.hudGraphicsPosition (HudGraphicsPosition.nULL_HUD_GRAPHICS_POSITION)
-    jset this.x (0)
-    jset this.y (0)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).bLACK))
-    jset this.color (0)
-    jset this.updateMaxWidth (0)
-    jset this.updateMaxHeight (0)
-    jset this.offsetY (0)
     pure ()
 
 new_4 :: Int -> Int -> Int -> BasicColor.BasicColor -> IO BasicHud
@@ -198,7 +250,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 
 updateMeasurement_impl :: BasicHud -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget ((jget (this).canvasStrings)).oN_DISPLAY_CHANGE_EVENT) e)
             ) $ do
@@ -220,7 +272,7 @@ getLocation_super object_ = (getLocation_impl (javaCast object_ :: BasicHud))
 
 getLocation_impl :: BasicHud -> IO (Int)
 getLocation_impl this = do
-        pure ((jget (this).location))
+        jpure ((jget (this).location))
 
 
 getDirection :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -231,7 +283,7 @@ getDirection_super object_ = (getDirection_impl (javaCast object_ :: BasicHud))
 
 getDirection_impl :: BasicHud -> IO (Int)
 getDirection_impl this = do
-        pure ((jget (this).direction))
+        jpure ((jget (this).direction))
 
 
 -- throws Exception
@@ -243,9 +295,9 @@ getHudGraphicsPositionWH_super object_ a1 a2 a3 a4 = (getHudGraphicsPositionWH_i
 
 getHudGraphicsPositionWH_impl :: BasicHud -> Int -> Int -> Int -> Int -> IO (HudGraphicsPosition.HudGraphicsPosition)
 getHudGraphicsPositionWH_impl this width height maxWidth maxHeight = do
-        x <- newIORef (0 :: Int)
-        y <- newIORef (0 :: Int)
-        anchor <- newIORef (0 :: Int)
+        x <- newIORef =<< jpure (0 :: Int)
+        y <- newIORef =<< jpure (0 :: Int)
+        anchor <- newIORef =<< jpure (0 :: Int)
         basicHudFactory <- (BasicHudFactory.getInstance)
         if ((jget (basicHudFactory).bOTTOMLEFT) == (jio (BasicHud.getLocation this))) then do
             jset x (((jget (this).bufferZone) + 2))
@@ -321,7 +373,7 @@ getBufferZone_super object_ = (getBufferZone_impl (javaCast object_ :: BasicHud)
 
 getBufferZone_impl :: BasicHud -> IO (Int)
 getBufferZone_impl this = do
-        pure ((jget (this).bufferZone))
+        jpure ((jget (this).bufferZone))
 
 
 setBufferZone :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -372,7 +424,7 @@ getHudGraphicsPosition_super object_ = (getHudGraphicsPosition_impl (javaCast ob
 
 getHudGraphicsPosition_impl :: BasicHud -> IO (HudGraphicsPosition.HudGraphicsPosition)
 getHudGraphicsPosition_impl this = do
-        pure ((jget (this).hudGraphicsPosition))
+        jpure ((jget (this).hudGraphicsPosition))
 
 
 getColor :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -383,7 +435,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: BasicHud))
 
 getColor_impl :: BasicHud -> IO (Int)
 getColor_impl this = do
-        pure ((jget (this).color))
+        jpure ((jget (this).color))
 
 
 getX :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -394,7 +446,7 @@ getX_super object_ = (getX_impl (javaCast object_ :: BasicHud))
 
 getX_impl :: BasicHud -> IO (Int)
 getX_impl this = do
-        pure ((jget (this).x))
+        jpure ((jget (this).x))
 
 
 setX :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -429,7 +481,7 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: BasicHu
 
 getBasicColorP_impl :: BasicHud -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 
 setY :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -452,7 +504,7 @@ getY_super object_ = (getY_impl (javaCast object_ :: BasicHud))
 
 getY_impl :: BasicHud -> IO (Int)
 getY_impl this = do
-        pure ((jget (this).y))
+        jpure ((jget (this).y))
 
 
 paintSSO :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> String -> String -> Int -> IO (())
@@ -542,7 +594,7 @@ paintString_impl :: BasicHud -> Graphics.Graphics -> String -> IO (())
 paintString_impl this graphics string = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
         Control.Monad.void (BasicColorSetUtil.setBasicColorP ((jget (this).basicSetColorUtil)) graphics (jio (BasicHud.getBasicColorP this)))
-        let y = ((jio (BasicHud.getY this)) + (jget (this).offsetY))
+        y <- jpure (((jio (BasicHud.getY this)) + (jget (this).offsetY)))
         Control.Monad.void (Graphics.drawString graphics string (jget (this).x) y (jio (HudGraphicsPosition.getAnchor ((jget (this).hudGraphicsPosition)))))
         pure ()
 

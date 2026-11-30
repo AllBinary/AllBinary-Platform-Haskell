@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CanvasDrawLineString where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFontInterface
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data CanvasDrawLineString = CanvasDrawLineString
@@ -60,6 +64,22 @@ instance Eq CanvasDrawLineString where
 instance JavaObjectClass CanvasDrawLineString where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.draw.CanvasDrawLineString"
+
+instance (a ~ (DrawStringUtil.DrawStringUtil)) => JavaFieldOf.JFieldOf "drawStringUtil" CanvasDrawLineString a where
+    jfieldOf object = object.drawStringUtil
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" CanvasDrawLineString a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "x" CanvasDrawLineString a where
+    jfieldOf object = object.x
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" CanvasDrawLineString a where
+    jfieldOf object = object.y
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeight" CanvasDrawLineString a where
+    jfieldOf object = object.fontHeight
 
 nULL_CANVAS_DRAW_LINE_STRING :: CanvasDrawLineString
 {-# NOINLINE nULL_CANVAS_DRAW_LINE_STRING #-}
@@ -90,8 +110,6 @@ initFields_ :: CanvasDrawLineString -> IO ()
 initFields_ this = do
     jset this.drawStringUtil =<< (DrawStringUtil.getInstance)
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
-    jset this.x (0)
-    jset this.y (0)
     jset this.fontHeight (0)
     pure ()
 

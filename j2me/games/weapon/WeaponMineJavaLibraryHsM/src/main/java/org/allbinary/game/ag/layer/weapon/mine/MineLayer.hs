@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.weapon.mine
 module MineLayer (module MineLayer, module SimpleWeaponLayer) where
 
-import SimpleWeaponLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initXYZ, initXYZ_super, initXYZ_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, nAME, viewPositionEventHandler)
+import SimpleWeaponLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initXYZ, initXYZ_super, initXYZ_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, nAME, viewPositionEventHandler)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,7 @@ import qualified CollidableDestroyableDamageableLayer -- same package or java.la
 import qualified CollidableCompositeLayer -- same package or java.lang
 import qualified AllBinaryGameLayer -- same package or java.lang
 import qualified Layer -- same package or java.lang
+import qualified BasicGameResources -- same package or java.lang
 import qualified DropWeaponSound -- org.allbinary.ag.weapon.media.audio.DropWeaponSound
 import qualified FeaturedAnimationInterfaceFactoryInterfaceFactory -- org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory
 import qualified SimpleWeaponLayer -- org.allbinary.game.layer.weapon.SimpleWeaponLayer
@@ -52,6 +55,8 @@ import qualified SecondaryPlayerQueueFactory -- org.allbinary.media.audio.Second
 import qualified NoMovementFactory -- org.allbinary.physics.movement.NoMovementFactory
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified ViewPositionEventHandler -- org.allbinary.view.event.ViewPositionEventHandler
+
+default (Int, Int64, Double)
 
 data MineLayer = MineLayer
     { header_ :: JavaHeader
@@ -71,6 +76,13 @@ instance Eq MineLayer where
 instance JavaObjectClass MineLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.weapon.mine.MineLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SimpleWeaponLayer.SimpleWeaponLayer) a => JavaFieldOf.JFieldOf n MineLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ViewPositionEventHandler.ViewPositionEventHandler)) => JavaFieldOf.JFieldOf "viewPositionEventHandler" MineLayer a where
+    jfieldOf object = object.viewPositionEventHandler
 
 nAME :: String
 nAME = "MineLayer"
@@ -101,7 +113,7 @@ new_1 viewPosition = do
 
 init_1 :: MineLayer -> ViewPositionBase.ViewPositionBase -> IO ()
 init_1 this viewPosition = do
-        SimpleWeaponLayer.init_8 this.base (MineLayer.nAME) (RemoteInfo.rEMOTE_INFO) (Prelude.negate 1) (jio (NoMovementFactory.getMovmentInstance ((jio (NoMovementFactory.getInstance))))) (jio (AnimationInterfaceFactoryInterface.getInstance ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget ((jio (MineWeaponResources.getInstance))).base.rESOURCE)))) 0)) (jio (SimpleWeaponLayer.createDestroyed)) (jio (Rectangle.new_3 (jget ((jio (PointFactory.getInstance))).zERO_ZERO) 10 10)) (viewPosition)
+        SimpleWeaponLayer.init_8 this.base (MineLayer.nAME) (RemoteInfo.rEMOTE_INFO) (Prelude.negate 1) (jio (NoMovementFactory.getMovmentInstance ((jio (NoMovementFactory.getInstance))))) (jio (AnimationInterfaceFactoryInterface.getInstance ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget (javaCast ((jio (MineWeaponResources.getInstance))) :: BasicGameResources.BasicGameResources).rESOURCE)))) 0)) (jio (SimpleWeaponLayer.createDestroyed)) (jio (Rectangle.new_3 (jget ((jio (PointFactory.getInstance))).zERO_ZERO) 10 10)) (viewPosition)
         initFields_ this
         pure () -- super(...) is in the record above
         pure ()
@@ -129,7 +141,7 @@ damage_super object_ a1 a2 = (damage_impl (javaCast object_ :: MineLayer)) a1 a2
 
 damage_impl :: MineLayer -> Int -> Int -> IO (())
 damage_impl this damage damageType = do
-        jset (this).base.base.totalDamage (((jio (SimpleWeaponLayer.getInitDamage this)) + 1))
+        jset (JavaFieldOf.jfieldOf @"totalDamage" (this)) (((jio (SimpleWeaponLayer.getInitDamage this)) + 1))
         pure ()
 
 

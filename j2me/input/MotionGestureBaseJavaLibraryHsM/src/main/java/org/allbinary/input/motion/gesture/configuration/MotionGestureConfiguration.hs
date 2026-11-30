@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionGestureConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified MotionGestureToMotionGestureActionAssociation -- org.allbinary.
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data MotionGestureConfiguration = MotionGestureConfiguration
     { header_ :: JavaHeader
@@ -63,6 +67,31 @@ instance Eq MotionGestureConfiguration where
 instance JavaObjectClass MotionGestureConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.configuration.MotionGestureConfiguration"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "diagonalMotionGestureAllowed" MotionGestureConfiguration a where
+    jfieldOf object = object.diagonalMotionGestureAllowed
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "diagonalTolerance" MotionGestureConfiguration a where
+    jfieldOf object = object.diagonalTolerance
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minimumMotionGesture" MotionGestureConfiguration a where
+    jfieldOf object = object.minimumMotionGesture
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "button" MotionGestureConfiguration a where
+    jfieldOf object = object.button
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "color" MotionGestureConfiguration a where
+    jfieldOf object = object.color
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "executingActions" MotionGestureConfiguration a where
+    jfieldOf object = object.executingActions
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mouseButtonMask" MotionGestureConfiguration a where
+    jfieldOf object = object.mouseButtonMask
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "activeCommands" MotionGestureConfiguration a where
+    jfieldOf object = object.activeCommands
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -159,7 +188,7 @@ getAssociateCommandActionsList_super object_ = (getAssociateCommandActionsList_i
 
 getAssociateCommandActionsList_impl :: MotionGestureConfiguration -> IO (BasicArrayList.BasicArrayList)
 getAssociateCommandActionsList_impl this = do
-        pure ((jget (this).activeCommands))
+        jpure ((jget (this).activeCommands))
 
 
 isDiagonalMotionGestureAllowed :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -170,7 +199,7 @@ isDiagonalMotionGestureAllowed_super object_ = (isDiagonalMotionGestureAllowed_i
 
 isDiagonalMotionGestureAllowed_impl :: MotionGestureConfiguration -> IO (Bool)
 isDiagonalMotionGestureAllowed_impl this = do
-        pure ((jget (this).diagonalMotionGestureAllowed))
+        jpure ((jget (this).diagonalMotionGestureAllowed))
 
 
 isExecutingActionsAllowed :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -181,7 +210,7 @@ isExecutingActionsAllowed_super object_ = (isExecutingActionsAllowed_impl (javaC
 
 isExecutingActionsAllowed_impl :: MotionGestureConfiguration -> IO (Bool)
 isExecutingActionsAllowed_impl this = do
-        pure ((jget (this).executingActions))
+        jpure ((jget (this).executingActions))
 
 
 setExecutingActionsAllowed :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -216,7 +245,7 @@ getDiagonalTolerance_super object_ = (getDiagonalTolerance_impl (javaCast object
 
 getDiagonalTolerance_impl :: MotionGestureConfiguration -> IO (Int)
 getDiagonalTolerance_impl this = do
-        pure ((jget (this).diagonalTolerance))
+        jpure ((jget (this).diagonalTolerance))
 
 
 setDiagonalTolerance :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -239,7 +268,7 @@ getMinimumMotionGesture_super object_ = (getMinimumMotionGesture_impl (javaCast 
 
 getMinimumMotionGesture_impl :: MotionGestureConfiguration -> IO (Int)
 getMinimumMotionGesture_impl this = do
-        pure ((jget (this).minimumMotionGesture))
+        jpure ((jget (this).minimumMotionGesture))
 
 
 setMinimumMotionGesture :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -262,7 +291,7 @@ getButton_super object_ = (getButton_impl (javaCast object_ :: MotionGestureConf
 
 getButton_impl :: MotionGestureConfiguration -> IO (String)
 getButton_impl this = do
-        pure ((jget (this).button))
+        jpure ((jget (this).button))
 
 
 setButton :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -285,7 +314,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: MotionGestureConfig
 
 getColor_impl :: MotionGestureConfiguration -> IO (BasicColor.BasicColor)
 getColor_impl this = do
-        pure ((jget (this).color))
+        jpure ((jget (this).color))
 
 
 setColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -308,7 +337,7 @@ getMouseButtonMask_super object_ = (getMouseButtonMask_impl (javaCast object_ ::
 
 getMouseButtonMask_impl :: MotionGestureConfiguration -> IO (Int)
 getMouseButtonMask_impl this = do
-        pure ((jget (this).mouseButtonMask))
+        jpure ((jget (this).mouseButtonMask))
 
 
 setMouseButtonMask :: (JavaObjectClass this_) => this_ -> Int -> IO (())

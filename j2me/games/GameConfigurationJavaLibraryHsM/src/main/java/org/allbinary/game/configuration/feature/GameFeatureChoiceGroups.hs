@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameFeatureChoiceGroups where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data GameFeatureChoiceGroups = GameFeatureChoiceGroups
     { header_ :: JavaHeader
     , hashtable :: IORef (ABHashtable.ABHashtable)
@@ -53,6 +57,10 @@ instance Eq GameFeatureChoiceGroups where
 instance JavaObjectClass GameFeatureChoiceGroups where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GameFeatureChoiceGroups"
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" GameFeatureChoiceGroups a where
+    jfieldOf object = object.hashtable
 
 gameFeatureChoiceGroupsExclusive :: IORef (GameFeatureChoiceGroups)
 {-# NOINLINE gameFeatureChoiceGroupsExclusive #-}
@@ -98,12 +106,12 @@ init_ this = do
 
 getExclusiveInstance :: IO (GameFeatureChoiceGroups)
 getExclusiveInstance = do
-        pure ((jget GameFeatureChoiceGroups.gameFeatureChoiceGroupsExclusive))
+        jpure ((jget GameFeatureChoiceGroups.gameFeatureChoiceGroupsExclusive))
 
 
 getMultipleInstance :: IO (GameFeatureChoiceGroups)
 getMultipleInstance = do
-        pure ((jget GameFeatureChoiceGroups.gameFeatureChoiceGroupsMultiple))
+        jpure ((jget GameFeatureChoiceGroups.gameFeatureChoiceGroupsMultiple))
 
 
 get :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -114,7 +122,7 @@ get_super object_ = (get_impl (javaCast object_ :: GameFeatureChoiceGroups))
 
 get_impl :: GameFeatureChoiceGroups -> IO (ABHashtable.ABHashtable)
 get_impl this = do
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 
 add :: (JavaObjectClass this_) => this_ -> String -> BasicArrayList.BasicArrayList -> IO (())

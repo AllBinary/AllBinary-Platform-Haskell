@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CountedPickedUpLayerInterfaceFactoryPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data CountedPickedUpLayerInterfaceFactoryPool = CountedPickedUpLayerInterfaceFactoryPool
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq CountedPickedUpLayerInterfaceFactoryPool where
 instance JavaObjectClass CountedPickedUpLayerInterfaceFactoryPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactoryPool"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" CountedPickedUpLayerInterfaceFactoryPool a where
+    jfieldOf object = object.list
 
 sINGLETON :: IORef (CountedPickedUpLayerInterfaceFactoryPool)
 {-# NOINLINE sINGLETON #-}
@@ -73,7 +81,6 @@ newRecord_ = do
 
 initFields_ :: CountedPickedUpLayerInterfaceFactoryPool -> IO ()
 initFields_ this = do
-    jset this.list (javaNull)
     pure ()
 
 new_ :: IO CountedPickedUpLayerInterfaceFactoryPool
@@ -98,12 +105,12 @@ getList_super object_ = (getList_impl (javaCast object_ :: CountedPickedUpLayerI
 
 getList_impl :: CountedPickedUpLayerInterfaceFactoryPool -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 
 getInstance :: IO (CountedPickedUpLayerInterfaceFactoryPool)
 getInstance = do
-        pure ((jget CountedPickedUpLayerInterfaceFactoryPool.sINGLETON))
+        jpure ((jget CountedPickedUpLayerInterfaceFactoryPool.sINGLETON))
 
 
 init :: IO (())

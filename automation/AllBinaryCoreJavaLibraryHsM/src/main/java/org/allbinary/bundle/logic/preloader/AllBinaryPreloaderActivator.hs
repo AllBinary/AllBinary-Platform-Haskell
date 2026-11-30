@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryPreloaderActivator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements BundleActivator
 data AllBinaryPreloaderActivator = AllBinaryPreloaderActivator
     { header_ :: JavaHeader
@@ -61,6 +65,13 @@ instance Eq AllBinaryPreloaderActivator where
 instance JavaObjectClass AllBinaryPreloaderActivator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.bundle.logic.preloader.AllBinaryPreloaderActivator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AllBinaryPreloaderActivator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AllBinaryPreloaderActivator a where
+    jfieldOf object = object.commonStrings
 
 context :: IORef (BundleContext.BundleContext)
 {-# NOINLINE context #-}
@@ -109,7 +120,7 @@ init_ this = do
 
 getBundleContext :: IO (BundleContext.BundleContext)
 getBundleContext = do
-        pure ((jget AllBinaryPreloaderActivator.context))
+        jpure ((jget AllBinaryPreloaderActivator.context))
 
 
 -- throws Exception
@@ -121,7 +132,7 @@ start_super object_ a1 = (start_impl (javaCast object_ :: AllBinaryPreloaderActi
 
 start_impl :: AllBinaryPreloaderActivator -> BundleContext.BundleContext -> IO (())
 start_impl this context = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "start" e)
             javaThrow (e)
             ) $ do

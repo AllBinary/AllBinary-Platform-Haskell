@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShaderInitializer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Shader -- same package or java.lang
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ShaderInitializer = ShaderInitializer
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -52,6 +56,10 @@ instance Eq ShaderInitializer where
 instance JavaObjectClass ShaderInitializer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.ShaderInitializer"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ShaderInitializer a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: ShaderInitializer
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (ShaderInitializer)
 getInstance = do
-        pure (ShaderInitializer.instance_)
+        jpure (ShaderInitializer.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> JavaArray (Shader.Shader) -> JavaArray (String) -> IO (Int)
@@ -101,6 +109,6 @@ init_super object_ a1 a2 a3 = (init_impl (javaCast object_ :: ShaderInitializer)
 
 init_impl :: ShaderInitializer -> GL10.GL10 -> JavaArray (Shader.Shader) -> JavaArray (String) -> IO (Int)
 init_impl this gl shader attributeArray = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

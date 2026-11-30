@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.screen
 module LicenseRegistrationTextBox (module LicenseRegistrationTextBox, module CustomTextBox) where
 
-import CustomTextBox hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initCommands, initCommands_super, initCommands_impl, open, open_super, open_impl, close, close_super, close_impl, paint, paint_super, paint_impl, submit, submit_super, submit_impl, logUtil, dISPLAY_COMMAND, sUBMIT_COMMAND, pleaseWaitPaintable, paintable)
+import CustomTextBox hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initCommands, initCommands_super, initCommands_impl, open, open_super, open_impl, close, close_super, close_impl, paint, paint_super, paint_impl, submit, submit_super, submit_impl, logUtil, dISPLAY_COMMAND, sUBMIT_COMMAND, pleaseWaitPaintable, paintable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,11 @@ import qualified GHC.Float
 import qualified ItemPaintable -- same package or java.lang
 import qualified GameCommandCanvas -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified LcduiItem -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Font -- javax.microedition.lcdui.Font
@@ -51,6 +58,8 @@ import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified SimpleTextPaintable -- org.allbinary.graphics.paint.SimpleTextPaintable
 import qualified VirtualKeyboardEventHandler -- org.allbinary.input.event.VirtualKeyboardEventHandler
+
+default (Int, Int64, Double)
 
 data LicenseRegistrationTextBox = LicenseRegistrationTextBox
     { header_ :: JavaHeader
@@ -72,6 +81,19 @@ instance Eq LicenseRegistrationTextBox where
 instance JavaObjectClass LicenseRegistrationTextBox where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.screen.LicenseRegistrationTextBox"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CustomTextBox.CustomTextBox) a => JavaFieldOf.JFieldOf n LicenseRegistrationTextBox a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LicenseRegistrationTextBox a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "pleaseWaitPaintable" LicenseRegistrationTextBox a where
+    jfieldOf object = object.pleaseWaitPaintable
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "paintable" LicenseRegistrationTextBox a where
+    jfieldOf object = object.paintable
 
 dISPLAY_COMMAND :: Command.Command
 {-# NOINLINE dISPLAY_COMMAND #-}
@@ -100,7 +122,7 @@ newRecord_ = do
 initFields_ :: LicenseRegistrationTextBox -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.pleaseWaitPaintable =<< (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (SimpleTextPaintable.new_2 (jget ((jget this.base.base.base.commonStrings)).pLEASE_WAIT) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
+    jset this.pleaseWaitPaintable =<< (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (SimpleTextPaintable.new_2 (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).pLEASE_WAIT) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
     jset this.paintable =<< (NullPaintable.getInstance)
     pure ()
 
@@ -142,8 +164,8 @@ open_super object_ = (open_impl (javaCast object_ :: LicenseRegistrationTextBox)
 
 open_impl :: LicenseRegistrationTextBox -> IO (())
 open_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget this.base.base.base.commonStrings)).eXCEPTION) this "open" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).eXCEPTION) this "open" e)
             ) $ do
             virtualKeyboardEventHandler <- (VirtualKeyboardEventHandler.getInstance)
             Control.Monad.void (VirtualKeyboardEventHandler.fireEvent virtualKeyboardEventHandler (javaCast (jget (virtualKeyboardEventHandler).sHOW_EVENT)))
@@ -163,8 +185,8 @@ close_super object_ = (close_impl (javaCast object_ :: LicenseRegistrationTextBo
 
 close_impl :: LicenseRegistrationTextBox -> IO (())
 close_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget this.base.base.base.commonStrings)).eXCEPTION) this "open" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).eXCEPTION) this "open" e)
             ) $ do
             virtualKeyboardEventHandler <- (VirtualKeyboardEventHandler.getInstance)
             Control.Monad.void (VirtualKeyboardEventHandler.fireEvent virtualKeyboardEventHandler (javaCast (jget (virtualKeyboardEventHandler).hIDE_EVENT)))

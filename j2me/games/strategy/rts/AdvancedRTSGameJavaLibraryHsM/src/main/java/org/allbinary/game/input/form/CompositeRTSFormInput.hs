@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.form
 module CompositeRTSFormInput (module CompositeRTSFormInput, module RTSFormInput) where
 
-import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processAtPoint, processAtPoint_super, processAtPoint_impl, processGameSpecific, processGameSpecific_super, processGameSpecific_impl, processSticky, processSticky_super, processSticky_impl, processStickyGameSpecific, processStickyGameSpecific_super, processStickyGameSpecific_impl, getSelectedStickyItemIndex, getSelectedStickyItemIndex_super, getSelectedStickyItemIndex_impl, isStickyItemSelected, isStickyItemSelected_super, isStickyItemSelected_impl, setStickyItemSelected, setStickyItemSelected_super, setStickyItemSelected_impl, getSelectedStickyItem, getSelectedStickyItem_super, getSelectedStickyItem_impl, setSelectedStickyItem, setSelectedStickyItem_super, setSelectedStickyItem_impl, rtsFormInputArray, itemIndex, isPrimaryWaypointCreator)
+import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processAtPoint, processAtPoint_super, processAtPoint_impl, processGameSpecific, processGameSpecific_super, processGameSpecific_impl, processSticky, processSticky_super, processSticky_impl, processStickyGameSpecific, processStickyGameSpecific_super, processStickyGameSpecific_impl, getSelectedStickyItemIndex, getSelectedStickyItemIndex_super, getSelectedStickyItemIndex_impl, isStickyItemSelected, isStickyItemSelected_super, isStickyItemSelected_impl, setStickyItemSelected, setStickyItemSelected_super, setStickyItemSelected_impl, getSelectedStickyItem, getSelectedStickyItem_super, getSelectedStickyItem_impl, setSelectedStickyItem, setSelectedStickyItem_super, setSelectedStickyItem_impl, rtsFormInputArray, itemIndex, isPrimaryWaypointCreator)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,13 @@ import qualified WaypointRTSFormInput -- same package or java.lang
 import qualified UnitRTSFormInput -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
 import qualified RTSFormInput -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified RTSPlayerLayerInterface -- org.allbinary.game.layer.RTSPlayerLayerInterface
 import qualified ABCustomItem -- org.allbinary.graphics.form.item.ABCustomItem
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
@@ -49,6 +58,8 @@ import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.ma
 import qualified GeographicMapCompositeInterface -- org.allbinary.media.graphics.geography.map.GeographicMapCompositeInterface
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified RTSFormInput
+
+default (Int, Int64, Double)
 
 data CompositeRTSFormInput = CompositeRTSFormInput
     { header_ :: JavaHeader
@@ -70,6 +81,19 @@ instance Eq CompositeRTSFormInput where
 instance JavaObjectClass CompositeRTSFormInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.CompositeRTSFormInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSFormInput.RTSFormInput) a => JavaFieldOf.JFieldOf n CompositeRTSFormInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (RTSFormInput.RTSFormInput))) => JavaFieldOf.JFieldOf "rtsFormInputArray" CompositeRTSFormInput a where
+    jfieldOf object = object.rtsFormInputArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "itemIndex" CompositeRTSFormInput a where
+    jfieldOf object = object.itemIndex
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isPrimaryWaypointCreator" CompositeRTSFormInput a where
+    jfieldOf object = object.isPrimaryWaypointCreator
 
 newRecord_ :: IO CompositeRTSFormInput
 newRecord_ = do
@@ -94,9 +118,6 @@ newRecord_ = do
 
 initFields_ :: CompositeRTSFormInput -> IO ()
 initFields_ this = do
-    jset this.rtsFormInputArray (javaNull)
-    jset this.itemIndex (javaNull)
-    jset this.isPrimaryWaypointCreator (False)
     pure ()
 
 new_3 :: JavaArray (Group.Group) -> Bool -> JavaArray (Int) -> IO CompositeRTSFormInput
@@ -113,9 +134,9 @@ init_3 this groupInterface isPrimaryWaypointCreator itemIndex = do
         jset (this).itemIndex (itemIndex)
         jset (this).isPrimaryWaypointCreator (isPrimaryWaypointCreator)
         jset (this).rtsFormInputArray ((jnewArray (2) javaNull))
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSFormInput.RTSFormInput) (WaypointRTSFormInput.new_2 (jget (this).base.groupInterfaceArray) isPrimaryWaypointCreator))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSFormInput.RTSFormInput) (WaypointRTSFormInput.new_2 (jget (JavaFieldOf.jfieldOf @"groupInterfaceArray" (this))) isPrimaryWaypointCreator))
         jsetIndex ((jget (this).rtsFormInputArray)) (0) (assignedValue)
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSFormInput.RTSFormInput) (UnitRTSFormInput.new_1 (jget (this).base.groupInterfaceArray)))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSFormInput.RTSFormInput) (UnitRTSFormInput.new_1 (jget (JavaFieldOf.jfieldOf @"groupInterfaceArray" (this)))))
         jsetIndex ((jget (this).rtsFormInputArray)) (1) (assignedValue)
         pure ()
 
@@ -130,9 +151,9 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: CompositeRTSFormInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         Control.Monad.void (RTSFormInput.setAllBinaryGameLayerManager_super this.base allBinaryGameLayerManager)
-        let geographicMapCompositeInterface = (javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
-        let size = (jlength (jget (this).rtsFormInputArray))
+        geographicMapCompositeInterface <- jpure ((javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
+        size <- jpure ((jlength (jget (this).rtsFormInputArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (RTSFormInput.setAllBinaryGameLayerManager ((jindex ((jget (this).rtsFormInputArray)) (index))) allBinaryGameLayerManager)
         pure ()
@@ -167,7 +188,7 @@ processGameSpecific_super object_ a1 a2 a3 a4 a5 = (processGameSpecific_impl (ja
 processGameSpecific_impl :: CompositeRTSFormInput -> CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> AllBinaryLayerManager.AllBinaryLayerManager -> ABCustomItem.ABCustomItem -> Int -> IO (())
 processGameSpecific_impl this associatedRtsLayer rtsPlayerLayerInterface layerManager item index = do
         commonStrings <- (CommonStrings.getInstance)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) ((((jget ((jio (CommonLabels.getInstance))).iNDEX_LABEL) ++ javaToString index) ++ " > ") ++ javaToString (jindex ((jget (this).itemIndex)) (0))) this (jget (commonStrings).pROCESS))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) ((((jget ((jio (CommonLabels.getInstance))).iNDEX_LABEL) ++ javaToString index) ++ " > ") ++ javaToString (jindex ((jget (this).itemIndex)) (0))) this (jget (commonStrings).pROCESS))
         if ((jio (CompositeRTSFormInput.isStickyItemSelected this)) && (associatedRtsLayer == (jio (CollidableDestroyableDamageableLayer.getNullInstance)))) then do
             when ((jio (CompositeRTSFormInput.getSelectedStickyItemIndex this)) <= (jindex ((jget (this).itemIndex)) (0))) $ do
                 Control.Monad.void (RTSFormInput.processGameSpecific ((jindex ((jget (this).rtsFormInputArray)) (0))) associatedRtsLayer rtsPlayerLayerInterface layerManager item index)

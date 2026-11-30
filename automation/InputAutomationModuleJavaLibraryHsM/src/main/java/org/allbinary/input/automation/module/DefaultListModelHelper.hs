@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DefaultListModelHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 -- import javax.swing.*
 
+default (Int, Int64, Double)
+
 data DefaultListModelHelper = DefaultListModelHelper
     { header_ :: JavaHeader
     , defaultListModel :: IORef (DefaultListModel.DefaultListModel)
@@ -56,6 +60,13 @@ instance Eq DefaultListModelHelper where
 instance JavaObjectClass DefaultListModelHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.DefaultListModelHelper"
+
+instance (a ~ (DefaultListModel.DefaultListModel)) => JavaFieldOf.JFieldOf "defaultListModel" DefaultListModelHelper a where
+    jfieldOf object = object.defaultListModel
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" DefaultListModelHelper a where
+    jfieldOf object = object.vector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,8 +89,6 @@ newRecord_ = do
 
 initFields_ :: DefaultListModelHelper -> IO ()
 initFields_ this = do
-    jset this.defaultListModel (javaNull)
-    jset this.vector (javaNull)
     pure ()
 
 new_ :: IO DefaultListModelHelper
@@ -110,7 +119,7 @@ initDefaultModelList_impl this = do
         jset (this).defaultListModel (assignedValue)
         size <- (BasicArrayList.size ((jget (this).vector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let moduleName = (javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: String)
+            moduleName <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: String))
             Control.Monad.void (DefaultListModel.addElement ((jget (this).defaultListModel)) moduleName)
         pure ()
 
@@ -123,7 +132,7 @@ getListModel_super object_ = (getListModel_impl (javaCast object_ :: DefaultList
 
 getListModel_impl :: DefaultListModelHelper -> IO (ListModel.ListModel)
 getListModel_impl this = do
-        pure ((javaCast (jget (this).defaultListModel) :: ListModel.ListModel))
+        jpure ((javaCast (jget (this).defaultListModel) :: ListModel.ListModel))
 
 
 add :: (JavaObjectClass this_) => this_ -> String -> IO (())

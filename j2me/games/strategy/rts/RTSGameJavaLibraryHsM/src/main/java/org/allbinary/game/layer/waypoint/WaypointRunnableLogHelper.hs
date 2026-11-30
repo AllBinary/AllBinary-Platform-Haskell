@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module WaypointRunnableLogHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
+
+default (Int, Int64, Double)
 
 data WaypointRunnableLogHelper = WaypointRunnableLogHelper
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq WaypointRunnableLogHelper where
 instance JavaObjectClass WaypointRunnableLogHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.WaypointRunnableLogHelper"
 
 instance_ :: WaypointRunnableLogHelper
 {-# NOINLINE instance_ #-}
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (WaypointRunnableLogHelper)
 getInstance = do
-        pure (WaypointRunnableLogHelper.instance_)
+        jpure (WaypointRunnableLogHelper.instance_)
 
 
 start :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())

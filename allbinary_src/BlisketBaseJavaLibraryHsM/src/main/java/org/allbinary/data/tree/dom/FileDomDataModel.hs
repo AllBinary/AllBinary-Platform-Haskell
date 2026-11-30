@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileDomDataModel where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified DomNodeInterface
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data FileDomDataModel = FileDomDataModel
     { header_ :: JavaHeader
@@ -58,6 +62,10 @@ instance Eq FileDomDataModel where
 instance JavaObjectClass FileDomDataModel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.FileDomDataModel"
+
+instance (a ~ (AbFile.AbFile)) => JavaFieldOf.JFieldOf "file" FileDomDataModel a where
+    jfieldOf object = object.file
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,7 +85,6 @@ newRecord_ = do
 
 initFields_ :: FileDomDataModel -> IO ()
 initFields_ this = do
-    jset this.file (javaNull)
     pure ()
 
 new_1 :: AbFile.AbFile -> IO FileDomDataModel
@@ -102,7 +109,7 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: FileDomDataMod
 
 toXmlNode_impl :: FileDomDataModel -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        let tableMappingInterface = (javaCast (jio (FileTableMapping.new_1 (jget (this).file))) :: TableMappingInterface.TableMappingInterface)
+        tableMappingInterface <- jpure ((javaCast (jio (FileTableMapping.new_1 (jget (this).file))) :: TableMappingInterface.TableMappingInterface))
         hashMap <- (TableMappingInterface.toHashMap tableMappingInterface)
         (ModDomHelper.createNodeWithValueNodes document "file" hashMap)
 

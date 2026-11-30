@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleServiceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified InputAutomationModuleFactoryInterface -- org.allbinary.input.au
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements ServiceFactory
 data InputAutomationModuleServiceFactory = InputAutomationModuleServiceFactory
     { header_ :: JavaHeader
@@ -60,6 +64,16 @@ instance Eq InputAutomationModuleServiceFactory where
 instance JavaObjectClass InputAutomationModuleServiceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.osgi.InputAutomationModuleServiceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationModuleServiceFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationModuleServiceFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))) => JavaFieldOf.JFieldOf "inputAutomationModuleInterfaceArray" InputAutomationModuleServiceFactory a where
+    jfieldOf object = object.inputAutomationModuleInterfaceArray
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,7 +100,6 @@ initFields_ :: InputAutomationModuleServiceFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.inputAutomationModuleInterfaceArray (javaNull)
     pure ()
 
 new_ :: IO InputAutomationModuleServiceFactory
@@ -134,7 +147,7 @@ getInputAutomationModuleInterfaceArray_super object_ = (getInputAutomationModule
 
 getInputAutomationModuleInterfaceArray_impl :: InputAutomationModuleServiceFactory -> IO (JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))
 getInputAutomationModuleInterfaceArray_impl this = do
-        pure ((jget (this).inputAutomationModuleInterfaceArray))
+        jpure ((jget (this).inputAutomationModuleInterfaceArray))
 
 
 setInputAutomationModuleInterfaceArray :: (JavaObjectClass this_) => this_ -> JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface) -> IO (())

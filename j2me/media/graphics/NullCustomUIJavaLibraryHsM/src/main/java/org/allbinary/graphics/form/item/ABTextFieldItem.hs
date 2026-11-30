@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.form.item
 module ABTextFieldItem (module ABTextFieldItem, module ABTextItem) where
 
-import ABTextItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getLabel, getLabel_super, getLabel_impl, setLabel, setLabel_super, setLabel_impl, getString, getString_super, getString_impl, setString, setString_super, setString_impl, setFocus, setFocus_super, setFocus_impl, getFontHeight, getFontHeight_super, getFontHeight_impl, setBackgroundBasicColorP, setBackgroundBasicColorP_super, setBackgroundBasicColorP_impl, setForegroundBasicColorP, setForegroundBasicColorP_super, setForegroundBasicColorP_impl, font)
+import ABTextItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getLabel, getLabel_super, getLabel_impl, setLabel, setLabel_super, setLabel_impl, getString, getString_super, getString_impl, setString, setString_super, setString_impl, setFocus, setFocus_super, setFocus_impl, getFontHeight, getFontHeight_super, getFontHeight_impl, setBackgroundBasicColorP, setBackgroundBasicColorP_super, setBackgroundBasicColorP_impl, setForegroundBasicColorP, setForegroundBasicColorP_super, setForegroundBasicColorP_impl, font)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified ABTextItem
 
+default (Int, Int64, Double)
+
 data ABTextFieldItem = ABTextFieldItem
     { header_ :: JavaHeader
     , base :: ABTextItem.ABTextItem
@@ -45,6 +49,13 @@ instance Eq ABTextFieldItem where
 instance JavaObjectClass ABTextFieldItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.ABTextFieldItem"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ABTextItem.ABTextItem) a => JavaFieldOf.JFieldOf n ABTextFieldItem a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Font.Font)) => JavaFieldOf.JFieldOf "font" ABTextFieldItem a where
+    jfieldOf object = object.font
 
 newRecord_ :: IO ABTextFieldItem
 newRecord_ = do
@@ -65,7 +76,6 @@ newRecord_ = do
 
 initFields_ :: ABTextFieldItem -> IO ()
 initFields_ this = do
-    jset this.font (javaNull)
     pure ()
 
 new_10 :: Canvas.Canvas -> Visitor.Visitor -> String -> String -> Int -> Int -> String -> Font.Font -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO ABTextFieldItem
@@ -91,7 +101,7 @@ getLabel_super object_ = (getLabel_impl (javaCast object_ :: ABTextFieldItem))
 
 getLabel_impl :: ABTextFieldItem -> IO (String)
 getLabel_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 setLabel :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -113,7 +123,7 @@ getString_super object_ = (getString_impl (javaCast object_ :: ABTextFieldItem))
 
 getString_impl :: ABTextFieldItem -> IO (String)
 getString_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 setString :: (JavaObjectClass this_) => this_ -> String -> IO (())

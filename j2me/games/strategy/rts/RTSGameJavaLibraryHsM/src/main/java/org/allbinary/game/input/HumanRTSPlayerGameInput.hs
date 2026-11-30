@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input
 module HumanRTSPlayerGameInput (module HumanRTSPlayerGameInput, module RTSPlayerGameInput) where
 
-import RTSPlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processDraggingMotionInput, processDraggingMotionInput_super, processDraggingMotionInput_impl, makeSelection, makeSelection_super, makeSelection_impl, processSelectionBoxMotionInput, processSelectionBoxMotionInput_super, processSelectionBoxMotionInput_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, setSelectedRtsFormInput, setSelectedRtsFormInput_super, setSelectedRtsFormInput_impl, updateFormForLayer, updateFormForLayer_super, updateFormForLayer_impl, updateForm, updateForm_super, updateForm_impl, setSelectedRTSLayer, setSelectedRTSLayer_super, setSelectedRTSLayer_impl, updatePaintable, updatePaintable_super, updatePaintable_impl, paint, paint_super, paint_impl, onMotionGestureEvent, onMotionGestureEvent_super, onMotionGestureEvent_impl, onScrolledMotionGestureEvent, onScrolledMotionGestureEvent_super, onScrolledMotionGestureEvent_impl, getSelectedRtsLayer, getSelectedRtsLayer_super, getSelectedRtsLayer_impl, setSelectedRtsLayer, setSelectedRtsLayer_super, setSelectedRtsLayer_impl, isDragging, gameStateFactory, rectangleCollisionUtil, touchMotionGestureFactory, pRESSED, rELEASED, touchButtonsBuilderFactory, notYoursGameNotificationEvent, selectedRtsLayer, startPoint, endPoint, pOSSIBLE, aT, mETHOD, aDDING, sPACE, multiSelectPaintable)
+import RTSPlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processDraggingMotionInput, processDraggingMotionInput_super, processDraggingMotionInput_impl, makeSelection, makeSelection_super, makeSelection_impl, processSelectionBoxMotionInput, processSelectionBoxMotionInput_super, processSelectionBoxMotionInput_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, setSelectedRtsFormInput, setSelectedRtsFormInput_super, setSelectedRtsFormInput_impl, updateFormForLayer, updateFormForLayer_super, updateFormForLayer_impl, updateForm, updateForm_super, updateForm_impl, setSelectedRTSLayer, setSelectedRTSLayer_super, setSelectedRTSLayer_impl, updatePaintable, updatePaintable_super, updatePaintable_impl, paint, paint_super, paint_impl, onMotionGestureEvent, onMotionGestureEvent_super, onMotionGestureEvent_impl, onScrolledMotionGestureEvent, onScrolledMotionGestureEvent_super, onScrolledMotionGestureEvent_impl, getSelectedRtsLayer, getSelectedRtsLayer_super, getSelectedRtsLayer_impl, setSelectedRtsLayer, setSelectedRtsLayer_super, setSelectedRtsLayer_impl, isDragging, gameStateFactory, rectangleCollisionUtil, touchMotionGestureFactory, pRESSED, rELEASED, touchButtonsBuilderFactory, notYoursGameNotificationEvent, selectedRtsLayer, startPoint, endPoint, pOSSIBLE, aT, mETHOD, aDDING, sPACE, multiSelectPaintable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,14 @@ import qualified SelectedRTSLayersPlayerGameInput -- same package or java.lang
 import qualified PlayerOwnedRTSLayers -- same package or java.lang
 import qualified PlayerGameInput -- same package or java.lang
 import qualified GameInput -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified RTSFormInput -- org.allbinary.game.input.form.RTSFormInput
 import qualified MultiSelectPaintable -- org.allbinary.game.layer.MultiSelectPaintable
@@ -86,6 +96,8 @@ import qualified GeographicMapCompositeInterface -- org.allbinary.media.graphics
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified RTSPlayerGameInput
 
+default (Int, Int64, Double)
+
 -- implements BaseMotionGestureEventListener
 data HumanRTSPlayerGameInput = HumanRTSPlayerGameInput
     { header_ :: JavaHeader
@@ -121,6 +133,61 @@ instance Eq HumanRTSPlayerGameInput where
 instance JavaObjectClass HumanRTSPlayerGameInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.HumanRTSPlayerGameInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSPlayerGameInput.RTSPlayerGameInput) a => JavaFieldOf.JFieldOf n HumanRTSPlayerGameInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDragging" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.isDragging
+
+instance (a ~ (GameStateFactory.GameStateFactory)) => JavaFieldOf.JFieldOf "gameStateFactory" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.gameStateFactory
+
+instance (a ~ (RectangleCollisionUtil.RectangleCollisionUtil)) => JavaFieldOf.JFieldOf "rectangleCollisionUtil" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.rectangleCollisionUtil
+
+instance (a ~ (TouchMotionGestureFactory.TouchMotionGestureFactory)) => JavaFieldOf.JFieldOf "touchMotionGestureFactory" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.touchMotionGestureFactory
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "pRESSED" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.pRESSED
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rELEASED" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.rELEASED
+
+instance (a ~ (TouchButtonsBuilderFactory.TouchButtonsBuilderFactory)) => JavaFieldOf.JFieldOf "touchButtonsBuilderFactory" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.touchButtonsBuilderFactory
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "notYoursGameNotificationEvent" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.notYoursGameNotificationEvent
+
+instance (a ~ (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)) => JavaFieldOf.JFieldOf "selectedRtsLayer" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.selectedRtsLayer
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "startPoint" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.startPoint
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "endPoint" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.endPoint
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pOSSIBLE" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.pOSSIBLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aT" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.aT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.mETHOD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDDING" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.aDDING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPACE" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.sPACE
+
+instance (a ~ (MultiSelectPaintable.MultiSelectPaintable)) => JavaFieldOf.JFieldOf "multiSelectPaintable" HumanRTSPlayerGameInput a where
+    jfieldOf object = object.multiSelectPaintable
 
 newRecord_ :: IO HumanRTSPlayerGameInput
 newRecord_ = do
@@ -171,8 +238,6 @@ initFields_ this = do
     jset this.touchMotionGestureFactory =<< (TouchMotionGestureFactory.getInstance)
     jset this.pRESSED ((jget ((jget (this).touchMotionGestureFactory)).pRESSED))
     jset this.rELEASED ((jget ((jget (this).touchMotionGestureFactory)).rELEASED))
-    jset this.touchButtonsBuilderFactory (javaNull)
-    jset this.notYoursGameNotificationEvent (javaNull)
     jset this.selectedRtsLayer =<< (CollidableDestroyableDamageableLayer.getNullInstance)
     jset this.startPoint ((jget ((jio (PointFactory.getInstance))).zERO_ZERO))
     jset this.endPoint ((jget ((jio (PointFactory.getInstance))).zERO_ZERO))
@@ -212,8 +277,8 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 
 setAllBinaryGameLayerManager_impl :: HumanRTSPlayerGameInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
-        let geographicMapCompositeInterface = (javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).notYoursGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         pure ()
 
@@ -228,20 +293,20 @@ processDraggingMotionInput_super object_ a1 = (processDraggingMotionInput_impl (
 processDraggingMotionInput_impl :: HumanRTSPlayerGameInput -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (Bool)
 processDraggingMotionInput_impl this layerManager = do
     javaCatchReturn $ do
-        let motionGestureEvent = (javaCast (jio (BasicArrayList.get ((jio (RTSPlayerGameInput.getMotionGestureInputList this))) ((jio (BasicArrayList.size ((jio (RTSPlayerGameInput.getMotionGestureInputList this))))) - 1))) :: MotionGestureEvent.MotionGestureEvent)
+        motionGestureEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jio (RTSPlayerGameInput.getMotionGestureInputList this))) ((jio (BasicArrayList.size ((jio (RTSPlayerGameInput.getMotionGestureInputList this))))) - 1))) :: MotionGestureEvent.MotionGestureEvent))
         motionGestureInput <- (MotionGestureEvent.getMotionGesture motionGestureEvent)
         rtsFormInput <- (RTSPlayerGameInput.getSelectedRtsFormInput this)
         if (motionGestureInput == (jget (this).pRESSED)) then do
             point <- (MotionGestureEvent.getCurrentPoint motionGestureEvent)
-            when (jio (RTSPlayerLayerInterface.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point)) $ do
+            when (jio (ScrollSelectionForm.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point)) $ do
                 assignedValue <- (RTSFormInput.processSticky rtsFormInput (jio (HumanRTSPlayerGameInput.getSelectedRtsLayer this)) (jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)) layerManager point)
                 jset (this).isDragging (assignedValue)
         else when (motionGestureInput == (jget (this).rELEASED)) $ do
             point <- (MotionGestureEvent.getCurrentPoint motionGestureEvent)
-            if (jio (RTSPlayerLayerInterface.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point)) then do
+            if (jio (ScrollSelectionForm.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point)) then do
                 Control.Monad.void (RTSFormInput.processAtPoint rtsFormInput (jio (HumanRTSPlayerGameInput.getSelectedRtsLayer this)) (jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)) layerManager point)
             else if (jio (RTSFormInput.isStickyItemSelected rtsFormInput)) then do
-                let previousRtsFormInput = rtsFormInput
+                previousRtsFormInput <- jpure (rtsFormInput)
                 Control.Monad.void (RTSPlayerGameInput.select this motionGestureEvent)
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.selectAllPreselected ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
                 Control.Monad.void (RTSFormInput.processAtPoint previousRtsFormInput (jio (HumanRTSPlayerGameInput.getSelectedRtsLayer this)) (jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)) layerManager point)
@@ -251,8 +316,8 @@ processDraggingMotionInput_impl this layerManager = do
             Control.Monad.void (RTSFormInput.setStickyItemSelected rtsFormInput False)
             Control.Monad.void (RTSFormInput.setSelectedStickyItem rtsFormInput (jio (ABCustomItem.getNullInstance)))
             Control.Monad.void (RTSFormInput.setSelectedStickyItemIndex rtsFormInput (Prelude.negate 1))
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 makeSelection :: (JavaObjectClass this_) => this_ -> IO (())
@@ -263,7 +328,7 @@ makeSelection_super object_ = (makeSelection_impl (javaCast object_ :: HumanRTSP
 
 makeSelection_impl :: HumanRTSPlayerGameInput -> IO (())
 makeSelection_impl this = do
-        let rtsLayerList = (jget ((jio (RTSPlayerLayerInterface.getPlayerOwnedRTSLayers ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))).rtsLayerList)
+        rtsLayerList <- jpure ((jget ((jio (RTSPlayerLayerInterface.getPlayerOwnedRTSLayers ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))).rtsLayerList))
         rectX1 <- newIORef =<< (GPoint.getX ((jget (this).startPoint)))
         rectY1 <- newIORef =<< (GPoint.getY ((jget (this).startPoint)))
         rectX2 <- newIORef =<< (GPoint.getX ((jget (this).endPoint)))
@@ -285,8 +350,8 @@ makeSelection_impl this = do
         Control.Monad.void (StringMaker.appendint stringBuffer (jget rectX2))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).sPACE))
         Control.Monad.void (StringMaker.appendint stringBuffer (jget rectY2))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD))
-        rtsLayer <- newIORef (javaNull)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD))
+        rtsLayer <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size rtsLayerList)) - 1), ((jio (BasicArrayList.size rtsLayerList)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset rtsLayer ((javaCast (jio (BasicArrayList.get rtsLayerList index)) :: RTSLayer.RTSLayer))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
@@ -298,14 +363,14 @@ makeSelection_impl this = do
             Control.Monad.void (StringMaker.appendint stringBuffer (((jio (ViewPositionBase.getX viewPosition)) + (jio (RTSLayer.getHalfWidth ((jget rtsLayer)))))))
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).sPACE))
             Control.Monad.void (StringMaker.appendint stringBuffer (((jio (ViewPositionBase.getY viewPosition)) + (jio (RTSLayer.getHalfHeight ((jget rtsLayer)))))))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD))
             when (jio (RectangleCollisionUtil.isInside ((jget (this).rectangleCollisionUtil)) (jget rectX1) (jget rectY1) (jget rectX2) (jget rectY2) ((jio (ViewPositionBase.getX viewPosition)) + (jio (RTSLayer.getHalfWidth ((jget rtsLayer))))) ((jio (ViewPositionBase.getY viewPosition)) + (jio (RTSLayer.getHalfHeight ((jget rtsLayer))))))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).aDDING)))) (jio (RTSLayer.getName ((jget rtsLayer))))))))) this (jget (this).mETHOD))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).aDDING)))) (jio (RTSLayer.getName ((jget rtsLayer))))))))) this (jget (this).mETHOD))
                 Control.Monad.void (RTSLayer.select ((jget rtsLayer)))
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.addSelectedRTSLayer ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))) (jget rtsLayer))
         gameLayer <- (SelectedRTSLayersPlayerGameInput.getLastSelectedRtsLayer ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
         when (gameLayer /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) $ do
-            let lastRTSLayer = (javaCast gameLayer :: RTSLayer.RTSLayer)
+            lastRTSLayer <- jpure ((javaCast gameLayer :: RTSLayer.RTSLayer))
             when ((jio (RTSLayer.getScrollSelectionForm lastRTSLayer)) /= (jio (ScrollSelectionForm.getNullScrollSelectionForm))) $ do
                 Control.Monad.void (HumanRTSPlayerGameInput.updateForm this (jio (RTSLayer.getScrollSelectionForm lastRTSLayer)) (jio (RTSLayer.getRTSFormInput lastRTSLayer)))
                 Control.Monad.void (HumanRTSPlayerGameInput.setSelectedRtsLayer this (javaCast lastRTSLayer))
@@ -323,7 +388,7 @@ processSelectionBoxMotionInput_super object_ a1 = (processSelectionBoxMotionInpu
 processSelectionBoxMotionInput_impl :: HumanRTSPlayerGameInput -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processSelectionBoxMotionInput_impl this layerManager = do
         forM_ [((jio (BasicArrayList.size ((jio (RTSPlayerGameInput.getMotionGestureInputList this))))) - 1), ((jio (BasicArrayList.size ((jio (RTSPlayerGameInput.getMotionGestureInputList this))))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let motionGestureEvent = (javaCast (jio (BasicArrayList.get ((jio (RTSPlayerGameInput.getMotionGestureInputList this))) index)) :: MotionGestureEvent.MotionGestureEvent)
+            motionGestureEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jio (RTSPlayerGameInput.getMotionGestureInputList this))) index)) :: MotionGestureEvent.MotionGestureEvent))
             motionGestureInput <- (MotionGestureEvent.getMotionGesture motionGestureEvent)
             point <- (MotionGestureEvent.getCurrentPoint motionGestureEvent)
             if (motionGestureInput == (jget ((jget (this).touchMotionGestureFactory)).pRESSED)) then do
@@ -367,7 +432,7 @@ setSelectedRtsFormInput_super object_ a1 = (setSelectedRtsFormInput_impl (javaCa
 setSelectedRtsFormInput_impl :: HumanRTSPlayerGameInput -> RTSFormInput.RTSFormInput -> IO (())
 setSelectedRtsFormInput_impl this selectedRtsFormInput = do
         logUtil <- (LogUtil.getInstance)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).sTART)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) selectedRtsFormInput))))))) this "setSelectedRtsFormInput")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).sTART)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) selectedRtsFormInput))))))) this "setSelectedRtsFormInput")
         Control.Monad.void (RTSPlayerGameInput.setSelectedRtsFormInput_super this.base selectedRtsFormInput)
         Control.Monad.void (HumanRTSPlayerGameInput.setSelectedRtsLayer this (jio (CollidableDestroyableDamageableLayer.getNullInstance)))
         pure ()
@@ -423,7 +488,7 @@ setSelectedRTSLayer_impl this rtSLayer geographicMapCellPosition = do
         gameCanvas <- (RTSPlayerGameInput.getGameCanvas this)
         if (rtSLayer /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) then do
             Control.Monad.void (RTSPlayerLayerInterface.add ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))) (jio (SelectBuildingSound.getInstance)))
-            let rtsLayer = (javaCast rtSLayer :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast rtSLayer :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.select rtsLayer)
             Control.Monad.void (HumanRTSPlayerGameInput.updateFormForLayer this rtsLayer)
             if ((jio (AllBinaryGameCanvas.getGameState gameCanvas)) == (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE)) then do
@@ -437,7 +502,7 @@ setSelectedRTSLayer_impl this rtSLayer geographicMapCellPosition = do
                     Control.Monad.void (EndLevelTouchButtonsBuilder.add endLevelTouchButtonsBuilder (jio (TouchButtonsBuilderFactory.getInstance ((jget (this).touchButtonsBuilderFactory)))))
                 Control.Monad.void (AllBinaryGameCanvas.updateCurrentTouchInputFactory gameCanvas (javaCast endLevelTouchButtonsBuilder))
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) "Set Player Default Form" this "setSelectedRTSLayer")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Set Player Default Form" this "setSelectedRTSLayer")
             Control.Monad.void (RTSPlayerLayerInterface.setCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))) (jio (RTSPlayerLayerInterface.getBuildingScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))))))
             Control.Monad.void (HumanRTSPlayerGameInput.setSelectedRtsFormInput this (jio (RTSPlayerLayerInterface.getRTSFormInput ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))))))
             Control.Monad.void (SelectedRTSLayersPlayerGameInput.setSelectedRTSLayer ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))) (jio (CollidableDestroyableDamageableLayer.getNullInstance)))
@@ -464,13 +529,13 @@ updatePaintable_impl :: HumanRTSPlayerGameInput -> IO (())
 updatePaintable_impl this = do
         list <- (SelectedRTSLayersPlayerGameInput.getSelectedBasicArrayList ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
         if ((jio (BasicArrayList.size list)) > 1) then do
-            let geographicMapCompositeInterface = (javaCast (jio (RTSPlayerGameInput.getGameCanvas this)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-            let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+            geographicMapCompositeInterface <- jpure ((javaCast (jio (RTSPlayerGameInput.getGameCanvas this)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+            geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             Control.Monad.void (MultiSelectPaintable.setBasicColorP ((jget (this).multiSelectPaintable)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
             Control.Monad.void (MultiSelectPaintable.update ((jget (this).multiSelectPaintable)) list)
             Control.Monad.void (RTSLayerInfoPaintable.updateRTSLayerInfoSelection ((jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this))) (javaCast (jget (this).multiSelectPaintable)))
         else if ((jio (BasicArrayList.size list)) == 1) then do
-            let rtsLayer = (javaCast (jio (BasicArrayList.get list 0)) :: RTSLayer.RTSLayer)
+            rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get list 0)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayerInfoPaintable.updateRTSLayerInfoSelection ((jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this))) (jio (RTSLayer.createHudPaintable rtsLayer)))
         else do
             Control.Monad.void (RTSLayerInfoPaintable.updateRTSLayerInfoInit ((jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this))) (jio (NullInitUpdatePaintable.getInstance)))
@@ -535,7 +600,7 @@ getSelectedRtsLayer_super object_ = (getSelectedRtsLayer_impl (javaCast object_ 
 
 getSelectedRtsLayer_impl :: HumanRTSPlayerGameInput -> IO (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
 getSelectedRtsLayer_impl this = do
-        pure ((jget (this).selectedRtsLayer))
+        jpure ((jget (this).selectedRtsLayer))
 
 
 setSelectedRtsLayer :: (JavaObjectClass this_) => this_ -> CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer -> IO (())

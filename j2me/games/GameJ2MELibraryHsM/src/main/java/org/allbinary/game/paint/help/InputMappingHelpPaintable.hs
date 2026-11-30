@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.paint.help
 module InputMappingHelpPaintable (module InputMappingHelpPaintable, module HelpPaintable) where
 
-import HelpPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, get, get_super, get_impl, paint, paint_super, paint_impl, aND, sEP, mORE_THAN_TWO_IN_LIST_AND, logUtil, commonStrings, commonSeps, stringUtil, basicColorFactory, nONE, eMPTY_STRING, gameInputMappingArray, keyMappingArray, actionBasicColor, inputBasicColorArray, selectedBasicColor, updateMyFontProperties)
+import HelpPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, get, get_super, get_impl, paint, paint_super, paint_impl, aND, sEP, mORE_THAN_TWO_IN_LIST_AND, logUtil, commonStrings, commonSeps, stringUtil, basicColorFactory, nONE, eMPTY_STRING, gameInputMappingArray, keyMappingArray, actionBasicColor, inputBasicColorArray, selectedBasicColor, updateMyFontProperties)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified UpdateMyFontProperties -- same package or java.lang
 import qualified DisplayInfoSingleton -- same package or java.lang
 import qualified MyFontProcessor -- same package or java.lang
 import qualified InputToGameKeyMapping -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified GameKey -- org.allbinary.game.input.GameKey
@@ -56,6 +59,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified HelpPaintable
+
+default (Int, Int64, Double)
 
 data InputMappingHelpPaintable = InputMappingHelpPaintable
     { header_ :: JavaHeader
@@ -87,6 +92,49 @@ instance Eq InputMappingHelpPaintable where
 instance JavaObjectClass InputMappingHelpPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.paint.help.InputMappingHelpPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HelpPaintable.HelpPaintable) a => JavaFieldOf.JFieldOf n InputMappingHelpPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputMappingHelpPaintable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputMappingHelpPaintable a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" InputMappingHelpPaintable a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" InputMappingHelpPaintable a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" InputMappingHelpPaintable a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" InputMappingHelpPaintable a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" InputMappingHelpPaintable a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (JavaArray (GameInputMapping.GameInputMapping))) => JavaFieldOf.JFieldOf "gameInputMappingArray" InputMappingHelpPaintable a where
+    jfieldOf object = object.gameInputMappingArray
+
+instance (a ~ (JavaArray (BasicArrayList.BasicArrayList))) => JavaFieldOf.JFieldOf "keyMappingArray" InputMappingHelpPaintable a where
+    jfieldOf object = object.keyMappingArray
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "actionBasicColor" InputMappingHelpPaintable a where
+    jfieldOf object = object.actionBasicColor
+
+instance (a ~ (JavaArray (JavaArray (BasicColor.BasicColor)))) => JavaFieldOf.JFieldOf "inputBasicColorArray" InputMappingHelpPaintable a where
+    jfieldOf object = object.inputBasicColorArray
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "selectedBasicColor" InputMappingHelpPaintable a where
+    jfieldOf object = object.selectedBasicColor
+
+instance (a ~ (UpdateMyFontProperties.UpdateMyFontProperties)) => JavaFieldOf.JFieldOf "updateMyFontProperties" InputMappingHelpPaintable a where
+    jfieldOf object = object.updateMyFontProperties
 
 aND :: String
 aND = " and "
@@ -131,11 +179,9 @@ initFields_ this = do
     jset this.basicColorFactory =<< (BasicColorFactory.getInstance)
     jset this.nONE ((jget ((jio (GameKeyFactory.getInstance))).nONE))
     jset this.eMPTY_STRING ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-    jset this.gameInputMappingArray (javaNull)
     jset this.keyMappingArray ((jnewArray (0) javaNull))
     jset this.actionBasicColor ((jget ((jio (BasicColorUtil.getInstance))).zERO_ARRAY))
     jset this.inputBasicColorArray ((jnewArray2 (0) (0) javaNull))
-    jset this.selectedBasicColor (javaNull)
     jset this.updateMyFontProperties =<< (UpdateMyFontProperties.new_)
     pure ()
 
@@ -172,19 +218,19 @@ updateMeasurement_impl this graphics = do
         assignedValue <- (Font.getHeight font)
         jset (updateMyFontProperties).charHeight (assignedValue)
         stringMaker <- (StringMaker.new_)
-        let inputInfo = (jget (this).base.inputInfo)
-        let size = (jlength inputInfo)
+        inputInfo <- jpure ((jget (this).base.inputInfo))
+        size <- jpure ((jlength inputInfo))
         jset (updateMyFontProperties).actionStringArray ((jnewArray (size) javaNull))
-        jset (updateMyFontProperties).keymappingBeginWidthArray ((jnewArray (size) 0))
-        jset (updateMyFontProperties).actionStringDeltaXArray ((jnewArray (size) 0))
+        jset (updateMyFontProperties).keymappingBeginWidthArray ((jnewArray (size) 0 :: JavaArray (Int)))
+        jset (updateMyFontProperties).actionStringDeltaXArray ((jnewArray (size) 0 :: JavaArray (Int)))
         jset (updateMyFontProperties).inputDeltaXArray ((jnewArray2 (size) (0) 0))
         jset (updateMyFontProperties).sepArray ((jnewArray2 (size) (0) javaNull))
         jset (updateMyFontProperties).sepWidthArray ((jnewArray2 (size) (0) 0))
-        list <- newIORef (javaNull)
-        keyMappings <- newIORef ("")
-        actionString <- newIORef ("")
-        input <- newIORef (javaNull)
-        size2 <- newIORef (0 :: Int)
+        list <- newIORef =<< jpure (javaNull)
+        keyMappings <- newIORef =<< jpure ("")
+        actionString <- newIORef =<< jpure ("")
+        input <- newIORef =<< jpure (javaNull)
+        size2 <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset list ((jindex ((jget (this).keyMappingArray)) (index)))
             assignedValue <- (InputMappingHelpPaintable.get this (jget list))
@@ -199,9 +245,9 @@ updateMeasurement_impl this graphics = do
             jsetIndex ((jget (updateMyFontProperties).actionStringDeltaXArray)) (index) (assignedValue)
             assignedValue <- (BasicArrayList.size ((jget list)))
             jset size2 (assignedValue)
-            jsetIndex ((jget (updateMyFontProperties).inputDeltaXArray)) (index) ((jnewArray ((jget size2)) 0))
+            jsetIndex ((jget (updateMyFontProperties).inputDeltaXArray)) (index) ((jnewArray ((jget size2)) 0 :: JavaArray (Int)))
             jsetIndex ((jget (updateMyFontProperties).sepArray)) (index) ((jnewArray ((jget size2)) javaNull))
-            jsetIndex ((jget (updateMyFontProperties).sepWidthArray)) (index) ((jnewArray ((jget size2)) 0))
+            jsetIndex ((jget (updateMyFontProperties).sepWidthArray)) (index) ((jnewArray ((jget size2)) 0 :: JavaArray (Int)))
             forM_ [0 .. (jget size2) - 1] $ \index2 -> javaIteration (pure ()) $ do
                 jset input ((javaCast (jindex ((jget ((jget list)).objectArray)) (index2)) :: Input.Input))
                 assignedValue <- (Font.stringWidth font (jio (Input.getName ((jget input)))))
@@ -234,14 +280,14 @@ update_impl this selectedGameKey selectedInput = do
         stringMaker <- (StringMaker.new_)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringMaker (jget ((jio (CommonLabels.getInstance))).sTART_LABEL)))) "selected GameKey: "))) (jio (StringUtil.toString ((jget (this).stringUtil)) selectedGameKey))))) " Input: "))) (jio (StringUtil.toString ((jget (this).stringUtil)) selectedInput))))))) this (jget ((jget (this).commonStrings)).uPDATE))
         gameKeyMapping <- (PlatformInputMappingFactory.getPersistentInputMappingInstance ((jio (PlatformInputMappingFactory.getInstance))))
-        let size = (jlength (jget (this).gameInputMappingArray))
-        let keyInfo = (jnewArray (size) javaNull)
-        let keyMappingArray = (jnewArray (size) javaNull)
-        let actionBasicColor = (jnewArray (size) javaNull)
-        let inputBasicColorArray = (jnewArray (size) javaNull)
-        gameInputMapping <- newIORef (javaNull)
-        gameKey <- newIORef (javaNull)
-        list <- newIORef (javaNull)
+        size <- jpure ((jlength (jget (this).gameInputMappingArray)))
+        keyInfo <- jpure ((jnewArray (size) javaNull))
+        keyMappingArray <- jpure ((jnewArray (size) javaNull))
+        actionBasicColor <- jpure ((jnewArray (size) javaNull))
+        inputBasicColorArray <- jpure ((jnewArray (size) javaNull))
+        gameInputMapping <- newIORef =<< jpure (javaNull)
+        gameKey <- newIORef =<< jpure (javaNull)
+        list <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset gameInputMapping ((jindex ((jget (this).gameInputMappingArray)) (index)))
             assignedValue <- (GameInputMapping.getGameKey ((jget gameInputMapping)))
@@ -283,7 +329,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: InputMappingHelpPaintable)
 get_impl :: InputMappingHelpPaintable -> BasicArrayList.BasicArrayList -> IO (String)
 get_impl this keyList = do
         stringBuffer <- (StringMaker.new_)
-        key <- newIORef (javaNull)
+        key <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size keyList)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset key ((javaCast (jindex ((jget (keyList).objectArray)) (index)) :: Input.Input))
@@ -311,16 +357,16 @@ paint_impl this graphics = do
         halfWidth <- (DisplayInfoSingleton.getLastHalfWidth ((jget (this).base.displayInfo)))
         Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jget (this).base.basicColor)))))
         Control.Monad.void (Graphics.drawString graphics (jget (this).base.title) (halfWidth - (jget (this).base.titleBeginWidth)) (jget ((jget (this).updateMyFontProperties)).charHeight) (jget (this).base.anchor))
-        let inputInfo = (jget (this).base.inputInfo)
-        let size = (jlength inputInfo)
-        y <- newIORef (0 :: Int)
-        deltaX <- newIORef (0 :: Int)
-        size2 <- newIORef (0 :: Int)
-        actionString <- newIORef ("")
-        input <- newIORef (javaNull)
-        list <- newIORef (javaNull)
-        sep <- newIORef ("")
-        beginWidth <- newIORef (0 :: Int)
+        inputInfo <- jpure ((jget (this).base.inputInfo))
+        size <- jpure ((jlength inputInfo))
+        y <- newIORef =<< jpure (0 :: Int)
+        deltaX <- newIORef =<< jpure (0 :: Int)
+        size2 <- newIORef =<< jpure (0 :: Int)
+        actionString <- newIORef =<< jpure ("")
+        input <- newIORef =<< jpure (javaNull)
+        list <- newIORef =<< jpure (javaNull)
+        sep <- newIORef =<< jpure ("")
+        beginWidth <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset y ((((index + 3)) * (jget ((jget (this).updateMyFontProperties)).charHeight)))
             jset deltaX (0)

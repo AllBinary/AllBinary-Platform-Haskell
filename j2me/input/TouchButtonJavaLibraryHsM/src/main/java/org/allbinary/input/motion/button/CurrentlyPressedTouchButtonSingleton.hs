@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CurrentlyPressedTouchButtonSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified TouchButtonInput -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data CurrentlyPressedTouchButtonSingleton = CurrentlyPressedTouchButtonSingleton
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -52,6 +56,10 @@ instance Eq CurrentlyPressedTouchButtonSingleton where
 instance JavaObjectClass CurrentlyPressedTouchButtonSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingleton"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" CurrentlyPressedTouchButtonSingleton a where
+    jfieldOf object = object.list
 
 instance_ :: CurrentlyPressedTouchButtonSingleton
 {-# NOINLINE instance_ #-}
@@ -85,7 +93,7 @@ initFields_ this = do
 
 getInstance :: IO (CurrentlyPressedTouchButtonSingleton)
 getInstance = do
-        pure (CurrentlyPressedTouchButtonSingleton.instance_)
+        jpure (CurrentlyPressedTouchButtonSingleton.instance_)
 
 new_ :: IO CurrentlyPressedTouchButtonSingleton
 new_ = do
@@ -119,7 +127,7 @@ removeAt_super object_ a1 = (removeAt_impl (javaCast object_ :: CurrentlyPressed
 
 removeAt_impl :: CurrentlyPressedTouchButtonSingleton -> Int -> IO (TouchButtonInput.TouchButtonInput)
 removeAt_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) index)) :: TouchButtonInput.TouchButtonInput))
+        jpure ((javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) index)) :: TouchButtonInput.TouchButtonInput))
 
 
 remove :: (JavaObjectClass this_) => this_ -> TouchButtonInput.TouchButtonInput -> IO (Bool)
@@ -141,7 +149,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: CurrentlyPressedTouchButto
 
 get_impl :: CurrentlyPressedTouchButtonSingleton -> Int -> IO (TouchButtonInput.TouchButtonInput)
 get_impl this index = do
-        pure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: TouchButtonInput.TouchButtonInput))
+        jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: TouchButtonInput.TouchButtonInput))
 
 
 contains :: (JavaObjectClass this_) => this_ -> TouchButtonInput.TouchButtonInput -> IO (Bool)

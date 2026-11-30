@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.android.input.motion.api1
 module GameInputMotionInfoAPI1 (module GameInputMotionInfoAPI1, module GameInputMotionInfo) where
 
-import GameInputMotionInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, instance_)
+import GameInputMotionInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, instance_)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameInputMotionInfo -- org.allbinary.android.input.motion.GameInputMotionInfo
+
+default (Int, Int64, Double)
 
 data GameInputMotionInfoAPI1 = GameInputMotionInfoAPI1
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq GameInputMotionInfoAPI1 where
 instance JavaObjectClass GameInputMotionInfoAPI1 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.api1.GameInputMotionInfoAPI1"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameInputMotionInfo.GameInputMotionInfo) a => JavaFieldOf.JFieldOf n GameInputMotionInfoAPI1 a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 instance_ :: GameInputMotionInfoAPI1
 {-# NOINLINE instance_ #-}
@@ -71,7 +79,7 @@ initFields_ this = do
 
 getInstance :: IO (GameInputMotionInfoAPI1)
 getInstance = do
-        pure (GameInputMotionInfoAPI1.instance_)
+        jpure (GameInputMotionInfoAPI1.instance_)
 
 new_ :: IO GameInputMotionInfoAPI1
 new_ = do

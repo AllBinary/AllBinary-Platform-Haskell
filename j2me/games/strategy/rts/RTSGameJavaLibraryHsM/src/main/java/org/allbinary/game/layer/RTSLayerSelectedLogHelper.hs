@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module RTSLayerSelectedLogHelper (module RTSLayerSelectedLogHelper, module RTSLayerLogHelper) where
 
-import RTSLayerLogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, setClosestGeographicMapCellHistory, setClosestGeographicMapCellHistory_super, setClosestGeographicMapCellHistory_impl, trackTo, trackTo_super, trackTo_impl, turnTo, turnTo_super, turnTo_impl, doneMoving, doneMoving_super, doneMoving_impl, closeEnough, closeEnough_super, closeEnough_impl, movingLeft, movingLeft_super, movingLeft_impl, movingRight, movingRight_super, movingRight_impl, movingUp, movingUp_super, movingUp_impl, movingDown, movingDown_super, movingDown_impl, currentMoveEnded, currentMoveEnded_super, currentMoveEnded_impl, evade, evade_super, evade_impl, rotateLeft, rotateLeft_super, rotateLeft_impl, rotateRight, rotateRight_super, rotateRight_impl, handle, handle_super, handle_impl, noRotation, noRotation_super, noRotation_impl, notOnPath, notOnPath_super, notOnPath_impl, logUtil, instanceC, commonSeps, positionStrings, tRACKTO_TURNTO)
+import RTSLayerLogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, setClosestGeographicMapCellHistory, setClosestGeographicMapCellHistory_super, setClosestGeographicMapCellHistory_impl, trackTo, trackTo_super, trackTo_impl, turnTo, turnTo_super, turnTo_impl, doneMoving, doneMoving_super, doneMoving_impl, closeEnough, closeEnough_super, closeEnough_impl, movingLeft, movingLeft_super, movingLeft_impl, movingRight, movingRight_super, movingRight_impl, movingUp, movingUp_super, movingUp_impl, movingDown, movingDown_super, movingDown_impl, currentMoveEnded, currentMoveEnded_super, currentMoveEnded_impl, evade, evade_super, evade_impl, rotateLeft, rotateLeft_super, rotateLeft_impl, rotateRight, rotateRight_super, rotateRight_impl, handle, handle_super, handle_impl, noRotation, noRotation_super, noRotation_impl, notOnPath, notOnPath_super, notOnPath_impl, logUtil, instanceC, commonSeps, positionStrings, tRACKTO_TURNTO)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PathFindingLayerInterface -- same package or java.lang
 import qualified AngleIncrementInfo -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
@@ -46,6 +49,8 @@ import qualified GeographicMapCellHistory -- org.allbinary.media.graphics.geogra
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified RTSLayerLogHelper
+
+default (Int, Int64, Double)
 
 data RTSLayerSelectedLogHelper = RTSLayerSelectedLogHelper
     { header_ :: JavaHeader
@@ -68,6 +73,22 @@ instance Eq RTSLayerSelectedLogHelper where
 instance JavaObjectClass RTSLayerSelectedLogHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayerSelectedLogHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSLayerLogHelper.RTSLayerLogHelper) a => JavaFieldOf.JFieldOf n RTSLayerSelectedLogHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RTSLayerSelectedLogHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" RTSLayerSelectedLogHelper a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (PositionStrings.PositionStrings)) => JavaFieldOf.JFieldOf "positionStrings" RTSLayerSelectedLogHelper a where
+    jfieldOf object = object.positionStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tRACKTO_TURNTO" RTSLayerSelectedLogHelper a where
+    jfieldOf object = object.tRACKTO_TURNTO
 
 instanceC :: RTSLayerSelectedLogHelper
 {-# NOINLINE instanceC #-}
@@ -123,7 +144,7 @@ init_ this = do
 
 getInstance :: IO (RTSLayerSelectedLogHelper)
 getInstance = do
-        pure (RTSLayerSelectedLogHelper.instanceC)
+        jpure (RTSLayerSelectedLogHelper.instanceC)
 
 
 setClosestGeographicMapCellHistory :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> BasicArrayList.BasicArrayList -> IO (())

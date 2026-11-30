@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.init.db
 module DbInitInfo (module DbInitInfo, module DbConnectionInfo) where
 
-import DbConnectionInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getUrl, getUrl_super, getUrl_impl, write, write_super, write_impl, load, load_super, load_impl, setHasRead, setHasRead_super, setHasRead_impl, updateIfNeeded, updateIfNeeded_super, updateIfNeeded_impl, getName, getName_super, getName_impl, getUserName, getUserName_super, getUserName_impl, getPassword, getPassword_super, getPassword_impl, getSchema, getSchema_super, getSchema_impl, getServer, getServer_super, getServer_impl, getPort, getPort_super, getPort_impl, commonStrings, directory, httpData, gET_URL, pACKAGE, initFileName, hasRead)
+import DbConnectionInfo hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getUrl, getUrl_super, getUrl_impl, write, write_super, write_impl, load, load_super, load_impl, setHasRead, setHasRead_super, setHasRead_impl, updateIfNeeded, updateIfNeeded_super, updateIfNeeded_impl, getName, getName_super, getName_impl, getUserName, getUserName_super, getUserName_impl, getPassword, getPassword_super, getPassword_impl, getSchema, getSchema_super, getSchema_impl, getServer, getServer_super, getServer_impl, getPort, getPort_super, getPort_impl, commonStrings, directory, httpData, gET_URL, pACKAGE, initFileName, hasRead)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,8 @@ import qualified WeakCrypt -- org.allbinary.logic.system.security.crypt.WeakCryp
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified DbConnectionInfo
 
+default (Int, Int64, Double)
+
 data DbInitInfo = DbInitInfo
     { header_ :: JavaHeader
     , base :: DbConnectionInfo.DbConnectionInfo
@@ -77,6 +81,31 @@ instance Eq DbInitInfo where
 instance JavaObjectClass DbInitInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.db.DbInitInfo"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (DbConnectionInfo.DbConnectionInfo) a => JavaFieldOf.JFieldOf n DbInitInfo a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" DbInitInfo a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Directory.Directory)) => JavaFieldOf.JFieldOf "directory" DbInitInfo a where
+    jfieldOf object = object.directory
+
+instance (a ~ (HttpData.HttpData)) => JavaFieldOf.JFieldOf "httpData" DbInitInfo a where
+    jfieldOf object = object.httpData
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gET_URL" DbInitInfo a where
+    jfieldOf object = object.gET_URL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pACKAGE" DbInitInfo a where
+    jfieldOf object = object.pACKAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "initFileName" DbInitInfo a where
+    jfieldOf object = object.initFileName
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasRead" DbInitInfo a where
+    jfieldOf object = object.hasRead
 
 newRecord_ :: IO DbInitInfo
 newRecord_ = do
@@ -111,7 +140,6 @@ initFields_ this = do
     jset this.httpData =<< (HttpData.getInstance)
     jset this.gET_URL ("getUrl")
     jset this.pACKAGE ((jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).dBINITPATH))
-    jset this.initFileName (javaNull)
     jset this.hasRead (False)
     pure ()
 
@@ -145,7 +173,7 @@ getUrl_impl this = do
         url <- (DbConnectionInfo.getUrl_super this.base)
         when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADER))) $ do
             Control.Monad.void (PreLogUtil.put ((jget ((jget (this).httpData)).uRL_LABEL) ++ url) this (jget this.gET_URL))
-        pure (url)
+        jpure (url)
 
 
 -- throws Exception
@@ -160,23 +188,23 @@ write_impl this = do
         pATH <- (AbPath.new_2 ((jio (URLGLOBALS.getWebappPath)) ++ (jget (this).pACKAGE)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         Control.Monad.void (Directory.create ((jget (this).directory)) pATH)
         fILEABPATH <- (AbPath.new_2 ((jio (URLGLOBALS.getWebappPath)) ++ (jget (this).pACKAGE)) (jget (this).initFileName))
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE ("Failed Write: " ++ (jio (AbPath.toString fILEABPATH))) this "write" e)
             ) $ do
             newFile <- (AbFile.createAbFileFromAbPath fILEABPATH)
             Control.Monad.void (AbFile.createNewFile newFile)
-            dataOutputStream <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) newFile)
-            flip finally (do
+            dataOutputStream <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) newFile)
+            flip Control.Exception.finally (do
                 Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast dataOutputStream))
                 ) $ do
-                let cryptedJdbcDriver = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 1))) (jio (DbConnectionInfo.getJdbcDriver this)))))
-                let cryptedName = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 2))) (jio (DbInitInfo.getName this)))))
-                let cryptedUserName = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 3))) (jio (DbInitInfo.getUserName this)))))
-                let cryptedPassword = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 4))) (jio (DbInitInfo.getPassword this)))))
-                let cryptedSchema = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 5))) (jio (DbInitInfo.getSchema this)))))
-                let cryptedServer = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 6))) (jio (DbInitInfo.getServer this)))))
-                let cryptedPort = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 7))) (jio (DbInitInfo.getPort this)))))
+                cryptedJdbcDriver <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 1))) (jio (DbConnectionInfo.getJdbcDriver this))))))
+                cryptedName <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 2))) (jio (DbInitInfo.getName this))))))
+                cryptedUserName <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 3))) (jio (DbInitInfo.getUserName this))))))
+                cryptedPassword <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 4))) (jio (DbInitInfo.getPassword this))))))
+                cryptedSchema <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 5))) (jio (DbInitInfo.getSchema this))))))
+                cryptedServer <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 6))) (jio (DbInitInfo.getServer this))))))
+                cryptedPort <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 7))) (jio (DbInitInfo.getPort this))))))
                 Control.Monad.void (AbDataOutputStream.writeUTF dataOutputStream (jio (DatabaseEncoder.encode cryptedJdbcDriver)))
                 Control.Monad.void (AbDataOutputStream.writeUTF dataOutputStream (jio (DatabaseEncoder.encode cryptedName)))
                 Control.Monad.void (AbDataOutputStream.writeUTF dataOutputStream (jio (DatabaseEncoder.encode cryptedUserName)))
@@ -198,15 +226,15 @@ load_super object_ = (load_impl (javaCast object_ :: DbInitInfo))
 load_impl :: DbInitInfo -> IO (())
 load_impl this = do
         fILEABPATH <- (AbPath.new_2 ((jio (URLGLOBALS.getWebappPath)) ++ (jget (this).pACKAGE)) (jget (this).initFileName))
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE ("Failed Loading: " ++ (jio (AbPath.toString fILEABPATH))) this (jget ((jget (this).commonStrings)).lOAD) e)
             ) $ do
             file <- (AbFile.createAbFileFromAbPath fILEABPATH)
             if (jio (AbFile.isFile file)) then do
-                iFile <- (AbFileInputStream.new_1 file)
+                iFile <- (AbFileInputStream.createFromAbFile file)
                 iData <- (AbDataInputStream.new_1 (javaCast iFile))
-                flip finally (do
+                flip Control.Exception.finally (do
                     Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast iData))
                     ) $ do
                     decryptedJdbcDriver <- (jnewString (jio (DatabaseEncoder.decode (jio (AbDataInputStream.readUTF iData)))))
@@ -252,7 +280,7 @@ updateIfNeeded_super object_ = (updateIfNeeded_impl (javaCast object_ :: DbInitI
 
 updateIfNeeded_impl :: DbInitInfo -> IO (())
 updateIfNeeded_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) this "updateIfNeeded" e)
             ) $ do

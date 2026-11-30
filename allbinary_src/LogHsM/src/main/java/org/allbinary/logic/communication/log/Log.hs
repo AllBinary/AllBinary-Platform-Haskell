@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Log where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogFormatUtil -- org.allbinary.logic.communication.log.LogFormatUtil
+
+default (Int, Int64, Double)
 
 data Log = Log
     { header_ :: JavaHeader
@@ -57,6 +61,22 @@ instance Eq Log where
 instance JavaObjectClass Log where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.Log"
+
+instance (a ~ (LogFormatUtil.LogFormatUtil)) => JavaFieldOf.JFieldOf "logFormatUtil" Log a where
+    jfieldOf object = object.logFormatUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "specialMessage" Log a where
+    jfieldOf object = object.specialMessage
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "anyType" Log a where
+    jfieldOf object = object.anyType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "functionName" Log a where
+    jfieldOf object = object.functionName
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "exception" Log a where
+    jfieldOf object = object.exception
 
 newRecord_ :: IO Log
 newRecord_ = do
@@ -78,10 +98,6 @@ newRecord_ = do
 initFields_ :: Log -> IO ()
 initFields_ this = do
     jset this.logFormatUtil =<< (LogFormatUtil.getInstance)
-    jset this.specialMessage (javaNull)
-    jset this.anyType (javaNull)
-    jset this.functionName (javaNull)
-    jset this.exception (javaNull)
     pure ()
 
 new_4 :: (JavaObjectClass o2, JavaObjectClass o4) => String -> o2 -> String -> o4 -> IO Log
@@ -110,7 +126,7 @@ getSpecialMessage_super object_ = (getSpecialMessage_impl (javaCast object_ :: L
 
 getSpecialMessage_impl :: Log -> IO (String)
 getSpecialMessage_impl this = do
-        pure ((jget (this).specialMessage))
+        jpure ((jget (this).specialMessage))
 
 
 getObject :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -121,7 +137,7 @@ getObject_super object_ = (getObject_impl (javaCast object_ :: Log))
 
 getObject_impl :: Log -> IO (Any.Any)
 getObject_impl this = do
-        pure ((jtoObject (jget (this).anyType)))
+        jpure ((jtoObject (jget (this).anyType)))
 
 
 getFunctionName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -132,7 +148,7 @@ getFunctionName_super object_ = (getFunctionName_impl (javaCast object_ :: Log))
 
 getFunctionName_impl :: Log -> IO (String)
 getFunctionName_impl this = do
-        pure ((jget (this).functionName))
+        jpure ((jget (this).functionName))
 
 
 getThrowable :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -143,7 +159,7 @@ getThrowable_super object_ = (getThrowable_impl (javaCast object_ :: Log))
 
 getThrowable_impl :: Log -> IO (Any.Any)
 getThrowable_impl this = do
-        pure ((jtoObject (jget (this).exception)))
+        jpure ((jtoObject (jget (this).exception)))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -154,7 +170,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: Log))
 
 toString_impl :: Log -> IO (String)
 toString_impl this = do
-        className <- newIORef ((jget ((jio (CommonStrings.getInstance))).eMPTY))
+        className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
         clazz <- (jobjectGetClass (jget (this).anyType))
         when ((jio (Class.getName clazz)) /= javaNull) $ do
             assignedValue <- (Class.getName clazz)

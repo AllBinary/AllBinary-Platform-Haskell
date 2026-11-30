@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.image.comparison.motion
 module MotionRectanglesResultsEvent (module MotionRectanglesResultsEvent, module AllBinaryEventObject) where
 
-import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getMotionRectangles, getMotionRectangles_super, getMotionRectangles_impl, setMotionRectangles, setMotionRectangles_super, setMotionRectangles_impl, getFrame, getFrame_super, getFrame_impl, frame, motionRectangles)
+import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getMotionRectangles, getMotionRectangles_super, getMotionRectangles_impl, setMotionRectangles, setMotionRectangles_super, setMotionRectangles_impl, getFrame, getFrame_super, getFrame_impl, frame, motionRectangles)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified MotionRectangles -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
+
+default (Int, Int64, Double)
 
 data MotionRectanglesResultsEvent = MotionRectanglesResultsEvent
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq MotionRectanglesResultsEvent where
 instance JavaObjectClass MotionRectanglesResultsEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.MotionRectanglesResultsEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryEventObject.AllBinaryEventObject) a => JavaFieldOf.JFieldOf n MotionRectanglesResultsEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "frame" MotionRectanglesResultsEvent a where
+    jfieldOf object = object.frame
+
+instance (a ~ (MotionRectangles.MotionRectangles)) => JavaFieldOf.JFieldOf "motionRectangles" MotionRectanglesResultsEvent a where
+    jfieldOf object = object.motionRectangles
 
 newRecord_ :: IO MotionRectanglesResultsEvent
 newRecord_ = do
@@ -71,8 +85,6 @@ newRecord_ = do
 
 initFields_ :: MotionRectanglesResultsEvent -> IO ()
 initFields_ this = do
-    jset this.frame (javaNull)
-    jset this.motionRectangles (javaNull)
     pure ()
 
 new_3 :: (JavaObjectClass o1) => o1 -> Int64 -> MotionRectangles.MotionRectangles -> IO MotionRectanglesResultsEvent
@@ -100,7 +112,7 @@ getMotionRectangles_super object_ = (getMotionRectangles_impl (javaCast object_ 
 
 getMotionRectangles_impl :: MotionRectanglesResultsEvent -> IO (MotionRectangles.MotionRectangles)
 getMotionRectangles_impl this = do
-        pure ((jget (this).motionRectangles))
+        jpure ((jget (this).motionRectangles))
 
 
 setMotionRectangles :: (JavaObjectClass this_) => this_ -> MotionRectangles.MotionRectangles -> IO (())
@@ -123,6 +135,6 @@ getFrame_super object_ = (getFrame_impl (javaCast object_ :: MotionRectanglesRes
 
 getFrame_impl :: MotionRectanglesResultsEvent -> IO (Int64)
 getFrame_impl this = do
-        pure ((jget (this).frame))
+        jpure ((jget (this).frame))
 
 

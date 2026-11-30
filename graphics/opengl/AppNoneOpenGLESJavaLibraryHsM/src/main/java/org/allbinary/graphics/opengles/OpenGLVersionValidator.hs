@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLVersionValidator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified ShaderComposite -- org.allbinary.graphics.opengles.shader.ShaderComposite
+
+default (Int, Int64, Double)
 
 data OpenGLVersionValidator = OpenGLVersionValidator
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq OpenGLVersionValidator where
 instance JavaObjectClass OpenGLVersionValidator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLVersionValidator"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "eGL_CONTEXT_CLIENT_VERSION_VALUE" OpenGLVersionValidator a where
+    jfieldOf object = object.eGL_CONTEXT_CLIENT_VERSION_VALUE
 
 instance_ :: OpenGLVersionValidator
 {-# NOINLINE instance_ #-}
@@ -91,7 +99,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLVersionValidator)
 getInstance = do
-        pure (OpenGLVersionValidator.instance_)
+        jpure (OpenGLVersionValidator.instance_)
 
 
 isGL31OrHigher :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -102,7 +110,7 @@ isGL31OrHigher_super object_ = (isGL31OrHigher_impl (javaCast object_ :: OpenGLV
 
 isGL31OrHigher_impl :: OpenGLVersionValidator -> IO (Bool)
 isGL31OrHigher_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isAvailable :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -113,7 +121,7 @@ isAvailable_super object_ a1 = (isAvailable_impl (javaCast object_ :: OpenGLVers
 
 isAvailable_impl :: OpenGLVersionValidator -> String -> IO (Bool)
 isAvailable_impl this glVersionRequired = do
-        pure (False)
+        jpure (False)
 
 
 setShaderComposite :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> ShaderComposite.ShaderComposite -> o2 -> IO (())

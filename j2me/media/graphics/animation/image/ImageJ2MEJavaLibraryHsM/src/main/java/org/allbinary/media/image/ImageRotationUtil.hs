@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified Anchor -- org.allbinary.graphics.Anchor
+
+default (Int, Int64, Double)
 
 data ImageRotationUtil = ImageRotationUtil
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq ImageRotationUtil where
 instance JavaObjectClass ImageRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageRotationUtil"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageRotationUtil a where
+    jfieldOf object = object.anchor
 
 instance_ :: ImageRotationUtil
 {-# NOINLINE instance_ #-}
@@ -79,7 +87,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageRotationUtil)
 getInstance = do
-        pure (ImageRotationUtil.instance_)
+        jpure (ImageRotationUtil.instance_)
 
 new_ :: IO ImageRotationUtil
 new_ = do
@@ -103,6 +111,6 @@ createRotatedImage_super object_ a1 a2 = (createRotatedImage_impl (javaCast obje
 
 createRotatedImage_impl :: ImageRotationUtil -> Image.Image -> Int -> IO (Image.Image)
 createRotatedImage_impl this originalImage rotationInDegrees = do
-        pure (originalImage)
+        jpure (originalImage)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmailServerConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,16 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified EmailServerConfigurationData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified EmailServerConfigurationInterface
+
+default (Int, Int64, Double)
 
 -- implements EmailServerConfigurationInterface
 data EmailServerConfiguration = EmailServerConfiguration
@@ -59,6 +66,19 @@ instance Eq EmailServerConfiguration where
 instance JavaObjectClass EmailServerConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" EmailServerConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "accountName" EmailServerConfiguration a where
+    jfieldOf object = object.accountName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "password" EmailServerConfiguration a where
+    jfieldOf object = object.password
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "smtpServer" EmailServerConfiguration a where
+    jfieldOf object = object.smtpServer
 
 newRecord_ :: IO EmailServerConfiguration
 newRecord_ = do
@@ -83,9 +103,6 @@ newRecord_ = do
 initFields_ :: EmailServerConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.accountName ("")
-    jset this.password ("")
-    jset this.smtpServer ("")
     pure ()
 
 new_ :: IO EmailServerConfiguration
@@ -97,7 +114,7 @@ new_ = do
 init_ :: EmailServerConfiguration -> IO ()
 init_ this = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this (jget (commonStrings).cONSTRUCTOR))
         Control.Monad.void (EmailServerConfiguration.setSmtpServer this (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
@@ -112,7 +129,7 @@ new_1 hashMap = do
 init_1 :: EmailServerConfiguration -> HashMap.HashMap -> IO ()
 init_1 this hashMap = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this "EmailServerConfiguration(HashMap)")
         Control.Monad.void (EmailServerConfiguration.setAccountName this (javaCast (jio (HashMap.get hashMap (EmailServerConfigurationData.aCCOUNT))) :: String))
@@ -130,7 +147,7 @@ new_3 account password server = do
 init_3 :: EmailServerConfiguration -> String -> String -> String -> IO ()
 init_3 this account password server = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this "EmailServerConfiguration(HashMap)")
         Control.Monad.void (EmailServerConfiguration.setAccountName this account)
@@ -160,7 +177,7 @@ getSmtpServer_super object_ = (getSmtpServer_impl (javaCast object_ :: EmailServ
 
 getSmtpServer_impl :: EmailServerConfiguration -> IO (String)
 getSmtpServer_impl this = do
-        pure ((jget (this).smtpServer))
+        jpure ((jget (this).smtpServer))
 
 
 getAccountName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -171,7 +188,7 @@ getAccountName_super object_ = (getAccountName_impl (javaCast object_ :: EmailSe
 
 getAccountName_impl :: EmailServerConfiguration -> IO (String)
 getAccountName_impl this = do
-        pure ((jget (this).accountName))
+        jpure ((jget (this).accountName))
 
 
 setAccountName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -194,7 +211,7 @@ getPassword_super object_ = (getPassword_impl (javaCast object_ :: EmailServerCo
 
 getPassword_impl :: EmailServerConfiguration -> IO (String)
 getPassword_impl this = do
-        pure ((jget (this).password))
+        jpure ((jget (this).password))
 
 
 setPassword :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -217,7 +234,7 @@ log_super object_ = (log_impl (javaCast object_ :: EmailServerConfiguration))
 
 log_impl :: EmailServerConfiguration -> IO (())
 log_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (EmailServerConfiguration.toString this)) this "EmailServerConfiguration")
         pure ()
 
@@ -230,6 +247,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: EmailServerConfigur
 
 toString_impl :: EmailServerConfiguration -> IO (String)
 toString_impl this = do
-        pure ((((((("Email Server Configuration:\n" ++ "Smtp Server: \n") ++ (jio (EmailServerConfiguration.getSmtpServer this))) ++ "\nAccount Name: ") ++ (jio (EmailServerConfiguration.getAccountName this))) ++ "\nPassword: ") ++ (jio (EmailServerConfiguration.getPassword this))))
+        jpure ((((((("Email Server Configuration:\n" ++ "Smtp Server: \n") ++ (jio (EmailServerConfiguration.getSmtpServer this))) ++ "\nAccount Name: ") ++ (jio (EmailServerConfiguration.getAccountName this))) ++ "\nPassword: ") ++ (jio (EmailServerConfiguration.getPassword this))))
 
 

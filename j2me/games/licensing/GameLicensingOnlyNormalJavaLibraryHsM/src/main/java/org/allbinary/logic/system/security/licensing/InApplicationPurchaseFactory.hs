@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- To change this license header, choose License Headers in Project Properties. 
@@ -9,6 +10,7 @@
 module InApplicationPurchaseFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified Any -- same package or java.lang
 import qualified LockableFeature -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data InApplicationPurchaseFactory = InApplicationPurchaseFactory
     { header_ :: JavaHeader
     }
@@ -43,6 +47,7 @@ instance Eq InApplicationPurchaseFactory where
 instance JavaObjectClass InApplicationPurchaseFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory"
 
 instance_ :: InApplicationPurchaseFactory
 {-# NOINLINE instance_ #-}
@@ -80,7 +85,7 @@ initFields_ this = do
 
 getInstance :: IO (InApplicationPurchaseFactory)
 getInstance = do
-        pure (InApplicationPurchaseFactory.instance_)
+        jpure (InApplicationPurchaseFactory.instance_)
 
 new_ :: IO InApplicationPurchaseFactory
 new_ = do
@@ -197,7 +202,7 @@ isPurchased_super object_ a1 = (isPurchased_impl (javaCast object_ :: InApplicat
 
 isPurchased_impl :: InApplicationPurchaseFactory -> LockableFeature.LockableFeature -> IO (Bool)
 isPurchased_impl this lockableFeature = do
-        pure (True)
+        jpure (True)
 
 
 add :: (JavaObjectClass this_) => this_ -> LockableFeature.LockableFeature -> IO (())
@@ -219,7 +224,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: InApplication
 
 getUserName_impl :: InApplicationPurchaseFactory -> IO (String)
 getUserName_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 isEnabled :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -230,6 +235,6 @@ isEnabled_super object_ = (isEnabled_impl (javaCast object_ :: InApplicationPurc
 
 isEnabled_impl :: InApplicationPurchaseFactory -> IO (Bool)
 isEnabled_impl this = do
-        pure (False)
+        jpure (False)
 
 

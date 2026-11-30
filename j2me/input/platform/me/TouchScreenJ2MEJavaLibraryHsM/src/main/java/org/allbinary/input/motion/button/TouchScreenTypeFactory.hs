@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchScreenTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TouchScreenFactory -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TouchScreenTypeFactory = TouchScreenTypeFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq TouchScreenTypeFactory where
 instance JavaObjectClass TouchScreenTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchScreenTypeFactory"
 
 instance_ :: TouchScreenTypeFactory
 {-# NOINLINE instance_ #-}
@@ -65,12 +70,16 @@ newRecord_ = do
     header_ <- newJavaHeader
     let this = TouchScreenTypeFactory header_
     jregisterLevel header_ this
-    jregisterMethod header_ "touchScreenTypeFactory" (\() -> touchScreenTypeFactory_impl this)
     pure this
 
 initFields_ :: TouchScreenTypeFactory -> IO ()
 initFields_ this = do
     pure ()
+
+
+getInstance :: IO (TouchScreenTypeFactory)
+getInstance = do
+        jpure (TouchScreenTypeFactory.instance_)
 
 new_ :: IO TouchScreenTypeFactory
 new_ = do
@@ -80,22 +89,7 @@ new_ = do
 
 init_ :: TouchScreenTypeFactory -> IO ()
 init_ this = do
-    initFields_ this
-
-
-getInstance :: IO (TouchScreenTypeFactory)
-getInstance = do
-        pure (TouchScreenTypeFactory.instance_)
-
-
-touchScreenTypeFactory :: (JavaObjectClass this_) => this_ -> IO (())
-touchScreenTypeFactory object_ = jmethod object_ "touchScreenTypeFactory" (\() -> (touchScreenTypeFactory_impl (javaCast object_ :: TouchScreenTypeFactory))) ()
-
-touchScreenTypeFactory_super :: (JavaObjectClass this_) => this_ -> IO (())
-touchScreenTypeFactory_super object_ = (touchScreenTypeFactory_impl (javaCast object_ :: TouchScreenTypeFactory))
-
-touchScreenTypeFactory_impl :: TouchScreenTypeFactory -> IO (())
-touchScreenTypeFactory_impl this = do
+        initFields_ this
         touchScreenFactory <- (TouchScreenFactory.getInstance)
         Control.Monad.void (TouchScreenFactory.setTouch touchScreenFactory True)
         pure ()

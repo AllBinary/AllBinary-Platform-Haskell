@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbPath where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data AbPath = AbPath
     { header_ :: JavaHeader
@@ -65,6 +69,34 @@ instance Eq AbPath where
 instance JavaObjectClass AbPath where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.path.AbPath"
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" AbPath a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (AbPathData.AbPathData)) => JavaFieldOf.JFieldOf "abPathData" AbPath a where
+    jfieldOf object = object.abPathData
+
+instance (a ~ (PathUtil.PathUtil)) => JavaFieldOf.JFieldOf "abPathUtil" AbPath a where
+    jfieldOf object = object.abPathUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" AbPath a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "schema" AbPath a where
+    jfieldOf object = object.schema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "path" AbPath a where
+    jfieldOf object = object.path
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nameP" AbPath a where
+    jfieldOf object = object.nameP
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasSchemaP" AbPath a where
+    jfieldOf object = object.hasSchemaP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "numberOfSeps" AbPath a where
+    jfieldOf object = object.numberOfSeps
 
 nETWORK_SEP :: String
 nETWORK_SEP = ":/"
@@ -111,11 +143,12 @@ initFields_ this = do
 
 createAbPath :: IO (AbPath)
 createAbPath = do
-        handle (\(ex :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(ex :: JavaException) -> do
             javaThrow ((JavaException "RuntimeException" ""))
             ) $ do
-            let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
-            (new_2 eMPTY_STRING eMPTY_STRING)
+            eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn =<< (new_2 eMPTY_STRING eMPTY_STRING)
 
 new_2 :: String -> String -> IO AbPath
 new_2 aPath name = do
@@ -163,12 +196,12 @@ getSchema_super object_ a1 = (getSchema_impl (javaCast object_ :: AbPath)) a1
 getSchema_impl :: AbPath -> String -> IO (String)
 getSchema_impl this aPath = do
     javaCatchReturn $ do
-        let beginIndex = (jstringIndexOf aPath (jget ((jget (this).commonSeps)).cOLON) 0)
+        beginIndex <- jpure ((jstringIndexOf aPath (jget ((jget (this).commonSeps)).cOLON) 0))
         when (beginIndex >= 0) $ do
             jset (this).hasSchemaP (True)
             javaReturn ((Prelude.take ((beginIndex) - (0)) (Prelude.drop (0) aPath)))
         jset (this).hasSchemaP (False)
-        pure ((jget (this).eMPTY_STRING))
+        jpure ((jget (this).eMPTY_STRING))
 
 
 hasSchema :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -179,7 +212,7 @@ hasSchema_super object_ = (hasSchema_impl (javaCast object_ :: AbPath))
 
 hasSchema_impl :: AbPath -> IO (Bool)
 hasSchema_impl this = do
-        pure ((jget (this).hasSchemaP))
+        jpure ((jget (this).hasSchemaP))
 
 
 -- throws Exception
@@ -192,21 +225,21 @@ getPathFromPath_super object_ a1 = (getPathFromPath_impl (javaCast object_ :: Ab
 getPathFromPath_impl :: AbPath -> String -> IO (String)
 getPathFromPath_impl this aPath = do
         filePathData <- (FilePathData.getInstance)
-        tempPath <- newIORef (aPath)
+        tempPath <- newIORef =<< jpure (aPath)
         if (Prelude.not (jio (AbPath.hasSchema this))) then do
             assignedValue <- (PathUtil.adjustStart ((jget (this).abPathUtil)) (jget tempPath))
             jset tempPath (assignedValue)
         else do
-            beginIndex <- newIORef ((jstringIndexOf (jget tempPath) (jget ((jget (this).commonSeps)).cOLON) 0) :: Int)
+            beginIndex <- newIORef =<< jpure ((jstringIndexOf (jget tempPath) (jget ((jget (this).commonSeps)).cOLON) 0) :: Int)
             when ((jget beginIndex) >= 0) $ do
                 jset beginIndex ((jget beginIndex) + 1)
-                fix $ \loop -> when ((((jget tempPath) Prelude.!! (jget beginIndex)) == (jget ((jget (this).abPathData)).sEPARATORCHAR)) || (((jget tempPath) Prelude.!! (jget beginIndex)) == (jget (filePathData).sEPARATORCHAR))) $ javaIteration (loop) $ do
+                fix $ \loop -> pure () >>= \() -> when ((((jget tempPath) Prelude.!! (jget beginIndex)) == (jget ((jget (this).abPathData)).sEPARATORCHAR)) || (((jget tempPath) Prelude.!! (jget beginIndex)) == (jget (filePathData).sEPARATORCHAR))) $ javaIteration (loop) $ do
                     jset beginIndex ((jget beginIndex) + 1)
                     jset (this).numberOfSeps ((jget (this).numberOfSeps) + 1)
                     when ((jget (this).numberOfSeps) > 2) $ do
                         javaThrow ((JavaException "Exception" "Should Not Have More Than Two Seps"))
                 jset tempPath ((Prelude.take (((Prelude.length (jget tempPath))) - ((jget beginIndex))) (Prelude.drop ((jget beginIndex)) (jget tempPath))))
-        pure ((jget tempPath))
+        jpure ((jget tempPath))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -229,7 +262,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: AbPath))
 
 getName_impl :: AbPath -> IO (String)
 getName_impl this = do
-        pure ((jget (this).nameP))
+        jpure ((jget (this).nameP))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -279,7 +312,7 @@ getPath_super object_ = (getPath_impl (javaCast object_ :: AbPath))
 
 getPath_impl :: AbPath -> IO (String)
 getPath_impl this = do
-        pure ((jget (this).path))
+        jpure ((jget (this).path))
 
 
 setPath :: (JavaObjectClass this_) => this_ -> String -> IO (())

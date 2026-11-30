@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.template.customizer.includes.style.css.template.retail
 module EditCssStyleValidation (module EditCssStyleValidation, module CssStyleValidation) where
 
-import CssStyleValidation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, toXmlNode, toXmlNode_super, toXmlNode_impl)
+import CssStyleValidation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, new_1_overload1, init_1_overload1, new_1_overload2, init_1_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified CssStyleValidation
 
+default (Int, Int64, Double)
+
 -- implements ValidationInterface
 -- implements DomNodeInterface
 data EditCssStyleValidation = EditCssStyleValidation
@@ -62,6 +66,10 @@ instance Eq EditCssStyleValidation where
 instance JavaObjectClass EditCssStyleValidation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.customizer.includes.style.css.template.retail.EditCssStyleValidation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CssStyleValidation.CssStyleValidation) a => JavaFieldOf.JFieldOf n EditCssStyleValidation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO EditCssStyleValidation
 newRecord_ = do
@@ -166,7 +174,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: EditCssStyleValidation -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -177,7 +185,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: EditCssStyleValidation -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -195,8 +203,8 @@ toXmlNode_impl this document = do
         Control.Monad.void (Node.appendChild styleNode (jio (ColorsView.toXmlNode ((jio (ColorsView.new_))) document)))
         size <- (BasicArrayList.size ((jget (this).base.cssStyleElementVector)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let styleDomNodeInterface = (javaCast (jio (BasicArrayList.get ((jget this.base.cssStyleElementVector)) i)) :: DomNodeInterface.DomNodeInterface)
+            styleDomNodeInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget this.base.cssStyleElementVector)) i)) :: DomNodeInterface.DomNodeInterface))
             Control.Monad.void (Node.appendChild styleNode (jio (DomNodeInterface.toXmlNode styleDomNodeInterface document)))
-        pure (node)
+        jpure (node)
 
 

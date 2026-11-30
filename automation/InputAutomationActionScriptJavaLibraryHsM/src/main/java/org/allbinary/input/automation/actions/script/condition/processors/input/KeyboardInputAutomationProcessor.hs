@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module KeyboardInputAutomationProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 
+default (Int, Int64, Double)
+
 data KeyboardInputAutomationProcessor = KeyboardInputAutomationProcessor
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq KeyboardInputAutomationProcessor where
 instance JavaObjectClass KeyboardInputAutomationProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.KeyboardInputAutomationProcessor"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -110,8 +115,8 @@ process keyActionScriptInputInterface = do
                 when (jio (KeyboardActionScriptInputInterface.isRelease keyActionScriptInputInterface)) $ do
                     Control.Monad.void (InputRobotInterface.keyRelease inputRobotInterface (jindex integer (index)))
                 timeHelper <- (TimeDelayHelper.new_1 (jio (KeyboardActionScriptInputInterface.getDelayBetweenKeys keyActionScriptInputInterface)))
-                toLong <- newIORef (0 :: Int)
-                fix $ \loop -> when ((Prelude.not (jio (TimeDelayHelper.isTimeTNT timeHelper))) || ((jget toLong) > 6000)) $ javaIteration (loop) $ do
+                toLong <- newIORef =<< jpure (0 :: Int)
+                fix $ \loop -> pure () >>= \() -> when ((Prelude.not (jio (TimeDelayHelper.isTimeTNT timeHelper))) || ((jget toLong) > 6000)) $ javaIteration (loop) $ do
                     jset toLong ((jget toLong) + 1)
                     Control.Monad.void (threadDelay (Prelude.fromIntegral 50 * 1000))
         pure ()

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Directory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data Directory = Directory
     { header_ :: JavaHeader
     }
@@ -57,6 +61,7 @@ instance Eq Directory where
 instance JavaObjectClass Directory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.directory.Directory"
 
 instance_ :: Directory
 {-# NOINLINE instance_ #-}
@@ -77,14 +82,14 @@ newRecord_ = do
     jregisterMethod header_ "remove_overload1" (\() -> remove_overload1_impl this)
     jregisterMethod header_ "create_overload2" (\() -> create_overload2_impl this)
     jregisterMethod header_ "remove_overload2" (\() -> remove_overload2_impl this)
-    jregisterMethod header_ "search_overload1" (\() -> search_overload1_impl this)
-    jregisterMethod header_ "search_3_overload1" (\() -> search_3_overload1_impl this)
-    jregisterMethod header_ "search_1" (\() -> search_1_impl this)
-    jregisterMethod header_ "search_overload2" (\() -> search_overload2_impl this)
-    jregisterMethod header_ "search_overload3" (\() -> search_overload3_impl this)
-    jregisterMethod header_ "search_3_overload2" (\() -> search_3_overload2_impl this)
-    jregisterMethod header_ "search_overload4" (\() -> search_overload4_impl this)
-    jregisterMethod header_ "search_3_overload3" (\() -> search_3_overload3_impl this)
+    jregisterMethod header_ "search_overload1" (\() -> search_j2_overload1_impl this)
+    jregisterMethod header_ "search_3_overload1" (\() -> search_j3_overload1_impl this)
+    jregisterMethod header_ "search_1" (\() -> search_j1_impl this)
+    jregisterMethod header_ "search_overload2" (\() -> search_j2_overload2_impl this)
+    jregisterMethod header_ "search_overload3" (\() -> search_j2_overload3_impl this)
+    jregisterMethod header_ "search_3_overload2" (\() -> search_j3_overload2_impl this)
+    jregisterMethod header_ "search_overload4" (\() -> search_j2_overload4_impl this)
+    jregisterMethod header_ "search_3_overload3" (\() -> search_j3_overload3_impl this)
     pure this
 
 initFields_ :: Directory -> IO ()
@@ -94,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (Directory)
 getInstance = do
-        pure (Directory.instance_)
+        jpure (Directory.instance_)
 
 new_ :: IO Directory
 new_ = do
@@ -156,16 +161,16 @@ create_overload2_super object_ a1 = (create_overload2_impl (javaCast object_ :: 
 create_overload2_impl :: Directory -> String -> IO (Bool)
 create_overload2_impl this directory = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE ("Error Creating Directories: " ++ directory) this "create" e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
-            directoryFile <- (fmap (\value_ -> javaCast value_ :: AbFile.AbFile) (FileFactory.getInstance_1 ((jio (FileFactory.getInstance))) directory))
+            directoryFile <- (fmap (\value_ -> javaCast value_ :: AbFile.AbFile) (FileFactory.getInstance_j1 ((jio (FileFactory.getInstance_j0))) directory))
             when (Prelude.not (jio (AbFile.isDirectory directoryFile))) $ do
                 Control.Monad.void (PreLogUtil.put ("Creating Directories: " ++ directory) this "create")
                 when (Prelude.not (jio (AbFile.mkdirs directoryFile))) $ do
-                    javaReturn (False)
-            pure (True)
+                    javaReturn (False :: Bool)
+            javaReturn (True :: Bool)
 
 
 -- throws Exception
@@ -177,7 +182,7 @@ remove_overload2_super object_ a1 = (remove_overload2_impl (javaCast object_ :: 
 
 remove_overload2_impl :: Directory -> String -> IO (())
 remove_overload2_impl this existingDirectory = do
-        existingDirectoryFile <- (fmap (\value_ -> javaCast value_ :: AbFile.AbFile) (FileFactory.getInstance_1 ((jio (FileFactory.getInstance))) existingDirectory))
+        existingDirectoryFile <- (fmap (\value_ -> javaCast value_ :: AbFile.AbFile) (FileFactory.getInstance_j1 ((jio (FileFactory.getInstance_j0))) existingDirectory))
         if (jio (AbFile.isDirectory existingDirectoryFile)) then do
             if ((jlength (jio (AbFile.list existingDirectoryFile))) > 0) then do
                 javaThrow ((JavaException "Exception" (("Did not remove category: " ++ existingDirectory) ++ " because files exist")))
@@ -189,44 +194,44 @@ remove_overload2_impl this existingDirectory = do
 
 
 -- Java overloads of search: calls the overload for the types of the arguments
-search :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o2) => this_ -> o1 -> o2 -> IO (BasicArrayList.BasicArrayList)
-search this a1 a2
-    | jisInstanceOf a1 (javaNull :: FileFilter.FileFilter) && jisInstanceOf a2 (javaNull :: AbFile.AbFile) = search_overload1 this (javaCast a1 :: FileFilter.FileFilter) (javaCast a2 :: AbFile.AbFile)
-    | jisInstanceOf a1 (javaNull :: AbFile.AbFile) && jisInstanceOf a2 (javaNull :: Bool) = search_overload2 this (javaCast a1 :: AbFile.AbFile) (javaCast a2 :: Bool)
-    | jisInstanceOf a1 (javaNull :: String) && jisInstanceOf a2 (javaNull :: AbFile.AbFile) = search_overload3 this (javaCast a1 :: String) (javaCast a2 :: AbFile.AbFile)
-    | jisInstanceOf a1 (javaNull :: Int) && jisInstanceOf a2 (javaNull :: AbFile.AbFile) = search_overload4 this (javaCast a1 :: Int) (javaCast a2 :: AbFile.AbFile)
-    | otherwise = search_overload4 this (javaCast a1 :: Int) (javaCast a2 :: AbFile.AbFile)
+search_j2 :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o2) => this_ -> o1 -> o2 -> IO (BasicArrayList.BasicArrayList)
+search_j2 this a1 a2
+    | jisInstanceOf a1 (javaNull :: FileFilter.FileFilter) && jisInstanceOf a2 (javaNull :: AbFile.AbFile) = search_j2_overload1 this (javaCast a1 :: FileFilter.FileFilter) (javaCast a2 :: AbFile.AbFile)
+    | jisInstanceOf a1 (javaNull :: AbFile.AbFile) && jisInstanceOf a2 (javaNull :: Bool) = search_j2_overload2 this (javaCast a1 :: AbFile.AbFile) (javaCast a2 :: Bool)
+    | jisInstanceOf a1 (javaNull :: String) && jisInstanceOf a2 (javaNull :: AbFile.AbFile) = search_j2_overload3 this (javaCast a1 :: String) (javaCast a2 :: AbFile.AbFile)
+    | jisInstanceOf a1 (javaNull :: Int) && jisInstanceOf a2 (javaNull :: AbFile.AbFile) = search_j2_overload4 this (javaCast a1 :: Int) (javaCast a2 :: AbFile.AbFile)
+    | otherwise = search_j2_overload4 this (javaCast a1 :: Int) (javaCast a2 :: AbFile.AbFile)
 
-search_overload1 :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload1 object_ a1 a2 = jmethod object_ "search_overload1" (\() -> (search_overload1_impl (javaCast object_ :: Directory))) () a1 a2
+search_j2_overload1 :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload1 object_ a1 a2 = jmethod object_ "search_overload1" (\() -> (search_j2_overload1_impl (javaCast object_ :: Directory))) () a1 a2
 
-search_overload1_super :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload1_super object_ a1 a2 = (search_overload1_impl (javaCast object_ :: Directory)) a1 a2
+search_j2_overload1_super :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload1_super object_ a1 a2 = (search_j2_overload1_impl (javaCast object_ :: Directory)) a1 a2
 
-search_overload1_impl :: Directory -> FileFilter.FileFilter -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload1_impl this fileFilter file = do
-        (Directory.search_3 this fileFilter file False)
+search_j2_overload1_impl :: Directory -> FileFilter.FileFilter -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload1_impl this fileFilter file = do
+        (Directory.search_j3 this fileFilter file False)
 
 
 -- Java overloads of search: calls the overload for the types of the arguments
-search_3 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3 this a1 a2 a3
-    | jisInstanceOf a1 (javaNull :: FileFilter.FileFilter) = search_3_overload1 this (javaCast a1 :: FileFilter.FileFilter) a2 a3
-    | jisInstanceOf a1 (javaNull :: String) = search_3_overload2 this (javaCast a1 :: String) a2 a3
-    | jisInstanceOf a1 (javaNull :: Int) = search_3_overload3 this (javaCast a1 :: Int) a2 a3
-    | otherwise = search_3_overload3 this (javaCast a1 :: Int) a2 a3
+search_j3 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3 this a1 a2 a3
+    | jisInstanceOf a1 (javaNull :: FileFilter.FileFilter) = search_j3_overload1 this (javaCast a1 :: FileFilter.FileFilter) a2 a3
+    | jisInstanceOf a1 (javaNull :: String) = search_j3_overload2 this (javaCast a1 :: String) a2 a3
+    | jisInstanceOf a1 (javaNull :: Int) = search_j3_overload3 this (javaCast a1 :: Int) a2 a3
+    | otherwise = search_j3_overload3 this (javaCast a1 :: Int) a2 a3
 
-search_3_overload1 :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload1 object_ a1 a2 a3 = jmethod object_ "search_3_overload1" (\() -> (search_3_overload1_impl (javaCast object_ :: Directory))) () a1 a2 a3
+search_j3_overload1 :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload1 object_ a1 a2 a3 = jmethod object_ "search_3_overload1" (\() -> (search_j3_overload1_impl (javaCast object_ :: Directory))) () a1 a2 a3
 
-search_3_overload1_super :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload1_super object_ a1 a2 a3 = (search_3_overload1_impl (javaCast object_ :: Directory)) a1 a2 a3
+search_j3_overload1_super :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload1_super object_ a1 a2 a3 = (search_j3_overload1_impl (javaCast object_ :: Directory)) a1 a2 a3
 
-search_3_overload1_impl :: Directory -> FileFilter.FileFilter -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload1_impl this fileFilter file isRecursiveSearch = do
+search_j3_overload1_impl :: Directory -> FileFilter.FileFilter -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload1_impl this fileFilter file isRecursiveSearch = do
     javaCatchReturn $ do
         fileList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        recursiveFileList <- newIORef (javaNull)
+        recursiveFileList <- newIORef =<< jpure (javaNull)
         when (jio (AbFile.isDirectory file)) $ do
             fileArray <- (AbFile.listFilesFileFilter file fileFilter)
             when (fileArray == javaNull) $ do
@@ -234,38 +239,38 @@ search_3_overload1_impl this fileFilter file isRecursiveSearch = do
             files <- (FileWrapperUtil.wrapFiles fileArray)
             when (files == javaNull) $ do
                 javaReturn (fileList)
-            let size = (jlength files)
+            size <- jpure ((jlength files))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (BasicArrayList.add fileList (jindex files (index)))
                 when isRecursiveSearch $ do
-                    assignedValue <- (Directory.search_3 this fileFilter (jindex files (index)) isRecursiveSearch)
+                    assignedValue <- (Directory.search_j3 this fileFilter (jindex files (index)) isRecursiveSearch)
                     jset recursiveFileList (assignedValue)
                     Control.Monad.void (BasicArrayList.addAllList fileList (jget recursiveFileList))
-        pure (fileList)
+        jpure (fileList)
 
 
-search_1 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_1 object_ a1 = jmethod object_ "search_1" (\() -> (search_1_impl (javaCast object_ :: Directory))) () a1
+search_j1 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j1 object_ a1 = jmethod object_ "search_1" (\() -> (search_j1_impl (javaCast object_ :: Directory))) () a1
 
-search_1_super :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_1_super object_ a1 = (search_1_impl (javaCast object_ :: Directory)) a1
+search_j1_super :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j1_super object_ a1 = (search_j1_impl (javaCast object_ :: Directory)) a1
 
-search_1_impl :: Directory -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_1_impl this file = do
-        (Directory.search this file False)
+search_j1_impl :: Directory -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j1_impl this file = do
+        (Directory.search_j2_overload2 this file False)
 
 
-search_overload2 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_overload2 object_ a1 a2 = jmethod object_ "search_overload2" (\() -> (search_overload2_impl (javaCast object_ :: Directory))) () a1 a2
+search_j2_overload2 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload2 object_ a1 a2 = jmethod object_ "search_overload2" (\() -> (search_j2_overload2_impl (javaCast object_ :: Directory))) () a1 a2
 
-search_overload2_super :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_overload2_super object_ a1 a2 = (search_overload2_impl (javaCast object_ :: Directory)) a1 a2
+search_j2_overload2_super :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload2_super object_ a1 a2 = (search_j2_overload2_impl (javaCast object_ :: Directory)) a1 a2
 
-search_overload2_impl :: Directory -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_overload2_impl this file isRecursiveSearch = do
+search_j2_overload2_impl :: Directory -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload2_impl this file isRecursiveSearch = do
     javaCatchReturn $ do
         fileList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        recursiveFileList <- newIORef (javaNull)
+        recursiveFileList <- newIORef =<< jpure (javaNull)
         when (jio (AbFile.isDirectory file)) $ do
             fileArray <- (AbFile.listFiles file)
             when (fileArray == javaNull) $ do
@@ -276,34 +281,34 @@ search_overload2_impl this file isRecursiveSearch = do
             forM_ [0 .. (jlength files) - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (BasicArrayList.add fileList (jindex files (index)))
                 when isRecursiveSearch $ do
-                    assignedValue <- (Directory.search this (jindex files (index)) isRecursiveSearch)
+                    assignedValue <- (Directory.search_j2_overload2 this (jindex files (index)) isRecursiveSearch)
                     jset recursiveFileList (assignedValue)
                     Control.Monad.void (BasicArrayList.addAllList fileList (jget recursiveFileList))
-        pure (fileList)
+        jpure (fileList)
 
 
-search_overload3 :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload3 object_ a1 a2 = jmethod object_ "search_overload3" (\() -> (search_overload3_impl (javaCast object_ :: Directory))) () a1 a2
+search_j2_overload3 :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload3 object_ a1 a2 = jmethod object_ "search_overload3" (\() -> (search_j2_overload3_impl (javaCast object_ :: Directory))) () a1 a2
 
-search_overload3_super :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload3_super object_ a1 a2 = (search_overload3_impl (javaCast object_ :: Directory)) a1 a2
+search_j2_overload3_super :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload3_super object_ a1 a2 = (search_j2_overload3_impl (javaCast object_ :: Directory)) a1 a2
 
-search_overload3_impl :: Directory -> String -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload3_impl this searchValue file = do
-        (Directory.search_3 this searchValue file False)
+search_j2_overload3_impl :: Directory -> String -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload3_impl this searchValue file = do
+        (Directory.search_j3 this searchValue file False)
 
 
-search_3_overload2 :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload2 object_ a1 a2 a3 = jmethod object_ "search_3_overload2" (\() -> (search_3_overload2_impl (javaCast object_ :: Directory))) () a1 a2 a3
+search_j3_overload2 :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload2 object_ a1 a2 a3 = jmethod object_ "search_3_overload2" (\() -> (search_j3_overload2_impl (javaCast object_ :: Directory))) () a1 a2 a3
 
-search_3_overload2_super :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload2_super object_ a1 a2 a3 = (search_3_overload2_impl (javaCast object_ :: Directory)) a1 a2 a3
+search_j3_overload2_super :: (JavaObjectClass this_) => this_ -> String -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload2_super object_ a1 a2 a3 = (search_j3_overload2_impl (javaCast object_ :: Directory)) a1 a2 a3
 
-search_3_overload2_impl :: Directory -> String -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload2_impl this searchValue file isRecursiveSearch = do
+search_j3_overload2_impl :: Directory -> String -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload2_impl this searchValue file isRecursiveSearch = do
     javaCatchReturn $ do
         fileList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        recursiveFileList <- newIORef (javaNull)
+        recursiveFileList <- newIORef =<< jpure (javaNull)
         when (jio (AbFile.isDirectory file)) $ do
             fileArray <- (AbFile.listFiles file)
             when (fileArray == javaNull) $ do
@@ -315,34 +320,34 @@ search_3_overload2_impl this searchValue file isRecursiveSearch = do
                 when ((jstringIndexOf (jio (AbFile.getPath ((jindex files (index))))) searchValue 0) >= 0) $ do
                     Control.Monad.void (BasicArrayList.add fileList (jindex files (index)))
                 when isRecursiveSearch $ do
-                    assignedValue <- (Directory.search_3 this searchValue (jindex files (index)) isRecursiveSearch)
+                    assignedValue <- (Directory.search_j3 this searchValue (jindex files (index)) isRecursiveSearch)
                     jset recursiveFileList (assignedValue)
                     Control.Monad.void (BasicArrayList.addAllList fileList (jget recursiveFileList))
-        pure (fileList)
+        jpure (fileList)
 
 
-search_overload4 :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload4 object_ a1 a2 = jmethod object_ "search_overload4" (\() -> (search_overload4_impl (javaCast object_ :: Directory))) () a1 a2
+search_j2_overload4 :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload4 object_ a1 a2 = jmethod object_ "search_overload4" (\() -> (search_j2_overload4_impl (javaCast object_ :: Directory))) () a1 a2
 
-search_overload4_super :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload4_super object_ a1 a2 = (search_overload4_impl (javaCast object_ :: Directory)) a1 a2
+search_j2_overload4_super :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload4_super object_ a1 a2 = (search_j2_overload4_impl (javaCast object_ :: Directory)) a1 a2
 
-search_overload4_impl :: Directory -> Int -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
-search_overload4_impl this level file = do
-        (Directory.search_3 this level file False)
+search_j2_overload4_impl :: Directory -> Int -> AbFile.AbFile -> IO (BasicArrayList.BasicArrayList)
+search_j2_overload4_impl this level file = do
+        (Directory.search_j3_overload3 this level file False)
 
 
-search_3_overload3 :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload3 object_ a1 a2 a3 = jmethod object_ "search_3_overload3" (\() -> (search_3_overload3_impl (javaCast object_ :: Directory))) () a1 a2 a3
+search_j3_overload3 :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload3 object_ a1 a2 a3 = jmethod object_ "search_3_overload3" (\() -> (search_j3_overload3_impl (javaCast object_ :: Directory))) () a1 a2 a3
 
-search_3_overload3_super :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload3_super object_ a1 a2 a3 = (search_3_overload3_impl (javaCast object_ :: Directory)) a1 a2 a3
+search_j3_overload3_super :: (JavaObjectClass this_) => this_ -> Int -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload3_super object_ a1 a2 a3 = (search_j3_overload3_impl (javaCast object_ :: Directory)) a1 a2 a3
 
-search_3_overload3_impl :: Directory -> Int -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
-search_3_overload3_impl this level file isRecursiveSearch = do
+search_j3_overload3_impl :: Directory -> Int -> AbFile.AbFile -> Bool -> IO (BasicArrayList.BasicArrayList)
+search_j3_overload3_impl this level file isRecursiveSearch = do
     javaCatchReturn $ do
         fileList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        recursiveFileList <- newIORef (javaNull)
+        recursiveFileList <- newIORef =<< jpure (javaNull)
         when (jio (AbFile.isDirectory file)) $ do
             fileArray <- (AbFile.listFiles file)
             when (fileArray == javaNull) $ do
@@ -354,9 +359,19 @@ search_3_overload3_impl this level file isRecursiveSearch = do
                 Control.Monad.void (BasicArrayList.add fileList (jindex files (index)))
                 when (level <= 0) $ do
                     javaReturn (fileList)
-                assignedValue <- (Directory.search_3 this (level - 1) (jindex files (index)) isRecursiveSearch)
+                assignedValue <- (Directory.search_j3_overload3 this (level - 1) (jindex files (index)) isRecursiveSearch)
                 jset recursiveFileList (assignedValue)
                 Control.Monad.void (BasicArrayList.addAllList fileList (jget recursiveFileList))
-        pure (fileList)
+        jpure (fileList)
+
+-- The Java overloads of search by their parameter count
+class JArity_Directory_search f_ where
+    search :: f_
+instance (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o2, r_ ~ (BasicArrayList.BasicArrayList)) => JArity_Directory_search (this_ -> o1 -> o2 -> IO r_) where
+    search = search_j2
+instance (JavaObjectClass this_, JavaObjectClass o1, a2 ~ (AbFile.AbFile), a3 ~ (Bool), r_ ~ (BasicArrayList.BasicArrayList)) => JArity_Directory_search (this_ -> o1 -> a2 -> a3 -> IO r_) where
+    search = search_j3
+instance (JavaObjectClass this_, a1 ~ (AbFile.AbFile), r_ ~ (BasicArrayList.BasicArrayList)) => JArity_Directory_search (this_ -> a1 -> IO r_) where
+    search = search_j1
 
 

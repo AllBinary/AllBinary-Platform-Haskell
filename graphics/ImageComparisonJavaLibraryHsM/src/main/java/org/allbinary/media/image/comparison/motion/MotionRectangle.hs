@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionRectangle where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Cloneable
 
+default (Int, Int64, Double)
+
 -- implements Cloneable
 data MotionRectangle = MotionRectangle
     { header_ :: JavaHeader
@@ -57,6 +61,13 @@ instance Eq MotionRectangle where
 instance JavaObjectClass MotionRectangle where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.MotionRectangle"
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rectangle" MotionRectangle a where
+    jfieldOf object = object.rectangle
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "pixelDeltaVector" MotionRectangle a where
+    jfieldOf object = object.pixelDeltaVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,8 +92,6 @@ newRecord_ = do
 
 initFields_ :: MotionRectangle -> IO ()
 initFields_ this = do
-    jset this.rectangle (javaNull)
-    jset this.pixelDeltaVector (javaNull)
     pure ()
 
 new_1 :: Rectangle.Rectangle -> IO MotionRectangle
@@ -107,7 +116,7 @@ getRectangle_super object_ = (getRectangle_impl (javaCast object_ :: MotionRecta
 
 getRectangle_impl :: MotionRectangle -> IO (Rectangle.Rectangle)
 getRectangle_impl this = do
-        pure ((jget (this).rectangle))
+        jpure ((jget (this).rectangle))
 
 
 setRectangle :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
@@ -130,7 +139,7 @@ getPixelDeltaVector_super object_ = (getPixelDeltaVector_impl (javaCast object_ 
 
 getPixelDeltaVector_impl :: MotionRectangle -> IO (BasicArrayList.BasicArrayList)
 getPixelDeltaVector_impl this = do
-        pure ((jget (this).pixelDeltaVector))
+        jpure ((jget (this).pixelDeltaVector))
 
 
 setPixelDeltaVector :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -155,6 +164,6 @@ clone_impl :: MotionRectangle -> IO (Any.Any)
 clone_impl this = do
         motionRectangle <- (new_1 (javaCast (jio (Rectangle.clone ((jio (MotionRectangle.getRectangle this))))) :: Rectangle.Rectangle))
         Control.Monad.void (MotionRectangle.setPixelDeltaVector motionRectangle (javaCast (jio (BasicArrayList.clone ((jio (MotionRectangle.getPixelDeltaVector this))))) :: BasicArrayList.BasicArrayList))
-        pure ((jtoObject motionRectangle))
+        jpure ((jtoObject motionRectangle))
 
 

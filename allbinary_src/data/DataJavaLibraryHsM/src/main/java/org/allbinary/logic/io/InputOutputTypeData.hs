@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputOutputTypeData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data InputOutputTypeData = InputOutputTypeData
     { header_ :: JavaHeader
@@ -59,6 +63,40 @@ instance Eq InputOutputTypeData where
 instance JavaObjectClass InputOutputTypeData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.InputOutputTypeData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" InputOutputTypeData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE" InputOutputTypeData a where
+    jfieldOf object = object.fILE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESPONSE" InputOutputTypeData a where
+    jfieldOf object = object.rESPONSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dB" InputOutputTypeData a where
+    jfieldOf object = object.dB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jSP" InputOutputTypeData a where
+    jfieldOf object = object.jSP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jSP_FRAGMENT" InputOutputTypeData a where
+    jfieldOf object = object.jSP_FRAGMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pHP" InputOutputTypeData a where
+    jfieldOf object = object.pHP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aSP" InputOutputTypeData a where
+    jfieldOf object = object.aSP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pL" InputOutputTypeData a where
+    jfieldOf object = object.pL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT" InputOutputTypeData a where
+    jfieldOf object = object.dEFAULT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT_FRAGMENT" InputOutputTypeData a where
+    jfieldOf object = object.dEFAULT_FRAGMENT
 
 instance_ :: InputOutputTypeData
 {-# NOINLINE instance_ #-}
@@ -106,7 +144,7 @@ initFields_ this = do
 
 getInstance :: IO (InputOutputTypeData)
 getInstance = do
-        pure (InputOutputTypeData.instance_)
+        jpure (InputOutputTypeData.instance_)
 
 new_ :: IO InputOutputTypeData
 new_ = do

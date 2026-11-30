@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BooleanFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BooleanFactory = BooleanFactory
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq BooleanFactory where
 instance JavaObjectClass BooleanFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.bool.BooleanFactory"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "tRUE" BooleanFactory a where
+    jfieldOf object = object.tRUE
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "fALSE" BooleanFactory a where
+    jfieldOf object = object.fALSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tRUE_STRING" BooleanFactory a where
+    jfieldOf object = object.tRUE_STRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fALSE_STRING" BooleanFactory a where
+    jfieldOf object = object.fALSE_STRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "yES" BooleanFactory a where
+    jfieldOf object = object.yES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO" BooleanFactory a where
+    jfieldOf object = object.nO
 
 instance_ :: BooleanFactory
 {-# NOINLINE instance_ #-}
@@ -102,7 +125,7 @@ init_ this = do
 
 getInstance :: IO (BooleanFactory)
 getInstance = do
-        pure (BooleanFactory.instance_)
+        jpure (BooleanFactory.instance_)
 
 
 toStringb :: (JavaObjectClass this_) => this_ -> Bool -> IO (String)

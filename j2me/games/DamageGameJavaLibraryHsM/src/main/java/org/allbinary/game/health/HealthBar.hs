@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.health
 module HealthBar (module HealthBar, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onHealthChange, onHealthChange_super, onHealthChange_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, animationInterface, healthInterface, allbinaryLayer)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onHealthChange, onHealthChange_super, onHealthChange_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, animationInterface, healthInterface, allbinaryLayer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified HealthListenerInterface
 
+default (Int, Int64, Double)
+
 -- implements HealthListenerInterface
 data HealthBar = HealthBar
     { header_ :: JavaHeader
@@ -61,6 +65,19 @@ instance Eq HealthBar where
 instance JavaObjectClass HealthBar where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.HealthBar"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n HealthBar a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (HealthBarAnimation.HealthBarAnimation)) => JavaFieldOf.JFieldOf "animationInterface" HealthBar a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (HealthInterface.HealthInterface)) => JavaFieldOf.JFieldOf "healthInterface" HealthBar a where
+    jfieldOf object = object.healthInterface
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "allbinaryLayer" HealthBar a where
+    jfieldOf object = object.allbinaryLayer
 
 newRecord_ :: IO HealthBar
 newRecord_ = do
@@ -79,9 +96,6 @@ newRecord_ = do
 
 initFields_ :: HealthBar -> IO ()
 initFields_ this = do
-    jset this.animationInterface (javaNull)
-    jset this.healthInterface (javaNull)
-    jset this.allbinaryLayer (javaNull)
     pure ()
 
 new_4 :: AllBinaryLayer.AllBinaryLayer -> Health.Health -> HealthBarAnimation.HealthBarAnimation -> Int -> IO HealthBar

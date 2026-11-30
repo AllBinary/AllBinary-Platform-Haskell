@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ProgressCanvasFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInt
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data ProgressCanvasFactory = ProgressCanvasFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq ProgressCanvasFactory where
 instance JavaObjectClass ProgressCanvasFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory"
 
 {-# NOINLINE pROGRESS_FORM_SCREEN #-}
 pROGRESS_FORM_SCREEN = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -92,7 +97,7 @@ getInstance = do
         when ((jget ProgressCanvasFactory.pROGRESS_FORM_SCREEN) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (ProgressCanvas.new_3 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset ProgressCanvasFactory.pROGRESS_FORM_SCREEN (assignedValue)
-        pure ((javaCast (jget ProgressCanvasFactory.pROGRESS_FORM_SCREEN) :: ProgressCanvas.ProgressCanvas))
+        jpure ((javaCast (jget ProgressCanvasFactory.pROGRESS_FORM_SCREEN) :: ProgressCanvas.ProgressCanvas))
 
 
 getLazyInstance :: IO (PaintableInterface.PaintableInterface)

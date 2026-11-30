@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ServletStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ServletStrings = ServletStrings
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq ServletStrings where
 instance JavaObjectClass ServletStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.string.ServletStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOPOST" ServletStrings a where
+    jfieldOf object = object.dOPOST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOGET" ServletStrings a where
+    jfieldOf object = object.dOGET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEQUEST_EXCEPTION" ServletStrings a where
+    jfieldOf object = object.rEQUEST_EXCEPTION
 
 instance_ :: ServletStrings
 {-# NOINLINE instance_ #-}
@@ -92,6 +106,6 @@ init_ this = do
 
 getInstance :: IO (ServletStrings)
 getInstance = do
-        pure (ServletStrings.instance_)
+        jpure (ServletStrings.instance_)
 
 

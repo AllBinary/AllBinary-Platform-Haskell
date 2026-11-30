@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ChoiceGroupImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified Image -- javax.microedition.lcdui.Image
 import qualified OpenGLFeatureFactory -- org.allbinary.graphics.opengles.OpenGLFeatureFactory
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 
+default (Int, Int64, Double)
+
 data ChoiceGroupImageUtil = ChoiceGroupImageUtil
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq ChoiceGroupImageUtil where
 instance JavaObjectClass ChoiceGroupImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ChoiceGroupImageUtil"
 
 instance_ :: ChoiceGroupImageUtil
 {-# NOINLINE instance_ #-}
@@ -93,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (ChoiceGroupImageUtil)
 getInstance = do
-        pure (ChoiceGroupImageUtil.instance_)
+        jpure (ChoiceGroupImageUtil.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -109,7 +114,7 @@ init_impl this = do
         imageArray <- (ChoiceGroupImageFactory.getImageArray choiceGroupFactory)
         when (jio (Features.isDefault features (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))) $ do
             preResourceImageUtil <- (PreResourceImageUtil.getInstance)
-            let size = (jlength imageArray)
+            size <- jpure ((jlength imageArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (PreResourceImageUtil.encapsulate preResourceImageUtil (jindex imageArray (index)))
                 jsetIndex imageArray (index) (assignedValue)
@@ -137,7 +142,7 @@ update_overload1_impl this gl = do
         imageArray <- (ChoiceGroupImageFactory.getImageArray choiceGroupFactory)
         when (jio (Features.isDefault features (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))) $ do
             preResourceImageUtil <- (PreResourceImageUtil.getInstance)
-            let size = (jlength imageArray)
+            size <- jpure ((jlength imageArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (PreResourceImageUtil.updateGL preResourceImageUtil gl (jindex imageArray (index)))
         Control.Monad.void (ChoiceGroupImageFactory.init choiceGroupFactory imageArray)
@@ -157,7 +162,7 @@ update_overload2_impl this graphics = do
         imageArray <- (ChoiceGroupImageFactory.getImageArray choiceGroupFactory)
         when (jio (Features.isDefault features (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))) $ do
             preResourceImageUtil <- (PreResourceImageUtil.getInstance)
-            let size = (jlength imageArray)
+            size <- jpure ((jlength imageArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (PreResourceImageUtil.update preResourceImageUtil graphics (jindex imageArray (index)))
         Control.Monad.void (ChoiceGroupImageFactory.init choiceGroupFactory imageArray)

@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package javax.microedition.lcdui
 module NullCanvas (module NullCanvas, module Canvas) where
 
-import Canvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setFullScreenMode, setFullScreenMode_super, setFullScreenMode_impl, sizeChanged, sizeChanged_super, sizeChanged_impl, getCommandStack, getCommandStack_super, getCommandStack_impl, isCommand, isCommand_super, isCommand_impl, addCommand, addCommand_super, addCommand_impl, removeCommand, removeCommand_super, removeCommand_impl, removeAllCommands, removeAllCommands_super, removeAllCommands_impl, setCommandListener, setCommandListener_super, setCommandListener_impl, getCustomCommandListener, getCustomCommandListener_super, getCustomCommandListener_impl, isPaused, isPaused_super, isPaused_impl, removePauseCommand, removePauseCommand_super, removePauseCommand_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, process, process_super, process_impl, paint, paint_super, paint_impl, destroy, destroy_super, destroy_impl, setPaused, setPaused_super, setPaused_impl, pointerDragged, pointerDragged_super, pointerDragged_impl, pointerPressed, pointerPressed_super, pointerPressed_impl, pointerReleased, pointerReleased_super, pointerReleased_impl, nULL_CANVAS)
+import Canvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setFullScreenMode, setFullScreenMode_super, setFullScreenMode_impl, sizeChanged, sizeChanged_super, sizeChanged_impl, getCommandStack, getCommandStack_super, getCommandStack_impl, isCommand, isCommand_super, isCommand_impl, addCommand, addCommand_super, addCommand_impl, removeCommand, removeCommand_super, removeCommand_impl, removeAllCommands, removeAllCommands_super, removeAllCommands_impl, setCommandListener, setCommandListener_super, setCommandListener_impl, getCustomCommandListener, getCustomCommandListener_super, getCustomCommandListener_impl, isPaused, isPaused_super, isPaused_impl, removePauseCommand, removePauseCommand_super, removePauseCommand_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, process, process_super, process_impl, paint, paint_super, paint_impl, destroy, destroy_super, destroy_impl, setPaused, setPaused_super, setPaused_impl, pointerDragged, pointerDragged_super, pointerDragged_impl, pointerPressed, pointerPressed_super, pointerPressed_impl, pointerReleased, pointerReleased_super, pointerReleased_impl, nULL_CANVAS)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -27,6 +29,8 @@ import qualified Graphics -- same package or java.lang
 import qualified Stack -- java.util.Stack
 import qualified Canvas
 
+default (Int, Int64, Double)
+
 data NullCanvas = NullCanvas
     { header_ :: JavaHeader
     , base :: Canvas.Canvas
@@ -44,6 +48,10 @@ instance Eq NullCanvas where
 instance JavaObjectClass NullCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "javax.microedition.lcdui.NullCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Canvas.Canvas) a => JavaFieldOf.JFieldOf n NullCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 nULL_CANVAS :: NullCanvas
 {-# NOINLINE nULL_CANVAS #-}

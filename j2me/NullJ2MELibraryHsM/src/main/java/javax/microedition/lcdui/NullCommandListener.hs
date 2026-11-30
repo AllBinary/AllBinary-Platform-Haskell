@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package javax.microedition.lcdui
 module NullCommandListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -23,6 +25,8 @@ import qualified Command -- same package or java.lang
 import qualified Displayable -- same package or java.lang
 import qualified CommandListener
 
+default (Int, Int64, Double)
+
 -- implements CommandListener
 data NullCommandListener = NullCommandListener
     { header_ :: JavaHeader
@@ -40,6 +44,7 @@ instance Eq NullCommandListener where
 instance JavaObjectClass NullCommandListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "javax.microedition.lcdui.NullCommandListener"
 
 nULL_COMMAND_LISTENER :: NullCommandListener
 {-# NOINLINE nULL_COMMAND_LISTENER #-}

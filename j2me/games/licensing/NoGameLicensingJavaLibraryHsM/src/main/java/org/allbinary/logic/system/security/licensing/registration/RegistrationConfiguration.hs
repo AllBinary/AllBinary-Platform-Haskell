@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RegistrationConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data RegistrationConfiguration = RegistrationConfiguration
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq RegistrationConfiguration where
 instance JavaObjectClass RegistrationConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "registrationCode" RegistrationConfiguration a where
+    jfieldOf object = object.registrationCode
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" RegistrationConfiguration a where
+    jfieldOf object = object.nAME
 
 sINGLETON :: RegistrationConfiguration
 {-# NOINLINE sINGLETON #-}
@@ -91,7 +102,7 @@ init_ this = do
 
 getInstance :: IO (RegistrationConfiguration)
 getInstance = do
-        pure (RegistrationConfiguration.sINGLETON)
+        jpure (RegistrationConfiguration.sINGLETON)
 
 
 -- throws Exception
@@ -149,6 +160,6 @@ getRegistrationCode_super object_ = (getRegistrationCode_impl (javaCast object_ 
 
 getRegistrationCode_impl :: RegistrationConfiguration -> IO (String)
 getRegistrationCode_impl this = do
-        pure ((jget (this).registrationCode))
+        jpure ((jget (this).registrationCode))
 
 

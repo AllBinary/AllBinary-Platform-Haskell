@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AbeClientInformationData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data AbeClientInformationData = AbeClientInformationData
     { header_ :: JavaHeader
@@ -64,6 +68,55 @@ instance Eq AbeClientInformationData where
 instance JavaObjectClass AbeClientInformationData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.AbeClientInformationData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY" AbeClientInformationData a where
+    jfieldOf object = object.kEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" AbeClientInformationData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vERSION" AbeClientInformationData a where
+    jfieldOf object = object.vERSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPECIALNAME" AbeClientInformationData a where
+    jfieldOf object = object.sPECIALNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lICENSEID" AbeClientInformationData a where
+    jfieldOf object = object.lICENSEID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lICENSE_TYPE" AbeClientInformationData a where
+    jfieldOf object = object.lICENSE_TYPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pREVIOUSLICENSEID" AbeClientInformationData a where
+    jfieldOf object = object.pREVIOUSLICENSEID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oSNAME" AbeClientInformationData a where
+    jfieldOf object = object.oSNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oSARCH" AbeClientInformationData a where
+    jfieldOf object = object.oSARCH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oSVERSION" AbeClientInformationData a where
+    jfieldOf object = object.oSVERSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oS" AbeClientInformationData a where
+    jfieldOf object = object.oS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hARDWARE" AbeClientInformationData a where
+    jfieldOf object = object.hARDWARE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lICENSESERVERS" AbeClientInformationData a where
+    jfieldOf object = object.lICENSESERVERS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEWLICENSE" AbeClientInformationData a where
+    jfieldOf object = object.nEWLICENSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iSNEW" AbeClientInformationData a where
+    jfieldOf object = object.iSNEW
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPECIAL" AbeClientInformationData a where
+    jfieldOf object = object.sPECIAL
 
 instance_ :: AbeClientInformationData
 {-# NOINLINE instance_ #-}
@@ -121,7 +174,7 @@ initFields_ this = do
 
 getInstance :: IO (AbeClientInformationData)
 getInstance = do
-        pure (AbeClientInformationData.instance_)
+        jpure (AbeClientInformationData.instance_)
 
 new_ :: IO AbeClientInformationData
 new_ = do

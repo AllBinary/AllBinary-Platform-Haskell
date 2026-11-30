@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.layer
 module LayerManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified ABSystemWrapper -- org.allbinary.logic.ABSystemWrapper
 
+default (Int, Int64, Double)
+
 data LayerManager = LayerManager
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -54,6 +58,28 @@ instance Eq LayerManager where
 instance JavaObjectClass LayerManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.LayerManager"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LayerManager a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" LayerManager a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ABSystemWrapper.ABSystemWrapper)) => JavaFieldOf.JFieldOf "systemWrapper" LayerManager a where
+    jfieldOf object = object.systemWrapper
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" LayerManager a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (LayerManagerLoggingBase.LayerManagerLoggingBase)) => JavaFieldOf.JFieldOf "layerManagerLogging" LayerManager a where
+    jfieldOf object = object.layerManagerLogging
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" LayerManager a where
+    jfieldOf object = object.list
+
+instance (a ~ (SynchObject.SynchObject)) => JavaFieldOf.JFieldOf "anyType" LayerManager a where
+    jfieldOf object = object.anyType
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,7 +117,6 @@ initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.systemWrapper =<< (ABSystemWrapper.getInstance)
     jset this.tsUtil =<< (TsUtil.getInstance)
-    jset this.layerManagerLogging (javaNull)
     jset this.list =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.anyType =<< (SynchObject.new_)
     pure ()
@@ -133,7 +158,7 @@ update_impl this layerInterface = do
     javaCatchReturn $ do
         had <- (BasicArrayList.remove ((jget (this).list)) layerInterface)
         when had $ do
-            nextLayerInterface <- newIORef (javaNull)
+            nextLayerInterface <- newIORef =<< jpure (javaNull)
             size <- (BasicArrayList.size ((jget (this).list)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset nextLayerInterface ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: AllBinaryLayer.AllBinaryLayer))
@@ -154,7 +179,7 @@ insert_super object_ a1 = (insert_impl (javaCast object_ :: LayerManager)) a1
 insert_impl :: LayerManager -> AllBinaryLayer.AllBinaryLayer -> IO (())
 insert_impl this layerInterface = do
     javaCatchReturn $ do
-        nextLayerInterface <- newIORef (javaNull)
+        nextLayerInterface <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size ((jget (this).list)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextLayerInterface ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: AllBinaryLayer.AllBinaryLayer))
@@ -217,7 +242,7 @@ getLayerAt_super object_ a1 = (getLayerAt_impl (javaCast object_ :: LayerManager
 
 getLayerAt_impl :: LayerManager -> Int -> IO (Layer.Layer)
 getLayerAt_impl this index = do
-        pure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: Layer.Layer))
+        jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: Layer.Layer))
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -257,9 +282,9 @@ paint_super object_ a1 a2 a3 = (paint_impl (javaCast object_ :: LayerManager)) a
 paint_impl :: LayerManager -> Graphics.Graphics -> Int -> Int -> IO (())
 paint_impl this g x y = do
         do -- synchronized
-            comp <- newIORef (javaNull)
+            comp <- newIORef =<< jpure (javaNull)
             index <- newIORef =<< (BasicArrayList.size ((jget (this).list)))
-            fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 jset comp ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget index))) :: Layer.Layer))
                 when (((jget comp) /= javaNull) && (jio (Layer.isVisible ((jget comp))))) $ do
                     Control.Monad.void (Layer.paint ((jget comp)) g)

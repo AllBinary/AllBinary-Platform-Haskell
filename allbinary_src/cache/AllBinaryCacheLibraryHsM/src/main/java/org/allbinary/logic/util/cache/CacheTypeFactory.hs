@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.util.cache
 module CacheTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -21,6 +23,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CacheType -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data CacheTypeFactory = CacheTypeFactory
     { header_ :: JavaHeader
@@ -42,6 +46,19 @@ instance Eq CacheTypeFactory where
 instance JavaObjectClass CacheTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.CacheTypeFactory"
+
+instance (a ~ (CacheType.CacheType)) => JavaFieldOf.JFieldOf "nO_CACHE" CacheTypeFactory a where
+    jfieldOf object = object.nO_CACHE
+
+instance (a ~ (CacheType.CacheType)) => JavaFieldOf.JFieldOf "cACHE" CacheTypeFactory a where
+    jfieldOf object = object.cACHE
+
+instance (a ~ (CacheType.CacheType)) => JavaFieldOf.JFieldOf "sET" CacheTypeFactory a where
+    jfieldOf object = object.sET
+
+instance (a ~ (CacheType.CacheType)) => JavaFieldOf.JFieldOf "cACHE_VECTOR" CacheTypeFactory a where
+    jfieldOf object = object.cACHE_VECTOR
 
 instance_ :: CacheTypeFactory
 {-# NOINLINE instance_ #-}
@@ -85,6 +102,6 @@ init_ this = do
 
 getInstance :: IO (CacheTypeFactory)
 getInstance = do
-        pure (CacheTypeFactory.instance_)
+        jpure (CacheTypeFactory.instance_)
 
 

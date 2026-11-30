@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.collision
 module CollidableNeverCollideBehavior (module CollidableNeverCollideBehavior, module CollidableBaseBehavior) where
 
-import CollidableBaseBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, collideInterface, collideInterface_super, collideInterface_impl, isCollisionInterface, isCollisionInterface_super, isCollisionInterface_impl)
+import CollidableBaseBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, collideInterface, collideInterface_super, collideInterface_impl, isCollisionInterface, isCollisionInterface_super, isCollisionInterface_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CollidableInterfaceCompositeInterface -- same package or java.l
 import qualified CollidableCompositeLayer -- org.allbinary.game.layer.CollidableCompositeLayer
 import qualified CollidableBaseBehavior
 
+default (Int, Int64, Double)
+
 data CollidableNeverCollideBehavior = CollidableNeverCollideBehavior
     { header_ :: JavaHeader
     , base :: CollidableBaseBehavior.CollidableBaseBehavior
@@ -53,6 +57,10 @@ instance Eq CollidableNeverCollideBehavior where
 instance JavaObjectClass CollidableNeverCollideBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.CollidableNeverCollideBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableBaseBehavior.CollidableBaseBehavior) a => JavaFieldOf.JFieldOf n CollidableNeverCollideBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO CollidableNeverCollideBehavior
 newRecord_ = do
@@ -92,7 +100,7 @@ isCollision_super object_ a1 a2 = (isCollision_impl (javaCast object_ :: Collida
 
 isCollision_impl :: CollidableNeverCollideBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableCompositeLayer.CollidableCompositeLayer -> IO (Bool)
 isCollision_impl this ownerLayer allbinaryCollidableLayer = do
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -126,6 +134,6 @@ isCollisionInterface_super object_ a1 a2 = (isCollisionInterface_impl (javaCast 
 
 isCollisionInterface_impl :: CollidableNeverCollideBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface -> IO (Bool)
 isCollisionInterface_impl this ownerLayer collidableInterfaceCompositeInterface = do
-        pure (False)
+        jpure (False)
 
 

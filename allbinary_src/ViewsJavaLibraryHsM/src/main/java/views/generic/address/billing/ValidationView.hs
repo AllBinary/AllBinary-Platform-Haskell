@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.generic.address.billing
 module ValidationView (module ValidationView, module BillingAddressesView) where
 
-import BillingAddressesView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl)
+import BillingAddressesView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified BillingAddressesView
 
+default (Int, Int64, Double)
+
 -- implements ValidationComponentInterface
 data ValidationView = ValidationView
     { header_ :: JavaHeader
@@ -59,6 +63,10 @@ instance Eq ValidationView where
 instance JavaObjectClass ValidationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.address.billing.ValidationView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BillingAddressesView.BillingAddressesView) a => JavaFieldOf.JFieldOf n ValidationView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO ValidationView
 newRecord_ = do
@@ -102,13 +110,13 @@ isValid_impl :: ValidationView -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
         billingAddressesEntity <- (BillingAddressesEntity.new_1 (jio (WeblisketSession.getUserName ((jio (BillingAddressesView.getWeblisketSession this))))))
-        assignedValue <- (BillingAddressesEntity.get billingAddressesEntity)
+        assignedValue <- (BillingAddressesEntity.get_j0 billingAddressesEntity)
         jset (this).base.streetAddresses (assignedValue)
         when ((jget (this).base.streetAddresses) == javaNull) $ do
             javaReturn (False)
         when ((jio (BasicArrayList.size ((jget (this).base.streetAddresses)))) < 1) $ do
             javaReturn (False)
-        pure (True)
+        jpure (True)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -119,7 +127,7 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: Validat
 
 validationInfo_impl :: ValidationView -> IO (String)
 validationInfo_impl this = do
-        pure ("No Billing Addresses to display.<br />")
+        jpure ("No Billing Addresses to display.<br />")
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -130,7 +138,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: ValidationView -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -141,7 +149,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: ValidationView -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception

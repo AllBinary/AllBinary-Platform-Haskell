@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image.sprite
 module AllBinarySpriteRotationAnimationFactory (module AllBinarySpriteRotationAnimationFactory, module BaseImageAnimationFactory) where
 
-import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createWHDY, createWHDY_super, createWHDY_impl, createWH, createWH_super, createWH_impl, createDXY, createDXY_super, createDXY_impl, createDXYQ, createDXYQ_super, createDXYQ_impl, createQ, createQ_super, createQ_impl, createWHF, createWHF_super, createWHF_impl, init, init_super, init_impl, initWH, initWH_super, initWH_impl, getInstance, getInstance_super, getInstance_impl, getInstanceAnimation, getInstanceAnimation_super, getInstanceAnimation_impl, animationFactorySpriteScaleUtil)
+import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createWHDY, createWHDY_super, createWHDY_impl, createWH, createWH_super, createWH_impl, createDXY, createDXY_super, createDXY_impl, createDXYQ, createDXYQ_super, createDXYQ_impl, createQ, createQ_super, createQ_impl, createWHF, createWHF_super, createWHF_impl, init, init_super, init_impl, initWH, initWH_super, initWH_impl, getInstance, getInstance_super, getInstance_impl, getInstanceAnimation, getInstanceAnimation_super, getInstanceAnimation_impl, animationFactorySpriteScaleUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified AllBinarySpriteRotationAnimation -- same package or java.lang
 import qualified AllBinaryAdjustedSpriteRotationAnimation -- same package or java.lang
 import qualified AnimationFactoryInitializationVisitor -- same package or java.lang
 import qualified ScaleProperties -- same package or java.lang
+import qualified HackRotationSpriteIndexedAnimation -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified Sprite -- javax.microedition.lcdui.game.Sprite
 import qualified Animation -- org.allbinary.animation.Animation
@@ -45,6 +48,8 @@ import qualified BaseImageAnimationFactory -- org.allbinary.animation.image.Base
 import qualified AnimationFactorySpriteScaleUtil -- org.allbinary.image.sprite.AnimationFactorySpriteScaleUtil
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
+
+default (Int, Int64, Double)
 
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data AllBinarySpriteRotationAnimationFactory = AllBinarySpriteRotationAnimationFactory
@@ -65,6 +70,13 @@ instance Eq AllBinarySpriteRotationAnimationFactory where
 instance JavaObjectClass AllBinarySpriteRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.sprite.AllBinarySpriteRotationAnimationFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseImageAnimationFactory.BaseImageAnimationFactory) a => JavaFieldOf.JFieldOf n AllBinarySpriteRotationAnimationFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (AnimationFactorySpriteScaleUtil.AnimationFactorySpriteScaleUtil)) => JavaFieldOf.JFieldOf "animationFactorySpriteScaleUtil" AllBinarySpriteRotationAnimationFactory a where
+    jfieldOf object = object.animationFactorySpriteScaleUtil
 
 newRecord_ :: IO AllBinarySpriteRotationAnimationFactory
 newRecord_ = do
@@ -91,7 +103,7 @@ createWHDY :: Image.Image -> Int -> Int -> AnimationBehaviorFactory.AnimationBeh
 createWHDY image dx dy animationBehaviorFactory = do
         spriteRotationAnimationFactory <- (new_7 image (jio (PrimitiveIntUtil.getArrayInstance)) (((jio (Image.getHeight image)) `Data.Bits.shiftR` 2)) (((jio (Image.getHeight image)) `Data.Bits.shiftR` 2)) 0 0 animationBehaviorFactory)
         Control.Monad.void (AllBinarySpriteRotationAnimationFactory.initWH spriteRotationAnimationFactory dx dy)
-        pure (spriteRotationAnimationFactory)
+        jpure (spriteRotationAnimationFactory)
 
 
 -- throws Exception
@@ -105,7 +117,7 @@ createDXY :: Image.Image -> Int -> Int -> AnimationBehaviorFactory.AnimationBeha
 createDXY image dx dy animationBehaviorFactory = do
         spriteRotationAnimationFactory <- (new_7 image (jio (PrimitiveIntUtil.getArrayInstance)) (jio (Image.getHeight image)) (jio (Image.getHeight image)) 0 0 animationBehaviorFactory)
         Control.Monad.void (AllBinarySpriteRotationAnimationFactory.init spriteRotationAnimationFactory dx dy)
-        pure (spriteRotationAnimationFactory)
+        jpure (spriteRotationAnimationFactory)
 
 
 -- throws Exception
@@ -113,7 +125,7 @@ createDXYQ :: Image.Image -> Int -> Int -> AnimationBehaviorFactory.AnimationBeh
 createDXYQ image dx dy animationBehaviorFactory = do
         spriteRotationAnimationFactory <- (new_7 image (jio (PrimitiveIntUtil.getArrayInstance)) (((jio (Image.getHeight image)) `Data.Bits.shiftR` 2)) (((jio (Image.getHeight image)) `Data.Bits.shiftR` 2)) 0 0 animationBehaviorFactory)
         Control.Monad.void (AllBinarySpriteRotationAnimationFactory.init spriteRotationAnimationFactory dx dy)
-        pure (spriteRotationAnimationFactory)
+        jpure (spriteRotationAnimationFactory)
 
 
 -- throws Exception
@@ -151,8 +163,8 @@ init_super object_ a1 a2 = (init_impl (javaCast object_ :: AllBinarySpriteRotati
 
 init_impl :: AllBinarySpriteRotationAnimationFactory -> Int -> Int -> IO (())
 init_impl this dx dy = do
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).dx (dx)
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).dy (dy)
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx (dx)
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy (dy)
         pure ()
 
 
@@ -165,8 +177,8 @@ initWH_super object_ a1 a2 = (initWH_impl (javaCast object_ :: AllBinarySpriteRo
 initWH_impl :: AllBinarySpriteRotationAnimationFactory -> Int -> Int -> IO (())
 initWH_impl this dx dy = do
         Control.Monad.void (AllBinarySpriteRotationAnimationFactory.init this dx dy)
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).dx (((jget ((jget (this).base.animationFactoryInitializationVisitor)).dx) + ((Prelude.negate (jget ((jget (this).base.animationFactoryInitializationVisitor)).width)) `quot` 5)))
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).dy (((jget ((jget (this).base.animationFactoryInitializationVisitor)).dy) + ((Prelude.negate (jget ((jget (this).base.animationFactoryInitializationVisitor)).height)) `quot` 5)))
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx (((jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx) + ((Prelude.negate (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).width)) `quot` 5)))
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy (((jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy) + ((Prelude.negate (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).height)) `quot` 5)))
         pure ()
 
 
@@ -180,11 +192,11 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: AllBinaryS
 getInstance_impl :: AllBinarySpriteRotationAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
     javaCatchReturn $ do
-        sprite <- (AnimationFactorySpriteScaleUtil.createImage ((jget (this).animationFactorySpriteScaleUtil)) (jio (BaseImageAnimationFactory.getImage this)) (jget ((jget (this).base.animationFactoryInitializationVisitor)).width) (jget ((jget (this).base.animationFactoryInitializationVisitor)).height) (jget ((jget (this).base.scaleProperties)).scaleWidth) (jget ((jget (this).base.scaleProperties)).scaleHeight))
-        if (((jget ((jget (this).base.animationFactoryInitializationVisitor)).dx) /= 0) || ((jget ((jget (this).base.animationFactoryInitializationVisitor)).dy) /= 0)) then do
-            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AllBinaryAdjustedSpriteRotationAnimation.new_5 sprite (jio (BaseImageAnimationFactory.getImage this)) (jget ((jget (this).base.animationFactoryInitializationVisitor)).dx) (jget ((jget (this).base.animationFactoryInitializationVisitor)).dy) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).base.animationBehaviorFactory))))))
+        sprite <- (AnimationFactorySpriteScaleUtil.createImage ((jget (this).animationFactorySpriteScaleUtil)) (jio (BaseImageAnimationFactory.getImage this)) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).width) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).height) (jget ((jget (JavaFieldOf.jfieldOf @"scaleProperties" (this)))).scaleWidth) (jget ((jget (JavaFieldOf.jfieldOf @"scaleProperties" (this)))).scaleHeight))
+        if (((jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx) /= 0) || ((jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy) /= 0)) then do
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AllBinaryAdjustedSpriteRotationAnimation.new_5 sprite (jio (BaseImageAnimationFactory.getImage this)) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (JavaFieldOf.jfieldOf @"animationBehaviorFactory" (this))))))))
         else do
-            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AllBinarySpriteRotationAnimation.new_3 sprite (jio (BaseImageAnimationFactory.getImage this)) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).base.animationBehaviorFactory))))))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AllBinarySpriteRotationAnimation.new_3 sprite (jio (BaseImageAnimationFactory.getImage this)) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (JavaFieldOf.jfieldOf @"animationBehaviorFactory" (this))))))))
 
 
 -- throws Exception

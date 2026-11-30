@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericProfileAction where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data GenericProfileAction = GenericProfileAction
     { header_ :: JavaHeader
@@ -65,6 +69,19 @@ instance Eq GenericProfileAction where
 instance JavaObjectClass GenericProfileAction where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileAction"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfileAction a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GenericProfileAction a where
+    jfieldOf object = object.name
+
+instance (a ~ (GenericProfileActionScript.GenericProfileActionScript)) => JavaFieldOf.JFieldOf "genericProfileActionScript" GenericProfileAction a where
+    jfieldOf object = object.genericProfileActionScript
+
+instance (a ~ (GenericProfileActionJPanel.GenericProfileActionJPanel)) => JavaFieldOf.JFieldOf "genericProfileActionJPanel" GenericProfileAction a where
+    jfieldOf object = object.genericProfileActionJPanel
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,9 +110,6 @@ newRecord_ = do
 initFields_ :: GenericProfileAction -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.name (javaNull)
-    jset this.genericProfileActionScript (javaNull)
-    jset this.genericProfileActionJPanel (javaNull)
     pure ()
 
 new_2 :: GenericProfileActionJPanel.GenericProfileActionJPanel -> Node.Node -> IO GenericProfileAction
@@ -109,7 +123,7 @@ init_2 this genericProfileActionJPanel node = do
         initFields_ this
         actionNameNode <- (DomSearchHelper.getNode (jget GenericProfileActionData.nAME) (jio (Node.getChildNodes node)))
         if (actionNameNode /= javaNull) then do
-            assignedValue <- (DomNodeHelper.getTextNodeValue actionNameNode)
+            assignedValue <- (DomNodeHelper.getTextNodeValue_j1 actionNameNode)
             jset (this).name (assignedValue)
         else do
             javaThrow ((JavaException "Exception" "Profile Action Name Node Null"))
@@ -138,7 +152,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GenericProfileAction)
 
 getName_impl :: GenericProfileAction -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -164,7 +178,7 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget GenericProfileActionData.nAME) (jget (this).name))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -176,9 +190,9 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: GenericProfile
 
 toXmlNode_impl :: GenericProfileAction -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        node <- (ModDomHelper.createNodeWithValueNodes document (jget GenericProfileActionData.nAME) (jio (GenericProfileAction.toHashMap this)))
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (jget GenericProfileActionData.nAME) (jio (GenericProfileAction.toHashMap this))))
         Control.Monad.void (Node.appendChild node (jio (GenericProfileActionScript.toXmlNode ((jio (GenericProfileAction.getGenericProfileActionScript this))) document)))
-        pure (node)
+        jpure (node)
 
 
 getGenericProfileActionScript :: (JavaObjectClass this_) => this_ -> IO (GenericProfileActionScript.GenericProfileActionScript)
@@ -189,7 +203,7 @@ getGenericProfileActionScript_super object_ = (getGenericProfileActionScript_imp
 
 getGenericProfileActionScript_impl :: GenericProfileAction -> IO (GenericProfileActionScript.GenericProfileActionScript)
 getGenericProfileActionScript_impl this = do
-        pure ((jget (this).genericProfileActionScript))
+        jpure ((jget (this).genericProfileActionScript))
 
 
 setGenericProfileActionScript :: (JavaObjectClass this_) => this_ -> GenericProfileActionScript.GenericProfileActionScript -> IO (())

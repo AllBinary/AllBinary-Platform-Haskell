@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventoryColumnUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified InventoryEntity -- org.allbinary.data.tables.user.commerce.inve
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 
+default (Int, Int64, Double)
+
 data InventoryColumnUtil = InventoryColumnUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -57,6 +61,13 @@ instance Eq InventoryColumnUtil where
 instance JavaObjectClass InventoryColumnUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.inventory.InventoryColumnUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventoryColumnUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" InventoryColumnUtil a where
+    jfieldOf object = object.basicItemData
 
 instance_ :: InventoryColumnUtil
 {-# NOINLINE instance_ #-}
@@ -97,7 +108,7 @@ init_ this = do
 
 getInstance :: IO (InventoryColumnUtil)
 getInstance = do
-        pure (InventoryColumnUtil.instance_)
+        jpure (InventoryColumnUtil.instance_)
 
 
 getColumnWhereLike :: (JavaObjectClass this_) => this_ -> InventoryEntity.InventoryEntity -> String -> String -> IO (BasicArrayList.BasicArrayList)
@@ -113,10 +124,10 @@ getColumnWhereLike_impl this inventoryEntity category column = do
         vectorOfHashMaps <- (InventoryEntity.getAllRows inventoryEntity)
         size <- (BasicArrayList.size vectorOfHashMaps)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let hashMap = (javaCast (jio (BasicArrayList.get vectorOfHashMaps index)) :: HashMap.HashMap)
-            let categoryName = (javaCast (jio (HashMap.get hashMap (jget ((jget this.basicItemData)).cATEGORY))) :: String)
+            hashMap <- jpure ((javaCast (jio (BasicArrayList.get vectorOfHashMaps index)) :: HashMap.HashMap))
+            categoryName <- jpure ((javaCast (jio (HashMap.get hashMap (jget ((jget this.basicItemData)).cATEGORY))) :: String))
             when ((Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) categoryName))) && (Data.List.isPrefixOf category categoryName)) $ do
                 Control.Monad.void (BasicArrayList.add keywords (jio (HashMap.get hashMap column)))
-        pure (keywords)
+        jpure (keywords)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.behavior.topview
 module TopViewGameLayerBehavior (module TopViewGameLayerBehavior, module GameLayerBehavior) where
 
-import GameLayerBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, gravity, gravity_super, gravity_impl, land, land_super, land_impl, landReset, landReset_super, landReset_impl, up, up_super, up_impl, inputFrames, inputFrames_super, inputFrames_impl, maxGravityActionIndex, isJumpAction, isJumpOver, isFallingWithoutJumpAttempt, gravityActionIndex)
+import GameLayerBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, gravity, gravity_super, gravity_impl, land, land_super, land_impl, landReset, landReset_super, landReset_impl, up, up_super, up_impl, inputFrames, inputFrames_super, inputFrames_impl, maxGravityActionIndex, isJumpAction, isJumpOver, isFallingWithoutJumpAttempt, gravityActionIndex)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicDecimal -- same package or java.lang
 import qualified GameLayerBehavior -- org.allbinary.game.layer.behavior.GameLayerBehavior
 import qualified BasicAccelerationProperties -- org.allbinary.game.physics.acceleration.BasicAccelerationProperties
 import qualified VelocityProperties -- org.allbinary.game.physics.velocity.VelocityProperties
+
+default (Int, Int64, Double)
 
 data TopViewGameLayerBehavior = TopViewGameLayerBehavior
     { header_ :: JavaHeader
@@ -60,6 +64,25 @@ instance Eq TopViewGameLayerBehavior where
 instance JavaObjectClass TopViewGameLayerBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.behavior.topview.TopViewGameLayerBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GameLayerBehavior.GameLayerBehavior) a => JavaFieldOf.JFieldOf n TopViewGameLayerBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxGravityActionIndex" TopViewGameLayerBehavior a where
+    jfieldOf object = object.maxGravityActionIndex
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isJumpAction" TopViewGameLayerBehavior a where
+    jfieldOf object = object.isJumpAction
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isJumpOver" TopViewGameLayerBehavior a where
+    jfieldOf object = object.isJumpOver
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isFallingWithoutJumpAttempt" TopViewGameLayerBehavior a where
+    jfieldOf object = object.isFallingWithoutJumpAttempt
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gravityActionIndex" TopViewGameLayerBehavior a where
+    jfieldOf object = object.gravityActionIndex
 
 newRecord_ :: IO TopViewGameLayerBehavior
 newRecord_ = do
@@ -81,7 +104,6 @@ newRecord_ = do
 
 initFields_ :: TopViewGameLayerBehavior -> IO ()
 initFields_ this = do
-    jset this.maxGravityActionIndex (0)
     jset this.isJumpAction (True)
     jset this.isJumpOver (False)
     jset this.isFallingWithoutJumpAttempt (False)
@@ -154,7 +176,7 @@ up_impl :: TopViewGameLayerBehavior -> VelocityProperties.VelocityProperties -> 
 up_impl this velocityProperties acceleration jumpBehavior accelerationMultiplier = do
         if (Prelude.not (jget (this).isJumpOver)) then do
             if ((jget (this).gravityActionIndex) < (jget (this).maxGravityActionIndex)) then do
-                let acceleration2 = ((Prelude.negate (jio (BasicAccelerationProperties.getForward acceleration))) * accelerationMultiplier)
+                acceleration2 <- jpure (((Prelude.negate (jio (BasicAccelerationProperties.getForward acceleration))) * accelerationMultiplier))
                 Control.Monad.void (BasicDecimal.addint ((jio (VelocityProperties.getVelocityYBasicDecimalP velocityProperties))) acceleration2)
                 Control.Monad.void (VelocityProperties.limitXYToForwardAndReverseMaxVelocity velocityProperties)
                 jset (this).gravityActionIndex ((jget (this).gravityActionIndex) + 1)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module QuoteRequestData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data QuoteRequestData = QuoteRequestData
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq QuoteRequestData where
 instance JavaObjectClass QuoteRequestData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.quoterequest.QuoteRequestData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iD" QuoteRequestData a where
+    jfieldOf object = object.iD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROJECT_INFO" QuoteRequestData a where
+    jfieldOf object = object.pROJECT_INFO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMER_COMMENTS" QuoteRequestData a where
+    jfieldOf object = object.cUSTOMER_COMMENTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bUDGET" QuoteRequestData a where
+    jfieldOf object = object.bUDGET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tIMEFRAME" QuoteRequestData a where
+    jfieldOf object = object.tIMEFRAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMENTS" QuoteRequestData a where
+    jfieldOf object = object.cOMMENTS
 
 instance_ :: QuoteRequestData
 {-# NOINLINE instance_ #-}
@@ -91,7 +114,7 @@ initFields_ this = do
 
 getInstance :: IO (QuoteRequestData)
 getInstance = do
-        pure (QuoteRequestData.instance_)
+        jpure (QuoteRequestData.instance_)
 
 new_ :: IO QuoteRequestData
 new_ = do

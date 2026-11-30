@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformBitmapBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified NullImage -- javax.microedition.lcdui.NullImage
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 
+default (Int, Int64, Double)
+
 data PlatformBitmapBase = PlatformBitmapBase
     { header_ :: JavaHeader
     , alpha :: IORef (Int)
@@ -54,6 +58,13 @@ instance Eq PlatformBitmapBase where
 instance JavaObjectClass PlatformBitmapBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.platform.graphics.PlatformBitmapBase"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "alpha" PlatformBitmapBase a where
+    jfieldOf object = object.alpha
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" PlatformBitmapBase a where
+    jfieldOf object = object.basicColor
 
 nULL_PLATFORM_BITMAP_BASE :: PlatformBitmapBase
 {-# NOINLINE nULL_PLATFORM_BITMAP_BASE #-}
@@ -102,7 +113,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: PlatformBitmapBase)
 
 getWidth_impl :: PlatformBitmapBase -> IO (Int)
 getWidth_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -113,7 +124,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: PlatformBitmapBas
 
 getHeight_impl :: PlatformBitmapBase -> IO (Int)
 getHeight_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getImage :: (JavaObjectClass this_) => this_ -> IO (Image.Image)
@@ -124,6 +135,6 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: PlatformBitmapBase)
 
 getImage_impl :: PlatformBitmapBase -> IO (Image.Image)
 getImage_impl this = do
-        pure (NullImage.nULL_IMAGE)
+        jpure (NullImage.nULL_IMAGE)
 
 

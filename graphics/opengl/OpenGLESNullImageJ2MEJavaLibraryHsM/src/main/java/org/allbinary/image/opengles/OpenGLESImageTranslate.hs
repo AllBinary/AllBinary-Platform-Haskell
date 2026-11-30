@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLESImageTranslate where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified OpenGLESImage -- same package or java.lang
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 
+default (Int, Int64, Double)
+
 data OpenGLESImageTranslate = OpenGLESImageTranslate
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq OpenGLESImageTranslate where
 instance JavaObjectClass OpenGLESImageTranslate where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImageTranslate"
 
 instance_ :: OpenGLESImageTranslate
 {-# NOINLINE instance_ #-}
@@ -87,7 +92,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLESImageTranslate)
 getInstance = do
-        pure (OpenGLESImageTranslate.instance_)
+        jpure (OpenGLESImageTranslate.instance_)
 
 
 translate :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> OpenGLESImage.OpenGLESImage -> Float -> Float -> IO (())

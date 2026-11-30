@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MineLayerCircularStaticPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified MineLayerFactory -- same package or java.lang
 import qualified WeaponLayerCircularPool -- org.allbinary.game.layer.weapon.WeaponLayerCircularPool
 import qualified ViewPositionFactoryInterface -- org.allbinary.view.ViewPositionFactoryInterface
 
+default (Int, Int64, Double)
+
 data MineLayerCircularStaticPool = MineLayerCircularStaticPool
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq MineLayerCircularStaticPool where
 instance JavaObjectClass MineLayerCircularStaticPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.weapon.mine.MineLayerCircularStaticPool"
 
 wEAPON_LAYER_CIRCULAR_STATIC_POOL :: IORef (WeaponLayerCircularPool.WeaponLayerCircularPool)
 {-# NOINLINE wEAPON_LAYER_CIRCULAR_STATIC_POOL #-}
@@ -95,6 +100,6 @@ init viewPositionFactoryInterface = do
 
 getInstance :: IO (WeaponLayerCircularPool.WeaponLayerCircularPool)
 getInstance = do
-        pure ((jget MineLayerCircularStaticPool.wEAPON_LAYER_CIRCULAR_STATIC_POOL))
+        jpure ((jget MineLayerCircularStaticPool.wEAPON_LAYER_CIRCULAR_STATIC_POOL))
 
 

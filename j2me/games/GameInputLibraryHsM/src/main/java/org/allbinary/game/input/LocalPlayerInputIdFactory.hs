@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LocalPlayerInputIdFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified AnalogLocationInputFactory -- org.allbinary.game.input.analog.AnalogLocationInputFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data LocalPlayerInputIdFactory = LocalPlayerInputIdFactory
     { header_ :: JavaHeader
@@ -58,6 +62,28 @@ instance Eq LocalPlayerInputIdFactory where
 instance JavaObjectClass LocalPlayerInputIdFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.LocalPlayerInputIdFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_NUMBER_OF_PLAYERS" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.mAX_NUMBER_OF_PLAYERS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_FAST_DEVICEID" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.mAX_FAST_DEVICEID
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "deviceIdToplayerId" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.deviceIdToplayerId
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "playerIdToDeviceId" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.playerIdToDeviceId
+
+instance (a ~ (JavaArray (Bool))) => JavaFieldOf.JFieldOf "playersInPlay" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.playersInPlay
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalDevicesMapped" LocalPlayerInputIdFactory a where
+    jfieldOf object = object.totalDevicesMapped
 
 instance_ :: LocalPlayerInputIdFactory
 {-# NOINLINE instance_ #-}
@@ -95,9 +121,9 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.mAX_NUMBER_OF_PLAYERS (6)
     jset this.mAX_FAST_DEVICEID (65)
-    jset this.deviceIdToplayerId ((jnewArray ((jget (this).mAX_FAST_DEVICEID)) 0))
-    jset this.playerIdToDeviceId ((jnewArray ((jget (this).mAX_NUMBER_OF_PLAYERS)) 0))
-    jset this.playersInPlay ((jnewArray ((jget (this).mAX_NUMBER_OF_PLAYERS)) False))
+    jset this.deviceIdToplayerId ((jnewArray ((jget (this).mAX_FAST_DEVICEID)) 0 :: JavaArray (Int)))
+    jset this.playerIdToDeviceId ((jnewArray ((jget (this).mAX_NUMBER_OF_PLAYERS)) 0 :: JavaArray (Int)))
+    jset this.playersInPlay ((jnewArray ((jget (this).mAX_NUMBER_OF_PLAYERS)) False :: JavaArray (Bool)))
     jset this.totalDevicesMapped (0)
     pure ()
 
@@ -117,7 +143,7 @@ init_ this = do
 
 getInstance :: IO (LocalPlayerInputIdFactory)
 getInstance = do
-        pure (LocalPlayerInputIdFactory.instance_)
+        jpure (LocalPlayerInputIdFactory.instance_)
 
 
 getDeviceId :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -128,7 +154,7 @@ getDeviceId_super object_ a1 = (getDeviceId_impl (javaCast object_ :: LocalPlaye
 
 getDeviceId_impl :: LocalPlayerInputIdFactory -> Int -> IO (Int)
 getDeviceId_impl this playerInputId = do
-        pure ((jindex ((jget (this).playerIdToDeviceId)) (playerInputId)))
+        jpure ((jindex ((jget (this).playerIdToDeviceId)) (playerInputId)))
 
 
 getPlayerForDevice :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -140,16 +166,16 @@ getPlayerForDevice_super object_ a1 = (getPlayerForDevice_impl (javaCast object_
 getPlayerForDevice_impl :: LocalPlayerInputIdFactory -> Int -> IO (Int)
 getPlayerForDevice_impl this deviceId = do
     javaCatchReturn $ do
-        index <- newIORef (0 :: Int)
+        index <- newIORef =<< jpure (0 :: Int)
         if (deviceId < (jget (this).mAX_FAST_DEVICEID)) then do
-            let playerInputId = (jindex ((jget (this).deviceIdToplayerId)) (deviceId))
+            playerInputId <- jpure ((jindex ((jget (this).deviceIdToplayerId)) (deviceId)))
             when (playerInputId /= (Prelude.negate 1)) $ do
-                javaReturn (playerInputId)
+                javaReturn (playerInputId :: Int)
         else do
             jset index (((jget (this).totalDevicesMapped) - 1))
-            fix $ \loop -> when ((jget index) >= 0) $ javaIteration (do { jset index ((jget index) - 1); loop }) $ do
+            fix $ \loop -> pure () >>= \() -> when ((jget index) >= 0) $ javaIteration (do { jset index ((jget index) - 1); loop }) $ do
                 when ((jindex ((jget (this).playerIdToDeviceId)) ((jget index))) == deviceId) $ do
-                    javaReturn ((jget index))
+                    javaReturn ((jget index) :: Int)
         jset index ((jget (this).totalDevicesMapped))
         if (deviceId < (jget (this).mAX_FAST_DEVICEID)) then do
             jsetIndex ((jget (this).deviceIdToplayerId)) (deviceId) ((jget index))
@@ -159,7 +185,7 @@ getPlayerForDevice_impl this deviceId = do
         Control.Monad.void (AnalogLocationInputFactory.addPlayer ((jio (AnalogLocationInputFactory.getInstance))) (jget (this).totalDevicesMapped))
         jset (this).totalDevicesMapped ((jget (this).totalDevicesMapped) + 1)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Added DeviceId: "))) deviceId))) " at: "))) (jget index)))) " Total: "))) (jget (this).totalDevicesMapped)))))) this "getPlayerForDevice")
-        pure ((jget index))
+        jpure ((jget index))
 
 
 getTotalDevicesInPlay :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -170,11 +196,11 @@ getTotalDevicesInPlay_super object_ = (getTotalDevicesInPlay_impl (javaCast obje
 
 getTotalDevicesInPlay_impl :: LocalPlayerInputIdFactory -> IO (Int)
 getTotalDevicesInPlay_impl this = do
-        total <- newIORef (0 :: Int)
+        total <- newIORef =<< jpure (0 :: Int)
         forM_ [((jget (this).totalDevicesMapped) - 1), ((jget (this).totalDevicesMapped) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).playersInPlay)) (index)) == True) $ do
                 jset total ((jget total) + 1)
-        pure ((jget total))
+        jpure ((jget total))
 
 
 isPlayerInPlay :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -185,7 +211,7 @@ isPlayerInPlay_super object_ a1 = (isPlayerInPlay_impl (javaCast object_ :: Loca
 
 isPlayerInPlay_impl :: LocalPlayerInputIdFactory -> Int -> IO (Bool)
 isPlayerInPlay_impl this playerInputId = do
-        pure ((jindex ((jget (this).playersInPlay)) (playerInputId)))
+        jpure ((jindex ((jget (this).playersInPlay)) (playerInputId)))
 
 
 setPlayerInPlay :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -222,6 +248,6 @@ getPlayersInPlay_super object_ = (getPlayersInPlay_impl (javaCast object_ :: Loc
 
 getPlayersInPlay_impl :: LocalPlayerInputIdFactory -> IO (JavaArray (Bool))
 getPlayersInPlay_impl this = do
-        pure ((jget (this).playersInPlay))
+        jpure ((jget (this).playersInPlay))
 
 

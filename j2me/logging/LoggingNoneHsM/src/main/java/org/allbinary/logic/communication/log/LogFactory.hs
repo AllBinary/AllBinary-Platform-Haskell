@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Any -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data LogFactory = LogFactory
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq LogFactory where
 instance JavaObjectClass LogFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogFactory"
 
 lOG :: Log.Log
 {-# NOINLINE lOG #-}
@@ -96,12 +101,12 @@ getInstance :: (JavaObjectClass o2, JavaObjectClass o4) => String -> o2 -> Strin
 getInstance specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
-        pure (LogFactory.lOG)
+        jpure (LogFactory.lOG)
 
 
 getInstanceF :: (JavaObjectClass o2) => String -> o2 -> String -> IO (Log.Log)
 getInstanceF specialMessage anyTypeObject_ functionName = do
         let anyType = jtoObject anyTypeObject_
-        pure (LogFactory.lOG)
+        jpure (LogFactory.lOG)
 
 

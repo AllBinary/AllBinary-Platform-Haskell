@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryHierarchy where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CategoryData -- org.allbinary.business.category.CategoryData
 import qualified CategoryInterface -- org.allbinary.business.category.CategoryInterface
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CategoryHierarchyInterface
+
+default (Int, Int64, Double)
 
 -- implements CategoryHierarchyInterface
 data CategoryHierarchy = CategoryHierarchy
@@ -57,6 +61,16 @@ instance Eq CategoryHierarchy where
 instance JavaObjectClass CategoryHierarchy where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.hierarchy.CategoryHierarchy"
+
+instance (a ~ (CategoryInterface.CategoryInterface)) => JavaFieldOf.JFieldOf "rootCategoryInterface" CategoryHierarchy a where
+    jfieldOf object = object.rootCategoryInterface
+
+instance (a ~ (CategoryInterface.CategoryInterface)) => JavaFieldOf.JFieldOf "parentCategoryInterface" CategoryHierarchy a where
+    jfieldOf object = object.parentCategoryInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "level" CategoryHierarchy a where
+    jfieldOf object = object.level
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,9 +98,6 @@ newRecord_ = do
 
 initFields_ :: CategoryHierarchy -> IO ()
 initFields_ this = do
-    jset this.rootCategoryInterface (javaNull)
-    jset this.parentCategoryInterface (javaNull)
-    jset this.level (0)
     pure ()
 
 new_2 :: CategoryInterface.CategoryInterface -> CategoryInterface.CategoryInterface -> IO CategoryHierarchy
@@ -155,7 +166,7 @@ getLevel_super object_ = (getLevel_impl (javaCast object_ :: CategoryHierarchy))
 
 getLevel_impl :: CategoryHierarchy -> IO (Int)
 getLevel_impl this = do
-        pure ((jget (this).level))
+        jpure ((jget (this).level))
 
 
 getLevelString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -166,7 +177,7 @@ getLevelString_super object_ = (getLevelString_impl (javaCast object_ :: Categor
 
 getLevelString_impl :: CategoryHierarchy -> IO (String)
 getLevelString_impl this = do
-        pure ((javaToString (jget (this).level)))
+        jpure ((javaToString (jget (this).level)))
 
 
 setLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -213,7 +224,7 @@ getRoot_super object_ = (getRoot_impl (javaCast object_ :: CategoryHierarchy))
 
 getRoot_impl :: CategoryHierarchy -> IO (CategoryInterface.CategoryInterface)
 getRoot_impl this = do
-        pure ((jget (this).rootCategoryInterface))
+        jpure ((jget (this).rootCategoryInterface))
 
 
 getParent :: (JavaObjectClass this_) => this_ -> IO (CategoryInterface.CategoryInterface)
@@ -224,6 +235,6 @@ getParent_super object_ = (getParent_impl (javaCast object_ :: CategoryHierarchy
 
 getParent_impl :: CategoryHierarchy -> IO (CategoryInterface.CategoryInterface)
 getParent_impl this = do
-        pure ((jget (this).parentCategoryInterface))
+        jpure ((jget (this).parentCategoryInterface))
 
 

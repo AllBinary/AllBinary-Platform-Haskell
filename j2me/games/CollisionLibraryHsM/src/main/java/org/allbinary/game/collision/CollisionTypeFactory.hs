@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CollisionTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CollisionType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data CollisionTypeFactory = CollisionTypeFactory
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq CollisionTypeFactory where
 instance JavaObjectClass CollisionTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.CollisionTypeFactory"
+
+instance (a ~ (CollisionType.CollisionType)) => JavaFieldOf.JFieldOf "nONE" CollisionTypeFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (CollisionType.CollisionType)) => JavaFieldOf.JFieldOf "dAMAGE" CollisionTypeFactory a where
+    jfieldOf object = object.dAMAGE
+
+instance (a ~ (CollisionType.CollisionType)) => JavaFieldOf.JFieldOf "pICKUP" CollisionTypeFactory a where
+    jfieldOf object = object.pICKUP
+
+instance (a ~ (CollisionType.CollisionType)) => JavaFieldOf.JFieldOf "cOLLISION" CollisionTypeFactory a where
+    jfieldOf object = object.cOLLISION
 
 sINGLETON :: IORef (CollisionTypeFactory)
 {-# NOINLINE sINGLETON #-}
@@ -96,6 +113,6 @@ init_ this = do
 
 getInstance :: IO (CollisionTypeFactory)
 getInstance = do
-        pure ((jget CollisionTypeFactory.sINGLETON))
+        jpure ((jget CollisionTypeFactory.sINGLETON))
 
 

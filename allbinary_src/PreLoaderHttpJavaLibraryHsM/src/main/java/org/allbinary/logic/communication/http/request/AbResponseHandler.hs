@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbResponseHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
 import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 
+default (Int, Int64, Double)
+
 data AbResponseHandler = AbResponseHandler
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,10 @@ instance Eq AbResponseHandler where
 instance JavaObjectClass AbResponseHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.AbResponseHandler"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbResponseHandler a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -97,7 +105,7 @@ init_ this = do
 sendJspTagRedirect :: PageContext.PageContext -> JavaException -> IO (())
 sendJspTagRedirect pageContext e = do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e2 :: JavaException) -> do
+        Control.Exception.handle (\(e2 :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).lICENSINGERROR))) $ do
                 Control.Monad.void (LogUtil.put logUtil "Exception in Redirect Handling" "AbResponseHandler" "sendJspRedirect" e)
             javaThrow ((JavaException "JspTagException" ""))
@@ -112,7 +120,7 @@ sendJspTagRedirect pageContext e = do
 sendServletRedirect :: PageContext.PageContext -> JavaException -> IO (())
 sendServletRedirect pageContext e = do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e2 :: JavaException) -> do
+        Control.Exception.handle (\(e2 :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).lICENSINGERROR))) $ do
                 Control.Monad.void (LogUtil.put logUtil "Exception in Redirect Handling" "AbResponseHandler" "sendJspRedirect" e)
             javaThrow ((JavaException "ServletException" ""))
@@ -127,7 +135,7 @@ sendServletRedirect pageContext e = do
 sendJspTagLicensingRedirect :: PageContext.PageContext -> JavaException -> IO (())
 sendJspTagLicensingRedirect pageContext e = do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e2 :: JavaException) -> do
+        Control.Exception.handle (\(e2 :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).lICENSINGERROR))) $ do
                 Control.Monad.void (LogUtil.put logUtil "Exception in Redirect Handling" "AbResponseHandler" "sendJspTagLicensingRedirect" e)
             javaThrow ((JavaException "JspTagException" ""))
@@ -142,7 +150,7 @@ sendJspTagLicensingRedirect pageContext e = do
 sendServletLicensingRedirect :: PageContext.PageContext -> JavaException -> IO (())
 sendServletLicensingRedirect pageContext e = do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e2 :: JavaException) -> do
+        Control.Exception.handle (\(e2 :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).lICENSINGERROR))) $ do
                 Control.Monad.void (LogUtil.put logUtil "Exception in Redirect Handling" "AbResponseHandler" "sendServletLicensingRedirect" e)
             javaThrow ((JavaException "ServletException" ""))
@@ -156,13 +164,13 @@ sendServletLicensingRedirect pageContext e = do
 -- throws Exception
 sendRedirect :: PageContext.PageContext -> String -> IO (())
 sendRedirect pageContext page = do
-        let request = (javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest)
-        let response = (javaCast (jio (PageContext.getResponse pageContext)) :: HttpServletResponse.HttpServletResponse)
+        request <- jpure ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
+        response <- jpure ((javaCast (jio (PageContext.getResponse pageContext)) :: HttpServletResponse.HttpServletResponse))
         requestDispatcher <- (HttpServletRequest.getRequestDispatcher request page)
         if (jio (HttpServletResponse.isCommitted response)) then do
             Control.Monad.void (HttpServletResponse.sendRedirect response page)
         else do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (PageContext.print ((jio (PageContext.getOut pageContext))) ("Error: " ++ page))
                 ) $ do
                 Control.Monad.void (RequestDispatcher.forward requestDispatcher request response)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module PaymentTransactionHelperFactory (module PaymentTransactionHelperFactory, module TagHelperFactory) where
 
-import TagHelperFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, logUtil)
+import TagHelperFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,12 +36,18 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PaymentTransactionHelper -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicTable -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TagHelperFactory
+
+default (Int, Int64, Double)
 
 data PaymentTransactionHelperFactory = PaymentTransactionHelperFactory
     { header_ :: JavaHeader
@@ -59,6 +67,13 @@ instance Eq PaymentTransactionHelperFactory where
 instance JavaObjectClass PaymentTransactionHelperFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.PaymentTransactionHelperFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TagHelperFactory.TagHelperFactory) a => JavaFieldOf.JFieldOf n PaymentTransactionHelperFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentTransactionHelperFactory a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO PaymentTransactionHelperFactory
 newRecord_ = do
@@ -98,11 +113,12 @@ getInstance_super object_ a1 a2 = (getInstance_impl (javaCast object_ :: Payment
 
 getInstance_impl :: PaymentTransactionHelperFactory -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
 getInstance_impl this hashMap pageContext = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).gET_INSTANCE) e)
-            pure (javaNull)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).gET_INSTANCE) e)
+            javaReturn ((javaNull :: JavaObject))
             ) $ do
-            (fmap jtoObject (PaymentTransactionHelper.new_2 hashMap pageContext))
+            javaReturn =<< (fmap jtoObject (PaymentTransactionHelper.new_2 hashMap pageContext))
 
 

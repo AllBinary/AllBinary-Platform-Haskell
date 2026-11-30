@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.time
 module TimeTypeTest where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,11 +21,15 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified JavaForEach
 import qualified TimeTypeUtil -- same package or java.lang
+import qualified TestableTimeTypeUtil -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified Assertions -- org.junit.jupiter.api.Assertions
 import qualified DisplayName -- org.junit.jupiter.api.DisplayName
 import qualified Test -- org.junit.jupiter.api.Test
+
+default (Int, Int64, Double)
 
 data TimeTypeTest = TimeTypeTest
     { header_ :: JavaHeader
@@ -41,9 +47,13 @@ instance Eq TimeTypeTest where
 instance JavaObjectClass TimeTypeTest where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.TimeTypeTest"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
+
+toString_super :: (JavaObjectClass this_) => this_ -> IO (String)
+toString_super object_ = jobjectToString object_
 
 newRecord_ :: IO TimeTypeTest
 newRecord_ = do
@@ -84,7 +94,7 @@ millisForHourLocal hour = do
         Control.Monad.void (Calendar.set cal (Calendar.mINUTE) 0)
         Control.Monad.void (Calendar.set cal (Calendar.sECOND) 0)
         Control.Monad.void (Calendar.set cal (Calendar.mILLISECOND) 0)
-        (Calendar.getTimeInMillis cal)
+        (fmap Prelude.fromIntegral (Calendar.getTimeInMillis cal))
 
 
 isNight_returnsTrue_for_hours_less_than_6 :: (JavaObjectClass this_) => this_ -> IO (())
@@ -95,7 +105,9 @@ isNight_returnsTrue_for_hours_less_than_6_super object_ = (isNight_returnsTrue_f
 
 isNight_returnsTrue_for_hours_less_than_6_impl :: TimeTypeTest -> IO (())
 isNight_returnsTrue_for_hours_less_than_6_impl this = do
-        {- Otherwise - statement - ForEachStmt -} pure ()
+        jpure ((jarrayFromList [0, 1, 2, 3, 4, 5] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            util <- (fmap (\value_ -> javaCast value_ :: TimeTypeUtil.TimeTypeUtil) (TestableTimeTypeUtil.new_1 (jget h)))
+            Control.Monad.void (Assertions.assertTrue (jio (TimeTypeUtil.isNight util)) ("Expected night for hour=" ++ javaToString (jget h)))
         pure ()
 
 
@@ -107,7 +119,9 @@ isNight_returnsTrue_for_hours_greater_than_18_super object_ = (isNight_returnsTr
 
 isNight_returnsTrue_for_hours_greater_than_18_impl :: TimeTypeTest -> IO (())
 isNight_returnsTrue_for_hours_greater_than_18_impl this = do
-        {- Otherwise - statement - ForEachStmt -} pure ()
+        jpure ((jarrayFromList [19, 20, 21, 22, 23] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            util <- (fmap (\value_ -> javaCast value_ :: TimeTypeUtil.TimeTypeUtil) (TestableTimeTypeUtil.new_1 (jget h)))
+            Control.Monad.void (Assertions.assertTrue (jio (TimeTypeUtil.isNight util)) ("Expected night for hour=" ++ javaToString (jget h)))
         pure ()
 
 
@@ -119,7 +133,9 @@ isNight_returnsFalse_for_boundary_hours_6_and_18_super object_ = (isNight_return
 
 isNight_returnsFalse_for_boundary_hours_6_and_18_impl :: TimeTypeTest -> IO (())
 isNight_returnsFalse_for_boundary_hours_6_and_18_impl this = do
-        {- Otherwise - statement - ForEachStmt -} pure ()
+        jpure ((jarrayFromList [6, 18] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            util <- (fmap (\value_ -> javaCast value_ :: TimeTypeUtil.TimeTypeUtil) (TestableTimeTypeUtil.new_1 (jget h)))
+            Control.Monad.void (Assertions.assertFalse (jio (TimeTypeUtil.isNight util)) ("Expected day for boundary hour=" ++ javaToString (jget h)))
         pure ()
 
 
@@ -147,7 +163,9 @@ getHourOfDay_long_converts_epoch_to_local_hour_super object_ = (getHourOfDay_lon
 getHourOfDay_long_converts_epoch_to_local_hour_impl :: TimeTypeTest -> IO (())
 getHourOfDay_long_converts_epoch_to_local_hour_impl this = do
         util <- (TimeTypeUtil.new_)
-        {- Otherwise - statement - ForEachStmt -} pure ()
+        jpure ((jarrayFromList [0, 6, 12, 18, 23] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            millis <- (TimeTypeTest.millisForHourLocal (jget h))
+            Control.Monad.void (Assertions.assertEquals (jget h) (jio (TimeTypeUtil.getHourOfDay util millis)) ("Hour mismatch for h=" ++ javaToString (jget h)))
         pure ()
 
 
@@ -160,8 +178,12 @@ isNight_long_expected_ranges_super object_ = (isNight_long_expected_ranges_impl 
 isNight_long_expected_ranges_impl :: TimeTypeTest -> IO (())
 isNight_long_expected_ranges_impl this = do
         util <- (TimeTypeUtil.new_)
-        {- Otherwise - statement - ForEachStmt -} pure ()
-        {- Otherwise - statement - ForEachStmt -} pure ()
+        jpure ((jarrayFromList [0, 1, 2, 3, 4, 5, 19, 20, 21, 22, 23] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            millis <- (TimeTypeTest.millisForHourLocal (jget h))
+            Control.Monad.void (Assertions.assertTrue (jio (TimeTypeUtil.isNight util millis)) ("Expected night for hour=" ++ javaToString (jget h)))
+        jpure ((jarrayFromList [6, 7, 12, 18] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            millis <- (TimeTypeTest.millisForHourLocal (jget h))
+            Control.Monad.void (Assertions.assertFalse (jio (TimeTypeUtil.isNight util millis)) ("Expected day for hour=" ++ javaToString (jget h)))
         pure ()
 
 
@@ -190,7 +212,10 @@ boundaries_day_for_long_based_api_super object_ = (boundaries_day_for_long_based
 boundaries_day_for_long_based_api_impl :: TimeTypeTest -> IO (())
 boundaries_day_for_long_based_api_impl this = do
         util <- (TimeTypeUtil.new_)
-        {- Otherwise - statement - ForEachStmt -} pure ()
+        jpure ((jarrayFromList [6, 18] :: JavaArray Int)) >>= \iterable_ -> jarrayToList iterable_ >>= \elements_ -> forM_ elements_ $ \element_ -> newIORef element_ >>= \h -> javaIteration (pure ()) $ do
+            millis <- (TimeTypeTest.millisForHourLocal (jget h))
+            Control.Monad.void (Assertions.assertFalse (jio (TimeTypeUtil.isNight util millis)))
+            Control.Monad.void (Assertions.assertEquals (jget (util).dAY) (jio (TimeTypeUtil.getNightOrDay util millis)))
         pure ()
 
 

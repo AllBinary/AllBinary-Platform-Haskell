@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommonButtons where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified PointFactory -- org.allbinary.graphics.PointFactory
 import qualified Rectangle -- org.allbinary.graphics.Rectangle
 import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.DisplayInfoSingleton
+
+default (Int, Int64, Double)
 
 data CommonButtons = CommonButtons
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq CommonButtons where
 instance JavaObjectClass CommonButtons where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.CommonButtons"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sTANDARD_BUTTON_SIZE" CommonButtons a where
+    jfieldOf object = object.sTANDARD_BUTTON_SIZE
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "nORMAL_BUTTON" CommonButtons a where
+    jfieldOf object = object.nORMAL_BUTTON
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "lARGE_BUTTON" CommonButtons a where
+    jfieldOf object = object.lARGE_BUTTON
 
 instance_ :: CommonButtons
 {-# NOINLINE instance_ #-}
@@ -77,15 +91,12 @@ newRecord_ = do
 
 initFields_ :: CommonButtons -> IO ()
 initFields_ this = do
-    jset this.sTANDARD_BUTTON_SIZE (0)
-    jset this.nORMAL_BUTTON (javaNull)
-    jset this.lARGE_BUTTON (javaNull)
     pure ()
 
 
 getInstance :: IO (CommonButtons)
 getInstance = do
-        pure (CommonButtons.instance_)
+        jpure (CommonButtons.instance_)
 
 new_ :: IO CommonButtons
 new_ = do
@@ -97,11 +108,11 @@ init_ :: CommonButtons -> IO ()
 init_ this = do
         initFields_ this
         displayInfo <- (DisplayInfoSingleton.getInstance)
-        commonButtonSize <- newIORef (128 :: Int)
-        fix $ \loop -> when ((jget commonButtonSize) > 64) $ javaIteration (loop) $ do
-            let totalColumns = ((jio (DisplayInfoSingleton.getLastWidth displayInfo)) `quot` (jget commonButtonSize))
-            let totalRows = ((jio (DisplayInfoSingleton.getLastHeight displayInfo)) `quot` (jget commonButtonSize))
-            max <- newIORef (totalColumns :: Int)
+        commonButtonSize <- newIORef =<< jpure (128 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jget commonButtonSize) > 64) $ javaIteration (loop) $ do
+            totalColumns <- jpure (((jio (DisplayInfoSingleton.getLastWidth displayInfo)) `quot` (jget commonButtonSize)))
+            totalRows <- jpure (((jio (DisplayInfoSingleton.getLastHeight displayInfo)) `quot` (jget commonButtonSize)))
+            max <- newIORef =<< jpure (totalColumns :: Int)
             when (totalRows > (jget max)) $ do
                 jset max (totalRows)
             when ((jget max) > 9) $ do

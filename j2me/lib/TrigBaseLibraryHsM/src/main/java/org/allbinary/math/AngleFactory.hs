@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AngleFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data AngleFactory = AngleFactory
     { header_ :: JavaHeader
@@ -71,6 +75,40 @@ instance Eq AngleFactory where
 instance JavaObjectClass AngleFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.AngleFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AngleFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "tOTAL_ANGLE" AngleFactory a where
+    jfieldOf object = object.tOTAL_ANGLE
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "qUARTER_TOTAL_ANGLE" AngleFactory a where
+    jfieldOf object = object.qUARTER_TOTAL_ANGLE
+
+instance (a ~ (JavaArray (Angle.Angle))) => JavaFieldOf.JFieldOf "angleArray" AngleFactory a where
+    jfieldOf object = object.angleArray
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "nEGATIVE_ONE" AngleFactory a where
+    jfieldOf object = object.nEGATIVE_ONE
+
+instance (a ~ (NamedAngle.NamedAngle)) => JavaFieldOf.JFieldOf "nOT_ANGLE" AngleFactory a where
+    jfieldOf object = object.nOT_ANGLE
+
+instance (a ~ (NamedAngle.NamedAngle)) => JavaFieldOf.JFieldOf "dOWN" AngleFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (NamedAngle.NamedAngle)) => JavaFieldOf.JFieldOf "uP" AngleFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (NamedAngle.NamedAngle)) => JavaFieldOf.JFieldOf "lEFT" AngleFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (NamedAngle.NamedAngle)) => JavaFieldOf.JFieldOf "rIGHT" AngleFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (FrameUtil.FrameUtil)) => JavaFieldOf.JFieldOf "frameUtil" AngleFactory a where
+    jfieldOf object = object.frameUtil
 
 instance_ :: AngleFactory
 {-# NOINLINE instance_ #-}
@@ -108,20 +146,16 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.tOTAL_ANGLE (360)
     jset this.qUARTER_TOTAL_ANGLE (90)
-    jset this.angleArray ((jnewArray ((Prelude.fromIntegral (jget (this).tOTAL_ANGLE))) javaNull))
+    jset this.angleArray ((jnewArray ((Prelude.fromIntegral (jget (this).tOTAL_ANGLE) :: Int)) javaNull))
     jset this.nEGATIVE_ONE ((Prelude.fromIntegral ((Prelude.negate 1) :: Int)))
     jset this.nOT_ANGLE =<< (NamedAngle.new_2 (jget (this).nEGATIVE_ONE) (jget ((jio (CommonStrings.getInstance))).eMPTY))
-    jset this.dOWN (javaNull)
-    jset this.uP (javaNull)
-    jset this.lEFT (javaNull)
-    jset this.rIGHT (javaNull)
     jset this.frameUtil =<< (FrameUtil.getInstance)
     pure ()
 
 
 getInstance :: IO (AngleFactory)
 getInstance = do
-        pure (AngleFactory.instance_)
+        jpure (AngleFactory.instance_)
 
 new_ :: IO AngleFactory
 new_ = do
@@ -133,7 +167,7 @@ init_ :: AngleFactory -> IO ()
 init_ this = do
         initFields_ this
         commonPhoneStrings <- (CommonPhoneStrings.getInstance)
-        let total = (Prelude.fromIntegral (jlength (jget (this).angleArray)))
+        total <- jpure ((Prelude.fromIntegral (jlength (jget (this).angleArray))))
         assignedValue <- (NamedAngle.new_2 (Prelude.fromIntegral (0 :: Int)) (jget (commonPhoneStrings).uP))
         jset (this).uP (assignedValue)
         jsetIndex ((jget (this).angleArray)) (0) ((javaCast (jget (this).uP) :: Angle.Angle))
@@ -155,7 +189,7 @@ init_ this = do
         assignedValue <- (NamedAngle.new_2 (Prelude.fromIntegral (270 :: Int)) (jget (commonPhoneStrings).lEFT))
         jset (this).lEFT (assignedValue)
         jsetIndex ((jget (this).angleArray)) (270) ((javaCast (jget (this).lEFT) :: Angle.Angle))
-        forM_ [271 .. total - 1] $ \index -> javaIteration (pure ()) $ do
+        forM_ [271 .. (Prelude.fromIntegral total :: Int) - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (Angle.new_1 (Prelude.fromIntegral index))
             jsetIndex ((jget (this).angleArray)) (index) (assignedValue)
         pure ()
@@ -169,8 +203,8 @@ getAt_super object_ a1 = (getAt_impl (javaCast object_ :: AngleFactory)) a1
 
 getAt_impl :: AngleFactory -> Int -> IO (Angle.Angle)
 getAt_impl this index = do
-        let adjustedIndex = (jio (FrameUtil.adjustAngleToFrameAngle ((jget (this).frameUtil)) index))
-        pure ((jindex ((jget (this).angleArray)) (adjustedIndex)))
+        adjustedIndex <- jpure ((jio (FrameUtil.adjustAngleToFrameAngle ((jget (this).frameUtil)) index)))
+        jpure ((jindex ((jget (this).angleArray)) (adjustedIndex)))
 
 
 getClosestDirection :: (JavaObjectClass this_) => this_ -> Int -> IO (Angle.Angle)
@@ -201,7 +235,7 @@ getGeneralDirection_super object_ = (getGeneralDirection_impl (javaCast object_ 
 
 getGeneralDirection_impl :: AngleFactory -> IO (Angle.Angle)
 getGeneralDirection_impl this = do
-        pure ((javaCast (jget (this).nOT_ANGLE) :: Angle.Angle))
+        jpure ((javaCast (jget (this).nOT_ANGLE) :: Angle.Angle))
 
 
 main :: JavaArray (String) -> IO (())

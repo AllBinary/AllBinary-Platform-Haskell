@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageActionScriptOutputProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ImageIOInterface -- org.allbinary.media.image.io.ImageIOInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ImageActionScriptOutputProcessor = ImageActionScriptOutputProcessor
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,10 @@ instance Eq ImageActionScriptOutputProcessor where
 instance JavaObjectClass ImageActionScriptOutputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.actions.script.condition.processors.output.ImageActionScriptOutputProcessor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageActionScriptOutputProcessor a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -101,7 +109,7 @@ process imageActionScriptOutputInterface frame = do
         vector <- (ImageTypes.getVector imageTypes)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let imageType = (javaCast (jio (BasicArrayList.get vector index)) :: InputImageType.InputImageType)
+            imageType <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: InputImageType.InputImageType))
             imageIOInterface <- (InputImageIOInterfaceFactory.getInstance imageType)
             Control.Monad.void (ImageIOInterface.save imageIOInterface frame)
         pure ()

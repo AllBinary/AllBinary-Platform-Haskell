@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DatabaseEncoder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data DatabaseEncoder = DatabaseEncoder
     { header_ :: JavaHeader
     }
@@ -57,6 +61,7 @@ instance Eq DatabaseEncoder where
 instance JavaObjectClass DatabaseEncoder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.DatabaseEncoder"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,36 +95,38 @@ init_ this = do
 
 encode :: JavaArray (Int8) -> IO (String)
 encode value = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) "DatabaseEncoder" "decode" e)
-            pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             ) $ do
-            let array = value
+            array <- jpure (value)
             stringBuffer <- (StringMaker.new_)
             forM_ [0 .. (jlength array) - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (javaToString (Prelude.fromIntegral ((jindex array (index))) :: Int8)))
                 when (index < ((jlength array) - 1)) $ do
                     Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 decode :: String -> IO (JavaArray (Int8))
 decode value = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putSE (jget (commonStrings).eXCEPTION) "DatabaseEncoder" "decode" e)
-            pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+            javaReturn ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
             ) $ do
             tokenizer <- (Tokenizer.new_1 (jget ((jio (CommonSeps.getInstance))).sPACE))
             vector <- (Tokenizer.getTokensFromString tokenizer value (javaCast (jio (BasicArrayListD.new_))))
             size <- (BasicArrayList.size vector)
-            let decode = (jnewArray (size) 0)
-            byteOfData <- newIORef ("")
+            decode <- jpure ((jnewArray (size) 0 :: JavaArray (Int8)))
+            byteOfData <- newIORef =<< jpure ("")
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset byteOfData ((javaCast (jindex ((jget (vector).objectArray)) (index)) :: String))
                 assignedValue <- (jparseByte (jget byteOfData))
                 jsetIndex decode (index) (assignedValue)
-            pure (decode)
+            javaReturn (decode)
 
 

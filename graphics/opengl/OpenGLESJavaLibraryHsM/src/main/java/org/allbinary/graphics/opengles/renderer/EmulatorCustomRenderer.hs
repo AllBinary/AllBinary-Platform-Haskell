@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmulatorCustomRenderer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 
+default (Int, Int64, Double)
+
 data EmulatorCustomRenderer = EmulatorCustomRenderer
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,16 @@ instance Eq EmulatorCustomRenderer where
 instance JavaObjectClass EmulatorCustomRenderer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.renderer.EmulatorCustomRenderer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" EmulatorCustomRenderer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" EmulatorCustomRenderer a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (RendererStrings.RendererStrings)) => JavaFieldOf.JFieldOf "renderStrings" EmulatorCustomRenderer a where
+    jfieldOf object = object.renderStrings
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -106,11 +120,11 @@ onSurfaceCreated_impl this gl eglConfig = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).renderStrings)).oN_SURFACE_CREATED))
         initEmulatorFactory <- (InitEmulatorFactory.getInstance)
         when (Prelude.not (jio (InitEmulatorFactory.isInitEmulator initEmulatorFactory))) $ do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).renderStrings)).oN_SURFACE_CREATED) e)
                 ) $ do
-                let wAIT_FOR_EMULATOR = "Waiting on Emulator Initialization"
-                fix $ \loop -> when (Prelude.not (jio (InitEmulatorFactory.isInitEmulator initEmulatorFactory))) $ javaIteration (loop) $ do
+                wAIT_FOR_EMULATOR <- jpure ("Waiting on Emulator Initialization")
+                fix $ \loop -> pure () >>= \() -> when (Prelude.not (jio (InitEmulatorFactory.isInitEmulator initEmulatorFactory))) $ javaIteration (loop) $ do
                     Control.Monad.void (PreLogUtil.put wAIT_FOR_EMULATOR this (jget ((jget (this).renderStrings)).oN_SURFACE_CREATED))
                     Control.Monad.void (threadDelay (Prelude.fromIntegral 180 * 1000))
         pure ()

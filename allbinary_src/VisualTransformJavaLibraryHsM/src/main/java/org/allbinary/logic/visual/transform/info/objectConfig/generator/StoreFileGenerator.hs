@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.info.objectConfig.generator
 module StoreFileGenerator (module StoreFileGenerator, module TransformInfoObjectConfigGenerator) where
 
-import TransformInfoObjectConfigGenerator hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, logUtil, commonStrings, output, fileAbPath, file)
+import TransformInfoObjectConfigGenerator hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, logUtil, commonStrings, output, fileAbPath, file)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified ByteArrayInputStream -- java.io.ByteArrayInputStream
 import qualified InputStream -- java.io.InputStream
 import qualified HashMap -- java.util.HashMap
@@ -54,7 +57,11 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified TransformInfosData -- org.allbinary.logic.visual.transform.info.TransformInfosData
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformInfoObjectConfigGenerator
+
+default (Int, Int64, Double)
 
 data StoreFileGenerator = StoreFileGenerator
     { header_ :: JavaHeader
@@ -78,6 +85,25 @@ instance Eq StoreFileGenerator where
 instance JavaObjectClass StoreFileGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.objectConfig.generator.StoreFileGenerator"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator) a => JavaFieldOf.JFieldOf n StoreFileGenerator a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreFileGenerator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" StoreFileGenerator a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "output" StoreFileGenerator a where
+    jfieldOf object = object.output
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "fileAbPath" StoreFileGenerator a where
+    jfieldOf object = object.fileAbPath
+
+instance (a ~ (AbFile.AbFile)) => JavaFieldOf.JFieldOf "file" StoreFileGenerator a where
+    jfieldOf object = object.file
 
 newRecord_ :: IO StoreFileGenerator
 newRecord_ = do
@@ -97,9 +123,6 @@ initFields_ :: StoreFileGenerator -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.output (javaNull)
-    jset this.fileAbPath (javaNull)
-    jset this.file (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO StoreFileGenerator
@@ -112,17 +135,17 @@ init_1 :: StoreFileGenerator -> TransformInfoInterface.TransformInfoInterface ->
 init_1 this transformInfoInterface = do
         TransformInfoObjectConfigGenerator.init_ this.base
         initFields_ this
-        let httpTransformInfoInterface = (javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+        httpTransformInfoInterface <- jpure ((javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
         weblisketSession <- (WeblisketSession.new_2 (jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)) (jio (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)))
         stringBuffer <- newIORef =<< (StringMaker.new_)
         Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jio (URLGLOBALS.getWebappPath)))
         Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jio (WeblisketSession.getStoreName weblisketSession)))
         Control.Monad.void (StringMaker.append ((jget stringBuffer)) (jget ((jio (AbPathData.getInstance))).sEPARATOR))
         abPath <- newIORef =<< (AbPath.new_2 (jio (StringMaker.toString ((jget stringBuffer)))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        fileName <- newIORef ((javaCast (jio (HashMap.get ((jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface))) (jget ((jio (InputOutputTypeData.getInstance))).fILE))) :: String))
+        fileName <- newIORef =<< jpure ((javaCast (jio (HashMap.get ((jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface))) (jget ((jio (InputOutputTypeData.getInstance))).fILE))) :: String))
         stringValidationUtil <- (StringValidationUtil.getInstance)
         when (jio (StringValidationUtil.isEmpty stringValidationUtil (jget fileName))) $ do
-            let transformInfoHttpStoreInterface = (javaCast transformInfoInterface :: TransformInfoHttpStoreInterface.TransformInfoHttpStoreInterface)
+            transformInfoHttpStoreInterface <- jpure ((javaCast transformInfoInterface :: TransformInfoHttpStoreInterface.TransformInfoHttpStoreInterface))
             jset fileName ((Prelude.drop ((Prelude.length (jio (TransformInfoHttpStoreInterface.getStoreName transformInfoHttpStoreInterface))) + 1) (jio (TransformInfoInterface.getName transformInfoInterface))))
             outputMappingHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put outputMappingHashMap (jget ((jio (TransformInfosData.getInstance))).pREVIEW) "Preview")
@@ -133,7 +156,7 @@ init_1 this transformInfoInterface = do
             jset fileName (assignedValue)
         when (jio (StringValidationUtil.isEmpty stringValidationUtil (jget fileName))) $ do
             javaThrow ((JavaException "Exception" "TransformInfoObjectConfigGenerator FileName Not Specified"))
-        tempOutput <- newIORef ((javaCast (jio (HashMap.get ((jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface))) (jget ((jio (InputOutputTypeData.getInstance))).nAME))) :: String))
+        tempOutput <- newIORef =<< jpure ((javaCast (jio (HashMap.get ((jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface))) (jget ((jio (InputOutputTypeData.getInstance))).nAME))) :: String))
         when (jio (StringValidationUtil.isEmpty stringValidationUtil (jget tempOutput))) $ do
             jset tempOutput ((jget ((jio (InputOutputTypeData.getInstance))).dEFAULT))
         jset (this).output ((jget tempOutput))
@@ -149,7 +172,7 @@ init_1 this transformInfoInterface = do
         jset (this).fileAbPath ((jget abPath))
         assignedValue <- (AbFile.createAbFileFromAbPath (jget (this).fileAbPath))
         jset (this).file (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("File: " ++ (jio (AbPath.toString ((jget (this).fileAbPath))))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -163,17 +186,17 @@ process_super object_ a1 = (process_impl (javaCast object_ :: StoreFileGenerator
 
 process_impl :: StoreFileGenerator -> String -> IO (String)
 process_impl this input = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Processing" this (jget ((jget (this).commonStrings)).pROCESS))
         when (Prelude.not (jio (AbFile.exists ((jget (this).file))))) $ do
             Control.Monad.void (AbFile.createNewFile ((jget (this).file)))
         if (jio (AbFile.exists ((jget (this).file)))) then do
             inputStream <- (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (ByteArrayInputStream.new_1 (jgetBytes input)))
-            Control.Monad.void (FileUtil.write ((jio (FileUtil.getInstance))) inputStream (jget (this).file))
+            Control.Monad.void (FileUtil.write_j2 ((jio (FileUtil.getInstance))) inputStream (jget (this).file))
         else do
             javaThrow ((JavaException "Exception" ("Could Not Create: " ++ (jio (AbPath.toString ((jget (this).fileAbPath)))))))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Processed" this (jget ((jget (this).commonStrings)).pROCESS))
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

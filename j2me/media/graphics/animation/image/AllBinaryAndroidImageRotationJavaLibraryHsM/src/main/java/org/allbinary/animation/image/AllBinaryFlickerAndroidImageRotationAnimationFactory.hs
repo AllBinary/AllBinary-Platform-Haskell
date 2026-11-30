@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryFlickerAndroidImageRotationAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data AllBinaryFlickerAndroidImageRotationAnimationFactory = AllBinaryFlickerAndroidImageRotationAnimationFactory
     { header_ :: JavaHeader
@@ -63,6 +67,16 @@ instance Eq AllBinaryFlickerAndroidImageRotationAnimationFactory where
 instance JavaObjectClass AllBinaryFlickerAndroidImageRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AllBinaryFlickerAndroidImageRotationAnimationFactory"
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" AllBinaryFlickerAndroidImageRotationAnimationFactory a where
+    jfieldOf object = object.image
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "angleIncrement" AllBinaryFlickerAndroidImageRotationAnimationFactory a where
+    jfieldOf object = object.angleIncrement
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" AllBinaryFlickerAndroidImageRotationAnimationFactory a where
+    jfieldOf object = object.animationBehaviorFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,8 +103,6 @@ newRecord_ = do
 initFields_ :: AllBinaryFlickerAndroidImageRotationAnimationFactory -> IO ()
 initFields_ this = do
     jset this.image (NullImage.nULL_IMAGE)
-    jset this.angleIncrement (0)
-    jset this.animationBehaviorFactory (javaNull)
     pure ()
 
 new_5 :: Image.Image -> Int -> Int -> Int16 -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO AllBinaryFlickerAndroidImageRotationAnimationFactory
@@ -129,7 +141,7 @@ getAngleIncrement_super object_ = (getAngleIncrement_impl (javaCast object_ :: A
 
 getAngleIncrement_impl :: AllBinaryFlickerAndroidImageRotationAnimationFactory -> IO (Int16)
 getAngleIncrement_impl this = do
-        pure ((jget (this).angleIncrement))
+        jpure ((jget (this).angleIncrement))
 
 
 setImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (())
@@ -152,7 +164,7 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: AllBinaryFlickerAnd
 
 getImage_impl :: AllBinaryFlickerAndroidImageRotationAnimationFactory -> IO (Image.Image)
 getImage_impl this = do
-        pure ((jget (this).image))
+        jpure ((jget (this).image))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())

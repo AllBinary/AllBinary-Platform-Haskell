@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OrientationToGameKeyEvent where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified SensorFeatureFactory -- org.allbinary.game.configuration.feature.SensorFeatureFactory
 import qualified Orientation -- org.allbinary.logic.math.Orientation
 
+default (Int, Int64, Double)
+
 data OrientationToGameKeyEvent = OrientationToGameKeyEvent
     { header_ :: JavaHeader
     , allBinaryGyroSensor :: IORef (AllBinaryOrientationSensor.AllBinaryOrientationSensor)
@@ -55,6 +59,13 @@ instance Eq OrientationToGameKeyEvent where
 instance JavaObjectClass OrientationToGameKeyEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.gyro.OrientationToGameKeyEvent"
+
+instance (a ~ (AllBinaryOrientationSensor.AllBinaryOrientationSensor)) => JavaFieldOf.JFieldOf "allBinaryGyroSensor" OrientationToGameKeyEvent a where
+    jfieldOf object = object.allBinaryGyroSensor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mIN" OrientationToGameKeyEvent a where
+    jfieldOf object = object.mIN
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,7 +88,6 @@ newRecord_ = do
 
 initFields_ :: OrientationToGameKeyEvent -> IO ()
 initFields_ this = do
-    jset this.allBinaryGyroSensor (javaNull)
     jset this.mIN (15)
     pure ()
 
@@ -118,7 +128,7 @@ getAllBinaryGyroSensor_super object_ = (getAllBinaryGyroSensor_impl (javaCast ob
 
 getAllBinaryGyroSensor_impl :: OrientationToGameKeyEvent -> IO (AllBinaryOrientationSensor.AllBinaryOrientationSensor)
 getAllBinaryGyroSensor_impl this = do
-        pure ((jget (this).allBinaryGyroSensor))
+        jpure ((jget (this).allBinaryGyroSensor))
 
 
 -- throws Exception

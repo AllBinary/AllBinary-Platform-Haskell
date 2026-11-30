@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformDocument where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified DomDocumentHelper -- org.allbinary.data.tree.dom.document.DomDocumentHelper
 import qualified XmlDocumentHelper -- org.allbinary.data.tree.dom.document.XmlDocumentHelper
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -38,7 +41,11 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformDocumentInterface
+
+default (Int, Int64, Double)
 
 -- implements TransformDocumentInterface
 data TransformDocument = TransformDocument
@@ -61,6 +68,19 @@ instance Eq TransformDocument where
 instance JavaObjectClass TransformDocument where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.data.TransformDocument"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformDocument a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TransformDocument a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Node.Node)) => JavaFieldOf.JFieldOf "baseNode" TransformDocument a where
+    jfieldOf object = object.baseNode
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "document" TransformDocument a where
+    jfieldOf object = object.document
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,8 +107,6 @@ initFields_ :: TransformDocument -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.baseNode (javaNull)
-    jset this.document (javaNull)
     pure ()
 
 new_ :: IO TransformDocument
@@ -100,17 +118,17 @@ new_ = do
 init_ :: TransformDocument -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             javaThrow (e)
             ) $ do
-            assignedValue <- (DomDocumentHelper.create)
+            assignedValue <- (DomDocumentHelper.create_j0)
             jset (this).document (assignedValue)
             allbinaryNode <- (Document.createElement ((jget (this).document)) "allbinary")
             jset (this).baseNode (allbinaryNode)
             Control.Monad.void (Document.appendChild ((jget (this).document)) (jget (this).baseNode))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (TransformDocument.log this)) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -123,7 +141,7 @@ getBaseNode_super object_ = (getBaseNode_impl (javaCast object_ :: TransformDocu
 
 getBaseNode_impl :: TransformDocument -> IO (Node.Node)
 getBaseNode_impl this = do
-        pure ((jget (this).baseNode))
+        jpure ((jget (this).baseNode))
 
 
 getDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -134,7 +152,7 @@ getDoc_super object_ = (getDoc_impl (javaCast object_ :: TransformDocument))
 
 getDoc_impl :: TransformDocument -> IO (Document.Document)
 getDoc_impl this = do
-        pure ((jget (this).document))
+        jpure ((jget (this).document))
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackAdjacentDropLayerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified LayerInterfaceFactoryInterface -- org.allbinary.layer.LayerInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 data RaceTrackAdjacentDropLayerFactory = RaceTrackAdjacentDropLayerFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -54,6 +58,13 @@ instance Eq RaceTrackAdjacentDropLayerFactory where
 instance JavaObjectClass RaceTrackAdjacentDropLayerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropLayerFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" RaceTrackAdjacentDropLayerFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" RaceTrackAdjacentDropLayerFactory a where
+    jfieldOf object = object.basicArrayListUtil
 
 dROP_LAYER_FACTORY :: IORef (RaceTrackAdjacentDropLayerFactory)
 {-# NOINLINE dROP_LAYER_FACTORY #-}
@@ -111,7 +122,7 @@ clear_impl this = do
 
 getInstance :: IO (RaceTrackAdjacentDropLayerFactory)
 getInstance = do
-        pure ((jget RaceTrackAdjacentDropLayerFactory.dROP_LAYER_FACTORY))
+        jpure ((jget RaceTrackAdjacentDropLayerFactory.dROP_LAYER_FACTORY))
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -133,7 +144,7 @@ getRandomInstance_super object_ = (getRandomInstance_impl (javaCast object_ :: R
 
 getRandomInstance_impl :: RaceTrackAdjacentDropLayerFactory -> IO (LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface)
 getRandomInstance_impl this = do
-        pure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).list))) :: LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface))
+        jpure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).list))) :: LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface))
 
 
 add :: (JavaObjectClass this_) => this_ -> LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface -> IO (())

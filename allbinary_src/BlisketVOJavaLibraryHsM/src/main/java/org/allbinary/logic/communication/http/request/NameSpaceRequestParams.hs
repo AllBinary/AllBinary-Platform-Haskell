@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.communication.http.request
 module NameSpaceRequestParams (module NameSpaceRequestParams, module RequestParams) where
 
-import RequestParams hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createPackageNode, createPackageNode_super, createPackageNode_impl, createPackageMultiNode, createPackageMultiNode_super, createPackageMultiNode_impl, getRootNode, getRootNode_super, getRootNode_impl, addNewProperties, addNewProperties_super, addNewProperties_impl, isElementValueTextNodeEqual, isElementValueTextNodeEqual_super, isElementValueTextNodeEqual_impl, isElementValueTextNodeUnique, isElementValueTextNodeUnique_super, isElementValueTextNodeUnique_impl, addChildren, addChildren_super, addChildren_impl, addNameSpace, addNameSpace_super, addNameSpace_impl, toHashMap, toHashMap_super, toHashMap_impl, logUtil)
+import RequestParams hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createPackageNode, createPackageNode_super, createPackageNode_impl, createPackageMultiNode, createPackageMultiNode_super, createPackageMultiNode_impl, getRootNode, getRootNode_super, getRootNode_impl, addNewProperties, addNewProperties_super, addNewProperties_impl, isElementValueTextNodeEqual, isElementValueTextNodeEqual_super, isElementValueTextNodeEqual_impl, isElementValueTextNodeUnique, isElementValueTextNodeUnique_super, isElementValueTextNodeUnique_impl, addChildren, addChildren_super, addChildren_impl, addNameSpace, addNameSpace_super, addNameSpace_impl, toHashMap, toHashMap_super, toHashMap_impl, logUtil, new_1_overload1, init_1_overload1, new_1_overload2, init_1_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,7 +59,11 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified RequestParams
+
+default (Int, Int64, Double)
 
 data NameSpaceRequestParams = NameSpaceRequestParams
     { header_ :: JavaHeader
@@ -77,6 +83,13 @@ instance Eq NameSpaceRequestParams where
 instance JavaObjectClass NameSpaceRequestParams where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.NameSpaceRequestParams"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RequestParams.RequestParams) a => JavaFieldOf.JFieldOf n NameSpaceRequestParams a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NameSpaceRequestParams a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO NameSpaceRequestParams
 newRecord_ = do
@@ -112,8 +125,8 @@ init_ this = do
         RequestParams.init_ this.base
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Constructing empty" this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Constructing empty" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -141,8 +154,8 @@ init_1_overload1 this httpServletRequest = do
         RequestParams.init_1 this.base (httpServletRequest)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Constructing from HttpServletRequest" this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Constructing from HttpServletRequest" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         pure ()
 
 new_1_overload2 :: PageContext.PageContext -> IO NameSpaceRequestParams
@@ -156,8 +169,8 @@ init_1_overload2 this pageContext = do
         RequestParams.init_1 this.base (pageContext)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Constructing from PageContext" this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Constructing from PageContext" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         pure ()
 
 
@@ -173,13 +186,13 @@ createPackageNode_impl this document packageName packagePropertiesHashMap = do
         node <- (Document.createElement document packageName)
         propertyKeySet <- (HashMap.keySet packagePropertiesHashMap)
         propertyKeySetArray <- (Set.toArray propertyKeySet)
-        let size = (jlength propertyKeySetArray)
+        size <- jpure ((jlength propertyKeySetArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let propertyName = (javaCast (jindex propertyKeySetArray (index)) :: String)
-            let propertyValue = (javaCast (jio (HashMap.get packagePropertiesHashMap propertyName)) :: String)
+            propertyName <- jpure ((javaCast (jindex propertyKeySetArray (index)) :: String))
+            propertyValue <- jpure ((javaCast (jio (HashMap.get packagePropertiesHashMap propertyName)) :: String))
             propertyNode <- (ModDomHelper.createTextNode document propertyName propertyValue)
             Control.Monad.void (Node.appendChild node propertyNode)
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -191,19 +204,19 @@ createPackageMultiNode_super object_ a1 a2 a3 a4 = (createPackageMultiNode_impl 
 
 createPackageMultiNode_impl :: NameSpaceRequestParams -> Document.Document -> NameSpaceRequestParam.NameSpaceRequestParam -> String -> HashMap.HashMap -> IO (Node.Node)
 createPackageMultiNode_impl this document nameSpaceRequestParam packageName packagePropertiesHashMap = do
-        let beginIndex = (jstringIndexOf packageName '[' 0)
-        let indexValue = (Prelude.take ((((Prelude.length packageName) - 1)) - ((beginIndex + 1))) (Prelude.drop ((beginIndex + 1)) packageName))
-        let multiElementPackage = (Prelude.take ((beginIndex) - (0)) (Prelude.drop (0) packageName))
+        beginIndex <- jpure ((jstringIndexOf packageName '[' 0))
+        indexValue <- jpure ((Prelude.take ((((Prelude.length packageName) - 1)) - ((beginIndex + 1))) (Prelude.drop ((beginIndex + 1)) packageName)))
+        multiElementPackage <- jpure ((Prelude.take ((beginIndex) - (0)) (Prelude.drop (0) packageName)))
         selectedValue <- newIORef =<< (NameSpaceRequestParam.getValue nameSpaceRequestParam)
-        let propertyValue = (javaCast (jio (HashMap.get packagePropertiesHashMap (DomData.vALUE))) :: String)
+        propertyValue <- jpure ((javaCast (jio (HashMap.get packagePropertiesHashMap (DomData.vALUE))) :: String))
         when ((Prelude.fromEnum (Prelude.compare propertyValue (NameSpaceRequestParamData.vALUE)) - 1) /= 0) $ do
             jset selectedValue (propertyValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((((("\nAppending Multinode Element: " ++ multiElementPackage) ++ "[") ++ indexValue) ++ "] ") ++ (jget selectedValue)) this "createPackageMultiNode")
-        nextNode <- (ModDomHelper.createNameValueNodes_3 document multiElementPackage (jget selectedValue))
+        nextNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document multiElementPackage (jget selectedValue)))
         indexNode <- (ModDomHelper.createTextNode document (DomData.iNDEX) indexValue)
         Control.Monad.void (Node.appendChild nextNode indexNode)
-        pure (nextNode)
+        jpure (nextNode)
 
 
 -- throws Exception
@@ -218,15 +231,15 @@ getRootNode_impl this rootElementPackage packagePropertiesHashMap document = do
     javaCatchReturn $ do
         rootNode <- (DomSearchHelper.getNodeNoThrow rootElementPackage (jio (Document.getChildNodes document)))
         if (rootNode == javaNull) then do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((("\nAppending Document Root: " ++ "\nElementName: ") ++ rootElementPackage) ++ "\nProperties: ") ++ (jio (HashMap.toString packagePropertiesHashMap))) this "getRootNode")
             node <- (NameSpaceRequestParams.createPackageNode this document rootElementPackage packagePropertiesHashMap)
             Control.Monad.void (Document.appendChild document node)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nAppended Document Created: " ++ (jio (XmlDocumentHelper.toString document))) this "getRootNode")
             javaReturn (node)
         else do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "\nUsing Existing Root Node" this "getRootNode")
             javaReturn (rootNode)
 
@@ -240,29 +253,29 @@ addNewProperties_super object_ a1 a2 a3 = (addNewProperties_impl (javaCast objec
 
 addNewProperties_impl :: NameSpaceRequestParams -> Document.Document -> Node.Node -> HashMap.HashMap -> IO (Node.Node)
 addNewProperties_impl this document node nextPackagePropertiesHashMap = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "\nAdding Any New Properties: "))) (jio (HashMap.toString nextPackagePropertiesHashMap))))) "\nto node: "))) (jio (Node.getNodeName node))))))) this "addNewProperties")
         propertyNameSet <- (HashMap.keySet nextPackagePropertiesHashMap)
         propertyNameSetArray <- (Set.toArray propertyNameSet)
-        let size = (jlength propertyNameSetArray)
+        size <- jpure ((jlength propertyNameSetArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextPropertyName = (javaCast (jindex propertyNameSetArray (index)) :: String)
+            nextPropertyName <- jpure ((javaCast (jindex propertyNameSetArray (index)) :: String))
             propertyValue <- (StringUtil.getNonNull ((jio (StringUtil.getInstance))) (javaCast (jio (HashMap.get nextPackagePropertiesHashMap nextPropertyName)) :: String))
             valueNode <- (DomSearchHelper.getNodeNoThrow nextPropertyName (jio (Node.getChildNodes node)))
             if (valueNode /= javaNull) then do
-                existingElementNodeTextNodeValue <- (DomNodeHelper.getTextNodeValue valueNode)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                existingElementNodeTextNodeValue <- (DomNodeHelper.getTextNodeValue_j1 valueNode)
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (((((((("\nIf property: \"" ++ nextPropertyName) ++ " is the same as:\n") ++ "Node: ") ++ javaToString (jio (Node.getNodeName node))) ++ " then: ") ++ propertyValue) ++ "==") ++ existingElementNodeTextNodeValue) this "addNewProperties")
                 when ((Prelude.fromEnum (Prelude.compare propertyValue existingElementNodeTextNodeValue) - 1) /= 0) $ do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "At least one Property from NameSpaceRequest Package was different from Node" this "addNewProperties")
                     javaThrow ((JavaException "Exception" "Property Modifications Should Not Occur"))
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Adding a new Property: " ++ nextPropertyName) ++ "=") ++ propertyValue) this "addNewProperties")
                 newPropertyNode <- (ModDomHelper.createTextNode document nextPropertyName propertyValue)
                 Control.Monad.void (Node.appendChild node newPropertyNode)
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -275,19 +288,19 @@ isElementValueTextNodeEqual_super object_ a1 a2 = (isElementValueTextNodeEqual_i
 isElementValueTextNodeEqual_impl :: NameSpaceRequestParams -> HashMap.HashMap -> Node.Node -> IO (Bool)
 isElementValueTextNodeEqual_impl this nextPackagePropertiesHashMap node = do
     javaCatchReturn $ do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("\nComparing the value property in: " ++ (jio (HashMap.toString nextPackagePropertiesHashMap))) ++ "\nto node child leaves of node: ") ++ javaToString (jio (Node.getNodeName node))) this "isElementValueTextNodeEqual")
-        let propertyValue = (javaCast (jio (HashMap.get nextPackagePropertiesHashMap (DomData.vALUE))) :: String)
+        propertyValue <- jpure ((javaCast (jio (HashMap.get nextPackagePropertiesHashMap (DomData.vALUE))) :: String))
         valueNode <- (DomSearchHelper.getNodeNoThrow (DomData.vALUE) (jio (Node.getChildNodes node)))
         if (valueNode /= javaNull) then do
-            existingElementNodeTextNodeValue <- (DomNodeHelper.getTextNodeValue valueNode)
+            existingElementNodeTextNodeValue <- (DomNodeHelper.getTextNodeValue_j1 valueNode)
             when ((Prelude.fromEnum (Prelude.compare propertyValue existingElementNodeTextNodeValue) - 1) == 0) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Value Node is the same" this "isElementValueTextNodeEqual")
-                javaReturn (True)
+                javaReturn (True :: Bool)
         else do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -300,14 +313,14 @@ isElementValueTextNodeUnique_super object_ a1 a2 = (isElementValueTextNodeUnique
 isElementValueTextNodeUnique_impl :: NameSpaceRequestParams -> HashMap.HashMap -> BasicArrayList.BasicArrayList -> IO (Int)
 isElementValueTextNodeUnique_impl this nextPackagePropertiesHashMap elementNodeVector = do
     javaCatchReturn $ do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("\nComparing Properties of: " ++ javaToString (jio (BasicArrayList.size elementNodeVector))) ++ " Nodes") this "isElementValueTextNodeUnique")
         size <- (BasicArrayList.size elementNodeVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let existingElementNode = (javaCast (jio (BasicArrayList.get elementNodeVector index)) :: Node.Node)
+            existingElementNode <- jpure ((javaCast (jio (BasicArrayList.get elementNodeVector index)) :: Node.Node))
             when (jio (NameSpaceRequestParams.isElementValueTextNodeEqual this nextPackagePropertiesHashMap existingElementNode)) $ do
-                javaReturn (index)
-        pure ((Prelude.negate 1))
+                javaReturn (index :: Int)
+        jpure ((Prelude.negate 1))
 
 
 -- throws Exception
@@ -319,42 +332,42 @@ addChildren_super object_ a1 a2 a3 = (addChildren_impl (javaCast object_ :: Name
 
 addChildren_impl :: NameSpaceRequestParams -> Document.Document -> Node.Node -> NameSpaceRequestParam.NameSpaceRequestParam -> IO (Document.Document)
 addChildren_impl this document rootNode nameSpaceRequestParam = do
-        node <- newIORef (rootNode)
+        node <- newIORef =<< jpure (rootNode)
         packageVector <- (NameSpaceRequestParam.getPackages nameSpaceRequestParam)
         size <- (BasicArrayList.size packageVector)
         forM_ [1 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextPackageName = (javaCast (jio (BasicArrayList.get packageVector index)) :: String)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            nextPackageName <- jpure ((javaCast (jio (BasicArrayList.get packageVector index)) :: String))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "\nTrying to Add Child to Node: "))) (jio (Node.getNodeName ((jget node))))))) "\nwith new PackageName: "))) nextPackageName))))) this "addChildren")
             nextPackagePropertiesHashMap <- (NameSpaceRequestParam.getPackageProperties nameSpaceRequestParam index)
             elementNodeVector <- (DomSearchHelper.getAllNodesNoThrow nextPackageName (jio (Node.getChildNodes ((jget node)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("\nDocument Contains " ++ javaToString (jio (BasicArrayList.size elementNodeVector))) ++ " Node(s) With Same Name") this "addChildren")
             isElementValueTextNodeUniqueIndex <- (NameSpaceRequestParams.isElementValueTextNodeUnique this nextPackagePropertiesHashMap elementNodeVector)
             if (((((jio (BasicArrayList.size elementNodeVector)) == 0) || (isElementValueTextNodeUniqueIndex == (Prelude.negate 1)))) && (Prelude.not (Data.List.isSuffixOf (jget ((jio (CommonSeps.getInstance))).bRACKET_CLOSE) nextPackageName))) then do
                 nextNode <- (NameSpaceRequestParams.createPackageNode this document nextPackageName nextPackagePropertiesHashMap)
                 Control.Monad.void (Node.appendChild ((jget node)) nextNode)
                 jset node (nextNode)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nAppended Package: " ++ javaToString (jio (Node.getNodeName ((jget node))))) this "addChildren")
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nAppended Document Created: " ++ (jio (XmlDocumentHelper.toString document))) this "addChildren")
             else if (Data.List.isSuffixOf (jget ((jio (CommonSeps.getInstance))).bRACKET_CLOSE) nextPackageName) then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Package is MultiNode: just append" this "addChildren")
                 nextNode <- (NameSpaceRequestParams.createPackageMultiNode this document nameSpaceRequestParam nextPackageName nextPackagePropertiesHashMap)
                 Control.Monad.void (Node.appendChild ((jget node)) nextNode)
                 jset node (nextNode)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nAppended Multinode Element: " ++ (jio (XmlDocumentHelper.toString document))) this "addChildren")
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Value Node already exists: Now compare (properties to leaf nodes)" this "addChildren")
-                let nodeNameDuplicateNode = (javaCast (jio (BasicArrayList.get elementNodeVector isElementValueTextNodeUniqueIndex)) :: Node.Node)
+                nodeNameDuplicateNode <- jpure ((javaCast (jio (BasicArrayList.get elementNodeVector isElementValueTextNodeUniqueIndex)) :: Node.Node))
                 assignedValue <- (NameSpaceRequestParams.addNewProperties this document nodeNameDuplicateNode nextPackagePropertiesHashMap)
                 jset node (assignedValue)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "\nDuplicate Node Found: Moving to next child ^" this "addChildre")
-        pure (document)
+        jpure (document)
 
 
 -- throws Exception
@@ -367,18 +380,18 @@ addNameSpace_super object_ a1 a2 a3 = (addNameSpace_impl (javaCast object_ :: Na
 addNameSpace_impl :: NameSpaceRequestParams -> String -> String -> Document.Document -> IO (Document.Document)
 addNameSpace_impl this key value document = do
     javaCatchReturn $ do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "NameSpace key: "))) key))) " Value: "))) value))))) this "addNameSpace")
         nameSpaceRequestParam <- (NameSpaceRequestParam.new_2 key value)
         packageVector <- (NameSpaceRequestParam.getPackages nameSpaceRequestParam)
         size <- (BasicArrayList.size packageVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let packageName = (javaCast (jio (BasicArrayList.get packageVector index)) :: String)
+            packageName <- jpure ((javaCast (jio (BasicArrayList.get packageVector index)) :: String))
             packagePropertiesHashMap <- (NameSpaceRequestParam.getPackageProperties nameSpaceRequestParam (jio (BasicArrayList.indexOf packageVector packageName)))
             rootNode <- (NameSpaceRequestParams.getRootNode this packageName packagePropertiesHashMap document)
             when (index < (size - 1)) $ do
                 javaReturn =<< (NameSpaceRequestParams.addChildren this document (javaCast rootNode :: Node.Node) nameSpaceRequestParam)
-        pure (document)
+        jpure (document)
 
 
 -- throws Exception
@@ -390,40 +403,40 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: NameSpaceRequestP
 
 toHashMap_impl :: NameSpaceRequestParams -> IO (HashMap.HashMap)
 toHashMap_impl this = do
-        document <- newIORef =<< (DomDocumentHelper.create)
+        document <- newIORef =<< (DomDocumentHelper.create_j0)
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         keys <- (Map.keySet ((jio (RequestParams.getMap this))))
         keyArray <- (Set.toArray keys)
-        let keySize = (jlength keyArray)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        keySize <- jpure ((jlength keyArray))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("NameSpace Request Size: " ++ javaToString (jio (Set.size keys))) this "toHashMap")
         forM_ [0 .. keySize - 1] $ \i -> javaIteration (pure ()) $ do
-            let key = (javaCast (jindex keyArray (i)) :: String)
+            key <- jpure ((javaCast (jindex keyArray (i)) :: String))
             anyType <- (Map.get ((jio (RequestParams.getMap this))) key)
-            let className = (javaCast (jio (Class.getName ((jio (jobjectGetClass anyType))))) :: String)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            className <- jpure ((javaCast (jio (Class.getName ((jio (jobjectGetClass anyType))))) :: String))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Request Param Class: " ++ className) this "toHashMap")
             if (javaInstanceOf (jio (Map.get ((jio (RequestParams.getMap this))) key)) "String") then do
-                let value = (javaCast (jio (Map.get ((jio (RequestParams.getMap this))) key)) :: String)
+                value <- jpure ((javaCast (jio (Map.get ((jio (RequestParams.getMap this))) key)) :: String))
                 if ((jstringIndexOf key (NameSpaceRequestParamData.nAME) 0) < 0) then do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Not NameSpace key: " ++ key) ++ " Value: ") ++ value) this "toHashMap()")
                     Control.Monad.void (HashMap.put hashMap (jio (jnewString key)) (jio (jnewString value)))
                 else do
                     assignedValue <- (NameSpaceRequestParams.addNameSpace this (jio (jnewString key)) (jio (jnewString value)) (jget document))
                     jset document (assignedValue)
             else when (javaInstanceOf (jio (Map.get ((jio (RequestParams.getMap this))) key)) "") $ do
-                let values = (javaCast (jio (Map.get ((jio (RequestParams.getMap this))) key)) :: JavaArray (String))
+                values <- jpure ((javaCast (jio (Map.get ((jio (RequestParams.getMap this))) key)) :: JavaArray (String)))
                 if ((jstringIndexOf key (NameSpaceRequestParamData.nAME) 0) < 0) then do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
-                        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Not NameSpace key: " ++ key) ++ " Value: ") ++ javaToString (jindex values (0))) this "toHashMap()")
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
+                        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Not NameSpace key: " ++ key) ++ " Value: ") ++ (jindex values (0))) this "toHashMap()")
                     Control.Monad.void (HashMap.put hashMap (jio (jnewString key)) (jio (jnewString (jindex values (0)))))
                 else do
                     assignedValue <- (NameSpaceRequestParams.addNameSpace this (jio (jnewString key)) (jio (jnewString (jindex values (0)))) (jget document))
                     jset document (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((((("NameSpaceRequestParams: " ++ (jio (Map.toString ((jio (RequestParams.getMap this)))))) ++ "\ntoHashMap(): ") ++ (jio (HashMap.toString hashMap))) ++ "\nDocument Created: ") ++ (jio (XmlDocumentHelper.toString (jget document)))) this "toHashMap()")
         Control.Monad.void (HashMap.put hashMap (NameSpaceRequestParamData.dOCUMENT) (jget document))
-        pure (hashMap)
+        jpure (hashMap)
 
 

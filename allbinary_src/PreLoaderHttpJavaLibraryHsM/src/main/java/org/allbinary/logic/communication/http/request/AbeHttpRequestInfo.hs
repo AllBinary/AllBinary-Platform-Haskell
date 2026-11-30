@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbeHttpRequestInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data AbeHttpRequestInfo = AbeHttpRequestInfo
     { header_ :: JavaHeader
@@ -67,6 +71,34 @@ instance Eq AbeHttpRequestInfo where
 instance JavaObjectClass AbeHttpRequestInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.AbeHttpRequestInfo"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" AbeHttpRequestInfo a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (AbeHttpRequestInfoData.AbeHttpRequestInfoData)) => JavaFieldOf.JFieldOf "abeHttpRequestInfoData" AbeHttpRequestInfo a where
+    jfieldOf object = object.abeHttpRequestInfoData
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" AbeHttpRequestInfo a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "httpUserAgent" AbeHttpRequestInfo a where
+    jfieldOf object = object.httpUserAgent
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "remoteAddress" AbeHttpRequestInfo a where
+    jfieldOf object = object.remoteAddress
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "remoteHost" AbeHttpRequestInfo a where
+    jfieldOf object = object.remoteHost
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "remoteHostByAddr" AbeHttpRequestInfo a where
+    jfieldOf object = object.remoteHostByAddr
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "remotePort" AbeHttpRequestInfo a where
+    jfieldOf object = object.remotePort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "requestedFilePath" AbeHttpRequestInfo a where
+    jfieldOf object = object.requestedFilePath
 
 newRecord_ :: IO AbeHttpRequestInfo
 newRecord_ = do
@@ -92,12 +124,6 @@ initFields_ this = do
     jset this.nAME ("AbeHttpRequestInfo")
     jset this.abeHttpRequestInfoData =<< (AbeHttpRequestInfoData.getInstance)
     jset this.commonSeps =<< (CommonSeps.getInstance)
-    jset this.httpUserAgent (javaNull)
-    jset this.remoteAddress (javaNull)
-    jset this.remoteHost (javaNull)
-    jset this.remoteHostByAddr (javaNull)
-    jset this.remotePort (javaNull)
-    jset this.requestedFilePath (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -150,8 +176,8 @@ init_1_overload2 this httpServletRequest = do
         stringUtil <- (StringUtil.getInstance)
         jset (this).httpUserAgent ((jget (stringUtil).eMPTY_STRING))
         enumuration <- (HttpServletRequest.getHeaderNames httpServletRequest)
-        fix $ \loop -> when (jio (Enumeration.hasMoreElements enumuration)) $ javaIteration (loop) $ do
-            let key = (javaCast (jio (Enumeration.nextElement enumuration)) :: String)
+        fix $ \loop -> pure () >>= \() -> when (jio (Enumeration.hasMoreElements enumuration)) $ javaIteration (loop) $ do
+            key <- jpure ((javaCast (jio (Enumeration.nextElement enumuration)) :: String))
             value <- (HttpServletRequest.getHeader httpServletRequest key)
             when ((jstringIndexOf key "user" 0) >= 0) $ do
                 jset (this).httpUserAgent (((("key: " ++ key) ++ " value: ") ++ value))
@@ -181,7 +207,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.abeHttpRequestInfoData)).rEMOTE_HOST_BY_ADDRESS) (jget (this).remoteHostByAddr))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.abeHttpRequestInfoData)).rEMOTE_PORT) (jget (this).remotePort))
         Control.Monad.void (HashMap.put hashMap (jget ((jget this.abeHttpRequestInfoData)).rEQUEST_FILE_PATH) (jget (this).requestedFilePath))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -199,7 +225,7 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add vector (jget (this).remoteHostByAddr))
         Control.Monad.void (BasicArrayList.add vector (jget (this).remotePort))
         Control.Monad.void (BasicArrayList.add vector (jget (this).requestedFilePath))
-        pure (vector)
+        jpure (vector)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

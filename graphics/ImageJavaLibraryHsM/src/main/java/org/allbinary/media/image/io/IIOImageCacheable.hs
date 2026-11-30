@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module IIOImageCacheable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified IIOImage -- javax.imageio.IIOImage
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 
+default (Int, Int64, Double)
+
 -- implements CacheableInterface
 data IIOImageCacheable = IIOImageCacheable
     { header_ :: JavaHeader
@@ -57,6 +61,13 @@ instance Eq IIOImageCacheable where
 instance JavaObjectClass IIOImageCacheable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.io.IIOImageCacheable"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "key" IIOImageCacheable a where
+    jfieldOf object = object.key
+
+instance (a ~ (IIOImage.IIOImage)) => JavaFieldOf.JFieldOf "iioImage" IIOImageCacheable a where
+    jfieldOf object = object.iioImage
 
 newRecord_ :: IO IIOImageCacheable
 newRecord_ = do
@@ -75,8 +86,6 @@ newRecord_ = do
 
 initFields_ :: IIOImageCacheable -> IO ()
 initFields_ this = do
-    jset this.key (javaNull)
-    jset this.iioImage (javaNull)
     pure ()
 
 new_1 :: String -> IO IIOImageCacheable
@@ -100,7 +109,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: IIOImageCacheable))
 
 getKey_impl :: IIOImageCacheable -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget (this).key)))
+        jpure ((jtoObject (jget (this).key)))
 
 
 setBufferedImage :: (JavaObjectClass this_) => this_ -> BufferedImage.BufferedImage -> IO (())
@@ -123,7 +132,7 @@ getIioImage_super object_ = (getIioImage_impl (javaCast object_ :: IIOImageCache
 
 getIioImage_impl :: IIOImageCacheable -> IO (IIOImage.IIOImage)
 getIioImage_impl this = do
-        pure ((jget (this).iioImage))
+        jpure ((jget (this).iioImage))
 
 
 setIioImage :: (JavaObjectClass this_) => this_ -> IIOImage.IIOImage -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.health
 module HealthBarAnimation (module HealthBarAnimation, module Animation) where
 
-import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onHealthChange, onHealthChange_super, onHealthChange_impl, getY, getY_super, getY_impl, basicColorFactory, x2, thickness, location, allbinaryLayer)
+import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onHealthChange, onHealthChange_super, onHealthChange_impl, getY, getY_super, getY_impl, basicColorFactory, x2, thickness, location, allbinaryLayer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Animation -- org.allbinary.animation.Animation
 import qualified BasicHudFactory -- org.allbinary.game.graphics.hud.BasicHudFactory
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
+
+default (Int, Int64, Double)
 
 data HealthBarAnimation = HealthBarAnimation
     { header_ :: JavaHeader
@@ -61,6 +65,25 @@ instance Eq HealthBarAnimation where
 instance JavaObjectClass HealthBarAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.HealthBarAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Animation.Animation) a => JavaFieldOf.JFieldOf n HealthBarAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" HealthBarAnimation a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "x2" HealthBarAnimation a where
+    jfieldOf object = object.x2
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "thickness" HealthBarAnimation a where
+    jfieldOf object = object.thickness
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "location" HealthBarAnimation a where
+    jfieldOf object = object.location
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "allbinaryLayer" HealthBarAnimation a where
+    jfieldOf object = object.allbinaryLayer
 
 newRecord_ :: IO HealthBarAnimation
 newRecord_ = do
@@ -80,10 +103,6 @@ newRecord_ = do
 initFields_ :: HealthBarAnimation -> IO ()
 initFields_ this = do
     jset this.basicColorFactory =<< (BasicColorFactory.getInstance)
-    jset this.x2 (0)
-    jset this.thickness (0)
-    jset this.location (0)
-    jset this.allbinaryLayer (javaNull)
     pure ()
 
 new_2 :: AllBinaryLayer.AllBinaryLayer -> Int -> IO HealthBarAnimation
@@ -119,23 +138,23 @@ onHealthChange_super object_ a1 = (onHealthChange_impl (javaCast object_ :: Heal
 onHealthChange_impl :: HealthBarAnimation -> Int -> IO (())
 onHealthChange_impl this newX2 = do
         jset (this).x2 (newX2)
-        let quarter = (((jio (AllBinaryLayer.getWidth ((jget (this).allbinaryLayer)))) `Data.Bits.shiftR` 2))
+        quarter <- jpure ((((jio (AllBinaryLayer.getWidth ((jget (this).allbinaryLayer)))) `Data.Bits.shiftR` 2)))
         if ((jget (this).x2) > (quarter * 3)) then do
-            jset (this).base.basicColor ((jget ((jget (this).basicColorFactory)).gREEN))
-            assignedValue <- (BasicColor.intValue ((jget (this).base.basicColor)))
-            jset (this).base.colorP (assignedValue)
+            jset (JavaFieldOf.jfieldOf @"basicColor" (this)) ((jget ((jget (this).basicColorFactory)).gREEN))
+            assignedValue <- (BasicColor.intValue ((jget (JavaFieldOf.jfieldOf @"basicColor" (this)))))
+            jset (JavaFieldOf.jfieldOf @"colorP" (this)) (assignedValue)
         else if ((jget (this).x2) > (quarter * 2)) then do
-            jset (this).base.basicColor ((jget ((jget (this).basicColorFactory)).yELLOW))
-            assignedValue <- (BasicColor.intValue ((jget (this).base.basicColor)))
-            jset (this).base.colorP (assignedValue)
+            jset (JavaFieldOf.jfieldOf @"basicColor" (this)) ((jget ((jget (this).basicColorFactory)).yELLOW))
+            assignedValue <- (BasicColor.intValue ((jget (JavaFieldOf.jfieldOf @"basicColor" (this)))))
+            jset (JavaFieldOf.jfieldOf @"colorP" (this)) (assignedValue)
         else if ((jget (this).x2) > quarter) then do
-            jset (this).base.basicColor ((jget ((jget (this).basicColorFactory)).oRANGE))
-            assignedValue <- (BasicColor.intValue ((jget (this).base.basicColor)))
-            jset (this).base.colorP (assignedValue)
+            jset (JavaFieldOf.jfieldOf @"basicColor" (this)) ((jget ((jget (this).basicColorFactory)).oRANGE))
+            assignedValue <- (BasicColor.intValue ((jget (JavaFieldOf.jfieldOf @"basicColor" (this)))))
+            jset (JavaFieldOf.jfieldOf @"colorP" (this)) (assignedValue)
         else do
-            jset (this).base.basicColor ((jget ((jget (this).basicColorFactory)).rED))
-            assignedValue <- (BasicColor.intValue ((jget (this).base.basicColor)))
-            jset (this).base.colorP (assignedValue)
+            jset (JavaFieldOf.jfieldOf @"basicColor" (this)) ((jget ((jget (this).basicColorFactory)).rED))
+            assignedValue <- (BasicColor.intValue ((jget (JavaFieldOf.jfieldOf @"basicColor" (this)))))
+            jset (JavaFieldOf.jfieldOf @"colorP" (this)) (assignedValue)
         pure ()
 
 
@@ -150,9 +169,9 @@ getY_impl this = do
     javaCatchReturn $ do
         basicHudFactory <- (BasicHudFactory.getInstance)
         if ((jget (this).location) == (jget (basicHudFactory).tOPLEFT)) then do
-            javaReturn (((jio (ViewPositionBase.getY ((jio (AllBinaryLayer.getViewPosition ((jget (this).allbinaryLayer))))))) - 4))
+            javaReturn (((jio (ViewPositionBase.getY ((jio (AllBinaryLayer.getViewPosition ((jget (this).allbinaryLayer))))))) - 4) :: Int)
         else when ((jget (this).location) == (jget (basicHudFactory).bOTTOMLEFT)) $ do
-            javaReturn (((jio (ViewPositionBase.getY2 ((jio (AllBinaryLayer.getViewPosition ((jget (this).allbinaryLayer))))))) + 4))
-        pure ((Prelude.negate 1))
+            javaReturn (((jio (ViewPositionBase.getY2 ((jio (AllBinaryLayer.getViewPosition ((jget (this).allbinaryLayer))))))) + 4) :: Int)
+        jpure ((Prelude.negate 1))
 
 

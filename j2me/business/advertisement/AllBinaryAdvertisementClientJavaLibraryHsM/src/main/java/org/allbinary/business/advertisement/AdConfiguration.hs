@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Direction -- org.allbinary.direction.Direction
 import qualified GameState -- org.allbinary.game.state.GameState
+
+default (Int, Int64, Double)
 
 data AdConfiguration = AdConfiguration
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq AdConfiguration where
 instance JavaObjectClass AdConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.AdConfiguration"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNNERACTIVE" AdConfiguration a where
+    jfieldOf object = object.iNNERACTIVE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lEADBOLT" AdConfiguration a where
+    jfieldOf object = object.lEADBOLT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDMOB" AdConfiguration a where
+    jfieldOf object = object.aDMOB
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,9 +93,6 @@ newRecord_ = do
 
 initFields_ :: AdConfiguration -> IO ()
 initFields_ this = do
-    jset this.iNNERACTIVE (javaNull)
-    jset this.lEADBOLT (javaNull)
-    jset this.aDMOB (javaNull)
     pure ()
 
 new_1 :: JavaArray (Any.Any) -> IO AdConfiguration
@@ -107,7 +118,7 @@ getValidAdSpots_super object_ = (getValidAdSpots_impl (javaCast object_ :: AdCon
 
 getValidAdSpots_impl :: AdConfiguration -> IO (JavaArray (Direction.Direction))
 getValidAdSpots_impl this = do
-        pure ((jnewArray (0) javaNull))
+        jpure ((jnewArray (0) javaNull :: JavaArray (Direction.Direction)))
 
 
 process :: (JavaObjectClass this_) => this_ -> GameState.GameState -> IO (())
@@ -162,6 +173,6 @@ isShowAds_super object_ = (isShowAds_impl (javaCast object_ :: AdConfiguration))
 
 isShowAds_impl :: AdConfiguration -> IO (Bool)
 isShowAds_impl this = do
-        pure (True)
+        jpure (True)
 
 

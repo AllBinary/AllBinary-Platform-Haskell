@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.admin.workflow
 module WorkFlowsView (module WorkFlowsView, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, logUtil, workFlowsVector)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, logUtil, workFlowsVector)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified WorkFlowEntity -- same package or java.lang
 import qualified WeblisketSession -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified WorkFlowEntityFactory -- org.allbinary.data.tables.workflow.WorkFlowEntityFactory
@@ -47,6 +50,10 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data WorkFlowsView = WorkFlowsView
@@ -68,6 +75,16 @@ instance Eq WorkFlowsView where
 instance JavaObjectClass WorkFlowsView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.workflow.WorkFlowsView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n WorkFlowsView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" WorkFlowsView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "workFlowsVector" WorkFlowsView a where
+    jfieldOf object = object.workFlowsVector
 
 newRecord_ :: IO WorkFlowsView
 newRecord_ = do
@@ -86,7 +103,6 @@ newRecord_ = do
 initFields_ :: WorkFlowsView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.workFlowsVector (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO WorkFlowsView
@@ -100,7 +116,7 @@ init_1 this transformInfoInterface = do
         HttpStoreComponentView.init_1 this.base (transformInfoInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (WorkFlowEntity.get_1 ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) (jio (WeblisketSession.getStoreName ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (WorkFlowEntity.get_j1 ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) (jio (WeblisketSession.getStoreName ((jio (HttpStoreComponentView.getWeblisketSession this)))))))
         jset (this).workFlowsVector (assignedValue)
         pure ()
 
@@ -126,13 +142,14 @@ view_super object_ = (view_impl (javaCast object_ :: WorkFlowsView))
 
 view_impl :: WorkFlowsView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
             Control.Monad.void (WorkFlowsView.addDomNodeInterfaces this)
-            (HttpStoreComponentView.view_super this.base)
+            javaReturn =<< (HttpStoreComponentView.view_super this.base)
 
 
 toXmlNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -143,16 +160,17 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: WorkFlowsView)
 
 toXmlNode_impl :: WorkFlowsView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "toXmlNode()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Node.Node))
             ) $ do
             node <- (Document.createElement document (jget ((jio (WorkFlowData.getInstance))).wORKFLOWS))
             size <- (BasicArrayList.size ((jget (this).workFlowsVector)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let workFlowInterface = (javaCast (jio (BasicArrayList.get ((jget (this).workFlowsVector)) index)) :: WorkFlowInterface.WorkFlowInterface)
+                workFlowInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).workFlowsVector)) index)) :: WorkFlowInterface.WorkFlowInterface))
                 pure ()
-            pure (node)
+            javaReturn (node)
 
 

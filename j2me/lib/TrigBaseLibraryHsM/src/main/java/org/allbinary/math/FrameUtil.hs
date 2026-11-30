@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FrameUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 
+default (Int, Int64, Double)
+
 data FrameUtil = FrameUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq FrameUtil where
 instance JavaObjectClass FrameUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.FrameUtil"
 
 instance_ :: FrameUtil
 {-# NOINLINE instance_ #-}
@@ -80,7 +85,7 @@ initFields_ this = do
 
 getInstance :: IO (FrameUtil)
 getInstance = do
-        pure (FrameUtil.instance_)
+        jpure (FrameUtil.instance_)
 
 new_ :: IO FrameUtil
 new_ = do
@@ -103,7 +108,7 @@ getFrameForAngle_super object_ a1 a2 = (getFrameForAngle_impl (javaCast object_ 
 
 getFrameForAngle_impl :: FrameUtil -> Int16 -> Int -> IO (Int)
 getFrameForAngle_impl this angle angleIncrement = do
-        pure (((jio (FrameUtil.adjustAngleToFrameAngle this (Prelude.fromIntegral angle))) `quot` angleIncrement))
+        jpure (((jio (FrameUtil.adjustAngleToFrameAngle this (Prelude.fromIntegral angle :: Int))) `quot` angleIncrement))
 
 
 getFrameAngle :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -114,7 +119,7 @@ getFrameAngle_super object_ a1 a2 = (getFrameAngle_impl (javaCast object_ :: Fra
 
 getFrameAngle_impl :: FrameUtil -> Int -> Int -> IO (Int)
 getFrameAngle_impl this frame angleIncrement = do
-        let frameAngle = ((angleIncrement * frame) - 90)
+        frameAngle <- jpure (((angleIncrement * frame) - 90))
         (FrameUtil.adjustAngleToFrameAngle this frameAngle)
 
 
@@ -129,13 +134,13 @@ adjustAngleToFrameAngle_impl this currentAngle = do
         currentAngle <- newIORef currentAngle
         angleFactory <- (AngleFactory.getInstance)
         when ((jget currentAngle) > 359) $ do
-            jset currentAngle ((((jget currentAngle) - (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE)))))
-            fix $ \loop -> when ((jget currentAngle) > 359) $ javaIteration (loop) $ do
-                jset currentAngle ((((jget currentAngle) - (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE)))))
+            jset currentAngle ((((jget currentAngle) - (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE) :: Int))))
+            fix $ \loop -> pure () >>= \() -> when ((jget currentAngle) > 359) $ javaIteration (loop) $ do
+                jset currentAngle ((((jget currentAngle) - (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE) :: Int))))
         when ((jget currentAngle) < 0) $ do
-            jset currentAngle ((((jget currentAngle) + (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE)))))
-            fix $ \loop -> when ((jget currentAngle) < 0) $ javaIteration (loop) $ do
-                jset currentAngle ((((jget currentAngle) + (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE)))))
-        pure ((jget currentAngle))
+            jset currentAngle ((((jget currentAngle) + (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE) :: Int))))
+            fix $ \loop -> pure () >>= \() -> when ((jget currentAngle) < 0) $ javaIteration (loop) $ do
+                jset currentAngle ((((jget currentAngle) + (Prelude.fromIntegral (jget (angleFactory).tOTAL_ANGLE) :: Int))))
+        jpure ((jget currentAngle))
 
 

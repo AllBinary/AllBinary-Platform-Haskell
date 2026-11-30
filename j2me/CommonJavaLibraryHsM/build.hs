@@ -21,7 +21,7 @@ import GHC.ResponseFile (escapeArgs)
 import System.Directory (createDirectoryIfMissing, doesDirectoryExist, listDirectory, removePathForcibly)
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitWith)
-import System.FilePath (splitDirectories, takeBaseName, takeExtension, (</>))
+import System.FilePath (normalise, splitDirectories, takeBaseName, takeExtension, (</>))
 import System.IO (IOMode (ReadMode), char8, hGetLine, hIsEOF, hPutStrLn, hSetEncoding, stderr, withFile)
 import System.Process (rawSystem)
 
@@ -35,7 +35,10 @@ main = do
             exitWith (ExitFailure 2)
 
 build :: FilePath -> FilePath -> String -> FilePath -> [FilePath] -> IO ()
-build ghc outputDir failOnError sourceDir dependencyDirs = do
+build ghc outputDir0 failOnError sourceDir dependencyDirs = do
+    -- Maven gives the output directory as a Windows path ending in target/haskell. GHC on Windows cannot create the .o-boot
+    -- files in a path that mixes the two separators, so it is normalised.
+    let outputDir = normalise outputDir0
     existingDependencyDirs <- filterM doesDirectoryExist dependencyDirs
     forM_ (filter (`notElem` existingDependencyDirs) dependencyDirs) $ \dependencyDir ->
         hPutStrLn stderr ("Warning: Haskell dependency source directory does not exist: " ++ dependencyDir)
@@ -52,7 +55,8 @@ build ghc outputDir failOnError sourceDir dependencyDirs = do
             allSources <- breakCycles outputDir nearestSources
             let responseFile = outputDir </> "ghc-sources.rsp"
             writeFile responseFile (escapeArgs allSources)
-            exitCode <- rawSystem ghc ["--make", "-no-link", "-fkeep-going", "-outputdir", outputDir, "@" ++ responseFile]
+            -- -j8: GHC compiles up to 8 independent modules at once (the dependency sources are compiled again in every build)
+            exitCode <- rawSystem ghc ["--make", "-j8", "-no-link", "-fkeep-going", "-outputdir", outputDir, "@" ++ responseFile]
             case exitCode of
                 ExitSuccess -> putStrLn ("Haskell modules compiled: " ++ show (length sources) ++ " and dependency modules: " ++ show (length allSources - length sources))
                 ExitFailure _ -> do
@@ -452,7 +456,7 @@ sourceImport targets line = case parseImport line of
 -- function the importer uses is lost when its signature uses another module of the cycle since the boot file may not
 -- have that signature.
 chooseSourceImports :: Map.Map String String -> Map.Map String [Import] -> Set.Set (String, String)
-chooseSourceImports texts = go Set.empty
+chooseSourceImports texts = go Set.empty Set.empty
   where
     usedNames = Map.map moduleUsedNames texts
     signatureModules = Map.map moduleSignatureModules texts
@@ -464,8 +468,11 @@ chooseSourceImports texts = go Set.empty
                 Just modules -> not (Set.null (modules `Set.intersection` others))
                 Nothing -> True
         in length (filter isLost (Set.toList used))
-    go chosen importsOf =
-        case [members | CyclicSCC members <- stronglyConnComp [(name, name, map importModule imported) | (name, imported) <- Map.toList importsOf]] of
+    -- skipped: the members of cycles that have no import to choose (only unqualified base class imports). They are left as
+    -- they are and the other cycles are still broken (before, the first such cycle stopped the search, so a later cycle such as
+    -- Font <-> FontManager in XmlRpcJavaLibraryHsM got no boot file)
+    go chosen skipped importsOf =
+        case [members | CyclicSCC members <- stronglyConnComp [(name, name, map importModule imported) | (name, imported) <- Map.toList importsOf], not (Set.fromList members `Set.isSubsetOf` skipped)] of
             [] -> chosen
             (members : _) ->
                 let memberSet = Set.fromList members
@@ -477,11 +484,11 @@ chooseSourceImports texts = go Set.empty
                     byLostFunctions = sortOn (\(importer, imported) -> lostFunctions memberSet (importer, importModule imported))
                     candidates = filter isSubclassEdge edges ++ byLostFunctions (filter fitsBoot edges) ++ byLostFunctions edges
                 in case candidates of
-                    [] -> chosen
+                    [] -> go chosen (skipped `Set.union` memberSet) importsOf
                     ((importer, imported) : _) ->
                         let target = importModule imported
                             removed = Map.adjust (filter (\other -> importModule other /= target)) importer importsOf
-                        in go (Set.insert (importer, target) chosen) removed
+                        in go (Set.insert (importer, target) chosen) skipped removed
 
 -- The modules in a cycle with each module
 cycleMembers :: Map.Map String [Import] -> Map.Map String (Set.Set String)

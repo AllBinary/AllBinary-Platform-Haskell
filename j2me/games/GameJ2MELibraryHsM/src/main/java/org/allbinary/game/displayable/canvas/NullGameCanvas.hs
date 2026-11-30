@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module NullGameCanvas (module NullGameCanvas, module AllBinaryGameCanvas) where
 
-import AllBinaryGameCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createNull, createNull_super, createNull_impl, getInstance, getInstance_super, getInstance_impl, createCanvas, createCanvas_super, createCanvas_impl, isGameOver, isGameOver_super, isGameOver_impl, setRunning, setRunning_super, setRunning_impl, isRunning, isRunning_super, isRunning_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, initCommands, initCommands_super, initCommands_impl, buildGameInit, buildGameInit_super, buildGameInit_impl, draw, draw_super, draw_impl, run, run_super, run_impl, getType, getType_super, getType_impl, instance_, nO_GAME, runningNull, tYPE)
+import AllBinaryGameCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createNull, createNull_super, createNull_impl, getInstance, getInstance_super, getInstance_impl, createCanvas, createCanvas_super, createCanvas_impl, isGameOver, isGameOver_super, isGameOver_impl, setRunning, setRunning_super, setRunning_impl, isRunning, isRunning_super, isRunning_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, initCommands, initCommands_super, initCommands_impl, buildGameInit, buildGameInit_super, buildGameInit_impl, draw, draw_super, draw_impl, run, run_super, run_impl, getType, getType_super, getType_impl, instance_, nO_GAME, runningNull, tYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,10 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified RunnableCanvas -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified HighScoresBase -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified NullCommandListener -- javax.microedition.lcdui.NullCommandListener
@@ -45,6 +51,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified AllBinaryGameCanvas
+
+default (Int, Int64, Double)
 
 data NullGameCanvas = NullGameCanvas
     { header_ :: JavaHeader
@@ -64,6 +72,13 @@ instance Eq NullGameCanvas where
 instance JavaObjectClass NullGameCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.NullGameCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryGameCanvas.AllBinaryGameCanvas) a => JavaFieldOf.JFieldOf n NullGameCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "runningNull" NullGameCanvas a where
+    jfieldOf object = object.runningNull
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -101,11 +116,12 @@ initFields_ this = do
 
 createNull :: IO (NullGameCanvas)
 createNull = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jio (LogUtil.getInstance))) (jget ((jio (CommonStrings.getInstance))).eXCEPTION) "NullGameCanvas" (jget ((jio (CommonStrings.getInstance))).gET_INSTANCE) e)
             javaThrow ((JavaException "RuntimeException" ""))
             ) $ do
-            (new_1 (jio (AllBinaryGameLayerManager.getNullInstance)))
+            javaReturn =<< (new_1 (jio (AllBinaryGameLayerManager.getNullInstance)))
 
 
 getInstance :: IO (NullGameCanvas)
@@ -113,7 +129,7 @@ getInstance = do
         when ((jget NullGameCanvas.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (NullGameCanvas.createNull))
             jset NullGameCanvas.instance_ (assignedValue)
-        pure ((javaCast (jget NullGameCanvas.instance_) :: NullGameCanvas))
+        jpure ((javaCast (jget NullGameCanvas.instance_) :: NullGameCanvas))
 
 
 -- throws Exception
@@ -122,7 +138,7 @@ createCanvas gameLayerManager = do
         nullGameCanvas <- (new_1 gameLayerManager)
         Control.Monad.void (AllBinaryGameCanvas.setInitialized nullGameCanvas True)
         Control.Monad.void (AllBinaryGameCanvas.setTitle nullGameCanvas (NullGameCanvas.nO_GAME))
-        pure (nullGameCanvas)
+        jpure (nullGameCanvas)
 
 new_1 :: AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO NullGameCanvas
 new_1 gameLayerManager = do
@@ -147,7 +163,7 @@ isGameOver_super object_ = (isGameOver_impl (javaCast object_ :: NullGameCanvas)
 
 isGameOver_impl :: NullGameCanvas -> IO (Bool)
 isGameOver_impl this = do
-        pure (False)
+        jpure (False)
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -170,7 +186,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: NullGameCanvas))
 
 isRunning_impl :: NullGameCanvas -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).runningNull))
+        jpure ((jget (this).runningNull))
 
 
 pause :: (JavaObjectClass this_) => this_ -> IO (())
@@ -241,11 +257,11 @@ run_super object_ = (run_impl (javaCast object_ :: NullGameCanvas))
 
 run_impl :: NullGameCanvas -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).rUN) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART_RUNNABLE) this (jget ((jget (this).base.base.base.commonStrings)).rUN))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eND_RUNNABLE) this (jget ((jget (this).base.base.base.commonStrings)).rUN))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_RUNNABLE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_RUNNABLE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
         pure ()
 
 
@@ -257,6 +273,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: NullGameCanvas))
 
 getType_impl :: NullGameCanvas -> IO (Int)
 getType_impl this = do
-        pure (NullGameCanvas.tYPE)
+        jpure (NullGameCanvas.tYPE)
 
 

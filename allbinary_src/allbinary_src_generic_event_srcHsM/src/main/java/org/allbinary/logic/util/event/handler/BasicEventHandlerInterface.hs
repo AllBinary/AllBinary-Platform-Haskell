@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicEventHandlerInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventListenerInterface -- org.allbinary.logic.util.event.EventListenerInterface
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data BasicEventHandlerInterface = BasicEventHandlerInterface
@@ -51,6 +55,7 @@ instance Eq BasicEventHandlerInterface where
 instance JavaObjectClass BasicEventHandlerInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.event.handler.BasicEventHandlerInterface"
 
 fromHeader_ :: JavaHeader -> BasicEventHandlerInterface
 fromHeader_ header = BasicEventHandlerInterface header

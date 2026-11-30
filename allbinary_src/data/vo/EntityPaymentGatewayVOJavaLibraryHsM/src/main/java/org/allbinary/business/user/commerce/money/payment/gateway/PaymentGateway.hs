@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGateway where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified SuperCrypt -- org.allbinary.logic.control.crypt.SuperCrypt
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified PaymentGatewayInterface
+
+default (Int, Int64, Double)
 
 -- implements PaymentGatewayInterface
 data PaymentGateway = PaymentGateway
@@ -97,6 +101,109 @@ instance Eq PaymentGateway where
 instance JavaObjectClass PaymentGateway where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGateway"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "storeName" PaymentGateway a where
+    jfieldOf object = object.storeName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" PaymentGateway a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "enable" PaymentGateway a where
+    jfieldOf object = object.enable
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "paymentMethod" PaymentGateway a where
+    jfieldOf object = object.paymentMethod
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mode" PaymentGateway a where
+    jfieldOf object = object.mode
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testProtocol" PaymentGateway a where
+    jfieldOf object = object.testProtocol
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testServer" PaymentGateway a where
+    jfieldOf object = object.testServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testPort" PaymentGateway a where
+    jfieldOf object = object.testPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "testPath" PaymentGateway a where
+    jfieldOf object = object.testPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "serverProtocol" PaymentGateway a where
+    jfieldOf object = object.serverProtocol
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "server" PaymentGateway a where
+    jfieldOf object = object.server
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "serverPort" PaymentGateway a where
+    jfieldOf object = object.serverPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "serverPath" PaymentGateway a where
+    jfieldOf object = object.serverPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeout" PaymentGateway a where
+    jfieldOf object = object.timeout
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" PaymentGateway a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "password" PaymentGateway a where
+    jfieldOf object = object.password
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyProtocol" PaymentGateway a where
+    jfieldOf object = object.proxyProtocol
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyServer" PaymentGateway a where
+    jfieldOf object = object.proxyServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyPort" PaymentGateway a where
+    jfieldOf object = object.proxyPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyPath" PaymentGateway a where
+    jfieldOf object = object.proxyPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyUserName" PaymentGateway a where
+    jfieldOf object = object.proxyUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyPassword" PaymentGateway a where
+    jfieldOf object = object.proxyPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "proxyTimeout" PaymentGateway a where
+    jfieldOf object = object.proxyTimeout
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special1" PaymentGateway a where
+    jfieldOf object = object.special1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special2" PaymentGateway a where
+    jfieldOf object = object.special2
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special3" PaymentGateway a where
+    jfieldOf object = object.special3
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special4" PaymentGateway a where
+    jfieldOf object = object.special4
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special5" PaymentGateway a where
+    jfieldOf object = object.special5
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special6" PaymentGateway a where
+    jfieldOf object = object.special6
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special7" PaymentGateway a where
+    jfieldOf object = object.special7
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special8" PaymentGateway a where
+    jfieldOf object = object.special8
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "special9" PaymentGateway a where
+    jfieldOf object = object.special9
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastModified" PaymentGateway a where
+    jfieldOf object = object.lastModified
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeEntered" PaymentGateway a where
+    jfieldOf object = object.timeEntered
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -213,49 +320,15 @@ newRecord_ = do
     jregisterMethod header_ "setSpecial9" (\() -> setSpecial9_impl this)
     jregisterMethod header_ "setLastModified" (\() -> setLastModified_impl this)
     jregisterMethod header_ "setTimeEntered" (\() -> setTimeEntered_impl this)
-    jregisterMethod header_ "toHashMap" (\() -> toHashMap_impl this)
-    jregisterMethod header_ "toHashMap_1" (\() -> toHashMap_1_impl this)
-    jregisterMethod header_ "toVector" (\() -> toVector_impl this)
-    jregisterMethod header_ "toVector_1" (\() -> toVector_1_impl this)
+    jregisterMethod header_ "toHashMap" (\() -> toHashMap_j0_impl this)
+    jregisterMethod header_ "toHashMap_1" (\() -> toHashMap_j1_impl this)
+    jregisterMethod header_ "toVector" (\() -> toVector_j0_impl this)
+    jregisterMethod header_ "toVector_1" (\() -> toVector_j1_impl this)
     jregisterMethod header_ "getKey" (\() -> getKey_impl this)
     pure this
 
 initFields_ :: PaymentGateway -> IO ()
 initFields_ this = do
-    jset this.storeName ("")
-    jset this.name ("")
-    jset this.enable ("")
-    jset this.paymentMethod ("")
-    jset this.mode ("")
-    jset this.testProtocol ("")
-    jset this.testServer ("")
-    jset this.testPort ("")
-    jset this.testPath ("")
-    jset this.serverProtocol ("")
-    jset this.server ("")
-    jset this.serverPort ("")
-    jset this.serverPath ("")
-    jset this.timeout ("")
-    jset this.userName ("")
-    jset this.password ("")
-    jset this.proxyProtocol ("")
-    jset this.proxyServer ("")
-    jset this.proxyPort ("")
-    jset this.proxyPath ("")
-    jset this.proxyUserName ("")
-    jset this.proxyPassword ("")
-    jset this.proxyTimeout ("")
-    jset this.special1 ("")
-    jset this.special2 ("")
-    jset this.special3 ("")
-    jset this.special4 ("")
-    jset this.special5 ("")
-    jset this.special6 ("")
-    jset this.special7 ("")
-    jset this.special8 ("")
-    jset this.special9 ("")
-    jset this.lastModified ("")
-    jset this.timeEntered ("")
     pure ()
 
 new_1 :: HashMap.HashMap -> IO PaymentGateway
@@ -280,7 +353,7 @@ getFormData_super object_ a1 = (getFormData_impl (javaCast object_ :: PaymentGat
 getFormData_impl :: PaymentGateway -> HashMap.HashMap -> IO (())
 getFormData_impl this hashMap = do
         stringUtil <- (StringUtil.getInstance)
-        let empty = (jget (stringUtil).eMPTY_STRING)
+        empty <- jpure ((jget (stringUtil).eMPTY_STRING))
         jset (this).storeName ((javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
         jset (this).name ((javaCast (jio (HashMap.get hashMap (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String))
         assignedValue <- (StringUtil.getNonNull stringUtil (javaCast (jio (HashMap.get hashMap (jget ((jio (EntryData.getInstance))).eNABLE))) :: String))
@@ -384,7 +457,7 @@ getStoreName_super object_ = (getStoreName_impl (javaCast object_ :: PaymentGate
 
 getStoreName_impl :: PaymentGateway -> IO (String)
 getStoreName_impl this = do
-        pure ((jget (this).storeName))
+        jpure ((jget (this).storeName))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -395,7 +468,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: PaymentGateway))
 
 getName_impl :: PaymentGateway -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getEnable :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -406,7 +479,7 @@ getEnable_super object_ = (getEnable_impl (javaCast object_ :: PaymentGateway))
 
 getEnable_impl :: PaymentGateway -> IO (String)
 getEnable_impl this = do
-        pure ((jget (this).enable))
+        jpure ((jget (this).enable))
 
 
 getPaymentMethod :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -417,7 +490,7 @@ getPaymentMethod_super object_ = (getPaymentMethod_impl (javaCast object_ :: Pay
 
 getPaymentMethod_impl :: PaymentGateway -> IO (String)
 getPaymentMethod_impl this = do
-        pure ((jget (this).paymentMethod))
+        jpure ((jget (this).paymentMethod))
 
 
 getMode :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -428,7 +501,7 @@ getMode_super object_ = (getMode_impl (javaCast object_ :: PaymentGateway))
 
 getMode_impl :: PaymentGateway -> IO (String)
 getMode_impl this = do
-        pure ((jget (this).mode))
+        jpure ((jget (this).mode))
 
 
 getTestProtocol :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -439,7 +512,7 @@ getTestProtocol_super object_ = (getTestProtocol_impl (javaCast object_ :: Payme
 
 getTestProtocol_impl :: PaymentGateway -> IO (String)
 getTestProtocol_impl this = do
-        pure ((jget (this).testProtocol))
+        jpure ((jget (this).testProtocol))
 
 
 getTestServer :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -450,7 +523,7 @@ getTestServer_super object_ = (getTestServer_impl (javaCast object_ :: PaymentGa
 
 getTestServer_impl :: PaymentGateway -> IO (String)
 getTestServer_impl this = do
-        pure ((jget (this).testServer))
+        jpure ((jget (this).testServer))
 
 
 getTestPort :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -461,7 +534,7 @@ getTestPort_super object_ = (getTestPort_impl (javaCast object_ :: PaymentGatewa
 
 getTestPort_impl :: PaymentGateway -> IO (String)
 getTestPort_impl this = do
-        pure ((jget (this).testPort))
+        jpure ((jget (this).testPort))
 
 
 getTestPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -472,7 +545,7 @@ getTestPath_super object_ = (getTestPath_impl (javaCast object_ :: PaymentGatewa
 
 getTestPath_impl :: PaymentGateway -> IO (String)
 getTestPath_impl this = do
-        pure ((jget (this).testPath))
+        jpure ((jget (this).testPath))
 
 
 getServerProtocol :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -483,7 +556,7 @@ getServerProtocol_super object_ = (getServerProtocol_impl (javaCast object_ :: P
 
 getServerProtocol_impl :: PaymentGateway -> IO (String)
 getServerProtocol_impl this = do
-        pure ((jget (this).serverProtocol))
+        jpure ((jget (this).serverProtocol))
 
 
 getServer :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -494,7 +567,7 @@ getServer_super object_ = (getServer_impl (javaCast object_ :: PaymentGateway))
 
 getServer_impl :: PaymentGateway -> IO (String)
 getServer_impl this = do
-        pure ((jget (this).server))
+        jpure ((jget (this).server))
 
 
 getServerPort :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -505,7 +578,7 @@ getServerPort_super object_ = (getServerPort_impl (javaCast object_ :: PaymentGa
 
 getServerPort_impl :: PaymentGateway -> IO (String)
 getServerPort_impl this = do
-        pure ((jget (this).serverPort))
+        jpure ((jget (this).serverPort))
 
 
 getServerPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -516,7 +589,7 @@ getServerPath_super object_ = (getServerPath_impl (javaCast object_ :: PaymentGa
 
 getServerPath_impl :: PaymentGateway -> IO (String)
 getServerPath_impl this = do
-        pure ((jget (this).serverPath))
+        jpure ((jget (this).serverPath))
 
 
 getUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -527,7 +600,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: PaymentGatewa
 
 getUserName_impl :: PaymentGateway -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 getPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -538,7 +611,7 @@ getPassword_super object_ = (getPassword_impl (javaCast object_ :: PaymentGatewa
 
 getPassword_impl :: PaymentGateway -> IO (String)
 getPassword_impl this = do
-        pure ((jget (this).password))
+        jpure ((jget (this).password))
 
 
 getProxyProtocol :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -549,7 +622,7 @@ getProxyProtocol_super object_ = (getProxyProtocol_impl (javaCast object_ :: Pay
 
 getProxyProtocol_impl :: PaymentGateway -> IO (String)
 getProxyProtocol_impl this = do
-        pure ((jget (this).proxyProtocol))
+        jpure ((jget (this).proxyProtocol))
 
 
 getProxyServer :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -560,7 +633,7 @@ getProxyServer_super object_ = (getProxyServer_impl (javaCast object_ :: Payment
 
 getProxyServer_impl :: PaymentGateway -> IO (String)
 getProxyServer_impl this = do
-        pure ((jget (this).proxyServer))
+        jpure ((jget (this).proxyServer))
 
 
 getProxyPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -571,7 +644,7 @@ getProxyPath_super object_ = (getProxyPath_impl (javaCast object_ :: PaymentGate
 
 getProxyPath_impl :: PaymentGateway -> IO (String)
 getProxyPath_impl this = do
-        pure ((jget (this).proxyPath))
+        jpure ((jget (this).proxyPath))
 
 
 getProxyPort :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -582,7 +655,7 @@ getProxyPort_super object_ = (getProxyPort_impl (javaCast object_ :: PaymentGate
 
 getProxyPort_impl :: PaymentGateway -> IO (String)
 getProxyPort_impl this = do
-        pure ((jget (this).proxyPort))
+        jpure ((jget (this).proxyPort))
 
 
 getProxyUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -593,7 +666,7 @@ getProxyUserName_super object_ = (getProxyUserName_impl (javaCast object_ :: Pay
 
 getProxyUserName_impl :: PaymentGateway -> IO (String)
 getProxyUserName_impl this = do
-        pure ((jget (this).proxyUserName))
+        jpure ((jget (this).proxyUserName))
 
 
 getProxyPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -604,7 +677,7 @@ getProxyPassword_super object_ = (getProxyPassword_impl (javaCast object_ :: Pay
 
 getProxyPassword_impl :: PaymentGateway -> IO (String)
 getProxyPassword_impl this = do
-        pure ((jget (this).proxyPassword))
+        jpure ((jget (this).proxyPassword))
 
 
 getTimeout :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -615,7 +688,7 @@ getTimeout_super object_ = (getTimeout_impl (javaCast object_ :: PaymentGateway)
 
 getTimeout_impl :: PaymentGateway -> IO (String)
 getTimeout_impl this = do
-        pure ((jget (this).timeout))
+        jpure ((jget (this).timeout))
 
 
 getProxyTimeout :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -626,7 +699,7 @@ getProxyTimeout_super object_ = (getProxyTimeout_impl (javaCast object_ :: Payme
 
 getProxyTimeout_impl :: PaymentGateway -> IO (String)
 getProxyTimeout_impl this = do
-        pure ((jget (this).proxyTimeout))
+        jpure ((jget (this).proxyTimeout))
 
 
 getSpecial1 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -637,7 +710,7 @@ getSpecial1_super object_ = (getSpecial1_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial1_impl :: PaymentGateway -> IO (String)
 getSpecial1_impl this = do
-        pure ((jget (this).special1))
+        jpure ((jget (this).special1))
 
 
 getSpecial2 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -648,7 +721,7 @@ getSpecial2_super object_ = (getSpecial2_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial2_impl :: PaymentGateway -> IO (String)
 getSpecial2_impl this = do
-        pure ((jget (this).special2))
+        jpure ((jget (this).special2))
 
 
 getSpecial3 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -659,7 +732,7 @@ getSpecial3_super object_ = (getSpecial3_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial3_impl :: PaymentGateway -> IO (String)
 getSpecial3_impl this = do
-        pure ((jget (this).special3))
+        jpure ((jget (this).special3))
 
 
 getSpecial4 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -670,7 +743,7 @@ getSpecial4_super object_ = (getSpecial4_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial4_impl :: PaymentGateway -> IO (String)
 getSpecial4_impl this = do
-        pure ((jget (this).special4))
+        jpure ((jget (this).special4))
 
 
 getSpecial5 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -681,7 +754,7 @@ getSpecial5_super object_ = (getSpecial5_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial5_impl :: PaymentGateway -> IO (String)
 getSpecial5_impl this = do
-        pure ((jget (this).special5))
+        jpure ((jget (this).special5))
 
 
 getSpecial6 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -692,7 +765,7 @@ getSpecial6_super object_ = (getSpecial6_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial6_impl :: PaymentGateway -> IO (String)
 getSpecial6_impl this = do
-        pure ((jget (this).special6))
+        jpure ((jget (this).special6))
 
 
 getSpecial7 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -703,7 +776,7 @@ getSpecial7_super object_ = (getSpecial7_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial7_impl :: PaymentGateway -> IO (String)
 getSpecial7_impl this = do
-        pure ((jget (this).special7))
+        jpure ((jget (this).special7))
 
 
 getSpecial8 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -714,7 +787,7 @@ getSpecial8_super object_ = (getSpecial8_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial8_impl :: PaymentGateway -> IO (String)
 getSpecial8_impl this = do
-        pure ((jget (this).special8))
+        jpure ((jget (this).special8))
 
 
 getSpecial9 :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -725,7 +798,7 @@ getSpecial9_super object_ = (getSpecial9_impl (javaCast object_ :: PaymentGatewa
 
 getSpecial9_impl :: PaymentGateway -> IO (String)
 getSpecial9_impl this = do
-        pure ((jget (this).special9))
+        jpure ((jget (this).special9))
 
 
 getLastModified :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -736,7 +809,7 @@ getLastModified_super object_ = (getLastModified_impl (javaCast object_ :: Payme
 
 getLastModified_impl :: PaymentGateway -> IO (String)
 getLastModified_impl this = do
-        pure ((jget (this).lastModified))
+        jpure ((jget (this).lastModified))
 
 
 getTimeEntered :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -747,7 +820,7 @@ getTimeEntered_super object_ = (getTimeEntered_impl (javaCast object_ :: Payment
 
 getTimeEntered_impl :: PaymentGateway -> IO (String)
 getTimeEntered_impl this = do
-        pure ((jget (this).timeEntered))
+        jpure ((jget (this).timeEntered))
 
 
 setEnable :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -1159,26 +1232,26 @@ setTimeEntered_impl this value = do
 
 
 -- throws Exception
-toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
-toHashMap object_ = jmethod object_ "toHashMap" (\() -> (toHashMap_impl (javaCast object_ :: PaymentGateway))) ()
+toHashMap_j0 :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
+toHashMap_j0 object_ = jmethod object_ "toHashMap" (\() -> (toHashMap_j0_impl (javaCast object_ :: PaymentGateway))) ()
 
-toHashMap_super :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
-toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: PaymentGateway))
+toHashMap_j0_super :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
+toHashMap_j0_super object_ = (toHashMap_j0_impl (javaCast object_ :: PaymentGateway))
 
-toHashMap_impl :: PaymentGateway -> IO (HashMap.HashMap)
-toHashMap_impl this = do
-        (PaymentGateway.toHashMap_1 this True)
+toHashMap_j0_impl :: PaymentGateway -> IO (HashMap.HashMap)
+toHashMap_j0_impl this = do
+        (PaymentGateway.toHashMap_j1 this True)
 
 
 -- throws Exception
-toHashMap_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (HashMap.HashMap)
-toHashMap_1 object_ a1 = jmethod object_ "toHashMap_1" (\() -> (toHashMap_1_impl (javaCast object_ :: PaymentGateway))) () a1
+toHashMap_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (HashMap.HashMap)
+toHashMap_j1 object_ a1 = jmethod object_ "toHashMap_1" (\() -> (toHashMap_j1_impl (javaCast object_ :: PaymentGateway))) () a1
 
-toHashMap_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (HashMap.HashMap)
-toHashMap_1_super object_ a1 = (toHashMap_1_impl (javaCast object_ :: PaymentGateway)) a1
+toHashMap_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (HashMap.HashMap)
+toHashMap_j1_super object_ a1 = (toHashMap_j1_impl (javaCast object_ :: PaymentGateway)) a1
 
-toHashMap_1_impl :: PaymentGateway -> Bool -> IO (HashMap.HashMap)
-toHashMap_1_impl this isEncrypted = do
+toHashMap_j1_impl :: PaymentGateway -> Bool -> IO (HashMap.HashMap)
+toHashMap_j1_impl this isEncrypted = do
         paymentGatewayHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put paymentGatewayHashMap (jget ((jio (EntryData.getInstance))).eNABLE) (jget (this).enable))
         Control.Monad.void (HashMap.put paymentGatewayHashMap (jget ((jio (StoreFrontData.getInstance))).nAME) (jget (this).storeName))
@@ -1229,28 +1302,36 @@ toHashMap_1_impl this isEncrypted = do
             Control.Monad.void (HashMap.put paymentGatewayHashMap (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL8)) (jget (this).special8))
             Control.Monad.void (HashMap.put paymentGatewayHashMap (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL9)) (jget (this).special9))
         Control.Monad.void (HashMap.put paymentGatewayHashMap (jget ((jio (EntryData.getInstance))).lASTMODIFIED) (jget (this).lastModified))
-        pure (paymentGatewayHashMap)
+        jpure (paymentGatewayHashMap)
+
+-- The Java overloads of toHashMap by their parameter count
+class JArity_PaymentGateway_toHashMap f_ where
+    toHashMap :: f_
+instance (JavaObjectClass this_, r_ ~ (HashMap.HashMap)) => JArity_PaymentGateway_toHashMap (this_ -> IO r_) where
+    toHashMap = toHashMap_j0
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (HashMap.HashMap)) => JArity_PaymentGateway_toHashMap (this_ -> a1 -> IO r_) where
+    toHashMap = toHashMap_j1
 
 
-toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
-toVector object_ = jmethod object_ "toVector" (\() -> (toVector_impl (javaCast object_ :: PaymentGateway))) ()
+toVector_j0 :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
+toVector_j0 object_ = jmethod object_ "toVector" (\() -> (toVector_j0_impl (javaCast object_ :: PaymentGateway))) ()
 
-toVector_super :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
-toVector_super object_ = (toVector_impl (javaCast object_ :: PaymentGateway))
+toVector_j0_super :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
+toVector_j0_super object_ = (toVector_j0_impl (javaCast object_ :: PaymentGateway))
 
-toVector_impl :: PaymentGateway -> IO (BasicArrayList.BasicArrayList)
-toVector_impl this = do
-        (PaymentGateway.toVector_1 this True)
+toVector_j0_impl :: PaymentGateway -> IO (BasicArrayList.BasicArrayList)
+toVector_j0_impl this = do
+        (PaymentGateway.toVector_j1 this True)
 
 
-toVector_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (BasicArrayList.BasicArrayList)
-toVector_1 object_ a1 = jmethod object_ "toVector_1" (\() -> (toVector_1_impl (javaCast object_ :: PaymentGateway))) () a1
+toVector_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (BasicArrayList.BasicArrayList)
+toVector_j1 object_ a1 = jmethod object_ "toVector_1" (\() -> (toVector_j1_impl (javaCast object_ :: PaymentGateway))) () a1
 
-toVector_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (BasicArrayList.BasicArrayList)
-toVector_1_super object_ a1 = (toVector_1_impl (javaCast object_ :: PaymentGateway)) a1
+toVector_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (BasicArrayList.BasicArrayList)
+toVector_j1_super object_ a1 = (toVector_j1_impl (javaCast object_ :: PaymentGateway)) a1
 
-toVector_1_impl :: PaymentGateway -> Bool -> IO (BasicArrayList.BasicArrayList)
-toVector_1_impl this isEncrypted = do
+toVector_j1_impl :: PaymentGateway -> Bool -> IO (BasicArrayList.BasicArrayList)
+toVector_j1_impl this isEncrypted = do
         updateVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add updateVector (jget (this).enable))
         Control.Monad.void (BasicArrayList.add updateVector (jget (this).storeName))
@@ -1301,7 +1382,15 @@ toVector_1_impl this isEncrypted = do
             Control.Monad.void (BasicArrayList.add updateVector (jget (this).special7))
             Control.Monad.void (BasicArrayList.add updateVector (jget (this).special8))
             Control.Monad.void (BasicArrayList.add updateVector (jget (this).special9))
-        pure (updateVector)
+        jpure (updateVector)
+
+-- The Java overloads of toVector by their parameter count
+class JArity_PaymentGateway_toVector f_ where
+    toVector :: f_
+instance (JavaObjectClass this_, r_ ~ (BasicArrayList.BasicArrayList)) => JArity_PaymentGateway_toVector (this_ -> IO r_) where
+    toVector = toVector_j0
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (BasicArrayList.BasicArrayList)) => JArity_PaymentGateway_toVector (this_ -> a1 -> IO r_) where
+    toVector = toVector_j1
 
 
 -- throws Exception
@@ -1313,6 +1402,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: PaymentGateway))
 
 getKey_impl :: PaymentGateway -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (PaymentGatewayPrimaryKey.new_2 (jio (PaymentGateway.getStoreName this)) (jio (PaymentGateway.getName this)))) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (PaymentGatewayPrimaryKey.new_2 (jio (PaymentGateway.getStoreName this)) (jio (PaymentGateway.getName this)))) :: Any.Any)))
 
 

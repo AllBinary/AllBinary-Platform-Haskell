@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageArrayRotationAnimation (module ImageArrayRotationAnimation, module ImageArrayBaseRotationAnimation) where
 
-import ImageArrayBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createAnimation, createAnimation_super, createAnimation_impl, initImageArray, initImageArray_super, initImageArray_impl, setImageArray, setImageArray_super, setImageArray_impl, expectedTotalFrames)
+import ImageArrayBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createAnimation, createAnimation_super, createAnimation_impl, initImageArray, initImageArray_super, initImageArray_impl, setImageArray, setImageArray_super, setImageArray_impl, expectedTotalFrames)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified AnimationBehavior -- org.allbinary.animation.AnimationBehavior
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified ImageArrayBaseRotationAnimation
 
+default (Int, Int64, Double)
+
 data ImageArrayRotationAnimation = ImageArrayRotationAnimation
     { header_ :: JavaHeader
     , base :: ImageArrayBaseRotationAnimation.ImageArrayBaseRotationAnimation
@@ -59,6 +63,13 @@ instance Eq ImageArrayRotationAnimation where
 instance JavaObjectClass ImageArrayRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArrayRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageArrayBaseRotationAnimation.ImageArrayBaseRotationAnimation) a => JavaFieldOf.JFieldOf n ImageArrayRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "expectedTotalFrames" ImageArrayRotationAnimation a where
+    jfieldOf object = object.expectedTotalFrames
 
 newRecord_ :: IO ImageArrayRotationAnimation
 newRecord_ = do
@@ -73,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: ImageArrayRotationAnimation -> IO ()
 initFields_ this = do
-    jset this.expectedTotalFrames (0)
     pure ()
 
 
@@ -81,7 +91,7 @@ initFields_ this = do
 createAnimation :: (JavaObjectClass o1) => o1 -> AnimationBehavior.AnimationBehavior -> IO (ImageArrayRotationAnimation)
 createAnimation anyTypeObject_ animationBehavior = do
         let anyType = jtoObject anyTypeObject_
-        let imageRotationAnimationInfo = (javaCast anyType :: ImageArrayRotationAnimationInfo.ImageArrayRotationAnimationInfo)
+        imageRotationAnimationInfo <- jpure ((javaCast anyType :: ImageArrayRotationAnimationInfo.ImageArrayRotationAnimationInfo))
         (new_4 (jio (ImageArrayRotationAnimationInfo.getImageArray imageRotationAnimationInfo)) (jio (ImageArrayRotationAnimationInfo.getAngleInfoP imageRotationAnimationInfo)) (jio (ImageArrayRotationAnimationInfo.getTotalAngle imageRotationAnimationInfo)) animationBehavior)
 
 new_4 :: JavaArray (Image.Image) -> AngleInfo.AngleInfo -> Int -> AnimationBehavior.AnimationBehavior -> IO ImageArrayRotationAnimation
@@ -108,8 +118,8 @@ initImageArray_super object_ a1 a2 a3 = (initImageArray_impl (javaCast object_ :
 
 initImageArray_impl :: ImageArrayRotationAnimation -> JavaArray (Image.Image) -> AngleInfo.AngleInfo -> Int -> IO (())
 initImageArray_impl this imageArray angleInfo totalAngle = do
-        jset (this).expectedTotalFrames ((totalAngle `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).base.base.angleInfo))))))))))
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) 0)
+        jset (this).expectedTotalFrames ((totalAngle `quot` (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this))))))))) :: Int)))
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) 0)
         when ((jget (this).expectedTotalFrames) /= (jio (ImageArrayBaseRotationAnimation.getSize this))) $ do
             javaThrow ((JavaException "Exception" "Wrong Number of Frames"))
         pure ()
@@ -124,7 +134,7 @@ setImageArray_super object_ a1 = (setImageArray_impl (javaCast object_ :: ImageA
 setImageArray_impl :: ImageArrayRotationAnimation -> JavaArray (Image.Image) -> IO (())
 setImageArray_impl this imageArray = do
         Control.Monad.void (ImageArrayBaseRotationAnimation.setImageArray_super this.base imageArray)
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) 0)
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) 0)
         pure ()
 
 

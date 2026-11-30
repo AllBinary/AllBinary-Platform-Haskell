@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AnalogControllerConfigurationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified AnalogControllerConfigurationEvent -- org.allbinary.android.input.motion.event.AnalogControllerConfigurationEvent
 import qualified AnalogControllerConfigurationEventHandler -- org.allbinary.android.input.motion.event.AnalogControllerConfigurationEventHandler
 import qualified ScaleFactorFactory -- org.allbinary.logic.math.ScaleFactorFactory
+
+default (Int, Int64, Double)
 
 data AnalogControllerConfigurationFactory = AnalogControllerConfigurationFactory
     { header_ :: JavaHeader
@@ -55,6 +59,19 @@ instance Eq AnalogControllerConfigurationFactory where
 instance JavaObjectClass AnalogControllerConfigurationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.AnalogControllerConfigurationFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sCALE_FACTOR" AnalogControllerConfigurationFactory a where
+    jfieldOf object = object.sCALE_FACTOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sCALE_VALUE" AnalogControllerConfigurationFactory a where
+    jfieldOf object = object.sCALE_VALUE
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "available" AnalogControllerConfigurationFactory a where
+    jfieldOf object = object.available
+
+instance (a ~ (AnalogControllerConfigurationEvent.AnalogControllerConfigurationEvent)) => JavaFieldOf.JFieldOf "analogControllerConfigurationEvent" AnalogControllerConfigurationFactory a where
+    jfieldOf object = object.analogControllerConfigurationEvent
 
 instance_ :: AnalogControllerConfigurationFactory
 {-# NOINLINE instance_ #-}
@@ -83,14 +100,13 @@ initFields_ :: AnalogControllerConfigurationFactory -> IO ()
 initFields_ this = do
     jset this.sCALE_FACTOR ((jget ((jio (ScaleFactorFactory.getInstance))).dEFAULT_SCALE_FACTOR))
     jset this.sCALE_VALUE ((jget ((jio (ScaleFactorFactory.getInstance))).dEFAULT_SCALE_VALUE))
-    jset this.available (False)
     jset this.analogControllerConfigurationEvent =<< (AnalogControllerConfigurationEvent.new_1 this)
     pure ()
 
 
 getInstance :: IO (AnalogControllerConfigurationFactory)
 getInstance = do
-        pure (AnalogControllerConfigurationFactory.instance_)
+        jpure (AnalogControllerConfigurationFactory.instance_)
 
 new_ :: IO AnalogControllerConfigurationFactory
 new_ = do
@@ -113,7 +129,7 @@ isAvailable_super object_ = (isAvailable_impl (javaCast object_ :: AnalogControl
 
 isAvailable_impl :: AnalogControllerConfigurationFactory -> IO (Bool)
 isAvailable_impl this = do
-        pure ((jget (this).available))
+        jpure ((jget (this).available))
 
 
 -- throws Exception

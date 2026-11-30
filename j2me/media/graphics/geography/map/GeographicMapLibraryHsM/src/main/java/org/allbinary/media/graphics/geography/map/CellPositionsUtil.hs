@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CellPositionsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 
+default (Int, Int64, Double)
+
 data CellPositionsUtil = CellPositionsUtil
     { header_ :: JavaHeader
     , reusableSingleThreadedSurroundingList :: IORef (BasicArrayList.BasicArrayList)
@@ -56,6 +60,13 @@ instance Eq CellPositionsUtil where
 instance JavaObjectClass CellPositionsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.CellPositionsUtil"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "reusableSingleThreadedSurroundingList" CellPositionsUtil a where
+    jfieldOf object = object.reusableSingleThreadedSurroundingList
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "surroundArray" CellPositionsUtil a where
+    jfieldOf object = object.surroundArray
 
 instance_ :: CellPositionsUtil
 {-# NOINLINE instance_ #-}
@@ -98,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (CellPositionsUtil)
 getInstance = do
-        pure (CellPositionsUtil.instance_)
+        jpure (CellPositionsUtil.instance_)
 
 
 -- throws Exception
@@ -113,15 +124,15 @@ getAll_impl this geographicMapInterface topRightGeographicMapCellPosition column
     javaCatchReturn $ do
         Control.Monad.void (BasicArrayList.clear reusableList)
         geographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface)
-        let lastColumn = ((jio (GeographicMapCellPosition.getColumn topRightGeographicMapCellPosition)) + columns)
-        let lastRow = ((jio (GeographicMapCellPosition.getRow topRightGeographicMapCellPosition)) + rows)
+        lastColumn <- jpure (((jio (GeographicMapCellPosition.getColumn topRightGeographicMapCellPosition)) + columns))
+        lastRow <- jpure (((jio (GeographicMapCellPosition.getRow topRightGeographicMapCellPosition)) + rows))
         when ((((columns > 1) && (lastColumn > (jio (AllBinaryTiledLayer.getColumns ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))))) || (((rows > 1) && (lastRow > (jio (AllBinaryTiledLayer.getRows ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface))))))))) $ do
             javaReturn (reusableList)
         forM_ [0 .. rows - 1] $ \rowIndex -> javaIteration (pure ()) $ do
             forM_ [0 .. columns - 1] $ \columnIndex -> javaIteration (pure ()) $ do
                 geographicMapCellPosition <- (BasicGeographicMapCellPositionFactory.getAt geographicMapCellPositionFactory ((jio (GeographicMapCellPosition.getColumn topRightGeographicMapCellPosition)) + columnIndex) ((jio (GeographicMapCellPosition.getRow topRightGeographicMapCellPosition)) + rowIndex))
                 Control.Monad.void (BasicArrayList.add reusableList geographicMapCellPosition)
-        pure (reusableList)
+        jpure (reusableList)
 
 
 -- throws Exception
@@ -135,13 +146,13 @@ getAllSurrounding_impl :: CellPositionsUtil -> BasicGeographicMap.BasicGeographi
 getAllSurrounding_impl this geographicMapInterface occupyList reusableList = do
         Control.Monad.void (BasicArrayList.clear reusableList)
         forM_ [((jio (BasicArrayList.size occupyList)) - 1), ((jio (BasicArrayList.size occupyList)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let layerGeographicMapCellPosition = (javaCast (jio (BasicArrayList.get occupyList index)) :: GeographicMapCellPosition.GeographicMapCellPosition)
+            layerGeographicMapCellPosition <- jpure ((javaCast (jio (BasicArrayList.get occupyList index)) :: GeographicMapCellPosition.GeographicMapCellPosition))
             surroundingGeographicMapCellPositionList <- (CellPositionsUtil.getAllSurroundingAt this geographicMapInterface layerGeographicMapCellPosition (jget (this).reusableSingleThreadedSurroundingList))
             forM_ [((jio (BasicArrayList.size surroundingGeographicMapCellPositionList)) - 1), ((jio (BasicArrayList.size surroundingGeographicMapCellPositionList)) - 1) + (-1) .. 0] $ \index2 -> javaIteration (pure ()) $ do
-                let geographicMapCellPosition = (javaCast (jio (BasicArrayList.get surroundingGeographicMapCellPositionList index2)) :: GeographicMapCellPosition.GeographicMapCellPosition)
+                geographicMapCellPosition <- jpure ((javaCast (jio (BasicArrayList.get surroundingGeographicMapCellPositionList index2)) :: GeographicMapCellPosition.GeographicMapCellPosition))
                 when ((Prelude.not (jio (BasicArrayList.contains reusableList geographicMapCellPosition))) && (Prelude.not (jio (BasicArrayList.contains occupyList geographicMapCellPosition)))) $ do
                     Control.Monad.void (BasicArrayList.add reusableList geographicMapCellPosition)
-        pure (reusableList)
+        jpure (reusableList)
 
 
 -- throws Exception
@@ -156,14 +167,14 @@ getAllSurroundingAt_impl this geographicMapInterface layerGeographicMapCellPosit
         Control.Monad.void (BasicArrayList.clear reusableSurroundingList)
         geographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface)
         tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
-        row <- newIORef (0 :: Int)
-        column <- newIORef (0 :: Int)
+        row <- newIORef =<< jpure (0 :: Int)
+        column <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. 8 - 1] $ \index -> javaIteration (pure ()) $ do
             jset column (((jio (GeographicMapCellPosition.getColumn layerGeographicMapCellPosition)) + (jindex ((jindex ((jget (this).surroundArray)) (index))) (0))))
             jset row (((jio (GeographicMapCellPosition.getRow layerGeographicMapCellPosition)) + (jindex ((jindex ((jget (this).surroundArray)) (index))) (1))))
             when (jio (AllBinaryTiledLayer.isOnTileLayer tiledLayer (jget column) (jget row))) $ do
                 geographicMapCellPosition <- (BasicGeographicMapCellPositionFactory.getAt geographicMapCellPositionFactory (jget column) (jget row))
                 Control.Monad.void (BasicArrayList.add reusableSurroundingList geographicMapCellPosition)
-        pure (reusableSurroundingList)
+        jpure (reusableSurroundingList)
 
 

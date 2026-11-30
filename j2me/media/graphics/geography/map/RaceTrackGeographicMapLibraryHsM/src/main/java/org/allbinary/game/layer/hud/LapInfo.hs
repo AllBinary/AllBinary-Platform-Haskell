@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LapInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data LapInfo = LapInfo
     { header_ :: JavaHeader
@@ -51,6 +55,13 @@ instance Eq LapInfo where
 instance JavaObjectClass LapInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.hud.LapInfo"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "numberOfLaps" LapInfo a where
+    jfieldOf object = object.numberOfLaps
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalLaps" LapInfo a where
+    jfieldOf object = object.totalLaps
 
 nULL_LAP_INFO :: IORef (LapInfo)
 {-# NOINLINE nULL_LAP_INFO #-}
@@ -72,8 +83,6 @@ newRecord_ = do
 
 initFields_ :: LapInfo -> IO ()
 initFields_ this = do
-    jset this.numberOfLaps (0)
-    jset this.totalLaps (0)
     pure ()
 
 new_1 :: Int -> IO LapInfo
@@ -110,7 +119,7 @@ getCurrentLap_super object_ = (getCurrentLap_impl (javaCast object_ :: LapInfo))
 
 getCurrentLap_impl :: LapInfo -> IO (Int)
 getCurrentLap_impl this = do
-        pure ((jget (this).numberOfLaps))
+        jpure ((jget (this).numberOfLaps))
 
 
 getTotalLaps :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -121,7 +130,7 @@ getTotalLaps_super object_ = (getTotalLaps_impl (javaCast object_ :: LapInfo))
 
 getTotalLaps_impl :: LapInfo -> IO (Int)
 getTotalLaps_impl this = do
-        pure ((jget (this).totalLaps))
+        jpure ((jget (this).totalLaps))
 
 
 isDone :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -134,8 +143,8 @@ isDone_impl :: LapInfo -> IO (Bool)
 isDone_impl this = do
     javaCatchReturn $ do
         when ((jget (this).numberOfLaps) >= (jget (this).totalLaps)) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

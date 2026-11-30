@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmailInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,8 +34,13 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicEmailInfo -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data EmailInfo = EmailInfo
     { header_ :: JavaHeader
@@ -55,6 +62,19 @@ instance Eq EmailInfo where
 instance JavaObjectClass EmailInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.info.EmailInfo"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" EmailInfo a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicEmailInfo.BasicEmailInfo)) => JavaFieldOf.JFieldOf "basicEmailInfo" EmailInfo a where
+    jfieldOf object = object.basicEmailInfo
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "htmlAttachment" EmailInfo a where
+    jfieldOf object = object.htmlAttachment
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "contentBase" EmailInfo a where
+    jfieldOf object = object.contentBase
 
 newRecord_ :: IO EmailInfo
 newRecord_ = do
@@ -75,9 +95,6 @@ newRecord_ = do
 initFields_ :: EmailInfo -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.basicEmailInfo (javaNull)
-    jset this.htmlAttachment ("")
-    jset this.contentBase ("")
     pure ()
 
 new_1 :: BasicEmailInfo.BasicEmailInfo -> IO EmailInfo
@@ -89,7 +106,7 @@ new_1 basicEmailInfo = do
 init_1 :: EmailInfo -> BasicEmailInfo.BasicEmailInfo -> IO ()
 init_1 this basicEmailInfo = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this (jget (commonStrings).cONSTRUCTOR))
         Control.Monad.void (EmailInfo.init this basicEmailInfo javaNull javaNull)
@@ -104,7 +121,7 @@ new_3 basicEmailInfo htmlAttachment contentBase = do
 init_3 :: EmailInfo -> BasicEmailInfo.BasicEmailInfo -> String -> String -> IO ()
 init_3 this basicEmailInfo htmlAttachment contentBase = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).sTART) this (jget (commonStrings).cONSTRUCTOR))
         Control.Monad.void (EmailInfo.init this basicEmailInfo javaNull javaNull)
@@ -133,7 +150,7 @@ getBasicEmailInfo_super object_ = (getBasicEmailInfo_impl (javaCast object_ :: E
 
 getBasicEmailInfo_impl :: EmailInfo -> IO (BasicEmailInfo.BasicEmailInfo)
 getBasicEmailInfo_impl this = do
-        pure ((jget (this).basicEmailInfo))
+        jpure ((jget (this).basicEmailInfo))
 
 
 getHtmlAttachment :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -144,7 +161,7 @@ getHtmlAttachment_super object_ = (getHtmlAttachment_impl (javaCast object_ :: E
 
 getHtmlAttachment_impl :: EmailInfo -> IO (String)
 getHtmlAttachment_impl this = do
-        pure ((jget (this).htmlAttachment))
+        jpure ((jget (this).htmlAttachment))
 
 
 getContentBase :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -155,7 +172,7 @@ getContentBase_super object_ = (getContentBase_impl (javaCast object_ :: EmailIn
 
 getContentBase_impl :: EmailInfo -> IO (String)
 getContentBase_impl this = do
-        pure ((jget (this).contentBase))
+        jpure ((jget (this).contentBase))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -166,6 +183,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: EmailInfo))
 
 toString_impl :: EmailInfo -> IO (String)
 toString_impl this = do
-        pure (("Email Info: \n " ++ (jio (BasicEmailInfo.toString ((jio (EmailInfo.getBasicEmailInfo this)))))))
+        jpure (("Email Info: \n " ++ (jio (BasicEmailInfo.toString ((jio (EmailInfo.getBasicEmailInfo this)))))))
 
 

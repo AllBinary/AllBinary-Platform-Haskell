@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MeteredGameObject where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified MeteredGameObjectInterface
+
+default (Int, Int64, Double)
 
 -- implements MeteredGameObjectInterface
 data MeteredGameObject = MeteredGameObject
@@ -64,6 +68,37 @@ instance Eq MeteredGameObject where
 instance JavaObjectClass MeteredGameObject where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.MeteredGameObject"
+
+instance (a ~ (JavaArray (Double))) => JavaFieldOf.JFieldOf "ratios" MeteredGameObject a where
+    jfieldOf object = object.ratios
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "good" MeteredGameObject a where
+    jfieldOf object = object.good
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "dropping" MeteredGameObject a where
+    jfieldOf object = object.dropping
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "minX" MeteredGameObject a where
+    jfieldOf object = object.minX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxX" MeteredGameObject a where
+    jfieldOf object = object.maxX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" MeteredGameObject a where
+    jfieldOf object = object.y
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "size" MeteredGameObject a where
+    jfieldOf object = object.size
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rATIOS_LABEL" MeteredGameObject a where
+    jfieldOf object = object.rATIOS_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_GOOD_LABEL" MeteredGameObject a where
+    jfieldOf object = object.iS_GOOD_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_DROPPPING_LABEL" MeteredGameObject a where
+    jfieldOf object = object.iS_DROPPPING_LABEL
 
 newRecord_ :: IO MeteredGameObject
 newRecord_ = do
@@ -100,13 +135,8 @@ newRecord_ = do
 
 initFields_ :: MeteredGameObject -> IO ()
 initFields_ this = do
-    jset this.ratios (javaNull)
     jset this.good (False)
     jset this.dropping (False)
-    jset this.minX (javaNull)
-    jset this.maxX (javaNull)
-    jset this.y (javaNull)
-    jset this.size (javaNull)
     jset this.rATIOS_LABEL ("Ratios: ")
     jset this.iS_GOOD_LABEL ("isGood: ")
     jset this.iS_DROPPPING_LABEL ("isDropping: ")
@@ -129,11 +159,11 @@ init_4 this bufferedImage minX maxX y = do
         forM_ [0 .. (jlength bufferedImage) - 1] $ \index -> javaIteration (pure ()) $ do
             nominator <- (GraphicsAnalysisUtil.getNominator (jindex bufferedImage (index)) (jio (MeteredGameObject.getMinX this)) (jio (MeteredGameObject.getMaxX this)) (jio (MeteredGameObject.getY this)))
             jsetIndex ((jio (MeteredGameObject.getRatios this))) (index) ((nominator / (jio (MeteredGameObject.getSize this))))
-        if ((jio (doubleValue ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1)))))) > (Prelude.realToFrac (0.93 :: Float))) then do
+        if ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1))) > (Prelude.realToFrac (0.93 :: Float))) then do
             Control.Monad.void (MeteredGameObject.setGood this True)
         else do
             Control.Monad.void (MeteredGameObject.setGood this False)
-        if ((jio (doubleValue ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1)))))) < (jio (doubleValue ((jindex ((jio (MeteredGameObject.getRatios this))) (0)))))) then do
+        if ((jindex ((jio (MeteredGameObject.getRatios this))) (((jlength bufferedImage) - 1))) < (jindex ((jio (MeteredGameObject.getRatios this))) (0))) then do
             Control.Monad.void (MeteredGameObject.setDropping this True)
         else do
             Control.Monad.void (MeteredGameObject.setDropping this False)
@@ -148,7 +178,7 @@ isGood_super object_ = (isGood_impl (javaCast object_ :: MeteredGameObject))
 
 isGood_impl :: MeteredGameObject -> IO (Bool)
 isGood_impl this = do
-        pure ((jget (this).good))
+        jpure ((jget (this).good))
 
 
 setGood :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -171,7 +201,7 @@ isDropping_super object_ = (isDropping_impl (javaCast object_ :: MeteredGameObje
 
 isDropping_impl :: MeteredGameObject -> IO (Bool)
 isDropping_impl this = do
-        pure ((jget (this).dropping))
+        jpure ((jget (this).dropping))
 
 
 setDropping :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -194,7 +224,7 @@ getRatios_super object_ = (getRatios_impl (javaCast object_ :: MeteredGameObject
 
 getRatios_impl :: MeteredGameObject -> IO (JavaArray (Double))
 getRatios_impl this = do
-        pure ((jget (this).ratios))
+        jpure ((jget (this).ratios))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -210,7 +240,7 @@ toString_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).rATIOS_LABEL))
         forM_ [0 .. (jlength (jio (MeteredGameObject.getRatios this))) - 1] $ \index -> javaIteration (pure ()) $ do
-            Control.Monad.void (StringMaker.append stringBuffer (jio (toString ((jindex ((jio (MeteredGameObject.getRatios this))) (index))))))
+            Control.Monad.void (StringMaker.append stringBuffer (javaToString (jindex ((jio (MeteredGameObject.getRatios this))) (index))))
             when (index < ((jlength (jio (MeteredGameObject.getRatios this))) - 1)) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).cOMMA_SEP))
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
@@ -242,7 +272,7 @@ getMinX_super object_ = (getMinX_impl (javaCast object_ :: MeteredGameObject))
 
 getMinX_impl :: MeteredGameObject -> IO (Int)
 getMinX_impl this = do
-        pure ((jget (this).minX))
+        jpure ((jget (this).minX))
 
 
 setMinX :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -265,7 +295,7 @@ getMaxX_super object_ = (getMaxX_impl (javaCast object_ :: MeteredGameObject))
 
 getMaxX_impl :: MeteredGameObject -> IO (Int)
 getMaxX_impl this = do
-        pure ((jget (this).maxX))
+        jpure ((jget (this).maxX))
 
 
 setMaxX :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -288,7 +318,7 @@ getY_super object_ = (getY_impl (javaCast object_ :: MeteredGameObject))
 
 getY_impl :: MeteredGameObject -> IO (Int)
 getY_impl this = do
-        pure ((jget (this).y))
+        jpure ((jget (this).y))
 
 
 setY :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -311,7 +341,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: MeteredGameObject))
 
 getSize_impl :: MeteredGameObject -> IO (Int)
 getSize_impl this = do
-        pure ((jget (this).size))
+        jpure ((jget (this).size))
 
 
 setSize :: (JavaObjectClass this_) => this_ -> Int -> IO (())

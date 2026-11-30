@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OSGIServiceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified ServiceReference -- org.osgi.framework.ServiceReference
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified OSGIServiceInterface -- org.allbinary.osgi.OSGIServiceInterface
 
+default (Int, Int64, Double)
+
 data OSGIServiceUtil = OSGIServiceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -56,6 +60,10 @@ instance Eq OSGIServiceUtil where
 instance JavaObjectClass OSGIServiceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.osgi.service.OSGIServiceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OSGIServiceUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: OSGIServiceUtil
 {-# NOINLINE instance_ #-}
@@ -84,7 +92,7 @@ initFields_ this = do
 
 getInstance :: IO (OSGIServiceUtil)
 getInstance = do
-        pure (OSGIServiceUtil.instance_)
+        jpure (OSGIServiceUtil.instance_)
 
 new_ :: IO OSGIServiceUtil
 new_ = do
@@ -110,15 +118,15 @@ getServicesObjectVector_impl :: OSGIServiceUtil -> BundleContext.BundleContext -
 getServicesObjectVector_impl this bundleContext serviceReferences = do
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         when (serviceReferences /= javaNull) $ do
-            let size = (jlength serviceReferences)
+            size <- jpure ((jlength serviceReferences))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Service References: " ++ javaToString size) this "getServicesObjectVector")
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let serviceReference = (jindex serviceReferences (index))
+                serviceReference <- jpure ((jindex serviceReferences (index)))
                 when (serviceReference /= javaNull) $ do
-                    let osgiServiceInterface = (javaCast (jio (BundleContext.getService bundleContext serviceReference)) :: OSGIServiceInterface.OSGIServiceInterface)
+                    osgiServiceInterface <- jpure ((javaCast (jio (BundleContext.getService bundleContext serviceReference)) :: OSGIServiceInterface.OSGIServiceInterface))
                     when (osgiServiceInterface == javaNull) $ do
                         javaThrow ((JavaException "Exception" "No Service For Reference"))
                     Control.Monad.void (BasicArrayList.add vector osgiServiceInterface)
-        pure (vector)
+        jpure (vector)
 
 

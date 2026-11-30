@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module GameCommandCanvas (module GameCommandCanvas, module MyCanvas) where
 
-import MyCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, onEvent, onEvent_super, onEvent_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, initCommands, initCommands_super, initCommands_impl, initMenu, initMenu_super, initMenu_impl, createForm, createForm_super, createForm_impl, createRectangle, createRectangle_super, createRectangle_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, getSourceId, getSourceId_super, getSourceId_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, keyRepeatedByDevice, keyRepeatedByDevice_super, keyRepeatedByDevice_impl, addGameKeyEvent, addGameKeyEvent_super, addGameKeyEvent_impl, removeGameKeyEvent, removeGameKeyEvent_super, removeGameKeyEvent_impl, paint, paint_super, paint_impl, setMenuInputProcessor, setMenuInputProcessor_super, setMenuInputProcessor_impl, getMenuInputProcessor, getMenuInputProcessor_super, getMenuInputProcessor_impl, repaintProcessor, gameInputStrings, id, foregroundBasicColor, backgroundBasicColor, inputToGameKeyMapping, gameKeyFactory, gameKeyEventFactory, downGameKeyEventHandler, upGameKeyEventHandler, repaintBehavior, updateMyFontProcessor, myFontProcessor, foregroundColor, backgroundColor, menuInputProcessor, menuPaintable, menuForm, isSingleKeyRepeatableProcessing, fontHeight)
+import MyCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, onEvent, onEvent_super, onEvent_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, initCommands, initCommands_super, initCommands_impl, initMenu, initMenu_super, initMenu_impl, createForm, createForm_super, createForm_impl, createRectangle, createRectangle_super, createRectangle_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, getSourceId, getSourceId_super, getSourceId_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, keyRepeatedByDevice, keyRepeatedByDevice_super, keyRepeatedByDevice_impl, addGameKeyEvent, addGameKeyEvent_super, addGameKeyEvent_impl, removeGameKeyEvent, removeGameKeyEvent_super, removeGameKeyEvent_impl, paint, paint_super, paint_impl, setMenuInputProcessor, setMenuInputProcessor_super, setMenuInputProcessor_impl, getMenuInputProcessor, getMenuInputProcessor_super, getMenuInputProcessor_impl, repaintProcessor, gameInputStrings, id, foregroundBasicColor, backgroundBasicColor, inputToGameKeyMapping, gameKeyFactory, gameKeyEventFactory, downGameKeyEventHandler, upGameKeyEventHandler, repaintBehavior, updateMyFontProcessor, myFontProcessor, foregroundColor, backgroundColor, menuInputProcessor, menuPaintable, menuForm, isSingleKeyRepeatableProcessing, fontHeight)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,11 @@ import qualified CommonStrings -- same package or java.lang
 import qualified PersistentInputMapping -- same package or java.lang
 import qualified DownGameKeyEventHandlerBase -- same package or java.lang
 import qualified UpGameKeyEventHandlerBase -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -93,6 +100,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified MenuListener
 
+default (Int, Int64, Double)
+
 -- implements MenuListener
 -- implements DisplayChangeEventListener
 -- implements UpdateMyFontInterface
@@ -132,6 +141,67 @@ instance Eq GameCommandCanvas where
 instance JavaObjectClass GameCommandCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.GameCommandCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MyCanvas.MyCanvas) a => JavaFieldOf.JFieldOf n GameCommandCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "repaintProcessor" GameCommandCanvas a where
+    jfieldOf object = object.repaintProcessor
+
+instance (a ~ (GameInputStrings.GameInputStrings)) => JavaFieldOf.JFieldOf "gameInputStrings" GameCommandCanvas a where
+    jfieldOf object = object.gameInputStrings
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "foregroundBasicColor" GameCommandCanvas a where
+    jfieldOf object = object.foregroundBasicColor
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "backgroundBasicColor" GameCommandCanvas a where
+    jfieldOf object = object.backgroundBasicColor
+
+instance (a ~ (InputToGameKeyMapping.InputToGameKeyMapping)) => JavaFieldOf.JFieldOf "inputToGameKeyMapping" GameCommandCanvas a where
+    jfieldOf object = object.inputToGameKeyMapping
+
+instance (a ~ (GameKeyFactory.GameKeyFactory)) => JavaFieldOf.JFieldOf "gameKeyFactory" GameCommandCanvas a where
+    jfieldOf object = object.gameKeyFactory
+
+instance (a ~ (GameKeyEventFactory.GameKeyEventFactory)) => JavaFieldOf.JFieldOf "gameKeyEventFactory" GameCommandCanvas a where
+    jfieldOf object = object.gameKeyEventFactory
+
+instance (a ~ (DownGameKeyEventHandler.DownGameKeyEventHandler)) => JavaFieldOf.JFieldOf "downGameKeyEventHandler" GameCommandCanvas a where
+    jfieldOf object = object.downGameKeyEventHandler
+
+instance (a ~ (UpGameKeyEventHandler.UpGameKeyEventHandler)) => JavaFieldOf.JFieldOf "upGameKeyEventHandler" GameCommandCanvas a where
+    jfieldOf object = object.upGameKeyEventHandler
+
+instance (a ~ (RepaintBehavior.RepaintBehavior)) => JavaFieldOf.JFieldOf "repaintBehavior" GameCommandCanvas a where
+    jfieldOf object = object.repaintBehavior
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" GameCommandCanvas a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" GameCommandCanvas a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "foregroundColor" GameCommandCanvas a where
+    jfieldOf object = object.foregroundColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "backgroundColor" GameCommandCanvas a where
+    jfieldOf object = object.backgroundColor
+
+instance (a ~ (BasicMenuInputProcessor.BasicMenuInputProcessor)) => JavaFieldOf.JFieldOf "menuInputProcessor" GameCommandCanvas a where
+    jfieldOf object = object.menuInputProcessor
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "menuPaintable" GameCommandCanvas a where
+    jfieldOf object = object.menuPaintable
+
+instance (a ~ (PaintableForm.PaintableForm)) => JavaFieldOf.JFieldOf "menuForm" GameCommandCanvas a where
+    jfieldOf object = object.menuForm
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSingleKeyRepeatableProcessing" GameCommandCanvas a where
+    jfieldOf object = object.isSingleKeyRepeatableProcessing
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeight" GameCommandCanvas a where
+    jfieldOf object = object.fontHeight
 
 id :: Int
 id = 0
@@ -192,18 +262,13 @@ initFields_ :: GameCommandCanvas -> IO ()
 initFields_ this = do
     jset this.repaintProcessor =<< (ScreenRepaintProcessorFactory.create ((jio (ScreenRepaintProcessorFactory.getInstance))) (javaCast this))
     jset this.gameInputStrings =<< (GameInputStrings.getInstance)
-    jset this.foregroundBasicColor (javaNull)
-    jset this.backgroundBasicColor (javaNull)
     jset this.inputToGameKeyMapping =<< (PersistentInputMapping.getInputMapping ((jio (PlatformInputMappingFactory.getPersistentInputMappingInstance ((jio (PlatformInputMappingFactory.getInstance)))))))
     jset this.gameKeyFactory =<< (GameKeyFactory.getInstance)
     jset this.gameKeyEventFactory =<< (GameKeyEventFactory.getInstance)
     jset this.downGameKeyEventHandler =<< (DownGameKeyEventHandler.getInstance)
     jset this.upGameKeyEventHandler =<< (UpGameKeyEventHandler.getInstance)
-    jset this.repaintBehavior (javaNull)
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
-    jset this.foregroundColor (0)
-    jset this.backgroundColor (0)
     jset this.menuInputProcessor =<< (fmap (\value_ -> javaCast value_ :: BasicMenuInputProcessor.BasicMenuInputProcessor) (NoMenuInputProcessor.getInstance))
     jset this.menuPaintable =<< (NullPaintable.getInstance)
     jset this.menuForm =<< (PaintableForm.getNullPaintableForm)
@@ -232,7 +297,7 @@ init_4 this cmdListener name backgroundBasicColor foregroundBasicColor = do
         jset (this).backgroundColor (assignedValue)
         Control.Monad.void (GameCommandCanvas.initCommands this cmdListener)
         when ((jtoObject cmdListener) /= (jtoObject NullCommandListener.nULL_COMMAND_LISTENER)) $ do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 javaThrow ((JavaException "RuntimeException" ""))
                 ) $ do
                 Control.Monad.void (GameCommandCanvas.initMenu this)
@@ -248,11 +313,11 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 
 updateMeasurement_impl :: GameCommandCanvas -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.canvasStrings)).oN_DISPLAY_CHANGE_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).oN_DISPLAY_CHANGE_EVENT) e)
             ) $ do
             font <- (Graphics.getFont graphics)
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.commonStrings)).sTART)))) (jget ((jget (this).base.canvasStrings)).fD_WIDTH)))) (jio (MyFontProcessor.defaultCharWidth font))))) (jget ((jget (this).base.canvasStrings)).fD_HEIGHT)))) (jio (Font.getHeight font))))))) this (jget ((jget (this).base.canvasStrings)).uPDATE_MEASUREMENT))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART)))) (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).fD_WIDTH)))) (jio (MyFontProcessor.defaultCharWidth font))))) (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).fD_HEIGHT)))) (jio (Font.getHeight font))))))) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).uPDATE_MEASUREMENT))
             assignedValue <- (Font.getHeight font)
             jset (this).fontHeight (assignedValue)
             rectangle <- (GameCommandCanvas.createRectangle this (jio (PaintableForm.size ((jget (this).menuForm)))))
@@ -283,7 +348,7 @@ onDisplayChangeEvent_super object_ a1 = (onDisplayChangeEvent_impl (javaCast obj
 
 onDisplayChangeEvent_impl :: GameCommandCanvas -> DisplayChangeEvent.DisplayChangeEvent -> IO (())
 onDisplayChangeEvent_impl this displayChangeEvent = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.commonStrings)).sTART)))) (jio (DisplayInfoSingleton.toString ((jio (DisplayInfoSingleton.getInstance)))))))))) this (jget ((jget (this).base.canvasStrings)).oN_DISPLAY_CHANGE_EVENT))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART)))) (jio (DisplayInfoSingleton.toString ((jio (DisplayInfoSingleton.getInstance)))))))))) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).oN_DISPLAY_CHANGE_EVENT))
         jset (this).myFontProcessor ((jget (this).updateMyFontProcessor))
         pure ()
 
@@ -343,11 +408,11 @@ createRectangle_super object_ a1 = (createRectangle_impl (javaCast object_ :: Ga
 
 createRectangle_impl :: GameCommandCanvas -> Int -> IO (Rectangle.Rectangle)
 createRectangle_impl this size = do
-        let height = (size * (jget (this).fontHeight))
-        let startY = (((((jio (DisplayInfoSingleton.getLastHeight ((jget (this).base.displayInfo)))) * 2) `quot` 3)) - height)
+        height <- jpure ((size * (jget (this).fontHeight)))
+        startY <- jpure ((((((jio (DisplayInfoSingleton.getLastHeight ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))) * 2) `quot` 3)) - height))
         pointFactory <- (PointFactory.getInstance)
-        rectangle <- (Rectangle.new_3 (jio (PointFactory.createXY pointFactory 30 startY)) ((jio (DisplayInfoSingleton.getLastWidth ((jget (this).base.displayInfo)))) - 30) startY)
-        pure (rectangle)
+        rectangle <- (Rectangle.new_3 (jio (PointFactory.createXY pointFactory 30 startY)) ((jio (DisplayInfoSingleton.getLastWidth ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this)))))) - 30) startY)
+        jpure (rectangle)
 
 
 open :: (JavaObjectClass this_) => this_ -> IO (())
@@ -358,7 +423,7 @@ open_super object_ = (open_impl (javaCast object_ :: GameCommandCanvas))
 
 open_impl :: GameCommandCanvas -> IO (())
 open_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this "open")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "open")
         Control.Monad.void (BasicMotionGesturesHandler.addListenerInterface ((jio (BasicMotionGesturesHandler.getInstance))) (javaCast (jio (GameCommandCanvas.getMenuInputProcessor this))))
         Control.Monad.void (GameKeyEventHandler.addListener ((jio (GameKeyEventHandler.getInstance))) (javaCast (jio (GameCommandCanvas.getMenuInputProcessor this))))
         Control.Monad.void (DisplayChangeEventHandler.addListenerInterface ((jio (DisplayChangeEventHandler.getInstance))) (javaCast this))
@@ -374,7 +439,7 @@ close_super object_ = (close_impl (javaCast object_ :: GameCommandCanvas))
 
 close_impl :: GameCommandCanvas -> IO (())
 close_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget ((jget (this).base.commonStrings)).cLOSE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cLOSE))
         Control.Monad.void (BasicMotionGesturesHandler.removeListener ((jio (BasicMotionGesturesHandler.getInstance))) (javaCast (jio (GameCommandCanvas.getMenuInputProcessor this))))
         Control.Monad.void (GameKeyEventHandler.removeListener ((jio (GameKeyEventHandler.getInstance))) (javaCast (jio (GameCommandCanvas.getMenuInputProcessor this))))
         Control.Monad.void (DisplayChangeEventHandler.removeListener ((jio (DisplayChangeEventHandler.getInstance))) (javaCast this))
@@ -402,7 +467,7 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: GameCommandCa
 
 getSourceId_impl :: GameCommandCanvas -> IO (Int)
 getSourceId_impl this = do
-        pure (GameCommandCanvas.id)
+        jpure (GameCommandCanvas.id)
 
 
 keyPressed :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -449,7 +514,7 @@ keyPressedByDevice_super object_ a1 a2 = (keyPressedByDevice_impl (javaCast obje
 
 keyPressedByDevice_impl :: GameCommandCanvas -> Int -> Int -> IO (())
 keyPressedByDevice_impl this keyCode deviceId = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).kEY_PRESSED))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).kEY_PRESSED))
         Control.Monad.void (GameCommandCanvas.addGameKeyEvent this keyCode 0 False)
         pure ()
 
@@ -487,8 +552,8 @@ addGameKeyEvent_super object_ a1 a2 a3 = (addGameKeyEvent_impl (javaCast object_
 
 addGameKeyEvent_impl :: GameCommandCanvas -> Int -> Int -> Bool -> IO (())
 addGameKeyEvent_impl this keyCode deviceId repeated = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) "Key Event Error" this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Key Event Error" this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT) e)
             ) $ do
             gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).inputToGameKeyMapping)) (javaCast this) keyCode)
             if (gameKey /= (jget ((jget (this).gameKeyFactory)).nONE)) then do
@@ -496,7 +561,7 @@ addGameKeyEvent_impl this keyCode deviceId repeated = do
                 Control.Monad.void (DownGameKeyEventHandler.fireEvent ((jget (this).downGameKeyEventHandler)) (javaCast gameKeyEvent))
                 Control.Monad.void (DownGameKeyEventHandlerBase.fireEvent ((jio (DownGameKeyEventHandler.getInstanceForDevice ((jget (this).downGameKeyEventHandler)) deviceId))) (javaCast gameKeyEvent))
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT))
         pure ()
 
 
@@ -508,8 +573,8 @@ removeGameKeyEvent_super object_ a1 a2 a3 = (removeGameKeyEvent_impl (javaCast o
 
 removeGameKeyEvent_impl :: GameCommandCanvas -> Int -> Int -> Bool -> IO (())
 removeGameKeyEvent_impl this keyCode deviceId repeated = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) "Key Event Error" this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Key Event Error" this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT) e)
             ) $ do
             gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).inputToGameKeyMapping)) (javaCast this) keyCode)
             if (gameKey /= (jget ((jget (this).gameKeyFactory)).nONE)) then do
@@ -517,7 +582,7 @@ removeGameKeyEvent_impl this keyCode deviceId repeated = do
                 Control.Monad.void (UpGameKeyEventHandler.fireEvent ((jget (this).upGameKeyEventHandler)) (javaCast gameKeyEvent))
                 Control.Monad.void (UpGameKeyEventHandlerBase.fireEvent ((jio (UpGameKeyEventHandler.getInstanceForDevice ((jget (this).upGameKeyEventHandler)) deviceId))) (javaCast gameKeyEvent))
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT))
         pure ()
 
 
@@ -555,6 +620,6 @@ getMenuInputProcessor_super object_ = (getMenuInputProcessor_impl (javaCast obje
 
 getMenuInputProcessor_impl :: GameCommandCanvas -> IO (BasicMenuInputProcessor.BasicMenuInputProcessor)
 getMenuInputProcessor_impl this = do
-        pure ((jget (this).menuInputProcessor))
+        jpure ((jget (this).menuInputProcessor))
 
 

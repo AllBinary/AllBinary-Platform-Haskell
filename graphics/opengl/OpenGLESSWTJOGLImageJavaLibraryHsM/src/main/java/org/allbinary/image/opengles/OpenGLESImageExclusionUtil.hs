@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLESImageExclusionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data OpenGLESImageExclusionUtil = OpenGLESImageExclusionUtil
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq OpenGLESImageExclusionUtil where
 instance JavaObjectClass OpenGLESImageExclusionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImageExclusionUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXCLUSION" OpenGLESImageExclusionUtil a where
+    jfieldOf object = object.eXCLUSION
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" OpenGLESImageExclusionUtil a where
+    jfieldOf object = object.list
 
 instance_ :: OpenGLESImageExclusionUtil
 {-# NOINLINE instance_ #-}
@@ -83,7 +94,7 @@ initFields_ this = do
 
 getInstance :: IO (OpenGLESImageExclusionUtil)
 getInstance = do
-        pure (OpenGLESImageExclusionUtil.instance_)
+        jpure (OpenGLESImageExclusionUtil.instance_)
 
 new_ :: IO OpenGLESImageExclusionUtil
 new_ = do
@@ -108,19 +119,19 @@ isCustomScaling_impl :: OpenGLESImageExclusionUtil -> Image.Image -> IO (Bool)
 isCustomScaling_impl this image = do
     javaCatchReturn $ do
         imageName <- (Image.getName image)
-        isNormalScaling <- newIORef ((((jio (BasicArrayList.size ((jget (this).list)))) == 0) || (Data.List.isPrefixOf (jget (this).eXCLUSION) imageName)) :: Bool)
+        isNormalScaling <- newIORef =<< jpure ((((jio (BasicArrayList.size ((jget (this).list)))) == 0) || (Data.List.isPrefixOf (jget (this).eXCLUSION) imageName)) :: Bool)
         if (jget isNormalScaling) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
             size <- (BasicArrayList.size ((jget (this).list)))
-            name <- newIORef ("")
+            name <- newIORef =<< jpure ("")
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset name ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: String))
                 when (Data.List.isPrefixOf (jget name) imageName) $ do
                     jset isNormalScaling (True)
         if (jget isNormalScaling) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 

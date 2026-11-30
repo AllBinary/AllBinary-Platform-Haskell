@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullRTSGameLayerPositionFinder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified DropCellPositionHistory -- org.allbinary.media.graphics.geography.map.drop.DropCellPositionHistory
 
+default (Int, Int64, Double)
+
 -- implements LayerPositionFinderInterface
 data NullRTSGameLayerPositionFinder = NullRTSGameLayerPositionFinder
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq NullRTSGameLayerPositionFinder where
 instance JavaObjectClass NullRTSGameLayerPositionFinder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.NullRTSGameLayerPositionFinder"
 
 instance_ :: NullRTSGameLayerPositionFinder
 {-# NOINLINE instance_ #-}
@@ -80,7 +85,7 @@ initFields_ this = do
 
 getInstance :: IO (NullRTSGameLayerPositionFinder)
 getInstance = do
-        pure (NullRTSGameLayerPositionFinder.instance_)
+        jpure (NullRTSGameLayerPositionFinder.instance_)
 
 new_ :: IO NullRTSGameLayerPositionFinder
 new_ = do
@@ -104,6 +109,6 @@ getLayerInterface_super object_ a1 = (getLayerInterface_impl (javaCast object_ :
 getLayerInterface_impl :: NullRTSGameLayerPositionFinder -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (AllBinaryLayer.AllBinaryLayer)
 getLayerInterface_impl this geographicMapCellPosition = do
         layerInterface <- (DropCellPositionHistory.getLayerInterface ((jio (DropCellPositionHistory.getInstance))) (javaCast geographicMapCellPosition))
-        pure (layerInterface)
+        jpure (layerInterface)
 
 

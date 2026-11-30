@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CustomLoaderHelperFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified LicensingException -- org.allbinary.logic.system.security.licen
 import qualified ServiceClientInformationInterfaceFactory -- org.allbinary.logic.system.security.licensing.ServiceClientInformationInterfaceFactory
 import qualified TagHelperFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements TagHelperFactoryInterface
 data CustomLoaderHelperFactory = CustomLoaderHelperFactory
     { header_ :: JavaHeader
@@ -57,6 +61,7 @@ instance Eq CustomLoaderHelperFactory where
 instance JavaObjectClass CustomLoaderHelperFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.CustomLoaderHelperFactory"
 
 cLASSNAME :: String
 cLASSNAME = "admin.taghelpers.CustomLoaderHelper"
@@ -76,8 +81,8 @@ newRecord_ = do
     let this = CustomLoaderHelperFactory header_
     jregisterLevel header_ this
     TagHelperFactoryInterface.registerInterface_ header_
-    jregisterMethod header_ "getInstance" (\() -> getInstance_impl this)
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance" (\() -> getInstance_j2_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: CustomLoaderHelperFactory -> IO ()
@@ -98,27 +103,35 @@ init_ this = do
 
 
 -- throws LicensingException
-getInstance :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
-getInstance object_ a1 a2 = jmethod object_ "getInstance" (\() -> (getInstance_impl (javaCast object_ :: CustomLoaderHelperFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance" (\() -> (getInstance_j2_impl (javaCast object_ :: CustomLoaderHelperFactory))) () a1 a2
 
-getInstance_super :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
-getInstance_super object_ a1 a2 = (getInstance_impl (javaCast object_ :: CustomLoaderHelperFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: CustomLoaderHelperFactory)) a1 a2
 
-getInstance_impl :: CustomLoaderHelperFactory -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
-getInstance_impl this hashMap pageContext = do
+getInstance_j2_impl :: CustomLoaderHelperFactory -> HashMap.HashMap -> PageContext.PageContext -> IO (Any.Any)
+getInstance_j2_impl this hashMap pageContext = do
         abeClientInformation <- (ServiceClientInformationInterfaceFactory.getInstance)
-        (fmap jtoObject (HelperFactory.getInstance abeClientInformation fACTORYNAME cLASSNAME hashMap pageContext))
+        (fmap jtoObject (HelperFactory.getInstance_j5 abeClientInformation fACTORYNAME cLASSNAME hashMap pageContext))
 
 
 -- throws LicensingException
-getInstance_1 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: CustomLoaderHelperFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: CustomLoaderHelperFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: CustomLoaderHelperFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: CustomLoaderHelperFactory)) a1
 
-getInstance_1_impl :: CustomLoaderHelperFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
-getInstance_1_impl this abeClientInformation = do
-        (fmap jtoObject (HelperFactory.getInstance_3 abeClientInformation fACTORYNAME (CustomLoaderHelperFactory.cLASSNAME)))
+getInstance_j1_impl :: CustomLoaderHelperFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (Any.Any)
+getInstance_j1_impl this abeClientInformation = do
+        (fmap jtoObject (HelperFactory.getInstance_j3 abeClientInformation fACTORYNAME (CustomLoaderHelperFactory.cLASSNAME)))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_CustomLoaderHelperFactory_getInstance f_ where
+    getInstance :: f_
+instance (JavaObjectClass this_, a1 ~ (HashMap.HashMap), a2 ~ (PageContext.PageContext), r_ ~ (Any.Any)) => JArity_CustomLoaderHelperFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), r_ ~ (Any.Any)) => JArity_CustomLoaderHelperFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

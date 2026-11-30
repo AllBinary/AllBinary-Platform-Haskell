@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontOrdersHistoryStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified OrderHistoryEntityInterface -- org.allbinary.data.tables.user.c
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StoreFrontOrdersHistoryStatisticsInterface
 
+default (Int, Int64, Double)
+
 -- implements StoreFrontOrdersHistoryStatisticsInterface
 data StoreFrontOrdersHistoryStatistics = StoreFrontOrdersHistoryStatistics
     { header_ :: JavaHeader
@@ -66,6 +70,22 @@ instance Eq StoreFrontOrdersHistoryStatistics where
 instance JavaObjectClass StoreFrontOrdersHistoryStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.orders.history.StoreFrontOrdersHistoryStatistics"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "numberOfOrdersLong" StoreFrontOrdersHistoryStatistics a where
+    jfieldOf object = object.numberOfOrdersLong
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "subTotalMoney" StoreFrontOrdersHistoryStatistics a where
+    jfieldOf object = object.subTotalMoney
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "shippingCostMoney" StoreFrontOrdersHistoryStatistics a where
+    jfieldOf object = object.shippingCostMoney
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "taxesMoney" StoreFrontOrdersHistoryStatistics a where
+    jfieldOf object = object.taxesMoney
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "totalMoney" StoreFrontOrdersHistoryStatistics a where
+    jfieldOf object = object.totalMoney
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -96,11 +116,6 @@ newRecord_ = do
 
 initFields_ :: StoreFrontOrdersHistoryStatistics -> IO ()
 initFields_ this = do
-    jset this.numberOfOrdersLong (javaNull)
-    jset this.subTotalMoney (javaNull)
-    jset this.shippingCostMoney (javaNull)
-    jset this.taxesMoney (javaNull)
-    jset this.totalMoney (javaNull)
     pure ()
 
 new_1 :: StoreFrontInterface.StoreFrontInterface -> IO StoreFrontOrdersHistoryStatistics
@@ -122,8 +137,8 @@ init_1 this storeFrontInterface = do
         jset (this).totalMoney (assignedValue)
         orderHistoryEntityInterface <- (fmap (\value_ -> javaCast value_ :: OrderHistoryEntityInterface.OrderHistoryEntityInterface) (OrderHistoryEntityFactory.getInstance))
         orderHistoryInterfaceVector <- (OrderHistoryEntityInterface.getStoreOrders orderHistoryEntityInterface storeFrontInterface)
-        numberOfOrders <- newIORef (0 :: Int64)
-        orderHistoryInterface <- newIORef (javaNull)
+        numberOfOrders <- newIORef =<< jpure (0 :: Int64)
+        orderHistoryInterface <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size orderHistoryInterfaceVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset orderHistoryInterface ((javaCast (jio (BasicArrayList.get orderHistoryInterfaceVector index)) :: OrderHistoryInterface.OrderHistoryInterface))
@@ -144,7 +159,7 @@ getNumberOfOrders_super object_ = (getNumberOfOrders_impl (javaCast object_ :: S
 
 getNumberOfOrders_impl :: StoreFrontOrdersHistoryStatistics -> IO (Int64)
 getNumberOfOrders_impl this = do
-        pure ((jget (this).numberOfOrdersLong))
+        jpure ((jget (this).numberOfOrdersLong))
 
 
 getSubTotal :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -155,7 +170,7 @@ getSubTotal_super object_ = (getSubTotal_impl (javaCast object_ :: StoreFrontOrd
 
 getSubTotal_impl :: StoreFrontOrdersHistoryStatistics -> IO (Money.Money)
 getSubTotal_impl this = do
-        pure ((jget (this).subTotalMoney))
+        jpure ((jget (this).subTotalMoney))
 
 
 getShippingCost :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -166,7 +181,7 @@ getShippingCost_super object_ = (getShippingCost_impl (javaCast object_ :: Store
 
 getShippingCost_impl :: StoreFrontOrdersHistoryStatistics -> IO (Money.Money)
 getShippingCost_impl this = do
-        pure ((jget (this).shippingCostMoney))
+        jpure ((jget (this).shippingCostMoney))
 
 
 getTaxes :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -177,7 +192,7 @@ getTaxes_super object_ = (getTaxes_impl (javaCast object_ :: StoreFrontOrdersHis
 
 getTaxes_impl :: StoreFrontOrdersHistoryStatistics -> IO (Money.Money)
 getTaxes_impl this = do
-        pure ((jget (this).taxesMoney))
+        jpure ((jget (this).taxesMoney))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -188,7 +203,7 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: StoreFrontOrdersHis
 
 getTotal_impl :: StoreFrontOrdersHistoryStatistics -> IO (Money.Money)
 getTotal_impl this = do
-        pure ((jget (this).totalMoney))
+        jpure ((jget (this).totalMoney))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -206,7 +221,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget (storeFrontOrdersHistoryStatisticsData).sHIPPINGCOST) (jio (Money.toString ((jio (StoreFrontOrdersHistoryStatistics.getShippingCost this))))))
         Control.Monad.void (HashMap.put hashMap (jget (storeFrontOrdersHistoryStatisticsData).tAXES) (jio (Money.toString ((jio (StoreFrontOrdersHistoryStatistics.getTaxes this))))))
         Control.Monad.void (HashMap.put hashMap (jget (storeFrontOrdersHistoryStatisticsData).tOTAL) (jio (Money.toString ((jio (StoreFrontOrdersHistoryStatistics.getTotal this))))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -217,7 +232,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: StoreFrontOrdersHis
 
 toVector_impl :: StoreFrontOrdersHistoryStatistics -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -228,6 +243,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: StoreFrontOrdersHistory
 
 getKey_impl :: StoreFrontOrdersHistoryStatistics -> IO (Any.Any)
 getKey_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 

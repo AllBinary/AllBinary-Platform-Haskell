@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NullAIFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified GameInput -- org.allbinary.game.input.GameInput
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements ArtificialIntelligenceInterfaceFactoryInterface
 data NullAIFactory = NullAIFactory
     { header_ :: JavaHeader
@@ -56,6 +60,7 @@ instance Eq NullAIFactory where
 instance JavaObjectClass NullAIFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.NullAIFactory"
 
 nULL_AI :: IORef (NullAI.NullAI)
 {-# NOINLINE nULL_AI #-}
@@ -73,7 +78,7 @@ newRecord_ = do
     let this = NullAIFactory header_
     jregisterLevel header_ this
     ArtificialIntelligenceInterfaceFactoryInterface.registerInterface_ header_
-    jregisterMethod header_ "getInstance" (\() -> getInstance_impl this)
+    jregisterMethod header_ "getInstance" (\() -> getInstance_j3_impl this)
     pure this
 
 initFields_ :: NullAIFactory -> IO ()
@@ -91,19 +96,27 @@ init_ this = do
     initFields_ this
 
 
-getInstance :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
-getInstance object_ a1 a2 a3 = jmethod object_ "getInstance" (\() -> (getInstance_impl (javaCast object_ :: NullAIFactory))) () a1 a2 a3
+getInstance_j3 :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
+getInstance_j3 object_ a1 a2 a3 = jmethod object_ "getInstance" (\() -> (getInstance_j3_impl (javaCast object_ :: NullAIFactory))) () a1 a2 a3
 
-getInstance_super :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
-getInstance_super object_ a1 a2 a3 = (getInstance_impl (javaCast object_ :: NullAIFactory)) a1 a2 a3
+getInstance_j3_super :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
+getInstance_j3_super object_ a1 a2 a3 = (getInstance_j3_impl (javaCast object_ :: NullAIFactory)) a1 a2 a3
 
-getInstance_impl :: NullAIFactory -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
-getInstance_impl this hashtable ownerLayerInterface gameInput = do
-        pure ((javaCast (jget NullAIFactory.nULL_AI) :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface))
+getInstance_j3_impl :: NullAIFactory -> ABHashtable.ABHashtable -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
+getInstance_j3_impl this hashtable ownerLayerInterface gameInput = do
+        jpure ((javaCast (jget NullAIFactory.nULL_AI) :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface))
 
 
-getInstance_0 :: IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
-getInstance_0 = do
-        pure ((javaCast (jget NullAIFactory.nULL_AI) :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface))
+getInstance_j0 :: IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
+getInstance_j0 = do
+        jpure ((javaCast (jget NullAIFactory.nULL_AI) :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_NullAIFactory_getInstance f_ where
+    getInstance :: f_
+instance (JavaObjectClass this_, a1 ~ (ABHashtable.ABHashtable), a2 ~ (AllBinaryLayer.AllBinaryLayer), a3 ~ (GameInput.GameInput), r_ ~ (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)) => JArity_NullAIFactory_getInstance (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    getInstance = getInstance_j3
+instance (r_ ~ (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)) => JArity_NullAIFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
 
 

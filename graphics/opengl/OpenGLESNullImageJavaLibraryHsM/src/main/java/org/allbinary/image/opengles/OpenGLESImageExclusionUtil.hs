@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLESImageExclusionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Image -- javax.microedition.lcdui.Image
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data OpenGLESImageExclusionUtil = OpenGLESImageExclusionUtil
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -52,6 +56,10 @@ instance Eq OpenGLESImageExclusionUtil where
 instance JavaObjectClass OpenGLESImageExclusionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImageExclusionUtil"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" OpenGLESImageExclusionUtil a where
+    jfieldOf object = object.list
 
 instance_ :: OpenGLESImageExclusionUtil
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLESImageExclusionUtil)
 getInstance = do
-        pure (OpenGLESImageExclusionUtil.instance_)
+        jpure (OpenGLESImageExclusionUtil.instance_)
 
 
 isCustomScaling :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (Bool)
@@ -101,6 +109,6 @@ isCustomScaling_super object_ a1 = (isCustomScaling_impl (javaCast object_ :: Op
 
 isCustomScaling_impl :: OpenGLESImageExclusionUtil -> Image.Image -> IO (Bool)
 isCustomScaling_impl this image = do
-        pure (False)
+        jpure (False)
 
 

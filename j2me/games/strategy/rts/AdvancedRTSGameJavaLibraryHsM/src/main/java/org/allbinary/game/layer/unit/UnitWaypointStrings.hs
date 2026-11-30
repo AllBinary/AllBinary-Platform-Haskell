@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module UnitWaypointStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
+
+default (Int, Int64, Double)
 
 data UnitWaypointStrings = UnitWaypointStrings
     { header_ :: JavaHeader
@@ -67,6 +71,61 @@ instance Eq UnitWaypointStrings where
 instance JavaObjectClass UnitWaypointStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.unit.UnitWaypointStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pATHING" UnitWaypointStrings a where
+    jfieldOf object = object.pATHING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wANDERING" UnitWaypointStrings a where
+    jfieldOf object = object.wANDERING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tHINKING" UnitWaypointStrings a where
+    jfieldOf object = object.tHINKING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tHINKING_ABOUT_TARGET" UnitWaypointStrings a where
+    jfieldOf object = object.tHINKING_ABOUT_TARGET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tARGET" UnitWaypointStrings a where
+    jfieldOf object = object.tARGET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kILL" UnitWaypointStrings a where
+    jfieldOf object = object.kILL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTOP" UnitWaypointStrings a where
+    jfieldOf object = object.sTOP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wAYPOINT_DESTROYED_SHORT" UnitWaypointStrings a where
+    jfieldOf object = object.wAYPOINT_DESTROYED_SHORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wAYPOINT_DESTROYED" UnitWaypointStrings a where
+    jfieldOf object = object.wAYPOINT_DESTROYED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLL_VISITED_SHORT" UnitWaypointStrings a where
+    jfieldOf object = object.aLL_VISITED_SHORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLL_VISITED" UnitWaypointStrings a where
+    jfieldOf object = object.aLL_VISITED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLREADY_THERE_SHORT" UnitWaypointStrings a where
+    jfieldOf object = object.aLREADY_THERE_SHORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLREADY_THERE" UnitWaypointStrings a where
+    jfieldOf object = object.aLREADY_THERE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEXT_PATH_NODE" UnitWaypointStrings a where
+    jfieldOf object = object.nEXT_PATH_NODE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ALL_VISITED_SHORT" UnitWaypointStrings a where
+    jfieldOf object = object._ALL_VISITED_SHORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_ALREADY_THERE_SHORT" UnitWaypointStrings a where
+    jfieldOf object = object._ALREADY_THERE_SHORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vISITED_MOST_OF_THE_PATH" UnitWaypointStrings a where
+    jfieldOf object = object.vISITED_MOST_OF_THE_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rETURNING_AS_WAYPOINT_PATH_LIST" UnitWaypointStrings a where
+    jfieldOf object = object.rETURNING_AS_WAYPOINT_PATH_LIST
 
 instance_ :: UnitWaypointStrings
 {-# NOINLINE instance_ #-}
@@ -138,6 +197,6 @@ init_ this = do
 
 getInstance :: IO (UnitWaypointStrings)
 getInstance = do
-        pure (UnitWaypointStrings.instance_)
+        jpure (UnitWaypointStrings.instance_)
 
 

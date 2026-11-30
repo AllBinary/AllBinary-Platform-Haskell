@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.layer
 module AllBinaryLayer (module AllBinaryLayer, module Layer) where
 
-import Layer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setPosition, setPosition_super, setPosition_impl, moveDXYZ, moveDXYZ_super, moveDXYZ_impl, getXP, getXP_super, getXP_impl, getYP, getYP_super, getYP_impl, getZP, getZP_super, getZP_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, setVisible, setVisible_super, setVisible_impl, isVisible, isVisible_super, isVisible_impl, paint, paint_super, paint_impl, onChangeEvent, onChangeEvent_super, onChangeEvent_impl, paintThreed, paintThreed_super, paintThreed_impl, getX2, getX2_super, getX2_impl, getY2, getY2_super, getY2_impl, getZ2, getZ2_super, getZ2_impl, getName, getName_super, getName_impl, setHalfWidth, setHalfWidth_super, setHalfWidth_impl, getHalfWidth, getHalfWidth_super, getHalfWidth_impl, setHalfHeight, setHalfHeight_super, setHalfHeight_impl, getHalfHeight, getHalfHeight_super, getHalfHeight_impl, getHalfDepth, getHalfDepth_super, getHalfDepth_impl, getViewPosition, getViewPosition_super, getViewPosition_impl, setViewPosition, setViewPosition_super, setViewPosition_impl, getGroupInterface, getGroupInterface_super, getGroupInterface_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, implmentsGameInputInterface, implmentsGameInputInterface_super, implmentsGameInputInterface_impl, implmentsArtificialIntelligenceCompositeInterface, implmentsArtificialIntelligenceCompositeInterface_super, implmentsArtificialIntelligenceCompositeInterface_impl, implmentsCollidableInterface, implmentsCollidableInterface_super, implmentsCollidableInterface_impl, implementsThreedInterface, implementsThreedInterface_super, implementsThreedInterface_impl, getType, getType_super, getType_impl, getMultiPlayerType, getMultiPlayerType_super, getMultiPlayerType_impl, toStringAppend, toStringAppend_super, toStringAppend_impl, toString, toString_super, toString_impl, nULL_ALLBINARY_LAYER, viewPositionEvent, halfWidth, halfHeight, name, viewPosition, tYPE)
+import Layer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setPosition, setPosition_super, setPosition_impl, moveDXYZ, moveDXYZ_super, moveDXYZ_impl, getXP, getXP_super, getXP_impl, getYP, getYP_super, getYP_impl, getZP, getZP_super, getZP_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, setVisible, setVisible_super, setVisible_impl, isVisible, isVisible_super, isVisible_impl, paint, paint_super, paint_impl, onChangeEvent, onChangeEvent_super, onChangeEvent_impl, paintThreed, paintThreed_super, paintThreed_impl, getX2, getX2_super, getX2_impl, getY2, getY2_super, getY2_impl, getZ2, getZ2_super, getZ2_impl, getName, getName_super, getName_impl, setHalfWidth, setHalfWidth_super, setHalfWidth_impl, getHalfWidth, getHalfWidth_super, getHalfWidth_impl, setHalfHeight, setHalfHeight_super, setHalfHeight_impl, getHalfHeight, getHalfHeight_super, getHalfHeight_impl, getHalfDepth, getHalfDepth_super, getHalfDepth_impl, getViewPosition, getViewPosition_super, getViewPosition_impl, setViewPosition, setViewPosition_super, setViewPosition_impl, getGroupInterface, getGroupInterface_super, getGroupInterface_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, implmentsGameInputInterface, implmentsGameInputInterface_super, implmentsGameInputInterface_impl, implmentsArtificialIntelligenceCompositeInterface, implmentsArtificialIntelligenceCompositeInterface_super, implmentsArtificialIntelligenceCompositeInterface_impl, implmentsCollidableInterface, implmentsCollidableInterface_super, implmentsCollidableInterface_impl, implementsThreedInterface, implementsThreedInterface_super, implementsThreedInterface_impl, getType, getType_super, getType_impl, getMultiPlayerType, getMultiPlayerType_super, getMultiPlayerType_impl, toStringAppend, toStringAppend_super, toStringAppend_impl, toString, toString_super, toString_impl, nULL_ALLBINARY_LAYER, viewPositionEvent, halfWidth, halfHeight, name, viewPosition, tYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified ViewPositionEvent -- org.allbinary.view.event.ViewPositionEvent
 import qualified Layer
 import qualified LayerInterface
 
+default (Int, Int64, Double)
+
 -- implements LayerInterface
 data AllBinaryLayer = AllBinaryLayer
     { header_ :: JavaHeader
@@ -73,6 +77,25 @@ instance Eq AllBinaryLayer where
 instance JavaObjectClass AllBinaryLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.AllBinaryLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Layer.Layer) a => JavaFieldOf.JFieldOf n AllBinaryLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ViewPositionEvent.ViewPositionEvent)) => JavaFieldOf.JFieldOf "viewPositionEvent" AllBinaryLayer a where
+    jfieldOf object = object.viewPositionEvent
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfWidth" AllBinaryLayer a where
+    jfieldOf object = object.halfWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfHeight" AllBinaryLayer a where
+    jfieldOf object = object.halfHeight
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" AllBinaryLayer a where
+    jfieldOf object = object.name
+
+instance (a ~ (ViewPositionBase.ViewPositionBase)) => JavaFieldOf.JFieldOf "viewPosition" AllBinaryLayer a where
+    jfieldOf object = object.viewPosition
 
 nULL_ALLBINARY_LAYER :: AllBinaryLayer
 {-# NOINLINE nULL_ALLBINARY_LAYER #-}
@@ -131,9 +154,6 @@ newRecord_ = do
 initFields_ :: AllBinaryLayer -> IO ()
 initFields_ this = do
     jset this.viewPositionEvent =<< (ViewPositionEvent.new_1 this)
-    jset this.halfWidth (0)
-    jset this.halfHeight (0)
-    jset this.name (javaNull)
     jset this.viewPosition (ViewPositionBase.nULL_VIEW_POSITION)
     pure ()
 
@@ -148,7 +168,7 @@ init_3 this name rectangle viewPosition = do
         Layer.init_2 this.base (jio (Rectangle.getWidth rectangle)) (jio (Rectangle.getHeight rectangle))
         initFields_ this
         pure () -- super(...) is in the record above
-        localName <- newIORef ("")
+        localName <- newIORef =<< jpure ("")
         assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) name))) (jget ((jio (CommonSeps.getInstance))).cOLON)))) (Numeric.showHex (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) this)) "")))))
         jset localName (assignedValue)
         jset (this).name ((jget localName))
@@ -306,7 +326,7 @@ getX2_super object_ = (getX2_impl (javaCast object_ :: AllBinaryLayer))
 
 getX2_impl :: AllBinaryLayer -> IO (Int)
 getX2_impl this = do
-        pure (((jio (AllBinaryLayer.getXP this)) + (jio (AllBinaryLayer.getWidth this))))
+        jpure (((jio (AllBinaryLayer.getXP this)) + (jio (AllBinaryLayer.getWidth this))))
 
 
 getY2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -317,7 +337,7 @@ getY2_super object_ = (getY2_impl (javaCast object_ :: AllBinaryLayer))
 
 getY2_impl :: AllBinaryLayer -> IO (Int)
 getY2_impl this = do
-        pure (((jio (AllBinaryLayer.getYP this)) + (jio (AllBinaryLayer.getHeight this))))
+        jpure (((jio (AllBinaryLayer.getYP this)) + (jio (AllBinaryLayer.getHeight this))))
 
 
 getZ2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -328,7 +348,7 @@ getZ2_super object_ = (getZ2_impl (javaCast object_ :: AllBinaryLayer))
 
 getZ2_impl :: AllBinaryLayer -> IO (Int)
 getZ2_impl this = do
-        pure ((Prelude.fromIntegral (((Prelude.fromIntegral (jio (AllBinaryLayer.getZP this))) + (jio (Layer.getDepth this))))))
+        jpure ((Prelude.fromIntegral (((Prelude.fromIntegral (jio (AllBinaryLayer.getZP this))) + (jio (Layer.getDepth this))))))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -339,7 +359,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: AllBinaryLayer))
 
 getName_impl :: AllBinaryLayer -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setHalfWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -362,7 +382,7 @@ getHalfWidth_super object_ = (getHalfWidth_impl (javaCast object_ :: AllBinaryLa
 
 getHalfWidth_impl :: AllBinaryLayer -> IO (Int)
 getHalfWidth_impl this = do
-        pure ((jget (this).halfWidth))
+        jpure ((jget (this).halfWidth))
 
 
 setHalfHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -385,7 +405,7 @@ getHalfHeight_super object_ = (getHalfHeight_impl (javaCast object_ :: AllBinary
 
 getHalfHeight_impl :: AllBinaryLayer -> IO (Int)
 getHalfHeight_impl this = do
-        pure ((jget (this).halfHeight))
+        jpure ((jget (this).halfHeight))
 
 
 getHalfDepth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -396,7 +416,7 @@ getHalfDepth_super object_ = (getHalfDepth_impl (javaCast object_ :: AllBinaryLa
 
 getHalfDepth_impl :: AllBinaryLayer -> IO (Int)
 getHalfDepth_impl this = do
-        pure (((Prelude.fromIntegral (jio (Layer.getDepth this))) `quot` 2))
+        jpure (((Prelude.fromIntegral (jio (Layer.getDepth this))) `quot` 2))
 
 
 getViewPosition :: (JavaObjectClass this_) => this_ -> IO (ViewPositionBase.ViewPositionBase)
@@ -407,7 +427,7 @@ getViewPosition_super object_ = (getViewPosition_impl (javaCast object_ :: AllBi
 
 getViewPosition_impl :: AllBinaryLayer -> IO (ViewPositionBase.ViewPositionBase)
 getViewPosition_impl this = do
-        pure ((jget (this).viewPosition))
+        jpure ((jget (this).viewPosition))
 
 
 setViewPosition :: (JavaObjectClass this_) => this_ -> ViewPositionBase.ViewPositionBase -> IO (())
@@ -430,7 +450,7 @@ getGroupInterface_super object_ = (getGroupInterface_impl (javaCast object_ :: A
 
 getGroupInterface_impl :: AllBinaryLayer -> IO (JavaArray (Group.Group))
 getGroupInterface_impl this = do
-        pure ((jget ((jio (BasicGroupFactory.getInstance))).nONE_ARRAY))
+        jpure ((jget ((jio (BasicGroupFactory.getInstance))).nONE_ARRAY))
 
 
 implmentsTickableInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -441,7 +461,7 @@ implmentsTickableInterface_super object_ = (implmentsTickableInterface_impl (jav
 
 implmentsTickableInterface_impl :: AllBinaryLayer -> IO (Bool)
 implmentsTickableInterface_impl this = do
-        pure (False)
+        jpure (False)
 
 
 implmentsGameInputInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -452,7 +472,7 @@ implmentsGameInputInterface_super object_ = (implmentsGameInputInterface_impl (j
 
 implmentsGameInputInterface_impl :: AllBinaryLayer -> IO (Bool)
 implmentsGameInputInterface_impl this = do
-        pure (False)
+        jpure (False)
 
 
 implmentsArtificialIntelligenceCompositeInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -463,7 +483,7 @@ implmentsArtificialIntelligenceCompositeInterface_super object_ = (implmentsArti
 
 implmentsArtificialIntelligenceCompositeInterface_impl :: AllBinaryLayer -> IO (Bool)
 implmentsArtificialIntelligenceCompositeInterface_impl this = do
-        pure (False)
+        jpure (False)
 
 
 implmentsCollidableInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -474,7 +494,7 @@ implmentsCollidableInterface_super object_ = (implmentsCollidableInterface_impl 
 
 implmentsCollidableInterface_impl :: AllBinaryLayer -> IO (Bool)
 implmentsCollidableInterface_impl this = do
-        pure (False)
+        jpure (False)
 
 
 implementsThreedInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -496,7 +516,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: AllBinaryLayer))
 
 getType_impl :: AllBinaryLayer -> IO (Int)
 getType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getMultiPlayerType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -507,7 +527,7 @@ getMultiPlayerType_super object_ = (getMultiPlayerType_impl (javaCast object_ ::
 
 getMultiPlayerType_impl :: AllBinaryLayer -> IO (Int)
 getMultiPlayerType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 toStringAppend :: (JavaObjectClass this_) => this_ -> StringMaker.StringMaker -> IO (())

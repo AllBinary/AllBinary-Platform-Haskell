@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PlayerQueue where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data PlayerQueue = PlayerQueue
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -60,6 +64,16 @@ instance Eq PlayerQueue where
 instance JavaObjectClass PlayerQueue where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.PlayerQueue"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PlayerQueue a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" PlayerQueue a where
+    jfieldOf object = object.list
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "max" PlayerQueue a where
+    jfieldOf object = object.max
 
 tOTAL :: String
 tOTAL = "Sounds In Queue: "
@@ -82,7 +96,6 @@ initFields_ :: PlayerQueue -> IO ()
 initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.list =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.max (0)
     pure ()
 
 new_1 :: Int -> IO PlayerQueue
@@ -106,7 +119,7 @@ add_super object_ a1 = (add_impl (javaCast object_ :: PlayerQueue)) a1
 
 add_impl :: PlayerQueue -> Sound.Sound -> IO (())
 add_impl this sound = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.put (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).aDD))
             ) $ do
             when (Prelude.not (jio (BasicArrayList.contains ((jget (this).list)) sound))) $ do
@@ -122,24 +135,25 @@ process_super object_ = (process_impl (javaCast object_ :: PlayerQueue))
 
 process_impl :: PlayerQueue -> IO (Bool)
 process_impl this = do
+    javaCatchReturn $ do
         sound <- newIORef =<< (fmap (\value_ -> javaCast value_ :: Sound.Sound) (NoSound.getInstance))
-        handle (\(e :: JavaException) -> do
-            resource <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            resource <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             when ((jget sound) /= javaNull) $ do
                 assignedValue <- (Sound.getResource ((jget sound)))
                 jset resource (assignedValue)
             Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eXCEPTION_LABEL)))) (jget resource)))))) this (jget ((jget (this).commonStrings)).pROCESS))
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
-            played <- newIORef (False :: Bool)
+            played <- newIORef =<< jpure (False :: Bool)
             when ((jio (BasicArrayList.size ((jget (this).list)))) > 0) $ do
                 jset sound ((javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) 0)) :: Sound.Sound))
                 when ((jget sound) /= javaNull) $ do
                     Control.Monad.void (Player.start ((jio (Sound.getPlayerP ((jget sound))))))
-                fix $ \loop -> when ((jio (BasicArrayList.size ((jget (this).list)))) > (jget (this).max)) $ javaIteration (loop) $ do
+                fix $ \loop -> pure () >>= \() -> when ((jio (BasicArrayList.size ((jget (this).list)))) > (jget (this).max)) $ javaIteration (loop) $ do
                     Control.Monad.void (BasicArrayList.removeAt ((jget (this).list)) 0)
                 jset played (True)
-            pure ((jget played))
+            javaReturn ((jget played) :: Bool)
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())

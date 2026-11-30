@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module GeographicMapCellPositionArea (module GeographicMapCellPositionArea, module GeographicMapCellPositionAreaBase) where
 
-import GeographicMapCellPositionAreaBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, update, update_super, update_impl, getOccupyingGeographicMapCellPositionList, getOccupyingGeographicMapCellPositionList_super, getOccupyingGeographicMapCellPositionList_impl, getSurroundingGeographicMapCellPositionList, getSurroundingGeographicMapCellPositionList_super, getSurroundingGeographicMapCellPositionList_impl, getNextSurroundingGeographicMapCellPosition, getNextSurroundingGeographicMapCellPosition_super, getNextSurroundingGeographicMapCellPosition_impl, cellPositionsUtil, layerCoveringCellPositionsUtil, reusableOccupyingGeographicMapCellPositionList, reusableSurroundingGeographicMapCellPositionList, surroundingCircularIndexUtil, layerInterface, lIST, occupyingGeographicMapCellPositionList, surroundingGeographicMapCellPositionList)
+import GeographicMapCellPositionAreaBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, update, update_super, update_impl, getOccupyingGeographicMapCellPositionList, getOccupyingGeographicMapCellPositionList_super, getOccupyingGeographicMapCellPositionList_impl, getSurroundingGeographicMapCellPositionList, getSurroundingGeographicMapCellPositionList_super, getSurroundingGeographicMapCellPositionList_impl, getNextSurroundingGeographicMapCellPosition, getNextSurroundingGeographicMapCellPosition_super, getNextSurroundingGeographicMapCellPosition_impl, cellPositionsUtil, layerCoveringCellPositionsUtil, reusableOccupyingGeographicMapCellPositionList, reusableSurroundingGeographicMapCellPositionList, surroundingCircularIndexUtil, layerInterface, lIST, occupyingGeographicMapCellPositionList, surroundingGeographicMapCellPositionList)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified GeographicMapCellPositionAreaBase
+
+default (Int, Int64, Double)
 
 data GeographicMapCellPositionArea = GeographicMapCellPositionArea
     { header_ :: JavaHeader
@@ -69,6 +73,37 @@ instance Eq GeographicMapCellPositionArea where
 instance JavaObjectClass GeographicMapCellPositionArea where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.GeographicMapCellPositionArea"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellPositionAreaBase.GeographicMapCellPositionAreaBase) a => JavaFieldOf.JFieldOf n GeographicMapCellPositionArea a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CellPositionsUtil.CellPositionsUtil)) => JavaFieldOf.JFieldOf "cellPositionsUtil" GeographicMapCellPositionArea a where
+    jfieldOf object = object.cellPositionsUtil
+
+instance (a ~ (LayerCoveringCellPositionsUtil.LayerCoveringCellPositionsUtil)) => JavaFieldOf.JFieldOf "layerCoveringCellPositionsUtil" GeographicMapCellPositionArea a where
+    jfieldOf object = object.layerCoveringCellPositionsUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "reusableOccupyingGeographicMapCellPositionList" GeographicMapCellPositionArea a where
+    jfieldOf object = object.reusableOccupyingGeographicMapCellPositionList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "reusableSurroundingGeographicMapCellPositionList" GeographicMapCellPositionArea a where
+    jfieldOf object = object.reusableSurroundingGeographicMapCellPositionList
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "surroundingCircularIndexUtil" GeographicMapCellPositionArea a where
+    jfieldOf object = object.surroundingCircularIndexUtil
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "layerInterface" GeographicMapCellPositionArea a where
+    jfieldOf object = object.layerInterface
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "lIST" GeographicMapCellPositionArea a where
+    jfieldOf object = object.lIST
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "occupyingGeographicMapCellPositionList" GeographicMapCellPositionArea a where
+    jfieldOf object = object.occupyingGeographicMapCellPositionList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "surroundingGeographicMapCellPositionList" GeographicMapCellPositionArea a where
+    jfieldOf object = object.surroundingGeographicMapCellPositionList
 
 newRecord_ :: IO GeographicMapCellPositionArea
 newRecord_ = do
@@ -98,7 +133,6 @@ initFields_ this = do
     jset this.reusableOccupyingGeographicMapCellPositionList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListS.new_1 4))
     jset this.reusableSurroundingGeographicMapCellPositionList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListS.new_1 12))
     jset this.surroundingCircularIndexUtil =<< (CircularIndexUtil.createInstance 0)
-    jset this.layerInterface (javaNull)
     jset this.lIST =<< (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
     jset this.occupyingGeographicMapCellPositionList ((jget (this).lIST))
     jset this.surroundingGeographicMapCellPositionList ((jget (this).lIST))
@@ -143,7 +177,7 @@ getOccupyingGeographicMapCellPositionList_super object_ = (getOccupyingGeographi
 
 getOccupyingGeographicMapCellPositionList_impl :: GeographicMapCellPositionArea -> IO (BasicArrayList.BasicArrayList)
 getOccupyingGeographicMapCellPositionList_impl this = do
-        pure ((jget (this).occupyingGeographicMapCellPositionList))
+        jpure ((jget (this).occupyingGeographicMapCellPositionList))
 
 
 getSurroundingGeographicMapCellPositionList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -154,7 +188,7 @@ getSurroundingGeographicMapCellPositionList_super object_ = (getSurroundingGeogr
 
 getSurroundingGeographicMapCellPositionList_impl :: GeographicMapCellPositionArea -> IO (BasicArrayList.BasicArrayList)
 getSurroundingGeographicMapCellPositionList_impl this = do
-        pure ((jget (this).surroundingGeographicMapCellPositionList))
+        jpure ((jget (this).surroundingGeographicMapCellPositionList))
 
 
 getNextSurroundingGeographicMapCellPosition :: (JavaObjectClass this_) => this_ -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
@@ -165,8 +199,8 @@ getNextSurroundingGeographicMapCellPosition_super object_ = (getNextSurroundingG
 
 getNextSurroundingGeographicMapCellPosition_impl :: GeographicMapCellPositionArea -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getNextSurroundingGeographicMapCellPosition_impl this = do
-        let geographicMapCellPosition = (javaCast (jio (BasicArrayList.get ((jget (this).surroundingGeographicMapCellPositionList)) (jio (CircularIndexUtil.getIndex ((jget (this).surroundingCircularIndexUtil)))))) :: GeographicMapCellPosition.GeographicMapCellPosition)
+        geographicMapCellPosition <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).surroundingGeographicMapCellPositionList)) (jio (CircularIndexUtil.getIndex ((jget (this).surroundingCircularIndexUtil)))))) :: GeographicMapCellPosition.GeographicMapCellPosition))
         Control.Monad.void (CircularIndexUtil.next ((jget (this).surroundingCircularIndexUtil)))
-        pure (geographicMapCellPosition)
+        jpure (geographicMapCellPosition)
 
 

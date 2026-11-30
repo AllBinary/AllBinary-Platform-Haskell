@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ThreedObjResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data ThreedObjResources = ThreedObjResources
     { header_ :: JavaHeader
     , hashtable :: IORef (ABHashtable.ABHashtable)
@@ -52,6 +56,10 @@ instance Eq ThreedObjResources where
 instance JavaObjectClass ThreedObjResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.platform.ThreedObjResources"
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" ThreedObjResources a where
+    jfieldOf object = object.hashtable
 
 instance_ :: ThreedObjResources
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (ThreedObjResources)
 getInstance = do
-        pure (ThreedObjResources.instance_)
+        jpure (ThreedObjResources.instance_)
 
 
 get :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -102,9 +110,9 @@ get_super object_ a1 = (get_impl (javaCast object_ :: ThreedObjResources)) a1
 get_impl :: ThreedObjResources -> String -> IO (String)
 get_impl this resourceName = do
     javaCatchReturn $ do
-        let resourceName2 = (javaCast (jio (ABHashtable.get ((jget (this).hashtable)) resourceName)) :: String)
+        resourceName2 <- jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) resourceName)) :: String))
         when (resourceName2 /= javaNull) $ do
             javaReturn (resourceName2)
-        pure (resourceName)
+        jpure (resourceName)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.combat.destroy
 module DestroyedLayerProcessor (module DestroyedLayerProcessor, module BasicLayerProcessor) where
 
-import BasicLayerProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, dESTROYED_LAYER_PROCESSOR)
+import BasicLayerProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, dESTROYED_LAYER_PROCESSOR)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data DestroyedLayerProcessor = DestroyedLayerProcessor
     { header_ :: JavaHeader
     , base :: BasicLayerProcessor.BasicLayerProcessor
@@ -61,6 +65,10 @@ instance Eq DestroyedLayerProcessor where
 instance JavaObjectClass DestroyedLayerProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.destroy.DestroyedLayerProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicLayerProcessor.BasicLayerProcessor) a => JavaFieldOf.JFieldOf n DestroyedLayerProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 dESTROYED_LAYER_PROCESSOR :: IORef (BasicLayerProcessor.BasicLayerProcessor)
 {-# NOINLINE dESTROYED_LAYER_PROCESSOR #-}
@@ -102,7 +110,7 @@ init = do
 
 getInstance :: IO (BasicLayerProcessor.BasicLayerProcessor)
 getInstance = do
-        pure ((jget DestroyedLayerProcessor.dESTROYED_LAYER_PROCESSOR))
+        jpure ((jget DestroyedLayerProcessor.dESTROYED_LAYER_PROCESSOR))
 
 
 -- throws Exception
@@ -118,10 +126,10 @@ process_impl this allBinaryLayerManager = do
         size <- (BasicArrayList.size list)
         destroyedEventHandler <- (DestroyedEventHandler.getInstance)
         destroyEventCircularStaticPool <- (DestroyEventCircularStaticPool.getInstance)
-        destroyedEvent <- newIORef (javaNull)
-        layerInterface <- newIORef (javaNull)
+        destroyedEvent <- newIORef =<< jpure (javaNull)
+        layerInterface <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let layerInterfaceCanBeNull = (jindex ((jget (list).objectArray)) (index))
+            layerInterfaceCanBeNull <- jpure ((jindex ((jget (list).objectArray)) (index)))
             if (layerInterfaceCanBeNull /= javaNull) then do
                 jset layerInterface ((javaCast layerInterfaceCanBeNull :: AllBinaryLayer.AllBinaryLayer))
                 Control.Monad.void (AllBinaryLayerManager.remove allBinaryLayerManager (jget layerInterface))

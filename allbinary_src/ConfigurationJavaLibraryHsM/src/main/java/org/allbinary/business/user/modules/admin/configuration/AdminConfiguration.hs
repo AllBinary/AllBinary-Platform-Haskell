@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AdminConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified CryptFileWriter -- org.allbinary.logic.control.crypt.file.Crypt
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified AdminConfigurationInterface
 
+default (Int, Int64, Double)
+
 -- implements AdminConfigurationInterface
 data AdminConfiguration = AdminConfiguration
     { header_ :: JavaHeader
@@ -66,6 +70,16 @@ instance Eq AdminConfiguration where
 instance JavaObjectClass AdminConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.modules.admin.configuration.AdminConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AdminConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AdminConfiguration a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ContextConfigurationInterface.ContextConfigurationInterface)) => JavaFieldOf.JFieldOf "contextConfigurationInterface" AdminConfiguration a where
+    jfieldOf object = object.contextConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,7 +106,6 @@ initFields_ :: AdminConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.contextConfigurationInterface (javaNull)
     pure ()
 
 new_ :: IO AdminConfiguration
@@ -105,7 +118,7 @@ init_ :: AdminConfiguration -> IO ()
 init_ this = do
         initFields_ this
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
-        assignedValue <- (fmap (\value_ -> javaCast value_ :: ContextConfigurationInterface.ContextConfigurationInterface) (ContextConfigurationInterfaceFactory.getInstance_1 ((jio (ContextConfigurationInterfaceFactory.getInstance))) (AdminConfigurationData.cONTEXTNAME)))
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: ContextConfigurationInterface.ContextConfigurationInterface) (ContextConfigurationInterfaceFactory.getInstance_j1 ((jio (ContextConfigurationInterfaceFactory.getInstance_j0))) (AdminConfigurationData.cONTEXTNAME)))
         jset (this).contextConfigurationInterface (assignedValue)
         pure ()
 
@@ -187,7 +200,7 @@ getContextConfigurationInterface_super object_ = (getContextConfigurationInterfa
 
 getContextConfigurationInterface_impl :: AdminConfiguration -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
 getContextConfigurationInterface_impl this = do
-        pure ((jget (this).contextConfigurationInterface))
+        jpure ((jget (this).contextConfigurationInterface))
 
 
 setContextConfigurationInterface :: (JavaObjectClass this_) => this_ -> ContextConfigurationInterface.ContextConfigurationInterface -> IO (())

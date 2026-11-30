@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommonStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data CommonStrings = CommonStrings
     { header_ :: JavaHeader
@@ -103,6 +107,163 @@ instance Eq CommonStrings where
 instance JavaObjectClass CommonStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.string.CommonStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY" CommonStrings a where
+    jfieldOf object = object.eMPTY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE_IMAGE" CommonStrings a where
+    jfieldOf object = object.cREATE_IMAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLEASE_WAIT" CommonStrings a where
+    jfieldOf object = object.pLEASE_WAIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLEASE_WAIT_FOR_SERVER" CommonStrings a where
+    jfieldOf object = object.pLEASE_WAIT_FOR_SERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERIODS" CommonStrings a where
+    jfieldOf object = object.pERIODS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOADING" CommonStrings a where
+    jfieldOf object = object.lOADING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONSTRUCTOR" CommonStrings a where
+    jfieldOf object = object.cONSTRUCTOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART" CommonStrings a where
+    jfieldOf object = object.sTART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND" CommonStrings a where
+    jfieldOf object = object.eND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXCEPTION" CommonStrings a where
+    jfieldOf object = object.eXCEPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXCEPTION_LABEL" CommonStrings a where
+    jfieldOf object = object.eXCEPTION_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLEANUP" CommonStrings a where
+    jfieldOf object = object.cLEANUP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNIT" CommonStrings a where
+    jfieldOf object = object.iNIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSE" CommonStrings a where
+    jfieldOf object = object.cLOSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uP" CommonStrings a where
+    jfieldOf object = object.uP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOWN" CommonStrings a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lEFT" CommonStrings a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rIGHT" CommonStrings a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "dIRECTION_NAME" CommonStrings a where
+    jfieldOf object = object.dIRECTION_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE" CommonStrings a where
+    jfieldOf object = object.cREATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOVE" CommonStrings a where
+    jfieldOf object = object.rEMOVE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATE" CommonStrings a where
+    jfieldOf object = object.uPDATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dELETE" CommonStrings a where
+    jfieldOf object = object.dELETE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "delete" CommonStrings a where
+    jfieldOf object = object.delete
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOAD" CommonStrings a where
+    jfieldOf object = object.lOAD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVE" CommonStrings a where
+    jfieldOf object = object.sAVE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDD" CommonStrings a where
+    jfieldOf object = object.aDD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dROP" CommonStrings a where
+    jfieldOf object = object.dROP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSERT" CommonStrings a where
+    jfieldOf object = object.iNSERT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vISIT" CommonStrings a where
+    jfieldOf object = object.vISIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART_METHOD_NAME" CommonStrings a where
+    jfieldOf object = object.sTART_METHOD_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND_METHOD_NAME" CommonStrings a where
+    jfieldOf object = object.eND_METHOD_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gET" CommonStrings a where
+    jfieldOf object = object.gET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS" CommonStrings a where
+    jfieldOf object = object.pROCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gET_INSTANCE" CommonStrings a where
+    jfieldOf object = object.gET_INSTANCE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gET_LIST" CommonStrings a where
+    jfieldOf object = object.gET_LIST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUN" CommonStrings a where
+    jfieldOf object = object.rUN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART_RUNNABLE" CommonStrings a where
+    jfieldOf object = object.sTART_RUNNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rUNNING" CommonStrings a where
+    jfieldOf object = object.rUNNING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND_RUNNABLE" CommonStrings a where
+    jfieldOf object = object.eND_RUNNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dISABLE" CommonStrings a where
+    jfieldOf object = object.dISABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNABLE" CommonStrings a where
+    jfieldOf object = object.eNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUCCESS" CommonStrings a where
+    jfieldOf object = object.sUCCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fAILURE" CommonStrings a where
+    jfieldOf object = object.fAILURE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_IMPLEMENTED" CommonStrings a where
+    jfieldOf object = object.nOT_IMPLEMENTED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNKNOWN" CommonStrings a where
+    jfieldOf object = object.uNKNOWN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_EVENT" CommonStrings a where
+    jfieldOf object = object.oN_EVENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS_VALID" CommonStrings a where
+    jfieldOf object = object.iS_VALID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOSTRING" CommonStrings a where
+    jfieldOf object = object.tOSTRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDD_LISTENER" CommonStrings a where
+    jfieldOf object = object.aDD_LISTENER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOVE_LISTENER" CommonStrings a where
+    jfieldOf object = object.rEMOVE_LISTENER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sIZE" CommonStrings a where
+    jfieldOf object = object.sIZE
 
 instance_ :: CommonStrings
 {-# NOINLINE instance_ #-}
@@ -242,6 +403,6 @@ init_ this = do
 
 getInstance :: IO (CommonStrings)
 getInstance = do
-        pure (CommonStrings.instance_)
+        jpure (CommonStrings.instance_)
 
 

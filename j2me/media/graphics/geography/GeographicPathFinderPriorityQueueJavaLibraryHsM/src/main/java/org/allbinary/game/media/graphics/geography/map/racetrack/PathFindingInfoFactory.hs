@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.media.graphics.geography.map.racetrack
 module PathFindingInfoFactory (module PathFindingInfoFactory, module BasePathFindingInfoFactory) where
 
-import BasePathFindingInfoFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, initMax, initMax_super, initMax_impl, getInstancePathFindingInfo, getInstancePathFindingInfo_super, getInstancePathFindingInfo_impl, init, init_super, init_impl, buildPathFindingNodesForCellPosition, buildPathFindingNodesForCellPosition_super, buildPathFindingNodesForCellPosition_impl, buildPathFindingNodes, buildPathFindingNodes_super, buildPathFindingNodes_impl, instance_, mAX, pathFindingInfo, pathFinder)
+import BasePathFindingInfoFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, initMax, initMax_super, initMax_impl, getInstancePathFindingInfo, getInstancePathFindingInfo_super, getInstancePathFindingInfo_impl, init, init_super, init_impl, buildPathFindingNodesForCellPosition, buildPathFindingNodesForCellPosition_super, buildPathFindingNodesForCellPosition_impl, buildPathFindingNodes, buildPathFindingNodes_super, buildPathFindingNodes_impl, instance_, mAX, pathFindingInfo, pathFinder)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathf
 import qualified PathFindingNodeCostInfoFactory -- org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactory
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 
+default (Int, Int64, Double)
+
 data PathFindingInfoFactory = PathFindingInfoFactory
     { header_ :: JavaHeader
     , base :: BasePathFindingInfoFactory.BasePathFindingInfoFactory
@@ -63,6 +67,16 @@ instance Eq PathFindingInfoFactory where
 instance JavaObjectClass PathFindingInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.media.graphics.geography.map.racetrack.PathFindingInfoFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasePathFindingInfoFactory.BasePathFindingInfoFactory) a => JavaFieldOf.JFieldOf n PathFindingInfoFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (PathFindingInfo.PathFindingInfo)) => JavaFieldOf.JFieldOf "pathFindingInfo" PathFindingInfoFactory a where
+    jfieldOf object = object.pathFindingInfo
+
+instance (a ~ (PathFinder.PathFinder)) => JavaFieldOf.JFieldOf "pathFinder" PathFindingInfoFactory a where
+    jfieldOf object = object.pathFinder
 
 instance_ :: PathFindingInfoFactory
 {-# NOINLINE instance_ #-}
@@ -88,14 +102,12 @@ newRecord_ = do
 
 initFields_ :: PathFindingInfoFactory -> IO ()
 initFields_ this = do
-    jset this.pathFindingInfo (javaNull)
-    jset this.pathFinder (javaNull)
     pure ()
 
 
 getInstance :: IO (PathFindingInfoFactory)
 getInstance = do
-        pure (PathFindingInfoFactory.instance_)
+        jpure (PathFindingInfoFactory.instance_)
 
 
 initMax :: Int -> IO (())
@@ -134,7 +146,7 @@ getInstancePathFindingInfo_impl this geographicMapInterface mapArray = do
         Control.Monad.void (PathFindingInfoFactory.init this geographicMapInterface pathFindingInfo mapArray)
         Control.Monad.void (PathFinder.init ((jget (this).pathFinder)) geographicMapInterface)
         Control.Monad.void (PathFindingInfo.setPathFinder pathFindingInfo (javaCast (jget (this).pathFinder)))
-        pure (pathFindingInfo)
+        jpure (pathFindingInfo)
 
 
 -- throws Exception

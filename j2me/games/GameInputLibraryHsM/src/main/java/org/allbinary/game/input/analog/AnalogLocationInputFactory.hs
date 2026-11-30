@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.input.analog
 module AnalogLocationInputFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -23,6 +25,8 @@ import qualified AnalogLocationInput -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data AnalogLocationInputFactory = AnalogLocationInputFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -40,6 +44,10 @@ instance Eq AnalogLocationInputFactory where
 instance JavaObjectClass AnalogLocationInputFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.analog.AnalogLocationInputFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" AnalogLocationInputFactory a where
+    jfieldOf object = object.list
 
 instance_ :: AnalogLocationInputFactory
 {-# NOINLINE instance_ #-}
@@ -70,7 +78,7 @@ initFields_ this = do
 
 getInstance :: IO (AnalogLocationInputFactory)
 getInstance = do
-        pure (AnalogLocationInputFactory.instance_)
+        jpure (AnalogLocationInputFactory.instance_)
 
 new_ :: IO AnalogLocationInputFactory
 new_ = do
@@ -93,7 +101,7 @@ addPlayer_super object_ a1 = (addPlayer_impl (javaCast object_ :: AnalogLocation
 
 addPlayer_impl :: AnalogLocationInputFactory -> Int -> IO (())
 addPlayer_impl this playerInputId = do
-        analogLocationInput <- newIORef (AnalogLocationInput.nULL_ANALOG_LOCATION_INPUT)
+        analogLocationInput <- newIORef =<< jpure (AnalogLocationInput.nULL_ANALOG_LOCATION_INPUT)
         when (playerInputId < (jio (BasicArrayList.size ((jget (this).list))))) $ do
             jset analogLocationInput ((javaCast (jio (BasicArrayList.get ((jget (this).list)) playerInputId)) :: AnalogLocationInput.AnalogLocationInput))
         when ((jget analogLocationInput) == AnalogLocationInput.nULL_ANALOG_LOCATION_INPUT) $ do
@@ -111,7 +119,7 @@ getInstanceForPlayer_super object_ a1 = (getInstanceForPlayer_impl (javaCast obj
 
 getInstanceForPlayer_impl :: AnalogLocationInputFactory -> Int -> IO (AnalogLocationInput.AnalogLocationInput)
 getInstanceForPlayer_impl this playerInputId = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).list)) playerInputId)) :: AnalogLocationInput.AnalogLocationInput))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).list)) playerInputId)) :: AnalogLocationInput.AnalogLocationInput))
 
 
 getList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -122,6 +130,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: AnalogLocationInputFa
 
 getList_impl :: AnalogLocationInputFactory -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

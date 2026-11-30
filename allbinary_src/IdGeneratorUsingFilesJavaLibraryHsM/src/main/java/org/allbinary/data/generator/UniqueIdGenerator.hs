@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UniqueIdGenerator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified IOException -- java.io.IOException
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbDataInputStream -- org.allbinary.logic.io.AbDataInputStream
@@ -41,7 +44,11 @@ import qualified DataOutputStreamFactory -- org.allbinary.logic.io.DataOutputStr
 import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified IdGeneratorInterface
+
+default (Int, Int64, Double)
 
 -- implements IdGeneratorInterface
 data UniqueIdGenerator = UniqueIdGenerator
@@ -63,6 +70,16 @@ instance Eq UniqueIdGenerator where
 instance JavaObjectClass UniqueIdGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.generator.UniqueIdGenerator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UniqueIdGenerator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbFile.AbFile)) => JavaFieldOf.JFieldOf "newFile" UniqueIdGenerator a where
+    jfieldOf object = object.newFile
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "id" UniqueIdGenerator a where
+    jfieldOf object = object.id
 
 eXT :: String
 eXT = ".unq"
@@ -90,7 +107,6 @@ newRecord_ = do
 initFields_ :: UniqueIdGenerator -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.newFile (javaNull)
     jset this.id (0)
     pure ()
 
@@ -115,13 +131,13 @@ initialize_super object_ a1 = (initialize_impl (javaCast object_ :: UniqueIdGene
 
 initialize_impl :: UniqueIdGenerator -> Int -> IO (())
 initialize_impl this value = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).iDLOGGING))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).iDLOGGING))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "initialize" e)
             ) $ do
             Control.Monad.void (AbFile.createNewFile ((jget (this).newFile)))
-            idData <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) (jget (this).newFile))
+            idData <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) (jget (this).newFile))
             Control.Monad.void (AbDataOutputStream.writeLong idData value)
         pure ()
 
@@ -149,16 +165,17 @@ getNext_super object_ = (getNext_impl (javaCast object_ :: UniqueIdGenerator))
 
 getNext_impl :: UniqueIdGenerator -> IO (String)
 getNext_impl this = do
-        idData <- newIORef (javaNull)
-        idOutData <- newIORef (javaNull)
-        flip finally (do
+    javaCatchReturn $ do
+        idData <- newIORef =<< jpure (javaNull)
+        idOutData <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget idData)))
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget idOutData)))
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).iDLOGGING))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).iDLOGGING))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "getNext" e)
-            pure ("Error")
+            javaReturn ("Error")
             ) $ do
             idFile <- (AbFileInputStream.createFromAbFile (jget (this).newFile))
             assignedValue <- (AbDataInputStream.new_1 (javaCast idFile))
@@ -169,7 +186,7 @@ getNext_impl this = do
             assignedValue <- (AbDataOutputStream.new_1 (javaCast idOutFile))
             jset idOutData (assignedValue)
             Control.Monad.void (AbDataOutputStream.writeLong ((jget idOutData)) ((jget (this).id) + 1))
-            let idLong = (Prelude.fromIntegral ((jget (this).id)) :: Int64)
-            pure ((javaToString idLong))
+            idLong <- jpure ((Prelude.fromIntegral ((jget (this).id)) :: Int64))
+            javaReturn ((javaToString idLong))
 
 

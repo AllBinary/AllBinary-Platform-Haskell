@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.opengles
 module OpenGLImageCache (module OpenGLImageCache, module ImageCache) where
 
-import ImageCache hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addListener, addListener_super, addListener_impl, update, update_super, update_impl, createImage, createImage_super, createImage_impl, createImageFromInputStream, createImageFromInputStream_super, createImageFromInputStream_impl, getGlP, getGlP_super, getGlP_impl, init, init_super, init_impl, imageCache, preResourceImageUtil, gl, lock, list, renderer)
+import ImageCache hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addListener, addListener_super, addListener_impl, update, update_super, update_impl, createImage, createImage_super, createImage_impl, createImageFromInputStream, createImageFromInputStream_super, createImageFromInputStream_impl, getGlP, getGlP_super, getGlP_impl, init, init_super, init_impl, imageCache, preResourceImageUtil, gl, lock, list, renderer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified ImageCacheFactory -- org.allbinary.image.ImageCacheFactory
 import qualified PreResourceImageUtil -- org.allbinary.image.PreResourceImageUtil
 import qualified SynchObject -- org.allbinary.thread.SynchObject
 
+default (Int, Int64, Double)
+
 data OpenGLImageCache = OpenGLImageCache
     { header_ :: JavaHeader
     , base :: ImageCache.ImageCache
@@ -73,6 +77,28 @@ instance Eq OpenGLImageCache where
 instance JavaObjectClass OpenGLImageCache where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLImageCache"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageCache.ImageCache) a => JavaFieldOf.JFieldOf n OpenGLImageCache a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ImageCache.ImageCache)) => JavaFieldOf.JFieldOf "imageCache" OpenGLImageCache a where
+    jfieldOf object = object.imageCache
+
+instance (a ~ (PreResourceImageUtil.PreResourceImageUtil)) => JavaFieldOf.JFieldOf "preResourceImageUtil" OpenGLImageCache a where
+    jfieldOf object = object.preResourceImageUtil
+
+instance (a ~ (GL10.GL10)) => JavaFieldOf.JFieldOf "gl" OpenGLImageCache a where
+    jfieldOf object = object.gl
+
+instance (a ~ (SynchObject.SynchObject)) => JavaFieldOf.JFieldOf "lock" OpenGLImageCache a where
+    jfieldOf object = object.lock
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" OpenGLImageCache a where
+    jfieldOf object = object.list
+
+instance (a ~ (AllBinaryRendererBase3.AllBinaryRendererBase3)) => JavaFieldOf.JFieldOf "renderer" OpenGLImageCache a where
+    jfieldOf object = object.renderer
 
 newRecord_ :: IO OpenGLImageCache
 newRecord_ = do
@@ -143,7 +169,7 @@ update_impl this gl = do
         jset (this).gl (gl)
         do -- synchronized
             forM_ [((jio (BasicArrayList.size ((jget (this).list)))) - 1), ((jio (BasicArrayList.size ((jget (this).list)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-                let openGLESImage = ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: OpenGLESImage.OpenGLESImage))
+                openGLESImage <- jpure (((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: OpenGLESImage.OpenGLESImage)))
                 when (openGLESImage /= OpenGLESImage.nULL_OPENGL_IMAGE) $ do
                     Control.Monad.void (OpenGLESImage.set openGLESImage (javaCast gl))
         pure ()
@@ -160,19 +186,19 @@ createImage_impl :: OpenGLImageCache -> String -> Int -> Int -> IO (Image.Image)
 createImage_impl this caller width height = do
         width <- newIORef width
         height <- newIORef height
-        textureSize <- newIORef ((jget width) :: Int)
+        textureSize <- newIORef =<< jpure ((jget width) :: Int)
         when ((jget height) > (jget width)) $ do
             jset textureSize ((jget height))
-        fix $ \loop -> when ((((jget textureSize) `rem` 4)) /= 0) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((((jget textureSize) `rem` 4)) /= 0) $ javaIteration (loop) $ do
             jset textureSize ((jget textureSize) + 1)
         jset width ((jget textureSize))
         jset height ((jget textureSize))
-        image2 <- (ImageCache.get ((jget (this).imageCache)) caller (jget width) (jget height))
+        image2 <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCache.get ((jget (this).imageCache)) caller (jget width) (jget height)))
         image <- (PreResourceImageUtil.encapsulate ((jget (this).preResourceImageUtil)) image2)
         do -- synchronized
             when (image /= NullImage.nULL_IMAGE) $ do
                 Control.Monad.void (BasicArrayList.add ((jget (this).list)) image)
-        pure (image)
+        jpure (image)
 
 
 -- throws Exception
@@ -190,7 +216,7 @@ createImageFromInputStream_impl this keyObject_ inputStream = do
         do -- synchronized
             when (image /= NullImage.nULL_IMAGE) $ do
                 Control.Monad.void (BasicArrayList.add ((jget (this).list)) image)
-        pure (image)
+        jpure (image)
 
 
 getGlP :: (JavaObjectClass this_) => this_ -> IO (GL10.GL10)
@@ -201,7 +227,7 @@ getGlP_super object_ = (getGlP_impl (javaCast object_ :: OpenGLImageCache))
 
 getGlP_impl :: OpenGLImageCache -> IO (GL10.GL10)
 getGlP_impl this = do
-        pure ((jget (this).gl))
+        jpure ((jget (this).gl))
 
 
 init :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (())
@@ -212,8 +238,8 @@ init_super object_ a1 = (init_impl (javaCast object_ :: OpenGLImageCache)) a1
 
 init_impl :: OpenGLImageCache -> Image.Image -> IO (())
 init_impl this image = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).iNIT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iNIT) e)
             ) $ do
             do -- synchronized
                 when (jio (BasicArrayList.contains ((jget (this).list)) image)) $ do

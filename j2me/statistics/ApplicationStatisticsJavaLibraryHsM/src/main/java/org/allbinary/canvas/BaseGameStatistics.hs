@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseGameStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified GameTickTimeDelayHelper -- org.allbinary.time.GameTickTimeDelayHelper
 import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTimeDelayHelperFactory
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
+
+default (Int, Int64, Double)
 
 data BaseGameStatistics = BaseGameStatistics
     { header_ :: JavaHeader
@@ -70,6 +74,49 @@ instance Eq BaseGameStatistics where
 instance JavaObjectClass BaseGameStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.canvas.BaseGameStatistics"
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" BaseGameStatistics a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "updateDelayHelper" BaseGameStatistics a where
+    jfieldOf object = object.updateDelayHelper
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalRefreshes" BaseGameStatistics a where
+    jfieldOf object = object.totalRefreshes
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalFrames" BaseGameStatistics a where
+    jfieldOf object = object.totalFrames
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" BaseGameStatistics a where
+    jfieldOf object = object.gameTickTimeDelayHelper
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dEFAULT_SCALE_FACTOR" BaseGameStatistics a where
+    jfieldOf object = object.dEFAULT_SCALE_FACTOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT" BaseGameStatistics a where
+    jfieldOf object = object.nOT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" BaseGameStatistics a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "sTRING_ARRAY" BaseGameStatistics a where
+    jfieldOf object = object.sTRING_ARRAY
+
+instance (a ~ (Char)) => JavaFieldOf.JFieldOf "sPACE_CHAR" BaseGameStatistics a where
+    jfieldOf object = object.sPACE_CHAR
+
+instance (a ~ (Char)) => JavaFieldOf.JFieldOf "pLUS_CHAR" BaseGameStatistics a where
+    jfieldOf object = object.pLUS_CHAR
+
+instance (a ~ (Char)) => JavaFieldOf.JFieldOf "x_CHAR" BaseGameStatistics a where
+    jfieldOf object = object.x_CHAR
+
+instance (a ~ (JavaArray (JavaArray (Char)))) => JavaFieldOf.JFieldOf "cHAR_ARRAY" BaseGameStatistics a where
+    jfieldOf object = object.cHAR_ARRAY
+
+instance (a ~ (PrimitiveLongSingleton.PrimitiveLongSingleton)) => JavaFieldOf.JFieldOf "primitiveLongSingleton" BaseGameStatistics a where
+    jfieldOf object = object.primitiveLongSingleton
 
 newRecord_ :: IO BaseGameStatistics
 newRecord_ = do
@@ -107,8 +154,6 @@ initFields_ :: BaseGameStatistics -> IO ()
 initFields_ this = do
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 (2147483647 :: Int))
     jset this.updateDelayHelper =<< (TimeDelayHelper.new_1 2000)
-    jset this.totalRefreshes (0)
-    jset this.totalFrames (0)
     jset this.gameTickTimeDelayHelper =<< (GameTickTimeDelayHelperFactory.getInstance)
     jset this.dEFAULT_SCALE_FACTOR ((jget ((jio (ScaleFactorFactory.getInstance))).dEFAULT_SCALE_FACTOR))
     jset this.nOT ("Not enough Time to Calculate")
@@ -205,10 +250,10 @@ getRefreshRate_impl this = do
     javaCatchReturn $ do
         elapsed <- (TimeDelayHelper.getElapsed ((jget (this).timeDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))
         if (elapsed > 1) then do
-            let time = (Prelude.fromIntegral (((jget (this).totalRefreshes) `quot` ((elapsed `Data.Bits.shiftR` (jget (this).dEFAULT_SCALE_FACTOR))))))
-            javaReturn (time)
+            time <- jpure ((Prelude.fromIntegral (((jget (this).totalRefreshes) `quot` ((elapsed `Data.Bits.shiftR` (jget (this).dEFAULT_SCALE_FACTOR)))))))
+            javaReturn (time :: Int16)
         else do
-            javaReturn (0)
+            javaReturn (0 :: Int16)
 
 
 getTimeDelayHelper :: (JavaObjectClass this_) => this_ -> IO (TimeDelayHelper.TimeDelayHelper)
@@ -219,7 +264,7 @@ getTimeDelayHelper_super object_ = (getTimeDelayHelper_impl (javaCast object_ ::
 
 getTimeDelayHelper_impl :: BaseGameStatistics -> IO (TimeDelayHelper.TimeDelayHelper)
 getTimeDelayHelper_impl this = do
-        pure ((jget (this).timeDelayHelper))
+        jpure ((jget (this).timeDelayHelper))
 
 
 to2DCharArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (JavaArray (Char)))
@@ -233,31 +278,31 @@ to2DCharArray_impl this = do
         totalTime <- newIORef =<< (TimeDelayHelper.getElapsed ((jget (this).timeDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))
         jset totalTime ((((jget totalTime) `Data.Bits.shiftR` (jget (this).dEFAULT_SCALE_FACTOR))))
         when (((jget totalTime) > 0) && (jio (TimeDelayHelper.isTime ((jget (this).updateDelayHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime)))) $ do
-            let framesPerSec = (Prelude.fromIntegral (((jget (this).totalFrames) `quot` (jget totalTime))))
+            framesPerSec <- jpure ((Prelude.fromIntegral (((jget (this).totalFrames) `quot` (jget totalTime)))))
             if (framesPerSec < 10) then do
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (1))) (0) ((jget (this).sPACE_CHAR))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (1))) (1) ((jindex ((jget ((jget (this).primitiveLongSingleton)).nUMBER_CHAR_ARRAY)) (framesPerSec)))
             else if (framesPerSec < 100) then do
-                let tens = (framesPerSec `quot` 10)
-                let removeTens = (tens * 10)
+                tens <- jpure ((framesPerSec `quot` 10))
+                removeTens <- jpure ((tens * 10))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (1))) (0) ((jindex ((jget ((jget (this).primitiveLongSingleton)).nUMBER_CHAR_ARRAY)) (tens)))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (1))) (1) ((jindex ((jget ((jget (this).primitiveLongSingleton)).nUMBER_CHAR_ARRAY)) ((framesPerSec - removeTens))))
             else do
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (1))) (0) ((jget (this).pLUS_CHAR))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (1))) (1) ((jget (this).pLUS_CHAR))
-            let refreshesPerSec = (Prelude.fromIntegral (((jget (this).totalRefreshes) `quot` (jget totalTime))))
+            refreshesPerSec <- jpure ((Prelude.fromIntegral (((jget (this).totalRefreshes) `quot` (jget totalTime)))))
             if (refreshesPerSec < 10) then do
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (3))) (0) ((jget (this).x_CHAR))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (3))) (1) ((jindex ((jget ((jget (this).primitiveLongSingleton)).nUMBER_CHAR_ARRAY)) (refreshesPerSec)))
             else if (refreshesPerSec < 100) then do
-                let tens = (refreshesPerSec `quot` 10)
-                let removeTens = (tens * 10)
+                tens <- jpure ((refreshesPerSec `quot` 10))
+                removeTens <- jpure ((tens * 10))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (3))) (0) ((jindex ((jget ((jget (this).primitiveLongSingleton)).nUMBER_CHAR_ARRAY)) ((refreshesPerSec `quot` 10))))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (3))) (1) ((jindex ((jget ((jget (this).primitiveLongSingleton)).nUMBER_CHAR_ARRAY)) ((refreshesPerSec - removeTens))))
             else do
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (3))) (0) ((jget (this).pLUS_CHAR))
                 jsetIndex ((jindex ((jget (this).cHAR_ARRAY)) (3))) (1) ((jget (this).pLUS_CHAR))
-        pure ((jget (this).cHAR_ARRAY))
+        jpure ((jget (this).cHAR_ARRAY))
 
 
 toStringArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (String))
@@ -277,13 +322,13 @@ toStringArray_impl this = do
             jsetIndex ((jget (this).sTRING_ARRAY)) (7) ((javaToString (jget (this).totalRefreshes)))
             jsetIndex ((jget (this).sTRING_ARRAY)) (9) ((javaToString ((jget (this).totalRefreshes) `quot` (jget totalTime))))
         else do
-            let string = (jget (this).eMPTY_STRING)
+            string <- jpure ((jget (this).eMPTY_STRING))
             jsetIndex ((jget (this).sTRING_ARRAY)) (1) (string)
             jsetIndex ((jget (this).sTRING_ARRAY)) (3) (string)
             jsetIndex ((jget (this).sTRING_ARRAY)) (5) (string)
             jsetIndex ((jget (this).sTRING_ARRAY)) (7) (string)
             jsetIndex ((jget (this).sTRING_ARRAY)) (9) (string)
-        pure ((jget (this).sTRING_ARRAY))
+        jpure ((jget (this).sTRING_ARRAY))
 
 
 toStringAt :: (JavaObjectClass this_) => this_ -> Int64 -> IO (String)
@@ -296,7 +341,7 @@ toStringAt_impl :: BaseGameStatistics -> Int64 -> IO (String)
 toStringAt_impl this totalTime = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jindex ((jget (this).sTRING_ARRAY)) (0)))
-        Control.Monad.void (StringMaker.appendlong stringBuffer totalTime)
+        Control.Monad.void (StringMaker.appendlong stringBuffer (totalTime))
         Control.Monad.void (StringMaker.append stringBuffer (jindex ((jget (this).sTRING_ARRAY)) (2)))
         Control.Monad.void (StringMaker.appendlong stringBuffer (jget (this).totalFrames))
         Control.Monad.void (StringMaker.append stringBuffer (jindex ((jget (this).sTRING_ARRAY)) (4)))

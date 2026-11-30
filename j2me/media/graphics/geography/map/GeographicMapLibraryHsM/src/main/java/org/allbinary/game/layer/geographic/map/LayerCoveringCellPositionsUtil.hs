@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerCoveringCellPositionsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryTiledLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified CellPositionsUtil -- org.allbinary.media.graphics.geography.map.CellPositionsUtil
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
+
+default (Int, Int64, Double)
 
 data LayerCoveringCellPositionsUtil = LayerCoveringCellPositionsUtil
     { header_ :: JavaHeader
@@ -55,6 +60,10 @@ instance Eq LayerCoveringCellPositionsUtil where
 instance JavaObjectClass LayerCoveringCellPositionsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.geographic.map.LayerCoveringCellPositionsUtil"
+
+instance (a ~ (CellPositionsUtil.CellPositionsUtil)) => JavaFieldOf.JFieldOf "cellPositionsUtil" LayerCoveringCellPositionsUtil a where
+    jfieldOf object = object.cellPositionsUtil
 
 instance_ :: LayerCoveringCellPositionsUtil
 {-# NOINLINE instance_ #-}
@@ -94,7 +103,7 @@ init_ this = do
 
 getInstance :: IO (LayerCoveringCellPositionsUtil)
 getInstance = do
-        pure (LayerCoveringCellPositionsUtil.instance_)
+        jpure (LayerCoveringCellPositionsUtil.instance_)
 
 
 -- throws Exception
@@ -120,8 +129,8 @@ getAll_super object_ a1 a2 a3 a4 = (getAll_impl (javaCast object_ :: LayerCoveri
 getAll_impl :: LayerCoveringCellPositionsUtil -> BasicGeographicMap.BasicGeographicMap -> GeographicMapCellPosition.GeographicMapCellPosition -> AllBinaryLayer.AllBinaryLayer -> BasicArrayList.BasicArrayList -> IO (BasicArrayList.BasicArrayList)
 getAll_impl this geographicMapInterface topLeftGeographicMapCellPosition layerInterface reusableList = do
         Control.Monad.void (BasicArrayList.clear reusableList)
-        columns <- newIORef (((jio (AllBinaryLayer.getWidth layerInterface)) `quot` (jio (AllBinaryTiledLayer.getCellWidth ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))) :: Int)
-        rows <- newIORef (((jio (AllBinaryLayer.getHeight layerInterface)) `quot` (jio (AllBinaryTiledLayer.getCellHeight ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))) :: Int)
+        columns <- newIORef =<< jpure (((jio (AllBinaryLayer.getWidth layerInterface)) `quot` (jio (AllBinaryTiledLayer.getCellWidth ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))) :: Int)
+        rows <- newIORef =<< jpure (((jio (AllBinaryLayer.getHeight layerInterface)) `quot` (jio (AllBinaryTiledLayer.getCellHeight ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))) :: Int)
         when ((jget columns) == 0) $ do
             jset columns (1)
         when ((jget rows) == 0) $ do

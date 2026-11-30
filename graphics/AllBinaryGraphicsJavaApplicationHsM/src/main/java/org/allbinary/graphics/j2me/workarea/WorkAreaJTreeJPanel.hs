@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me.workarea
 module WorkAreaJTreeJPanel (module WorkAreaJTreeJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, add, add_super, add_impl, updateTree, updateTree_super, updateTree_impl, getNode_overload1, getNode_overload1_super, getNode_overload1_impl, getNode, getNode_overload2, getNode_overload2_super, getNode_overload2_impl, getNode, deselectAll, deselectAll_super, deselectAll_impl, selectGraphicItem, selectGraphicItem_super, selectGraphicItem_impl, removeGraphicItem, removeGraphicItem_super, removeGraphicItem_impl, removeCanvas, removeCanvas_super, removeCanvas_impl, remove, remove_super, remove_impl, copy, copy_super, copy_impl, copy_1, copy_1_super, copy_1_impl, copy, rotate, rotate_super, rotate_impl, getRootTreeNode, getRootTreeNode_super, getRootTreeNode_impl, expand, expand_super, expand_impl, expand_1, expand_1_super, expand_1_impl, expand, initComponents, initComponents_super, initComponents_impl, rotateJMenuItemMousePressed, rotateJMenuItemMousePressed_super, rotateJMenuItemMousePressed_impl, workAreaJTreeMousePressed, workAreaJTreeMousePressed_super, workAreaJTreeMousePressed_impl, itemJPopupMenuPopupMenuWillBecomeInvisible, itemJPopupMenuPopupMenuWillBecomeInvisible_super, itemJPopupMenuPopupMenuWillBecomeInvisible_impl, itemJPopupMenuPopupMenuWillBecomeVisible, itemJPopupMenuPopupMenuWillBecomeVisible_super, itemJPopupMenuPopupMenuWillBecomeVisible_impl, copyJMenuItemMousePressed, copyJMenuItemMousePressed_super, copyJMenuItemMousePressed_impl, deleteJMenuItemMousePressed, deleteJMenuItemMousePressed_super, deleteJMenuItemMousePressed_impl, workAreaPropertiesJPanelMousePressed, workAreaPropertiesJPanelMousePressed_super, workAreaPropertiesJPanelMousePressed_impl, logUtil, commonStrings, rootTreeNode, workAreaJTree, highlightedBasicArrayList, copyJMenuItem, deleteJMenuItem, itemJPopupMenu, itemJScrollPane1, rotateJMenuItem, workAreaPropertiesJPanel)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, add, add_super, add_impl, updateTree, updateTree_super, updateTree_impl, getNode_overload1, getNode_overload1_super, getNode_overload1_impl, getNode, getNode_overload2, getNode_overload2_super, getNode_overload2_impl, getNode, deselectAll, deselectAll_super, deselectAll_impl, selectGraphicItem, selectGraphicItem_super, selectGraphicItem_impl, removeGraphicItem, removeGraphicItem_super, removeGraphicItem_impl, removeCanvas, removeCanvas_super, removeCanvas_impl, remove, remove_super, remove_impl, copy_j0, copy_j0_super, copy_j0_impl, copy, copy_j1, copy_j1_super, copy_j1_impl, copy, rotate, rotate_super, rotate_impl, getRootTreeNode, getRootTreeNode_super, getRootTreeNode_impl, expand_j0, expand_j0_super, expand_j0_impl, expand, expand_j1, expand_j1_super, expand_j1_impl, expand, initComponents, initComponents_super, initComponents_impl, rotateJMenuItemMousePressed, rotateJMenuItemMousePressed_super, rotateJMenuItemMousePressed_impl, workAreaJTreeMousePressed, workAreaJTreeMousePressed_super, workAreaJTreeMousePressed_impl, itemJPopupMenuPopupMenuWillBecomeInvisible, itemJPopupMenuPopupMenuWillBecomeInvisible_super, itemJPopupMenuPopupMenuWillBecomeInvisible_impl, itemJPopupMenuPopupMenuWillBecomeVisible, itemJPopupMenuPopupMenuWillBecomeVisible_super, itemJPopupMenuPopupMenuWillBecomeVisible_impl, copyJMenuItemMousePressed, copyJMenuItemMousePressed_super, copyJMenuItemMousePressed_impl, deleteJMenuItemMousePressed, deleteJMenuItemMousePressed_super, deleteJMenuItemMousePressed_impl, workAreaPropertiesJPanelMousePressed, workAreaPropertiesJPanelMousePressed_super, workAreaPropertiesJPanelMousePressed_impl, logUtil, commonStrings, rootTreeNode, workAreaJTree, highlightedBasicArrayList, copyJMenuItem, deleteJMenuItem, itemJPopupMenu, itemJScrollPane1, rotateJMenuItem, workAreaPropertiesJPanel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,15 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified JTree -- same package or java.lang
-import qualified MouseAdapter -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
 import qualified Any -- same package or java.lang
-import qualified JPopupMenu -- same package or java.lang
-import qualified JMenuItem -- same package or java.lang
-import qualified JScrollPane -- same package or java.lang
-import qualified PopupMenuListener -- same package or java.lang
-import qualified PopupMenuEvent -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
 import qualified DefaultMutableTreeNode -- javax.swing.tree.DefaultMutableTreeNode
 import qualified MutableTreeNode -- javax.swing.tree.MutableTreeNode
 import qualified TreePath -- javax.swing.tree.TreePath
@@ -56,8 +50,18 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+import qualified GridLayout -- java.awt.GridLayout
+import qualified MouseAdapter -- java.awt.event.MouseAdapter
+import qualified MouseEvent -- java.awt.event.MouseEvent
+import qualified JMenuItem -- javax.swing.JMenuItem
+import qualified JPanel -- javax.swing.JPanel
+import qualified JPopupMenu -- javax.swing.JPopupMenu
+import qualified JScrollPane -- javax.swing.JScrollPane
+import qualified PopupMenuEvent -- javax.swing.event.PopupMenuEvent
+import qualified PopupMenuListener -- javax.swing.event.PopupMenuListener
 -- import javax.swing.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 data WorkAreaJTreeJPanel = WorkAreaJTreeJPanel
     { header_ :: JavaHeader
@@ -87,6 +91,43 @@ instance Eq WorkAreaJTreeJPanel where
 instance JavaObjectClass WorkAreaJTreeJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.WorkAreaJTreeJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n WorkAreaJTreeJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (DefaultMutableTreeNode.DefaultMutableTreeNode)) => JavaFieldOf.JFieldOf "rootTreeNode" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.rootTreeNode
+
+instance (a ~ (JTree.JTree)) => JavaFieldOf.JFieldOf "workAreaJTree" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.workAreaJTree
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "highlightedBasicArrayList" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.highlightedBasicArrayList
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "copyJMenuItem" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.copyJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "deleteJMenuItem" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.deleteJMenuItem
+
+instance (a ~ (JPopupMenu.JPopupMenu)) => JavaFieldOf.JFieldOf "itemJPopupMenu" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.itemJPopupMenu
+
+instance (a ~ (JScrollPane.JScrollPane)) => JavaFieldOf.JFieldOf "itemJScrollPane1" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.itemJScrollPane1
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "rotateJMenuItem" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.rotateJMenuItem
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "workAreaPropertiesJPanel" WorkAreaJTreeJPanel a where
+    jfieldOf object = object.workAreaPropertiesJPanel
 
 newRecord_ :: IO WorkAreaJTreeJPanel
 newRecord_ = do
@@ -114,12 +155,12 @@ newRecord_ = do
     jregisterMethod header_ "removeGraphicItem" (\() -> removeGraphicItem_impl this)
     jregisterMethod header_ "removeCanvas" (\() -> removeCanvas_impl this)
     jregisterMethod header_ "remove" (\() -> remove_impl this)
-    jregisterMethod header_ "copy" (\() -> copy_impl this)
-    jregisterMethod header_ "copy_1" (\() -> copy_1_impl this)
+    jregisterMethod header_ "copy" (\() -> copy_j0_impl this)
+    jregisterMethod header_ "copy_1" (\() -> copy_j1_impl this)
     jregisterMethod header_ "rotate" (\() -> rotate_impl this)
     jregisterMethod header_ "getRootTreeNode" (\() -> getRootTreeNode_impl this)
-    jregisterMethod header_ "expand" (\() -> expand_impl this)
-    jregisterMethod header_ "expand_1" (\() -> expand_1_impl this)
+    jregisterMethod header_ "expand" (\() -> expand_j0_impl this)
+    jregisterMethod header_ "expand_1" (\() -> expand_j1_impl this)
     jregisterMethod header_ "initComponents" (\() -> initComponents_impl this)
     jregisterMethod header_ "rotateJMenuItemMousePressed" (\() -> rotateJMenuItemMousePressed_impl this)
     jregisterMethod header_ "workAreaJTreeMousePressed" (\() -> workAreaJTreeMousePressed_impl this)
@@ -134,15 +175,6 @@ initFields_ :: WorkAreaJTreeJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.rootTreeNode (javaNull)
-    jset this.workAreaJTree (javaNull)
-    jset this.highlightedBasicArrayList (javaNull)
-    jset this.copyJMenuItem (javaNull)
-    jset this.deleteJMenuItem (javaNull)
-    jset this.itemJPopupMenu (javaNull)
-    jset this.itemJScrollPane1 (javaNull)
-    jset this.rotateJMenuItem (javaNull)
-    jset this.workAreaPropertiesJPanel (javaNull)
     pure ()
 
 new_1 :: String -> IO WorkAreaJTreeJPanel
@@ -211,8 +243,8 @@ getNode_overload1_impl this treePathArray = do
         basicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         when (treePathArray /= javaNull) $ do
             forM_ [0 .. (jlength treePathArray) - 1] $ \index -> javaIteration (pure ()) $ do
-                Control.Monad.void (BasicArrayList.add basicArrayList (jio (WorkAreaJTreeJPanel.getNode this (jindex treePathArray (index)))))
-        pure (basicArrayList)
+                Control.Monad.void (BasicArrayList.add basicArrayList (jio (WorkAreaJTreeJPanel.getNode_overload2 this (jindex treePathArray (index)))))
+        jpure (basicArrayList)
 
 
 getNode_overload2 :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (DefaultMutableTreeNode.DefaultMutableTreeNode)
@@ -227,9 +259,9 @@ getNode_overload2_impl this treePath = do
         when (treePath /= javaNull) $ do
             obj <- (TreePath.getPath treePath)
             when (obj /= javaNull) $ do
-                let node = (javaCast (jindex obj (((jlength obj) - 1))) :: DefaultMutableTreeNode.DefaultMutableTreeNode)
+                node <- jpure ((javaCast (jindex obj (((jlength obj) - 1))) :: DefaultMutableTreeNode.DefaultMutableTreeNode))
                 javaReturn (node)
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -244,7 +276,7 @@ deselectAll_impl this = do
         size <- (BasicArrayList.size ((jget (this).highlightedBasicArrayList)))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("size: " ++ javaToString size) this "deselectAll")
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let node = (javaCast (jio (BasicArrayList.get ((jget (this).highlightedBasicArrayList)) index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode)
+            node <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).highlightedBasicArrayList)) index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode))
             Control.Monad.void (MyGraphicItemEventService.fire (jio (MyGraphicItemEvent.new_1 (javaCast (jio (MyGraphicItemEventSource.new_2 (jget MyGraphicItemEventService.dESELECT) (javaCast node))) :: Any.Any))))
         Control.Monad.void (BasicArrayList.clear ((jget (this).highlightedBasicArrayList)))
         pure ()
@@ -299,50 +331,58 @@ remove_super object_ a1 = (remove_impl (javaCast object_ :: WorkAreaJTreeJPanel)
 
 remove_impl :: WorkAreaJTreeJPanel -> TreePath.TreePath -> IO (())
 remove_impl this treePath = do
-        node <- (fmap (\value_ -> javaCast value_ :: DefaultMutableTreeNode.DefaultMutableTreeNode) (WorkAreaJTreeJPanel.getNode this treePath))
+        node <- (fmap (\value_ -> javaCast value_ :: DefaultMutableTreeNode.DefaultMutableTreeNode) (WorkAreaJTreeJPanel.getNode_overload2 this treePath))
         when (node /= javaNull) $ do
             if (javaInstanceOf (jio (DefaultMutableTreeNode.getUserObject node)) "CanvasTreeLabel") then do
                 Control.Monad.void (WorkAreaJTreeJPanel.removeCanvas this node)
             else do
                 Control.Monad.void (WorkAreaJTreeJPanel.removeGraphicItem this node)
-        let parent = (javaCast (jio (DefaultMutableTreeNode.getParent node)) :: DefaultMutableTreeNode.DefaultMutableTreeNode)
+        parent <- jpure ((javaCast (jio (DefaultMutableTreeNode.getParent node)) :: DefaultMutableTreeNode.DefaultMutableTreeNode))
         Control.Monad.void (DefaultMutableTreeNode.remove parent node)
         pure ()
 
 
 -- throws Exception
-copy :: (JavaObjectClass this_) => this_ -> IO (())
-copy object_ = jmethod object_ "copy" (\() -> (copy_impl (javaCast object_ :: WorkAreaJTreeJPanel))) ()
+copy_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+copy_j0 object_ = jmethod object_ "copy" (\() -> (copy_j0_impl (javaCast object_ :: WorkAreaJTreeJPanel))) ()
 
-copy_super :: (JavaObjectClass this_) => this_ -> IO (())
-copy_super object_ = (copy_impl (javaCast object_ :: WorkAreaJTreeJPanel))
+copy_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+copy_j0_super object_ = (copy_j0_impl (javaCast object_ :: WorkAreaJTreeJPanel))
 
-copy_impl :: WorkAreaJTreeJPanel -> IO (())
-copy_impl this = do
+copy_j0_impl :: WorkAreaJTreeJPanel -> IO (())
+copy_j0_impl this = do
         treePath <- (JTree.getSelectionPath ((jget (this).workAreaJTree)))
-        Control.Monad.void (WorkAreaJTreeJPanel.copy_1 this treePath)
+        Control.Monad.void (WorkAreaJTreeJPanel.copy_j1 this treePath)
         Control.Monad.void (WorkAreaJTreeJPanel.updateTree this)
-        Control.Monad.void (WorkAreaJTreeJPanel.expand this)
+        Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 this)
         Control.Monad.void (JPanel.repaint this)
         pure ()
 
 
 -- throws Exception
-copy_1 :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
-copy_1 object_ a1 = jmethod object_ "copy_1" (\() -> (copy_1_impl (javaCast object_ :: WorkAreaJTreeJPanel))) () a1
+copy_j1 :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
+copy_j1 object_ a1 = jmethod object_ "copy_1" (\() -> (copy_j1_impl (javaCast object_ :: WorkAreaJTreeJPanel))) () a1
 
-copy_1_super :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
-copy_1_super object_ a1 = (copy_1_impl (javaCast object_ :: WorkAreaJTreeJPanel)) a1
+copy_j1_super :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
+copy_j1_super object_ a1 = (copy_j1_impl (javaCast object_ :: WorkAreaJTreeJPanel)) a1
 
-copy_1_impl :: WorkAreaJTreeJPanel -> TreePath.TreePath -> IO (())
-copy_1_impl this treePath = do
-        node <- (fmap (\value_ -> javaCast value_ :: DefaultMutableTreeNode.DefaultMutableTreeNode) (WorkAreaJTreeJPanel.getNode this treePath))
+copy_j1_impl :: WorkAreaJTreeJPanel -> TreePath.TreePath -> IO (())
+copy_j1_impl this treePath = do
+        node <- (fmap (\value_ -> javaCast value_ :: DefaultMutableTreeNode.DefaultMutableTreeNode) (WorkAreaJTreeJPanel.getNode_overload2 this treePath))
         when (node /= javaNull) $ do
             if (javaInstanceOf (jio (DefaultMutableTreeNode.getUserObject node)) "CanvasTreeLabel") then do
                 Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_2 (jget MyCanvasEventService.dUPLICATE) (javaCast node))) :: Any.Any))))
             else do
                 Control.Monad.void (MyGraphicItemEventService.fire (jio (MyGraphicItemEvent.new_1 (javaCast (jio (MyGraphicItemEventSource.new_2 (jget MyGraphicItemEventService.dUPLICATE) (javaCast node))) :: Any.Any))))
         pure ()
+
+-- The Java overloads of copy by their parameter count
+class JArity_WorkAreaJTreeJPanel_copy f_ where
+    copy :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_WorkAreaJTreeJPanel_copy (this_ -> IO r_) where
+    copy = copy_j0
+instance (JavaObjectClass this_, a1 ~ (TreePath.TreePath), r_ ~ (())) => JArity_WorkAreaJTreeJPanel_copy (this_ -> a1 -> IO r_) where
+    copy = copy_j1
 
 
 -- throws Exception
@@ -354,12 +394,12 @@ rotate_super object_ a1 a2 = (rotate_impl (javaCast object_ :: WorkAreaJTreeJPan
 
 rotate_impl :: WorkAreaJTreeJPanel -> TreePath.TreePath -> Double -> IO (())
 rotate_impl this treePath angle = do
-        node <- (fmap (\value_ -> javaCast value_ :: DefaultMutableTreeNode.DefaultMutableTreeNode) (WorkAreaJTreeJPanel.getNode this treePath))
+        node <- (fmap (\value_ -> javaCast value_ :: DefaultMutableTreeNode.DefaultMutableTreeNode) (WorkAreaJTreeJPanel.getNode_overload2 this treePath))
         when (node /= javaNull) $ do
             if (javaInstanceOf (jio (DefaultMutableTreeNode.getUserObject node)) "CanvasTreeLabel") then do
-                Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_3 (jget MyCanvasEventService.rOTATE) angle (javaCast node))) :: Any.Any))))
+                Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_3 (jget MyCanvasEventService.rOTATE) (angle) (javaCast node))) :: Any.Any))))
             else do
-                Control.Monad.void (MyGraphicItemEventService.fire (jio (MyGraphicItemEvent.new_1 (javaCast (jio (MyGraphicItemEventSource.new_3 (jget MyGraphicItemEventService.rOTATE) angle (javaCast node))) :: Any.Any))))
+                Control.Monad.void (MyGraphicItemEventService.fire (jio (MyGraphicItemEvent.new_1 (javaCast (jio (MyGraphicItemEventSource.new_3 (jget MyGraphicItemEventService.rOTATE) (angle) (javaCast node))) :: Any.Any))))
         pure ()
 
 
@@ -371,32 +411,40 @@ getRootTreeNode_super object_ = (getRootTreeNode_impl (javaCast object_ :: WorkA
 
 getRootTreeNode_impl :: WorkAreaJTreeJPanel -> IO (MutableTreeNode.MutableTreeNode)
 getRootTreeNode_impl this = do
-        pure ((javaCast (jget (this).rootTreeNode) :: MutableTreeNode.MutableTreeNode))
+        jpure ((javaCast (jget (this).rootTreeNode) :: MutableTreeNode.MutableTreeNode))
 
 
-expand :: (JavaObjectClass this_) => this_ -> IO (())
-expand object_ = jmethod object_ "expand" (\() -> (expand_impl (javaCast object_ :: WorkAreaJTreeJPanel))) ()
+expand_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+expand_j0 object_ = jmethod object_ "expand" (\() -> (expand_j0_impl (javaCast object_ :: WorkAreaJTreeJPanel))) ()
 
-expand_super :: (JavaObjectClass this_) => this_ -> IO (())
-expand_super object_ = (expand_impl (javaCast object_ :: WorkAreaJTreeJPanel))
+expand_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+expand_j0_super object_ = (expand_j0_impl (javaCast object_ :: WorkAreaJTreeJPanel))
 
-expand_impl :: WorkAreaJTreeJPanel -> IO (())
-expand_impl this = do
+expand_j0_impl :: WorkAreaJTreeJPanel -> IO (())
+expand_j0_impl this = do
         Control.Monad.void (JTree.expandRow ((jget (this).workAreaJTree)) 0)
         Control.Monad.void (JTree.expandRow ((jget (this).workAreaJTree)) 1)
         pure ()
 
 
-expand_1 :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
-expand_1 object_ a1 = jmethod object_ "expand_1" (\() -> (expand_1_impl (javaCast object_ :: WorkAreaJTreeJPanel))) () a1
+expand_j1 :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
+expand_j1 object_ a1 = jmethod object_ "expand_1" (\() -> (expand_j1_impl (javaCast object_ :: WorkAreaJTreeJPanel))) () a1
 
-expand_1_super :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
-expand_1_super object_ a1 = (expand_1_impl (javaCast object_ :: WorkAreaJTreeJPanel)) a1
+expand_j1_super :: (JavaObjectClass this_) => this_ -> TreePath.TreePath -> IO (())
+expand_j1_super object_ a1 = (expand_j1_impl (javaCast object_ :: WorkAreaJTreeJPanel)) a1
 
-expand_1_impl :: WorkAreaJTreeJPanel -> TreePath.TreePath -> IO (())
-expand_1_impl this treePath = do
+expand_j1_impl :: WorkAreaJTreeJPanel -> TreePath.TreePath -> IO (())
+expand_j1_impl this treePath = do
         Control.Monad.void (JTree.expandPath ((jget (this).workAreaJTree)) treePath)
         pure ()
+
+-- The Java overloads of expand by their parameter count
+class JArity_WorkAreaJTreeJPanel_expand f_ where
+    expand :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_WorkAreaJTreeJPanel_expand (this_ -> IO r_) where
+    expand = expand_j0
+instance (JavaObjectClass this_, a1 ~ (TreePath.TreePath), r_ ~ (())) => JArity_WorkAreaJTreeJPanel_expand (this_ -> a1 -> IO r_) where
+    expand = expand_j1
 
 
 initComponents :: (JavaObjectClass this_) => this_ -> IO (())
@@ -445,13 +493,13 @@ rotateJMenuItemMousePressed_super object_ a1 = (rotateJMenuItemMousePressed_impl
 
 rotateJMenuItemMousePressed_impl :: WorkAreaJTreeJPanel -> MouseEvent.MouseEvent -> IO (())
 rotateJMenuItemMousePressed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "rotateJMenuItemMousePressed" e)
             ) $ do
             treePath <- (JTree.getSelectionPath ((jget (this).workAreaJTree)))
-            Control.Monad.void (WorkAreaJTreeJPanel.rotate this treePath 45)
+            Control.Monad.void (WorkAreaJTreeJPanel.rotate this treePath (45 :: Double))
             Control.Monad.void (WorkAreaJTreeJPanel.updateTree this)
-            Control.Monad.void (WorkAreaJTreeJPanel.expand this)
+            Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 this)
             Control.Monad.void (JPanel.repaint this)
         pure ()
 
@@ -464,15 +512,15 @@ workAreaJTreeMousePressed_super object_ a1 = (workAreaJTreeMousePressed_impl (ja
 
 workAreaJTreeMousePressed_impl :: WorkAreaJTreeJPanel -> MouseEvent.MouseEvent -> IO (())
 workAreaJTreeMousePressed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "workAreaJTreeMousePressed" e)
             ) $ do
             selectedTreePathArray <- (JTree.getSelectionPaths ((jget (this).workAreaJTree)))
-            list <- (WorkAreaJTreeJPanel.getNode this selectedTreePathArray)
+            list <- (WorkAreaJTreeJPanel.getNode_overload1 this selectedTreePathArray)
             when ((jio (BasicArrayList.size list)) > 0) $ do
                 when ((((jio (MouseEvent.getModifiers evt)) Data.Bits..&. (jget (evt).bUTTON3_MASK))) == (jget (evt).bUTTON3_MASK)) $ do
                     forM_ [0 .. (jlength selectedTreePathArray) - 1] $ \index -> javaIteration (pure ()) $ do
-                        let defaultMutableTreeNode = (javaCast (jio (BasicArrayList.get list index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode)
+                        defaultMutableTreeNode <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode))
                         if (javaInstanceOf (jio (DefaultMutableTreeNode.getUserObject defaultMutableTreeNode)) "CanvasTreeLabel") then do
                             Control.Monad.void (JPopupMenu.show ((jget (this).itemJPopupMenu)) this (jio (MouseEvent.getX evt)) (jio (MouseEvent.getY evt)))
                         else do
@@ -480,7 +528,7 @@ workAreaJTreeMousePressed_impl this evt = do
                 when ((((jio (MouseEvent.getModifiers evt)) Data.Bits..&. (jget (evt).bUTTON1_MASK))) == (jget (evt).bUTTON1_MASK)) $ do
                     Control.Monad.void (WorkAreaJTreeJPanel.deselectAll this)
                     forM_ [0 .. (jlength selectedTreePathArray) - 1] $ \index -> javaIteration (pure ()) $ do
-                        let defaultMutableTreeNode = (javaCast (jio (BasicArrayList.get list index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode)
+                        defaultMutableTreeNode <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: DefaultMutableTreeNode.DefaultMutableTreeNode))
                         if (javaInstanceOf (jio (DefaultMutableTreeNode.getUserObject defaultMutableTreeNode)) "CanvasTreeLabel") then do
                             Control.Monad.void (MyCanvasEventService.fire (jio (MyCanvasEvent.new_1 (javaCast (jio (MyCanvasEventSource.new_2 (jget MyCanvasEventService.sELECT) (javaCast defaultMutableTreeNode))) :: Any.Any))))
                         else do
@@ -518,10 +566,10 @@ copyJMenuItemMousePressed_super object_ a1 = (copyJMenuItemMousePressed_impl (ja
 
 copyJMenuItemMousePressed_impl :: WorkAreaJTreeJPanel -> MouseEvent.MouseEvent -> IO (())
 copyJMenuItemMousePressed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "copyJMenuItemMousePressed" e)
             ) $ do
-            Control.Monad.void (WorkAreaJTreeJPanel.copy this)
+            Control.Monad.void (WorkAreaJTreeJPanel.copy_j0 this)
         pure ()
 
 
@@ -533,15 +581,15 @@ deleteJMenuItemMousePressed_super object_ a1 = (deleteJMenuItemMousePressed_impl
 
 deleteJMenuItemMousePressed_impl :: WorkAreaJTreeJPanel -> MouseEvent.MouseEvent -> IO (())
 deleteJMenuItemMousePressed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "deleteJMenuItemMousePressed" e)
             ) $ do
             selectedTreePathArray <- (JTree.getSelectionPaths ((jget (this).workAreaJTree)))
             forM_ [0 .. (jlength selectedTreePathArray) - 1] $ \index -> javaIteration (pure ()) $ do
-                let treePath = (jindex selectedTreePathArray (index))
+                treePath <- jpure ((jindex selectedTreePathArray (index)))
                 Control.Monad.void (WorkAreaJTreeJPanel.remove this treePath)
                 Control.Monad.void (WorkAreaJTreeJPanel.updateTree this)
-                Control.Monad.void (WorkAreaJTreeJPanel.expand this)
+                Control.Monad.void (WorkAreaJTreeJPanel.expand_j0 this)
                 Control.Monad.void (JPanel.repaint this)
         pure ()
 

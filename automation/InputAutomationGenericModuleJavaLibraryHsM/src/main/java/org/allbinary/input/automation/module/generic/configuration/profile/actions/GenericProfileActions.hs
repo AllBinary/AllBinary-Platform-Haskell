@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericProfileActions where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -56,6 +58,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 -- implements DomDocumentMappingInterface
 data GenericProfileActions = GenericProfileActions
@@ -80,6 +84,25 @@ instance Eq GenericProfileActions where
 instance JavaObjectClass GenericProfileActions where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.actions.GenericProfileActions"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfileActions a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonDataFileStrings.CommonDataFileStrings)) => JavaFieldOf.JFieldOf "commonFileStrings" GenericProfileActions a where
+    jfieldOf object = object.commonFileStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GenericProfileActions a where
+    jfieldOf object = object.name
+
+instance (a ~ (GenericProfileActionsJPanel.GenericProfileActionsJPanel)) => JavaFieldOf.JFieldOf "genericProfileActionsJPanel" GenericProfileActions a where
+    jfieldOf object = object.genericProfileActionsJPanel
+
+instance (a ~ (DefaultListModelHelper.DefaultListModelHelper)) => JavaFieldOf.JFieldOf "actionsDefaultListModelHelper" GenericProfileActions a where
+    jfieldOf object = object.actionsDefaultListModelHelper
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "hashMap" GenericProfileActions a where
+    jfieldOf object = object.hashMap
 
 dEFAULT_PROFILE_ACTIONS_PATH :: String
 dEFAULT_PROFILE_ACTIONS_PATH = (GenericProfiles.dEFAULT_PROFILES_PATH ++ "actions/")
@@ -128,10 +151,6 @@ initFields_ :: GenericProfileActions -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonFileStrings =<< (CommonDataFileStrings.getInstance)
-    jset this.name ("")
-    jset this.genericProfileActionsJPanel (javaNull)
-    jset this.actionsDefaultListModelHelper (javaNull)
-    jset this.hashMap (javaNull)
     pure ()
 
 new_2 :: GenericProfileActionsJPanel.GenericProfileActionsJPanel -> String -> IO GenericProfileActions
@@ -230,7 +249,7 @@ getFile_super object_ a1 = (getFile_impl (javaCast object_ :: GenericProfileActi
 
 getFile_impl :: GenericProfileActions -> String -> IO (File.File)
 getFile_impl this name = do
-        let fileName = ((dEFAULT_PROFILE_ACTIONS_PATH ++ name) ++ (jget ((jget (this).commonFileStrings))._XML))
+        fileName <- jpure (((dEFAULT_PROFILE_ACTIONS_PATH ++ name) ++ (jget ((jget (this).commonFileStrings))._XML)))
         (File.new_1 fileName)
 
 
@@ -248,7 +267,7 @@ load_impl this = do
             idFile <- (FileInputStream.new_1 file)
             Control.Monad.void (GenericProfileActions.fileInit this idFile)
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("No Profile: " ++ javaToString (jio (File.getAbsolutePath file))) this "Contructor")
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("No Profile: " ++ (jio (File.getAbsolutePath file))) this "Contructor")
         pure ()
 
 
@@ -261,11 +280,11 @@ fileInit_super object_ a1 = (fileInit_impl (javaCast object_ :: GenericProfileAc
 
 fileInit_impl :: GenericProfileActions -> FileInputStream.FileInputStream -> IO (())
 fileInit_impl this fileInputStream = do
-        let bytes = (jnewArray (100000) 0)
+        bytes <- jpure ((jnewArray (100000) 0 :: JavaArray (Int8)))
         length <- (FileInputStream.read fileInputStream bytes)
         data_ <- (jnewString bytes)
-        let endIndex = (jstringLastIndexOf data_ '>')
-        document <- (DomDocumentHelper.create_1 (Prelude.take (((endIndex + 1)) - (0)) (Prelude.drop (0) data_)))
+        endIndex <- jpure ((jstringLastIndexOf data_ '>'))
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (Prelude.take (((endIndex + 1)) - (0)) (Prelude.drop (0) data_))))
         nameNodeList <- (Document.getElementsByTagName document (jget GenericProfileActionsData.nAME))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Profiles Specified: " ++ javaToString (jio (NodeList.getLength nameNodeList))) this "Contructor")
         forM_ [0 .. (jio (NodeList.getLength nameNodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
@@ -308,7 +327,7 @@ getDefaultListModelHelper_super object_ = (getDefaultListModelHelper_impl (javaC
 
 getDefaultListModelHelper_impl :: GenericProfileActions -> IO (DefaultListModelHelper.DefaultListModelHelper)
 getDefaultListModelHelper_impl this = do
-        pure ((jget (this).actionsDefaultListModelHelper))
+        jpure ((jget (this).actionsDefaultListModelHelper))
 
 
 getAction :: (JavaObjectClass this_) => this_ -> String -> IO (GenericProfileAction.GenericProfileAction)
@@ -319,7 +338,7 @@ getAction_super object_ a1 = (getAction_impl (javaCast object_ :: GenericProfile
 
 getAction_impl :: GenericProfileActions -> String -> IO (GenericProfileAction.GenericProfileAction)
 getAction_impl this string = do
-        pure ((javaCast (jio (HashMap.get ((jio (GenericProfileActions.getHashMap this))) string)) :: GenericProfileAction.GenericProfileAction))
+        jpure ((javaCast (jio (HashMap.get ((jio (GenericProfileActions.getHashMap this))) string)) :: GenericProfileAction.GenericProfileAction))
 
 
 -- throws Exception
@@ -365,7 +384,7 @@ toHashMap_impl :: GenericProfileActions -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -380,12 +399,12 @@ toXmlNode_impl this document = do
         node <- (Document.createElement document (jget GenericProfileActionsData.nAME))
         set <- (HashMap.keySet ((jio (GenericProfileActions.getHashMap this))))
         actionNameArray <- (Set.toArray set)
-        let size = (jlength actionNameArray)
+        size <- jpure ((jlength actionNameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextActionName = (javaCast (jindex actionNameArray (index)) :: String)
-            let nextGenericProfileAction = (javaCast (jio (GenericProfileActions.getAction this nextActionName)) :: GenericProfileAction.GenericProfileAction)
+            nextActionName <- jpure ((javaCast (jindex actionNameArray (index)) :: String))
+            nextGenericProfileAction <- jpure ((javaCast (jio (GenericProfileActions.getAction this nextActionName)) :: GenericProfileAction.GenericProfileAction))
             Control.Monad.void (Node.appendChild node (jio (GenericProfileAction.toXmlNode nextGenericProfileAction document)))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
@@ -397,10 +416,10 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: GenericProfileActio
 
 toXmlDoc_impl :: GenericProfileActions -> IO (Document.Document)
 toXmlDoc_impl this = do
-        document <- (DomDocumentHelper.create)
+        document <- (DomDocumentHelper.create_j0)
         node <- (GenericProfileActions.toXmlNode this document)
         Control.Monad.void (Document.appendChild document node)
-        pure (document)
+        jpure (document)
 
 
 getGenericProfileActionsJPanel :: (JavaObjectClass this_) => this_ -> IO (GenericProfileActionsJPanel.GenericProfileActionsJPanel)
@@ -411,7 +430,7 @@ getGenericProfileActionsJPanel_super object_ = (getGenericProfileActionsJPanel_i
 
 getGenericProfileActionsJPanel_impl :: GenericProfileActions -> IO (GenericProfileActionsJPanel.GenericProfileActionsJPanel)
 getGenericProfileActionsJPanel_impl this = do
-        pure ((jget (this).genericProfileActionsJPanel))
+        jpure ((jget (this).genericProfileActionsJPanel))
 
 
 setGenericProfileActionsJPanel :: (JavaObjectClass this_) => this_ -> GenericProfileActionsJPanel.GenericProfileActionsJPanel -> IO (())
@@ -434,7 +453,7 @@ getHashMap_super object_ = (getHashMap_impl (javaCast object_ :: GenericProfileA
 
 getHashMap_impl :: GenericProfileActions -> IO (HashMap.HashMap)
 getHashMap_impl this = do
-        pure ((jget (this).hashMap))
+        jpure ((jget (this).hashMap))
 
 
 setHashMap :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
@@ -457,7 +476,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GenericProfileActions
 
 getName_impl :: GenericProfileActions -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())

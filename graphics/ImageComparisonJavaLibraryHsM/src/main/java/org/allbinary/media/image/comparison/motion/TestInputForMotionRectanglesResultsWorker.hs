@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TestInputForMotionRectanglesResultsWorker where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -51,6 +53,8 @@ import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified MotionRectanglesResultsListener
 
+default (Int, Int64, Double)
+
 -- implements MotionRectanglesResultsListener
 data TestInputForMotionRectanglesResultsWorker = TestInputForMotionRectanglesResultsWorker
     { header_ :: JavaHeader
@@ -73,6 +77,22 @@ instance Eq TestInputForMotionRectanglesResultsWorker where
 instance JavaObjectClass TestInputForMotionRectanglesResultsWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.TestInputForMotionRectanglesResultsWorker"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TestInputForMotionRectanglesResultsWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TestInputForMotionRectanglesResultsWorker a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "index" TestInputForMotionRectanglesResultsWorker a where
+    jfieldOf object = object.index
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" TestInputForMotionRectanglesResultsWorker a where
+    jfieldOf object = object.running
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "motionRectanglesVector" TestInputForMotionRectanglesResultsWorker a where
+    jfieldOf object = object.motionRectanglesVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -103,9 +123,6 @@ initFields_ :: TestInputForMotionRectanglesResultsWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.index (0)
-    jset this.running (False)
-    jset this.motionRectanglesVector (javaNull)
     pure ()
 
 new_ :: IO TestInputForMotionRectanglesResultsWorker
@@ -130,7 +147,7 @@ getMotionRectanglesVector_super object_ = (getMotionRectanglesVector_impl (javaC
 
 getMotionRectanglesVector_impl :: TestInputForMotionRectanglesResultsWorker -> IO (BasicArrayList.BasicArrayList)
 getMotionRectanglesVector_impl this = do
-        pure ((jget (this).motionRectanglesVector))
+        jpure ((jget (this).motionRectanglesVector))
 
 
 onMotionRectanglesImageComparisonResultsEvent :: (JavaObjectClass this_) => this_ -> MotionRectanglesResultsEvent.MotionRectanglesResultsEvent -> IO (())
@@ -166,7 +183,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: TestInputForMotio
 
 isRunning_impl :: TestInputForMotionRectanglesResultsWorker -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -189,24 +206,24 @@ run_super object_ = (run_impl (javaCast object_ :: TestInputForMotionRectanglesR
 
 run_impl :: TestInputForMotionRectanglesResultsWorker -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (TestInputForMotionRectanglesResultsWorker.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
             Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
-            let motionRectangles = (javaCast (jio (BasicArrayList.get ((jio (TestInputForMotionRectanglesResultsWorker.getMotionRectanglesVector this))) 0)) :: MotionRectangles.MotionRectangles)
+            motionRectangles <- jpure ((javaCast (jio (BasicArrayList.get ((jio (TestInputForMotionRectanglesResultsWorker.getMotionRectanglesVector this))) 0)) :: MotionRectangles.MotionRectangles))
             motionRectangleVector <- (MotionRectangles.getVector motionRectangles)
             when ((jio (BasicArrayList.size motionRectangleVector)) > 0) $ do
-                let rectangle = (javaCast (jio (BasicArrayList.get motionRectangleVector 0)) :: Rectangle.Rectangle)
-                robotHashtable <- (InputRobotFactory.get ((jio (InputRobotFactory.getInstance))))
+                rectangle <- jpure ((javaCast (jio (BasicArrayList.get motionRectangleVector 0)) :: Rectangle.Rectangle))
+                robotHashtable <- (InputRobotFactory.get_j0 ((jio (InputRobotFactory.getInstance))))
                 inputTypeNameArray <- (ABHashtable.toArray ((jio (ABHashtable.keySet robotHashtable))))
-                let size = (jlength inputTypeNameArray)
+                size <- jpure ((jlength inputTypeNameArray))
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    let inputTypeNameString = (javaCast (jindex inputTypeNameArray (index)) :: String)
-                    let inputRobotInterface = (javaCast (jio (ABHashtable.get robotHashtable inputTypeNameString)) :: InputRobotInterface.InputRobotInterface)
-                    Control.Monad.void (InputRobotInterface.mouseMoveToTarget inputRobotInterface rectangle)
+                    inputTypeNameString <- jpure ((javaCast (jindex inputTypeNameArray (index)) :: String))
+                    inputRobotInterface <- jpure ((javaCast (jio (ABHashtable.get robotHashtable inputTypeNameString)) :: InputRobotInterface.InputRobotInterface))
+                    Control.Monad.void (InputRobotInterface.mouseMoveToTarget_j1 inputRobotInterface rectangle)
                     when ((Prelude.fromEnum (Prelude.compare (jio (InputRobotInterface.getName inputRobotInterface)) (TempInputRobotNames.dX_NAME)) - 1) == 0) $ do
                         Control.Monad.void (InputRobotInterface.mousePress inputRobotInterface (InputEvent.bUTTON1_MASK))
                         Control.Monad.void (threadDelay (Prelude.fromIntegral 300 * 1000))

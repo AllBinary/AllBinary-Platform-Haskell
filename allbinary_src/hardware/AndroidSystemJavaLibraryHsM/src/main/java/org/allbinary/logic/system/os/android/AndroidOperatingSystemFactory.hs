@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidOperatingSystemFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified OperatingSystems -- org.allbinary.logic.system.os.OperatingSyst
 import qualified SystemProperties -- org.allbinary.logic.system.os.SystemProperties
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AndroidOperatingSystemFactory = AndroidOperatingSystemFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,13 @@ instance Eq AndroidOperatingSystemFactory where
 instance JavaObjectClass AndroidOperatingSystemFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.android.AndroidOperatingSystemFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AndroidOperatingSystemFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" AndroidOperatingSystemFactory a where
+    jfieldOf object = object.tsUtil
 
 instance_ :: AndroidOperatingSystemFactory
 {-# NOINLINE instance_ #-}
@@ -88,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (AndroidOperatingSystemFactory)
 getInstance = do
-        pure (AndroidOperatingSystemFactory.instance_)
+        jpure (AndroidOperatingSystemFactory.instance_)
 
 new_ :: IO AndroidOperatingSystemFactory
 new_ = do
@@ -112,12 +123,13 @@ getOperatingSystemInstance_super object_ = (getOperatingSystemInstance_impl (jav
 
 getOperatingSystemInstance_impl :: AndroidOperatingSystemFactory -> IO (GenericOperatingSystem.GenericOperatingSystem)
 getOperatingSystemInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to get OperatingSystem returning NoOperatingSystem" this (jget (commonStrings).gET_INSTANCE) e)
-            pure (NoOperatingSystem.nO_OPERATING_SYSTEM)
+            javaReturn (NoOperatingSystem.nO_OPERATING_SYSTEM)
             ) $ do
-            genericOperatingSystem <- newIORef (javaNull)
+            genericOperatingSystem <- newIORef =<< jpure (javaNull)
             systemProperties <- (SystemProperties.getInstance)
             osName <- (SystemProperties.getName systemProperties)
             if ((jio (TsUtil.compareTo ((jget (this).tsUtil)) osName (jget ((jio (OperatingSystems.getInstance))).aNDROID))) == 0) then do
@@ -129,6 +141,6 @@ getOperatingSystemInstance_impl this = do
                     jset genericOperatingSystem (assignedValue)
                 else do
                     javaThrow ((JavaException "Exception" ("Specific Android OS Not Supported: " ++ osName)))
-            pure ((jget genericOperatingSystem))
+            javaReturn ((jget genericOperatingSystem))
 
 

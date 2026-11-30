@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbPathData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified FilePathData -- org.allbinary.logic.io.file.FilePathData
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data AbPathData = AbPathData
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq AbPathData where
 instance JavaObjectClass AbPathData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.path.AbPathData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXTENSION_SEP" AbPathData a where
+    jfieldOf object = object.eXTENSION_SEP
+
+instance (a ~ (Char)) => JavaFieldOf.JFieldOf "sEPARATORCHAR" AbPathData a where
+    jfieldOf object = object.sEPARATORCHAR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sEPARATOR" AbPathData a where
+    jfieldOf object = object.sEPARATOR
 
 instance_ :: AbPathData
 {-# NOINLINE instance_ #-}
@@ -90,7 +104,7 @@ initFields_ this = do
 
 getInstance :: IO (AbPathData)
 getInstance = do
-        pure (AbPathData.instance_)
+        jpure (AbPathData.instance_)
 
 new_ :: IO AbPathData
 new_ = do
@@ -114,13 +128,13 @@ getExtensionIndex_super object_ a1 = (getExtensionIndex_impl (javaCast object_ :
 getExtensionIndex_impl :: AbPathData -> String -> IO (Int)
 getExtensionIndex_impl this filePath = do
     javaCatchReturn $ do
-        let indexOfFileExtensionDelmiter = (jstringLastIndexOf filePath (jget (this).eXTENSION_SEP))
-        let indexOfLatDelimiter = (jstringLastIndexOf filePath (jget (this).sEPARATORCHAR))
+        indexOfFileExtensionDelmiter <- jpure ((jstringLastIndexOf filePath (jget (this).eXTENSION_SEP)))
+        indexOfLatDelimiter <- jpure ((jstringLastIndexOf filePath (jget (this).sEPARATORCHAR)))
         when (indexOfFileExtensionDelmiter < 0) $ do
-            javaReturn ((Prelude.negate 1))
+            javaReturn ((Prelude.negate 1) :: Int)
         when (indexOfFileExtensionDelmiter < indexOfLatDelimiter) $ do
-            javaReturn ((Prelude.negate 1))
-        pure (indexOfFileExtensionDelmiter)
+            javaReturn ((Prelude.negate 1) :: Int)
+        jpure (indexOfFileExtensionDelmiter)
 
 
 getExtensionWithDot :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -132,10 +146,10 @@ getExtensionWithDot_super object_ a1 = (getExtensionWithDot_impl (javaCast objec
 getExtensionWithDot_impl :: AbPathData -> String -> IO (String)
 getExtensionWithDot_impl this filePath = do
         indexOfFileExtensionDelmiter <- (AbPathData.getExtensionIndex this filePath)
-        extension <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        extension <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when (indexOfFileExtensionDelmiter >= 0) $ do
             jset extension ((Prelude.drop indexOfFileExtensionDelmiter filePath))
-        pure ((jget extension))
+        jpure ((jget extension))
 
 
 getExtension :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -147,10 +161,10 @@ getExtension_super object_ a1 = (getExtension_impl (javaCast object_ :: AbPathDa
 getExtension_impl :: AbPathData -> String -> IO (String)
 getExtension_impl this filePath = do
         indexOfFileExtensionDelmiter <- (AbPathData.getExtensionIndex this filePath)
-        extension <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        extension <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when (indexOfFileExtensionDelmiter >= 0) $ do
             jset extension ((Prelude.drop (indexOfFileExtensionDelmiter + 1) filePath))
-        pure ((jget extension))
+        jpure ((jget extension))
 
 
 getNameFromPath :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -162,16 +176,16 @@ getNameFromPath_super object_ a1 = (getNameFromPath_impl (javaCast object_ :: Ab
 getNameFromPath_impl :: AbPathData -> String -> IO (String)
 getNameFromPath_impl this path = do
     javaCatchReturn $ do
-        endIndex <- newIORef ((jstringLastIndexOf path (jget (this).sEPARATORCHAR)) :: Int)
+        endIndex <- newIORef =<< jpure ((jstringLastIndexOf path (jget (this).sEPARATORCHAR)) :: Int)
         when ((jget endIndex) < 0) $ do
             jset endIndex ((jstringLastIndexOf path (jget ((jio (FilePathData.getInstance))).sEPARATORCHAR)))
         when ((jget endIndex) < 0) $ do
             javaReturn (path)
         if ((Prelude.length path) == ((jget endIndex) + 1)) then do
-            let categoryName = (Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) path))
+            categoryName <- jpure ((Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) path)))
             javaReturn =<< (AbPathData.getNameFromPath this categoryName)
         else do
-            let categoryName = (Prelude.drop ((jget endIndex) + 1) path)
+            categoryName <- jpure ((Prelude.drop ((jget endIndex) + 1) path))
             javaReturn (categoryName)
 
 
@@ -184,7 +198,7 @@ removeNameFromPath_super object_ a1 = (removeNameFromPath_impl (javaCast object_
 removeNameFromPath_impl :: AbPathData -> String -> IO (String)
 removeNameFromPath_impl this path = do
     javaCatchReturn $ do
-        endIndex <- newIORef ((jstringLastIndexOf path (jget (this).sEPARATORCHAR)) :: Int)
+        endIndex <- newIORef =<< jpure ((jstringLastIndexOf path (jget (this).sEPARATORCHAR)) :: Int)
         when ((jget endIndex) < 0) $ do
             jset endIndex ((jstringLastIndexOf path (jget ((jio (FilePathData.getInstance))).sEPARATORCHAR)))
         when ((jget endIndex) < 0) $ do
@@ -192,7 +206,7 @@ removeNameFromPath_impl this path = do
         if ((Prelude.length path) == ((jget endIndex) + 1)) then do
             javaReturn =<< (AbPathData.removeNameFromPath this (Prelude.take ((((jget endIndex) - 1)) - (0)) (Prelude.drop (0) path)))
         else do
-            let pathWithoutName = (Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) path))
+            pathWithoutName <- jpure ((Prelude.take (((jget endIndex)) - (0)) (Prelude.drop (0) path)))
             javaReturn (pathWithoutName)
 
 

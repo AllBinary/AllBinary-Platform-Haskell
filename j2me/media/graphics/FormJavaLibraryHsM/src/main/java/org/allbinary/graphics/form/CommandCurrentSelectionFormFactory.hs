@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommandCurrentSelectionFormFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,11 +37,14 @@ import qualified ScrollSelectionFormNoneFactory -- same package or java.lang
 import qualified CommandCurrentSelectionForm -- same package or java.lang
 import qualified ScrollSelectionForm -- same package or java.lang
 import qualified FormType -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified TouchFeatureFactory -- org.allbinary.game.configuration.feature.TouchFeatureFactory
 import qualified Rectangle -- org.allbinary.graphics.Rectangle
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified ABCustomItem -- org.allbinary.graphics.form.item.ABCustomItem
+
+default (Int, Int64, Double)
 
 data CommandCurrentSelectionFormFactory = CommandCurrentSelectionFormFactory
     { header_ :: JavaHeader
@@ -57,6 +62,7 @@ instance Eq CommandCurrentSelectionFormFactory where
 instance JavaObjectClass CommandCurrentSelectionFormFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.CommandCurrentSelectionFormFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

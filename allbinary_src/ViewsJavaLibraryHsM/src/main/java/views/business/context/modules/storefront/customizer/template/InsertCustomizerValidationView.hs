@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.business.context.modules.storefront.customizer.template
 module InsertCustomizerValidationView (module InsertCustomizerValidationView, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, viewName)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, view, view_super, view_impl, getTransformInfoInterface, getTransformInfoInterface_super, getTransformInfoInterface_impl, logUtil, viewName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,7 @@ import qualified TransformInfoObjectConfigInterface -- same package or java.lang
 import qualified TransformInfoEntity -- same package or java.lang
 import qualified AbeClientInformationInterface -- same package or java.lang
 import qualified HttpComponentView -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -59,6 +62,11 @@ import qualified Node -- org.w3c.dom.Node
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
 import qualified InsertTemplateCustomizerTransformInfoObjectConfig -- views.business.context.modules.storefront.customizer.template.objectConfig.InsertTemplateCustomizerTransformInfoObjectConfig
 import qualified NoTemplateTransformInfoObjectConfig -- views.business.context.modules.storefront.customizer.template.objectConfig.NoTemplateTransformInfoObjectConfig
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+import qualified ValidationOnlyTempUtil -- views.ValidationOnlyTempUtil
+
+default (Int, Int64, Double)
 
 -- implements ValidationComponentInterface
 data InsertCustomizerValidationView = InsertCustomizerValidationView
@@ -80,6 +88,16 @@ instance Eq InsertCustomizerValidationView where
 instance JavaObjectClass InsertCustomizerValidationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.business.context.modules.storefront.customizer.template.InsertCustomizerValidationView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n InsertCustomizerValidationView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InsertCustomizerValidationView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "viewName" InsertCustomizerValidationView a where
+    jfieldOf object = object.viewName
 
 newRecord_ :: IO InsertCustomizerValidationView
 newRecord_ = do
@@ -101,7 +119,6 @@ newRecord_ = do
 initFields_ :: InsertCustomizerValidationView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.viewName (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO InsertCustomizerValidationView
@@ -115,7 +132,7 @@ init_1 this transformInfoInterface = do
         HttpStoreComponentView.init_1 this.base (transformInfoInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
         requestHashMap <- (RequestParams.toHashMap ((jio (RequestParams.new_1 (jio (HttpStoreComponentView.getPageContext this))))))
         jset (this).viewName ((javaCast (jio (HashMap.get requestHashMap (jget ((jio (TransformInfoData.getInstance))).nAME))) :: String))
@@ -130,37 +147,38 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: InsertCustomizerValid
 
 isValid_impl :: InsertCustomizerValidationView -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate" this (jget ((jget (this).base.commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Started Validation" this (jget ((jget (this).base.commonStrings)).iS_VALID))
-            isValid <- newIORef (True)
+            isValid <- newIORef =<< jpure (True)
             if (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).viewName))) then do
                 jset isValid (False)
             else do
                 objectConfig <- (NoTemplateTransformInfoObjectConfig.new_2 (jio (InsertCustomizerValidationView.getTransformInfoInterface this)) (jio (TransformInfoObjectConfigInterface.toXmlDoc ((jio (TransformInfoInterface.getObjectConfigInterface ((jio (InsertCustomizerValidationView.getTransformInfoInterface this)))))))))
                 componentVector <- (NoTemplateTransformInfoObjectConfig.getGroupTransforms objectConfig)
                 size <- (BasicArrayList.size componentVector)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer "Pointing ")
                     Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size componentVector)))
                     Control.Monad.void (StringMaker.append stringBuffer " Components")
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.commonStrings)).iS_VALID))
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    let transformInfo = (javaCast (jio (BasicArrayList.get componentVector index)) :: TransformInfo.TransformInfo)
+                    transformInfo <- jpure ((javaCast (jio (BasicArrayList.get componentVector index)) :: TransformInfo.TransformInfo))
                     transformInfoName <- (TransformInfo.getName transformInfo)
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Setting Template Component with ViewName: " ++ transformInfoName) this (jget ((jget (this).base.commonStrings)).iS_VALID))
-                    componentInterface <- (fmap (\value_ -> javaCast value_ :: TransformInterface.TransformInterface) (TransformFactory.getInstance_3 ((jio (TransformFactory.getInstance))) (jget (this).base.base.abeClientInformation) transformInfoName (jio (InsertCustomizerValidationView.getTransformInfoInterface this))))
-                    templateViewObjectConfig <- (InsertTemplateCustomizerTransformInfoObjectConfig.new_2 (jio (TransformInterface.getTransformInfoInterface componentInterface)) (jio (TransformInterface.toXmlDoc ((jio (TransformInterface.getObjectConfigInterface ((jio (TransformInterface.getTransformInfoInterface componentInterface)))))))))
+                    componentInterface <- (fmap (\value_ -> javaCast value_ :: TransformInterface.TransformInterface) (TransformFactory.getInstance_j3 ((jio (TransformFactory.getInstance_j0))) (jget (this).base.base.abeClientInformation) transformInfoName (jio (InsertCustomizerValidationView.getTransformInfoInterface this))))
+                    templateViewObjectConfig <- (InsertTemplateCustomizerTransformInfoObjectConfig.new_2 (jio (TransformInterface.getTransformInfoInterface componentInterface)) (jio (TransformInfoObjectConfigInterface.toXmlDoc ((jio (TransformInfoInterface.getObjectConfigInterface ((jio (TransformInterface.getTransformInfoInterface componentInterface)))))))))
                     storeName <- (TransformInfoInterface.getStoreName ((jio (InsertCustomizerValidationView.getTransformInfoInterface this))))
-                    let endIndex = ((jstringIndexOf (jget (this).viewName) storeName 0) + (Prelude.length storeName))
-                    let storePrepend = (Prelude.take ((endIndex) - (0)) (Prelude.drop (0) (jget (this).viewName)))
-                    let viewNamePostfix = (Prelude.take (((Prelude.length (jget (this).viewName))) - (endIndex)) (Prelude.drop (endIndex) (jget (this).viewName)))
+                    endIndex <- jpure (((jstringIndexOf (jget (this).viewName) storeName 0) + (Prelude.length storeName)))
+                    storePrepend <- jpure ((Prelude.take ((endIndex) - (0)) (Prelude.drop (0) (jget (this).viewName))))
+                    viewNamePostfix <- jpure ((Prelude.take (((Prelude.length (jget (this).viewName))) - (endIndex)) (Prelude.drop (endIndex) (jget (this).viewName))))
                     newViewNameStringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append newViewNameStringBuffer storePrepend)
                     commonSeps <- (CommonSeps.getInstance)
@@ -177,7 +195,7 @@ isValid_impl this = do
                         Control.Monad.void (StringMaker.append newViewNameStringBuffer (jget (commonSeps).sPACE))
                         Control.Monad.void (StringMaker.append newViewNameStringBuffer (GeneratorTransformInfoData.nAME))
                     newViewName <- (StringMaker.toString newViewNameStringBuffer)
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                         stringBuffer <- (StringMaker.new_)
                         Control.Monad.void (StringMaker.append stringBuffer "Template Component: ")
                         Control.Monad.void (StringMaker.append stringBuffer transformInfoName)
@@ -185,17 +203,17 @@ isValid_impl this = do
                         Control.Monad.void (StringMaker.append stringBuffer newViewName)
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.commonStrings)).iS_VALID))
                     Control.Monad.void (InsertTemplateCustomizerTransformInfoObjectConfig.set templateViewObjectConfig newViewName)
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                         stringBuffer <- (StringMaker.new_)
                         Control.Monad.void (StringMaker.append stringBuffer "Template Component: ")
                         Control.Monad.void (StringMaker.append stringBuffer transformInfoName)
                         Control.Monad.void (StringMaker.append stringBuffer "\n with ObjectConfig: ")
                         Control.Monad.void (StringMaker.append stringBuffer (jio (InsertTemplateCustomizerTransformInfoObjectConfig.toString templateViewObjectConfig)))
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.commonStrings)).iS_VALID))
-                    Control.Monad.void (TransformInterface.setObjectConfigInterface ((jio (TransformInterface.getTransformInfoInterface componentInterface))) templateViewObjectConfig)
-                    updatedTransformInfoHashMap <- (TransformInterface.toHashMap ((jio (TransformInterface.getTransformInfoInterface componentInterface))))
+                    Control.Monad.void (TransformInfoInterface.setObjectConfigInterface ((jio (TransformInterface.getTransformInfoInterface componentInterface))) (javaCast templateViewObjectConfig))
+                    updatedTransformInfoHashMap <- (TransformInfoInterface.toHashMap ((jio (TransformInterface.getTransformInfoInterface componentInterface))))
                     Control.Monad.void (TransformInfoEntity.update ((jio (TransformInfoEntityBuilder.getInstance))) updatedTransformInfoHashMap)
-            pure ((jget isValid))
+            javaReturn ((jget isValid))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -206,14 +224,15 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: InsertC
 
 validationInfo_impl :: InsertCustomizerValidationView -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Getting Validation Info")
+            javaReturn ("Error Getting Validation Info")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Error: Template Name Is Empty.")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -224,7 +243,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: InsertCustomizerValidationView -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -235,7 +254,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: InsertCustomizerValidationView -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -247,7 +266,7 @@ view_super object_ = (view_impl (javaCast object_ :: InsertCustomizerValidationV
 
 view_impl :: InsertCustomizerValidationView -> IO (String)
 view_impl this = do
-        (view ((jio (getInstance ((jget ((jget this.base.views)).validationOnlyTempUtil))))) this)
+        (ValidationOnlyTempUtil.view ((jio (ValidationOnlyTempUtil.getInstance))) (javaCast this))
 
 
 -- throws Exception

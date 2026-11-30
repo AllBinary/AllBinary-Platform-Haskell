@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericProfile where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data GenericProfile = GenericProfile
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -65,6 +69,19 @@ instance Eq GenericProfile where
 instance JavaObjectClass GenericProfile where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.GenericProfile"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GenericProfile a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GenericProfile a where
+    jfieldOf object = object.name
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" GenericProfile a where
+    jfieldOf object = object.vector
+
+instance (a ~ (GenericProfileActions.GenericProfileActions)) => JavaFieldOf.JFieldOf "genericProfileActions" GenericProfile a where
+    jfieldOf object = object.genericProfileActions
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,9 +111,6 @@ newRecord_ = do
 initFields_ :: GenericProfile -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.name ("")
-    jset this.vector (javaNull)
-    jset this.genericProfileActions (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -122,7 +136,7 @@ new_1_overload1 node = do
 init_1_overload1 :: GenericProfile -> Node.Node -> IO ()
 init_1_overload1 this node = do
         initFields_ this
-        Control.Monad.void (GenericProfile.setName this (jio (DomNodeHelper.getTextNodeValue node)))
+        Control.Monad.void (GenericProfile.setName this (jio (DomNodeHelper.getTextNodeValue_j1 node)))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         jset (this).vector (assignedValue)
         nodeList <- (Node.getChildNodes node)
@@ -158,7 +172,7 @@ getGenericProfileDataWorkerTypeVector_super object_ = (getGenericProfileDataWork
 
 getGenericProfileDataWorkerTypeVector_impl :: GenericProfile -> IO (BasicArrayList.BasicArrayList)
 getGenericProfileDataWorkerTypeVector_impl this = do
-        pure ((jget (this).vector))
+        jpure ((jget (this).vector))
 
 
 add :: (JavaObjectClass this_) => this_ -> GenericProfileDataWorkerType.GenericProfileDataWorkerType -> IO (())
@@ -198,9 +212,9 @@ toXmlNode_impl this document = do
         node <- (ModDomHelper.createTextNode document (jget GenericProfileData.nAME) (jget (this).name))
         size <- (BasicArrayList.size ((jget (this).vector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let genericProfileDataWorkerType = (javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: GenericProfileDataWorkerType.GenericProfileDataWorkerType)
+            genericProfileDataWorkerType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: GenericProfileDataWorkerType.GenericProfileDataWorkerType))
             Control.Monad.void (Node.appendChild node (jio (GenericProfileDataWorkerType.toXmlNode genericProfileDataWorkerType document)))
-        pure (node)
+        jpure (node)
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -211,7 +225,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: GenericProfile))
 
 getName_impl :: GenericProfile -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -234,7 +248,7 @@ getGenericProfileActions_super object_ = (getGenericProfileActions_impl (javaCas
 
 getGenericProfileActions_impl :: GenericProfile -> IO (GenericProfileActions.GenericProfileActions)
 getGenericProfileActions_impl this = do
-        pure ((jget (this).genericProfileActions))
+        jpure ((jget (this).genericProfileActions))
 
 
 setGenericProfileActions :: (JavaObjectClass this_) => this_ -> GenericProfileActions.GenericProfileActions -> IO (())

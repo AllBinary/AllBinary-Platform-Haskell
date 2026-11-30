@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified J2SEImmutableImage -- org.microemu.device.j2se.J2SEImmutableImage
 import qualified J2SEMutableImage -- org.microemu.device.j2se.J2SEMutableImage
 
+default (Int, Int64, Double)
+
 data ImageRotationUtil = ImageRotationUtil
     { header_ :: JavaHeader
     , imageJ2SERotationUtil :: IORef (ImageJ2SERotationUtil.ImageJ2SERotationUtil)
@@ -56,6 +60,10 @@ instance Eq ImageRotationUtil where
 instance JavaObjectClass ImageRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageRotationUtil"
+
+instance (a ~ (ImageJ2SERotationUtil.ImageJ2SERotationUtil)) => JavaFieldOf.JFieldOf "imageJ2SERotationUtil" ImageRotationUtil a where
+    jfieldOf object = object.imageJ2SERotationUtil
 
 instance_ :: ImageRotationUtil
 {-# NOINLINE instance_ #-}
@@ -85,7 +93,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageRotationUtil)
 getInstance = do
-        pure (ImageRotationUtil.instance_)
+        jpure (ImageRotationUtil.instance_)
 
 new_ :: IO ImageRotationUtil
 new_ = do
@@ -109,14 +117,14 @@ rotateImage_super object_ a1 a2 a3 = (rotateImage_impl (javaCast object_ :: Imag
 rotateImage_impl :: ImageRotationUtil -> Image.Image -> Image.Image -> Int -> IO (())
 rotateImage_impl this originalImage image totalAngle = do
         if (jio (Image.isMutable image)) then do
-            let j2seImage = (javaCast image :: J2SEMutableImage.J2SEMutableImage)
-            let newBufferedImage = (javaCast (jio (J2SEMutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage)
-            originalAwtImage <- newIORef (javaNull)
+            j2seImage <- jpure ((javaCast image :: J2SEMutableImage.J2SEMutableImage))
+            newBufferedImage <- jpure ((javaCast (jio (J2SEMutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage))
+            originalAwtImage <- newIORef =<< jpure (javaNull)
             if (jio (Image.isMutable originalImage)) then do
-                let originalJ2SEImage = (javaCast originalImage :: J2SEMutableImage.J2SEMutableImage)
-                jset originalAwtImage ((javaCast (jio (J2SEImmutableImage.getImage originalJ2SEImage)) :: Image.Image))
+                originalJ2SEImage <- jpure ((javaCast originalImage :: J2SEMutableImage.J2SEMutableImage))
+                jset originalAwtImage ((javaCast (jio (J2SEMutableImage.getImage originalJ2SEImage)) :: Image.Image))
             else do
-                let originalJ2SEImage = (javaCast originalImage :: J2SEImmutableImage.J2SEImmutableImage)
+                originalJ2SEImage <- jpure ((javaCast originalImage :: J2SEImmutableImage.J2SEImmutableImage))
                 jset originalAwtImage ((javaCast (jio (J2SEImmutableImage.getImage originalJ2SEImage)) :: Image.Image))
             Control.Monad.void (ImageJ2SERotationUtil.rotateImage ((jget (this).imageJ2SERotationUtil)) (jget originalAwtImage) newBufferedImage totalAngle)
         else do
@@ -136,15 +144,15 @@ createRotatedImage_impl this originalImage rotationInDegrees = do
     javaCatchReturn $ do
         image <- (ImageCreationUtil.createImageWH ((jio (ImageCreationUtil.getInstance))) (jio (Image.getWidth originalImage)) (jio (Image.getHeight originalImage)))
         if (jio (Image.isMutable image)) then do
-            originalAwtImage <- newIORef (javaNull)
+            originalAwtImage <- newIORef =<< jpure (javaNull)
             if (jio (Image.isMutable originalImage)) then do
-                let originalJ2SEImage = (javaCast originalImage :: J2SEMutableImage.J2SEMutableImage)
-                jset originalAwtImage ((javaCast (jio (J2SEImmutableImage.getImage originalJ2SEImage)) :: Image.Image))
+                originalJ2SEImage <- jpure ((javaCast originalImage :: J2SEMutableImage.J2SEMutableImage))
+                jset originalAwtImage ((javaCast (jio (J2SEMutableImage.getImage originalJ2SEImage)) :: Image.Image))
             else do
-                let originalJ2SEImage = (javaCast originalImage :: J2SEImmutableImage.J2SEImmutableImage)
+                originalJ2SEImage <- jpure ((javaCast originalImage :: J2SEImmutableImage.J2SEImmutableImage))
                 jset originalAwtImage ((javaCast (jio (J2SEImmutableImage.getImage originalJ2SEImage)) :: Image.Image))
-            let j2seImage = (javaCast image :: J2SEMutableImage.J2SEMutableImage)
-            let newBufferedImage = (javaCast (jio (J2SEMutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage)
+            j2seImage <- jpure ((javaCast image :: J2SEMutableImage.J2SEMutableImage))
+            newBufferedImage <- jpure ((javaCast (jio (J2SEMutableImage.getImage j2seImage)) :: BufferedImage.BufferedImage))
             bufferedImage <- (ImageJ2SERotationUtil.createRotatedImage ((jget (this).imageJ2SERotationUtil)) (jget originalAwtImage) newBufferedImage rotationInDegrees)
             javaReturn (image)
         else do

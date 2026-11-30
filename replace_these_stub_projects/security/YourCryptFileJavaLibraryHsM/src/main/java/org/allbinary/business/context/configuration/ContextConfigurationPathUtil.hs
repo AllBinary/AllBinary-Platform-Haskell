@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.business.context.configuration
 module ContextConfigurationPathUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 
+default (Int, Int64, Double)
+
 data ContextConfigurationPathUtil = ContextConfigurationPathUtil
     { header_ :: JavaHeader
     }
@@ -38,6 +42,7 @@ instance Eq ContextConfigurationPathUtil where
 instance JavaObjectClass ContextConfigurationPathUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfigurationPathUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -70,23 +75,23 @@ init_ this = do
 -- throws Exception
 getAbFile :: String -> IO (AbFile.AbFile)
 getAbFile contextName = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
 getAbPath :: String -> IO (AbPath.AbPath)
 getAbPath contextName = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
 getPath :: IO (String)
 getPath = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getFileName :: String -> IO (String)
 getFileName contextName = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

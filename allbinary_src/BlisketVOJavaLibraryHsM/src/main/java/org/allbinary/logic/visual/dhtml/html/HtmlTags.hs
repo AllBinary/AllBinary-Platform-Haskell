@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HtmlTags where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data HtmlTags = HtmlTags
     { header_ :: JavaHeader
     , htmlTagVector :: IORef (BasicArrayList.BasicArrayList)
@@ -53,6 +57,10 @@ instance Eq HtmlTags where
 instance JavaObjectClass HtmlTags where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.html.HtmlTags"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "htmlTagVector" HtmlTags a where
+    jfieldOf object = object.htmlTagVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,7 +81,6 @@ newRecord_ = do
 
 initFields_ :: HtmlTags -> IO ()
 initFields_ this = do
-    jset this.htmlTagVector (javaNull)
     pure ()
 
 new_ :: IO HtmlTags
@@ -98,7 +105,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: HtmlTags)) a1
 
 get_impl :: HtmlTags -> Int -> IO (HtmlTag.HtmlTag)
 get_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).htmlTagVector)) index)) :: HtmlTag.HtmlTag))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).htmlTagVector)) index)) :: HtmlTag.HtmlTag))
 
 
 add :: (JavaObjectClass this_) => this_ -> HtmlTag.HtmlTag -> IO (())

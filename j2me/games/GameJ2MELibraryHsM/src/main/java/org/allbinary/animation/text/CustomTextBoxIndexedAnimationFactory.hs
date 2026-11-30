@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CustomTextBoxIndexedAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data CustomTextBoxIndexedAnimationFactory = CustomTextBoxIndexedAnimationFactory
     { header_ :: JavaHeader
@@ -66,6 +70,16 @@ instance Eq CustomTextBoxIndexedAnimationFactory where
 instance JavaObjectClass CustomTextBoxIndexedAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.text.CustomTextBoxIndexedAnimationFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CustomTextBoxIndexedAnimationFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ScaleProperties.ScaleProperties)) => JavaFieldOf.JFieldOf "scaleProperties" CustomTextBoxIndexedAnimationFactory a where
+    jfieldOf object = object.scaleProperties
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxLength" CustomTextBoxIndexedAnimationFactory a where
+    jfieldOf object = object.maxLength
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,8 +103,6 @@ newRecord_ = do
 initFields_ :: CustomTextBoxIndexedAnimationFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.scaleProperties (javaNull)
-    jset this.maxLength (0)
     pure ()
 
 new_2 :: Int -> Int -> IO CustomTextBoxIndexedAnimationFactory
@@ -119,7 +131,7 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: CustomText
 getInstance_impl :: CustomTextBoxIndexedAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
         abToGBUtil <- (ABToGBUtil.getInstance)
-        let abCanvas = (javaCast (jget (abToGBUtil).abCanvas) :: AllBinaryGameCanvas.AllBinaryGameCanvas)
+        abCanvas <- jpure ((javaCast (jget (abToGBUtil).abCanvas) :: AllBinaryGameCanvas.AllBinaryGameCanvas))
         font <- (Font.getFont (Font.fACE_SYSTEM) (Font.sTYLE_PLAIN) (jget ((jget (this).scaleProperties)).scaleHeight))
         customTextBox <- (fmap (\value_ -> javaCast value_ :: CustomTextBox.CustomTextBox) (CustomTextBox2.new_8 (jio (AllBinaryGameCanvas.getCustomCommandListener abCanvas)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget (this).maxLength) (TextField.aNY) font (jio (AllBinaryGameLayerManager.getBackgroundBasicColor ((jio (AllBinaryGameCanvas.getLayerManager abCanvas))))) (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jio (AllBinaryGameCanvas.getLayerManager abCanvas)))))))
         (fmap (\value_ -> javaCast value_ :: Animation.Animation) (CustomTextBoxIndexedAnimation.new_1 customTextBox))
@@ -133,7 +145,7 @@ setInitialScale_super object_ a1 = (setInitialScale_impl (javaCast object_ :: Cu
 
 setInitialScale_impl :: CustomTextBoxIndexedAnimationFactory -> ScaleProperties.ScaleProperties -> IO (())
 setInitialScale_impl this scaleProperties = do
-        let fontSize = (jget ((jget (this).scaleProperties)).scaleHeight)
+        fontSize <- jpure ((jget ((jget (this).scaleProperties)).scaleHeight))
         jset (this).scaleProperties (scaleProperties)
         when ((jget ((jget (this).scaleProperties)).scaleHeight) < 6) $ do
             jset ((jget (this).scaleProperties)).scaleHeight (fontSize)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.emulator.device
 module TrueTypeFontUtil (module TrueTypeFontUtil, module TrueTypeFontUtilBase) where
 
-import TrueTypeFontUtilBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, saveFontAtlasAsFile, saveFontAtlasAsFile_super, saveFontAtlasAsFile_impl, getFontBitmapGL, getFontBitmapGL_super, getFontBitmapGL_impl, getFontWidths, getFontWidths_super, getFontWidths_impl, logUtil, instance_, preResourceImageUtil, realFontSize, fontImage)
+import TrueTypeFontUtilBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, saveFontAtlasAsFile, saveFontAtlasAsFile_super, saveFontAtlasAsFile_impl, getFontBitmapGL, getFontBitmapGL_super, getFontBitmapGL_impl, getFontWidths, getFontWidths_super, getFontWidths_impl, logUtil, instance_, preResourceImageUtil, realFontSize, fontImage)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,6 +57,8 @@ import qualified AndroidImageInterface -- org.microemu.android.device.AndroidIma
 import qualified AndroidImmutableImage -- org.microemu.android.device.AndroidImmutableImage
 import qualified TrueTypeFontUtilBase
 
+default (Int, Int64, Double)
+
 data TrueTypeFontUtil = TrueTypeFontUtil
     { header_ :: JavaHeader
     , base :: TrueTypeFontUtilBase.TrueTypeFontUtilBase
@@ -76,6 +80,22 @@ instance Eq TrueTypeFontUtil where
 instance JavaObjectClass TrueTypeFontUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.emulator.device.TrueTypeFontUtil"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TrueTypeFontUtilBase.TrueTypeFontUtilBase) a => JavaFieldOf.JFieldOf n TrueTypeFontUtil a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TrueTypeFontUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (PreResourceImageUtil.PreResourceImageUtil)) => JavaFieldOf.JFieldOf "preResourceImageUtil" TrueTypeFontUtil a where
+    jfieldOf object = object.preResourceImageUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "realFontSize" TrueTypeFontUtil a where
+    jfieldOf object = object.realFontSize
+
+instance (a ~ (OpenGLESImage.OpenGLESImage)) => JavaFieldOf.JFieldOf "fontImage" TrueTypeFontUtil a where
+    jfieldOf object = object.fontImage
 
 instance_ :: TrueTypeFontUtil
 {-# NOINLINE instance_ #-}
@@ -107,7 +127,7 @@ initFields_ this = do
 
 getInstance :: IO (TrueTypeFontUtil)
 getInstance = do
-        pure (TrueTypeFontUtil.instance_)
+        jpure (TrueTypeFontUtil.instance_)
 
 new_ :: IO TrueTypeFontUtil
 new_ = do
@@ -131,16 +151,16 @@ saveFontAtlasAsFile_super object_ = (saveFontAtlasAsFile_impl (javaCast object_ 
 
 saveFontAtlasAsFile_impl :: TrueTypeFontUtil -> IO (())
 saveFontAtlasAsFile_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this (jget (commonStrings).eXCEPTION) e)
             ) $ do
             commonStrings <- (CommonStrings.getInstance)
             file <- (Context.getFilesDir ((jio (ResourceUtil.getContext ((jio (ResourceUtil.getInstance)))))))
-            let path = ((jio (File.getAbsolutePath file)) + (jget ((jio (CanvasStrings.getInstance))).fONT_ATLAS))
+            path <- jpure (((jio (File.getAbsolutePath file)) ++ (jget ((jio (CanvasStrings.getInstance))).fONT_ATLAS)))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) path this (jget (commonStrings).cONSTRUCTOR))
             fos <- (FileOutputStream.new_1 path)
-            bitmap <- (getBitmap (((javaCast (jio (PlatformBitmapBase.getImage ((jget ((jget (this).fontImage)).openGLBitmap)))) :: AndroidImageInterface.AndroidImageInterface))))
+            bitmap <- (AndroidImageInterface.getBitmap (((javaCast (jio (PlatformBitmapBase.getImage ((jget ((jget (this).fontImage)).openGLBitmap)))) :: AndroidImageInterface.AndroidImageInterface))))
             Control.Monad.void (Bitmap.compress bitmap (jget (Bitmap.compressFormat).pNG) 100 fos)
         pure ()
 
@@ -155,36 +175,36 @@ getFontBitmapGL_impl :: TrueTypeFontUtil -> GL10.GL10 -> String -> Int -> BasicC
 getFontBitmapGL_impl this gl filename cellSize basicColor = do
     javaCatchReturn $ do
         if ((jget (this).fontImage) == OpenGLESImage.nULL_OPENGL_IMAGE) then do
-            let cellsPerRow2 = ((jget (this).base.cELLS_PER_ROW) * 2)
-            let cellsPerRow3 = ((jget (this).base.cELLS_PER_ROW) * 3)
-            let cellsPerRow4 = ((jget (this).base.cELLS_PER_ROW) * 4)
-            let cellsPerRow5 = ((jget (this).base.cELLS_PER_ROW) * 5)
-            let cellsPerRow6 = ((jget (this).base.cELLS_PER_ROW) * 6)
-            let cellsPerRow7 = ((jget (this).base.cELLS_PER_ROW) * 7)
-            let typeface = Typeface.dEFAULT
-            textureSize <- (TrueTypeFontUtilBase.getAsTextureSize this ((jget (this).base.cELLS_PER_ROW) * cellSize))
+            cellsPerRow2 <- jpure (((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * 2))
+            cellsPerRow3 <- jpure (((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * 3))
+            cellsPerRow4 <- jpure (((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * 4))
+            cellsPerRow5 <- jpure (((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * 5))
+            cellsPerRow6 <- jpure (((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * 6))
+            cellsPerRow7 <- jpure (((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * 7))
+            typeface <- jpure (Typeface.dEFAULT)
+            textureSize <- (TrueTypeFontUtilBase.getAsTextureSize this ((jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))) * cellSize))
             bitmap <- (Bitmap.createBitmap textureSize textureSize (jget (Bitmap.config).aRGB_8888))
-            canvas <- (Canvas.new_1 (javaCast bitmap))
+            canvas <- (Canvas.new_1 bitmap)
             paint <- (Paint.new_)
             Control.Monad.void (Paint.setTypeface paint typeface)
             Control.Monad.void (Paint.setTextSize paint (Prelude.fromIntegral (jget (this).realFontSize)))
-            Control.Monad.void (Paint.setAlpha paint (Prelude.fromIntegral (jget (basicColor).alpha)))
+            Control.Monad.void (Paint.setAlpha paint (Prelude.fromIntegral (jget (basicColor).alpha) :: Int))
             Control.Monad.void (Paint.setColor paint (jio (BasicColor.intValue basicColor)))
-            biggestHeight <- newIORef (0)
+            biggestHeight <- newIORef =<< jpure (0 :: Int)
             bounds <- (Rect.new_)
-            x <- newIORef (0)
-            y <- newIORef (0)
-            forM_ [0 .. (jget (this).base.size) - 1] $ \index -> javaIteration (pure ()) $ do
-                jsetIndex ((jget (this).base.characterArray)) (0) (((jget (this).base.pattern) Prelude.!! index))
-                Control.Monad.void (Paint.getTextBounds paint (jget (this).base.characterArray) 0 1 bounds)
-                jsetIndex ((jget (this).base._characterWidth)) (index) ((jget (bounds).right))
+            x <- newIORef =<< jpure (0 :: Int)
+            y <- newIORef =<< jpure (0 :: Int)
+            forM_ [0 .. (jget (JavaFieldOf.jfieldOf @"size" (this))) - 1] $ \index -> javaIteration (pure ()) $ do
+                jsetIndex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0) (((jget (JavaFieldOf.jfieldOf @"pattern" (this))) Prelude.!! index))
+                Control.Monad.void (Paint.getTextBounds paint (jget (JavaFieldOf.jfieldOf @"characterArray" (this))) 0 1 bounds)
+                jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) ((jget (bounds).right))
                 when (((jget (bounds).bottom) - (jget (bounds).top)) > (jget biggestHeight)) $ do
                     jset biggestHeight (((jget (bounds).bottom) - (jget (bounds).top)))
-                jset x ((((index `rem` (jget (this).base.cELLS_PER_ROW))) * cellSize))
+                jset x ((((index `rem` (jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this))))) * cellSize))
                 jset x (((jget x) + ((cellSize `Data.Bits.shiftR` 1))))
-                jset x (((jget x) - (((jindex ((jget (this).base._characterWidth)) (index)) `Data.Bits.shiftR` 1))))
+                jset x (((jget x) - (((jindex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index)) `Data.Bits.shiftR` 1))))
                 jset y (0)
-                when (index >= (jget (this).base.cELLS_PER_ROW)) $ do
+                when (index >= (jget (JavaFieldOf.jfieldOf @"cELLS_PER_ROW" (this)))) $ do
                     jset y (((jget y) + cellSize))
                 when (index >= cellsPerRow2) $ do
                     jset y (((jget y) + cellSize))
@@ -200,7 +220,7 @@ getFontBitmapGL_impl this gl filename cellSize basicColor = do
                     jset y (((jget y) + cellSize))
                 jset y (((jget y) + cellSize))
                 jset y (((jget y) - ((cellSize `Data.Bits.shiftR` 2))))
-                Control.Monad.void (Canvas.drawText canvas (jget (this).base.characterArray) 0 1 ((Prelude.fromIntegral (jget x)) - 3.0) ((Prelude.fromIntegral (jget y)) - 6.0) paint)
+                Control.Monad.void (Canvas.drawText canvas (jget (JavaFieldOf.jfieldOf @"characterArray" (this))) 0 1 ((Prelude.fromIntegral (jget x)) - 3.0) ((Prelude.fromIntegral (jget y)) - 6.0) paint)
             Control.Monad.void (Canvas.save canvas)
             image <- (AndroidImmutableImage.create bitmap)
             jset (this).fontImage ((javaCast (jio (PreResourceImageUtil.encapsulate ((jget (this).preResourceImageUtil)) image)) :: OpenGLESImage.OpenGLESImage))
@@ -217,50 +237,50 @@ getFontWidths_super object_ a1 a2 = (getFontWidths_impl (javaCast object_ :: Tru
 
 getFontWidths_impl :: TrueTypeFontUtil -> String -> Int -> IO (JavaArray (Int))
 getFontWidths_impl this filename fontSize = do
-        let typeface = Typeface.dEFAULT
+        typeface <- jpure (Typeface.dEFAULT)
         paint <- (Paint.new_)
         Control.Monad.void (Paint.setTypeface paint typeface)
         Control.Monad.void (Paint.setTextSize paint (Prelude.fromIntegral fontSize))
         Control.Monad.void (Paint.setARGB paint 255 255 255 255)
         bounds <- (Rect.new_)
-        forM_ [0 .. (jget (this).base.size) - 1] $ \index -> javaIteration (pure ()) $ do
-            jsetIndex ((jget (this).base.characterArray)) (0) (((jget (this).base.pattern) Prelude.!! index))
-            Control.Monad.void (Paint.getTextBounds paint (jget (this).base.characterArray) 0 1 bounds)
-            if (index < (jget (this).base.lastCapIndex)) then do
-                if ((jindex ((jget (this).base.characterArray)) (0)) == '1') then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) + 3))
-                else if ((((((((jindex ((jget (this).base.characterArray)) (0)) == 'J') || ((jindex ((jget (this).base.characterArray)) (0)) == 'V')) || ((jindex ((jget (this).base.characterArray)) (0)) == '2')) || ((jindex ((jget (this).base.characterArray)) (0)) == '9')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'I')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'N')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'U')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) + 1))
-                else if (((((jindex ((jget (this).base.characterArray)) (0)) == '4') || ((jindex ((jget (this).base.characterArray)) (0)) == 'C')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'E')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'O')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 2))
-                else if (((((((jindex ((jget (this).base.characterArray)) (0)) == 'B') || ((jindex ((jget (this).base.characterArray)) (0)) == 'D')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'G')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'H')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'T')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'W')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 3))
-                else if ((((jindex ((jget (this).base.characterArray)) (0)) == 'A') || ((jindex ((jget (this).base.characterArray)) (0)) == 'Q')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'R')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 5))
-                else if ((jindex ((jget (this).base.characterArray)) (0)) == 'M') then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 6))
-                else if ((jindex ((jget (this).base.characterArray)) (0)) == 'm') then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 8))
+        forM_ [0 .. (jget (JavaFieldOf.jfieldOf @"size" (this))) - 1] $ \index -> javaIteration (pure ()) $ do
+            jsetIndex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0) (((jget (JavaFieldOf.jfieldOf @"pattern" (this))) Prelude.!! index))
+            Control.Monad.void (Paint.getTextBounds paint (jget (JavaFieldOf.jfieldOf @"characterArray" (this))) 0 1 bounds)
+            if (index < (jget (JavaFieldOf.jfieldOf @"lastCapIndex" (this)))) then do
+                if ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '1') then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) + 3))
+                else if ((((((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'J') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'V')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '2')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '9')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'I')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'N')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'U')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) + 1))
+                else if (((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '4') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'C')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'E')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'O')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 2))
+                else if (((((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'B') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'D')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'G')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'H')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'T')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'W')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 3))
+                else if ((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'A') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'Q')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'R')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 5))
+                else if ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'M') then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 6))
+                else if ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'm') then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 8))
                 else do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) ((jget (bounds).right))
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) ((jget (bounds).right))
             else do
-                if ((jindex ((jget (this).base.characterArray)) (0)) == ' ') then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) + 10))
-                else if (((((((jindex ((jget (this).base.characterArray)) (0)) == 'l') || ((jindex ((jget (this).base.characterArray)) (0)) == 'i')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'j')) || ((jindex ((jget (this).base.characterArray)) (0)) == '.')) || ((jindex ((jget (this).base.characterArray)) (0)) == '!')) || ((jindex ((jget (this).base.characterArray)) (0)) == '|')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) + 6))
-                else if (((((jindex ((jget (this).base.characterArray)) (0)) == 'f') || ((jindex ((jget (this).base.characterArray)) (0)) == 't')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'u')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'v')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) + 1))
-                else if ((jindex ((jget (this).base.characterArray)) (0)) == 'r') then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) + 2))
-                else if (((((jindex ((jget (this).base.characterArray)) (0)) == 'a') || ((jindex ((jget (this).base.characterArray)) (0)) == 'b')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'g')) || ((jindex ((jget (this).base.characterArray)) (0)) == 'u')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 1))
-                else if (((jindex ((jget (this).base.characterArray)) (0)) == 'o') || ((jindex ((jget (this).base.characterArray)) (0)) == 'e')) then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 2))
-                else if ((jindex ((jget (this).base.characterArray)) (0)) == 'm') then do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) (((jget (bounds).right) - 7))
+                if ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == ' ') then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) + 10))
+                else if (((((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'l') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'i')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'j')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '.')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '!')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == '|')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) + 6))
+                else if (((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'f') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 't')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'u')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'v')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) + 1))
+                else if ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'r') then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) + 2))
+                else if (((((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'a') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'b')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'g')) || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'u')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 1))
+                else if (((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'o') || ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'e')) then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 2))
+                else if ((jindex ((jget (JavaFieldOf.jfieldOf @"characterArray" (this)))) (0)) == 'm') then do
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) (((jget (bounds).right) - 7))
                 else do
-                    jsetIndex ((jget (this).base._characterWidth)) (index) ((jget (bounds).right))
-        jsetIndex ((jget (this).base._characterWidth)) (0) ((((fontSize `Data.Bits.shiftR` 1)) - 2))
-        pure ((jget (this).base._characterWidth))
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (index) ((jget (bounds).right))
+        jsetIndex ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this)))) (0) ((((fontSize `Data.Bits.shiftR` 1)) - 2))
+        jpure ((jget (JavaFieldOf.jfieldOf @"_characterWidth" (this))))
 
 

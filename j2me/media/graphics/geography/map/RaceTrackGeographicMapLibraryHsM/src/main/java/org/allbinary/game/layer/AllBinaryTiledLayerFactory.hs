@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryTiledLayerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified RaceTrackData -- org.allbinary.media.graphics.geography.map.rac
 import qualified RaceTrackInfo -- org.allbinary.media.graphics.geography.map.racetrack.RaceTrackInfo
 import qualified TiledLayerFactory -- org.allbinary.media.graphics.geography.map.racetrack.TiledLayerFactory
 
+default (Int, Int64, Double)
+
 -- implements AllBinaryTiledLayerFactoryInterface
 data AllBinaryTiledLayerFactory = AllBinaryTiledLayerFactory
     { header_ :: JavaHeader
@@ -59,6 +63,7 @@ instance Eq AllBinaryTiledLayerFactory where
 instance JavaObjectClass AllBinaryTiledLayerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AllBinaryTiledLayerFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -100,12 +105,12 @@ getInstance_super object_ a1 a2 = (getInstance_impl (javaCast object_ :: AllBina
 
 getInstance_impl :: AllBinaryTiledLayerFactory -> RaceTrackInfo.RaceTrackInfo -> RaceTrackData.RaceTrackData -> IO (AllBinaryTiledLayer.AllBinaryTiledLayer)
 getInstance_impl this raceTrackInfo raceTrackData = do
-        allbinaryTiledLayer <- newIORef (javaNull)
+        allbinaryTiledLayer <- newIORef =<< jpure (javaNull)
         tiledLayer <- (TiledLayerFactory.getInstance ((jio (TiledLayerFactory.new_))) raceTrackData)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: AllBinaryTiledLayer.AllBinaryTiledLayer) (AllBinaryJ2METiledLayer.new_4 (jio (RaceTrackData.getId raceTrackData)) tiledLayer (jio (RaceTrackData.getMapArray raceTrackData)) (jio (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).rED))))))
         jset allbinaryTiledLayer (assignedValue)
         Control.Monad.void (AllBinaryTiledLayer.setCells ((jget allbinaryTiledLayer)) (jio (RaceTrackData.getMapArray raceTrackData)))
-        pure ((jget allbinaryTiledLayer))
+        jpure ((jget allbinaryTiledLayer))
 
 
 -- throws Exception
@@ -121,6 +126,6 @@ getMiniInstance_impl this raceTrackData = do
         tiledLayer <- (TiledLayerFactory.getMiniInstance ((jio (TiledLayerFactory.new_))) raceTrackData)
         allbinaryTiledLayer <- (fmap (\value_ -> javaCast value_ :: AllBinaryTiledLayer.AllBinaryTiledLayer) (AllBinaryJ2METiledLayer.new_4 (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (((jio (RaceTrackData.getId raceTrackData)) + 100) + 1))) tiledLayer (jio (RaceTrackData.getMapArray raceTrackData)) (jio (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).rED))))))
         Control.Monad.void (AllBinaryTiledLayer.setCells allbinaryTiledLayer (jio (RaceTrackData.getMapArray raceTrackData)))
-        pure (allbinaryTiledLayer)
+        jpure (allbinaryTiledLayer)
 
 

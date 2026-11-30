@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.layer
 module LayerManagerLogging (module LayerManagerLogging, module LayerManagerLoggingBase) where
 
-import LayerManagerLoggingBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, append, append_super, append_impl, appendAt, appendAt_super, appendAt_impl, remove, remove_super, remove_impl, removeResult, removeResult_super, removeResult_impl, log, log_super, log_impl, clear, clear_super, clear_impl, logUtil, instance_, stringBuilder, aPPEND, aPPEND_, _AT_, aTTEMPT_REMOVE_, rEMOVE_, rEMOVE, dID_NOT_REMOVE, cLEAR, removeFailed)
+import LayerManagerLoggingBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, append, append_super, append_impl, appendAt, appendAt_super, appendAt_impl, remove, remove_super, remove_impl, removeResult, removeResult_super, removeResult_impl, log, log_super, log_impl, clear, clear_super, clear_impl, logUtil, instance_, stringBuilder, aPPEND, aPPEND_, _AT_, aTTEMPT_REMOVE_, rEMOVE_, rEMOVE, dID_NOT_REMOVE, cLEAR, removeFailed)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,12 +36,15 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryLayer -- same package or java.lang
 import qualified LayerManager -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified TsUtil -- org.allbinary.TsUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified LayerManagerLoggingBase
+
+default (Int, Int64, Double)
 
 data LayerManagerLogging = LayerManagerLogging
     { header_ :: JavaHeader
@@ -68,6 +73,40 @@ instance Eq LayerManagerLogging where
 instance JavaObjectClass LayerManagerLogging where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.LayerManagerLogging"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (LayerManagerLoggingBase.LayerManagerLoggingBase) a => JavaFieldOf.JFieldOf n LayerManagerLogging a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LayerManagerLogging a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "stringBuilder" LayerManagerLogging a where
+    jfieldOf object = object.stringBuilder
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aPPEND" LayerManagerLogging a where
+    jfieldOf object = object.aPPEND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aPPEND_" LayerManagerLogging a where
+    jfieldOf object = object.aPPEND_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_AT_" LayerManagerLogging a where
+    jfieldOf object = object._AT_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aTTEMPT_REMOVE_" LayerManagerLogging a where
+    jfieldOf object = object.aTTEMPT_REMOVE_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOVE_" LayerManagerLogging a where
+    jfieldOf object = object.rEMOVE_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOVE" LayerManagerLogging a where
+    jfieldOf object = object.rEMOVE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dID_NOT_REMOVE" LayerManagerLogging a where
+    jfieldOf object = object.dID_NOT_REMOVE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLEAR" LayerManagerLogging a where
+    jfieldOf object = object.cLEAR
 
 instance_ :: LayerManagerLogging
 {-# NOINLINE instance_ #-}
@@ -129,7 +168,7 @@ init_ this = do
 
 getInstance :: IO (LayerManagerLogging)
 getInstance = do
-        pure (LayerManagerLogging.instance_)
+        jpure (LayerManagerLogging.instance_)
 
 
 -- throws Exception
@@ -211,7 +250,7 @@ log_impl this layerManager = do
         commonSeps <- (CommonSeps.getInstance)
         Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jget (this).stringBuilder)) (Numeric.showHex (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) layerManager)) "")))) (jget (commonSeps).cOLON_SEP))
         Control.Monad.void (StringMaker.append ((jio (StringMaker.appendint ((jget (this).stringBuilder)) size))) (jget (commonSeps).cOLON_SEP))
-        allBinaryLayer <- newIORef (javaNull)
+        allBinaryLayer <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset allBinaryLayer (((javaCast (jio (LayerManager.getLayerAt layerManager index)) :: AllBinaryLayer.AllBinaryLayer)))
             Control.Monad.void (StringMaker.append ((jio (StringMaker.append ((jget (this).stringBuilder)) (jio (AllBinaryLayer.getName ((jget allBinaryLayer))))))) (jget (commonSeps).cOMMA))

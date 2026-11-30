@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SpecialMessageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified Memory -- org.allbinary.system.Memory
 
+default (Int, Int64, Double)
+
 data SpecialMessageUtil = SpecialMessageUtil
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq SpecialMessageUtil where
 instance JavaObjectClass SpecialMessageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.canvas.SpecialMessageUtil"
 
 sINGLETON :: SpecialMessageUtil
 {-# NOINLINE sINGLETON #-}
@@ -91,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (SpecialMessageUtil)
 getInstance = do
-        pure (SpecialMessageUtil.sINGLETON)
+        jpure (SpecialMessageUtil.sINGLETON)
 
 
 get :: (JavaObjectClass this_) => this_ -> IO (String)

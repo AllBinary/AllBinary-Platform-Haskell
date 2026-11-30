@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DocumentToNode where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Replace -- org.allbinary.logic.string.regex.replace.Replace
 
+default (Int, Int64, Double)
+
 data DocumentToNode = DocumentToNode
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq DocumentToNode where
 instance JavaObjectClass DocumentToNode where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.document.DocumentToNode"
 
 xMLROOT :: String
 xMLROOT = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
@@ -119,14 +124,14 @@ removeXmlDefinitionFromDocumentString documentString = do
 remove :: String -> String -> String -> IO (String)
 remove documentString start end = do
     javaCatchReturn $ do
-        startIndex <- newIORef (0 :: Int)
-        fix $ \loop -> when (((jassign startIndex ((jstringIndexOf documentString start 0)))) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
+        startIndex <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when (((jassign startIndex ((jstringIndexOf documentString start 0)))) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
             when ((jget startIndex) >= 0) $ do
-                let endIndex = (jstringIndexOf documentString end (jget startIndex))
+                endIndex <- jpure ((jstringIndexOf documentString end (jget startIndex)))
                 when (endIndex >= 0) $ do
-                    let startString = (Prelude.take (((jget startIndex)) - (0)) (Prelude.drop (0) documentString))
-                    let resultString = (Prelude.drop (endIndex + 1) documentString)
+                    startString <- jpure ((Prelude.take (((jget startIndex)) - (0)) (Prelude.drop (0) documentString)))
+                    resultString <- jpure ((Prelude.drop (endIndex + 1) documentString))
                     javaReturn ((startString ++ resultString))
-        pure (documentString)
+        jpure (documentString)
 
 

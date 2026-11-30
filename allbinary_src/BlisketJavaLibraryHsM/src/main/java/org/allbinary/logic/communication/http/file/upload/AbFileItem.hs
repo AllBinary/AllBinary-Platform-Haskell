@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbFileItem where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified File -- java.io.File
 import qualified IOException -- java.io.IOException
 import qualified InputStream -- java.io.InputStream
@@ -45,6 +48,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 import qualified FileItemHeaders -- org.apache.commons.fileupload.FileItemHeaders
 import qualified FileItemUtil -- org.apache.commons.fileupload.FileItemUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements FileItem
 data AbFileItem = AbFileItem
@@ -68,6 +75,22 @@ instance Eq AbFileItem where
 instance JavaObjectClass AbFileItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.file.upload.AbFileItem"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbFileItem a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbFileItem a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" AbFileItem a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fieldName" AbFileItem a where
+    jfieldOf object = object.fieldName
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "byteArray" AbFileItem a where
+    jfieldOf object = object.byteArray
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,8 +115,8 @@ newRecord_ = do
     jregisterMethod header_ "isInMemory" (\() -> isInMemory_impl this)
     jregisterMethod header_ "getSize" (\() -> getSize_impl this)
     jregisterMethod header_ "get" (\() -> get_impl this)
-    jregisterMethod header_ "getString" (\() -> getString_impl this)
-    jregisterMethod header_ "getString_0" (\() -> getString_0_impl this)
+    jregisterMethod header_ "getString" (\() -> getString_j1_impl this)
+    jregisterMethod header_ "getString_0" (\() -> getString_j0_impl this)
     jregisterMethod header_ "write_overload1" (\() -> write_overload1_impl this)
     jregisterMethod header_ "write_overload2" (\() -> write_overload2_impl this)
     jregisterMethod header_ "delete" (\() -> delete_impl this)
@@ -110,9 +133,6 @@ initFields_ :: AbFileItem -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.name (javaNull)
-    jset this.fieldName (javaNull)
-    jset this.byteArray (javaNull)
     pure ()
 
 new_3 :: String -> String -> JavaArray (Int8) -> IO AbFileItem
@@ -150,7 +170,7 @@ getContentType_super object_ = (getContentType_impl (javaCast object_ :: AbFileI
 
 getContentType_impl :: AbFileItem -> IO (String)
 getContentType_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -161,7 +181,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: AbFileItem))
 
 getName_impl :: AbFileItem -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 isInMemory :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -172,7 +192,7 @@ isInMemory_super object_ = (isInMemory_impl (javaCast object_ :: AbFileItem))
 
 isInMemory_impl :: AbFileItem -> IO (Bool)
 isInMemory_impl this = do
-        pure (True)
+        jpure (True)
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -183,7 +203,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: AbFileItem))
 
 getSize_impl :: AbFileItem -> IO (Int64)
 getSize_impl this = do
-        pure ((Prelude.fromIntegral (jlength (jget (this).byteArray))))
+        jpure ((Prelude.fromIntegral (jlength (jget (this).byteArray))))
 
 
 get :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Int8))
@@ -194,35 +214,44 @@ get_super object_ = (get_impl (javaCast object_ :: AbFileItem))
 
 get_impl :: AbFileItem -> IO (JavaArray (Int8))
 get_impl this = do
-        pure ((jget (this).byteArray))
+        jpure ((jget (this).byteArray))
 
 
 -- throws UnsupportedEncodingException
-getString :: (JavaObjectClass this_) => this_ -> String -> IO (String)
-getString object_ a1 = jmethod object_ "getString" (\() -> (getString_impl (javaCast object_ :: AbFileItem))) () a1
+getString_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (String)
+getString_j1 object_ a1 = jmethod object_ "getString" (\() -> (getString_j1_impl (javaCast object_ :: AbFileItem))) () a1
 
-getString_super :: (JavaObjectClass this_) => this_ -> String -> IO (String)
-getString_super object_ a1 = (getString_impl (javaCast object_ :: AbFileItem)) a1
+getString_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (String)
+getString_j1_super object_ a1 = (getString_j1_impl (javaCast object_ :: AbFileItem)) a1
 
-getString_impl :: AbFileItem -> String -> IO (String)
-getString_impl this encoding = do
+getString_j1_impl :: AbFileItem -> String -> IO (String)
+getString_j1_impl this encoding = do
         (jnewString (jget (this).byteArray) encoding)
 
 
-getString_0 :: (JavaObjectClass this_) => this_ -> IO (String)
-getString_0 object_ = jmethod object_ "getString_0" (\() -> (getString_0_impl (javaCast object_ :: AbFileItem))) ()
+getString_j0 :: (JavaObjectClass this_) => this_ -> IO (String)
+getString_j0 object_ = jmethod object_ "getString_0" (\() -> (getString_j0_impl (javaCast object_ :: AbFileItem))) ()
 
-getString_0_super :: (JavaObjectClass this_) => this_ -> IO (String)
-getString_0_super object_ = (getString_0_impl (javaCast object_ :: AbFileItem))
+getString_j0_super :: (JavaObjectClass this_) => this_ -> IO (String)
+getString_j0_super object_ = (getString_j0_impl (javaCast object_ :: AbFileItem))
 
-getString_0_impl :: AbFileItem -> IO (String)
-getString_0_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPERROR))) $ do
+getString_j0_impl :: AbFileItem -> IO (String)
+getString_j0_impl this = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getString" e)
-            pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             ) $ do
-            (FileItemUtil.getString ((jio (FileItemUtil.getInstance))) (jget (this).byteArray))
+            javaReturn =<< (FileItemUtil.getString ((jio (FileItemUtil.getInstance))) (jget (this).byteArray))
+
+-- The Java overloads of getString by their parameter count
+class JArity_AbFileItem_getString f_ where
+    getString :: f_
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (String)) => JArity_AbFileItem_getString (this_ -> a1 -> IO r_) where
+    getString = getString_j1
+instance (JavaObjectClass this_, r_ ~ (String)) => JArity_AbFileItem_getString (this_ -> IO r_) where
+    getString = getString_j0
 
 
 -- Java overloads of write: calls the overload for the types of the arguments
@@ -278,7 +307,7 @@ getFieldName_super object_ = (getFieldName_impl (javaCast object_ :: AbFileItem)
 
 getFieldName_impl :: AbFileItem -> IO (String)
 getFieldName_impl this = do
-        pure ((jget (this).fieldName))
+        jpure ((jget (this).fieldName))
 
 
 setFieldName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -303,9 +332,9 @@ isFormField_impl :: AbFileItem -> IO (Bool)
 isFormField_impl this = do
     javaCatchReturn $ do
         if (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).fieldName))) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 setFormField :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

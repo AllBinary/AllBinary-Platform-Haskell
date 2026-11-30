@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoPropertiesDocument where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformInfoPropertiesDocument = TransformInfoPropertiesDocument
     { header_ :: JavaHeader
@@ -66,6 +72,13 @@ instance Eq TransformInfoPropertiesDocument where
 instance JavaObjectClass TransformInfoPropertiesDocument where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.dom.TransformInfoPropertiesDocument"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoPropertiesDocument a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "document" TransformInfoPropertiesDocument a where
+    jfieldOf object = object.document
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,7 +99,6 @@ newRecord_ = do
 initFields_ :: TransformInfoPropertiesDocument -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.document (javaNull)
     pure ()
 
 new_1 :: String -> IO TransformInfoPropertiesDocument
@@ -112,26 +124,27 @@ toTransformInfoPropertiesHashMap_super object_ = (toTransformInfoPropertiesHashM
 
 toTransformInfoPropertiesHashMap_impl :: TransformInfoPropertiesDocument -> IO (HashMap.HashMap)
 toTransformInfoPropertiesHashMap_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "toTransformInfoPropertiesHashMap()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: HashMap.HashMap))
             ) $ do
             transformInfoPropertiesHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             transformInfosNode <- (Document.item ((jio (Document.getElementsByTagName ((jget (this).document)) (jget ((jio (TransformInfosData.getInstance))).nAME)))) 0)
             transformInfosChildNodeList <- (Node.getChildNodes transformInfosNode)
             transformInfoNodeVector <- (DomSearchHelper.getAllNodes (jget ((jio (TransformInfoData.getInstance))).nAME) transformInfosChildNodeList)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Size: " ++ javaToString (jio (BasicArrayList.size transformInfoNodeVector))) this "toTransformInfoPropertiesHashMap()")
             size <- (BasicArrayList.size transformInfoNodeVector)
-            node <- newIORef (javaNull)
-            transformInfoProperties <- newIORef (javaNull)
+            node <- newIORef =<< jpure (javaNull)
+            transformInfoProperties <- newIORef =<< jpure (javaNull)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset node ((javaCast (jio (BasicArrayList.get transformInfoNodeVector index)) :: Node.Node))
-                assignedValue <- (fmap (\value_ -> javaCast value_ :: TransformInfoProperties.TransformInfoProperties) (TransformInfoPropertiesFactory.getInstance_1 ((jio (TransformInfoPropertiesFactory.getInstance))) (jget node)))
+                assignedValue <- (fmap (\value_ -> javaCast value_ :: TransformInfoProperties.TransformInfoProperties) (TransformInfoPropertiesFactory.getInstance_j1 ((jio (TransformInfoPropertiesFactory.getInstance_j0))) (jget node)))
                 jset transformInfoProperties (assignedValue)
                 Control.Monad.void (HashMap.put transformInfoPropertiesHashMap (jio (TransformInfoProperties.getName ((jget transformInfoProperties)))) (jget transformInfoProperties))
-            pure (transformInfoPropertiesHashMap)
+            javaReturn (transformInfoPropertiesHashMap)
 
 

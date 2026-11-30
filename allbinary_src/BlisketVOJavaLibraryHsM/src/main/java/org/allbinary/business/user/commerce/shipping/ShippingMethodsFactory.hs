@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ShippingMethodsFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,6 +59,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data ShippingMethodsFactory = ShippingMethodsFactory
     { header_ :: JavaHeader
     , defaultShippingMethodInterface :: IORef (ShippingInterface.ShippingInterface)
@@ -76,9 +80,20 @@ instance Eq ShippingMethodsFactory where
 instance JavaObjectClass ShippingMethodsFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.shipping.ShippingMethodsFactory"
 
-sHIPPINGMETHODSFILEPATHSTRING :: String
-sHIPPINGMETHODSFILEPATHSTRING = ""
+instance (a ~ (ShippingInterface.ShippingInterface)) => JavaFieldOf.JFieldOf "defaultShippingMethodInterface" ShippingMethodsFactory a where
+    jfieldOf object = object.defaultShippingMethodInterface
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "document" ShippingMethodsFactory a where
+    jfieldOf object = object.document
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "shippingVector" ShippingMethodsFactory a where
+    jfieldOf object = object.shippingVector
+
+sHIPPINGMETHODSFILEPATHSTRING :: IORef (String)
+{-# NOINLINE sHIPPINGMETHODSFILEPATHSTRING #-}
+sHIPPINGMETHODSFILEPATHSTRING = unsafePerformIO (newIORef (""))
 
 sHIPPINGMETHODSFILENAME :: String
 sHIPPINGMETHODSFILENAME = "shippingMethods.xml"
@@ -103,9 +118,6 @@ newRecord_ = do
 
 initFields_ :: ShippingMethodsFactory -> IO ()
 initFields_ this = do
-    jset this.defaultShippingMethodInterface (javaNull)
-    jset this.document (javaNull)
-    jset this.shippingVector (javaNull)
     pure ()
 
 
@@ -113,14 +125,14 @@ initFields_ this = do
 staticInit_ :: IO ()
 staticInit_ = do
         stringBuffer <- (StringMaker.new_)
-        let sep = (jget ((jio (AbPathData.getInstance))).sEPARATOR)
+        sep <- jpure ((jget ((jio (AbPathData.getInstance))).sEPARATOR))
         Control.Monad.void (StringMaker.append stringBuffer sep)
         Control.Monad.void (StringMaker.append stringBuffer "generic")
         Control.Monad.void (StringMaker.append stringBuffer sep)
         Control.Monad.void (StringMaker.append stringBuffer "shipping")
         Control.Monad.void (StringMaker.append stringBuffer sep)
         assignedValue <- (StringMaker.toString stringBuffer)
-        sHIPPINGMETHODSFILEPATHSTRING <- pure (assignedValue)
+        jset sHIPPINGMETHODSFILEPATHSTRING (assignedValue)
         pure ()
 
 new_2 :: AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO ShippingMethodsFactory
@@ -133,15 +145,15 @@ init_2 :: ShippingMethodsFactory -> AbeClientInformationInterface.AbeClientInfor
 init_2 this abeClientInformation storeFrontInterface = do
         initFields_ this
         stringBuffer <- (StringMaker.new_)
-        let sep = (jget ((jio (AbPathData.getInstance))).sEPARATOR)
+        sep <- jpure ((jget ((jio (AbPathData.getInstance))).sEPARATOR))
         Control.Monad.void (StringMaker.append stringBuffer (jio (URLGLOBALS.getMainPath)))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH))
         Control.Monad.void (StringMaker.append stringBuffer (jio (StoreFrontInterface.getName storeFrontInterface)))
         Control.Monad.void (StringMaker.append stringBuffer sep)
-        Control.Monad.void (StringMaker.append stringBuffer (ShippingMethodsFactory.sHIPPINGMETHODSFILEPATHSTRING))
-        let abPath = (javaCast (jio (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) sHIPPINGMETHODSFILENAME)) :: AbPath.AbPath)
+        Control.Monad.void (StringMaker.append stringBuffer (jget ShippingMethodsFactory.sHIPPINGMETHODSFILEPATHSTRING))
+        abPath <- jpure ((javaCast (jio (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) sHIPPINGMETHODSFILENAME)) :: AbPath.AbPath))
         data_ <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget ((jio (TransformInfoObjectConfigData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoObjectConfigData.getInstance))).eNCRYPTED_EXTENSION)))) abPath)
-        assignedValue <- (DomDocumentHelper.create_1 data_)
+        assignedValue <- (DomDocumentHelper.create_j1 data_)
         jset (this).document (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         jset (this).shippingVector (assignedValue)
@@ -151,11 +163,11 @@ init_2 this abeClientInformation storeFrontInterface = do
             shippingMethodNodeChildren <- (Node.getChildNodes node)
             shippingMethodNameNode <- (DomSearchHelper.getNode (ShippingMethodData.nAME) shippingMethodNodeChildren)
             classNameNode <- (DomSearchHelper.getNode (DynamicObjectData.nAME) (jio (Node.getChildNodes shippingMethodNameNode)))
-            shippingMethodClassName <- (DomNodeHelper.getTextNodeValue classNameNode)
-            let shippingMethodInterface = (javaCast (jio (AbeFactory.getInstance_2 ((jio (AbeFactory.getInstance))) abeClientInformation shippingMethodClassName)) :: ShippingInterface.ShippingInterface)
+            shippingMethodClassName <- (DomNodeHelper.getTextNodeValue_j1 classNameNode)
+            shippingMethodInterface <- jpure ((javaCast (jio (AbeFactory.getInstance_j2 ((jio (AbeFactory.getInstance_j0))) abeClientInformation shippingMethodClassName)) :: ShippingInterface.ShippingInterface))
             Control.Monad.void (BasicArrayList.add ((jget (this).shippingVector)) shippingMethodInterface)
             defaultShippingMethodNameNode <- (DomSearchHelper.getNode (ShippingMethodData.dEFAULT) (jio (Node.getChildNodes shippingMethodNameNode)))
-            defaultShippingMethodNameNodeValue <- (DomNodeHelper.getTextNodeValue defaultShippingMethodNameNode)
+            defaultShippingMethodNameNodeValue <- (DomNodeHelper.getTextNodeValue_j1 defaultShippingMethodNameNode)
             when ((defaultShippingMethodNameNodeValue /= javaNull) && ((Prelude.fromEnum (Prelude.compare defaultShippingMethodNameNodeValue (ShippingMethodData.dEFAULT)) - 1) == 0)) $ do
                 jset (this).defaultShippingMethodInterface (shippingMethodInterface)
         when ((jio (BasicArrayList.size ((jget (this).shippingVector)))) < 1) $ do
@@ -175,7 +187,7 @@ getInstance_super object_ = (getInstance_impl (javaCast object_ :: ShippingMetho
 
 getInstance_impl :: ShippingMethodsFactory -> IO (BasicArrayList.BasicArrayList)
 getInstance_impl this = do
-        pure ((jget (this).shippingVector))
+        jpure ((jget (this).shippingVector))
 
 
 getDefaultInstance :: (JavaObjectClass this_) => this_ -> IO (ShippingInterface.ShippingInterface)
@@ -186,6 +198,6 @@ getDefaultInstance_super object_ = (getDefaultInstance_impl (javaCast object_ ::
 
 getDefaultInstance_impl :: ShippingMethodsFactory -> IO (ShippingInterface.ShippingInterface)
 getDefaultInstance_impl this = do
-        pure ((jget (this).defaultShippingMethodInterface))
+        jpure ((jget (this).defaultShippingMethodInterface))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicTouchButtonCellPositionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CellPosition -- org.allbinary.graphics.CellPosition
 import qualified CellPositionFactory -- org.allbinary.graphics.CellPositionFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data BasicTouchButtonCellPositionFactory = BasicTouchButtonCellPositionFactory
     { header_ :: JavaHeader
@@ -76,6 +80,76 @@ instance Eq BasicTouchButtonCellPositionFactory where
 instance JavaObjectClass BasicTouchButtonCellPositionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.BasicTouchButtonCellPositionFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "tOP_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.tOP_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "tOP_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.tOP_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_TOP_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_TOP_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_TOP_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_TOP_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "tOP_SECOND_FROM_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.tOP_SECOND_FROM_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "tOP_SECOND_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.tOP_SECOND_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "bOTTOM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.bOTTOM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "bOTTOM_SECOND_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.bOTTOM_SECOND_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_BOTTOM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_BOTTOM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "tHIRD_FROM_BOTTOM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.tHIRD_FROM_BOTTOM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "fOURTH_FROM_BOTTOM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.fOURTH_FROM_BOTTOM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_BOTTOM_SECOND_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_BOTTOM_SECOND_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_BOTTOM_THIRD_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_BOTTOM_THIRD_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_BOTTOM_FOURTH_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_BOTTOM_FOURTH_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "bOTTOM_THIRD_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.bOTTOM_THIRD_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "bOTTOM_FOURTH_FROM_RIGHT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.bOTTOM_FOURTH_FROM_RIGHT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "bOTTOM_SECOND_FROM_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.bOTTOM_SECOND_FROM_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_BOTTOM_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_BOTTOM_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "tHIRD_FROM_BOTTOM_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.tHIRD_FROM_BOTTOM_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "bOTTOM_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.bOTTOM_LEFT
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "sECOND_FROM_BOTTOM_SECOND_FROM_LEFT" BasicTouchButtonCellPositionFactory a where
+    jfieldOf object = object.sECOND_FROM_BOTTOM_SECOND_FROM_LEFT
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -117,27 +191,6 @@ initFields_ :: BasicTouchButtonCellPositionFactory -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.tOP_RIGHT (javaNull)
-    jset this.tOP_LEFT (javaNull)
-    jset this.sECOND_FROM_TOP_LEFT (javaNull)
-    jset this.sECOND_FROM_TOP_RIGHT (javaNull)
-    jset this.tOP_SECOND_FROM_LEFT (javaNull)
-    jset this.tOP_SECOND_FROM_RIGHT (javaNull)
-    jset this.bOTTOM_RIGHT (javaNull)
-    jset this.bOTTOM_SECOND_FROM_RIGHT (javaNull)
-    jset this.sECOND_FROM_BOTTOM_RIGHT (javaNull)
-    jset this.tHIRD_FROM_BOTTOM_RIGHT (javaNull)
-    jset this.fOURTH_FROM_BOTTOM_RIGHT (javaNull)
-    jset this.sECOND_FROM_BOTTOM_SECOND_FROM_RIGHT (javaNull)
-    jset this.sECOND_FROM_BOTTOM_THIRD_FROM_RIGHT (javaNull)
-    jset this.sECOND_FROM_BOTTOM_FOURTH_FROM_RIGHT (javaNull)
-    jset this.bOTTOM_THIRD_FROM_RIGHT (javaNull)
-    jset this.bOTTOM_FOURTH_FROM_RIGHT (javaNull)
-    jset this.bOTTOM_SECOND_FROM_LEFT (javaNull)
-    jset this.sECOND_FROM_BOTTOM_LEFT (javaNull)
-    jset this.tHIRD_FROM_BOTTOM_LEFT (javaNull)
-    jset this.bOTTOM_LEFT (javaNull)
-    jset this.sECOND_FROM_BOTTOM_SECOND_FROM_LEFT (javaNull)
     pure ()
 
 new_ :: IO BasicTouchButtonCellPositionFactory

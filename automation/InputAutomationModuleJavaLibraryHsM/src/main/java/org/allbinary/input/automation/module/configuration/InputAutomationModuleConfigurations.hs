@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleConfigurations where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,7 +37,7 @@ import qualified InputAutomationModuleConfiguration -- same package or java.lang
 import qualified File -- java.io.File
 import qualified FileInputStream -- java.io.FileInputStream
 import qualified HashMap -- java.util.HashMap
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified DomDocumentHelper -- org.allbinary.data.tree.dom.document.DomDocumentHelper
 import qualified InputAutomationModuleData -- org.allbinary.input.automation.module.InputAutomationModuleData
 import qualified NewInputAutomationModulesData -- org.allbinary.input.automation.module.NewInputAutomationModulesData
@@ -44,6 +46,8 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+
+default (Int, Int64, Double)
 
 data InputAutomationModuleConfigurations = InputAutomationModuleConfigurations
     { header_ :: JavaHeader
@@ -63,6 +67,13 @@ instance Eq InputAutomationModuleConfigurations where
 instance JavaObjectClass InputAutomationModuleConfigurations where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.configuration.InputAutomationModuleConfigurations"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationModuleConfigurations a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "hashMap" InputAutomationModuleConfigurations a where
+    jfieldOf object = object.hashMap
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,7 +97,6 @@ newRecord_ = do
 initFields_ :: InputAutomationModuleConfigurations -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.hashMap (javaNull)
     pure ()
 
 -- Java overloaded constructors with 2 parameters: call the overload for the types of the arguments
@@ -113,12 +123,12 @@ init_2_overload1 :: InputAutomationModuleConfigurations -> AbeClientInformationI
 init_2_overload1 this abeClientInformation file = do
         initFields_ this
         Control.Monad.void (InputAutomationModuleConfigurations.setHashMap this (jio (HashMap.new_)))
-        let bytes = (jnewArray (100000) 0)
+        bytes <- jpure ((jnewArray (100000) 0 :: JavaArray (Int8)))
         idFile <- (FileInputStream.new_1 file)
         length <- (FileInputStream.read idFile bytes)
         data_ <- (jnewString bytes)
-        let endIndex = (jstringLastIndexOf data_ '>')
-        document <- (DomDocumentHelper.create_1 (Prelude.take (((endIndex + 1)) - (0)) (Prelude.drop (0) data_)))
+        endIndex <- jpure ((jstringLastIndexOf data_ '>'))
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (Prelude.take (((endIndex + 1)) - (0)) (Prelude.drop (0) data_))))
         nodeList <- (Document.getElementsByTagName document (jget NewInputAutomationModulesData.nAME))
         when ((jio (NodeList.getLength nodeList)) > 0) $ do
             nameNodeList <- (Document.getElementsByTagName document (jget InputAutomationModuleData.nAME))
@@ -145,20 +155,20 @@ init_2_overload2 this abeClientInformation document = do
             Control.Monad.void (InputAutomationModuleConfigurations.add this (jio (InputAutomationModuleConfiguration.new_2 abeClientInformation node)))
         pure ()
 
-new_1 :: List.List -> IO InputAutomationModuleConfigurations
+new_1 :: JavaList.JavaList -> IO InputAutomationModuleConfigurations
 new_1 inputAutomationModuleConfigurationList = do
     this <- newRecord_
     init_1 this inputAutomationModuleConfigurationList
     pure this
 
-init_1 :: InputAutomationModuleConfigurations -> List.List -> IO ()
+init_1 :: InputAutomationModuleConfigurations -> JavaList.JavaList -> IO ()
 init_1 this inputAutomationModuleConfigurationList = do
         initFields_ this
         Control.Monad.void (InputAutomationModuleConfigurations.setHashMap this (jio (HashMap.new_)))
-        size <- (List.size inputAutomationModuleConfigurationList)
-        inputAutomationModuleConfiguration <- newIORef (javaNull)
+        size <- (JavaList.size inputAutomationModuleConfigurationList)
+        inputAutomationModuleConfiguration <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            assignedValue <- (List.get inputAutomationModuleConfigurationList index)
+            assignedValue <- (JavaList.get inputAutomationModuleConfigurationList index)
             jset inputAutomationModuleConfiguration (assignedValue)
             Control.Monad.void (InputAutomationModuleConfigurations.add this (jget inputAutomationModuleConfiguration))
         pure ()
@@ -208,7 +218,7 @@ getHashMap_super object_ = (getHashMap_impl (javaCast object_ :: InputAutomation
 
 getHashMap_impl :: InputAutomationModuleConfigurations -> IO (HashMap.HashMap)
 getHashMap_impl this = do
-        pure ((jget (this).hashMap))
+        jpure ((jget (this).hashMap))
 
 
 setHashMap :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())

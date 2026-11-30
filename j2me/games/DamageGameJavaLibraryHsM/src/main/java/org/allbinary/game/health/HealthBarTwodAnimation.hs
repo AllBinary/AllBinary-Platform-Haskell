@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.health
 module HealthBarTwodAnimation (module HealthBarTwodAnimation, module HealthBarAnimation) where
 
-import HealthBarAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, paintXY, paintXY_super, paintXY_impl)
+import HealthBarAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, paintXY, paintXY_super, paintXY_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified HealthBarAnimation
 
+default (Int, Int64, Double)
+
 data HealthBarTwodAnimation = HealthBarTwodAnimation
     { header_ :: JavaHeader
     , base :: HealthBarAnimation.HealthBarAnimation
@@ -57,6 +61,10 @@ instance Eq HealthBarTwodAnimation where
 instance JavaObjectClass HealthBarTwodAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.HealthBarTwodAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HealthBarAnimation.HealthBarAnimation) a => JavaFieldOf.JFieldOf n HealthBarTwodAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO HealthBarTwodAnimation
 newRecord_ = do
@@ -94,7 +102,7 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: HealthBarTwo
 paintXY_impl :: HealthBarTwodAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
         ax <- (ViewPositionBase.getX ((jio (AllBinaryLayer.getViewPosition ((jget (this).base.allbinaryLayer))))))
-        Control.Monad.void (BasicColorSetUtil.setBasicColorP3 ((jget (this).base.base.basicSetColorUtil)) graphics (jget (this).base.base.basicColor) (jget (this).base.base.colorP))
+        Control.Monad.void (BasicColorSetUtil.setBasicColorP3 ((jget (JavaFieldOf.jfieldOf @"basicSetColorUtil" (this)))) graphics (jget (JavaFieldOf.jfieldOf @"basicColor" (this))) (jget (JavaFieldOf.jfieldOf @"colorP" (this))))
         Control.Monad.void (Graphics.fillRect graphics ax ((jio (HealthBarAnimation.getY this)) - 1) (jget (this).base.x2) (jget (this).base.thickness))
         pure ()
 

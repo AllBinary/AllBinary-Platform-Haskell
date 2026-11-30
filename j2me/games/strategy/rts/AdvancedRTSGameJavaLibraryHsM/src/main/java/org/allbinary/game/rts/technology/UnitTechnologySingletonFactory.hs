@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module UnitTechnologySingletonFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data UnitTechnologySingletonFactory = UnitTechnologySingletonFactory
     { header_ :: JavaHeader
@@ -53,6 +57,22 @@ instance Eq UnitTechnologySingletonFactory where
 instance JavaObjectClass UnitTechnologySingletonFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.rts.technology.UnitTechnologySingletonFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "damage" UnitTechnologySingletonFactory a where
+    jfieldOf object = object.damage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "health" UnitTechnologySingletonFactory a where
+    jfieldOf object = object.health
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "reload" UnitTechnologySingletonFactory a where
+    jfieldOf object = object.reload
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "repair" UnitTechnologySingletonFactory a where
+    jfieldOf object = object.repair
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "speed" UnitTechnologySingletonFactory a where
+    jfieldOf object = object.speed
 
 instance_ :: UnitTechnologySingletonFactory
 {-# NOINLINE instance_ #-}
@@ -89,17 +109,12 @@ newRecord_ = do
 
 initFields_ :: UnitTechnologySingletonFactory -> IO ()
 initFields_ this = do
-    jset this.damage (0)
-    jset this.health (0)
-    jset this.reload (0)
-    jset this.repair (0)
-    jset this.speed (0)
     pure ()
 
 
 getInstance :: IO (UnitTechnologySingletonFactory)
 getInstance = do
-        pure (UnitTechnologySingletonFactory.instance_)
+        jpure (UnitTechnologySingletonFactory.instance_)
 
 new_ :: IO UnitTechnologySingletonFactory
 new_ = do
@@ -138,7 +153,7 @@ getDamage_super object_ = (getDamage_impl (javaCast object_ :: UnitTechnologySin
 
 getDamage_impl :: UnitTechnologySingletonFactory -> IO (Int)
 getDamage_impl this = do
-        pure ((jget (this).damage))
+        jpure ((jget (this).damage))
 
 
 setDamage :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -161,7 +176,7 @@ getHealth_super object_ = (getHealth_impl (javaCast object_ :: UnitTechnologySin
 
 getHealth_impl :: UnitTechnologySingletonFactory -> IO (Int)
 getHealth_impl this = do
-        pure ((jget (this).health))
+        jpure ((jget (this).health))
 
 
 setHealth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -184,7 +199,7 @@ getReload_super object_ = (getReload_impl (javaCast object_ :: UnitTechnologySin
 
 getReload_impl :: UnitTechnologySingletonFactory -> IO (Int)
 getReload_impl this = do
-        pure ((jget (this).reload))
+        jpure ((jget (this).reload))
 
 
 setReload :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -207,7 +222,7 @@ getRepair_super object_ = (getRepair_impl (javaCast object_ :: UnitTechnologySin
 
 getRepair_impl :: UnitTechnologySingletonFactory -> IO (Int)
 getRepair_impl this = do
-        pure ((jget (this).repair))
+        jpure ((jget (this).repair))
 
 
 setRepair :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -230,7 +245,7 @@ getSpeed_super object_ = (getSpeed_impl (javaCast object_ :: UnitTechnologySingl
 
 getSpeed_impl :: UnitTechnologySingletonFactory -> IO (Int)
 getSpeed_impl this = do
-        pure ((jget (this).speed))
+        jpure ((jget (this).speed))
 
 
 setSpeed :: (JavaObjectClass this_) => this_ -> Int -> IO (())

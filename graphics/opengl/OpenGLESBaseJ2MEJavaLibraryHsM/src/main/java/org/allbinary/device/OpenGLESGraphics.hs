@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.device
 module OpenGLESGraphics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -28,6 +30,8 @@ import qualified OpenGLSurfaceChangedInterface -- org.allbinary.image.opengles.O
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified GraphicsInterface
 
+default (Int, Int64, Double)
+
 -- implements OpenGLSurfaceChangedInterface
 -- implements GraphicsInterface
 data OpenGLESGraphics = OpenGLESGraphics
@@ -48,6 +52,13 @@ instance Eq OpenGLESGraphics where
 instance JavaObjectClass OpenGLESGraphics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.device.OpenGLESGraphics"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" OpenGLESGraphics a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GL10.GL10)) => JavaFieldOf.JFieldOf "gl" OpenGLESGraphics a where
+    jfieldOf object = object.gl
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -169,7 +180,7 @@ getGlP_super object_ = (getGlP_impl (javaCast object_ :: OpenGLESGraphics))
 
 getGlP_impl :: OpenGLESGraphics -> IO (GL10.GL10)
 getGlP_impl this = do
-        pure ((jget (this).gl))
+        jpure ((jget (this).gl))
 
 
 setFontDebug :: (JavaObjectClass this_) => this_ -> Font.Font -> FontDebugBase.FontDebugBase -> IO (())

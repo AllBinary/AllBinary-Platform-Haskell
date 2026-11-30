@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseRegistrationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,12 +36,15 @@ import qualified GHC.Float
 import qualified RegistrationConfiguration -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified XmlRpcRemoteLicenseRegistrationClient -- same package or java.lang
+import qualified XmlRpcAbeClient -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified SpecialMessageUtil -- org.allbinary.canvas.SpecialMessageUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data LicenseRegistrationUtil = LicenseRegistrationUtil
     { header_ :: JavaHeader
@@ -57,6 +62,7 @@ instance Eq LicenseRegistrationUtil where
 instance JavaObjectClass LicenseRegistrationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.registration.LicenseRegistrationUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,7 +96,7 @@ init_ this = do
 
 process :: AbeClientInformationInterface.AbeClientInformationInterface -> String -> IO (())
 process abeClientInformation registrationId = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "License Registration Exception" "LicenseRegistrationUtil" "License Registration" e)
             ) $ do
             commonStrings <- (CommonStrings.getInstance)

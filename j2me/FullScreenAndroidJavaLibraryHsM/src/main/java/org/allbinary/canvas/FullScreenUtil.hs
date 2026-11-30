@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FullScreenUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 
+default (Int, Int64, Double)
+
 data FullScreenUtil = FullScreenUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq FullScreenUtil where
 instance JavaObjectClass FullScreenUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.canvas.FullScreenUtil"
 
 instance_ :: FullScreenUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (FullScreenUtil)
 getInstance = do
-        pure (FullScreenUtil.instance_)
+        jpure (FullScreenUtil.instance_)
 
 
 -- throws Exception
@@ -123,7 +128,7 @@ isScreenChange_super object_ a1 = (isScreenChange_impl (javaCast object_ :: Full
 
 isScreenChange_impl :: FullScreenUtil -> Bool -> IO (Bool)
 isScreenChange_impl this isFullScreen = do
-        pure (False)
+        jpure (False)
 
 
 isScreenChangeCanvas :: (JavaObjectClass this_) => this_ -> Canvas.Canvas -> IO (Bool)

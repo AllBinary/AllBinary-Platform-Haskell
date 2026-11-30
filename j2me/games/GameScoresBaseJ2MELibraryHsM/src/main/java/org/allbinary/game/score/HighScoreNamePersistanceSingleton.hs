@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HighScoreNamePersistanceSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,6 +57,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data HighScoreNamePersistanceSingleton = HighScoreNamePersistanceSingleton
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -78,6 +82,28 @@ instance Eq HighScoreNamePersistanceSingleton where
 instance JavaObjectClass HighScoreNamePersistanceSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoreNamePersistanceSingleton"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PlatformRecordIdUtil.PlatformRecordIdUtil)) => JavaFieldOf.JFieldOf "platformRecordIdUtil" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.platformRecordIdUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rECORD_ID" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.rECORD_ID
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.name
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "nameBasicArrayList" HighScoreNamePersistanceSingleton a where
+    jfieldOf object = object.nameBasicArrayList
 
 sINGLETON :: IORef (HighScoreNamePersistanceSingleton)
 {-# NOINLINE sINGLETON #-}
@@ -134,7 +160,7 @@ init_ this = do
 
 getInstance :: IO (HighScoreNamePersistanceSingleton)
 getInstance = do
-        pure ((jget HighScoreNamePersistanceSingleton.sINGLETON))
+        jpure ((jget HighScoreNamePersistanceSingleton.sINGLETON))
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())
@@ -160,7 +186,7 @@ deleteAll_impl :: HighScoreNamePersistanceSingleton -> AbeClientInformationInter
 deleteAll_impl this abeClientInformation gameInfo = do
         size <- (BasicArrayList.size ((jget (this).nameBasicArrayList)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let integer = (javaCast (jindex ((jget ((jget (this).nameBasicArrayList)).objectArray)) (index)) :: Int)
+            integer <- jpure ((javaCast (jindex ((jget ((jget (this).nameBasicArrayList)).objectArray)) (index)) :: Int))
             Control.Monad.void (HighScoreNamePersistanceSingleton.delete this abeClientInformation gameInfo (integer))
         Control.Monad.void (HighScoreNamePersistanceSingleton.clear this)
         pure ()
@@ -186,12 +212,12 @@ delete_super object_ a1 a2 a3 = (delete_impl (javaCast object_ :: HighScoreNameP
 
 delete_impl :: HighScoreNamePersistanceSingleton -> AbeClientInformationInterface.AbeClientInformationInterface -> GameInfo.GameInfo -> Int -> IO (())
 delete_impl this abeClientInformation gameInfo deleteId = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
             when ((jget recordStore) /= javaNull) $ do
                 Control.Monad.void (PreLogUtil.put "Closing RecordStore" this (jget ((jget (this).commonStrings)).delete))
                 Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Deleting: "))) deleteId))))) this (jget ((jget (this).commonStrings)).delete))
@@ -209,7 +235,7 @@ getIds_super object_ = (getIds_impl (javaCast object_ :: HighScoreNamePersistanc
 
 getIds_impl :: HighScoreNamePersistanceSingleton -> IO (BasicArrayList.BasicArrayList)
 getIds_impl this = do
-        pure ((jget (this).nameBasicArrayList))
+        jpure ((jget (this).nameBasicArrayList))
 
 
 load :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> GameInfo.GameInfo -> IO (String)
@@ -220,28 +246,28 @@ load_super object_ a1 a2 = (load_impl (javaCast object_ :: HighScoreNamePersista
 
 load_impl :: HighScoreNamePersistanceSingleton -> AbeClientInformationInterface.AbeClientInformationInterface -> GameInfo.GameInfo -> IO (String)
 load_impl this abeClientInformation gameInfo = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
-            handle (\(e :: JavaException) -> do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).lOAD) e)
                 ) $ do
                 when ((jget recordStore) /= javaNull) $ do
                     Control.Monad.void (PreLogUtil.put "Closing RecordStore" this (jget ((jget (this).commonStrings)).lOAD))
                     Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (HighScoreNamePersistanceSingleton.save this abeClientInformation gameInfo (jget (this).name))
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eXCEPTION_LABEL)))) (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) e))))))) this (jget ((jget (this).commonStrings)).lOAD))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eXCEPTION_LABEL)))) (jio (ExceptionUtil.getStackTrace ((jio (ExceptionUtil.getInstance))) (javaCast e)))))))) this (jget ((jget (this).commonStrings)).lOAD))
             ) $ do
             when ((jget (this).name) == (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) $ do
-                let lOADING_ID = "Loading id: "
+                lOADING_ID <- jpure ("Loading id: ")
                 assignedValue <- (RecordStore.openRecordStore (jio (HighScoreNamePersistanceSingleton.getRecordId this abeClientInformation)) True)
                 jset recordStore (assignedValue)
                 recordEnum <- (RecordStore.enumerateRecords ((jget recordStore)) (javaCast (jget NullRecordFilter.nULL_RECORD_FILTER)) (javaCast NullRecordComparator.nULL_RECORD_COMPARATOR) True)
                 smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
-                recordAsBytes <- newIORef (javaNull)
-                byteArrayInputStream <- newIORef (javaNull)
-                inputStream <- newIORef (javaNull)
-                fix $ \loop -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
+                recordAsBytes <- newIORef =<< jpure (javaNull)
+                byteArrayInputStream <- newIORef =<< jpure (javaNull)
+                inputStream <- newIORef =<< jpure (javaNull)
+                fix $ \loop -> pure () >>= \() -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
                     id <- (RecordEnumeration.nextRecordId recordEnum)
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) lOADING_ID))) id))))) this (jget ((jget (this).commonStrings)).lOAD))
                     assignedValue <- (TsUtil.getRecord ((jget (this).tsUtil)) (jget recordStore) id)
@@ -250,11 +276,11 @@ load_impl this abeClientInformation gameInfo = do
                     jset byteArrayInputStream (assignedValue)
                     assignedValue <- (DataInputStream.new_1 (jget byteArrayInputStream))
                     jset inputStream (assignedValue)
-                    fix $ \loop -> when ((jio (DataInputStream.available ((jget inputStream)))) > 0) $ javaIteration (loop) $ do
+                    fix $ \loop -> pure () >>= \() -> when ((jio (DataInputStream.available ((jget inputStream)))) > 0) $ javaIteration (loop) $ do
                         assignedValue <- (DataInputStream.readUTF ((jget inputStream)))
                         jset (this).name (assignedValue)
                     Control.Monad.void (BasicArrayList.add ((jget (this).nameBasicArrayList)) (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory id)))
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 save :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> GameInfo.GameInfo -> String -> IO (())
@@ -265,15 +291,15 @@ save_super object_ a1 a2 a3 = (save_impl (javaCast object_ :: HighScoreNamePersi
 
 save_impl :: HighScoreNamePersistanceSingleton -> AbeClientInformationInterface.AbeClientInformationInterface -> GameInfo.GameInfo -> String -> IO (())
 save_impl this abeClientInformation gameInfo name = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
-            handle (\(e :: JavaException) -> do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sAVE) e)
                 ) $ do
                 when ((jget recordStore) /= javaNull) $ do
                     Control.Monad.void (PreLogUtil.put "Closing RecordStore" this (jget ((jget (this).commonStrings)).sAVE))
                     Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sAVE) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Saving: "))) name))))) this (jget ((jget (this).commonStrings)).sAVE))

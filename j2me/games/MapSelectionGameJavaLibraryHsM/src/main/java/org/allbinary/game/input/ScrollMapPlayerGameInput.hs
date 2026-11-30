@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input
 module ScrollMapPlayerGameInput (module ScrollMapPlayerGameInput, module PlayerGameInput) where
 
-import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, move, move_super, move_impl, init, init_super, init_impl, scrollMiddleX, scrollMiddleX_super, scrollMiddleX_impl, scrollY, scrollY_super, scrollY_impl, up, up_super, up_impl, down, down_super, down_impl, right, right_super, right_impl, left, left_super, left_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInputKey, processInputKey_super, processInputKey_impl, processInput, processInput_super, processInput_impl, getSpecialHeight, getSpecialHeight_super, getSpecialHeight_impl, getSpecialWidth, getSpecialWidth_super, getSpecialWidth_impl, keepOnMapMaxY, keepOnMapMaxY_super, keepOnMapMaxY_impl, keepOnMapMinY, keepOnMapMinY_super, keepOnMapMinY_impl, keepOnMapMaxX, keepOnMapMaxX_super, keepOnMapMaxX_impl, keepOnMapMinX, keepOnMapMinX_super, keepOnMapMinX_impl, inputProcessorArray, border, inputList, isSingleKeyProcessing, geographicMapInterface, maxBottom, maxRight, scrollMapEvent)
+import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, move, move_super, move_impl, init, init_super, init_impl, scrollMiddleX, scrollMiddleX_super, scrollMiddleX_impl, scrollY, scrollY_super, scrollY_impl, up, up_super, up_impl, down, down_super, down_impl, right, right_super, right_impl, left, left_super, left_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInputKey, processInputKey_super, processInputKey_impl, processInput, processInput_super, processInput_impl, getSpecialHeight, getSpecialHeight_super, getSpecialHeight_impl, getSpecialWidth, getSpecialWidth_super, getSpecialWidth_impl, keepOnMapMaxY, keepOnMapMaxY_super, keepOnMapMaxY_impl, keepOnMapMinY, keepOnMapMinY_super, keepOnMapMinY_impl, keepOnMapMaxX, keepOnMapMaxX_super, keepOnMapMaxX_impl, keepOnMapMinX, keepOnMapMinX_super, keepOnMapMinX_impl, inputProcessorArray, border, inputList, isSingleKeyProcessing, geographicMapInterface, maxBottom, maxRight, scrollMapEvent)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,10 @@ import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified GameInputStrings -- same package or java.lang
 import qualified GameInput -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -58,6 +64,8 @@ import qualified ScrollMapEventHandler -- org.allbinary.layer.event.ScrollMapEve
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified PlayerGameInput
+
+default (Int, Int64, Double)
 
 data ScrollMapPlayerGameInput = ScrollMapPlayerGameInput
     { header_ :: JavaHeader
@@ -84,6 +92,34 @@ instance Eq ScrollMapPlayerGameInput where
 instance JavaObjectClass ScrollMapPlayerGameInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.ScrollMapPlayerGameInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlayerGameInput.PlayerGameInput) a => JavaFieldOf.JFieldOf n ScrollMapPlayerGameInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "inputProcessorArray" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.inputProcessorArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "border" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.border
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "inputList" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.inputList
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSingleKeyProcessing" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.isSingleKeyProcessing
+
+instance (a ~ (BasicGeographicMap.BasicGeographicMap)) => JavaFieldOf.JFieldOf "geographicMapInterface" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.geographicMapInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxBottom" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.maxBottom
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxRight" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.maxRight
+
+instance (a ~ (ScrollMapEvent.ScrollMapEvent)) => JavaFieldOf.JFieldOf "scrollMapEvent" ScrollMapPlayerGameInput a where
+    jfieldOf object = object.scrollMapEvent
 
 newRecord_ :: IO ScrollMapPlayerGameInput
 newRecord_ = do
@@ -122,11 +158,7 @@ initFields_ :: ScrollMapPlayerGameInput -> IO ()
 initFields_ this = do
     jset this.inputProcessorArray ((jnewArray ((jget ((jio (InputFactory.getInstance))).mAX)) javaNull))
     jset this.border (150)
-    jset this.inputList (javaNull)
     jset this.isSingleKeyProcessing (((jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (InputFeatureFactory.getInstance))).sINGLE_KEY_REPEAT_PRESS)))) || (jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (InputFeatureFactory.getInstance))).sINGLE_KEY_PRESS))))))
-    jset this.geographicMapInterface (javaNull)
-    jset this.maxBottom (0)
-    jset this.maxRight (0)
     jset this.scrollMapEvent =<< (ScrollMapEvent.new_1 this)
     pure ()
 
@@ -192,10 +224,10 @@ scrollMiddleX_impl this = do
         displayInfo <- (DisplayInfoSingleton.getInstance)
         Control.Monad.void (ScrollMapPlayerGameInput.move this (Prelude.negate (jio (AllBinaryTiledLayer.getXP terrainTiledLayer))) 0)
         if ((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) < (jio (DisplayInfoSingleton.getLastWidth displayInfo))) then do
-            let diffX = (((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)))) `Data.Bits.shiftR` 1))
+            diffX <- jpure ((((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)))) `Data.Bits.shiftR` 1)))
             Control.Monad.void (ScrollMapPlayerGameInput.move this (Prelude.negate diffX) 0)
         else do
-            let diffX = (((((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastWidth displayInfo)))) `Data.Bits.shiftR` 1))
+            diffX <- jpure ((((((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastWidth displayInfo)))) `Data.Bits.shiftR` 1)))
             Control.Monad.void (ScrollMapPlayerGameInput.move this diffX 0)
         pure ()
 
@@ -212,14 +244,14 @@ scrollY_impl this anchor = do
         terrainTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))
         displayInfo <- (DisplayInfoSingleton.getInstance)
         if (anchor == Graphics.tOP) then do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Top" this "scrollY")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Top" this "scrollY")
         else if (anchor == Graphics.bOTTOM) then do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Bottom" this "scrollY")
-            let diffY = (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo))))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Bottom" this "scrollY")
+            diffY <- jpure ((((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo)))))
             Control.Monad.void (ScrollMapPlayerGameInput.move this 0 diffY)
         else if (anchor == Graphics.vCENTER) then do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Center" this "scrollY")
-            let diffY = ((((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo)))) `quot` 2)
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Center" this "scrollY")
+            diffY <- jpure (((((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo)))) `quot` 2))
             Control.Monad.void (ScrollMapPlayerGameInput.move this 0 diffY)
         else do
             javaThrow ((JavaException "Exception" "No Such Anchor Supported"))
@@ -235,7 +267,7 @@ up_super object_ = (up_impl (javaCast object_ :: ScrollMapPlayerGameInput))
 
 up_impl :: ScrollMapPlayerGameInput -> IO (())
 up_impl this = do
-        let y = ((jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))) - 10)
+        y <- jpure (((jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))) - 10))
         when (jio (ScrollMapPlayerGameInput.keepOnMapMinY this y)) $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this 0 (Prelude.negate 10))
         pure ()
@@ -250,7 +282,7 @@ down_super object_ = (down_impl (javaCast object_ :: ScrollMapPlayerGameInput))
 
 down_impl :: ScrollMapPlayerGameInput -> IO (())
 down_impl this = do
-        let y = ((Prelude.negate (jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))))))) + 10)
+        y <- jpure (((Prelude.negate (jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))))))) + 10))
         when (jio (ScrollMapPlayerGameInput.keepOnMapMaxY this y)) $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this 0 10)
         pure ()
@@ -265,7 +297,7 @@ right_super object_ = (right_impl (javaCast object_ :: ScrollMapPlayerGameInput)
 
 right_impl :: ScrollMapPlayerGameInput -> IO (())
 right_impl this = do
-        let x = ((jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))) + 10)
+        x <- jpure (((jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))) + 10))
         when (jio (ScrollMapPlayerGameInput.keepOnMapMinX this x)) $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this 10 0)
         pure ()
@@ -280,7 +312,7 @@ left_super object_ = (left_impl (javaCast object_ :: ScrollMapPlayerGameInput))
 
 left_impl :: ScrollMapPlayerGameInput -> IO (())
 left_impl this = do
-        let x = ((Prelude.negate (jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))))))) - 10)
+        x <- jpure (((Prelude.negate (jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))))))) - 10))
         when (jio (ScrollMapPlayerGameInput.keepOnMapMaxX this x)) $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this (Prelude.negate 10) 0)
         pure ()
@@ -328,13 +360,13 @@ processInput_super object_ a1 = (processInput_impl (javaCast object_ :: ScrollMa
 
 processInput_impl :: ScrollMapPlayerGameInput -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processInput_impl this layerManager = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.gameInputStrings)).pROCESS_INPUT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).pROCESS_INPUT) e)
             ) $ do
             size <- (BasicArrayList.size ((jget (this).inputList)))
-            key <- newIORef (0 :: Int)
+            key <- newIORef =<< jpure (0 :: Int)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let gameKeyEvent = (javaCast (jio (BasicArrayList.get ((jget (this).inputList)) index)) :: GameKeyEvent.GameKeyEvent)
+                gameKeyEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).inputList)) index)) :: GameKeyEvent.GameKeyEvent))
                 assignedValue <- (GameKeyEvent.getKey gameKeyEvent)
                 jset key (assignedValue)
                 Control.Monad.void (ScrollMapPlayerGameInput.processInputKey this (jget key))
@@ -357,9 +389,9 @@ getSpecialHeight_impl this = do
         terrainTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))
         displayInfo <- (DisplayInfoSingleton.getInstance)
         if ((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) > (jio (DisplayInfoSingleton.getLastHeight displayInfo))) then do
-            javaReturn (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo))))
+            javaReturn (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo))) :: Int)
         else do
-            javaReturn ((((jio (DisplayInfoSingleton.getLastHeight displayInfo)) - (jio (AllBinaryTiledLayer.getHeight terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellHeight terrainTiledLayer))))
+            javaReturn ((((jio (DisplayInfoSingleton.getLastHeight displayInfo)) - (jio (AllBinaryTiledLayer.getHeight terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellHeight terrainTiledLayer))) :: Int)
 
 
 getSpecialWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -374,9 +406,9 @@ getSpecialWidth_impl this = do
         terrainTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))
         displayInfo <- (DisplayInfoSingleton.getInstance)
         if ((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) > (jio (DisplayInfoSingleton.getLastWidth displayInfo))) then do
-            javaReturn (((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastWidth displayInfo))))
+            javaReturn (((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastWidth displayInfo))) :: Int)
         else do
-            javaReturn ((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellWidth terrainTiledLayer))))
+            javaReturn ((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellWidth terrainTiledLayer))) :: Int)
 
 
 keepOnMapMaxY :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -390,9 +422,9 @@ keepOnMapMaxY_impl this newY = do
     javaCatchReturn $ do
         y <- (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))
         if (y > ((jget (this).maxBottom) + (jget (this).border))) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 keepOnMapMinY :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -406,9 +438,9 @@ keepOnMapMinY_impl this newY = do
     javaCatchReturn $ do
         y <- (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))
         if (y < (Prelude.negate (jget (this).border))) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 keepOnMapMaxX :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -422,9 +454,9 @@ keepOnMapMaxX_impl this newX = do
     javaCatchReturn $ do
         x <- (AllBinaryTiledLayer.getXP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))
         if (x < ((Prelude.negate (jget (this).maxRight)) - (jget (this).border))) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 keepOnMapMinX :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)
@@ -438,8 +470,8 @@ keepOnMapMinX_impl this newX = do
     javaCatchReturn $ do
         x <- (AllBinaryTiledLayer.getXP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))
         if (x > (jget (this).border)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 

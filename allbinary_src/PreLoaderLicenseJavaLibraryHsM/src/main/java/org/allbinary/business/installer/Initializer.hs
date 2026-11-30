@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Initializer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified InitializerData -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified Map -- java.util.Map
 import qualified Set -- java.util.Set
@@ -47,6 +50,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data Initializer = Initializer
     { header_ :: JavaHeader
@@ -100,6 +107,115 @@ instance Eq Initializer where
 instance JavaObjectClass Initializer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.Initializer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Initializer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userJdbcDriver" Initializer a where
+    jfieldOf object = object.userJdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" Initializer a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userUserName" Initializer a where
+    jfieldOf object = object.userUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userPassword" Initializer a where
+    jfieldOf object = object.userPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userSchema" Initializer a where
+    jfieldOf object = object.userSchema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userServer" Initializer a where
+    jfieldOf object = object.userServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userPort" Initializer a where
+    jfieldOf object = object.userPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historyJdbcDriver" Initializer a where
+    jfieldOf object = object.historyJdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historyName" Initializer a where
+    jfieldOf object = object.historyName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historyUserName" Initializer a where
+    jfieldOf object = object.historyUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historyPassword" Initializer a where
+    jfieldOf object = object.historyPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historySchema" Initializer a where
+    jfieldOf object = object.historySchema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historyServer" Initializer a where
+    jfieldOf object = object.historyServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "historyPort" Initializer a where
+    jfieldOf object = object.historyPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logJdbcDriver" Initializer a where
+    jfieldOf object = object.logJdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logName" Initializer a where
+    jfieldOf object = object.logName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logUserName" Initializer a where
+    jfieldOf object = object.logUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logPassword" Initializer a where
+    jfieldOf object = object.logPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logSchema" Initializer a where
+    jfieldOf object = object.logSchema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logServer" Initializer a where
+    jfieldOf object = object.logServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logPort" Initializer a where
+    jfieldOf object = object.logPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryJdbcDriver" Initializer a where
+    jfieldOf object = object.inventoryJdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryName" Initializer a where
+    jfieldOf object = object.inventoryName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryUserName" Initializer a where
+    jfieldOf object = object.inventoryUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryPassword" Initializer a where
+    jfieldOf object = object.inventoryPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventorySchema" Initializer a where
+    jfieldOf object = object.inventorySchema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryServer" Initializer a where
+    jfieldOf object = object.inventoryServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "inventoryPort" Initializer a where
+    jfieldOf object = object.inventoryPort
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesJdbcDriver" Initializer a where
+    jfieldOf object = object.staticPagesJdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesName" Initializer a where
+    jfieldOf object = object.staticPagesName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesUserName" Initializer a where
+    jfieldOf object = object.staticPagesUserName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesPassword" Initializer a where
+    jfieldOf object = object.staticPagesPassword
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesSchema" Initializer a where
+    jfieldOf object = object.staticPagesSchema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesServer" Initializer a where
+    jfieldOf object = object.staticPagesServer
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "staticPagesPort" Initializer a where
+    jfieldOf object = object.staticPagesPort
 
 mAXDB :: Int
 mAXDB = 30
@@ -172,41 +288,6 @@ newRecord_ = do
 initFields_ :: Initializer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.userJdbcDriver ("")
-    jset this.userName ("")
-    jset this.userUserName ("")
-    jset this.userPassword ("")
-    jset this.userSchema ("")
-    jset this.userServer ("")
-    jset this.userPort ("")
-    jset this.historyJdbcDriver ("")
-    jset this.historyName ("")
-    jset this.historyUserName ("")
-    jset this.historyPassword ("")
-    jset this.historySchema ("")
-    jset this.historyServer ("")
-    jset this.historyPort ("")
-    jset this.logJdbcDriver ("")
-    jset this.logName ("")
-    jset this.logUserName ("")
-    jset this.logPassword ("")
-    jset this.logSchema ("")
-    jset this.logServer ("")
-    jset this.logPort ("")
-    jset this.inventoryJdbcDriver ("")
-    jset this.inventoryName ("")
-    jset this.inventoryUserName ("")
-    jset this.inventoryPassword ("")
-    jset this.inventorySchema ("")
-    jset this.inventoryServer ("")
-    jset this.inventoryPort ("")
-    jset this.staticPagesJdbcDriver ("")
-    jset this.staticPagesName ("")
-    jset this.staticPagesUserName ("")
-    jset this.staticPagesPassword ("")
-    jset this.staticPagesSchema ("")
-    jset this.staticPagesServer ("")
-    jset this.staticPagesPort ("")
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -236,10 +317,10 @@ init_1_overload1 this map = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         keys <- (Map.keySet map)
         keyArray <- (Set.toArray keys)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let key = (javaCast (jindex keyArray (index)) :: String)
-            let values = (javaCast (jio (Map.get map key)) :: JavaArray (String))
+            key <- jpure ((javaCast (jindex keyArray (index)) :: String))
+            values <- jpure ((javaCast (jio (Map.get map key)) :: JavaArray (String)))
             Control.Monad.void (HashMap.put hashMap (jio (jnewString key)) (jio (jnewString (jindex values (0)))))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer "key: ")
@@ -271,7 +352,7 @@ getFormData_super object_ a1 = (getFormData_impl (javaCast object_ :: Initialize
 
 getFormData_impl :: Initializer -> HashMap.HashMap -> IO (())
 getFormData_impl this hashMap = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to get form data" this "getFormData()" e)
             ) $ do
             initializerData <- (InitializerData.getInstance)
@@ -321,14 +402,15 @@ isJdbcDriverValid_super object_ a1 = (isJdbcDriverValid_impl (javaCast object_ :
 
 isJdbcDriverValid_impl :: Initializer -> String -> IO (Bool)
 isJdbcDriverValid_impl this jdbcDriverClassPathString = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iS_VALID) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             Control.Monad.void (Class.newInstance ((jio (Class.forName jdbcDriverClassPathString))))
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -339,7 +421,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: Initializer))
 
 isValid_impl :: Initializer -> IO (Bool)
 isValid_impl this = do
-        isValid <- newIORef (True :: Bool)
+        isValid <- newIORef =<< jpure (True :: Bool)
         when (Prelude.not (jio (Initializer.isJdbcDriverValid this (jget (this).userJdbcDriver)))) $ do
             jset isValid (False)
         stringValidationUtil <- (StringValidationUtil.getInstance)
@@ -381,7 +463,7 @@ isValid_impl this = do
             jset isValid (False)
         when (Prelude.not (jio (StringValidationUtil.isValidNotRequired stringValidationUtil (jget (this).staticPagesPassword) (Initializer.mINPASSWORD) (Initializer.mAX)))) $ do
             jset isValid (False)
-        pure ((jget isValid))
+        jpure ((jget isValid))
 
 
 getJdbcDriverValidationInfo :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -428,7 +510,7 @@ getInvalidInfo_super object_ = (getInvalidInfo_impl (javaCast object_ :: Initial
 
 getInvalidInfo_impl :: Initializer -> IO (String)
 getInvalidInfo_impl this = do
-        isJdbcDriversValid <- newIORef (True :: Bool)
+        isJdbcDriversValid <- newIORef =<< jpure (True :: Bool)
         stringBuffer <- (StringMaker.new_)
         when (Prelude.not (jio (Initializer.isJdbcDriverValid this (jget (this).userJdbcDriver)))) $ do
             jset isJdbcDriversValid (False)

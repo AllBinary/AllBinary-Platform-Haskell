@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PCComponentFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified Usb -- org.allbinary.logic.system.hardware.components.linux.Usb
 import qualified Video -- org.allbinary.logic.system.hardware.components.linux.Video
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data PCComponentFactory = PCComponentFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -66,6 +70,13 @@ instance Eq PCComponentFactory where
 instance JavaObjectClass PCComponentFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.linux.PCComponentFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PCComponentFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ComponentFactory.ComponentFactory)) => JavaFieldOf.JFieldOf "componentFactory" PCComponentFactory a where
+    jfieldOf object = object.componentFactory
 
 instance_ :: PCComponentFactory
 {-# NOINLINE instance_ #-}
@@ -84,7 +95,7 @@ newRecord_ = do
     componentFactory <- newIORef javaNull
     let this = PCComponentFactory header_ logUtil componentFactory
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_2" (\() -> getInstance_2_impl this)
+    jregisterMethod header_ "getInstance_2" (\() -> getInstance_j2_impl this)
     jregisterMethod header_ "getComponentType" (\() -> getComponentType_impl this)
     pure this
 
@@ -95,9 +106,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (PCComponentFactory)
-getInstance = do
-        pure (PCComponentFactory.instance_)
+getInstance_j0 :: IO (PCComponentFactory)
+getInstance_j0 = do
+        jpure (PCComponentFactory.instance_)
 
 new_ :: IO PCComponentFactory
 new_ = do
@@ -112,20 +123,20 @@ init_ this = do
         pure ()
 
 
-getInstance_2 :: (JavaObjectClass this_) => this_ -> String -> String -> IO (HardwareComponentInterface.HardwareComponentInterface)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: PCComponentFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> String -> String -> IO (HardwareComponentInterface.HardwareComponentInterface)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: PCComponentFactory))) () a1 a2
 
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> String -> String -> IO (HardwareComponentInterface.HardwareComponentInterface)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: PCComponentFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> String -> String -> IO (HardwareComponentInterface.HardwareComponentInterface)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: PCComponentFactory)) a1 a2
 
-getInstance_2_impl :: PCComponentFactory -> String -> String -> IO (HardwareComponentInterface.HardwareComponentInterface)
-getInstance_2_impl this component componentData = do
+getInstance_j2_impl :: PCComponentFactory -> String -> String -> IO (HardwareComponentInterface.HardwareComponentInterface)
+getInstance_j2_impl this component componentData = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).fACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            (fmap (\value_ -> javaCast value_ :: HardwareComponentInterface.HardwareComponentInterface) (Unknown.new_1 (jget (commonStrings).eXCEPTION)))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: HardwareComponentInterface.HardwareComponentInterface) (Unknown.new_1 (jget (commonStrings).eXCEPTION)))
             ) $ do
             when (component /= javaNull) $ do
                 if ((Prelude.fromEnum (Prelude.compare component (jio (Component.toString ((jget ((jget (this).componentFactory)).eTHERNET))))) - 1) == 0) then do
@@ -144,7 +155,15 @@ getInstance_2_impl this component componentData = do
                     javaReturn ((javaCast (jio (Video.new_1 componentData)) :: HardwareComponentInterface.HardwareComponentInterface))
                 else when ((Prelude.fromEnum (Prelude.compare component (jio (Component.toString ((jget ((jget (this).componentFactory)).pCI))))) - 1) == 0) $ do
                     javaReturn ((javaCast (jio (PCI.new_1 componentData)) :: HardwareComponentInterface.HardwareComponentInterface))
-            pure ((javaCast (jio (Unknown.new_1 componentData)) :: HardwareComponentInterface.HardwareComponentInterface))
+            javaReturn ((javaCast (jio (Unknown.new_1 componentData)) :: HardwareComponentInterface.HardwareComponentInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_PCComponentFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (PCComponentFactory)) => JArity_PCComponentFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (String), r_ ~ (HardwareComponentInterface.HardwareComponentInterface)) => JArity_PCComponentFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 
 getComponentType :: (JavaObjectClass this_) => this_ -> String -> IO (String)

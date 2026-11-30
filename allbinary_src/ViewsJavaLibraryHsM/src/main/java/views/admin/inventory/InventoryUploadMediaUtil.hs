@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventoryUploadMediaUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified ByteArrayInputStream -- java.io.ByteArrayInputStream
 import qualified StoreFrontInterface -- org.allbinary.business.context.modules.storefront.StoreFrontInterface
 import qualified ItemInterface -- org.allbinary.business.user.commerce.inventory.item.ItemInterface
@@ -46,6 +49,10 @@ import qualified MediaData -- org.allbinary.logic.visual.media.MediaData
 import qualified MediaTypeData -- org.allbinary.logic.visual.media.MediaTypeData
 import qualified MediaUtil -- org.allbinary.logic.visual.media.MediaUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InventoryUploadMediaUtil = InventoryUploadMediaUtil
     { header_ :: JavaHeader
@@ -76,6 +83,46 @@ instance Eq InventoryUploadMediaUtil where
 instance JavaObjectClass InventoryUploadMediaUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.inventory.InventoryUploadMediaUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventoryUploadMediaUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (MediaUtil.MediaUtil)) => JavaFieldOf.JFieldOf "mediaUtil" InventoryUploadMediaUtil a where
+    jfieldOf object = object.mediaUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lARGEWIDTH" InventoryUploadMediaUtil a where
+    jfieldOf object = object.lARGEWIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lARGEHEIGHT" InventoryUploadMediaUtil a where
+    jfieldOf object = object.lARGEHEIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mEDIUMWIDTH" InventoryUploadMediaUtil a where
+    jfieldOf object = object.mEDIUMWIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mEDIUMHEIGHT" InventoryUploadMediaUtil a where
+    jfieldOf object = object.mEDIUMHEIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sMALLWIDTH" InventoryUploadMediaUtil a where
+    jfieldOf object = object.sMALLWIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sMALLHEIGHT" InventoryUploadMediaUtil a where
+    jfieldOf object = object.sMALLHEIGHT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sMALL" InventoryUploadMediaUtil a where
+    jfieldOf object = object.sMALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mEDIUM" InventoryUploadMediaUtil a where
+    jfieldOf object = object.mEDIUM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lARGE" InventoryUploadMediaUtil a where
+    jfieldOf object = object.lARGE
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" InventoryUploadMediaUtil a where
+    jfieldOf object = object.storeFrontInterface
+
+instance (a ~ (ItemInterface.ItemInterface)) => JavaFieldOf.JFieldOf "itemInterface" InventoryUploadMediaUtil a where
+    jfieldOf object = object.itemInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -118,8 +165,6 @@ initFields_ this = do
     jset this.sMALL ("Small")
     jset this.mEDIUM ("Medium")
     jset this.lARGE ("Large")
-    jset this.storeFrontInterface (javaNull)
-    jset this.itemInterface (javaNull)
     pure ()
 
 new_2 :: StoreFrontInterface.StoreFrontInterface -> ItemInterface.ItemInterface -> IO InventoryUploadMediaUtil
@@ -145,7 +190,7 @@ saveFiles_super object_ a1 a2 a3 = (saveFiles_impl (javaCast object_ :: Inventor
 
 saveFiles_impl :: InventoryUploadMediaUtil -> JavaArray (Int8) -> String -> MediaData.MediaData -> IO (ItemInterface.ItemInterface)
 saveFiles_impl this byteArray fileName mediaData = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Start FileName: " ++ fileName) this "saveFiles()")
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) fileName)) $ do
             javaThrow ((JavaException "Exception" "Image File Name Was Null"))
@@ -164,13 +209,13 @@ saveFiles_impl this byteArray fileName mediaData = do
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP))
         Control.Monad.void (StringMaker.append stringBuffer (jio (MediaData.getName mediaData)))
         originalImageFile <- (AbFile.createAbFile (jio (StringMaker.toString stringBuffer)))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Saving Original Image: " ++ jconcatObject AbFile.toString originalImageFile) this "saveFiles()")
         Control.Monad.void (AbFile.createNewFile originalImageFile)
-        Control.Monad.void (FileUtil.write fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) originalImageFile)
+        Control.Monad.void (FileUtil.write_j2 fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) originalImageFile)
         uploadMedia <- (UploadMediaSingleton.getInstance)
-        let isMediaSupported = ((jio (UploadMediaSingleton.isWriterSupported uploadMedia (jio (MediaData.getName mediaData)))) || (jio (UploadMediaSingleton.isReaderSupported uploadMedia (jio (MediaData.getName mediaData)))))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        isMediaSupported <- jpure (((jio (UploadMediaSingleton.isWriterSupported uploadMedia (jio (MediaData.getName mediaData)))) || (jio (UploadMediaSingleton.isReaderSupported uploadMedia (jio (MediaData.getName mediaData))))))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer "Is Image Type: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (MediaData.getName mediaData)))
@@ -181,7 +226,7 @@ saveFiles_impl this byteArray fileName mediaData = do
         Control.Monad.void (InventoryUploadMediaUtil.setFileNames this fileName)
         when isMediaSupported $ do
             isMediaResizable <- (UploadMediaSingleton.isWriterMedia uploadMedia (jio (MediaData.getName mediaData)) (jget ((jio (MediaTypeData.getInstance))).rESIZABLE_MEDIA))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer "Is ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (MediaData.toString mediaData)))
@@ -191,14 +236,14 @@ saveFiles_impl this byteArray fileName mediaData = do
                 Control.Monad.void (StringMaker.appendboolean stringBuffer isMediaResizable)
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "saveFiles()")
             if isMediaResizable then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Saving Small Image: " ++ (jio (ItemInterface.getSmallImage ((jget (this).itemInterface))))) this "saveFiles()")
                 Control.Monad.void (MediaUtil.saveImageFile ((jget (this).mediaUtil)) originalImageFile (jio (ItemInterface.getSmallImage ((jget (this).itemInterface)))) fullPath mediaData (jget (this).sMALLWIDTH) (jget (this).sMALLHEIGHT))
                 Control.Monad.void (MediaUtil.saveImageFile ((jget (this).mediaUtil)) originalImageFile (jio (ItemInterface.getMediumImage ((jget (this).itemInterface)))) fullPath mediaData (jget (this).mEDIUMWIDTH) (jget (this).mEDIUMHEIGHT))
                 Control.Monad.void (MediaUtil.saveImageFile ((jget (this).mediaUtil)) originalImageFile (jio (ItemInterface.getLargeImage ((jget (this).itemInterface)))) fullPath mediaData (jget (this).lARGEWIDTH) (jget (this).lARGEHEIGHT))
             else do
                 isConvertable <- (MediaData.isConvertableTo mediaData defaultMediaData)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
                     Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                     Control.Monad.void (StringMaker.append stringBuffer "Converting: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jio (MediaData.getName defaultMediaData)))
@@ -208,7 +253,7 @@ saveFiles_impl this byteArray fileName mediaData = do
                     Control.Monad.void (StringMaker.appendboolean stringBuffer isConvertable)
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "saveFiles()")
                 if isConvertable then do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Saving Small Image: " ++ (jio (ItemInterface.getSmallImage ((jget (this).itemInterface))))) this "saveFiles()")
                     Control.Monad.void (MediaUtil.saveImageFile ((jget (this).mediaUtil)) originalImageFile (jio (ItemInterface.getSmallImage ((jget (this).itemInterface)))) fullPath defaultMediaData (jget (this).sMALLWIDTH) (jget (this).sMALLHEIGHT))
                     Control.Monad.void (MediaUtil.saveImageFile ((jget (this).mediaUtil)) originalImageFile (jio (ItemInterface.getMediumImage ((jget (this).itemInterface)))) fullPath defaultMediaData (jget (this).mEDIUMWIDTH) (jget (this).mEDIUMHEIGHT))
@@ -216,17 +261,17 @@ saveFiles_impl this byteArray fileName mediaData = do
                 else do
                     smallImageFile <- (AbFile.createAbFile (jio (ItemInterface.getSmallImage ((jget (this).itemInterface)))))
                     Control.Monad.void (AbFile.createNewFile smallImageFile)
-                    Control.Monad.void (FileUtil.write fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) smallImageFile)
+                    Control.Monad.void (FileUtil.write_j2 fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) smallImageFile)
                     mediumImageFile <- (AbFile.createAbFile (jio (ItemInterface.getMediumImage ((jget (this).itemInterface)))))
                     Control.Monad.void (AbFile.createNewFile smallImageFile)
-                    Control.Monad.void (FileUtil.write fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) mediumImageFile)
+                    Control.Monad.void (FileUtil.write_j2 fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) mediumImageFile)
                     largeImageFile <- (AbFile.createAbFile (jio (ItemInterface.getSmallImage ((jget (this).itemInterface)))))
                     Control.Monad.void (AbFile.createNewFile largeImageFile)
-                    Control.Monad.void (FileUtil.write fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) largeImageFile)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+                    Control.Monad.void (FileUtil.write_j2 fileUtil (jio (ByteArrayInputStream.new_1 byteArray)) largeImageFile)
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).eND) this "saveFiles()")
-        pure ((jget (this).itemInterface))
+        jpure ((jget (this).itemInterface))
 
 
 setFileNames :: (JavaObjectClass this_) => this_ -> String -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FrameLog where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified LongUtil -- org.allbinary.logic.java.number.LongUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data FrameLog = FrameLog
     { header_ :: JavaHeader
     , frame :: IORef (Int64)
@@ -59,13 +63,26 @@ instance Eq FrameLog where
 instance JavaObjectClass FrameLog where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.log.FrameLog"
 
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "frame" FrameLog a where
+    jfieldOf object = object.frame
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "infoStringBuffer" FrameLog a where
+    jfieldOf object = object.infoStringBuffer
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "actionsStringBuffer" FrameLog a where
+    jfieldOf object = object.actionsStringBuffer
+
+frameBytes :: IORef (JavaArray (Int8))
 {-# NOINLINE frameBytes #-}
 frameBytes = unsafePerformIO (newIORef ((jgetBytes (jio (jnewString "Frame: ")))))
 
+info :: IORef (JavaArray (Int8))
 {-# NOINLINE info #-}
 info = unsafePerformIO (newIORef ((jgetBytes (jio (jnewString "Info: \n")))))
 
+actions :: IORef (JavaArray (Int8))
 {-# NOINLINE actions #-}
 actions = unsafePerformIO (newIORef ((jgetBytes (jio (jnewString "Actions: \n")))))
 
@@ -92,7 +109,6 @@ newRecord_ = do
 
 initFields_ :: FrameLog -> IO ()
 initFields_ this = do
-    jset this.frame (javaNull)
     jset this.infoStringBuffer =<< (StringMaker.new_)
     jset this.actionsStringBuffer =<< (StringMaker.new_)
     pure ()
@@ -184,6 +200,6 @@ getFrame_super object_ = (getFrame_impl (javaCast object_ :: FrameLog))
 
 getFrame_impl :: FrameLog -> IO (Int64)
 getFrame_impl this = do
-        pure ((jget (this).frame))
+        jpure ((jget (this).frame))
 
 

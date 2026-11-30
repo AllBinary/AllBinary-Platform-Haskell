@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module BaseSecretComposite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data BaseSecretComposite = BaseSecretComposite
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq BaseSecretComposite where
 instance JavaObjectClass BaseSecretComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.jcehelper.BaseSecretComposite"
 
 nULL_SECRET_COMPOSITE :: BaseSecretComposite
 {-# NOINLINE nULL_SECRET_COMPOSITE #-}
@@ -93,7 +98,7 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: BaseSecretComposit
 
 encrypt_impl :: BaseSecretComposite -> JavaArray (Int8) -> IO (JavaArray (Int8))
 encrypt_impl this array = do
-        pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+        jpure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
 
 
 -- throws Exception
@@ -105,6 +110,6 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: BaseSecretComposit
 
 decrypt_impl :: BaseSecretComposite -> JavaArray (Int8) -> IO (JavaArray (Int8))
 decrypt_impl this array = do
-        pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+        jpure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
 
 

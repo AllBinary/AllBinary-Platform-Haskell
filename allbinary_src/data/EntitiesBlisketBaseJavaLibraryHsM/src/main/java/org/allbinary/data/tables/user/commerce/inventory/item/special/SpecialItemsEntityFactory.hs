@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SpecialItemsEntityFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,8 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SpecialItemsEntity -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data SpecialItemsEntityFactory = SpecialItemsEntityFactory
     { header_ :: JavaHeader
@@ -52,6 +60,10 @@ instance Eq SpecialItemsEntityFactory where
 instance JavaObjectClass SpecialItemsEntityFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.commerce.inventory.item.special.SpecialItemsEntityFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SpecialItemsEntityFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: SpecialItemsEntityFactory
 {-# NOINLINE instance_ #-}
@@ -80,7 +92,7 @@ initFields_ this = do
 
 getInstance :: IO (SpecialItemsEntityFactory)
 getInstance = do
-        pure (SpecialItemsEntityFactory.instance_)
+        jpure (SpecialItemsEntityFactory.instance_)
 
 new_ :: IO SpecialItemsEntityFactory
 new_ = do
@@ -103,12 +115,13 @@ getSpecialItemsEntityInstance_super object_ = (getSpecialItemsEntityInstance_imp
 
 getSpecialItemsEntityInstance_impl :: SpecialItemsEntityFactory -> IO (SpecialItemsEntity.SpecialItemsEntity)
 getSpecialItemsEntityInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eNTITYFACTORYERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eNTITYFACTORYERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: SpecialItemsEntity.SpecialItemsEntity))
             ) $ do
-            (SpecialItemsEntity.new_)
+            javaReturn =<< (SpecialItemsEntity.new_)
 
 

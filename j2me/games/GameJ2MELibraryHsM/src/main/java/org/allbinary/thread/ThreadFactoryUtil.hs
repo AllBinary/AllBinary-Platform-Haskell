@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThreadFactoryUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,11 @@ import qualified ABRunnable -- same package or java.lang
 import qualified PrimaryThreadPool -- same package or java.lang
 import qualified ThreadPool -- same package or java.lang
 import qualified Runnable -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified RunnableCanvas -- org.allbinary.canvas.RunnableCanvas
 import qualified AllBinaryGameCanvas -- org.allbinary.game.displayable.canvas.AllBinaryGameCanvas
@@ -47,6 +54,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ThreadFactoryUtil = ThreadFactoryUtil
     { header_ :: JavaHeader
@@ -65,6 +74,10 @@ instance Eq ThreadFactoryUtil where
 instance JavaObjectClass ThreadFactoryUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.ThreadFactoryUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ThreadFactoryUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: ThreadFactoryUtil
 {-# NOINLINE instance_ #-}
@@ -106,7 +119,7 @@ init_ this = do
 
 getInstance :: IO (ThreadFactoryUtil)
 getInstance = do
-        pure (ThreadFactoryUtil.instance_)
+        jpure (ThreadFactoryUtil.instance_)
 
 
 getInstanceGameCanvasRunnable :: (JavaObjectClass this_) => this_ -> GameCanvasRunnableInterface.GameCanvasRunnableInterface -> IO (Thread.Thread)
@@ -152,7 +165,7 @@ getInstanceType_impl this runnable type_ = do
                 Control.Monad.void (ThreadPool.runTask primaryThreadPool runnable)
         thread <- (Thread.new_2 runnable (jio (Runnable.toString runnable)))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (Thread.toString thread)) this (jget (commonStrings).cONSTRUCTOR))
-        pure (thread)
+        jpure (thread)
 
 
 start :: (JavaObjectClass this_) => this_ -> Thread.Thread -> IO (())

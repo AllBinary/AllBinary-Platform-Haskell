@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module VisibleCellPositionsSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 
+default (Int, Int64, Double)
+
 -- implements BuildingEventListenerInterface
 -- implements ScrollMapEventListenerInterface
 data VisibleCellPositionsSingleton = VisibleCellPositionsSingleton
@@ -71,6 +75,28 @@ instance Eq VisibleCellPositionsSingleton where
 instance JavaObjectClass VisibleCellPositionsSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.VisibleCellPositionsSingleton"
+
+instance (a ~ (JavaArray (JavaArray (Int16)))) => JavaFieldOf.JFieldOf "stationaryVisibleCellPositions" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.stationaryVisibleCellPositions
+
+instance (a ~ (JavaArray (JavaArray (Int16)))) => JavaFieldOf.JFieldOf "visibleCellPositions" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.visibleCellPositions
+
+instance (a ~ (JavaArray (JavaArray (Int16)))) => JavaFieldOf.JFieldOf "currentlyVisibleCellPositions" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.currentlyVisibleCellPositions
+
+instance (a ~ (SimpleTiledLayer.SimpleTiledLayer)) => JavaFieldOf.JFieldOf "aLL_VISIBLE_TILEDLAYER" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.aLL_VISIBLE_TILEDLAYER
+
+instance (a ~ (SimpleTiledLayer.SimpleTiledLayer)) => JavaFieldOf.JFieldOf "simpleTiledLayer" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.simpleTiledLayer
+
+instance (a ~ (SimpleTiledLayer.SimpleTiledLayer)) => JavaFieldOf.JFieldOf "paintSimpleTiledLayer" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.paintSimpleTiledLayer
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentIndex" VisibleCellPositionsSingleton a where
+    jfieldOf object = object.currentIndex
 
 instance_ :: VisibleCellPositionsSingleton
 {-# NOINLINE instance_ #-}
@@ -120,13 +146,12 @@ initFields_ this = do
     jset this.aLL_VISIBLE_TILEDLAYER =<< (SimpleTiledLayer.new_4 0 0 0 0)
     jset this.simpleTiledLayer ((jget (this).aLL_VISIBLE_TILEDLAYER))
     jset this.paintSimpleTiledLayer ((jget (this).aLL_VISIBLE_TILEDLAYER))
-    jset this.currentIndex (0)
     pure ()
 
 
 getInstance :: IO (VisibleCellPositionsSingleton)
 getInstance = do
-        pure (VisibleCellPositionsSingleton.instance_)
+        jpure (VisibleCellPositionsSingleton.instance_)
 
 new_ :: IO VisibleCellPositionsSingleton
 new_ = do
@@ -208,7 +233,7 @@ addStationaryCellPositions_super object_ a1 = (addStationaryCellPositions_impl (
 addStationaryCellPositions_impl :: VisibleCellPositionsSingleton -> BasicArrayList.BasicArrayList -> IO (())
 addStationaryCellPositions_impl this list = do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let cellPosition = (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition)
+            cellPosition <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))
             jsetIndex ((jindex ((jget (this).stationaryVisibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition))) ((jindex ((jindex ((jget (this).stationaryVisibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition)))) + 1)
         pure ()
 
@@ -222,7 +247,7 @@ removeStationaryCellPositions_super object_ a1 = (removeStationaryCellPositions_
 removeStationaryCellPositions_impl :: VisibleCellPositionsSingleton -> BasicArrayList.BasicArrayList -> IO (())
 removeStationaryCellPositions_impl this list = do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let cellPosition = (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition)
+            cellPosition <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))
             jsetIndex ((jindex ((jget (this).stationaryVisibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition))) ((jindex ((jindex ((jget (this).stationaryVisibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition)))) - 1)
         pure ()
 
@@ -236,7 +261,7 @@ update_super object_ = (update_impl (javaCast object_ :: VisibleCellPositionsSin
 update_impl :: VisibleCellPositionsSingleton -> IO (())
 update_impl this = do
         when ((jget (this).currentIndex) == 0) $ do
-            let temp = (jget (this).currentlyVisibleCellPositions)
+            temp <- jpure ((jget (this).currentlyVisibleCellPositions))
             jset (this).currentlyVisibleCellPositions ((jget (this).visibleCellPositions))
             jset (this).visibleCellPositions (temp)
             forM_ [((jlength (jget (this).visibleCellPositions)) - 1), ((jlength (jget (this).visibleCellPositions)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
@@ -258,9 +283,9 @@ shouldProcess_impl :: VisibleCellPositionsSingleton -> IO (Bool)
 shouldProcess_impl this = do
     javaCatchReturn $ do
         if ((jget (this).currentIndex) == 0) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 addCellPositions :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -272,7 +297,7 @@ addCellPositions_super object_ a1 = (addCellPositions_impl (javaCast object_ :: 
 addCellPositions_impl :: VisibleCellPositionsSingleton -> BasicArrayList.BasicArrayList -> IO (())
 addCellPositions_impl this list = do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let cellPosition = (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition)
+            cellPosition <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))
             jsetIndex ((jindex ((jget (this).visibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition))) ((jindex ((jindex ((jget (this).visibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition)))) + 1)
         pure ()
 
@@ -286,10 +311,10 @@ isVisible_super object_ a1 = (isVisible_impl (javaCast object_ :: VisibleCellPos
 isVisible_impl :: VisibleCellPositionsSingleton -> CellPosition.CellPosition -> IO (Bool)
 isVisible_impl this cellPosition = do
     javaCatchReturn $ do
-        if ((jindex ((jindex ((jget (this).visibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition)))) > 0) then do
-            javaReturn (True)
+        if ((Prelude.fromInteger (jnumericInteger (jindex ((jindex ((jget (this).visibleCellPositions)) ((jio (CellPosition.getRow cellPosition))))) ((jio (CellPosition.getColumn cellPosition)))))) > 0) then do
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 move :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -336,6 +361,6 @@ getSimpleTiledLayer_super object_ = (getSimpleTiledLayer_impl (javaCast object_ 
 
 getSimpleTiledLayer_impl :: VisibleCellPositionsSingleton -> IO (SimpleTiledLayer.SimpleTiledLayer)
 getSimpleTiledLayer_impl this = do
-        pure ((jget (this).simpleTiledLayer))
+        jpure ((jget (this).simpleTiledLayer))
 
 

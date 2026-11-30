@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score
 module HighScoresHelper2 (module HighScoresHelper2, module HighScoresHelperBase) where
 
-import HighScoresHelperBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setSelectedHighScores, setSelectedHighScores_super, setSelectedHighScores_impl, getSelectedHighScores, getSelectedHighScores_super, getSelectedHighScores_impl, setHighScoresArray, setHighScoresArray_super, setHighScoresArray_impl, selectHighScores, selectHighScores_super, selectHighScores_impl, circularIndexUtil, selectedHighScores)
+import HighScoresHelperBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setSelectedHighScores, setSelectedHighScores_super, setSelectedHighScores_impl, getSelectedHighScores, getSelectedHighScores_super, getSelectedHighScores_impl, setHighScoresArray, setHighScoresArray_super, setHighScoresArray_impl, selectHighScores, selectHighScores_super, selectHighScores_impl, circularIndexUtil, selectedHighScores)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified NullHighScoresSingletonFactory -- same package or java.lang
 import qualified HighScores -- same package or java.lang
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified HighScoresHelperBase
+
+default (Int, Int64, Double)
 
 data HighScoresHelper2 = HighScoresHelper2
     { header_ :: JavaHeader
@@ -56,6 +60,16 @@ instance Eq HighScoresHelper2 where
 instance JavaObjectClass HighScoresHelper2 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoresHelper2"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HighScoresHelperBase.HighScoresHelperBase) a => JavaFieldOf.JFieldOf n HighScoresHelper2 a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" HighScoresHelper2 a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (HighScores.HighScores)) => JavaFieldOf.JFieldOf "selectedHighScores" HighScoresHelper2 a where
+    jfieldOf object = object.selectedHighScores
 
 newRecord_ :: IO HighScoresHelper2
 newRecord_ = do
@@ -109,7 +123,7 @@ getSelectedHighScores_super object_ = (getSelectedHighScores_impl (javaCast obje
 
 getSelectedHighScores_impl :: HighScoresHelper2 -> IO (HighScores.HighScores)
 getSelectedHighScores_impl this = do
-        pure ((jget (this).selectedHighScores))
+        jpure ((jget (this).selectedHighScores))
 
 
 setHighScoresArray :: (JavaObjectClass this_) => this_ -> JavaArray (HighScores.HighScores) -> IO (())
@@ -139,9 +153,9 @@ selectHighScores_impl this = do
             Control.Monad.void (HighScoresHelper2.setSelectedHighScores this (jio (NullHighScoresSingletonFactory.getInstance)))
             javaReturn (())
         Control.Monad.void (CircularIndexUtil.next ((jget (this).circularIndexUtil)))
-        highScores <- newIORef ((jindex ((jget (this).base.highScoresArrayP)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))))
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when (((jio (HighScores.getTotal ((jget highScores)))) < 1) && ((jget index) < (jlength (jget (this).base.highScoresArrayP)))) $ javaIteration (loop) $ do
+        highScores <- newIORef =<< jpure ((jindex ((jget (this).base.highScoresArrayP)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))))
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when (((jio (HighScores.getTotal ((jget highScores)))) < 1) && ((jget index) < (jlength (jget (this).base.highScoresArrayP)))) $ javaIteration (loop) $ do
             jset highScores ((jindex ((jget (this).base.highScoresArrayP)) ((jio (CircularIndexUtil.next ((jget (this).circularIndexUtil)))))))
             jset index ((jget index) + 1)
         Control.Monad.void (HighScoresHelper2.setSelectedHighScores this (jget highScores))

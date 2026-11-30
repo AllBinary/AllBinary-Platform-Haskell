@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NameSpaceRequestParam where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,10 @@ import qualified Tokenizer -- org.allbinary.logic.string.tokens.Tokenizer
 import qualified HtmlNameMathData -- org.allbinary.logic.visual.dhtml.html.name.HtmlNameMathData
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data NameSpaceRequestParam = NameSpaceRequestParam
     { header_ :: JavaHeader
@@ -61,6 +67,19 @@ instance Eq NameSpaceRequestParam where
 instance JavaObjectClass NameSpaceRequestParam where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.NameSpaceRequestParam"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NameSpaceRequestParam a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "nameSpaceVector" NameSpaceRequestParam a where
+    jfieldOf object = object.nameSpaceVector
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "nameSpacePropertiesHashMap" NameSpaceRequestParam a where
+    jfieldOf object = object.nameSpacePropertiesHashMap
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "value" NameSpaceRequestParam a where
+    jfieldOf object = object.value
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,9 +105,6 @@ newRecord_ = do
 initFields_ :: NameSpaceRequestParam -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.nameSpaceVector (javaNull)
-    jset this.nameSpacePropertiesHashMap (javaNull)
-    jset this.value (javaNull)
     pure ()
 
 new_2 :: String -> String -> IO NameSpaceRequestParam
@@ -105,36 +121,36 @@ init_2 this nameSpace value = do
         assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         jset (this).nameSpacePropertiesHashMap (assignedValue)
         jset (this).value (value)
-        let beginIndex = (jstringIndexOf nameSpace (NameSpaceRequestParamData.nAME) 0)
+        beginIndex <- jpure ((jstringIndexOf nameSpace (NameSpaceRequestParamData.nAME) 0))
         when (beginIndex < 0) $ do
             javaThrow ((JavaException "Exception" "Not a NameSpaceRequest"))
-        let packages = (Prelude.drop ((beginIndex + (Prelude.length NameSpaceRequestParamData.nAME)) + (Prelude.length NameSpaceRequestParamData.sEP)) nameSpace)
+        packages <- jpure ((Prelude.drop ((beginIndex + (Prelude.length NameSpaceRequestParamData.nAME)) + (Prelude.length NameSpaceRequestParamData.sEP)) nameSpace))
         sepTokenizer <- (Tokenizer.new_1 (NameSpaceRequestParamData.sEP))
         nameSpaceWithPropertiesVector <- (Tokenizer.getTokensFromString sepTokenizer packages (javaCast (jio (BasicArrayListD.new_))))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nSep Tokens: " ++ (jio (BasicArrayList.toString nameSpaceWithPropertiesVector))) this "NameSpaceRequestParam()")
         nameSpaceAndPropertiesTokenizer <- (Tokenizer.new_1 (NameSpaceRequestParamData.pROPERTIES))
-        packageIndex <- newIORef (0 :: Int)
+        packageIndex <- newIORef =<< jpure (0 :: Int)
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        index <- newIORef (0 :: Int)
+        index <- newIORef =<< jpure (0 :: Int)
         size <- (BasicArrayList.size nameSpaceWithPropertiesVector)
-        fix $ \loop -> when ((jget index) < size) $ javaIteration (loop) $ do
-            let nameSpaceWithProperties = (javaCast (jio (BasicArrayList.get nameSpaceWithPropertiesVector (jpostIncrement index (+ 1)))) :: String)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < size) $ javaIteration (loop) $ do
+            nameSpaceWithProperties <- jpure ((javaCast (jio (BasicArrayList.get nameSpaceWithPropertiesVector (jpostIncrement index (+ 1)))) :: String))
             Control.Monad.void (BasicArrayList.clear list)
             nameSpaceAndPropertiesVector <- (Tokenizer.getTokensFromString nameSpaceAndPropertiesTokenizer nameSpaceWithProperties list)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nPackageName and PackageName Properties Tokens: " ++ (jio (BasicArrayList.toString nameSpaceAndPropertiesVector))) this "NameSpaceRequestParam()")
             when ((jio (BasicArrayList.size nameSpaceAndPropertiesVector)) > 0) $ do
-                let packageName = (javaCast (jio (BasicArrayList.get nameSpaceAndPropertiesVector 0)) :: String)
+                packageName <- jpure ((javaCast (jio (BasicArrayList.get nameSpaceAndPropertiesVector 0)) :: String))
                 when (packageName == javaNull) $ do
                     javaThrow ((JavaException "Exception" "Package Name Is Null"))
                 Control.Monad.void (BasicArrayList.add ((jget (this).nameSpaceVector)) packageName)
                 when ((jio (BasicArrayList.size nameSpaceAndPropertiesVector)) > 1) $ do
-                    let properties = (javaCast (jio (BasicArrayList.get nameSpaceAndPropertiesVector 1)) :: String)
+                    properties <- jpure ((javaCast (jio (BasicArrayList.get nameSpaceAndPropertiesVector 1)) :: String))
                     packagePropertiesHashMap <- (NameSpaceRequestParam.generatePackagePropertiesHashMap this properties)
                     Control.Monad.void (HashMap.put ((jget (this).nameSpacePropertiesHashMap)) (javaToString (jget packageIndex)) packagePropertiesHashMap)
                 jset packageIndex ((jget packageIndex) + 1)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("NameSpace: " ++ (jio (BasicArrayList.toString ((jget (this).nameSpaceVector))))) this "NameSpaceRequestParam()")
         pure ()
 
@@ -147,9 +163,9 @@ getPackages_super object_ = (getPackages_impl (javaCast object_ :: NameSpaceRequ
 
 getPackages_impl :: NameSpaceRequestParam -> IO (BasicArrayList.BasicArrayList)
 getPackages_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("NameSpace: " ++ (jio (BasicArrayList.toString ((jget (this).nameSpaceVector))))) this "getPackages()")
-        pure ((jget (this).nameSpaceVector))
+        jpure ((jget (this).nameSpaceVector))
 
 
 getPackageProperties :: (JavaObjectClass this_) => this_ -> Int -> IO (HashMap.HashMap)
@@ -160,13 +176,13 @@ getPackageProperties_super object_ a1 = (getPackageProperties_impl (javaCast obj
 
 getPackageProperties_impl :: NameSpaceRequestParam -> Int -> IO (HashMap.HashMap)
 getPackageProperties_impl this packageIndex = do
-        packagePropertiesHashMap <- newIORef ((javaCast (jio (HashMap.get ((jget (this).nameSpacePropertiesHashMap)) (javaToString packageIndex))) :: HashMap.HashMap))
+        packagePropertiesHashMap <- newIORef =<< jpure ((javaCast (jio (HashMap.get ((jget (this).nameSpacePropertiesHashMap)) (javaToString packageIndex))) :: HashMap.HashMap))
         when ((jget packagePropertiesHashMap) == javaNull) $ do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             jset packagePropertiesHashMap (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Package Properties: " ++ (jio (HashMap.toString ((jget packagePropertiesHashMap))))) this "getPackagesProperties()")
-        pure ((jget packagePropertiesHashMap))
+        jpure ((jget packagePropertiesHashMap))
 
 
 getValue :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -177,9 +193,9 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: NameSpaceRequestPar
 
 getValue_impl :: NameSpaceRequestParam -> IO (String)
 getValue_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("\nValue: " ++ (jget (this).value)) this "getValue()")
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 -- throws Exception
@@ -196,22 +212,22 @@ generatePackagePropertiesHashMap_impl this properties = do
         propertyVector <- (Tokenizer.getTokensFromString propertiesTokenizer properties (javaCast (jio (BasicArrayListD.new_))))
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         propertyTokenizer <- (Tokenizer.new_1 (jget ((jio (HtmlNameMathData.getInstance))).eQUALS))
-        let index = 0
+        index <- jpure (0)
         size <- (BasicArrayList.size propertyVector)
-        fix $ \loop -> when (index < size) $ javaIteration (loop) $ do
-            let property = (javaCast (jio (BasicArrayList.get propertyVector index)) :: String)
+        fix $ \loop -> pure () >>= \() -> when (index < size) $ javaIteration (loop) $ do
+            property <- jpure ((javaCast (jio (BasicArrayList.get propertyVector index)) :: String))
             Control.Monad.void (BasicArrayList.clear list)
             propertyNameValueVector <- (Tokenizer.getTokensFromString propertyTokenizer property list)
-            index2 <- newIORef (0 :: Int)
-            fix $ \loop -> when ((jget index2) < (jio (BasicArrayList.size propertyNameValueVector))) $ javaIteration (loop) $ do
-                let propertyName = (javaCast (jio (BasicArrayList.get propertyNameValueVector (jpostIncrement index2 (+ 1)))) :: String)
+            index2 <- newIORef =<< jpure (0 :: Int)
+            fix $ \loop -> pure () >>= \() -> when ((jget index2) < (jio (BasicArrayList.size propertyNameValueVector))) $ javaIteration (loop) $ do
+                propertyName <- jpure ((javaCast (jio (BasicArrayList.get propertyNameValueVector (jpostIncrement index2 (+ 1)))) :: String))
                 if ((jio (BasicArrayList.size propertyNameValueVector)) > 1) then do
-                    let propertyValue = (javaCast (jio (BasicArrayList.get propertyNameValueVector (jpostIncrement index2 (+ 1)))) :: String)
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                    propertyValue <- jpure ((javaCast (jio (BasicArrayList.get propertyNameValueVector (jpostIncrement index2 (+ 1)))) :: String))
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("\nProperty Name: " ++ propertyName) ++ "\nProperty Value: ") ++ propertyValue) this "generatePackagePropertiesHashMap()")
                     Control.Monad.void (HashMap.put packagePropertiesHashMap propertyName propertyValue)
                 else do
                     Control.Monad.void (HashMap.put packagePropertiesHashMap propertyName (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        pure (packagePropertiesHashMap)
+        jpure (packagePropertiesHashMap)
 
 

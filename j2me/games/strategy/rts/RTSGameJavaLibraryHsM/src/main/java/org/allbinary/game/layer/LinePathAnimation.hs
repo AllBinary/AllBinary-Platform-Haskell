@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module LinePathAnimation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified Layer -- org.allbinary.layer.Layer
 
+default (Int, Int64, Double)
+
 data LinePathAnimation = LinePathAnimation
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq LinePathAnimation where
 instance JavaObjectClass LinePathAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.LinePathAnimation"
 
 instance_ :: LinePathAnimation
 {-# NOINLINE instance_ #-}
@@ -87,7 +92,7 @@ init_ this = do
 
 getInstance :: IO (LinePathAnimation)
 getInstance = do
-        pure (LinePathAnimation.instance_)
+        jpure (LinePathAnimation.instance_)
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> GPoint.GPoint -> GPoint.GPoint -> Layer.Layer -> IO (())

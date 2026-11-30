@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoObjectFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified TransformInfoInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AbeFactory -- org.allbinary.logic.system.loader.AbeFactory
@@ -41,6 +44,10 @@ import qualified AbeClientInformationInterface -- org.allbinary.logic.system.sec
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified TransformInterface -- org.allbinary.logic.visual.transform.TransformInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformInfoObjectFactory = TransformInfoObjectFactory
     { header_ :: JavaHeader
@@ -59,6 +66,10 @@ instance Eq TransformInfoObjectFactory where
 instance JavaObjectClass TransformInfoObjectFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoObjectFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoObjectFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformInfoObjectFactory
 {-# NOINLINE instance_ #-}
@@ -76,7 +87,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = TransformInfoObjectFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_2" (\() -> getInstance_2_impl this)
+    jregisterMethod header_ "getInstance_2" (\() -> getInstance_j2_impl this)
     pure this
 
 initFields_ :: TransformInfoObjectFactory -> IO ()
@@ -85,9 +96,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TransformInfoObjectFactory)
-getInstance = do
-        pure (TransformInfoObjectFactory.instance_)
+getInstance_j0 :: IO (TransformInfoObjectFactory)
+getInstance_j0 = do
+        jpure (TransformInfoObjectFactory.instance_)
 
 new_ :: IO TransformInfoObjectFactory
 new_ = do
@@ -103,31 +114,32 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInterface.TransformInterface)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: TransformInfoObjectFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInterface.TransformInterface)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: TransformInfoObjectFactory))) () a1 a2
 
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInterface.TransformInterface)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: TransformInfoObjectFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInterface.TransformInterface)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: TransformInfoObjectFactory)) a1 a2
 
-getInstance_2_impl :: TransformInfoObjectFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInterface.TransformInterface)
-getInstance_2_impl this abeClientInformation transformInfoInterface = do
-        handle (\(e :: JavaException) -> do
-            error <- newIORef ("Failed To Get Instance: ")
+getInstance_j2_impl :: TransformInfoObjectFactory -> AbeClientInformationInterface.AbeClientInformationInterface -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInterface.TransformInterface)
+getInstance_j2_impl this abeClientInformation transformInfoInterface = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- newIORef =<< jpure ("Failed To Get Instance: ")
             when (transformInfoInterface /= javaNull) $ do
                 jset error (((jget error) ++ (jio (TransformInfoInterface.getName transformInfoInterface))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget error) this (jget (commonStrings).gET_INSTANCE) e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORY))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORY))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Creating View: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this (jget (commonStrings).gET_INSTANCE))
-            let params = (jnewArray (1) javaNull)
-            let classes = (jnewArray (1) javaNull)
+            params <- jpure ((jnewArray (1) javaNull))
+            classes <- jpure ((jnewArray (1) javaNull))
             jsetIndex classes (0) ((JavaClass "TransformInfoInterface"))
             jsetIndex params (0) ((jtoObject (javaCast transformInfoInterface :: Any.Any)))
-            let anyType = (javaCast (jio (AbeFactory.getInstance_4 ((jio (AbeFactory.getInstance))) abeClientInformation (jio (TransformInfoInterface.getObjectFile transformInfoInterface)) classes params)) :: TransformInterface.TransformInterface)
+            anyType <- jpure ((javaCast (jio (AbeFactory.getInstance_j4 ((jio (AbeFactory.getInstance_j0))) abeClientInformation (jio (TransformInfoInterface.getObjectFile transformInfoInterface)) classes params)) :: TransformInterface.TransformInterface))
             when (anyType == javaNull) $ do
                 if (transformInfoInterface /= javaNull) then do
                     stringBuffer <- (StringMaker.new_)
@@ -138,6 +150,14 @@ getInstance_2_impl this abeClientInformation transformInfoInterface = do
                     javaThrow ((JavaException "Exception" (jio (StringMaker.toString stringBuffer))))
                 else do
                     javaThrow ((JavaException "Exception" "No Such View Object since transformInfo is null"))
-            pure (anyType)
+            javaReturn (anyType)
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformInfoObjectFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TransformInfoObjectFactory)) => JArity_TransformInfoObjectFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (AbeClientInformationInterface.AbeClientInformationInterface), a2 ~ (TransformInfoInterface.TransformInfoInterface), r_ ~ (TransformInterface.TransformInterface)) => JArity_TransformInfoObjectFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 

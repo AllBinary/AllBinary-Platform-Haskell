@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShaderManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
+
+default (Int, Int64, Double)
 
 data ShaderManager = ShaderManager
     { header_ :: JavaHeader
@@ -55,6 +59,19 @@ instance Eq ShaderManager where
 instance JavaObjectClass ShaderManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.ShaderManager"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOAD_SHADER" ShaderManager a where
+    jfieldOf object = object.lOAD_SHADER
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ShaderManager a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gL_VERTEX_SHADER" ShaderManager a where
+    jfieldOf object = object.gL_VERTEX_SHADER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gL_FRAGMENT_SHADER" ShaderManager a where
+    jfieldOf object = object.gL_FRAGMENT_SHADER
 
 instance_ :: ShaderManager
 {-# NOINLINE instance_ #-}
@@ -83,14 +100,12 @@ initFields_ :: ShaderManager -> IO ()
 initFields_ this = do
     jset this.lOAD_SHADER ("loadShader")
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.gL_VERTEX_SHADER (0)
-    jset this.gL_FRAGMENT_SHADER (0)
     pure ()
 
 
 getInstance :: IO (ShaderManager)
 getInstance = do
-        pure (ShaderManager.instance_)
+        jpure (ShaderManager.instance_)
 
 new_2 :: Int -> Int -> IO ShaderManager
 new_2 gL_VERTEX_SHADER gL_FRAGMENT_SHADER = do
@@ -114,7 +129,7 @@ load_super object_ a1 a2 a3 a4 = (load_impl (javaCast object_ :: ShaderManager))
 
 load_impl :: ShaderManager -> GL10.GL10 -> String -> JavaArray (String) -> Int -> IO (Int)
 load_impl this gl resource shaderAsStringArray shaderType = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 loadShader :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> String -> BasicArrayList.BasicArrayList -> Int -> IO (Int)
@@ -125,6 +140,6 @@ loadShader_super object_ a1 a2 a3 a4 = (loadShader_impl (javaCast object_ :: Sha
 
 loadShader_impl :: ShaderManager -> GL10.GL10 -> String -> BasicArrayList.BasicArrayList -> Int -> IO (Int)
 loadShader_impl this gl resource stringList shaderType = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

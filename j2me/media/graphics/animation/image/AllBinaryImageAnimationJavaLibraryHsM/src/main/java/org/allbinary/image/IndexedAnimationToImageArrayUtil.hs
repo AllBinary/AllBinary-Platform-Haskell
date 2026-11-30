@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module IndexedAnimationToImageArrayUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified AnimationFrameToImageUtil -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified IndexedAnimation -- org.allbinary.animation.IndexedAnimation
 
+default (Int, Int64, Double)
+
 data IndexedAnimationToImageArrayUtil = IndexedAnimationToImageArrayUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq IndexedAnimationToImageArrayUtil where
 instance JavaObjectClass IndexedAnimationToImageArrayUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.IndexedAnimationToImageArrayUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,11 +89,11 @@ init_ this = do
 getInstance :: Int -> Int -> IndexedAnimation.IndexedAnimation -> IO (JavaArray (Image.Image))
 getInstance width height sequentialAnimationInterface = do
         size <- (IndexedAnimation.getAnimationSize sequentialAnimationInterface)
-        let imageArray = (jnewArray (size) javaNull)
+        imageArray <- jpure ((jnewArray (size) javaNull))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (IndexedAnimation.setFrame sequentialAnimationInterface index)
             assignedValue <- (AnimationFrameToImageUtil.getInstanceWH ((jio (AnimationFrameToImageUtil.getInstance))) width height (javaCast sequentialAnimationInterface))
             jsetIndex imageArray (index) (assignedValue)
-        pure (imageArray)
+        jpure (imageArray)
 
 

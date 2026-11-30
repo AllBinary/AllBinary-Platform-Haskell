@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameConfigurationCentral where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified GameConfiguration -- same package or java.lang
+import qualified BasicPersitance -- same package or java.lang
 import qualified GameConfigurationPersistanceSingleton -- org.allbinary.game.configuration.persistance.GameConfigurationPersistanceSingleton
 import qualified KeyValuePersistance -- org.allbinary.game.configuration.persistance.KeyValuePersistance
 import qualified NullUtil -- org.allbinary.logic.NullUtil
@@ -44,6 +47,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
+
+default (Int, Int64, Double)
 
 data GameConfigurationCentral = GameConfigurationCentral
     { header_ :: JavaHeader
@@ -78,6 +83,58 @@ instance Eq GameConfigurationCentral where
 instance JavaObjectClass GameConfigurationCentral where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameConfigurationCentral"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameConfigurationCentral a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "sCALE" GameConfigurationCentral a where
+    jfieldOf object = object.sCALE
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "oRIENTATION" GameConfigurationCentral a where
+    jfieldOf object = object.oRIENTATION
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "sENSOR_UPDATE_RATE" GameConfigurationCentral a where
+    jfieldOf object = object.sENSOR_UPDATE_RATE
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "vIBRATION" GameConfigurationCentral a where
+    jfieldOf object = object.vIBRATION
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "cHALLENGE_LEVEL" GameConfigurationCentral a where
+    jfieldOf object = object.cHALLENGE_LEVEL
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "cOLLIDE_DAMAGE" GameConfigurationCentral a where
+    jfieldOf object = object.cOLLIDE_DAMAGE
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "dURABILITY_CHALLENGE_LEVEL" GameConfigurationCentral a where
+    jfieldOf object = object.dURABILITY_CHALLENGE_LEVEL
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "sPEED_CHALLENGE_LEVEL" GameConfigurationCentral a where
+    jfieldOf object = object.sPEED_CHALLENGE_LEVEL
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "aTTACK_CHALLENGE_LEVEL" GameConfigurationCentral a where
+    jfieldOf object = object.aTTACK_CHALLENGE_LEVEL
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "cONTROL_LEVEL" GameConfigurationCentral a where
+    jfieldOf object = object.cONTROL_LEVEL
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "pLAYER_INPUT_WAIT" GameConfigurationCentral a where
+    jfieldOf object = object.pLAYER_INPUT_WAIT
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "sPEED" GameConfigurationCentral a where
+    jfieldOf object = object.sPEED
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "sOUND_VOLUME" GameConfigurationCentral a where
+    jfieldOf object = object.sOUND_VOLUME
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "mAX_GAME_OBJECTS" GameConfigurationCentral a where
+    jfieldOf object = object.mAX_GAME_OBJECTS
+
+instance (a ~ (GameConfiguration.GameConfiguration)) => JavaFieldOf.JFieldOf "mAX_LAYERS" GameConfigurationCentral a where
+    jfieldOf object = object.mAX_LAYERS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "gameControlFidelity" GameConfigurationCentral a where
+    jfieldOf object = object.gameControlFidelity
 
 {-# NOINLINE sINGLETON #-}
 sINGLETON = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -113,21 +170,6 @@ newRecord_ = do
 initFields_ :: GameConfigurationCentral -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.sCALE (javaNull)
-    jset this.oRIENTATION (javaNull)
-    jset this.sENSOR_UPDATE_RATE (javaNull)
-    jset this.vIBRATION (javaNull)
-    jset this.cHALLENGE_LEVEL (javaNull)
-    jset this.cOLLIDE_DAMAGE (javaNull)
-    jset this.dURABILITY_CHALLENGE_LEVEL (javaNull)
-    jset this.sPEED_CHALLENGE_LEVEL (javaNull)
-    jset this.aTTACK_CHALLENGE_LEVEL (javaNull)
-    jset this.cONTROL_LEVEL (javaNull)
-    jset this.pLAYER_INPUT_WAIT (javaNull)
-    jset this.sPEED (javaNull)
-    jset this.sOUND_VOLUME (javaNull)
-    jset this.mAX_GAME_OBJECTS (javaNull)
-    jset this.mAX_LAYERS (javaNull)
     jset this.gameControlFidelity (36)
     pure ()
 
@@ -137,7 +179,7 @@ getInstance = do
         when ((jget GameConfigurationCentral.sINGLETON) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameConfigurationCentral.sINGLETON (assignedValue)
-        pure ((javaCast (jget GameConfigurationCentral.sINGLETON) :: GameConfigurationCentral))
+        jpure ((javaCast (jget GameConfigurationCentral.sINGLETON) :: GameConfigurationCentral))
 
 new_ :: IO GameConfigurationCentral
 new_ = do
@@ -191,7 +233,7 @@ load_super object_ a1 = (load_impl (javaCast object_ :: GameConfigurationCentral
 load_impl :: GameConfigurationCentral -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
 load_impl this abeClientInformation = do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).lOAD) e)
             ) $ do
             smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
@@ -201,8 +243,8 @@ load_impl this abeClientInformation = do
             list <- (KeyValuePersistance.getIds keyValuePersistance)
             if ((jio (BasicArrayList.size list)) > 0) then do
                 hashtable <- (KeyValuePersistance.get keyValuePersistance 0)
-                let anyType = (javaCast (jio (GameConfiguration.getName ((jget (this).sCALE)))) :: Any.Any)
-                let value = (javaCast (jio (ABHashtable.get hashtable anyType)) :: String)
+                anyType <- jpure ((javaCast (jio (GameConfiguration.getName ((jget (this).sCALE)))) :: Any.Any))
+                value <- jpure ((javaCast (jio (ABHashtable.get hashtable anyType)) :: String))
                 Control.Monad.void (GameConfiguration.setValue ((jget (this).sCALE)) (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (jio (jparseInt value)))))
             else do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "No Game Configuration To Load" this (jget (commonStrings).lOAD))
@@ -229,7 +271,7 @@ getGameControlFidelity_super object_ = (getGameControlFidelity_impl (javaCast ob
 
 getGameControlFidelity_impl :: GameConfigurationCentral -> IO (Int)
 getGameControlFidelity_impl this = do
-        pure ((jget (this).gameControlFidelity))
+        jpure ((jget (this).gameControlFidelity))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

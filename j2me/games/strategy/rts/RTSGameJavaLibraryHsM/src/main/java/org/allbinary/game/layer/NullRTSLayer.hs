@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module NullRTSLayer (module NullRTSLayer, module NullPathFindingLayer) where
 
-import NullPathFindingLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getName, getName_super, getName_impl, processInput, processInput_super, processInput_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, getGameNotificationHud, getGameNotificationHud_super, getGameNotificationHud_impl, getCurrentScrollSelectionForm, getCurrentScrollSelectionForm_super, getCurrentScrollSelectionForm_impl, setCurrentScrollSelectionForm, setCurrentScrollSelectionForm_super, setCurrentScrollSelectionForm_impl, getBuildingScrollSelectionForm, getBuildingScrollSelectionForm_super, getBuildingScrollSelectionForm_impl, getPlayerGameInput, getPlayerGameInput_super, getPlayerGameInput_impl, onEvent, onEvent_super, onEvent_impl, onDestroyed, onDestroyed_super, onDestroyed_impl, processTick, processTick_super, processTick_impl, getCapital, getCapital_super, getCapital_impl, getRTSFormInput, getRTSFormInput_super, getRTSFormInput_impl, add, add_super, add_impl, getPlayerOwnedRTSLayers, getPlayerOwnedRTSLayers_super, getPlayerOwnedRTSLayers_impl, implmentsArtificialIntelligenceCompositeInterface, implmentsArtificialIntelligenceCompositeInterface_super, implmentsArtificialIntelligenceCompositeInterface_impl, nULL_RTS_LAYER)
+import NullPathFindingLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getName, getName_super, getName_impl, processInput, processInput_super, processInput_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, getGameNotificationHud, getGameNotificationHud_super, getGameNotificationHud_impl, getCurrentScrollSelectionForm, getCurrentScrollSelectionForm_super, getCurrentScrollSelectionForm_impl, setCurrentScrollSelectionForm, setCurrentScrollSelectionForm_super, setCurrentScrollSelectionForm_impl, getBuildingScrollSelectionForm, getBuildingScrollSelectionForm_super, getBuildingScrollSelectionForm_impl, getPlayerGameInput, getPlayerGameInput_super, getPlayerGameInput_impl, onEvent, onEvent_super, onEvent_impl, onDestroyed, onDestroyed_super, onDestroyed_impl, processTick, processTick_super, processTick_impl, getCapital, getCapital_super, getCapital_impl, getRTSFormInput, getRTSFormInput_super, getRTSFormInput_impl, add, add_super, add_impl, getPlayerOwnedRTSLayers, getPlayerOwnedRTSLayers_super, getPlayerOwnedRTSLayers_impl, implmentsArtificialIntelligenceCompositeInterface, implmentsArtificialIntelligenceCompositeInterface_super, implmentsArtificialIntelligenceCompositeInterface_impl, nULL_RTS_LAYER)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified Sound -- org.allbinary.media.audio.Sound
 import qualified NullPathFindingLayer
 import qualified RTSPlayerLayerInterface
 
+default (Int, Int64, Double)
+
 -- implements RTSPlayerLayerInterface
 data NullRTSLayer = NullRTSLayer
     { header_ :: JavaHeader
@@ -64,6 +68,10 @@ instance Eq NullRTSLayer where
 instance JavaObjectClass NullRTSLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.NullRTSLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (NullPathFindingLayer.NullPathFindingLayer) a => JavaFieldOf.JFieldOf n NullRTSLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 nULL_RTS_LAYER :: NullRTSLayer
 {-# NOINLINE nULL_RTS_LAYER #-}

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicAccelerationProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BasicAccelerationProperties = BasicAccelerationProperties
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq BasicAccelerationProperties where
 instance JavaObjectClass BasicAccelerationProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.physics.acceleration.BasicAccelerationProperties"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "forward" BasicAccelerationProperties a where
+    jfieldOf object = object.forward
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "reverse" BasicAccelerationProperties a where
+    jfieldOf object = object.reverse
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,8 +83,6 @@ newRecord_ = do
 
 initFields_ :: BasicAccelerationProperties -> IO ()
 initFields_ this = do
-    jset this.forward (0)
-    jset this.reverse (0)
     pure ()
 
 new_2 :: Int -> Int -> IO BasicAccelerationProperties
@@ -110,7 +119,7 @@ getReverse_super object_ = (getReverse_impl (javaCast object_ :: BasicAccelerati
 
 getReverse_impl :: BasicAccelerationProperties -> IO (Int)
 getReverse_impl this = do
-        pure ((jget (this).reverse))
+        jpure ((jget (this).reverse))
 
 
 setForward :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -133,6 +142,6 @@ getForward_super object_ = (getForward_impl (javaCast object_ :: BasicAccelerati
 
 getForward_impl :: BasicAccelerationProperties -> IO (Int)
 getForward_impl this = do
-        pure ((jget (this).forward))
+        jpure ((jget (this).forward))
 
 

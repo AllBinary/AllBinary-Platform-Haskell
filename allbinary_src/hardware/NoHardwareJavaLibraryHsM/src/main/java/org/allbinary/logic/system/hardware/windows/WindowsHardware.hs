@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WindowsHardware where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,8 @@ import qualified UsbInterface -- org.allbinary.logic.system.hardware.components.
 import qualified VideoInterface -- org.allbinary.logic.system.hardware.components.interfaces.VideoInterface
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements HardwareInterface
 data WindowsHardware = WindowsHardware
     { header_ :: JavaHeader
@@ -66,6 +70,7 @@ instance Eq WindowsHardware where
 instance JavaObjectClass WindowsHardware where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.windows.WindowsHardware"
 
 newRecord_ :: IO WindowsHardware
 newRecord_ = do
@@ -247,7 +252,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: WindowsHardware))
 
 toString_impl :: WindowsHardware -> IO (String)
 toString_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 compareTo :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (Bool)
@@ -258,7 +263,7 @@ compareTo_super object_ a1 = (compareTo_impl (javaCast object_ :: WindowsHardwar
 
 compareTo_impl :: WindowsHardware -> HardwareInterface.HardwareInterface -> IO (Bool)
 compareTo_impl this hardwareInterface = do
-        pure (True)
+        jpure (True)
 
 
 difference :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
@@ -269,6 +274,6 @@ difference_super object_ a1 = (difference_impl (javaCast object_ :: WindowsHardw
 
 difference_impl :: WindowsHardware -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
 difference_impl this hardwareInterface = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 

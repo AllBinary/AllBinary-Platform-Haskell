@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SearchParams where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data SearchParams = SearchParams
     { header_ :: JavaHeader
     , columnsAndSearchValues :: IORef (HashMap.HashMap)
@@ -64,6 +68,25 @@ instance Eq SearchParams where
 instance JavaObjectClass SearchParams where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.search.SearchParams"
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "columnsAndSearchValues" SearchParams a where
+    jfieldOf object = object.columnsAndSearchValues
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "order" SearchParams a where
+    jfieldOf object = object.order
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sortBy" SearchParams a where
+    jfieldOf object = object.sortBy
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "listLength" SearchParams a where
+    jfieldOf object = object.listLength
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "startPage" SearchParams a where
+    jfieldOf object = object.startPage
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "endPage" SearchParams a where
+    jfieldOf object = object.endPage
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -106,12 +129,6 @@ newRecord_ = do
 
 initFields_ :: SearchParams -> IO ()
 initFields_ this = do
-    jset this.columnsAndSearchValues (javaNull)
-    jset this.order ("")
-    jset this.sortBy ("")
-    jset this.listLength ("")
-    jset this.startPage ("")
-    jset this.endPage ("")
     pure ()
 
 new_1 :: HttpServletRequest.HttpServletRequest -> IO SearchParams
@@ -131,10 +148,10 @@ init_1 this request = do
         Control.Monad.void (SearchParams.setStartPage this page)
         Control.Monad.void (SearchParams.setEndPage this page)
         Control.Monad.void (SearchParams.setSortBy this (jio (HttpServletRequest.getParameter request (SearchData.sORTBY))))
-        index <- newIORef (0 :: Int)
+        index <- newIORef =<< jpure (0 :: Int)
         columnName <- newIORef =<< (HttpServletRequest.getParameter request (SearchData.cOLUMNNAME ++ "[0]"))
         columnValue <- newIORef =<< (HttpServletRequest.getParameter request (SearchData.cOLUMNVALUE ++ "[0]"))
-        fix $ \loop -> when ((jget columnName) /= javaNull) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jget columnName) /= javaNull) $ javaIteration (loop) $ do
             Control.Monad.void (SearchParams.add this (jget columnName) (jget columnValue))
             jset index ((jget index) + 1)
             assignedValue <- (HttpServletRequest.getParameter request (((SearchData.cOLUMNNAME ++ "[") ++ javaToString (jget index)) ++ "]"))
@@ -224,7 +241,7 @@ get_super object_ = (get_impl (javaCast object_ :: SearchParams))
 
 get_impl :: SearchParams -> IO (HashMap.HashMap)
 get_impl this = do
-        pure ((jget (this).columnsAndSearchValues))
+        jpure ((jget (this).columnsAndSearchValues))
 
 
 getOrder :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -235,7 +252,7 @@ getOrder_super object_ = (getOrder_impl (javaCast object_ :: SearchParams))
 
 getOrder_impl :: SearchParams -> IO (String)
 getOrder_impl this = do
-        pure ((jget (this).order))
+        jpure ((jget (this).order))
 
 
 getSortBy :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -246,7 +263,7 @@ getSortBy_super object_ = (getSortBy_impl (javaCast object_ :: SearchParams))
 
 getSortBy_impl :: SearchParams -> IO (String)
 getSortBy_impl this = do
-        pure ((jget (this).sortBy))
+        jpure ((jget (this).sortBy))
 
 
 getLength :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -257,7 +274,7 @@ getLength_super object_ = (getLength_impl (javaCast object_ :: SearchParams))
 
 getLength_impl :: SearchParams -> IO (String)
 getLength_impl this = do
-        pure ((jget (this).listLength))
+        jpure ((jget (this).listLength))
 
 
 getLengthInt :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -283,7 +300,7 @@ getStartPage_super object_ = (getStartPage_impl (javaCast object_ :: SearchParam
 
 getStartPage_impl :: SearchParams -> IO (String)
 getStartPage_impl this = do
-        pure ((jget (this).startPage))
+        jpure ((jget (this).startPage))
 
 
 getEndPage :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -294,7 +311,7 @@ getEndPage_super object_ = (getEndPage_impl (javaCast object_ :: SearchParams))
 
 getEndPage_impl :: SearchParams -> IO (String)
 getEndPage_impl this = do
-        pure ((jget (this).endPage))
+        jpure ((jget (this).endPage))
 
 
 getStartPageInt :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -336,12 +353,12 @@ getParamsNode_super object_ a1 = (getParamsNode_impl (javaCast object_ :: Search
 
 getParamsNode_impl :: SearchParams -> Document.Document -> IO (Node.Node)
 getParamsNode_impl this document = do
-        paramsNode <- (ModDomHelper.createNameValueNodes_3 document (SearchData.pARAMS) (SearchData.pARAMS))
+        paramsNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (SearchData.pARAMS) (SearchData.pARAMS)))
         Control.Monad.void (Node.appendChild paramsNode (jio (SearchParams.getFieldsNode this document)))
         Control.Monad.void (Node.appendChild paramsNode (jio (SearchParams.getOrderNode this document)))
         Control.Monad.void (Node.appendChild paramsNode (jio (SearchParams.getSortByNode this document)))
         Control.Monad.void (Node.appendChild paramsNode (jio (SearchParams.getLengthNode this document)))
-        pure (paramsNode)
+        jpure (paramsNode)
 
 
 -- throws Exception
@@ -353,15 +370,15 @@ getFieldsNode_super object_ a1 = (getFieldsNode_impl (javaCast object_ :: Search
 
 getFieldsNode_impl :: SearchParams -> Document.Document -> IO (Node.Node)
 getFieldsNode_impl this document = do
-        fieldsNode <- (ModDomHelper.createNameValueNodes_3 document (SearchData.fIELDS) (javaToString (Prelude.fromIntegral ((jio (HashMap.size ((jget (this).columnsAndSearchValues))))) :: Int)))
+        fieldsNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (SearchData.fIELDS) (javaToString (Prelude.fromIntegral ((jio (HashMap.size ((jget (this).columnsAndSearchValues))))) :: Int))))
         set <- (HashMap.keySet ((jget (this).columnsAndSearchValues)))
         searchValueArray <- (Set.toArray set)
-        let size = (jlength searchValueArray)
+        size <- jpure ((jlength searchValueArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let key = (javaCast (jindex searchValueArray (index)) :: String)
-            let searchValue = (javaCast (jio (HashMap.get ((jget (this).columnsAndSearchValues)) key)) :: String)
-            Control.Monad.void (Node.appendChild fieldsNode (jio (ModDomHelper.createNameValueNodes document (SearchData.fIELD) key (jio (ToDomHelper.convertNull searchValue)))))
-        pure (fieldsNode)
+            key <- jpure ((javaCast (jindex searchValueArray (index)) :: String))
+            searchValue <- jpure ((javaCast (jio (HashMap.get ((jget (this).columnsAndSearchValues)) key)) :: String))
+            Control.Monad.void (Node.appendChild fieldsNode (jio (ModDomHelper.createNameValueNodes_j4 document (SearchData.fIELD) key (jio (ToDomHelper.convertNull searchValue)))))
+        jpure (fieldsNode)
 
 
 -- throws Exception
@@ -373,7 +390,7 @@ getOrderNode_super object_ a1 = (getOrderNode_impl (javaCast object_ :: SearchPa
 
 getOrderNode_impl :: SearchParams -> Document.Document -> IO (Node.Node)
 getOrderNode_impl this document = do
-        (ModDomHelper.createNameValueNodes_3 document (SearchData.oRDER) (jio (ToDomHelper.convertNull (jio (SearchParams.getOrder this)))))
+        (ModDomHelper.createNameValueNodes_j3 document (SearchData.oRDER) (jio (ToDomHelper.convertNull (jio (SearchParams.getOrder this)))))
 
 
 -- throws Exception
@@ -385,7 +402,7 @@ getSortByNode_super object_ a1 = (getSortByNode_impl (javaCast object_ :: Search
 
 getSortByNode_impl :: SearchParams -> Document.Document -> IO (Node.Node)
 getSortByNode_impl this document = do
-        (ModDomHelper.createNameValueNodes_3 document (SearchData.sORTBY) (jio (ToDomHelper.convertNull (jio (SearchParams.getSortBy this)))))
+        (ModDomHelper.createNameValueNodes_j3 document (SearchData.sORTBY) (jio (ToDomHelper.convertNull (jio (SearchParams.getSortBy this)))))
 
 
 -- throws Exception
@@ -397,6 +414,6 @@ getLengthNode_super object_ a1 = (getLengthNode_impl (javaCast object_ :: Search
 
 getLengthNode_impl :: SearchParams -> Document.Document -> IO (Node.Node)
 getLengthNode_impl this document = do
-        (ModDomHelper.createNameValueNodes_3 document (SearchData.lENGTH) (jio (ToDomHelper.convertNull (jio (SearchParams.getLength this)))))
+        (ModDomHelper.createNameValueNodes_j3 document (SearchData.lENGTH) (jio (ToDomHelper.convertNull (jio (SearchParams.getLength this)))))
 
 

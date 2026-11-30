@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileListFetcher where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified VisitorFileFilter -- org.allbinary.logic.io.file.filter.Visitor
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data FileListFetcher = FileListFetcher
     { header_ :: JavaHeader
     , subDirectory :: IORef (SubDirectory.SubDirectory)
@@ -57,6 +61,10 @@ instance Eq FileListFetcher where
 instance JavaObjectClass FileListFetcher where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FileListFetcher"
+
+instance (a ~ (SubDirectory.SubDirectory)) => JavaFieldOf.JFieldOf "subDirectory" FileListFetcher a where
+    jfieldOf object = object.subDirectory
 
 instance_ :: FileListFetcher
 {-# NOINLINE instance_ #-}
@@ -74,10 +82,10 @@ newRecord_ = do
     subDirectory <- newIORef javaNull
     let this = FileListFetcher header_ subDirectory
     jregisterLevel header_ this
-    jregisterMethod header_ "getFiles" (\() -> getFiles_impl this)
-    jregisterMethod header_ "getFiles_2_overload1" (\() -> getFiles_2_overload1_impl this)
-    jregisterMethod header_ "getFiles_2_overload2" (\() -> getFiles_2_overload2_impl this)
-    jregisterMethod header_ "getFiles_3" (\() -> getFiles_3_impl this)
+    jregisterMethod header_ "getFiles" (\() -> getFiles_j1_impl this)
+    jregisterMethod header_ "getFiles_2_overload1" (\() -> getFiles_j2_overload1_impl this)
+    jregisterMethod header_ "getFiles_2_overload2" (\() -> getFiles_j2_overload2_impl this)
+    jregisterMethod header_ "getFiles_3" (\() -> getFiles_j3_impl this)
     jregisterMethod header_ "getTrackedFiles_overload1" (\() -> getTrackedFiles_overload1_impl this)
     jregisterMethod header_ "getTrackedFiles_overload2" (\() -> getTrackedFiles_overload2_impl this)
     jregisterMethod header_ "getDirectories" (\() -> getDirectories_impl this)
@@ -101,93 +109,107 @@ init_ this = do
 
 getInstance :: IO (FileListFetcher)
 getInstance = do
-        pure (FileListFetcher.instance_)
+        jpure (FileListFetcher.instance_)
 
 
-getFiles :: (JavaObjectClass this_) => this_ -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles object_ a1 = jmethod object_ "getFiles" (\() -> (getFiles_impl (javaCast object_ :: FileListFetcher))) () a1
+getFiles_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j1 object_ a1 = jmethod object_ "getFiles" (\() -> (getFiles_j1_impl (javaCast object_ :: FileListFetcher))) () a1
 
-getFiles_super :: (JavaObjectClass this_) => this_ -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_super object_ a1 = (getFiles_impl (javaCast object_ :: FileListFetcher)) a1
+getFiles_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j1_super object_ a1 = (getFiles_j1_impl (javaCast object_ :: FileListFetcher)) a1
 
-getFiles_impl :: FileListFetcher -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_impl this path = do
-        handle (\(e :: JavaException) -> do
+getFiles_j1_impl :: FileListFetcher -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j1_impl this path = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
-            files <- (SubDirectory.search_1 ((jget (this).subDirectory)) (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (SubDirectory.search_j1 ((jget (this).subDirectory)) (jio (AbFile.createAbFile path)))
+            javaReturn (files)
+        jpure (javaNull)
 
 
 -- Java overloads of getFiles: calls the overload for the types of the arguments
-getFiles_2 :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> String -> o2 -> IO (BasicArrayList.BasicArrayList)
-getFiles_2 this a1 a2
-    | jisInstanceOf a2 (javaNull :: JavaArray (String)) = getFiles_2_overload1 this a1 (javaCast a2 :: JavaArray (String))
-    | jisInstanceOf a2 (javaNull :: String) = getFiles_2_overload2 this a1 (javaCast a2 :: String)
-    | otherwise = getFiles_2_overload2 this a1 (javaCast a2 :: String)
+getFiles_j2 :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> String -> o2 -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2 this a1 a2
+    | jisInstanceOf a2 (javaNull :: JavaArray (String)) = getFiles_j2_overload1 this a1 (javaCast a2 :: JavaArray (String))
+    | jisInstanceOf a2 (javaNull :: String) = getFiles_j2_overload2 this a1 (javaCast a2 :: String)
+    | otherwise = getFiles_j2_overload2 this a1 (javaCast a2 :: String)
 
-getFiles_2_overload1 :: (JavaObjectClass this_) => this_ -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
-getFiles_2_overload1 object_ a1 a2 = jmethod object_ "getFiles_2_overload1" (\() -> (getFiles_2_overload1_impl (javaCast object_ :: FileListFetcher))) () a1 a2
+getFiles_j2_overload1 :: (JavaObjectClass this_) => this_ -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2_overload1 object_ a1 a2 = jmethod object_ "getFiles_2_overload1" (\() -> (getFiles_j2_overload1_impl (javaCast object_ :: FileListFetcher))) () a1 a2
 
-getFiles_2_overload1_super :: (JavaObjectClass this_) => this_ -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
-getFiles_2_overload1_super object_ a1 a2 = (getFiles_2_overload1_impl (javaCast object_ :: FileListFetcher)) a1 a2
+getFiles_j2_overload1_super :: (JavaObjectClass this_) => this_ -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2_overload1_super object_ a1 a2 = (getFiles_j2_overload1_impl (javaCast object_ :: FileListFetcher)) a1 a2
 
-getFiles_2_overload1_impl :: FileListFetcher -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
-getFiles_2_overload1_impl this path includeExtensions = do
-        handle (\(e :: JavaException) -> do
+getFiles_j2_overload1_impl :: FileListFetcher -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2_overload1_impl this path includeExtensions = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
             includeExtensionBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-            let size = (jlength includeExtensions)
+            size <- jpure ((jlength includeExtensions))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (BasicArrayList.add includeExtensionBasicArrayList (jindex includeExtensions (index)))
             visitorFileFilter <- (VisitorFileFilter.new_1 (javaCast (jio (DirectoryOrIncludeFileExtensionBooleanFileVisitor.new_1 includeExtensionBasicArrayList))))
-            files <- (SubDirectory.search ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path))))
+            javaReturn (files)
+        jpure (javaNull)
 
 
-getFiles_2_overload2 :: (JavaObjectClass this_) => this_ -> String -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_2_overload2 object_ a1 a2 = jmethod object_ "getFiles_2_overload2" (\() -> (getFiles_2_overload2_impl (javaCast object_ :: FileListFetcher))) () a1 a2
+getFiles_j2_overload2 :: (JavaObjectClass this_) => this_ -> String -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2_overload2 object_ a1 a2 = jmethod object_ "getFiles_2_overload2" (\() -> (getFiles_j2_overload2_impl (javaCast object_ :: FileListFetcher))) () a1 a2
 
-getFiles_2_overload2_super :: (JavaObjectClass this_) => this_ -> String -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_2_overload2_super object_ a1 a2 = (getFiles_2_overload2_impl (javaCast object_ :: FileListFetcher)) a1 a2
+getFiles_j2_overload2_super :: (JavaObjectClass this_) => this_ -> String -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2_overload2_super object_ a1 a2 = (getFiles_j2_overload2_impl (javaCast object_ :: FileListFetcher)) a1 a2
 
-getFiles_2_overload2_impl :: FileListFetcher -> String -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_2_overload2_impl this path includeExtension = do
-        handle (\(e :: JavaException) -> do
+getFiles_j2_overload2_impl :: FileListFetcher -> String -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j2_overload2_impl this path includeExtension = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
             includeExtensionBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (BasicArrayList.add includeExtensionBasicArrayList includeExtension)
             visitorFileFilter <- (VisitorFileFilter.new_1 (javaCast (jio (DirectoryOrIncludeFileExtensionBooleanFileVisitor.new_1 includeExtensionBasicArrayList))))
-            files <- (SubDirectory.search ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path))))
+            javaReturn (files)
+        jpure (javaNull)
 
 
-getFiles_3 :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_3 object_ a1 a2 a3 = jmethod object_ "getFiles_3" (\() -> (getFiles_3_impl (javaCast object_ :: FileListFetcher))) () a1 a2 a3
+getFiles_j3 :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j3 object_ a1 a2 a3 = jmethod object_ "getFiles_3" (\() -> (getFiles_j3_impl (javaCast object_ :: FileListFetcher))) () a1 a2 a3
 
-getFiles_3_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_3_super object_ a1 a2 a3 = (getFiles_3_impl (javaCast object_ :: FileListFetcher)) a1 a2 a3
+getFiles_j3_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j3_super object_ a1 a2 a3 = (getFiles_j3_impl (javaCast object_ :: FileListFetcher)) a1 a2 a3
 
-getFiles_3_impl :: FileListFetcher -> String -> String -> String -> IO (BasicArrayList.BasicArrayList)
-getFiles_3_impl this path pathIncludes includeExtension = do
-        handle (\(e :: JavaException) -> do
+getFiles_j3_impl :: FileListFetcher -> String -> String -> String -> IO (BasicArrayList.BasicArrayList)
+getFiles_j3_impl this path pathIncludes includeExtension = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
             includeExtensionBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (BasicArrayList.add includeExtensionBasicArrayList includeExtension)
             visitorFileFilter <- (VisitorFileFilter.new_1 (javaCast (jio (DirectoryOrIncludeFileExtensionBooleanFileVisitor.new_2 includeExtensionBasicArrayList pathIncludes))))
-            files <- (SubDirectory.search ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path))))
+            javaReturn (files)
+        jpure (javaNull)
+
+-- The Java overloads of getFiles by their parameter count
+class JArity_FileListFetcher_getFiles f_ where
+    getFiles :: f_
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (BasicArrayList.BasicArrayList)) => JArity_FileListFetcher_getFiles (this_ -> a1 -> IO r_) where
+    getFiles = getFiles_j1
+instance (JavaObjectClass this_, a1 ~ (String), JavaObjectClass o2, r_ ~ (BasicArrayList.BasicArrayList)) => JArity_FileListFetcher_getFiles (this_ -> a1 -> o2 -> IO r_) where
+    getFiles = getFiles_j2
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (String), a3 ~ (String), r_ ~ (BasicArrayList.BasicArrayList)) => JArity_FileListFetcher_getFiles (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    getFiles = getFiles_j3
 
 
 -- Java overloads of getTrackedFiles: calls the overload for the types of the arguments
@@ -205,18 +227,19 @@ getTrackedFiles_overload1_super object_ a1 a2 = (getTrackedFiles_overload1_impl 
 
 getTrackedFiles_overload1_impl :: FileListFetcher -> String -> JavaArray (String) -> IO (BasicArrayList.BasicArrayList)
 getTrackedFiles_overload1_impl this path includeExtensions = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
             includeExtensionBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-            let size = (jlength includeExtensions)
+            size <- jpure ((jlength includeExtensions))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (BasicArrayList.add includeExtensionBasicArrayList (jindex includeExtensions (index)))
             visitorFileFilter <- (VisitorFileFilter.new_1 (javaCast (jio (DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor.new_1 includeExtensionBasicArrayList))))
-            files <- (SubDirectory.search ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path))))
+            javaReturn (files)
+        jpure (javaNull)
 
 
 getTrackedFiles_overload2 :: (JavaObjectClass this_) => this_ -> String -> String -> IO (BasicArrayList.BasicArrayList)
@@ -227,16 +250,17 @@ getTrackedFiles_overload2_super object_ a1 a2 = (getTrackedFiles_overload2_impl 
 
 getTrackedFiles_overload2_impl :: FileListFetcher -> String -> String -> IO (BasicArrayList.BasicArrayList)
 getTrackedFiles_overload2_impl this path includeExtension = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
             includeExtensionBasicArrayList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (BasicArrayList.add includeExtensionBasicArrayList includeExtension)
             visitorFileFilter <- (VisitorFileFilter.new_1 (javaCast (jio (DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor.new_1 includeExtensionBasicArrayList))))
-            files <- (SubDirectory.search ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path))))
+            javaReturn (files)
+        jpure (javaNull)
 
 
 getDirectories :: (JavaObjectClass this_) => this_ -> String -> IO (BasicArrayList.BasicArrayList)
@@ -247,13 +271,14 @@ getDirectories_super object_ a1 = (getDirectories_impl (javaCast object_ :: File
 
 getDirectories_impl :: FileListFetcher -> String -> IO (BasicArrayList.BasicArrayList)
 getDirectories_impl this path = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             Control.Monad.void (putStrLn (javaToString ((("Error: " ++ javaToString e) ++ "\nMsg: ") ++ (Control.Exception.displayException e))))
             ) $ do
             visitorFileFilter <- (VisitorFileFilter.new_1 (javaCast (jio (DirectoryBooleanFileVisitor.new_))))
-            files <- (SubDirectory.search ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path)))
-            pure (files)
-        pure (javaNull)
+            files <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jget (this).subDirectory)) visitorFileFilter (jio (AbFile.createAbFile path))))
+            javaReturn (files)
+        jpure (javaNull)
 
 

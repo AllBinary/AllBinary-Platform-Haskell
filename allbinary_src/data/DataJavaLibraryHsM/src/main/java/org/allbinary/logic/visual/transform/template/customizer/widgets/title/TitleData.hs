@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TitleData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data TitleData = TitleData
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq TitleData where
 instance JavaObjectClass TitleData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" TitleData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tEXT" TitleData a where
+    jfieldOf object = object.tEXT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vIEWNAMEKEY" TitleData a where
+    jfieldOf object = object.vIEWNAMEKEY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXLEN" TitleData a where
+    jfieldOf object = object.mAXLEN
 
 instance_ :: TitleData
 {-# NOINLINE instance_ #-}
@@ -85,7 +102,7 @@ initFields_ this = do
 
 getInstance :: IO (TitleData)
 getInstance = do
-        pure (TitleData.instance_)
+        jpure (TitleData.instance_)
 
 new_ :: IO TitleData
 new_ = do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationModuleBundleActivator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Class
 import qualified Any -- same package or java.lang
 import qualified BundleActivator -- org.osgi.framework.BundleActivator
 import qualified BundleContext -- org.osgi.framework.BundleContext
@@ -44,6 +47,8 @@ import qualified InputAutomationModuleFactoryInterface -- org.allbinary.input.au
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified OSGIActivatorUtil -- org.allbinary.osgi.OSGIActivatorUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements BundleActivator
 data InputAutomationModuleBundleActivator = InputAutomationModuleBundleActivator
@@ -66,6 +71,19 @@ instance Eq InputAutomationModuleBundleActivator where
 instance JavaObjectClass InputAutomationModuleBundleActivator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.osgi.InputAutomationModuleBundleActivator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationModuleBundleActivator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationModuleBundleActivator a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))) => JavaFieldOf.JFieldOf "inputAutomationModuleInterface" InputAutomationModuleBundleActivator a where
+    jfieldOf object = object.inputAutomationModuleInterface
+
+instance (a ~ (ServiceFactory.ServiceFactory)) => JavaFieldOf.JFieldOf "serviceFactory" InputAutomationModuleBundleActivator a where
+    jfieldOf object = object.serviceFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -100,8 +118,6 @@ initFields_ :: InputAutomationModuleBundleActivator -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.inputAutomationModuleInterface (javaNull)
-    jset this.serviceFactory (javaNull)
     pure ()
 
 new_ :: IO InputAutomationModuleBundleActivator
@@ -140,15 +156,15 @@ getInputAutomationConfigurationModuleChangeListener_super object_ a1 = (getInput
 getInputAutomationConfigurationModuleChangeListener_impl :: InputAutomationModuleBundleActivator -> BundleContext.BundleContext -> IO (InputAutomationConfigurationModuleChangeListener.InputAutomationConfigurationModuleChangeListener)
 getInputAutomationConfigurationModuleChangeListener_impl this context = do
     javaCatchReturn $ do
-        serviceReference <- (BundleContext.getServiceReference context (jio (getName ((JavaClass "InputAutomationConfigurationModuleChangeListener")))))
+        serviceReference <- (BundleContext.getServiceReference context (jio (Class.getName ((JavaClass "InputAutomationConfigurationModuleChangeListener")))))
         if (serviceReference /= javaNull) then do
-            let inputAutomationConfigurationModuleChangeListener = (javaCast (jio (BundleContext.getService context serviceReference)) :: InputAutomationConfigurationModuleChangeListener.InputAutomationConfigurationModuleChangeListener)
+            inputAutomationConfigurationModuleChangeListener <- jpure ((javaCast (jio (BundleContext.getService context serviceReference)) :: InputAutomationConfigurationModuleChangeListener.InputAutomationConfigurationModuleChangeListener))
             when (inputAutomationConfigurationModuleChangeListener == javaNull) $ do
                 javaThrow ((JavaException "Exception" "No Service For ServiceReference"))
             javaReturn (inputAutomationConfigurationModuleChangeListener)
         else do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("No ServiceReference: " ++ (jio (getName ((JavaClass "InputAutomationConfigurationModuleChangeListener"))))) this "addModules")
-            javaReturn (javaNull)
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("No ServiceReference: " ++ (jio (Class.getName ((JavaClass "InputAutomationConfigurationModuleChangeListener"))))) this "addModules")
+            javaReturn ((javaNull :: InputAutomationConfigurationModuleChangeListener.InputAutomationConfigurationModuleChangeListener))
 
 
 addModules :: (JavaObjectClass this_) => this_ -> BundleContext.BundleContext -> IO (())
@@ -159,7 +175,7 @@ addModules_super object_ a1 = (addModules_impl (javaCast object_ :: InputAutomat
 
 addModules_impl :: InputAutomationModuleBundleActivator -> BundleContext.BundleContext -> IO (())
 addModules_impl this context = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "addModules")
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "addModules")
@@ -180,7 +196,7 @@ registerAsService_super object_ a1 = (registerAsService_impl (javaCast object_ :
 
 registerAsService_impl :: InputAutomationModuleBundleActivator -> BundleContext.BundleContext -> IO (())
 registerAsService_impl this bundleContext = do
-        Control.Monad.void (OSGIActivatorUtil.registerAsService bundleContext (jio (InputAutomationModuleBundleActivator.getServiceFactory this)) (jio (getName ((JavaClass "InputAutomationModuleServiceInterface")))))
+        Control.Monad.void (OSGIActivatorUtil.registerAsService_j3 bundleContext (jio (InputAutomationModuleBundleActivator.getServiceFactory this)) (jio (Class.getName ((JavaClass "InputAutomationModuleServiceInterface")))))
         pure ()
 
 
@@ -192,7 +208,7 @@ removeModules_super object_ a1 = (removeModules_impl (javaCast object_ :: InputA
 
 removeModules_impl :: InputAutomationModuleBundleActivator -> BundleContext.BundleContext -> IO (())
 removeModules_impl this context = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "removeModules")
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "removeModules")
@@ -241,7 +257,7 @@ getInputAutomationModuleInterface_super object_ = (getInputAutomationModuleInter
 
 getInputAutomationModuleInterface_impl :: InputAutomationModuleBundleActivator -> IO (JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface))
 getInputAutomationModuleInterface_impl this = do
-        pure ((jget (this).inputAutomationModuleInterface))
+        jpure ((jget (this).inputAutomationModuleInterface))
 
 
 setInputAutomationModuleInterface :: (JavaObjectClass this_) => this_ -> JavaArray (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface) -> IO (())
@@ -264,7 +280,7 @@ getServiceFactory_super object_ = (getServiceFactory_impl (javaCast object_ :: I
 
 getServiceFactory_impl :: InputAutomationModuleBundleActivator -> IO (Any.Any)
 getServiceFactory_impl this = do
-        pure ((jtoObject (jget (this).serviceFactory)))
+        jpure ((jtoObject (jget (this).serviceFactory)))
 
 
 setServiceFactory :: (JavaObjectClass this_) => this_ -> ServiceFactory.ServiceFactory -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module FileUtil2 where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data FileUtil2 = FileUtil2
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -58,6 +62,16 @@ instance Eq FileUtil2 where
 instance JavaObjectClass FileUtil2 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FileUtil2"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FileUtil2 a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" FileUtil2 a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (StreamUtil.StreamUtil)) => JavaFieldOf.JFieldOf "streamUtil" FileUtil2 a where
+    jfieldOf object = object.streamUtil
 
 instance_ :: FileUtil2
 {-# NOINLINE instance_ #-}
@@ -90,7 +104,7 @@ initFields_ this = do
 
 getInstance :: IO (FileUtil2)
 getInstance = do
-        pure (FileUtil2.instance_)
+        jpure (FileUtil2.instance_)
 
 new_ :: IO FileUtil2
 new_ = do
@@ -113,11 +127,11 @@ loadFileAsList_super object_ a1 a2 a3 = (loadFileAsList_impl (javaCast object_ :
 
 loadFileAsList_impl :: FileUtil2 -> AbFile.AbFile -> Int -> JavaArray (Int8) -> IO (BasicArrayList.BasicArrayList)
 loadFileAsList_impl this file max byteArray1 = do
-        inputStream <- newIORef (javaNull)
-        handle (\(e :: JavaException) -> do
+        inputStream <- newIORef =<< jpure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).aDD) e)
             ) $ do
-            assignedValue <- (AbFileInputStream.new_1 file)
+            assignedValue <- (AbFileInputStream.createFromAbFile file)
             jset inputStream (assignedValue)
         (SimpleFileUtil.loadFileAsList ((jio (SimpleFileUtil.getInstance))) (javaCast (jget inputStream)) max byteArray1)
 

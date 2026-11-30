@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RTSFormInput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,12 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified GroupCommonFactory -- org.allbinary.game.identification.GroupCommonFactory
 import qualified RTSLayer -- org.allbinary.game.layer.RTSLayer
 import qualified RTSPlayerLayerInterface -- org.allbinary.game.layer.RTSPlayerLayerInterface
@@ -52,6 +60,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data RTSFormInput = RTSFormInput
     { header_ :: JavaHeader
@@ -78,6 +88,34 @@ instance Eq RTSFormInput where
 instance JavaObjectClass RTSFormInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.RTSFormInput"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RTSFormInput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GroupCommonFactory.GroupCommonFactory)) => JavaFieldOf.JFieldOf "groupCommonFactory" RTSFormInput a where
+    jfieldOf object = object.groupCommonFactory
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" RTSFormInput a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (JavaArray (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))) => JavaFieldOf.JFieldOf "newUnconstructedRTSLayerInterfaceArray" RTSFormInput a where
+    jfieldOf object = object.newUnconstructedRTSLayerInterfaceArray
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "groupInterfaceArray" RTSFormInput a where
+    jfieldOf object = object.groupInterfaceArray
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "selectedGeographicCellPosition" RTSFormInput a where
+    jfieldOf object = object.selectedGeographicCellPosition
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "stickyItemSelected" RTSFormInput a where
+    jfieldOf object = object.stickyItemSelected
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "selectedStickyItemIndex" RTSFormInput a where
+    jfieldOf object = object.selectedStickyItemIndex
+
+instance (a ~ (ABCustomItem.ABCustomItem)) => JavaFieldOf.JFieldOf "selectedStickyItem" RTSFormInput a where
+    jfieldOf object = object.selectedStickyItem
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -125,10 +163,7 @@ initFields_ this = do
     jset this.groupCommonFactory =<< (GroupCommonFactory.getInstance)
     jset this.hashtable =<< (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
     jset this.newUnconstructedRTSLayerInterfaceArray ((jnewArray (7) javaNull))
-    jset this.groupInterfaceArray (javaNull)
     jset this.selectedGeographicCellPosition (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
-    jset this.stickyItemSelected (False)
-    jset this.selectedStickyItemIndex (0)
     jset this.selectedStickyItem =<< (ABCustomItem.getNullInstance)
     pure ()
 
@@ -141,7 +176,7 @@ new_1 groupInterfaceArray = do
 init_1 :: RTSFormInput -> JavaArray (Group.Group) -> IO ()
 init_1 this groupInterfaceArray = do
         initFields_ this
-        let size = (jlength (jget (this).newUnconstructedRTSLayerInterfaceArray))
+        size <- jpure ((jlength (jget (this).newUnconstructedRTSLayerInterfaceArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (CollidableDestroyableDamageableLayer.getNullInstance)
             jsetIndex ((jget (this).newUnconstructedRTSLayerInterfaceArray)) (index) (assignedValue)
@@ -178,7 +213,7 @@ processAtPoint_impl this associatedRtsLayer rtsPlayerLayerInterface layerManager
         when (index < 0) $ do
             javaReturn (())
         scrollSelectionForm <- (RTSPlayerLayerInterface.getCurrentScrollSelectionForm rtsPlayerLayerInterface)
-        item <- (ScrollSelectionForm.get scrollSelectionForm index)
+        item <- (fmap (\value_ -> javaCast value_ :: ABCustomItem.ABCustomItem) (ScrollSelectionForm.get scrollSelectionForm index))
         when (item == javaNull) $ do
             javaReturn (())
         Control.Monad.void (RTSFormInput.processGameSpecific this associatedRtsLayer rtsPlayerLayerInterface layerManager item index)
@@ -222,13 +257,13 @@ processSticky_impl this associatedRtsLayer rtsPlayerLayerInterface layerManager 
     javaCatchReturn $ do
         index <- (RTSFormInput.getIndexAt this rtsPlayerLayerInterface point)
         when (index < 0) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         scrollSelectionForm <- (RTSPlayerLayerInterface.getCurrentScrollSelectionForm rtsPlayerLayerInterface)
-        item <- (ScrollSelectionForm.get scrollSelectionForm index)
+        item <- (fmap (\value_ -> javaCast value_ :: ABCustomItem.ABCustomItem) (ScrollSelectionForm.get scrollSelectionForm index))
         when (item == javaNull) $ do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         Control.Monad.void (RTSFormInput.processStickyGameSpecific this associatedRtsLayer rtsPlayerLayerInterface layerManager item index)
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -281,7 +316,7 @@ getInstance_super object_ a1 a2 a3 = (getInstance_impl (javaCast object_ :: RTSF
 getInstance_impl :: RTSFormInput -> AllBinaryLayerManager.AllBinaryLayerManager -> ABCustomItem.ABCustomItem -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
 getInstance_impl this layerManager aItem geographicMapCellPosition = do
     javaCatchReturn $ do
-        let item = (javaCast aItem :: LayerInterfaceFactoryImageItem.LayerInterfaceFactoryImageItem)
+        item <- jpure ((javaCast aItem :: LayerInterfaceFactoryImageItem.LayerInterfaceFactoryImageItem))
         layerInterfaceFactoryInterface <- (LayerInterfaceFactoryImageItem.getLayerInterfaceFactoryInterface item)
         cellPoint <- (GeographicMapCellPosition.getPoint geographicMapCellPosition)
         when (layerInterfaceFactoryInterface /= javaNull) $ do
@@ -298,7 +333,7 @@ getSelectedGeographicCellPosition_super object_ = (getSelectedGeographicCellPosi
 
 getSelectedGeographicCellPosition_impl :: RTSFormInput -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getSelectedGeographicCellPosition_impl this = do
-        pure ((jget (this).selectedGeographicCellPosition))
+        jpure ((jget (this).selectedGeographicCellPosition))
 
 
 setSelectedGeographicCellPosition :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
@@ -322,7 +357,7 @@ isStickyItemSelected_super object_ = (isStickyItemSelected_impl (javaCast object
 
 isStickyItemSelected_impl :: RTSFormInput -> IO (Bool)
 isStickyItemSelected_impl this = do
-        pure ((jget (this).stickyItemSelected))
+        jpure ((jget (this).stickyItemSelected))
 
 
 setStickyItemSelected :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -345,7 +380,7 @@ getSelectedStickyItem_super object_ = (getSelectedStickyItem_impl (javaCast obje
 
 getSelectedStickyItem_impl :: RTSFormInput -> IO (ABCustomItem.ABCustomItem)
 getSelectedStickyItem_impl this = do
-        pure ((jget (this).selectedStickyItem))
+        jpure ((jget (this).selectedStickyItem))
 
 
 setSelectedStickyItem :: (JavaObjectClass this_) => this_ -> ABCustomItem.ABCustomItem -> IO (())
@@ -368,7 +403,7 @@ getSelectedStickyItemIndex_super object_ = (getSelectedStickyItemIndex_impl (jav
 
 getSelectedStickyItemIndex_impl :: RTSFormInput -> IO (Int)
 getSelectedStickyItemIndex_impl this = do
-        pure ((jget (this).selectedStickyItemIndex))
+        jpure ((jget (this).selectedStickyItemIndex))
 
 
 setSelectedStickyItemIndex :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -391,6 +426,6 @@ getHashtable_super object_ = (getHashtable_impl (javaCast object_ :: RTSFormInpu
 
 getHashtable_impl :: RTSFormInput -> IO (ABHashtable.ABHashtable)
 getHashtable_impl this = do
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 

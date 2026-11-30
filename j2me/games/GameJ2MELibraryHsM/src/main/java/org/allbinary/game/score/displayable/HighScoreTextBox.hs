@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score.displayable
 module HighScoreTextBox (module HighScoreTextBox, module CustomTextBox) where
 
-import CustomTextBox hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initCommands, initCommands_super, initCommands_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, paint, paint_super, paint_impl, saveHighScore, saveHighScore_super, saveHighScore_impl, submit, submit_super, submit_impl, virtualKeyboardEventHandler, highScoreUtil, pleaseWait, paintable, submitted)
+import CustomTextBox hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initCommands, initCommands_super, initCommands_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, paint, paint_super, paint_impl, saveHighScore, saveHighScore_super, saveHighScore_impl, submit, submit_super, submit_impl, virtualKeyboardEventHandler, highScoreUtil, pleaseWait, paintable, submitted)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,10 @@ import qualified ItemPaintable -- same package or java.lang
 import qualified ABTextFieldItem -- same package or java.lang
 import qualified GameCommandCanvas -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -59,6 +65,8 @@ import qualified GenericOperatingSystem -- org.allbinary.logic.system.os.Generic
 import qualified OperatingSystemFactory -- org.allbinary.logic.system.os.OperatingSystemFactory
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified InApplicationPurchaseFactory -- org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory
+
+default (Int, Int64, Double)
 
 data HighScoreTextBox = HighScoreTextBox
     { header_ :: JavaHeader
@@ -82,6 +90,25 @@ instance Eq HighScoreTextBox where
 instance JavaObjectClass HighScoreTextBox where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.displayable.HighScoreTextBox"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CustomTextBox.CustomTextBox) a => JavaFieldOf.JFieldOf n HighScoreTextBox a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (VirtualKeyboardEventHandler.VirtualKeyboardEventHandler)) => JavaFieldOf.JFieldOf "virtualKeyboardEventHandler" HighScoreTextBox a where
+    jfieldOf object = object.virtualKeyboardEventHandler
+
+instance (a ~ (HighScoreUtil.HighScoreUtil)) => JavaFieldOf.JFieldOf "highScoreUtil" HighScoreTextBox a where
+    jfieldOf object = object.highScoreUtil
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "pleaseWait" HighScoreTextBox a where
+    jfieldOf object = object.pleaseWait
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "paintable" HighScoreTextBox a where
+    jfieldOf object = object.paintable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "submitted" HighScoreTextBox a where
+    jfieldOf object = object.submitted
 
 newRecord_ :: IO HighScoreTextBox
 newRecord_ = do
@@ -106,8 +133,7 @@ newRecord_ = do
 initFields_ :: HighScoreTextBox -> IO ()
 initFields_ this = do
     jset this.virtualKeyboardEventHandler =<< (VirtualKeyboardEventHandler.getInstance)
-    jset this.highScoreUtil (javaNull)
-    jset this.pleaseWait =<< (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (SimpleTextPaintable.new_2 (jget ((jget (this).base.base.base.commonStrings)).pLEASE_WAIT) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
+    jset this.pleaseWait =<< (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (SimpleTextPaintable.new_2 (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pLEASE_WAIT) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
     jset this.paintable =<< (NullPaintable.getInstance)
     jset this.submitted (False)
     pure ()
@@ -173,7 +199,7 @@ close_impl :: HighScoreTextBox -> IO (())
 close_impl this = do
         Control.Monad.void (VirtualKeyboardEventHandler.close ((jget (this).virtualKeyboardEventHandler)))
         jset (this).paintable ((jget (this).pleaseWait))
-        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (this).base.base.repaintBehavior)) (javaCast this))
+        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (JavaFieldOf.jfieldOf @"repaintBehavior" (this)))) (javaCast this))
         Control.Monad.void (CustomTextBox.close_super this.base)
         Control.Monad.void (CustomTextBox.removeCommand this (HighScoreUtil.sUBMIT_TEXTBOX_COMMAND))
         Control.Monad.void (HighScoreTextBox.update this)
@@ -183,7 +209,7 @@ close_impl this = do
             pure ()
         assignedValue <- (NullPaintable.getInstance)
         jset (this).paintable (assignedValue)
-        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (this).base.base.repaintBehavior)) (javaCast this))
+        Control.Monad.void (RepaintBehavior.onChangeRepaint ((jget (JavaFieldOf.jfieldOf @"repaintBehavior" (this)))) (javaCast this))
         pure ()
 
 

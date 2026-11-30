@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SoundStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data SoundStrings = SoundStrings
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq SoundStrings where
 instance JavaObjectClass SoundStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.SoundStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTOP_ALL" SoundStrings a where
+    jfieldOf object = object.sTOP_ALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSE_ALL" SoundStrings a where
+    jfieldOf object = object.cLOSE_ALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sOUND" SoundStrings a where
+    jfieldOf object = object.sOUND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNIT_SOUND" SoundStrings a where
+    jfieldOf object = object.iNIT_SOUND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTOPPING_SOUND" SoundStrings a where
+    jfieldOf object = object.sTOPPING_SOUND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSING_SOUND" SoundStrings a where
+    jfieldOf object = object.cLOSING_SOUND
 
 instance_ :: SoundStrings
 {-# NOINLINE instance_ #-}
@@ -101,6 +124,6 @@ init_ this = do
 
 getInstance :: IO (SoundStrings)
 getInstance = do
-        pure (SoundStrings.instance_)
+        jpure (SoundStrings.instance_)
 
 

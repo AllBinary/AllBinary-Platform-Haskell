@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThreadUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Thread -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data ThreadUtil = ThreadUtil
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq ThreadUtil where
 instance JavaObjectClass ThreadUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.ThreadUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ThreadUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jOIN" ThreadUtil a where
+    jfieldOf object = object.jOIN
 
 instance_ :: ThreadUtil
 {-# NOINLINE instance_ #-}
@@ -93,7 +104,7 @@ init_ this = do
 
 getInstance :: IO (ThreadUtil)
 getInstance = do
-        pure (ThreadUtil.instance_)
+        jpure (ThreadUtil.instance_)
 
 
 isRunning :: (JavaObjectClass this_) => this_ -> Thread.Thread -> IO (Bool)
@@ -106,9 +117,9 @@ isRunning_impl :: ThreadUtil -> Thread.Thread -> IO (Bool)
 isRunning_impl this thread = do
     javaCatchReturn $ do
         if ((thread /= javaNull) && (jio (Thread.isAlive thread))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception

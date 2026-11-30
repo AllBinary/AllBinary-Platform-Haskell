@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicPlatormGeographicMapCellType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
 
+default (Int, Int64, Double)
+
 data BasicPlatormGeographicMapCellType = BasicPlatormGeographicMapCellType
     { header_ :: JavaHeader
     , types :: IORef (JavaArray (Int))
@@ -53,6 +57,10 @@ instance Eq BasicPlatormGeographicMapCellType where
 instance JavaObjectClass BasicPlatormGeographicMapCellType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.platform.BasicPlatormGeographicMapCellType"
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "types" BasicPlatormGeographicMapCellType a where
+    jfieldOf object = object.types
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -72,7 +80,6 @@ newRecord_ = do
 
 initFields_ :: BasicPlatormGeographicMapCellType -> IO ()
 initFields_ this = do
-    jset this.types (javaNull)
     pure ()
 
 
@@ -81,7 +88,7 @@ createType type_ = do
         types <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListS.new_1 1))
         Control.Monad.void (BasicArrayList.add types (jio (SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) type_)))
         basicPlatormGeographicMapCellType <- (new_1 types)
-        pure (basicPlatormGeographicMapCellType)
+        jpure (basicPlatormGeographicMapCellType)
 
 new_1 :: BasicArrayList.BasicArrayList -> IO BasicPlatormGeographicMapCellType
 new_1 types = do
@@ -93,9 +100,9 @@ init_1 :: BasicPlatormGeographicMapCellType -> BasicArrayList.BasicArrayList -> 
 init_1 this types = do
         initFields_ this
         size <- (BasicArrayList.size types)
-        let typeArray = (jnewArray (size) 0)
-        typeAsInteger <- newIORef (javaNull)
-        type_ <- newIORef (0 :: Int)
+        typeArray <- jpure ((jnewArray (size) 0 :: JavaArray (Int)))
+        typeAsInteger <- newIORef =<< jpure (javaNull)
+        type_ <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset typeAsInteger (((javaCast (jio (BasicArrayList.get types index)) :: Int)))
             jset type_ ((jget typeAsInteger))
@@ -125,10 +132,10 @@ hasType_super object_ a1 = (hasType_impl (javaCast object_ :: BasicPlatormGeogra
 hasType_impl :: BasicPlatormGeographicMapCellType -> Int -> IO (Bool)
 hasType_impl this type_ = do
     javaCatchReturn $ do
-        let size = (jlength (jget this.types))
+        size <- jpure ((jlength (jget this.types)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).types)) (index)) == type_) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ImageFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified InputStream -- java.io.InputStream
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified MIDPUtil -- org.allbinary.MIDPUtil
 
+default (Int, Int64, Double)
+
 data ImageFactory = ImageFactory
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq ImageFactory where
 instance JavaObjectClass ImageFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageFactory"
 
 instance_ :: ImageFactory
 {-# NOINLINE instance_ #-}
@@ -70,8 +75,8 @@ newRecord_ = do
     jregisterLevel header_ this
     jregisterMethod header_ "createImageUrl" (\() -> createImageUrl_impl this)
     jregisterMethod header_ "createImage" (\() -> createImage_impl this)
-    jregisterMethod header_ "createImageFromInputStream" (\() -> createImageFromInputStream_impl this)
-    jregisterMethod header_ "createImageFromInputStream_1" (\() -> createImageFromInputStream_1_impl this)
+    jregisterMethod header_ "createImageFromInputStream" (\() -> createImageFromInputStream_j2_impl this)
+    jregisterMethod header_ "createImageFromInputStream_1" (\() -> createImageFromInputStream_j1_impl this)
     pure this
 
 initFields_ :: ImageFactory -> IO ()
@@ -91,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (ImageFactory)
 getInstance = do
-        pure (ImageFactory.instance_)
+        jpure (ImageFactory.instance_)
 
 
 -- throws Exception
@@ -103,7 +108,7 @@ createImageUrl_super object_ a1 = (createImageUrl_impl (javaCast object_ :: Imag
 
 createImageUrl_impl :: ImageFactory -> String -> IO (Image.Image)
 createImageUrl_impl this url = do
-        (Image.createImage url)
+        (Image.createImage_j1 url)
 
 
 -- throws Exception
@@ -119,28 +124,36 @@ createImage_impl this caller width height = do
 
 
 -- throws Exception
-createImageFromInputStream :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> InputStream.InputStream -> IO (Image.Image)
-createImageFromInputStream object_ a1 a2 = jmethod object_ "createImageFromInputStream" (\() -> (createImageFromInputStream_impl (javaCast object_ :: ImageFactory))) () (jtoObject a1) a2
+createImageFromInputStream_j2 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> InputStream.InputStream -> IO (Image.Image)
+createImageFromInputStream_j2 object_ a1 a2 = jmethod object_ "createImageFromInputStream" (\() -> (createImageFromInputStream_j2_impl (javaCast object_ :: ImageFactory))) () (jtoObject a1) a2
 
-createImageFromInputStream_super :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> InputStream.InputStream -> IO (Image.Image)
-createImageFromInputStream_super object_ a1 a2 = (createImageFromInputStream_impl (javaCast object_ :: ImageFactory)) (jtoObject a1) a2
+createImageFromInputStream_j2_super :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> InputStream.InputStream -> IO (Image.Image)
+createImageFromInputStream_j2_super object_ a1 a2 = (createImageFromInputStream_j2_impl (javaCast object_ :: ImageFactory)) (jtoObject a1) a2
 
-createImageFromInputStream_impl :: ImageFactory -> JavaObject -> InputStream.InputStream -> IO (Image.Image)
-createImageFromInputStream_impl this keyObject_ inputStream = do
+createImageFromInputStream_j2_impl :: ImageFactory -> JavaObject -> InputStream.InputStream -> IO (Image.Image)
+createImageFromInputStream_j2_impl this keyObject_ inputStream = do
         let key = jtoObject keyObject_
         image <- (MIDPUtil.createImageFromInputStream ((jio (MIDPUtil.getInstance))) inputStream)
-        pure (image)
+        jpure (image)
 
 
 -- throws Exception
-createImageFromInputStream_1 :: (JavaObjectClass this_) => this_ -> InputStream.InputStream -> IO (Image.Image)
-createImageFromInputStream_1 object_ a1 = jmethod object_ "createImageFromInputStream_1" (\() -> (createImageFromInputStream_1_impl (javaCast object_ :: ImageFactory))) () a1
+createImageFromInputStream_j1 :: (JavaObjectClass this_) => this_ -> InputStream.InputStream -> IO (Image.Image)
+createImageFromInputStream_j1 object_ a1 = jmethod object_ "createImageFromInputStream_1" (\() -> (createImageFromInputStream_j1_impl (javaCast object_ :: ImageFactory))) () a1
 
-createImageFromInputStream_1_super :: (JavaObjectClass this_) => this_ -> InputStream.InputStream -> IO (Image.Image)
-createImageFromInputStream_1_super object_ a1 = (createImageFromInputStream_1_impl (javaCast object_ :: ImageFactory)) a1
+createImageFromInputStream_j1_super :: (JavaObjectClass this_) => this_ -> InputStream.InputStream -> IO (Image.Image)
+createImageFromInputStream_j1_super object_ a1 = (createImageFromInputStream_j1_impl (javaCast object_ :: ImageFactory)) a1
 
-createImageFromInputStream_1_impl :: ImageFactory -> InputStream.InputStream -> IO (Image.Image)
-createImageFromInputStream_1_impl this inputStream = do
+createImageFromInputStream_j1_impl :: ImageFactory -> InputStream.InputStream -> IO (Image.Image)
+createImageFromInputStream_j1_impl this inputStream = do
         (MIDPUtil.createImageFromInputStream ((jio (MIDPUtil.getInstance))) inputStream)
+
+-- The Java overloads of createImageFromInputStream by their parameter count
+class JArity_ImageFactory_createImageFromInputStream f_ where
+    createImageFromInputStream :: f_
+instance (JavaObjectClass this_, JavaObjectClass o1, a2 ~ (InputStream.InputStream), r_ ~ (Image.Image)) => JArity_ImageFactory_createImageFromInputStream (this_ -> o1 -> a2 -> IO r_) where
+    createImageFromInputStream = createImageFromInputStream_j2
+instance (JavaObjectClass this_, a1 ~ (InputStream.InputStream), r_ ~ (Image.Image)) => JArity_ImageFactory_createImageFromInputStream (this_ -> a1 -> IO r_) where
+    createImageFromInputStream = createImageFromInputStream_j1
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PrimitiveLongSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data PrimitiveLongSingleton = PrimitiveLongSingleton
     { header_ :: JavaHeader
@@ -54,6 +58,22 @@ instance Eq PrimitiveLongSingleton where
 instance JavaObjectClass PrimitiveLongSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.PrimitiveLongSingleton"
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "uNK" PrimitiveLongSingleton a where
+    jfieldOf object = object.uNK
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "nUMBER_ARRAY" PrimitiveLongSingleton a where
+    jfieldOf object = object.nUMBER_ARRAY
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "nUMBER_CHAR_ARRAY" PrimitiveLongSingleton a where
+    jfieldOf object = object.nUMBER_CHAR_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (Char)))) => JavaFieldOf.JFieldOf "nUMBER_CHAR_ARRAYS" PrimitiveLongSingleton a where
+    jfieldOf object = object.nUMBER_CHAR_ARRAYS
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "zERO" PrimitiveLongSingleton a where
+    jfieldOf object = object.zERO
 
 instance_ :: PrimitiveLongSingleton
 {-# NOINLINE instance_ #-}
@@ -100,7 +120,7 @@ init_ this = do
 
 getInstance :: IO (PrimitiveLongSingleton)
 getInstance = do
-        pure (PrimitiveLongSingleton.instance_)
+        jpure (PrimitiveLongSingleton.instance_)
 
 
 -- throws Exception
@@ -113,10 +133,10 @@ getNumberFromChar_super object_ a1 = (getNumberFromChar_impl (javaCast object_ :
 getNumberFromChar_impl :: PrimitiveLongSingleton -> Char -> IO (Int8)
 getNumberFromChar_impl this numberAsChar = do
     javaCatchReturn $ do
-        let size = (jlength (jget (this).nUMBER_CHAR_ARRAY))
+        size <- jpure ((jlength (jget (this).nUMBER_CHAR_ARRAY)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).nUMBER_CHAR_ARRAY)) (index)) == numberAsChar) $ do
-                javaReturn ((jindex ((jget (this).nUMBER_ARRAY)) (index)))
+                javaReturn ((jindex ((jget (this).nUMBER_ARRAY)) (index)) :: Int8)
         javaThrow ((JavaException "Exception" (jio (StringMaker.toString ((jio (StringMaker.appendchar ((jio (StringMaker.append ((jio (StringMaker.new_))) "numberAsChar was not in array: "))) numberAsChar)))))))
 
 

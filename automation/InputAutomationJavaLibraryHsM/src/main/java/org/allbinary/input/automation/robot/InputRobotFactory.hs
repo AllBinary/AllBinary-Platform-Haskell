@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputRobotFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified SecuredNativeLibraryInterface -- org.allbinary.logic.system.loa
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data InputRobotFactory = InputRobotFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -70,6 +74,19 @@ instance Eq InputRobotFactory where
 instance JavaObjectClass InputRobotFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.InputRobotFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputRobotFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputRobotFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" InputRobotFactory a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (HelpSetListener.HelpSetListener)) => JavaFieldOf.JFieldOf "helpSetListenerInterface" InputRobotFactory a where
+    jfieldOf object = object.helpSetListenerInterface
 
 inputRobotFactory :: InputRobotFactory
 {-# NOINLINE inputRobotFactory #-}
@@ -92,10 +109,10 @@ newRecord_ = do
     jregisterLevel header_ this
     jregisterMethod header_ "addListener" (\() -> addListener_impl this)
     jregisterMethod header_ "add" (\() -> add_impl this)
-    jregisterMethod header_ "loadLibraries" (\() -> loadLibraries_impl this)
+    jregisterMethod header_ "loadLibraries" (\() -> loadLibraries_j0_impl this)
     jregisterMethod header_ "unloadLibraries" (\() -> unloadLibraries_impl this)
-    jregisterMethod header_ "get" (\() -> get_impl this)
-    jregisterMethod header_ "get_1" (\() -> get_1_impl this)
+    jregisterMethod header_ "get" (\() -> get_j0_impl this)
+    jregisterMethod header_ "get_1" (\() -> get_j1_impl this)
     pure this
 
 initFields_ :: InputRobotFactory -> IO ()
@@ -103,14 +120,13 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.hashtable =<< (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
-    jset this.helpSetListenerInterface (javaNull)
     pure ()
 
 
 -- throws Exception
 getInstance :: IO (InputRobotFactory)
 getInstance = do
-        pure (InputRobotFactory.inputRobotFactory)
+        jpure (InputRobotFactory.inputRobotFactory)
 
 new_ :: IO InputRobotFactory
 new_ = do
@@ -121,16 +137,16 @@ new_ = do
 init_ :: InputRobotFactory -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
             ) $ do
             graphenv <- (GraphicsEnvironment.getLocalGraphicsEnvironment)
             screens <- (GraphicsEnvironment.getScreenDevices graphenv)
-            inputRobotInterface <- newIORef (javaNull)
+            inputRobotInterface <- newIORef =<< jpure (javaNull)
             forM_ [0 .. (jlength screens) - 1] $ \i -> javaIteration (pure ()) $ do
                 jset inputRobotInterface ((javaCast (jio (InputRobot.new_1 (jindex screens (i)))) :: InputRobotInterface.InputRobotInterface))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Adding Robot: " ++ (jio (InputRobotInterface.getName ((jget inputRobotInterface))))) this "getRobots")
-                Control.Monad.void (ABHashtable.put ((jio (InputRobotFactory.get this))) (jio (InputRobotInterface.getName ((jget inputRobotInterface)))) (jget inputRobotInterface))
+                Control.Monad.void (ABHashtable.put ((jio (InputRobotFactory.get_j0 this))) (jio (InputRobotInterface.getName ((jget inputRobotInterface)))) (jget inputRobotInterface))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Robots: " ++ javaToString (jio (ABHashtable.size ((jget (this).hashtable))))) this "getRobots")
         pure ()
 
@@ -157,7 +173,7 @@ add_super object_ a1 = (add_impl (javaCast object_ :: InputRobotFactory)) a1
 add_impl :: InputRobotFactory -> InputRobotInterface.InputRobotInterface -> IO (())
 add_impl this inputRobotInterface = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Adding InputRobotInterface: " ++ (jio (InputRobotInterface.getName inputRobotInterface))) this "add")
-        Control.Monad.void (ABHashtable.put ((jio (InputRobotFactory.get this))) (jio (InputRobotInterface.getName inputRobotInterface)) inputRobotInterface)
+        Control.Monad.void (ABHashtable.put ((jio (InputRobotFactory.get_j0 this))) (jio (InputRobotInterface.getName inputRobotInterface)) inputRobotInterface)
         helpSet <- (InputRobotInterface.getHelpSet inputRobotInterface)
         if ((jget (this).helpSetListenerInterface) /= javaNull) then do
             if (helpSet /= javaNull) then do
@@ -172,33 +188,37 @@ add_impl this inputRobotInterface = do
 
 
 -- throws Exception
-loadLibraries :: (JavaObjectClass this_) => this_ -> IO (())
-loadLibraries object_ = jmethod object_ "loadLibraries" (\() -> (loadLibraries_impl (javaCast object_ :: InputRobotFactory))) ()
+loadLibraries_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+loadLibraries_j0 object_ = jmethod object_ "loadLibraries" (\() -> (loadLibraries_j0_impl (javaCast object_ :: InputRobotFactory))) ()
 
-loadLibraries_super :: (JavaObjectClass this_) => this_ -> IO (())
-loadLibraries_super object_ = (loadLibraries_impl (javaCast object_ :: InputRobotFactory))
+loadLibraries_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+loadLibraries_j0_super object_ = (loadLibraries_j0_impl (javaCast object_ :: InputRobotFactory))
 
-loadLibraries_impl :: InputRobotFactory -> IO (())
-loadLibraries_impl this = do
-        set <- (ABHashtable.keySet ((jio (InputRobotFactory.get this))))
+loadLibraries_j0_impl :: InputRobotFactory -> IO (())
+loadLibraries_j0_impl this = do
+        set <- (ABHashtable.keySet ((jio (InputRobotFactory.get_j0 this))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Loading Libraries" this "loadLibraries")
         nameArray <- (Set.toArray set)
-        let size = (jlength nameArray)
+        size <- jpure ((jlength nameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            inputRobotInterface <- (fmap (\value_ -> javaCast value_ :: InputRobotInterface.InputRobotInterface) (InputRobotFactory.get_1 ((jio (InputRobotFactory.getInstance))) (javaCast (jindex nameArray (index)) :: String)))
+            inputRobotInterface <- (fmap (\value_ -> javaCast value_ :: InputRobotInterface.InputRobotInterface) (InputRobotFactory.get_j1 ((jio (InputRobotFactory.getInstance))) (javaCast (jindex nameArray (index)) :: String)))
             Control.Monad.void (InputRobotFactory.loadLibrary inputRobotInterface)
         pure ()
 
 
 -- throws Exception
-loadLibraries_1 :: Collection.Collection -> IO (())
-loadLibraries_1 collection = do
+loadLibraries_j1 :: Collection.Collection -> IO (())
+loadLibraries_j1 collection = do
         logUtil <- (LogUtil.getInstance)
         Control.Monad.void (LogUtil.putF logUtil "Loading Libraries" "InputRobotFactory" "loadLibraries")
         iterator <- (Collection.iterator collection)
-        fix $ \loop -> when (jio (Iterator.hasNext iterator)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (jio (Iterator.hasNext iterator)) $ javaIteration (loop) $ do
             Control.Monad.void (InputRobotFactory.loadLibrary (javaCast (jio (Iterator.next iterator)) :: InputRobotInterface.InputRobotInterface))
         pure ()
+
+-- The Java overloads of loadLibraries by their parameter count
+class JArity_InputRobotFactory_loadLibraries f_ where
+    loadLibraries :: f_
 
 
 -- throws Exception
@@ -207,7 +227,7 @@ loadLibrary inputRobotInterface = do
         logUtil <- (LogUtil.getInstance)
         when (jio (InterfaceUtil.isImplemented (JavaClass "SecuredNativeLibraryInterface") inputRobotInterface)) $ do
             Control.Monad.void (LogUtil.putF logUtil ("Loading Library: " ++ (jio (InputRobotInterface.getName inputRobotInterface))) "InputRobotFactory" "loadLibraries")
-            let securedNativeLibraryInterface = (javaCast inputRobotInterface :: SecuredNativeLibraryInterface.SecuredNativeLibraryInterface)
+            securedNativeLibraryInterface <- jpure ((javaCast inputRobotInterface :: SecuredNativeLibraryInterface.SecuredNativeLibraryInterface))
             Control.Monad.void (SecuredNativeLibraryInterface.load securedNativeLibraryInterface)
         pure ()
 
@@ -222,41 +242,49 @@ unloadLibraries_super object_ = (unloadLibraries_impl (javaCast object_ :: Input
 unloadLibraries_impl :: InputRobotFactory -> IO (())
 unloadLibraries_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Unloading Libraries" this "unloadLibraries")
-        set <- (ABHashtable.keySet ((jio (InputRobotFactory.get this))))
-        inputRobotInterface <- newIORef (javaNull)
+        set <- (ABHashtable.keySet ((jio (InputRobotFactory.get_j0 this))))
+        inputRobotInterface <- newIORef =<< jpure (javaNull)
         inputRobotArray <- (Set.toArray set)
-        let size = (jlength inputRobotArray)
+        size <- jpure ((jlength inputRobotArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: InputRobotInterface.InputRobotInterface) (InputRobotFactory.get_1 this (javaCast (jindex inputRobotArray (index)) :: String)))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: InputRobotInterface.InputRobotInterface) (InputRobotFactory.get_j1 this (javaCast (jindex inputRobotArray (index)) :: String)))
             jset inputRobotInterface (assignedValue)
             when (jio (InterfaceUtil.isImplemented (JavaClass "SecuredNativeLibraryInterface") (jget inputRobotInterface))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Unloading Library: " ++ (jio (InputRobotInterface.getName ((jget inputRobotInterface))))) this "unloadLibraries")
-                let securedNativeLibraryInterface = (javaCast (jget inputRobotInterface) :: SecuredNativeLibraryInterface.SecuredNativeLibraryInterface)
+                securedNativeLibraryInterface <- jpure ((javaCast (jget inputRobotInterface) :: SecuredNativeLibraryInterface.SecuredNativeLibraryInterface))
                 Control.Monad.void (SecuredNativeLibraryInterface.unload securedNativeLibraryInterface)
         pure ()
 
 
 -- throws Exception
-get :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
-get object_ = jmethod object_ "get" (\() -> (get_impl (javaCast object_ :: InputRobotFactory))) ()
+get_j0 :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
+get_j0 object_ = jmethod object_ "get" (\() -> (get_j0_impl (javaCast object_ :: InputRobotFactory))) ()
 
-get_super :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
-get_super object_ = (get_impl (javaCast object_ :: InputRobotFactory))
+get_j0_super :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
+get_j0_super object_ = (get_j0_impl (javaCast object_ :: InputRobotFactory))
 
-get_impl :: InputRobotFactory -> IO (ABHashtable.ABHashtable)
-get_impl this = do
-        pure ((jget (this).hashtable))
+get_j0_impl :: InputRobotFactory -> IO (ABHashtable.ABHashtable)
+get_j0_impl this = do
+        jpure ((jget (this).hashtable))
 
 
-get_1 :: (JavaObjectClass this_) => this_ -> String -> IO (InputRobotInterface.InputRobotInterface)
-get_1 object_ a1 = jmethod object_ "get_1" (\() -> (get_1_impl (javaCast object_ :: InputRobotFactory))) () a1
+get_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (InputRobotInterface.InputRobotInterface)
+get_j1 object_ a1 = jmethod object_ "get_1" (\() -> (get_j1_impl (javaCast object_ :: InputRobotFactory))) () a1
 
-get_1_super :: (JavaObjectClass this_) => this_ -> String -> IO (InputRobotInterface.InputRobotInterface)
-get_1_super object_ a1 = (get_1_impl (javaCast object_ :: InputRobotFactory)) a1
+get_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (InputRobotInterface.InputRobotInterface)
+get_j1_super object_ a1 = (get_j1_impl (javaCast object_ :: InputRobotFactory)) a1
 
-get_1_impl :: InputRobotFactory -> String -> IO (InputRobotInterface.InputRobotInterface)
-get_1_impl this name = do
+get_j1_impl :: InputRobotFactory -> String -> IO (InputRobotInterface.InputRobotInterface)
+get_j1_impl this name = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Getting Robot: " ++ name) this "getRobots")
-        pure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) name)) :: InputRobotInterface.InputRobotInterface))
+        jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) name)) :: InputRobotInterface.InputRobotInterface))
+
+-- The Java overloads of get by their parameter count
+class JArity_InputRobotFactory_get f_ where
+    get :: f_
+instance (JavaObjectClass this_, r_ ~ (ABHashtable.ABHashtable)) => JArity_InputRobotFactory_get (this_ -> IO r_) where
+    get = get_j0
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (InputRobotInterface.InputRobotInterface)) => JArity_InputRobotFactory_get (this_ -> a1 -> IO r_) where
+    get = get_j1
 
 

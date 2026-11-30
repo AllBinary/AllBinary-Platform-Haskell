@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StreamUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified OutputStream -- java.io.OutputStream
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data StreamUtil = StreamUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -55,6 +59,10 @@ instance Eq StreamUtil where
 instance JavaObjectClass StreamUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.StreamUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StreamUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: StreamUtil
 {-# NOINLINE instance_ #-}
@@ -85,7 +93,7 @@ initFields_ this = do
 
 getInstance :: IO (StreamUtil)
 getInstance = do
-        pure (StreamUtil.instance_)
+        jpure (StreamUtil.instance_)
 
 new_ :: IO StreamUtil
 new_ = do
@@ -109,8 +117,8 @@ get_super object_ a1 a2 a3 = (get_impl (javaCast object_ :: StreamUtil)) a1 a2 a
 
 get_impl :: StreamUtil -> InputStream.InputStream -> OutputStream.OutputStream -> JavaArray (Int8) -> IO (OutputStream.OutputStream)
 get_impl this inputStream outputStream buffer = do
-        len <- newIORef (0 :: Int)
-        fix $ \loop -> when True $ javaIteration (loop) $ do
+        len <- newIORef =<< jpure (0 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when True $ javaIteration (loop) $ do
             assignedValue <- (InputStream.read inputStream buffer 0 (jlength buffer))
             jset len (assignedValue)
             if ((jget len) /= (Prelude.negate 1)) then do
@@ -118,7 +126,7 @@ get_impl this inputStream outputStream buffer = do
             else do
                 throwIO JavaBreak
             Control.Monad.void (OutputStream.write outputStream buffer 0 (jget len))
-        pure (outputStream)
+        jpure (outputStream)
 
 
 -- throws Exception
@@ -130,14 +138,15 @@ getByteArray_super object_ a1 a2 a3 = (getByteArray_impl (javaCast object_ :: St
 
 getByteArray_impl :: StreamUtil -> InputStream.InputStream -> ByteArrayOutputStream.ByteArrayOutputStream -> JavaArray (Int8) -> IO (JavaArray (Int8))
 getByteArray_impl this inputStream outputStream2 byteArray = do
-        let outputStream = outputStream2
-        flip finally (do
+    javaCatchReturn $ do
+        outputStream <- jpure (outputStream2)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close this (javaCast outputStream))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (StreamUtil.get this inputStream (javaCast outputStream) byteArray)
-            (ByteArrayOutputStream.toByteArray outputStream)
+            javaReturn =<< (ByteArrayOutputStream.toByteArray outputStream)
 
 
 close :: (JavaObjectClass this_) => this_ -> Closeable.Closeable -> IO (Bool)
@@ -148,13 +157,14 @@ close_super object_ a1 = (close_impl (javaCast object_ :: StreamUtil)) a1
 
 close_impl :: StreamUtil -> Closeable.Closeable -> IO (Bool)
 close_impl this closeable = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cLOSE) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             when (closeable /= javaNull) $ do
                 Control.Monad.void (Closeable.close closeable)
-            pure (True)
+            javaReturn (True :: Bool)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageColorRangeResults where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ColorRangeInterface -- same package or java.lang
 import qualified ColorRange -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ImageColorRangeResults = ImageColorRangeResults
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq ImageColorRangeResults where
 instance JavaObjectClass ImageColorRangeResults where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.analysis.ImageColorRangeResults"
+
+instance (a ~ (ColorRangeInterface.ColorRangeInterface)) => JavaFieldOf.JFieldOf "colorRangeInterface" ImageColorRangeResults a where
+    jfieldOf object = object.colorRangeInterface
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "matchingPixelsChecked" ImageColorRangeResults a where
+    jfieldOf object = object.matchingPixelsChecked
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalPixelsChecked" ImageColorRangeResults a where
+    jfieldOf object = object.totalPixelsChecked
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,9 +95,6 @@ newRecord_ = do
 
 initFields_ :: ImageColorRangeResults -> IO ()
 initFields_ this = do
-    jset this.colorRangeInterface (javaNull)
-    jset this.matchingPixelsChecked (0)
-    jset this.totalPixelsChecked (0)
     pure ()
 
 new_ :: IO ImageColorRangeResults
@@ -107,7 +118,7 @@ getColorRangeInterface_super object_ = (getColorRangeInterface_impl (javaCast ob
 
 getColorRangeInterface_impl :: ImageColorRangeResults -> IO (ColorRangeInterface.ColorRangeInterface)
 getColorRangeInterface_impl this = do
-        pure ((jget (this).colorRangeInterface))
+        jpure ((jget (this).colorRangeInterface))
 
 
 setColorRangeInterface :: (JavaObjectClass this_) => this_ -> ColorRangeInterface.ColorRangeInterface -> IO (())
@@ -130,7 +141,7 @@ getMatchingPixelsChecked_super object_ = (getMatchingPixelsChecked_impl (javaCas
 
 getMatchingPixelsChecked_impl :: ImageColorRangeResults -> IO (Int64)
 getMatchingPixelsChecked_impl this = do
-        pure ((jget (this).matchingPixelsChecked))
+        jpure ((jget (this).matchingPixelsChecked))
 
 
 setMatchingPixelsChecked :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -165,7 +176,7 @@ getTotalPixelsChecked_super object_ = (getTotalPixelsChecked_impl (javaCast obje
 
 getTotalPixelsChecked_impl :: ImageColorRangeResults -> IO (Int64)
 getTotalPixelsChecked_impl this = do
-        pure ((jget (this).totalPixelsChecked))
+        jpure ((jget (this).totalPixelsChecked))
 
 
 addTotalPixelsChecked :: (JavaObjectClass this_) => this_ -> IO (())
@@ -200,6 +211,6 @@ getPercent_super object_ = (getPercent_impl (javaCast object_ :: ImageColorRange
 
 getPercent_impl :: ImageColorRangeResults -> IO (Float)
 getPercent_impl this = do
-        pure ((((Prelude.fromIntegral (jio (ImageColorRangeResults.getMatchingPixelsChecked this))) / (Prelude.fromIntegral (jio (ImageColorRangeResults.getTotalPixelsChecked this))))))
+        jpure ((((Prelude.fromIntegral (jio (ImageColorRangeResults.getMatchingPixelsChecked this))) / (Prelude.fromIntegral (jio (ImageColorRangeResults.getTotalPixelsChecked this))))))
 
 

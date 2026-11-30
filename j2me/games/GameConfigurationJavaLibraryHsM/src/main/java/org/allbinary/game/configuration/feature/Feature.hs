@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Feature where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified ChangedGameFeatureListener -- org.allbinary.game.configuration.
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data Feature = Feature
     { header_ :: JavaHeader
     , name :: IORef (String)
@@ -53,6 +57,10 @@ instance Eq Feature where
 instance JavaObjectClass Feature where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.Feature"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" Feature a where
+    jfieldOf object = object.name
 
 hashtable :: IORef (ABHashtable.ABHashtable)
 {-# NOINLINE hashtable #-}
@@ -70,7 +78,6 @@ newRecord_ = do
 
 initFields_ :: Feature -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
     pure ()
 
 new_1 :: String -> IO Feature
@@ -90,7 +97,7 @@ init_1 this name = do
 
 getInstance :: String -> IO (Feature)
 getInstance name = do
-        pure ((javaCast (jio (ABHashtable.get ((jget Feature.hashtable)) name)) :: Feature))
+        jpure ((javaCast (jio (ABHashtable.get ((jget Feature.hashtable)) name)) :: Feature))
 
 
 add :: String -> Feature -> IO (())
@@ -118,6 +125,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: Feature))
 
 getName_impl :: Feature -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RequestParams where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data RequestParams = RequestParams
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -67,6 +71,22 @@ instance Eq RequestParams where
 instance JavaObjectClass RequestParams where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.RequestParams"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RequestParams a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" RequestParams a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Map.Map)) => JavaFieldOf.JFieldOf "map" RequestParams a where
+    jfieldOf object = object.map
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY" RequestParams a where
+    jfieldOf object = object.kEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vALUE" RequestParams a where
+    jfieldOf object = object.vALUE
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,7 +114,6 @@ initFields_ :: RequestParams -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.map (javaNull)
     jset this.kEY ("Key: ")
     jset this.vALUE (" Value: ")
     pure ()
@@ -174,7 +193,7 @@ getMap_super object_ = (getMap_impl (javaCast object_ :: RequestParams))
 
 getMap_impl :: RequestParams -> IO (Map.Map)
 getMap_impl this = do
-        pure ((jget (this).map))
+        jpure ((jget (this).map))
 
 
 toXmlNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -185,26 +204,27 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: RequestParams)
 
 toXmlNode_impl :: RequestParams -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "toXmlNode(document)" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Node.Node))
             ) $ do
             node <- (Document.createElement document (RequestData.rEQUEST))
             stringBuffer <- (StringMaker.new_)
             keys <- (Map.keySet ((jget (this).map)))
             keyArray <- (Set.toArray keys)
-            let size = (jlength keyArray)
+            size <- jpure ((jlength keyArray))
             forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-                let key = (javaCast (jindex keyArray (i)) :: String)
-                let values = (javaCast (jio (Map.get ((jget (this).map)) key)) :: JavaArray (String))
+                key <- jpure ((javaCast (jindex keyArray (i)) :: String))
+                values <- jpure ((javaCast (jio (Map.get ((jget (this).map)) key)) :: JavaArray (String)))
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).kEY))
                 Control.Monad.void (StringMaker.append stringBuffer key)
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).vALUE))
                 Control.Monad.void (StringMaker.append stringBuffer (jindex values (0)))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "toXmlNode(document)")
-                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes document (RequestData.pARAMETER) (jio (jnewString key)) (jio (jnewString (jindex values (0)))))))
-            pure (node)
+                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j4 document (RequestData.pARAMETER) (jio (jnewString key)) (jio (jnewString (jindex values (0)))))))
+            javaReturn (node)
 
 
 -- throws Exception
@@ -219,11 +239,11 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         keys <- (Map.keySet ((jget (this).map)))
         keyArray <- (Set.toArray keys)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         stringBuffer <- (StringMaker.new_)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let key = (javaCast (jindex keyArray (i)) :: String)
-            let values = (javaCast (jio (Map.get ((jget (this).map)) key)) :: JavaArray (String))
+            key <- jpure ((javaCast (jindex keyArray (i)) :: String))
+            values <- jpure ((javaCast (jio (Map.get ((jget (this).map)) key)) :: JavaArray (String)))
             Control.Monad.void (HashMap.put hashMap (jio (jnewString key)) (jio (jnewString (jindex values (0)))))
         Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
         Control.Monad.void (StringMaker.append stringBuffer "RequestParams: ")
@@ -231,6 +251,6 @@ toHashMap_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer "\ntoHashMap: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (HashMap.toString hashMap)))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 

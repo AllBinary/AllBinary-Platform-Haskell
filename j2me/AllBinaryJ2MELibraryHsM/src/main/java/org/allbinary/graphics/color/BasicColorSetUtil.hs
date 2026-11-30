@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicColorSetUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicColor -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 
+default (Int, Int64, Double)
+
 data BasicColorSetUtil = BasicColorSetUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq BasicColorSetUtil where
 instance JavaObjectClass BasicColorSetUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.BasicColorSetUtil"
 
 instance_ :: BasicColorSetUtil
 {-# NOINLINE instance_ #-}
@@ -77,7 +82,7 @@ initFields_ this = do
 
 getInstance :: IO (BasicColorSetUtil)
 getInstance = do
-        pure (BasicColorSetUtil.instance_)
+        jpure (BasicColorSetUtil.instance_)
 
 new_ :: IO BasicColorSetUtil
 new_ = do

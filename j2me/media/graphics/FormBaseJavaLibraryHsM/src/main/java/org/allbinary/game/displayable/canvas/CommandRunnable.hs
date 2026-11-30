@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CommandRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,15 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommandFormInputProcessor -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified MyCanvas -- org.allbinary.graphics.displayable.MyCanvas
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Runnable
+
+default (Int, Int64, Double)
 
 -- implements Runnable
 data CommandRunnable = CommandRunnable
@@ -60,6 +65,19 @@ instance Eq CommandRunnable where
 instance JavaObjectClass CommandRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.CommandRunnable"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CommandRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CommandRunnable a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommandFormInputProcessor.CommandFormInputProcessor)) => JavaFieldOf.JFieldOf "commandFormInputProcessor" CommandRunnable a where
+    jfieldOf object = object.commandFormInputProcessor
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "command" CommandRunnable a where
+    jfieldOf object = object.command
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,8 +102,6 @@ initFields_ :: CommandRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.commandFormInputProcessor (javaNull)
-    jset this.command (javaNull)
     pure ()
 
 new_2 :: CommandFormInputProcessor.CommandFormInputProcessor -> Command.Command -> IO CommandRunnable
@@ -110,7 +126,7 @@ run_super object_ = (run_impl (javaCast object_ :: CommandRunnable))
 
 run_impl :: CommandRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART_RUNNABLE) this (jget ((jget (this).commonStrings)).rUN))

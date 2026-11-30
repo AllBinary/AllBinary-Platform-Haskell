@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module WaypointPathRunnableBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified LayerDistanceUtil -- org.allbinary.math.LayerDistanceUtil
 import qualified PriorityRunnable -- org.allbinary.thread.PriorityRunnable
 import qualified RunnableInterface -- org.allbinary.thread.RunnableInterface
+
+default (Int, Int64, Double)
 
 -- implements RunnableInterface
 -- implements PriorityRunnable
@@ -62,6 +66,22 @@ instance Eq WaypointPathRunnableBase where
 instance JavaObjectClass WaypointPathRunnableBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.WaypointPathRunnableBase"
+
+instance (a ~ (LayerDistanceUtil.LayerDistanceUtil)) => JavaFieldOf.JFieldOf "layerDistanceUtil" WaypointPathRunnableBase a where
+    jfieldOf object = object.layerDistanceUtil
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "pathFindingLayer" WaypointPathRunnableBase a where
+    jfieldOf object = object.pathFindingLayer
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "targetPathFindingLayer" WaypointPathRunnableBase a where
+    jfieldOf object = object.targetPathFindingLayer
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "priorityP" WaypointPathRunnableBase a where
+    jfieldOf object = object.priorityP
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "runningP" WaypointPathRunnableBase a where
+    jfieldOf object = object.runningP
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -100,7 +120,6 @@ initFields_ this = do
     jset this.pathFindingLayer ((javaCast NullPathFindingLayer.nULL_PATH_FINDING_LAYER :: PathFindingLayerInterface.PathFindingLayerInterface))
     jset this.targetPathFindingLayer ((javaCast NullPathFindingLayer.nULL_PATH_FINDING_LAYER :: PathFindingLayerInterface.PathFindingLayerInterface))
     jset this.priorityP ((2147483647 :: Int))
-    jset this.runningP (False)
     pure ()
 
 new_ :: IO WaypointPathRunnableBase
@@ -122,7 +141,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: WaypointPathRunna
 
 isRunning_impl :: WaypointPathRunnableBase -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).runningP))
+        jpure ((jget (this).runningP))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -170,11 +189,11 @@ setPriority_super object_ = (setPriority_impl (javaCast object_ :: WaypointPathR
 
 setPriority_impl :: WaypointPathRunnableBase -> IO (())
 setPriority_impl this = do
-        let pathFindingLayer = (javaCast (jget (this).pathFindingLayer) :: AllBinaryLayer.AllBinaryLayer)
-        let targetLayer = (javaCast (jget (this).targetPathFindingLayer) :: AllBinaryLayer.AllBinaryLayer)
+        pathFindingLayer <- jpure ((javaCast (jget (this).pathFindingLayer) :: AllBinaryLayer.AllBinaryLayer))
+        targetLayer <- jpure ((javaCast (jget (this).targetPathFindingLayer) :: AllBinaryLayer.AllBinaryLayer))
         when (targetLayer /= javaNull) $ do
             distance <- (LayerDistanceUtil.getDistance ((jget (this).layerDistanceUtil)) targetLayer pathFindingLayer)
-            let distanceCategory = (distance `quot` 70)
+            distanceCategory <- jpure ((distance `quot` 70))
             jset (this).priorityP (distanceCategory)
         pure ()
 
@@ -187,7 +206,7 @@ getTargetLayer_super object_ = (getTargetLayer_impl (javaCast object_ :: Waypoin
 
 getTargetLayer_impl :: WaypointPathRunnableBase -> IO (PathFindingLayerInterface.PathFindingLayerInterface)
 getTargetLayer_impl this = do
-        pure ((jget (this).targetPathFindingLayer))
+        jpure ((jget (this).targetPathFindingLayer))
 
 
 setUnitLayer :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())
@@ -210,7 +229,7 @@ getPriority_super object_ = (getPriority_impl (javaCast object_ :: WaypointPathR
 
 getPriority_impl :: WaypointPathRunnableBase -> IO (Int)
 getPriority_impl this = do
-        pure ((jget (this).priorityP))
+        jpure ((jget (this).priorityP))
 
 
 isDone :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -221,7 +240,7 @@ isDone_super object_ = (isDone_impl (javaCast object_ :: WaypointPathRunnableBas
 
 isDone_impl :: WaypointPathRunnableBase -> IO (Bool)
 isDone_impl this = do
-        pure (True)
+        jpure (True)
 
 
 run :: (JavaObjectClass this_) => this_ -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.platform
 module BasicPlatormGeographicMapCellTypeFactory (module BasicPlatormGeographicMapCellTypeFactory, module GeographicMapCellTypeFactory) where
 
-import GeographicMapCellTypeFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getStartType, getStartType_super, getStartType_impl, getEndType, getEndType_super, getEndType_impl, getEmptyType, getEmptyType_super, getEmptyType_impl, isPath, isPath_super, isPath_impl, enumerationUtil, bLOCK_CELL_TYPE, jUMP_THRU_CELL_TYPE, lADDER_CELL_TYPE, maxTileId)
+import GeographicMapCellTypeFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getStartType, getStartType_super, getStartType_impl, getEndType, getEndType_super, getEndType_impl, getEmptyType, getEmptyType_super, getEmptyType_impl, isPath, isPath_super, isPath_impl, enumerationUtil, bLOCK_CELL_TYPE, jUMP_THRU_CELL_TYPE, lADDER_CELL_TYPE, maxTileId)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified EnumerationUtil -- org.allbinary.util.EnumerationUtil
 
+default (Int, Int64, Double)
+
 data BasicPlatormGeographicMapCellTypeFactory = BasicPlatormGeographicMapCellTypeFactory
     { header_ :: JavaHeader
     , base :: GeographicMapCellTypeFactory.GeographicMapCellTypeFactory
@@ -65,6 +69,25 @@ instance Eq BasicPlatormGeographicMapCellTypeFactory where
 instance JavaObjectClass BasicPlatormGeographicMapCellTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.platform.BasicPlatormGeographicMapCellTypeFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory) a => JavaFieldOf.JFieldOf n BasicPlatormGeographicMapCellTypeFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" BasicPlatormGeographicMapCellTypeFactory a where
+    jfieldOf object = object.enumerationUtil
+
+instance (a ~ (BasicPlatormGeographicMapCellType.BasicPlatormGeographicMapCellType)) => JavaFieldOf.JFieldOf "bLOCK_CELL_TYPE" BasicPlatormGeographicMapCellTypeFactory a where
+    jfieldOf object = object.bLOCK_CELL_TYPE
+
+instance (a ~ (BasicPlatormGeographicMapCellType.BasicPlatormGeographicMapCellType)) => JavaFieldOf.JFieldOf "jUMP_THRU_CELL_TYPE" BasicPlatormGeographicMapCellTypeFactory a where
+    jfieldOf object = object.jUMP_THRU_CELL_TYPE
+
+instance (a ~ (BasicPlatormGeographicMapCellType.BasicPlatormGeographicMapCellType)) => JavaFieldOf.JFieldOf "lADDER_CELL_TYPE" BasicPlatormGeographicMapCellTypeFactory a where
+    jfieldOf object = object.lADDER_CELL_TYPE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxTileId" BasicPlatormGeographicMapCellTypeFactory a where
+    jfieldOf object = object.maxTileId
 
 newRecord_ :: IO BasicPlatormGeographicMapCellTypeFactory
 newRecord_ = do
@@ -86,10 +109,6 @@ newRecord_ = do
 initFields_ :: BasicPlatormGeographicMapCellTypeFactory -> IO ()
 initFields_ this = do
     jset this.enumerationUtil =<< (EnumerationUtil.getInstance)
-    jset this.bLOCK_CELL_TYPE (javaNull)
-    jset this.jUMP_THRU_CELL_TYPE (javaNull)
-    jset this.lADDER_CELL_TYPE (javaNull)
-    jset this.maxTileId (0)
     pure ()
 
 new_2 :: ABHashtable.ABHashtable -> Int -> IO BasicPlatormGeographicMapCellTypeFactory
@@ -103,22 +122,22 @@ init_2 this tileTypeToTileIdsMap maxTileId = do
         GeographicMapCellTypeFactory.init_ this.base
         initFields_ this
         commonStrings <- (CommonStrings.getInstance)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget (commonStrings).sTART) this (jget (commonStrings).iNIT))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget (commonStrings).sTART) this (jget (commonStrings).iNIT))
         jset (this).maxTileId (maxTileId)
         Control.Monad.void (GeographicMapCellType.new_2 0 0)
         bLOCK_CELL_TYPE <- newIORef =<< (BasicPlatormGeographicMapCellType.createType 1)
-        jUMP_THRU_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        lADDER_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        let pLATFORM = "Platform"
-        let jUMP_TRHU = "JumpThru"
-        let lADDER = "Ladder"
+        jUMP_THRU_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        lADDER_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        pLATFORM <- jpure ("Platform")
+        jUMP_TRHU <- jpure ("JumpThru")
+        lADDER <- jpure ("Ladder")
         enumeration <- (ABHashtable.keys tileTypeToTileIdsMap)
-        idsWithTypeList <- newIORef (javaNull)
-        key <- newIORef ("")
-        basicPlatormGeographicMapCellType <- newIORef (javaNull)
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        idsWithTypeList <- newIORef =<< jpure (javaNull)
+        key <- newIORef =<< jpure ("")
+        basicPlatormGeographicMapCellType <- newIORef =<< jpure (javaNull)
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
             jset key ((javaCast (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)) :: String))
-            Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget key) this (jget (commonStrings).iNIT))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget key) this (jget (commonStrings).iNIT))
             jset idsWithTypeList ((javaCast (jio (ABHashtable.get tileTypeToTileIdsMap (jget key))) :: BasicArrayList.BasicArrayList))
             assignedValue <- (BasicPlatormGeographicMapCellType.new_1 (jget idsWithTypeList))
             jset basicPlatormGeographicMapCellType (assignedValue)
@@ -144,7 +163,7 @@ getStartType_super object_ = (getStartType_impl (javaCast object_ :: BasicPlator
 
 getStartType_impl :: BasicPlatormGeographicMapCellTypeFactory -> IO (Int)
 getStartType_impl this = do
-        pure (((jget (this).maxTileId) - 1))
+        jpure (((jget (this).maxTileId) - 1))
 
 
 getEndType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -155,7 +174,7 @@ getEndType_super object_ = (getEndType_impl (javaCast object_ :: BasicPlatormGeo
 
 getEndType_impl :: BasicPlatormGeographicMapCellTypeFactory -> IO (Int)
 getEndType_impl this = do
-        pure (((jget (this).maxTileId) - 2))
+        jpure (((jget (this).maxTileId) - 2))
 
 
 getEmptyType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -166,7 +185,7 @@ getEmptyType_super object_ = (getEmptyType_impl (javaCast object_ :: BasicPlator
 
 getEmptyType_impl :: BasicPlatormGeographicMapCellTypeFactory -> IO (Int)
 getEmptyType_impl this = do
-        pure (0)
+        jpure (0)
 
 
 isPath :: (JavaObjectClass this_) => this_ -> GeographicMapCellType.GeographicMapCellType -> IO (Bool)
@@ -179,7 +198,7 @@ isPath_impl :: BasicPlatormGeographicMapCellTypeFactory -> GeographicMapCellType
 isPath_impl this cellType = do
     javaCatchReturn $ do
         when ((jio (GeographicMapCellType.getType cellType)) == 0) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

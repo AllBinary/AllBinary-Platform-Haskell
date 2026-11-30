@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module PaymentHelper (module PaymentHelper, module Table) where
 
-import Table hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getFormData, getFormData_super, getFormData_impl, insert, insert_super, insert_impl, select, select_super, select_impl, delete, delete_super, delete_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, update, update_super, update_impl, logUtil, weblisketSession, request, value, portion)
+import Table hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getFormData, getFormData_super, getFormData_impl, insert, insert_super, insert_impl, select, select_super, select_impl, delete, delete_super, delete_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, update, update_super, update_impl, logUtil, weblisketSession, request, value, portion)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified PageContext -- javax.servlet.jsp.PageContext
@@ -45,7 +49,11 @@ import qualified WeblisketSession -- org.allbinary.logic.communication.http.requ
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbSqlTableUtil -- org.allbinary.logic.communication.sql.AbSqlTableUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified Table
+
+default (Int, Int64, Double)
 
 data PaymentHelper = PaymentHelper
     { header_ :: JavaHeader
@@ -69,6 +77,25 @@ instance Eq PaymentHelper where
 instance JavaObjectClass PaymentHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.PaymentHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Table.Table) a => JavaFieldOf.JFieldOf n PaymentHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" PaymentHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" PaymentHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "value" PaymentHelper a where
+    jfieldOf object = object.value
+
+instance (a ~ (Portion.Portion)) => JavaFieldOf.JFieldOf "portion" PaymentHelper a where
+    jfieldOf object = object.portion
 
 newRecord_ :: IO PaymentHelper
 newRecord_ = do
@@ -95,10 +122,6 @@ newRecord_ = do
 initFields_ :: PaymentHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.weblisketSession (javaNull)
-    jset this.request (javaNull)
-    jset this.value ("")
-    jset this.portion (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO PaymentHelper
@@ -141,20 +164,21 @@ insert_super object_ = (insert_impl (javaCast object_ :: PaymentHelper))
 
 insert_impl :: PaymentHelper -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to add Payment"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "addPayment()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to add Payment")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "addPayment()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Added Payment"
+            success <- jpure ("Successfully Added Payment")
             paymentEntity <- (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance))))
             paymentInterface <- (PaymentFactory.getInstance (javaCast (jget (this).request)))
             Control.Monad.void (PaymentEntity.add paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))) paymentInterface)
             Control.Monad.void (PaymentEntity.setDefault paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))) (jio (jparseInt (jio (PaymentEntity.getLastId paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "addPayment()")
-            pure (success)
+            javaReturn (success)
 
 
 select :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -165,18 +189,19 @@ select_super object_ = (select_impl (javaCast object_ :: PaymentHelper))
 
 select_impl :: PaymentHelper -> IO (String)
 select_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to select Payment"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "selectPayment()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to select Payment")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "selectPayment()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Selected Payment"
+            success <- jpure ("Successfully Selected Payment")
             paymentEntity <- (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance))))
             Control.Monad.void (PaymentEntity.setDefault paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))) (jio (jparseInt (jget (this).value))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "selectPayment()")
-            pure (success)
+            javaReturn (success)
 
 
 delete :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -187,21 +212,22 @@ delete_super object_ = (delete_impl (javaCast object_ :: PaymentHelper))
 
 delete_impl :: PaymentHelper -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to remove Payment"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "removePayment()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to remove Payment")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "removePayment()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Successfully Removed Payment"
+            success <- jpure ("Successfully Removed Payment")
             paymentEntity <- (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance))))
             Control.Monad.void (PaymentEntity.remove paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))) (jio (jparseInt (jget (this).value))))
             paymentInterface <- (PaymentEntity.getDefault paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))))
             when (paymentInterface == javaNull) $ do
                 Control.Monad.void (PaymentEntity.setDefault paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))) (jio (jparseInt (jio (PaymentEntity.getLastId paymentEntity (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "removePayment()")
-            pure (success)
+            javaReturn (success)
 
 
 drop :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -212,17 +238,18 @@ drop_super object_ = (drop_impl (javaCast object_ :: PaymentHelper))
 
 drop_impl :: PaymentHelper -> IO (String)
 drop_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to drop Admin table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).dROP) e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to drop Admin table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).dROP) e)
+            javaReturn (error)
             ) $ do
             paymentEntity <- (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance))))
             success <- (PaymentEntity.dropTable paymentEntity)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this (jget ((jget (this).base.commonStrings)).dROP))
-            pure (success)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).dROP))
+            javaReturn (success)
 
 
 create :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -233,17 +260,18 @@ create_super object_ = (create_impl (javaCast object_ :: PaymentHelper))
 
 create_impl :: PaymentHelper -> IO (String)
 create_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to create user table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "create()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to create user table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "create()" e)
+            javaReturn (error)
             ) $ do
             paymentEntity <- (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance))))
             success <- (PaymentEntity.createTable paymentEntity)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "create()")
-            pure (success)
+            javaReturn (success)
 
 
 restore :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -254,17 +282,18 @@ restore_super object_ = (restore_impl (javaCast object_ :: PaymentHelper))
 
 restore_impl :: PaymentHelper -> IO (String)
 restore_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to restore backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "restore()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to restore backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "restore()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Restore Successful"
+            success <- jpure ("Restore Successful")
             result <- (AbSqlTableUtil.restoreTable ((jio (AbSqlTableUtil.getInstance))) (javaCast (jio (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance)))))) (jget this.portion))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "restore()")
-            pure (result)
+            javaReturn (result)
 
 
 backup :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -275,17 +304,18 @@ backup_super object_ = (backup_impl (javaCast object_ :: PaymentHelper))
 
 backup_impl :: PaymentHelper -> IO (String)
 backup_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to make backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "backup()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to make backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "backup()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Backup Successful"
+            success <- jpure ("Backup Successful")
             result <- (AbSqlTableUtil.backupTable ((jio (AbSqlTableUtil.getInstance))) (javaCast (jio (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance)))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "backup()")
-            pure (result)
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -297,6 +327,6 @@ update_super object_ = (update_impl (javaCast object_ :: PaymentHelper))
 
 update_impl :: PaymentHelper -> IO (String)
 update_impl this = do
-        pure ((jget ((jget this.base.commonStrings)).nOT_IMPLEMENTED))
+        jpure ((jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).nOT_IMPLEMENTED))
 
 

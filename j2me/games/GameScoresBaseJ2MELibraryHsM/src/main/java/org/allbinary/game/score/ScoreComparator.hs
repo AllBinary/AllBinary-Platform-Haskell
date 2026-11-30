@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ScoreComparator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified RecordComparator -- javax.microedition.rms.RecordComparator
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements RecordComparator
 data ScoreComparator = ScoreComparator
     { header_ :: JavaHeader
@@ -58,6 +62,13 @@ instance Eq ScoreComparator where
 instance JavaObjectClass ScoreComparator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.ScoreComparator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ScoreComparator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isHighestBest" ScoreComparator a where
+    jfieldOf object = object.isHighestBest
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,7 +93,6 @@ newRecord_ = do
 initFields_ :: ScoreComparator -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.isHighestBest (False)
     pure ()
 
 new_1 :: Bool -> IO ScoreComparator
@@ -106,7 +116,7 @@ getBestScore_super object_ = (getBestScore_impl (javaCast object_ :: ScoreCompar
 
 getBestScore_impl :: ScoreComparator -> IO (Int64)
 getBestScore_impl this = do
-        pure ((if (jget (this).isHighestBest) then (Prelude.maxBound :: Int64) else 0))
+        jpure ((if (jget (this).isHighestBest) then (Prelude.maxBound :: Int64) else 0))
 
 
 compare :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> JavaArray (Int8) -> IO (Int)
@@ -122,9 +132,9 @@ compare_impl this recordOne recordTwo = do
         inputStreamOne <- (DataInputStream.new_1 byteArrayInputStreamOne)
         byteArrayInputStreamTwo <- (ByteArrayInputStream.new_1 recordTwo)
         inputStreamTwo <- (DataInputStream.new_1 byteArrayInputStreamTwo)
-        scoreOne <- newIORef (0 :: Int64)
-        scoreTwo <- newIORef (0 :: Int64)
-        handle (\(e :: JavaException) -> do
+        scoreOne <- newIORef =<< jpure (0 :: Int64)
+        scoreTwo <- newIORef =<< jpure (0 :: Int64)
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "compare" e)
             ) $ do
@@ -150,11 +160,11 @@ getHighTooLow_impl :: ScoreComparator -> Int64 -> Int64 -> IO (Int)
 getHighTooLow_impl this scoreOne scoreTwo = do
     javaCatchReturn $ do
         if (scoreOne > scoreTwo) then do
-            javaReturn (RecordComparator.pRECEDES)
+            javaReturn (RecordComparator.pRECEDES :: Int)
         else if (scoreOne < scoreTwo) then do
-            javaReturn (RecordComparator.fOLLOWS)
+            javaReturn (RecordComparator.fOLLOWS :: Int)
         else do
-            javaReturn (RecordComparator.eQUIVALENT)
+            javaReturn (RecordComparator.eQUIVALENT :: Int)
 
 
 getLowTooHigh :: (JavaObjectClass this_) => this_ -> Int64 -> Int64 -> IO (Int)
@@ -167,10 +177,10 @@ getLowTooHigh_impl :: ScoreComparator -> Int64 -> Int64 -> IO (Int)
 getLowTooHigh_impl this scoreOne scoreTwo = do
     javaCatchReturn $ do
         if (scoreOne < scoreTwo) then do
-            javaReturn (RecordComparator.pRECEDES)
+            javaReturn (RecordComparator.pRECEDES :: Int)
         else if (scoreOne > scoreTwo) then do
-            javaReturn (RecordComparator.fOLLOWS)
+            javaReturn (RecordComparator.fOLLOWS :: Int)
         else do
-            javaReturn (RecordComparator.eQUIVALENT)
+            javaReturn (RecordComparator.eQUIVALENT :: Int)
 
 

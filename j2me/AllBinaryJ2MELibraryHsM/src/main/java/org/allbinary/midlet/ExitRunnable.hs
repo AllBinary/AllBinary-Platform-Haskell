@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ExitRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Processor -- org.allbinary.canvas.Processor
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Runnable
+
+default (Int, Int64, Double)
 
 -- implements Runnable
 data ExitRunnable = ExitRunnable
@@ -60,6 +64,22 @@ instance Eq ExitRunnable where
 instance JavaObjectClass ExitRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.midlet.ExitRunnable"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ExitRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ExitRunnable a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AllBinaryMidlet.AllBinaryMidlet)) => JavaFieldOf.JFieldOf "midlet" ExitRunnable a where
+    jfieldOf object = object.midlet
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "processor" ExitRunnable a where
+    jfieldOf object = object.processor
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isProgress" ExitRunnable a where
+    jfieldOf object = object.isProgress
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,9 +105,6 @@ initFields_ :: ExitRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.midlet (javaNull)
-    jset this.processor (javaNull)
-    jset this.isProgress (False)
     pure ()
 
 new_3 :: AllBinaryMidlet.AllBinaryMidlet -> Processor.Processor -> Bool -> IO ExitRunnable
@@ -113,9 +130,9 @@ run_super object_ = (run_impl (javaCast object_ :: ExitRunnable))
 
 run_impl :: ExitRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
-            handle (\(e2 :: JavaException) -> do
+            Control.Exception.handle (\(e2 :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
                 ) $ do
                 Control.Monad.void (Processor.process ((jget (this).processor)))

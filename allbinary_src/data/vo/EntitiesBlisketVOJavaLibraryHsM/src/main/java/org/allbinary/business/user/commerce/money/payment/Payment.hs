@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Payment where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,7 +44,10 @@ import qualified SuperCrypt -- org.allbinary.logic.control.crypt.SuperCrypt
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified CreditCardType -- org.allbinary.business.user.commerce.money.payment.types.CreditCardType
 import qualified PaymentInterface
+
+default (Int, Int64, Double)
 
 -- implements PaymentInterface
 -- implements DomNodeInterface
@@ -64,7 +69,7 @@ data Payment = Payment
     , checkType :: IORef (String)
     , driversLicense :: IORef (String)
     , magneticInkCheckReader :: IORef (String)
-    , isDefault :: IORef (Bool)
+    , isDefaultField :: IORef (Bool)
     }
 
 instance JavaNull Payment where
@@ -79,6 +84,58 @@ instance Eq Payment where
 instance JavaObjectClass Payment where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.Payment"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" Payment a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "expiration" Payment a where
+    jfieldOf object = object.expiration
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "encryption" Payment a where
+    jfieldOf object = object.encryption
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "number" Payment a where
+    jfieldOf object = object.number
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" Payment a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "type_" Payment a where
+    jfieldOf object = object.type_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tenderType" Payment a where
+    jfieldOf object = object.tenderType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "transactionType" Payment a where
+    jfieldOf object = object.transactionType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aba" Payment a where
+    jfieldOf object = object.aba
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "account" Payment a where
+    jfieldOf object = object.account
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "accountType" Payment a where
+    jfieldOf object = object.accountType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "authorizationCode" Payment a where
+    jfieldOf object = object.authorizationCode
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "checkNumber" Payment a where
+    jfieldOf object = object.checkNumber
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "checkType" Payment a where
+    jfieldOf object = object.checkType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "driversLicense" Payment a where
+    jfieldOf object = object.driversLicense
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "magneticInkCheckReader" Payment a where
+    jfieldOf object = object.magneticInkCheckReader
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDefaultField" Payment a where
+    jfieldOf object = object.isDefaultField
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -105,8 +162,8 @@ newRecord_ = do
     checkType <- newIORef ""
     driversLicense <- newIORef ""
     magneticInkCheckReader <- newIORef ""
-    isDefault <- newIORef False
-    let this = Payment header_ name expiration encryption number id type_ tenderType transactionType aba account accountType authorizationCode checkNumber checkType driversLicense magneticInkCheckReader isDefault
+    isDefaultField <- newIORef False
+    let this = Payment header_ name expiration encryption number id type_ tenderType transactionType aba account accountType authorizationCode checkNumber checkType driversLicense magneticInkCheckReader isDefaultField
     jregisterLevel header_ this
     PaymentInterface.registerInterface_ header_
     DomNodeInterface.registerInterface_ header_
@@ -153,23 +210,7 @@ newRecord_ = do
 
 initFields_ :: Payment -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.expiration (javaNull)
-    jset this.encryption (javaNull)
-    jset this.number (javaNull)
-    jset this.id (javaNull)
-    jset this.type_ (javaNull)
-    jset this.tenderType (javaNull)
-    jset this.transactionType (javaNull)
-    jset this.aba (javaNull)
-    jset this.account (javaNull)
-    jset this.accountType (javaNull)
-    jset this.authorizationCode (javaNull)
-    jset this.checkNumber (javaNull)
-    jset this.checkType (javaNull)
-    jset this.driversLicense (javaNull)
-    jset this.magneticInkCheckReader (javaNull)
-    jset this.isDefault (False)
+    jset this.isDefaultField (False)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -201,11 +242,11 @@ init_1_overload1 this payment = do
         jset (this).encryption ((javaCast (jio (HashMap.get payment (jget ((jio (EntryData.getInstance))).eNCRYPTION))) :: String))
         jset (this).number ((javaCast (jio (SuperCrypt.decrypt ((jio (SuperCrypt.new_1 (jio (jparseInt (jget (this).encryption)))))) (javaCast (jio (HashMap.get payment (PaymentData.nUMBER))) :: String))) :: String))
         jset (this).id ((javaCast (jio (HashMap.get payment (PaymentData.iD))) :: String))
-        let def = (javaCast (jio (HashMap.get payment (jget ((jio (EntryData.getInstance))).dEFAULT))) :: String)
+        def <- jpure ((javaCast (jio (HashMap.get payment (jget ((jio (EntryData.getInstance))).dEFAULT))) :: String))
         if ((def /= javaNull) && ((Prelude.fromEnum (Prelude.compare def (jget ((jio (EntryData.getInstance))).dEFAULT)) - 1) == 0)) then do
-            jset (this).isDefault (True)
+            jset (this).isDefaultField (True)
         else do
-            jset (this).isDefault (False)
+            jset (this).isDefaultField (False)
         jset (this).tenderType ((javaCast (jio (HashMap.get payment (PaymentData.tENDERTYPE))) :: String))
         jset (this).transactionType ((javaCast (jio (HashMap.get payment (PaymentData.tRANSACTIONTYPE))) :: String))
         jset (this).aba ((javaCast (jio (HashMap.get payment (PaymentData.aBA))) :: String))
@@ -280,7 +321,7 @@ isValid_impl :: Payment -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
         stringUtil <- (StringUtil.getInstance)
-        let aFalse = False
+        aFalse <- jpure (False)
         when (((jget (this).name) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jget (this).name) (jget (stringUtil).eMPTY_STRING)) - 1) == 0)) $ do
             javaReturn (aFalse)
         when (((jget (this).type_) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jget (this).type_) (jget (stringUtil).eMPTY_STRING)) - 1) == 0)) $ do
@@ -289,9 +330,9 @@ isValid_impl this = do
             javaReturn (aFalse)
         when (((jget (this).number) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jget (this).number) (jget (stringUtil).eMPTY_STRING)) - 1) == 0)) $ do
             javaReturn (aFalse)
-        when ((Prelude.length (jget (this).number)) > (jget ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).business)).user)).commerce)).money)).payment)).types)).creditCardType)).mAXLEN)) $ do
+        when ((Prelude.length (jget (this).number)) > CreditCardType.mAXLEN) $ do
             javaReturn (aFalse)
-        pure (True)
+        jpure (True)
 
 
 setTenderType :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -458,7 +499,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: Payment))
 
 getId_impl :: Payment -> IO (String)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -469,7 +510,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: Payment))
 
 getName_impl :: Payment -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -480,7 +521,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: Payment))
 
 getType_impl :: Payment -> IO (String)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 getExpiration :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -491,7 +532,7 @@ getExpiration_super object_ = (getExpiration_impl (javaCast object_ :: Payment))
 
 getExpiration_impl :: Payment -> IO (String)
 getExpiration_impl this = do
-        pure ((jget (this).expiration))
+        jpure ((jget (this).expiration))
 
 
 getEncryption :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -502,7 +543,7 @@ getEncryption_super object_ = (getEncryption_impl (javaCast object_ :: Payment))
 
 getEncryption_impl :: Payment -> IO (String)
 getEncryption_impl this = do
-        pure ((jget (this).encryption))
+        jpure ((jget (this).encryption))
 
 
 getNumber :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -513,7 +554,7 @@ getNumber_super object_ = (getNumber_impl (javaCast object_ :: Payment))
 
 getNumber_impl :: Payment -> IO (String)
 getNumber_impl this = do
-        pure ((jget (this).number))
+        jpure ((jget (this).number))
 
 
 getTenderType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -524,7 +565,7 @@ getTenderType_super object_ = (getTenderType_impl (javaCast object_ :: Payment))
 
 getTenderType_impl :: Payment -> IO (String)
 getTenderType_impl this = do
-        pure ((jget (this).tenderType))
+        jpure ((jget (this).tenderType))
 
 
 getTransactionType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -535,7 +576,7 @@ getTransactionType_super object_ = (getTransactionType_impl (javaCast object_ ::
 
 getTransactionType_impl :: Payment -> IO (String)
 getTransactionType_impl this = do
-        pure ((jget (this).transactionType))
+        jpure ((jget (this).transactionType))
 
 
 getAba :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -546,7 +587,7 @@ getAba_super object_ = (getAba_impl (javaCast object_ :: Payment))
 
 getAba_impl :: Payment -> IO (String)
 getAba_impl this = do
-        pure ((jget (this).aba))
+        jpure ((jget (this).aba))
 
 
 getAccount :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -557,7 +598,7 @@ getAccount_super object_ = (getAccount_impl (javaCast object_ :: Payment))
 
 getAccount_impl :: Payment -> IO (String)
 getAccount_impl this = do
-        pure ((jget (this).account))
+        jpure ((jget (this).account))
 
 
 getAccountType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -568,7 +609,7 @@ getAccountType_super object_ = (getAccountType_impl (javaCast object_ :: Payment
 
 getAccountType_impl :: Payment -> IO (String)
 getAccountType_impl this = do
-        pure ((jget (this).accountType))
+        jpure ((jget (this).accountType))
 
 
 getAuthorizationCode :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -579,7 +620,7 @@ getAuthorizationCode_super object_ = (getAuthorizationCode_impl (javaCast object
 
 getAuthorizationCode_impl :: Payment -> IO (String)
 getAuthorizationCode_impl this = do
-        pure ((jget (this).authorizationCode))
+        jpure ((jget (this).authorizationCode))
 
 
 getCheckNumber :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -590,7 +631,7 @@ getCheckNumber_super object_ = (getCheckNumber_impl (javaCast object_ :: Payment
 
 getCheckNumber_impl :: Payment -> IO (String)
 getCheckNumber_impl this = do
-        pure ((jget (this).checkNumber))
+        jpure ((jget (this).checkNumber))
 
 
 getCheckType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -601,7 +642,7 @@ getCheckType_super object_ = (getCheckType_impl (javaCast object_ :: Payment))
 
 getCheckType_impl :: Payment -> IO (String)
 getCheckType_impl this = do
-        pure ((jget (this).checkType))
+        jpure ((jget (this).checkType))
 
 
 getDriversLicense :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -612,7 +653,7 @@ getDriversLicense_super object_ = (getDriversLicense_impl (javaCast object_ :: P
 
 getDriversLicense_impl :: Payment -> IO (String)
 getDriversLicense_impl this = do
-        pure ((jget (this).driversLicense))
+        jpure ((jget (this).driversLicense))
 
 
 getMagneticInkCheckReader :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -623,7 +664,7 @@ getMagneticInkCheckReader_super object_ = (getMagneticInkCheckReader_impl (javaC
 
 getMagneticInkCheckReader_impl :: Payment -> IO (String)
 getMagneticInkCheckReader_impl this = do
-        pure ((jget (this).magneticInkCheckReader))
+        jpure ((jget (this).magneticInkCheckReader))
 
 
 getLastFour :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -649,7 +690,7 @@ isDefault_super object_ = (isDefault_impl (javaCast object_ :: Payment))
 
 isDefault_impl :: Payment -> IO (Bool)
 isDefault_impl this = do
-        pure ((jget (this).isDefault))
+        jpure ((jget (this).isDefaultField))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -674,11 +715,11 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (PaymentData.cHECKNUMBER) (jget (this).checkNumber))
         Control.Monad.void (HashMap.put hashMap (PaymentData.dRIVERSLICENSE) (jget (this).driversLicense))
         Control.Monad.void (HashMap.put hashMap (PaymentData.mAGNETICINKCHECKREADER) (jget (this).magneticInkCheckReader))
-        if (jget (this).isDefault) then do
+        if (jget (this).isDefaultField) then do
             Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).dEFAULT) (jget ((jio (EntryData.getInstance))).dEFAULT))
         else do
             Control.Monad.void (HashMap.put hashMap (jget ((jio (EntryData.getInstance))).dEFAULT) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -691,8 +732,8 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: Payment)) a1
 toXmlNode_impl :: Payment -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         hashMap <- (Payment.toHashMap this)
-        node <- (ModDomHelper.createNameValueNodes_3 document (PaymentData.pAYMENT) hashMap)
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (PaymentData.pAYMENT) hashMap))
+        jpure (node)
 
 
 toXmlDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -703,7 +744,7 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: Payment))
 
 toXmlDoc_impl :: Payment -> IO (Document.Document)
 toXmlDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 view :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -714,7 +755,7 @@ view_super object_ = (view_impl (javaCast object_ :: Payment))
 
 view_impl :: Payment -> IO (String)
 view_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -725,7 +766,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: Payment -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -736,7 +777,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: Payment -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -747,6 +788,6 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: Payment
 
 validationInfo_impl :: Payment -> IO (String)
 validationInfo_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

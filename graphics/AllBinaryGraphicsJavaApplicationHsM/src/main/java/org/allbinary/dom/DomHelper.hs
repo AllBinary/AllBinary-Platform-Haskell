@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DomHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 data DomHelper = DomHelper
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -63,6 +67,10 @@ instance Eq DomHelper where
 instance JavaObjectClass DomHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.dom.DomHelper"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DomHelper a where
+    jfieldOf object = object.logUtil
 
 instance_ :: DomHelper
 {-# NOINLINE instance_ #-}
@@ -74,8 +82,8 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = DomHelper header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "createDocument" (\() -> createDocument_impl this)
-    jregisterMethod header_ "createDocument_1" (\() -> createDocument_1_impl this)
+    jregisterMethod header_ "createDocument" (\() -> createDocument_j0_impl this)
+    jregisterMethod header_ "createDocument_1" (\() -> createDocument_j1_impl this)
     jregisterMethod header_ "toString" (\() -> toString_impl this)
     jregisterMethod header_ "save" (\() -> save_impl this)
     jregisterMethod header_ "getChildNodeList" (\() -> getChildNodeList_impl this)
@@ -93,7 +101,7 @@ initFields_ this = do
 
 getInstance :: IO (DomHelper)
 getInstance = do
-        pure (DomHelper.instance_)
+        jpure (DomHelper.instance_)
 
 new_ :: IO DomHelper
 new_ = do
@@ -108,39 +116,49 @@ init_ this = do
         pure ()
 
 
-createDocument :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
-createDocument object_ = jmethod object_ "createDocument" (\() -> (createDocument_impl (javaCast object_ :: DomHelper))) ()
+createDocument_j0 :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
+createDocument_j0 object_ = jmethod object_ "createDocument" (\() -> (createDocument_j0_impl (javaCast object_ :: DomHelper))) ()
 
-createDocument_super :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
-createDocument_super object_ = (createDocument_impl (javaCast object_ :: DomHelper))
+createDocument_j0_super :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
+createDocument_j0_super object_ = (createDocument_j0_impl (javaCast object_ :: DomHelper))
 
-createDocument_impl :: DomHelper -> IO (Document.Document)
-createDocument_impl this = do
-        handle (\(e :: JavaException) -> do
-            pure (javaNull)
+createDocument_j0_impl :: DomHelper -> IO (Document.Document)
+createDocument_j0_impl this = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn ((javaNull :: Document.Document))
             ) $ do
             factory <- (DocumentBuilderFactory.newInstance)
             builder <- (DocumentBuilderFactory.newDocumentBuilder factory)
             document <- (DocumentBuilder.newDocument builder)
-            pure (document)
+            javaReturn (document)
 
 
 -- throws Exception
-createDocument_1 :: (JavaObjectClass this_) => this_ -> File.File -> IO (Document.Document)
-createDocument_1 object_ a1 = jmethod object_ "createDocument_1" (\() -> (createDocument_1_impl (javaCast object_ :: DomHelper))) () a1
+createDocument_j1 :: (JavaObjectClass this_) => this_ -> File.File -> IO (Document.Document)
+createDocument_j1 object_ a1 = jmethod object_ "createDocument_1" (\() -> (createDocument_j1_impl (javaCast object_ :: DomHelper))) () a1
 
-createDocument_1_super :: (JavaObjectClass this_) => this_ -> File.File -> IO (Document.Document)
-createDocument_1_super object_ a1 = (createDocument_1_impl (javaCast object_ :: DomHelper)) a1
+createDocument_j1_super :: (JavaObjectClass this_) => this_ -> File.File -> IO (Document.Document)
+createDocument_j1_super object_ a1 = (createDocument_j1_impl (javaCast object_ :: DomHelper)) a1
 
-createDocument_1_impl :: DomHelper -> File.File -> IO (Document.Document)
-createDocument_1_impl this xmlFile = do
-        handle (\(e :: JavaException) -> do
+createDocument_j1_impl :: DomHelper -> File.File -> IO (Document.Document)
+createDocument_j1_impl this xmlFile = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             factory <- (DocumentBuilderFactory.newInstance)
             builder <- (DocumentBuilderFactory.newDocumentBuilder factory)
             document <- (DocumentBuilder.parse builder xmlFile)
-            pure (document)
+            javaReturn (document)
+
+-- The Java overloads of createDocument by their parameter count
+class JArity_DomHelper_createDocument f_ where
+    createDocument :: f_
+instance (JavaObjectClass this_, r_ ~ (Document.Document)) => JArity_DomHelper_createDocument (this_ -> IO r_) where
+    createDocument = createDocument_j0
+instance (JavaObjectClass this_, a1 ~ (File.File), r_ ~ (Document.Document)) => JArity_DomHelper_createDocument (this_ -> a1 -> IO r_) where
+    createDocument = createDocument_j1
 
 
 -- throws Exception
@@ -152,7 +170,8 @@ toString_super object_ a1 = (toString_impl (javaCast object_ :: DomHelper)) a1
 
 toString_impl :: DomHelper -> Document.Document -> IO (String)
 toString_impl this document = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             domSource <- (DOMSource.new_1 document)
@@ -161,7 +180,7 @@ toString_impl this document = do
             copyTransformerFactory <- (TransformerFactory.newInstance)
             copyTransformer <- (TransformerFactory.newTransformer copyTransformerFactory)
             Control.Monad.void (Transformer.transform copyTransformer domSource streamResult)
-            (ByteArrayOutputStream.toString byteArrayOutputStream)
+            javaReturn =<< (ByteArrayOutputStream.toString byteArrayOutputStream)
 
 
 -- throws Exception
@@ -173,7 +192,7 @@ save_super object_ a1 a2 = (save_impl (javaCast object_ :: DomHelper)) a1 a2
 
 save_impl :: DomHelper -> File.File -> Document.Document -> IO (())
 save_impl this file document = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             copyTransformerFactory <- (TransformerFactory.newInstance)
@@ -219,7 +238,7 @@ getChildrenWithoutTextNodes_impl this nodeName nodeList = do
             node <- (NodeList.item childNodeList index)
             when ((jio (Node.getNodeType node)) /= Node.tEXT_NODE) $ do
                 Control.Monad.void (BasicArrayList.add list node)
-        pure (list)
+        jpure (list)
 
 
 -- throws Exception
@@ -237,7 +256,7 @@ getWithoutTextNodes_impl this nodeList = do
             node <- (NodeList.item nodeList index)
             when ((jio (Node.getNodeType node)) /= Node.tEXT_NODE) $ do
                 Control.Monad.void (BasicArrayList.add list node)
-        pure (list)
+        jpure (list)
 
 
 -- Java overloads of searchNodeList: calls the overload for the types of the arguments
@@ -278,7 +297,7 @@ searchNodeList_overload2_impl this nodeName nodeList = do
     javaCatchReturn $ do
         numberOfNodes <- (BasicArrayList.size nodeList)
         forM_ [0 .. numberOfNodes - 1] $ \index -> javaIteration (pure ()) $ do
-            let node = (javaCast (jio (BasicArrayList.get nodeList index)) :: Node.Node)
+            node <- jpure ((javaCast (jio (BasicArrayList.get nodeList index)) :: Node.Node))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("NodeName: " ++ javaToString (jio (Node.getNodeName node))) this "searchNodeList")
             when ((jio (Node.compareTo ((jio (Node.getNodeName node))) nodeName)) == 0) $ do
                 javaReturn (node)

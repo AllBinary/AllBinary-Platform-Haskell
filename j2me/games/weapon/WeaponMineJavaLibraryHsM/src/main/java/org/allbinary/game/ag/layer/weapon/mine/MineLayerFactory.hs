@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MineLayerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified AllBinaryLayerFactoryInterface -- org.allbinary.layer.AllBinaryLayerFactoryInterface
 import qualified ViewPositionFactoryInterface -- org.allbinary.view.ViewPositionFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements AllBinaryLayerFactoryInterface
 data MineLayerFactory = MineLayerFactory
     { header_ :: JavaHeader
@@ -54,6 +58,10 @@ instance Eq MineLayerFactory where
 instance JavaObjectClass MineLayerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.weapon.mine.MineLayerFactory"
+
+instance (a ~ (ViewPositionFactoryInterface.ViewPositionFactoryInterface)) => JavaFieldOf.JFieldOf "viewPositionFactoryInterface" MineLayerFactory a where
+    jfieldOf object = object.viewPositionFactoryInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,7 +81,6 @@ newRecord_ = do
 
 initFields_ :: MineLayerFactory -> IO ()
 initFields_ this = do
-    jset this.viewPositionFactoryInterface (javaNull)
     pure ()
 
 new_1 :: ViewPositionFactoryInterface.ViewPositionFactoryInterface -> IO MineLayerFactory

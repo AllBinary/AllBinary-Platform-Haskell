@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransformInfoInterface -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TransformInfoFactory = TransformInfoFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq TransformInfoFactory where
 instance JavaObjectClass TransformInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,6 +94,6 @@ getInstance_super object_ = (getInstance_impl (javaCast object_ :: TransformInfo
 
 getInstance_impl :: TransformInfoFactory -> IO (TransformInfoInterface.TransformInfoInterface)
 getInstance_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

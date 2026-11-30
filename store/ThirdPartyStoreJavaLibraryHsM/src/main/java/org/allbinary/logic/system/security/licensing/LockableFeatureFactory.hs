@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LockableFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data LockableFeatureFactory = LockableFeatureFactory
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq LockableFeatureFactory where
 instance JavaObjectClass LockableFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LockableFeatureFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" LockableFeatureFactory a where
+    jfieldOf object = object.list
 
 instance_ :: LockableFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -89,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (LockableFeatureFactory)
 getInstance = do
-        pure (LockableFeatureFactory.instance_)
+        jpure (LockableFeatureFactory.instance_)
 
 
 getList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -100,6 +108,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: LockableFeatureFactor
 
 getList_impl :: LockableFeatureFactory -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

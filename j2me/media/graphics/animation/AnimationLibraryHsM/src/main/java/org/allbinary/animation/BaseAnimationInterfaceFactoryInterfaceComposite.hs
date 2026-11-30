@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseAnimationInterfaceFactoryInterfaceComposite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Animation -- same package or java.lang
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified AnimationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data BaseAnimationInterfaceFactoryInterfaceComposite = BaseAnimationInterfaceFactoryInterfaceComposite
     { header_ :: JavaHeader
@@ -55,6 +59,10 @@ instance Eq BaseAnimationInterfaceFactoryInterfaceComposite where
 instance JavaObjectClass BaseAnimationInterfaceFactoryInterfaceComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.BaseAnimationInterfaceFactoryInterfaceComposite"
+
+instance (a ~ (JavaArray (BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface))) => JavaFieldOf.JFieldOf "basicAnimationInterfaceFactoryInterfaceArray" BaseAnimationInterfaceFactoryInterfaceComposite a where
+    jfieldOf object = object.basicAnimationInterfaceFactoryInterfaceArray
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,7 +85,6 @@ newRecord_ = do
 
 initFields_ :: BaseAnimationInterfaceFactoryInterfaceComposite -> IO ()
 initFields_ this = do
-    jset this.basicAnimationInterfaceFactoryInterfaceArray (javaNull)
     pure ()
 
 new_1 :: JavaArray (BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface) -> IO BaseAnimationInterfaceFactoryInterfaceComposite
@@ -113,7 +120,7 @@ getBasicAnimationInterfaceFactoryInterfaceArray_super object_ = (getBasicAnimati
 
 getBasicAnimationInterfaceFactoryInterfaceArray_impl :: BaseAnimationInterfaceFactoryInterfaceComposite -> IO (JavaArray (BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface))
 getBasicAnimationInterfaceFactoryInterfaceArray_impl this = do
-        pure ((jget (this).basicAnimationInterfaceFactoryInterfaceArray))
+        jpure ((jget (this).basicAnimationInterfaceFactoryInterfaceArray))
 
 
 setBasicAnimationInterfaceFactoryInterfaceArray :: (JavaObjectClass this_) => this_ -> JavaArray (BasicAnimationInterfaceFactoryInterface.BasicAnimationInterfaceFactoryInterface) -> IO (())

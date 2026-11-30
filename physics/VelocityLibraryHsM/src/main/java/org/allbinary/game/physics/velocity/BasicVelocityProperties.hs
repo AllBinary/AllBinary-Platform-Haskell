@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicVelocityProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified PositionStrings -- org.allbinary.math.PositionStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicVelocityInterface
 
+default (Int, Int64, Double)
+
 -- implements BasicVelocityInterface
 data BasicVelocityProperties = BasicVelocityProperties
     { header_ :: JavaHeader
@@ -66,6 +70,25 @@ instance Eq BasicVelocityProperties where
 instance JavaObjectClass BasicVelocityProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.physics.velocity.BasicVelocityProperties"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicVelocityProperties a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "velocityXBasicDecimal" BasicVelocityProperties a where
+    jfieldOf object = object.velocityXBasicDecimal
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "velocityYBasicDecimal" BasicVelocityProperties a where
+    jfieldOf object = object.velocityYBasicDecimal
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "velocityZBasicDecimal" BasicVelocityProperties a where
+    jfieldOf object = object.velocityZBasicDecimal
+
+instance (a ~ (AxisMathVectorUtil.AxisMathVectorUtil)) => JavaFieldOf.JFieldOf "axisMathVectorUtil" BasicVelocityProperties a where
+    jfieldOf object = object.axisMathVectorUtil
+
+instance (a ~ (DirectionUtil.DirectionUtil)) => JavaFieldOf.JFieldOf "directionUtil" BasicVelocityProperties a where
+    jfieldOf object = object.directionUtil
 
 newRecord_ :: IO BasicVelocityProperties
 newRecord_ = do
@@ -99,9 +122,6 @@ newRecord_ = do
 initFields_ :: BasicVelocityProperties -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.velocityXBasicDecimal (javaNull)
-    jset this.velocityYBasicDecimal (javaNull)
-    jset this.velocityZBasicDecimal (javaNull)
     jset this.axisMathVectorUtil =<< (AxisMathVectorUtil.getInstance)
     jset this.directionUtil =<< (DirectionUtil.getInstance)
     pure ()
@@ -115,11 +135,11 @@ new_ = do
 init_ :: BasicVelocityProperties -> IO ()
 init_ this = do
         initFields_ this
-        assignedValue <- (BasicDecimal.new_1 0)
+        assignedValue <- (BasicDecimal.new_1 (0 :: Int64))
         jset (this).velocityXBasicDecimal (assignedValue)
-        assignedValue <- (BasicDecimal.new_1 0)
+        assignedValue <- (BasicDecimal.new_1 (0 :: Int64))
         jset (this).velocityYBasicDecimal (assignedValue)
-        assignedValue <- (BasicDecimal.new_1 0)
+        assignedValue <- (BasicDecimal.new_1 (0 :: Int64))
         jset (this).velocityZBasicDecimal (assignedValue)
         pure ()
 
@@ -146,7 +166,7 @@ getVelocityXBasicDecimalP_super object_ = (getVelocityXBasicDecimalP_impl (javaC
 
 getVelocityXBasicDecimalP_impl :: BasicVelocityProperties -> IO (BasicDecimal.BasicDecimal)
 getVelocityXBasicDecimalP_impl this = do
-        pure ((jget (this).velocityXBasicDecimal))
+        jpure ((jget (this).velocityXBasicDecimal))
 
 
 getVelocityYBasicDecimalP :: (JavaObjectClass this_) => this_ -> IO (BasicDecimal.BasicDecimal)
@@ -157,7 +177,7 @@ getVelocityYBasicDecimalP_super object_ = (getVelocityYBasicDecimalP_impl (javaC
 
 getVelocityYBasicDecimalP_impl :: BasicVelocityProperties -> IO (BasicDecimal.BasicDecimal)
 getVelocityYBasicDecimalP_impl this = do
-        pure ((jget (this).velocityYBasicDecimal))
+        jpure ((jget (this).velocityYBasicDecimal))
 
 
 getVelocityZBasicDecimalP :: (JavaObjectClass this_) => this_ -> IO (BasicDecimal.BasicDecimal)
@@ -168,7 +188,7 @@ getVelocityZBasicDecimalP_super object_ = (getVelocityZBasicDecimalP_impl (javaC
 
 getVelocityZBasicDecimalP_impl :: BasicVelocityProperties -> IO (BasicDecimal.BasicDecimal)
 getVelocityZBasicDecimalP_impl this = do
-        pure ((jget (this).velocityZBasicDecimal))
+        jpure ((jget (this).velocityZBasicDecimal))
 
 
 setVelocityWithBigDecimalAndDirection :: (JavaObjectClass this_) => this_ -> BasicDecimal.BasicDecimal -> Direction.Direction -> Direction.Direction -> IO (())
@@ -195,7 +215,7 @@ setVelocityWithDirection_impl :: BasicVelocityProperties -> Int64 -> Direction.D
 setVelocityWithDirection_impl this magnitude direction otherDirection = do
         angle <- (DirectionUtil.getAngle ((jget (this).directionUtil)) direction)
         otherAngle <- (DirectionUtil.getAngle ((jget (this).directionUtil)) otherDirection)
-        Control.Monad.void (BasicVelocityProperties.setVelocity this magnitude angle otherAngle)
+        Control.Monad.void (BasicVelocityProperties.setVelocity this (magnitude) angle otherAngle)
         pure ()
 
 
@@ -223,7 +243,7 @@ addVelocityWithDirection_impl :: BasicVelocityProperties -> Int64 -> Direction.D
 addVelocityWithDirection_impl this magnitude direction otherDirection = do
         angle <- (DirectionUtil.getAngle ((jget (this).directionUtil)) direction)
         otherAngle <- (DirectionUtil.getAngle ((jget (this).directionUtil)) otherDirection)
-        Control.Monad.void (BasicVelocityProperties.addVelocity this magnitude angle otherAngle)
+        Control.Monad.void (BasicVelocityProperties.addVelocity this (magnitude) angle otherAngle)
         pure ()
 
 
@@ -236,7 +256,7 @@ setVelocityWithBigDecimal_super object_ a1 a2 a3 = (setVelocityWithBigDecimal_im
 setVelocityWithBigDecimal_impl :: BasicVelocityProperties -> BasicDecimal.BasicDecimal -> Angle.Angle -> Angle.Angle -> IO (())
 setVelocityWithBigDecimal_impl this magnitudeBasicDecimal angle otherAngle = do
         magnitude <- (BasicDecimal.getUnscaled magnitudeBasicDecimal)
-        Control.Monad.void (BasicVelocityProperties.setVelocity this magnitude angle otherAngle)
+        Control.Monad.void (BasicVelocityProperties.setVelocity this (magnitude) angle otherAngle)
         pure ()
 
 
@@ -249,7 +269,7 @@ addVelocityWithBigDecimal_super object_ a1 a2 a3 = (addVelocityWithBigDecimal_im
 addVelocityWithBigDecimal_impl :: BasicVelocityProperties -> BasicDecimal.BasicDecimal -> Angle.Angle -> Angle.Angle -> IO (())
 addVelocityWithBigDecimal_impl this magnitudeBasicDecimal angle otherAngle = do
         magnitude <- (BasicDecimal.getUnscaled magnitudeBasicDecimal)
-        Control.Monad.void (BasicVelocityProperties.addVelocity this magnitude angle otherAngle)
+        Control.Monad.void (BasicVelocityProperties.addVelocity this (magnitude) angle otherAngle)
         pure ()
 
 
@@ -261,7 +281,7 @@ setVelocity_super object_ a1 a2 a3 = (setVelocity_impl (javaCast object_ :: Basi
 
 setVelocity_impl :: BasicVelocityProperties -> Int64 -> Angle.Angle -> Angle.Angle -> IO (())
 setVelocity_impl this magnitude angle otherAngle = do
-        Control.Monad.void (BasicVelocityProperties.setVelocityi this magnitude (Prelude.fromIntegral (jio (Angle.getValue angle))) (Prelude.fromIntegral (jio (Angle.getValue otherAngle))))
+        Control.Monad.void (BasicVelocityProperties.setVelocityi this (magnitude) (Prelude.fromIntegral (jio (Angle.getValue angle)) :: Int) (Prelude.fromIntegral (jio (Angle.getValue otherAngle)) :: Int))
         pure ()
 
 
@@ -273,7 +293,7 @@ addVelocity_super object_ a1 a2 a3 = (addVelocity_impl (javaCast object_ :: Basi
 
 addVelocity_impl :: BasicVelocityProperties -> Int64 -> Angle.Angle -> Angle.Angle -> IO (())
 addVelocity_impl this magnitude angle otherAngle = do
-        Control.Monad.void (BasicVelocityProperties.addVelocityi this magnitude (Prelude.fromIntegral (jio (Angle.getValue angle))) (Prelude.fromIntegral (jio (Angle.getValue otherAngle))))
+        Control.Monad.void (BasicVelocityProperties.addVelocityi this (magnitude) (Prelude.fromIntegral (jio (Angle.getValue angle)) :: Int) (Prelude.fromIntegral (jio (Angle.getValue otherAngle)) :: Int))
         pure ()
 
 
@@ -285,12 +305,12 @@ setVelocityi_super object_ a1 a2 a3 = (setVelocityi_impl (javaCast object_ :: Ba
 
 setVelocityi_impl :: BasicVelocityProperties -> Int64 -> Int -> Int -> IO (())
 setVelocityi_impl this magnitude angle otherAngle = do
-        let xVector = (((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) magnitude angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityXBasicDecimal)))))))
-        let yVector = (((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) magnitude angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityYBasicDecimal)))))))
-        let zVector = (((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) magnitude otherAngle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityZBasicDecimal)))))))
-        Control.Monad.void (BasicDecimal.setlong ((jget (this).velocityXBasicDecimal)) xVector)
-        Control.Monad.void (BasicDecimal.setlong ((jget (this).velocityYBasicDecimal)) yVector)
-        Control.Monad.void (BasicDecimal.setlong ((jget (this).velocityZBasicDecimal)) zVector)
+        xVector <- jpure ((((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) (magnitude) angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityXBasicDecimal))))))))
+        yVector <- jpure ((((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) (magnitude) angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityYBasicDecimal))))))))
+        zVector <- jpure ((((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) (magnitude) otherAngle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityZBasicDecimal))))))))
+        Control.Monad.void (BasicDecimal.setlong ((jget (this).velocityXBasicDecimal)) (xVector))
+        Control.Monad.void (BasicDecimal.setlong ((jget (this).velocityYBasicDecimal)) (yVector))
+        Control.Monad.void (BasicDecimal.setlong ((jget (this).velocityZBasicDecimal)) (zVector))
         pure ()
 
 
@@ -302,12 +322,12 @@ addVelocityi_super object_ a1 a2 a3 = (addVelocityi_impl (javaCast object_ :: Ba
 
 addVelocityi_impl :: BasicVelocityProperties -> Int64 -> Int -> Int -> IO (())
 addVelocityi_impl this magnitude angle otherAngle = do
-        let xVector = (((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) magnitude angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityXBasicDecimal)))))))
-        let yVector = (((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) magnitude angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityYBasicDecimal)))))))
-        let zVector = (((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) magnitude otherAngle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityZBasicDecimal)))))))
-        Control.Monad.void (BasicDecimal.addlong ((jget (this).velocityXBasicDecimal)) xVector)
-        Control.Monad.void (BasicDecimal.addlong ((jget (this).velocityYBasicDecimal)) yVector)
-        Control.Monad.void (BasicDecimal.addlong ((jget (this).velocityZBasicDecimal)) zVector)
+        xVector <- jpure ((((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) (magnitude) angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityXBasicDecimal))))))))
+        yVector <- jpure ((((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) (magnitude) angle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityYBasicDecimal))))))))
+        zVector <- jpure ((((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) (magnitude) otherAngle)) `quot` (Prelude.fromIntegral (jio (BasicDecimal.getScaledFactorValue ((jget (this).velocityZBasicDecimal))))))))
+        Control.Monad.void (BasicDecimal.addlong ((jget (this).velocityXBasicDecimal)) (xVector))
+        Control.Monad.void (BasicDecimal.addlong ((jget (this).velocityYBasicDecimal)) (yVector))
+        Control.Monad.void (BasicDecimal.addlong ((jget (this).velocityZBasicDecimal)) (zVector))
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ProductListing where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified AbContext -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HashSet -- java.util.HashSet
 import qualified Set -- java.util.Set
@@ -68,7 +71,11 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified InventoryColumnUtil -- views.generic.inventory.InventoryColumnUtil
 import qualified InventorySearchUtil -- views.generic.inventory.InventorySearchUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ProductListingInterface
+
+default (Int, Int64, Double)
 
 -- implements ProductListingInterface
 data ProductListing = ProductListing
@@ -95,6 +102,31 @@ instance Eq ProductListing where
 instance JavaObjectClass ProductListing where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.inventory.listings.ProductListing"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ProductListing a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Directory.Directory)) => JavaFieldOf.JFieldOf "directory" ProductListing a where
+    jfieldOf object = object.directory
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" ProductListing a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (StoreFrontsEntity.StoreFrontsEntity)) => JavaFieldOf.JFieldOf "storeFronts" ProductListing a where
+    jfieldOf object = object.storeFronts
+
+instance (a ~ (StaticPagesEntity.StaticPagesEntity)) => JavaFieldOf.JFieldOf "staticPages" ProductListing a where
+    jfieldOf object = object.staticPages
+
+instance (a ~ (InventoryEntity.InventoryEntity)) => JavaFieldOf.JFieldOf "inventory" ProductListing a where
+    jfieldOf object = object.inventory
+
+instance (a ~ (SearchRequest.SearchRequest)) => JavaFieldOf.JFieldOf "searchRequest" ProductListing a where
+    jfieldOf object = object.searchRequest
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORY" ProductListing a where
+    jfieldOf object = object.iNVENTORY
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -120,8 +152,8 @@ newRecord_ = do
     jregisterMethod header_ "savePage" (\() -> savePage_impl this)
     jregisterMethod header_ "create" (\() -> create_impl this)
     jregisterMethod header_ "addStaticPageInfoToDatabase" (\() -> addStaticPageInfoToDatabase_impl this)
-    jregisterMethod header_ "generateAll" (\() -> generateAll_impl this)
-    jregisterMethod header_ "generateAll_1" (\() -> generateAll_1_impl this)
+    jregisterMethod header_ "generateAll" (\() -> generateAll_j0_impl this)
+    jregisterMethod header_ "generateAll_1" (\() -> generateAll_j1_impl this)
     pure this
 
 initFields_ :: ProductListing -> IO ()
@@ -129,10 +161,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.directory =<< (Directory.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.storeFronts (javaNull)
-    jset this.staticPages (javaNull)
-    jset this.inventory (javaNull)
-    jset this.searchRequest (javaNull)
     jset this.iNVENTORY (".InventoryView")
     pure ()
 
@@ -169,12 +197,12 @@ getHashSet_impl this storeFront = do
         subStoreVector <- (StoreFrontInterface.getSubStores storeFront)
         size <- (BasicArrayList.size subStoreVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let subStore = (javaCast (jio (BasicArrayList.get subStoreVector index)) :: String)
+            subStore <- jpure ((javaCast (jio (BasicArrayList.get subStoreVector index)) :: String))
             substoreKeywords <- (InventoryColumnUtil.getColumnWhereLike inventoryColumnUtil (jget (this).inventory) ((jget ((jio (AbPathData.getInstance))).sEPARATOR) ++ subStore) (jget ((jget this.basicItemData)).cATEGORY))
             Control.Monad.void (BasicArrayList.addAllList keywords substoreKeywords)
         uniqueTokens <- (UniqueTokens.new_)
         keywordHashSet <- (UniqueTokens.getWhithoutDashesAndSkipNumberOnlyTokens uniqueTokens keywords)
-        pure (keywordHashSet)
+        jpure (keywordHashSet)
 
 
 -- throws Exception
@@ -186,18 +214,18 @@ savePage_super object_ a1 a2 = (savePage_impl (javaCast object_ :: ProductListin
 
 savePage_impl :: ProductListing -> String -> String -> IO (())
 savePage_impl this file data_ = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTATICPAGEGENERATIONLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTATICPAGEGENERATIONLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Creating File: " ++ file) this "generateAll()")
         newFile <- (AbFile.createAbFile file)
         when (jio (AbFile.exists newFile)) $ do
             Control.Monad.void (AbFile.delete newFile)
         Control.Monad.void (AbFile.createNewFile newFile)
         if (jio (AbFile.exists newFile)) then do
-            idOutData <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) newFile)
+            idOutData <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) newFile)
             Control.Monad.void (AbDataOutputStream.writeBytes idOutData data_)
             Control.Monad.void (AbDataOutputStream.flush idOutData)
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast idOutData))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTATICPAGEGENERATIONLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTATICPAGEGENERATIONLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Wrote Total Bytes: " ++ javaToString (jio (AbFile.length newFile))) this "generateAll()")
         else do
             javaThrow ((JavaException "Exception" ("Could Not Create: " ++ file)))
@@ -225,12 +253,12 @@ create_impl this keywordData keywordFilenameHashMap vector staticPath = do
         abeClientInformation <- (ServiceClientInformationInterfaceFactory.getInstance)
         inventorySearchUtil <- (InventorySearchUtil.getInstance)
         productListingPages <- (InventorySearchUtil.search inventorySearchUtil abeClientInformation (jget this.searchRequest) vector)
-        forM_ [0 .. (jlength productListingPages) - 1] $ \index -> javaIteration (pure ()) $ do
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. (jlength productListingPages) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex productListingPages (index)) == javaNull) $ do
                 throwIO JavaBreak
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTATICPAGEGENERATIONLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTATICPAGEGENERATIONLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Saving Listing: " ++ javaToString index) this "generateAll()")
-            indexStr <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            indexStr <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             when (index > 0) $ do
                 jset indexStr ((javaToString (Prelude.fromIntegral (index) :: Int)))
             Control.Monad.void (HashMap.put keywordFilenameHashMap keywordData (pageName ++ (jget indexStr)))
@@ -257,11 +285,11 @@ addStaticPageInfoToDatabase_impl :: ProductListing -> StoreFrontInterface.StoreF
 addStaticPageInfoToDatabase_impl this storeFront keywordFilenameHashMap = do
         keywordHashSet <- (HashMap.keySet keywordFilenameHashMap)
         keywordArray <- (Set.toArray keywordHashSet)
-        let size = (jlength keywordArray)
+        size <- jpure ((jlength keywordArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             insertVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-            let keywordData = (javaCast (jindex keywordArray (index)) :: String)
-            let fileName = (javaCast (jio (HashMap.get keywordFilenameHashMap keywordData)) :: String)
+            keywordData <- jpure ((javaCast (jindex keywordArray (index)) :: String))
+            fileName <- jpure ((javaCast (jio (HashMap.get keywordFilenameHashMap keywordData)) :: String))
             Control.Monad.void (BasicArrayList.add insertVector (jio (StoreFrontInterface.getName storeFront)))
             Control.Monad.void (BasicArrayList.add insertVector keywordData)
             Control.Monad.void (BasicArrayList.add insertVector fileName)
@@ -270,16 +298,16 @@ addStaticPageInfoToDatabase_impl this storeFront keywordFilenameHashMap = do
 
 
 -- throws Exception
-generateAll :: (JavaObjectClass this_) => this_ -> IO (String)
-generateAll object_ = jmethod object_ "generateAll" (\() -> (generateAll_impl (javaCast object_ :: ProductListing))) ()
+generateAll_j0 :: (JavaObjectClass this_) => this_ -> IO (String)
+generateAll_j0 object_ = jmethod object_ "generateAll" (\() -> (generateAll_j0_impl (javaCast object_ :: ProductListing))) ()
 
-generateAll_super :: (JavaObjectClass this_) => this_ -> IO (String)
-generateAll_super object_ = (generateAll_impl (javaCast object_ :: ProductListing))
+generateAll_j0_super :: (JavaObjectClass this_) => this_ -> IO (String)
+generateAll_j0_super object_ = (generateAll_j0_impl (javaCast object_ :: ProductListing))
 
-generateAll_impl :: ProductListing -> IO (String)
-generateAll_impl this = do
+generateAll_j0_impl :: ProductListing -> IO (String)
+generateAll_j0_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             storeFront <- (SearchRequest.getStoreFront ((jget (this).searchRequest)))
@@ -289,11 +317,11 @@ generateAll_impl this = do
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).sEPARATOR))
             Control.Monad.void (StringMaker.append stringBuffer (jio (StoreFrontInterface.getStaticPath storeFront)))
             staticPath <- (AbPath.new_2 (jio (StringMaker.toString stringBuffer)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTATICPAGEGENERATIONLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTATICPAGEGENERATIONLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Store Static Pages Path: " ++ jconcatObject AbPath.toString staticPath) this "generateAll()")
             keywordHashSet <- (ProductListing.getHashSet this storeFront)
             keywordArray <- (HashSet.toArray keywordHashSet)
-            let size = (jlength keywordArray)
+            size <- jpure ((jlength keywordArray))
             keywordFilenameHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             when (size == 0) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
@@ -304,7 +332,7 @@ generateAll_impl this = do
             inventorySearchUtil <- (InventorySearchUtil.getInstance)
             vector <- (InventorySearchUtil.getBasicItemIdColumn inventorySearchUtil (jget (this).searchRequest))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let keywordData = (javaCast (jindex keywordArray (index)) :: String)
+                keywordData <- jpure ((javaCast (jindex keywordArray (index)) :: String))
                 when ((Prelude.length keywordData) > 1) $ do
                     Control.Monad.void (ProductListing.create this keywordData keywordFilenameHashMap vector staticPath)
             Control.Monad.void (ProductListing.addStaticPageInfoToDatabase this storeFront keywordFilenameHashMap)
@@ -314,28 +342,28 @@ generateAll_impl this = do
             Control.Monad.void (StringMaker.append stringBuffer " it used packages ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (StoreFrontInterface.getPackageLocation storeFront)))
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).iNVENTORY))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 -- throws Exception
-generateAll_1 :: (JavaObjectClass this_) => this_ -> String -> IO (String)
-generateAll_1 object_ a1 = jmethod object_ "generateAll_1" (\() -> (generateAll_1_impl (javaCast object_ :: ProductListing))) () a1
+generateAll_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (String)
+generateAll_j1 object_ a1 = jmethod object_ "generateAll_1" (\() -> (generateAll_j1_impl (javaCast object_ :: ProductListing))) () a1
 
-generateAll_1_super :: (JavaObjectClass this_) => this_ -> String -> IO (String)
-generateAll_1_super object_ a1 = (generateAll_1_impl (javaCast object_ :: ProductListing)) a1
+generateAll_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (String)
+generateAll_j1_super object_ a1 = (generateAll_j1_impl (javaCast object_ :: ProductListing)) a1
 
-generateAll_1_impl :: ProductListing -> String -> IO (String)
-generateAll_1_impl this storeName = do
+generateAll_j1_impl :: ProductListing -> String -> IO (String)
+generateAll_j1_impl this storeName = do
     storeName <- newIORef storeName
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             stringBuffer <- (StringMaker.new_)
             if ((jget storeName) /= javaNull) then do
                 if ((Prelude.fromEnum (Prelude.compare (jget storeName) (GLOBALS2.gENERATEALLSTORES)) - 1) /= 0) then do
                     Control.Monad.void (SearchRequest.setStoreFront ((jget (this).searchRequest)) (javaCast (jio (StoreFrontsEntity.getStoreFrontInterface ((jget (this).storeFronts)) (jget storeName)))))
-                    Control.Monad.void (StringMaker.append stringBuffer (jio (ProductListing.generateAll this)))
+                    Control.Monad.void (StringMaker.append stringBuffer (jio (ProductListing.generateAll_j0 this)))
                     Control.Monad.void (StringMaker.append stringBuffer "<br />")
                 else do
                     storeFrontVector <- (StoreFrontsEntity.getStoreFrontNames ((jget (this).storeFronts)))
@@ -343,11 +371,19 @@ generateAll_1_impl this storeName = do
                     forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                         jset storeName ((javaCast (jio (BasicArrayList.get storeFrontVector index)) :: String))
                         Control.Monad.void (SearchRequest.setStoreFront ((jget (this).searchRequest)) (javaCast (jio (StoreFrontsEntity.getStoreFrontInterface ((jget (this).storeFronts)) (jget storeName)))))
-                        Control.Monad.void (StringMaker.append stringBuffer (jio (ProductListing.generateAll this)))
+                        Control.Monad.void (StringMaker.append stringBuffer (jio (ProductListing.generateAll_j0 this)))
                         Control.Monad.void (StringMaker.append stringBuffer "<br />")
             else do
                 javaReturn ("Generation Failed No Store Specified<br/>")
             Control.Monad.void (StringMaker.append stringBuffer "All Static Pages Generated<br/>")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
+
+-- The Java overloads of generateAll by their parameter count
+class JArity_ProductListing_generateAll f_ where
+    generateAll :: f_
+instance (JavaObjectClass this_, r_ ~ (String)) => JArity_ProductListing_generateAll (this_ -> IO r_) where
+    generateAll = generateAll_j0
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (String)) => JArity_ProductListing_generateAll (this_ -> a1 -> IO r_) where
+    generateAll = generateAll_j1
 
 

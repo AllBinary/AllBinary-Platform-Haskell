@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchScreenTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Configuration -- android.content.res.Configuration
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 
+default (Int, Int64, Double)
+
 data TouchScreenTypeFactory = TouchScreenTypeFactory
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq TouchScreenTypeFactory where
 instance JavaObjectClass TouchScreenTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchScreenTypeFactory"
 
 instance_ :: TouchScreenTypeFactory
 {-# NOINLINE instance_ #-}
@@ -90,7 +95,7 @@ init_ this = do
 
 getInstance :: IO (TouchScreenTypeFactory)
 getInstance = do
-        pure (TouchScreenTypeFactory.instance_)
+        jpure (TouchScreenTypeFactory.instance_)
 
 
 update :: (JavaObjectClass this_) => this_ -> Activity.Activity -> IO (())
@@ -105,7 +110,7 @@ update_impl this activity = do
         touchScreenFactory <- (TouchScreenFactory.getInstance)
         touchScreenTypesFactory <- (TouchScreenTypesFactory.getInstance)
         configuration <- (Activity.getConfiguration ((jio (Activity.getResources activity))))
-        let touchScreen = (jget (configuration).touchscreen)
+        touchScreen <- jpure ((jget (configuration).touchscreen))
         if (touchScreen == Configuration.tOUCHSCREEN_FINGER) then do
             Control.Monad.void (TouchScreenFactory.setTouchScreenType touchScreenFactory (jget (touchScreenTypesFactory).fINGER))
             when (Prelude.not (jio (TouchScreenFactory.isTouch touchScreenFactory))) $ do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AllBinaryRendererBase3 where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified OpenGLESImage -- org.allbinary.image.opengles.OpenGLESImage
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data AllBinaryRendererBase3 = AllBinaryRendererBase3
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -54,6 +58,10 @@ instance Eq AllBinaryRendererBase3 where
 instance JavaObjectClass AllBinaryRendererBase3 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.renderer.AllBinaryRendererBase3"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" AllBinaryRendererBase3 a where
+    jfieldOf object = object.list
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -96,8 +104,8 @@ update_super object_ a1 = (update_impl (javaCast object_ :: AllBinaryRendererBas
 
 update_impl :: AllBinaryRendererBase3 -> GL10.GL10 -> IO (())
 update_impl this gl = do
-        fix $ \loop -> when ((jio (BasicArrayList.size ((jget (this).list)))) > 0) $ javaIteration (loop) $ do
-            let openGLESImage = (javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) 0)) :: OpenGLESImage.OpenGLESImage)
+        fix $ \loop -> pure () >>= \() -> when ((jio (BasicArrayList.size ((jget (this).list)))) > 0) $ javaIteration (loop) $ do
+            openGLESImage <- jpure ((javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) 0)) :: OpenGLESImage.OpenGLESImage))
             when (openGLESImage /= javaNull) $ do
                 Control.Monad.void (OpenGLESImage.set openGLESImage (javaCast gl))
         pure ()

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.pickup
 module PickedUpLayerInterfaceFactory (module PickedUpLayerInterfaceFactory, module PickedUpLayerInterfaceFactoryBase) where
 
-import PickedUpLayerInterfaceFactoryBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getIconLayer, getIconLayer_super, getIconLayer_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, getPickedUpLayerType, getPickedUpLayerType_super, getPickedUpLayerType_impl, pickedUpLayerType, iconLayer, animationInterface)
+import PickedUpLayerInterfaceFactoryBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getIconLayer, getIconLayer_super, getIconLayer_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, getPickedUpLayerType, getPickedUpLayerType_super, getPickedUpLayerType_impl, pickedUpLayerType, iconLayer, animationInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified IconLayer -- same package or java.lang
 import qualified Animation -- org.allbinary.animation.Animation
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified PickedUpLayerInterfaceFactoryBase
+
+default (Int, Int64, Double)
 
 data PickedUpLayerInterfaceFactory = PickedUpLayerInterfaceFactory
     { header_ :: JavaHeader
@@ -58,6 +62,19 @@ instance Eq PickedUpLayerInterfaceFactory where
 instance JavaObjectClass PickedUpLayerInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PickedUpLayerInterfaceFactoryBase.PickedUpLayerInterfaceFactoryBase) a => JavaFieldOf.JFieldOf n PickedUpLayerInterfaceFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "pickedUpLayerType" PickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.pickedUpLayerType
+
+instance (a ~ (IconLayer.IconLayer)) => JavaFieldOf.JFieldOf "iconLayer" PickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.iconLayer
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" PickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.animationInterface
 
 newRecord_ :: IO PickedUpLayerInterfaceFactory
 newRecord_ = do
@@ -75,9 +92,6 @@ newRecord_ = do
 
 initFields_ :: PickedUpLayerInterfaceFactory -> IO ()
 initFields_ this = do
-    jset this.pickedUpLayerType (javaNull)
-    jset this.iconLayer (javaNull)
-    jset this.animationInterface (javaNull)
     pure ()
 
 new_3 :: PickedUpLayerType.PickedUpLayerType -> IconLayer.IconLayer -> Animation.Animation -> IO PickedUpLayerInterfaceFactory
@@ -104,7 +118,7 @@ getIconLayer_super object_ = (getIconLayer_impl (javaCast object_ :: PickedUpLay
 
 getIconLayer_impl :: PickedUpLayerInterfaceFactory -> IO (AllBinaryLayer.AllBinaryLayer)
 getIconLayer_impl this = do
-        pure ((javaCast (jget (this).iconLayer) :: AllBinaryLayer.AllBinaryLayer))
+        jpure ((javaCast (jget (this).iconLayer) :: AllBinaryLayer.AllBinaryLayer))
 
 
 getAnimationInterface :: (JavaObjectClass this_) => this_ -> IO (Animation.Animation)
@@ -115,7 +129,7 @@ getAnimationInterface_super object_ = (getAnimationInterface_impl (javaCast obje
 
 getAnimationInterface_impl :: PickedUpLayerInterfaceFactory -> IO (Animation.Animation)
 getAnimationInterface_impl this = do
-        pure ((jget (this).animationInterface))
+        jpure ((jget (this).animationInterface))
 
 
 getPickedUpLayerType :: (JavaObjectClass this_) => this_ -> IO (PickedUpLayerType.PickedUpLayerType)
@@ -126,6 +140,6 @@ getPickedUpLayerType_super object_ = (getPickedUpLayerType_impl (javaCast object
 
 getPickedUpLayerType_impl :: PickedUpLayerInterfaceFactory -> IO (PickedUpLayerType.PickedUpLayerType)
 getPickedUpLayerType_impl this = do
-        pure ((jget (this).pickedUpLayerType))
+        jpure ((jget (this).pickedUpLayerType))
 
 

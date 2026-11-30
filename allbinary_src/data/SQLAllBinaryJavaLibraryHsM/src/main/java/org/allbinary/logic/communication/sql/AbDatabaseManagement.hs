@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- To change this license header, choose License Headers in Project Properties. 
@@ -8,8 +9,9 @@
 -- package org.allbinary.logic.communication.sql
 module AbDatabaseManagement (module AbDatabaseManagement, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getHostName, getHostName_super, getHostName_impl, addDbUser, addDbUser_super, addDbUser_impl, addDbUser_3, addDbUser_3_super, addDbUser_3_impl, addDbUser, addDb, addDb_super, addDb_impl, logUtil, commonStrings, sqlCommandLog, gRANT_ALL, dOT_STAR, tO, aT_LOCALHOST, iDENTIFIED_BY, wITH_GRANT_OPTION, fAILED, gET_HOST_NAME, mETHOD_ADD_USER, mETHOD_ADD_USERS, mETHOD_ADD_DB, mETHOD_ADD_DATABASES, mETHOD_ADD_TABLES, uNABLE_TO_CREATE_USER, uNABLE_TO_CREATE_DATABASE, uNABLE_TO_CREATE_TABLES, aDD_TABLES_RESULTS_LABEL)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getHostName, getHostName_super, getHostName_impl, addDbUser_j4, addDbUser_j4_super, addDbUser_j4_impl, addDbUser, addDbUser_j3, addDbUser_j3_super, addDbUser_j3_impl, addDbUser, addDb, addDb_super, addDb_impl, logUtil, commonStrings, sqlCommandLog, gRANT_ALL, dOT_STAR, tO, aT_LOCALHOST, iDENTIFIED_BY, wITH_GRANT_OPTION, fAILED, gET_HOST_NAME, mETHOD_ADD_USER, mETHOD_ADD_USERS, mETHOD_ADD_DB, mETHOD_ADD_DATABASES, mETHOD_ADD_TABLES, uNABLE_TO_CREATE_USER, uNABLE_TO_CREATE_DATABASE, uNABLE_TO_CREATE_TABLES, aDD_TABLES_RESULTS_LABEL, new_1_overload1, init_1_overload1, new_1_overload2, init_1_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified AbSqlBean
+
+default (Int, Int64, Double)
 
 data AbDatabaseManagement = AbDatabaseManagement
     { header_ :: JavaHeader
@@ -75,6 +79,70 @@ instance Eq AbDatabaseManagement where
 instance JavaObjectClass AbDatabaseManagement where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.AbDatabaseManagement"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n AbDatabaseManagement a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbDatabaseManagement a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbDatabaseManagement a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "sqlCommandLog" AbDatabaseManagement a where
+    jfieldOf object = object.sqlCommandLog
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gRANT_ALL" AbDatabaseManagement a where
+    jfieldOf object = object.gRANT_ALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOT_STAR" AbDatabaseManagement a where
+    jfieldOf object = object.dOT_STAR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tO" AbDatabaseManagement a where
+    jfieldOf object = object.tO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aT_LOCALHOST" AbDatabaseManagement a where
+    jfieldOf object = object.aT_LOCALHOST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iDENTIFIED_BY" AbDatabaseManagement a where
+    jfieldOf object = object.iDENTIFIED_BY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wITH_GRANT_OPTION" AbDatabaseManagement a where
+    jfieldOf object = object.wITH_GRANT_OPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fAILED" AbDatabaseManagement a where
+    jfieldOf object = object.fAILED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gET_HOST_NAME" AbDatabaseManagement a where
+    jfieldOf object = object.gET_HOST_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD_USER" AbDatabaseManagement a where
+    jfieldOf object = object.mETHOD_ADD_USER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD_USERS" AbDatabaseManagement a where
+    jfieldOf object = object.mETHOD_ADD_USERS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD_DB" AbDatabaseManagement a where
+    jfieldOf object = object.mETHOD_ADD_DB
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD_DATABASES" AbDatabaseManagement a where
+    jfieldOf object = object.mETHOD_ADD_DATABASES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD_TABLES" AbDatabaseManagement a where
+    jfieldOf object = object.mETHOD_ADD_TABLES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNABLE_TO_CREATE_USER" AbDatabaseManagement a where
+    jfieldOf object = object.uNABLE_TO_CREATE_USER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNABLE_TO_CREATE_DATABASE" AbDatabaseManagement a where
+    jfieldOf object = object.uNABLE_TO_CREATE_DATABASE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNABLE_TO_CREATE_TABLES" AbDatabaseManagement a where
+    jfieldOf object = object.uNABLE_TO_CREATE_TABLES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDD_TABLES_RESULTS_LABEL" AbDatabaseManagement a where
+    jfieldOf object = object.aDD_TABLES_RESULTS_LABEL
 
 newRecord_ :: IO AbDatabaseManagement
 newRecord_ = do
@@ -103,8 +171,8 @@ newRecord_ = do
     let this = AbDatabaseManagement header_ base logUtil commonStrings sqlCommandLog gRANT_ALL dOT_STAR tO aT_LOCALHOST iDENTIFIED_BY wITH_GRANT_OPTION fAILED gET_HOST_NAME mETHOD_ADD_USER mETHOD_ADD_USERS mETHOD_ADD_DB mETHOD_ADD_DATABASES mETHOD_ADD_TABLES uNABLE_TO_CREATE_USER uNABLE_TO_CREATE_DATABASE uNABLE_TO_CREATE_TABLES aDD_TABLES_RESULTS_LABEL
     jregisterLevel header_ this
     jregisterMethod header_ "getHostName" (\() -> getHostName_impl this)
-    jregisterMethod header_ "addDbUser" (\() -> addDbUser_impl this)
-    jregisterMethod header_ "addDbUser_3" (\() -> addDbUser_3_impl this)
+    jregisterMethod header_ "addDbUser" (\() -> addDbUser_j4_impl this)
+    jregisterMethod header_ "addDbUser_3" (\() -> addDbUser_j3_impl this)
     jregisterMethod header_ "addDb" (\() -> addDb_impl this)
     pure this
 
@@ -181,23 +249,24 @@ getHostName_super object_ = (getHostName_impl (javaCast object_ :: AbDatabaseMan
 
 getHostName_impl :: AbDatabaseManagement -> IO (String)
 getHostName_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (this).fAILED) this (jget this.gET_HOST_NAME) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
             addr <- (InetAddress.getLocalHost)
-            (InetAddress.getHostName addr)
+            javaReturn =<< (InetAddress.getHostName addr)
 
 
 -- throws Exception
-addDbUser :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> IO (Bool)
-addDbUser object_ a1 a2 a3 a4 = jmethod object_ "addDbUser" (\() -> (addDbUser_impl (javaCast object_ :: AbDatabaseManagement))) () a1 a2 a3 a4
+addDbUser_j4 :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> IO (Bool)
+addDbUser_j4 object_ a1 a2 a3 a4 = jmethod object_ "addDbUser" (\() -> (addDbUser_j4_impl (javaCast object_ :: AbDatabaseManagement))) () a1 a2 a3 a4
 
-addDbUser_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> IO (Bool)
-addDbUser_super object_ a1 a2 a3 a4 = (addDbUser_impl (javaCast object_ :: AbDatabaseManagement)) a1 a2 a3 a4
+addDbUser_j4_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> String -> IO (Bool)
+addDbUser_j4_super object_ a1 a2 a3 a4 = (addDbUser_j4_impl (javaCast object_ :: AbDatabaseManagement)) a1 a2 a3 a4
 
-addDbUser_impl :: AbDatabaseManagement -> String -> String -> String -> String -> IO (Bool)
-addDbUser_impl this hostName db userName password = do
+addDbUser_j4_impl :: AbDatabaseManagement -> String -> String -> String -> String -> IO (Bool)
+addDbUser_j4_impl this hostName db userName password = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).gRANT_ALL))
         Control.Monad.void (StringMaker.append stringBuffer db)
@@ -212,26 +281,35 @@ addDbUser_impl this hostName db userName password = do
         Control.Monad.void (StringMaker.append ((jget (this).sqlCommandLog)) sqlStatement)
         Control.Monad.void (StringMaker.append ((jget (this).sqlCommandLog)) (jget ((jget (this).base.base.base.base.base.commonSeps)).nEW_LINE))
         Control.Monad.void (AbSqlBean.executeSQLStatement_super this.base sqlStatement)
-        pure (True)
+        jpure (True)
 
 
-addDbUser_3 :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (Bool)
-addDbUser_3 object_ a1 a2 a3 = jmethod object_ "addDbUser_3" (\() -> (addDbUser_3_impl (javaCast object_ :: AbDatabaseManagement))) () a1 a2 a3
+addDbUser_j3 :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (Bool)
+addDbUser_j3 object_ a1 a2 a3 = jmethod object_ "addDbUser_3" (\() -> (addDbUser_j3_impl (javaCast object_ :: AbDatabaseManagement))) () a1 a2 a3
 
-addDbUser_3_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (Bool)
-addDbUser_3_super object_ a1 a2 a3 = (addDbUser_3_impl (javaCast object_ :: AbDatabaseManagement)) a1 a2 a3
+addDbUser_j3_super :: (JavaObjectClass this_) => this_ -> String -> String -> String -> IO (Bool)
+addDbUser_j3_super object_ a1 a2 a3 = (addDbUser_j3_impl (javaCast object_ :: AbDatabaseManagement)) a1 a2 a3
 
-addDbUser_3_impl :: AbDatabaseManagement -> String -> String -> String -> IO (Bool)
-addDbUser_3_impl this db userName password = do
-        handle (\(e :: JavaException) -> do
+addDbUser_j3_impl :: AbDatabaseManagement -> String -> String -> String -> IO (Bool)
+addDbUser_j3_impl this db userName password = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).uNABLE_TO_CREATE_USER) ++ userName) this (jget (this).mETHOD_ADD_USER) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
-            Control.Monad.void (AbDatabaseManagement.addDbUser this (jget (this).aT_LOCALHOST) db userName password)
+            Control.Monad.void (AbDatabaseManagement.addDbUser_j4 this (jget (this).aT_LOCALHOST) db userName password)
             hostName <- (AbDatabaseManagement.getHostName this)
             when (hostName /= javaNull) $ do
-                Control.Monad.void (AbDatabaseManagement.addDbUser this hostName db userName password)
-            pure (True)
+                Control.Monad.void (AbDatabaseManagement.addDbUser_j4 this hostName db userName password)
+            javaReturn (True :: Bool)
+
+-- The Java overloads of addDbUser by their parameter count
+class JArity_AbDatabaseManagement_addDbUser f_ where
+    addDbUser :: f_
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (String), a3 ~ (String), a4 ~ (String), r_ ~ (Bool)) => JArity_AbDatabaseManagement_addDbUser (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    addDbUser = addDbUser_j4
+instance (JavaObjectClass this_, a1 ~ (String), a2 ~ (String), a3 ~ (String), r_ ~ (Bool)) => JArity_AbDatabaseManagement_addDbUser (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    addDbUser = addDbUser_j3
 
 
 addDb :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -242,14 +320,15 @@ addDb_super object_ a1 = (addDb_impl (javaCast object_ :: AbDatabaseManagement))
 
 addDb_impl :: AbDatabaseManagement -> String -> IO (Bool)
 addDb_impl this db = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).uNABLE_TO_CREATE_DATABASE) ++ db) this (jget (this).mETHOD_ADD_DB) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            let sqlStatement = ((jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_DATABASE) ++ db)
+            sqlStatement <- jpure (((jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_DATABASE) ++ db))
             Control.Monad.void (StringMaker.append ((jget (this).sqlCommandLog)) sqlStatement)
             Control.Monad.void (StringMaker.append ((jget (this).sqlCommandLog)) (jget ((jget (this).base.base.base.base.base.commonSeps)).nEW_LINE))
             Control.Monad.void (AbSqlBean.executeSQLStatement_super this.base sqlStatement)
-            pure (True)
+            javaReturn (True)
 
 

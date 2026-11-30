@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DomDocumentHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified DocumentBuilderFactory -- javax.xml.parsers.DocumentBuilderFact
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified Document -- org.w3c.dom.Document
 
+default (Int, Int64, Double)
+
 data DomDocumentHelper = DomDocumentHelper
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq DomDocumentHelper where
 instance JavaObjectClass DomDocumentHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.document.DomDocumentHelper"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,54 +93,65 @@ init_ this = do
 init :: IO (())
 init = do
         commonPhoneStrings <- (CommonPhoneStrings.getInstance)
-        Control.Monad.void (System.setProperty "jdk.xml.maxElementDepth" (jget (commonPhoneStrings).zERO))
-        Control.Monad.void (System.setProperty "jdk.xml.xpathExprOpLimit" (jget (commonPhoneStrings).zERO))
-        Control.Monad.void (System.setProperty "jdk.xml.xpathTotalOpLimit" (jget (commonPhoneStrings).zERO))
-        let lIMIT = "500000"
-        Control.Monad.void (System.setProperty "jdk.xml.maxGeneralEntitySizeLimit" lIMIT)
-        Control.Monad.void (System.setProperty "jdk.xml.totalEntitySizeLimit" lIMIT)
+        Control.Monad.void (pure (javaNull :: String))
+        Control.Monad.void (pure (javaNull :: String))
+        Control.Monad.void (pure (javaNull :: String))
+        lIMIT <- jpure ("500000")
+        Control.Monad.void (pure (javaNull :: String))
+        Control.Monad.void (pure (javaNull :: String))
         pure ()
 
 
-create :: IO (Document.Document)
-create = do
-        handle (\(e :: JavaException) -> do
-            pure (javaNull)
+create_j0 :: IO (Document.Document)
+create_j0 = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn ((javaNull :: Document.Document))
             ) $ do
             factory <- (DocumentBuilderFactory.newInstance)
             builder <- (DocumentBuilderFactory.newDocumentBuilder factory)
             document <- (DocumentBuilder.newDocument builder)
-            pure (document)
+            javaReturn (document)
 
 
 -- Java overloads of create: calls the overload for the types of the arguments
-create_1 :: (JavaObjectClass o1) => o1 -> IO (Document.Document)
-create_1 a1
-    | jisInstanceOf a1 (javaNull :: InputStream.InputStream) = create_1_overload1 (javaCast a1 :: InputStream.InputStream)
-    | jisInstanceOf a1 (javaNull :: String) = create_1_overload2 (javaCast a1 :: String)
-    | otherwise = create_1_overload2 (javaCast a1 :: String)
+create_j1 :: (JavaObjectClass o1) => o1 -> IO (Document.Document)
+create_j1 a1
+    | jisInstanceOf a1 (javaNull :: InputStream.InputStream) = create_j1_overload1 (javaCast a1 :: InputStream.InputStream)
+    | jisInstanceOf a1 (javaNull :: String) = create_j1_overload2 (javaCast a1 :: String)
+    | otherwise = create_j1_overload2 (javaCast a1 :: String)
 
 -- throws Exception
-create_1_overload1 :: InputStream.InputStream -> IO (Document.Document)
-create_1_overload1 inputStream = do
-        handle (\(e :: JavaException) -> do
+create_j1_overload1 :: InputStream.InputStream -> IO (Document.Document)
+create_j1_overload1 inputStream = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             factory <- (DocumentBuilderFactory.newInstance)
             builder <- (DocumentBuilderFactory.newDocumentBuilder factory)
             document <- (DocumentBuilder.parse builder inputStream)
-            pure (document)
+            javaReturn (document)
 
 
 -- throws Exception
-create_1_overload2 :: String -> IO (Document.Document)
-create_1_overload2 xmlString = do
-        handle (\(e :: JavaException) -> do
+create_j1_overload2 :: String -> IO (Document.Document)
+create_j1_overload2 xmlString = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             factory <- (DocumentBuilderFactory.newInstance)
             builder <- (DocumentBuilderFactory.newDocumentBuilder factory)
             document <- (DocumentBuilder.parse builder (jio (StringBufferInputStream.new_1 xmlString)))
-            pure (document)
+            javaReturn (document)
+
+-- The Java overloads of create by their parameter count
+class JArity_DomDocumentHelper_create f_ where
+    create :: f_
+instance (r_ ~ (Document.Document)) => JArity_DomDocumentHelper_create (IO r_) where
+    create = create_j0
+instance (JavaObjectClass o1, r_ ~ (Document.Document)) => JArity_DomDocumentHelper_create (o1 -> IO r_) where
+    create = create_j1
 
 

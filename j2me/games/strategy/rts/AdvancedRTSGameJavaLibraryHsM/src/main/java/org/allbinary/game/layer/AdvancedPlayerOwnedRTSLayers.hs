@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module AdvancedPlayerOwnedRTSLayers (module AdvancedPlayerOwnedRTSLayers, module PlayerOwnedRTSLayers) where
 
-import PlayerOwnedRTSLayers hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addUnit, addUnit_super, addUnit_impl, addWaypoint, addWaypoint_super, addWaypoint_impl, addBase, addBase_super, addBase_impl, addGarrison, addGarrison_super, addGarrison_impl, addHouse, addHouse_super, addHouse_impl, addLab, addLab_super, addLab_impl, addFactory, addFactory_super, addFactory_impl, removeUnit, removeUnit_super, removeUnit_impl, removeWaypoint, removeWaypoint_super, removeWaypoint_impl, getUnitsList, getUnitsList_super, getUnitsList_impl, getWaypointsList, getWaypointsList_super, getWaypointsList_impl, getBaseList, getBaseList_super, getBaseList_impl, getGarrisonList, getGarrisonList_super, getGarrisonList_impl, getHouseList, getHouseList_super, getHouseList_impl, getLabList, getLabList_super, getLabList_impl, getFactoryList, getFactoryList_super, getFactoryList_impl, getTotalBuildings, getTotalBuildings_super, getTotalBuildings_impl, removeBuilding, removeBuilding_super, removeBuilding_impl, toString, toString_super, toString_impl, getBuildingList, getBuildingList_super, getBuildingList_impl, unitsList, waypointsList, buildingList, baseList, garrisonList, houseList, labList, factoryList)
+import PlayerOwnedRTSLayers hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addUnit, addUnit_super, addUnit_impl, addWaypoint, addWaypoint_super, addWaypoint_impl, addBase, addBase_super, addBase_impl, addGarrison, addGarrison_super, addGarrison_impl, addHouse, addHouse_super, addHouse_impl, addLab, addLab_super, addLab_impl, addFactory, addFactory_super, addFactory_impl, removeUnit, removeUnit_super, removeUnit_impl, removeWaypoint, removeWaypoint_super, removeWaypoint_impl, getUnitsList, getUnitsList_super, getUnitsList_impl, getWaypointsList, getWaypointsList_super, getWaypointsList_impl, getBaseList, getBaseList_super, getBaseList_impl, getGarrisonList, getGarrisonList_super, getGarrisonList_impl, getHouseList, getHouseList_super, getHouseList_impl, getLabList, getLabList_super, getLabList_impl, getFactoryList, getFactoryList_super, getFactoryList_impl, getTotalBuildings, getTotalBuildings_super, getTotalBuildings_impl, removeBuilding, removeBuilding_super, removeBuilding_impl, toString, toString_super, toString_impl, getBuildingList, getBuildingList_super, getBuildingList_impl, unitsList, waypointsList, buildingList, baseList, garrisonList, houseList, labList, factoryList)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified PlayerOwnedRTSLayers
+
+default (Int, Int64, Double)
 
 data AdvancedPlayerOwnedRTSLayers = AdvancedPlayerOwnedRTSLayers
     { header_ :: JavaHeader
@@ -64,6 +68,34 @@ instance Eq AdvancedPlayerOwnedRTSLayers where
 instance JavaObjectClass AdvancedPlayerOwnedRTSLayers where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AdvancedPlayerOwnedRTSLayers"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlayerOwnedRTSLayers.PlayerOwnedRTSLayers) a => JavaFieldOf.JFieldOf n AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "unitsList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.unitsList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "waypointsList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.waypointsList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "buildingList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.buildingList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "baseList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.baseList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "garrisonList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.garrisonList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "houseList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.houseList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "labList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.labList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "factoryList" AdvancedPlayerOwnedRTSLayers a where
+    jfieldOf object = object.factoryList
 
 newRecord_ :: IO AdvancedPlayerOwnedRTSLayers
 newRecord_ = do
@@ -134,7 +166,7 @@ addUnit_super object_ a1 = (addUnit_impl (javaCast object_ :: AdvancedPlayerOwne
 addUnit_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addUnit_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).unitsList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -147,7 +179,7 @@ addWaypoint_super object_ a1 = (addWaypoint_impl (javaCast object_ :: AdvancedPl
 addWaypoint_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addWaypoint_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).waypointsList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -161,7 +193,7 @@ addBase_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addBase_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).baseList)) rtsLayer)
         Control.Monad.void (BasicArrayList.add ((jget (this).buildingList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -175,7 +207,7 @@ addGarrison_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addGarrison_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).garrisonList)) rtsLayer)
         Control.Monad.void (BasicArrayList.add ((jget (this).buildingList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -189,7 +221,7 @@ addHouse_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addHouse_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).houseList)) rtsLayer)
         Control.Monad.void (BasicArrayList.add ((jget (this).buildingList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -203,7 +235,7 @@ addLab_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addLab_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).labList)) rtsLayer)
         Control.Monad.void (BasicArrayList.add ((jget (this).buildingList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -217,7 +249,7 @@ addFactory_impl :: AdvancedPlayerOwnedRTSLayers -> RTSLayer.RTSLayer -> IO (())
 addFactory_impl this rtsLayer = do
         Control.Monad.void (BasicArrayList.add ((jget (this).factoryList)) rtsLayer)
         Control.Monad.void (BasicArrayList.add ((jget (this).buildingList)) rtsLayer)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.rtsLayerList)) rtsLayer)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) rtsLayer)
         pure ()
 
 
@@ -230,7 +262,7 @@ removeUnit_super object_ a1 = (removeUnit_impl (javaCast object_ :: AdvancedPlay
 removeUnit_impl :: AdvancedPlayerOwnedRTSLayers -> AllBinaryGameLayer.AllBinaryGameLayer -> IO (())
 removeUnit_impl this gameLayer = do
         Control.Monad.void (BasicArrayList.remove ((jget (this).unitsList)) gameLayer)
-        Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) gameLayer)
+        Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) gameLayer)
         pure ()
 
 
@@ -243,7 +275,7 @@ removeWaypoint_super object_ a1 = (removeWaypoint_impl (javaCast object_ :: Adva
 removeWaypoint_impl :: AdvancedPlayerOwnedRTSLayers -> AllBinaryGameLayer.AllBinaryGameLayer -> IO (())
 removeWaypoint_impl this gameLayer = do
         Control.Monad.void (BasicArrayList.remove ((jget (this).waypointsList)) gameLayer)
-        Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) gameLayer)
+        Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) gameLayer)
         pure ()
 
 
@@ -255,7 +287,7 @@ getUnitsList_super object_ = (getUnitsList_impl (javaCast object_ :: AdvancedPla
 
 getUnitsList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getUnitsList_impl this = do
-        pure ((jget (this).unitsList))
+        jpure ((jget (this).unitsList))
 
 
 getWaypointsList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -266,7 +298,7 @@ getWaypointsList_super object_ = (getWaypointsList_impl (javaCast object_ :: Adv
 
 getWaypointsList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getWaypointsList_impl this = do
-        pure ((jget (this).waypointsList))
+        jpure ((jget (this).waypointsList))
 
 
 getBaseList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -277,7 +309,7 @@ getBaseList_super object_ = (getBaseList_impl (javaCast object_ :: AdvancedPlaye
 
 getBaseList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getBaseList_impl this = do
-        pure ((jget (this).baseList))
+        jpure ((jget (this).baseList))
 
 
 getGarrisonList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -288,7 +320,7 @@ getGarrisonList_super object_ = (getGarrisonList_impl (javaCast object_ :: Advan
 
 getGarrisonList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getGarrisonList_impl this = do
-        pure ((jget (this).garrisonList))
+        jpure ((jget (this).garrisonList))
 
 
 getHouseList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -299,7 +331,7 @@ getHouseList_super object_ = (getHouseList_impl (javaCast object_ :: AdvancedPla
 
 getHouseList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getHouseList_impl this = do
-        pure ((jget (this).houseList))
+        jpure ((jget (this).houseList))
 
 
 getLabList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -310,7 +342,7 @@ getLabList_super object_ = (getLabList_impl (javaCast object_ :: AdvancedPlayerO
 
 getLabList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getLabList_impl this = do
-        pure ((jget (this).labList))
+        jpure ((jget (this).labList))
 
 
 getFactoryList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -321,7 +353,7 @@ getFactoryList_super object_ = (getFactoryList_impl (javaCast object_ :: Advance
 
 getFactoryList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getFactoryList_impl this = do
-        pure ((jget (this).factoryList))
+        jpure ((jget (this).factoryList))
 
 
 getTotalBuildings :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -332,7 +364,7 @@ getTotalBuildings_super object_ = (getTotalBuildings_impl (javaCast object_ :: A
 
 getTotalBuildings_impl :: AdvancedPlayerOwnedRTSLayers -> IO (Int)
 getTotalBuildings_impl this = do
-        pure ((((((jio (BasicArrayList.size ((jget (this).baseList)))) + (jio (BasicArrayList.size ((jget (this).garrisonList))))) + (jio (BasicArrayList.size ((jget (this).houseList))))) + (jio (BasicArrayList.size ((jget (this).labList))))) + (jio (BasicArrayList.size ((jget (this).factoryList))))))
+        jpure ((((((jio (BasicArrayList.size ((jget (this).baseList)))) + (jio (BasicArrayList.size ((jget (this).garrisonList))))) + (jio (BasicArrayList.size ((jget (this).houseList))))) + (jio (BasicArrayList.size ((jget (this).labList))))) + (jio (BasicArrayList.size ((jget (this).factoryList))))))
 
 
 removeBuilding :: (JavaObjectClass this_) => this_ -> AllBinaryGameLayer.AllBinaryGameLayer -> IO (())
@@ -345,15 +377,15 @@ removeBuilding_impl :: AdvancedPlayerOwnedRTSLayers -> AllBinaryGameLayer.AllBin
 removeBuilding_impl this layerInterface = do
         Control.Monad.void (BasicArrayList.add ((jget (this).buildingList)) layerInterface)
         if (jio (BasicArrayList.remove ((jio (AdvancedPlayerOwnedRTSLayers.getBaseList this))) layerInterface)) then do
-            Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) layerInterface)
+            Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) layerInterface)
         else if (jio (BasicArrayList.remove ((jio (AdvancedPlayerOwnedRTSLayers.getFactoryList this))) layerInterface)) then do
-            Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) layerInterface)
+            Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) layerInterface)
         else if (jio (BasicArrayList.remove ((jio (AdvancedPlayerOwnedRTSLayers.getGarrisonList this))) layerInterface)) then do
-            Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) layerInterface)
+            Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) layerInterface)
         else if (jio (BasicArrayList.remove ((jio (AdvancedPlayerOwnedRTSLayers.getLabList this))) layerInterface)) then do
-            Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) layerInterface)
+            Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) layerInterface)
         else when (jio (BasicArrayList.remove ((jio (AdvancedPlayerOwnedRTSLayers.getHouseList this))) layerInterface)) $ do
-            Control.Monad.void (BasicArrayList.remove ((jget (this).base.rtsLayerList)) layerInterface)
+            Control.Monad.void (BasicArrayList.remove ((jget (JavaFieldOf.jfieldOf @"rtsLayerList" (this)))) layerInterface)
         pure ()
 
 
@@ -392,6 +424,6 @@ getBuildingList_super object_ = (getBuildingList_impl (javaCast object_ :: Advan
 
 getBuildingList_impl :: AdvancedPlayerOwnedRTSLayers -> IO (BasicArrayList.BasicArrayList)
 getBuildingList_impl this = do
-        pure ((jget (this).buildingList))
+        jpure ((jget (this).buildingList))
 
 

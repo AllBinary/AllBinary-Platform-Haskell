@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseClientAndServerTest where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified PrintLicenseInitInfo -- same package or java.lang
 import qualified AbeClientInformationInterfaceFactory -- same package or java.lang
 import qualified AbeClientInformationInterface -- same package or java.lang
 import qualified AbeLicenseInterface -- same package or java.lang
+import qualified XmlRpcAbeClient -- same package or java.lang
 import qualified File -- java.io.File
 import qualified FileReader -- java.io.FileReader
 import qualified LineNumberReader -- java.io.LineNumberReader
@@ -47,6 +50,8 @@ import qualified XmlRpcAbeLicenseRetrievalClient -- org.allbinary.logic.system.s
 import qualified PATH_GLOBALS -- org.allbinary.globals.PATH_GLOBALS
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data LicenseClientAndServerTest = LicenseClientAndServerTest
     { header_ :: JavaHeader
@@ -66,6 +71,13 @@ instance Eq LicenseClientAndServerTest where
 instance JavaObjectClass LicenseClientAndServerTest where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LicenseClientAndServerTest"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LicenseClientAndServerTest a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" LicenseClientAndServerTest a where
+    jfieldOf object = object.vector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -105,12 +117,8 @@ init_1 this options = do
             file <- (File.new_1 (PrintLicenseInitInfo.pATH ++ "testlicenseservers.txt"))
             reader <- (FileReader.new_1 file)
             lineNumberReader <- (LineNumberReader.new_1 reader)
-            fix $ \loop -> when True $ javaIteration (loop) $ do
-                line <- (LineNumberReader.readLine lineNumberReader)
-                if (line /= javaNull) then do
-                    Control.Monad.void (BasicArrayList.add ((jget (this).vector)) line)
-                else do
-                    throwIO JavaBreak
+            fix $ \loop -> pure () >>= \() -> when (jio (LineNumberReader.ready lineNumberReader)) $ javaIteration (loop) $ do
+                Control.Monad.void (BasicArrayList.add ((jget (this).vector)) (jio (LineNumberReader.readLine lineNumberReader)))
         pure ()
 
 
@@ -123,19 +131,19 @@ test_super object_ = (test_impl (javaCast object_ :: LicenseClientAndServerTest)
 test_impl :: LicenseClientAndServerTest -> IO (())
 test_impl this = do
         stringBuffer <- (StringMaker.new_)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Test Error: " ++ (jio (StringMaker.toString stringBuffer))) this "test" e)
             ) $ do
             list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-            let tESTING = "Testing with new licence:<br/>"
-            let pROCESSING = "Processing: <br/>"
-            let eND = "<br/>End<br/>"
-            let rESULT = "Test Result: "
+            tESTING <- jpure ("Testing with new licence:<br/>")
+            pROCESSING <- jpure ("Processing: <br/>")
+            eND <- jpure ("<br/>End<br/>")
+            rESULT <- jpure ("Test Result: ")
             size <- (BasicArrayList.size ((jget (this).vector)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (StringMaker.append stringBuffer tESTING)
-                let serverName = (javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: String)
-                handle (\(e :: JavaException) -> do
+                serverName <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).vector)) index)) :: String))
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (BasicArrayList.add list serverName)
                     Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Test Error: " ++ (jio (StringMaker.toString stringBuffer))) this "test" e)
                     ) $ do
@@ -144,7 +152,7 @@ test_impl this = do
                     Control.Monad.void (LicenseInitInfoUtil.write ((jio (LicenseInitInfoUtil.getInstance))) licenseInitInfo)
                     abeClientInformation <- (AbeClientInformationInterfaceFactory.getInstance)
                     xmlRpcAbeLicenseClient <- (XmlRpcAbeLicenseRetrievalClient.new_1 abeClientInformation)
-                    let abeLicenseInterface = (javaCast (jio (XmlRpcAbeLicenseRetrievalClient.get xmlRpcAbeLicenseClient javaNull)) :: AbeLicenseInterface.AbeLicenseInterface)
+                    abeLicenseInterface <- jpure ((javaCast (jio (XmlRpcAbeLicenseRetrievalClient.get xmlRpcAbeLicenseClient (javaNull :: JavaObject))) :: AbeLicenseInterface.AbeLicenseInterface))
                     when (abeLicenseInterface /= javaNull) $ do
                         Control.Monad.void (StringMaker.append stringBuffer pROCESSING)
                         Control.Monad.void (StringMaker.append stringBuffer (jio (AbeLicenseInterface.toString abeLicenseInterface)))
@@ -157,7 +165,7 @@ test_impl this = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             logUtil <- (LogUtil.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget ((jio (CommonStrings.getInstance))).eXCEPTION) "main()" "main()" e)
             ) $ do

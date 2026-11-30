@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module StdUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified ABStack -- org.allbinary.util.ABStack
 import qualified ABVector -- org.allbinary.util.ABVector
 
+default (Int, Int64, Double)
+
 data StdUtil = StdUtil
     { header_ :: JavaHeader
     , eMPTY_VECTOR :: IORef (ABVector.ABVector)
@@ -56,6 +60,16 @@ instance Eq StdUtil where
 instance JavaObjectClass StdUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.StdUtil"
+
+instance (a ~ (ABVector.ABVector)) => JavaFieldOf.JFieldOf "eMPTY_VECTOR" StdUtil a where
+    jfieldOf object = object.eMPTY_VECTOR
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "nULL_TABLE" StdUtil a where
+    jfieldOf object = object.nULL_TABLE
+
+instance (a ~ (ABHashMap.ABHashMap)) => JavaFieldOf.JFieldOf "nULL_MAP" StdUtil a where
+    jfieldOf object = object.nULL_MAP
 
 instance_ :: StdUtil
 {-# NOINLINE instance_ #-}
@@ -101,7 +115,7 @@ init_ this = do
 
 getInstance :: IO (StdUtil)
 getInstance = do
-        pure (StdUtil.instance_)
+        jpure (StdUtil.instance_)
 
 
 createStack :: (JavaObjectClass this_) => this_ -> IO (ABStack.ABStack)

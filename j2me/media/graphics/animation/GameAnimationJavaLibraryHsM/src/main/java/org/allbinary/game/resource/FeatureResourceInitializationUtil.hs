@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FeatureResourceInitializationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified FeaturedAnimationInterfaceFactoryInterfaceFactory -- org.allbin
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data FeatureResourceInitializationUtil = FeatureResourceInitializationUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -54,6 +58,10 @@ instance Eq FeatureResourceInitializationUtil where
 instance JavaObjectClass FeatureResourceInitializationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.resource.FeatureResourceInitializationUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FeatureResourceInitializationUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: FeatureResourceInitializationUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +100,7 @@ init_ this = do
 
 getInstance :: IO (FeatureResourceInitializationUtil)
 getInstance = do
-        pure (FeatureResourceInitializationUtil.instance_)
+        jpure (FeatureResourceInitializationUtil.instance_)
 
 
 -- throws Exception

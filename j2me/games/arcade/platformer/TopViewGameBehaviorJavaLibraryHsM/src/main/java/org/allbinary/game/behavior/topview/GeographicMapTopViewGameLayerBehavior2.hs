@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.behavior.topview
 module GeographicMapTopViewGameLayerBehavior2 (module GeographicMapTopViewGameLayerBehavior2, module GeographicMapTopViewLayerBehavior) where
 
-import GeographicMapTopViewLayerBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, gravity, gravity_super, gravity_impl, getPositionTopLeft, getPositionTopLeft_super, getPositionTopLeft_impl, getPositionTopRight, getPositionTopRight_super, getPositionTopRight_impl, getPositionBottomLeft, getPositionBottomLeft_super, getPositionBottomLeft_impl, getPositionBottomRight, getPositionBottomRight_super, getPositionBottomRight_impl, getLeftPosition, getLeftPosition_super, getLeftPosition_impl, getRightPosition, getRightPosition_super, getRightPosition_impl, getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation, getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_super, getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_impl, getGeographicMapCellPositionIfNotSolidBlockOrOffMap, getGeographicMapCellPositionIfNotSolidBlockOrOffMap_super, getGeographicMapCellPositionIfNotSolidBlockOrOffMap_impl, moveAndLand, moveAndLand_super, moveAndLand_impl, move, move_super, move_impl, left, left_super, left_impl, right, right_super, right_impl, gravityUtil, geographicMapBehavior, autoStepBlocks, offsetY, previousGeographicMapCellPosition)
+import GeographicMapTopViewLayerBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, gravity, gravity_super, gravity_impl, getPositionTopLeft, getPositionTopLeft_super, getPositionTopLeft_impl, getPositionTopRight, getPositionTopRight_super, getPositionTopRight_impl, getPositionBottomLeft, getPositionBottomLeft_super, getPositionBottomLeft_impl, getPositionBottomRight, getPositionBottomRight_super, getPositionBottomRight_impl, getLeftPosition, getLeftPosition_super, getLeftPosition_impl, getRightPosition, getRightPosition_super, getRightPosition_impl, getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation, getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_super, getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_impl, getGeographicMapCellPositionIfNotSolidBlockOrOffMap, getGeographicMapCellPositionIfNotSolidBlockOrOffMap_super, getGeographicMapCellPositionIfNotSolidBlockOrOffMap_impl, moveAndLand, moveAndLand_super, moveAndLand_impl, move, move_super, move_impl, left, left_super, left_impl, right, right_super, right_impl, gravityUtil, geographicMapBehavior, autoStepBlocks, offsetY, previousGeographicMapCellPosition)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified TopViewCharacterInterface -- same package or java.lang
 import qualified BasicGeographicMapCellPositionFactory -- same package or java.lang
 import qualified BasicDecimal -- same package or java.lang
 import qualified TopViewGameLayerBehavior -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified MultiGeographicMapBehavior -- org.allbinary.media.graphics.geography.map.MultiGeographicMapBehavior
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
 import qualified GravityUtil -- org.allbinary.game.physics.acceleration.GravityUtil
@@ -46,6 +49,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography.map.GeographicMapCellType
 import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory
 import qualified GeographicMapTopViewLayerBehavior
+
+default (Int, Int64, Double)
 
 data GeographicMapTopViewGameLayerBehavior2 = GeographicMapTopViewGameLayerBehavior2
     { header_ :: JavaHeader
@@ -69,6 +74,25 @@ instance Eq GeographicMapTopViewGameLayerBehavior2 where
 instance JavaObjectClass GeographicMapTopViewGameLayerBehavior2 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.behavior.topview.GeographicMapTopViewGameLayerBehavior2"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapTopViewLayerBehavior.GeographicMapTopViewLayerBehavior) a => JavaFieldOf.JFieldOf n GeographicMapTopViewGameLayerBehavior2 a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GravityUtil.GravityUtil)) => JavaFieldOf.JFieldOf "gravityUtil" GeographicMapTopViewGameLayerBehavior2 a where
+    jfieldOf object = object.gravityUtil
+
+instance (a ~ (MultiGeographicMapBehavior.MultiGeographicMapBehavior)) => JavaFieldOf.JFieldOf "geographicMapBehavior" GeographicMapTopViewGameLayerBehavior2 a where
+    jfieldOf object = object.geographicMapBehavior
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "autoStepBlocks" GeographicMapTopViewGameLayerBehavior2 a where
+    jfieldOf object = object.autoStepBlocks
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offsetY" GeographicMapTopViewGameLayerBehavior2 a where
+    jfieldOf object = object.offsetY
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "previousGeographicMapCellPosition" GeographicMapTopViewGameLayerBehavior2 a where
+    jfieldOf object = object.previousGeographicMapCellPosition
 
 newRecord_ :: IO GeographicMapTopViewGameLayerBehavior2
 newRecord_ = do
@@ -81,7 +105,7 @@ newRecord_ = do
     previousGeographicMapCellPosition <- newIORef javaNull
     let this = GeographicMapTopViewGameLayerBehavior2 header_ base gravityUtil geographicMapBehavior autoStepBlocks offsetY previousGeographicMapCellPosition
     jregisterLevel header_ this
-    jregisterMethod header_ "gravity" (\() -> gravity_impl this)
+    jregisterMethod header_ "gravity_4" (\() -> gravity_impl this)
     jregisterMethod header_ "getPositionTopLeft" (\() -> getPositionTopLeft_impl this)
     jregisterMethod header_ "getPositionTopRight" (\() -> getPositionTopRight_impl this)
     jregisterMethod header_ "getPositionBottomLeft" (\() -> getPositionBottomLeft_impl this)
@@ -100,8 +124,6 @@ initFields_ :: GeographicMapTopViewGameLayerBehavior2 -> IO ()
 initFields_ this = do
     jset this.gravityUtil =<< (GravityUtil.getInstance)
     jset this.geographicMapBehavior =<< (MultiGeographicMapBehavior.new_)
-    jset this.autoStepBlocks (False)
-    jset this.offsetY (0)
     jset this.previousGeographicMapCellPosition (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
     pure ()
 
@@ -123,7 +145,7 @@ init_3 this maxGravityActionIndex autoStepBlocks offsetY = do
 
 -- throws Exception
 gravity :: (JavaObjectClass this_) => this_ -> VelocityProperties.VelocityProperties -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
-gravity object_ a1 a2 a3 a4 = jmethod object_ "gravity" (\() -> (gravity_impl (javaCast object_ :: GeographicMapTopViewGameLayerBehavior2))) () a1 a2 a3 a4
+gravity object_ a1 a2 a3 a4 = jmethod object_ "gravity_4" (\() -> (gravity_impl (javaCast object_ :: GeographicMapTopViewGameLayerBehavior2))) () a1 a2 a3 a4
 
 gravity_super :: (JavaObjectClass this_) => this_ -> VelocityProperties.VelocityProperties -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 gravity_super object_ a1 a2 a3 a4 = (gravity_impl (javaCast object_ :: GeographicMapTopViewGameLayerBehavior2)) a1 a2 a3 a4
@@ -136,7 +158,7 @@ gravity_impl this velocityProperties geographicMapInterfaceArray geographicMapCe
             if (Prelude.not hasSolidBlock) then do
                 Control.Monad.void (GravityUtil.process ((jget (this).gravityUtil)) (javaCast velocityProperties) (jget ((jget (this).gravityUtil)).gAME_GRAVITY_VELOCITY))
                 Control.Monad.void (VelocityProperties.limitXYToForwardAndReverseMaxVelocity velocityProperties)
-                Control.Monad.void (GeographicMapTopViewGameLayerBehavior2.gravity this)
+                Control.Monad.void (TopViewGameLayerBehavior.gravity this)
             else do
                 pure ()
         pure ()
@@ -151,8 +173,8 @@ getPositionTopLeft_super object_ a1 a2 a3 a4 = (getPositionTopLeft_impl (javaCas
 
 getPositionTopLeft_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> AllBinaryLayer.AllBinaryLayer -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPositionTopLeft_impl this geographicMapInterfaceArray layer x y = do
-        let xCellPosition = ((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x))
-        let yCellPosition = ((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y))
+        xCellPosition <- jpure (((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x)))
+        yCellPosition <- jpure (((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y)))
         (BasicGeographicMap.getCellPositionAtXYNoThrow ((jindex geographicMapInterfaceArray (0))) xCellPosition yCellPosition)
 
 
@@ -165,8 +187,8 @@ getPositionTopRight_super object_ a1 a2 a3 a4 = (getPositionTopRight_impl (javaC
 
 getPositionTopRight_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> AllBinaryLayer.AllBinaryLayer -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPositionTopRight_impl this geographicMapInterfaceArray layer x y = do
-        let xCellPosition = (((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x)) + (jio (AllBinaryLayer.getWidth layer)))
-        let yCellPosition = ((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y))
+        xCellPosition <- jpure ((((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x)) + (jio (AllBinaryLayer.getWidth layer))))
+        yCellPosition <- jpure (((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y)))
         (BasicGeographicMap.getCellPositionAtXYNoThrow ((jindex geographicMapInterfaceArray (0))) xCellPosition yCellPosition)
 
 
@@ -179,8 +201,8 @@ getPositionBottomLeft_super object_ a1 a2 a3 a4 = (getPositionBottomLeft_impl (j
 
 getPositionBottomLeft_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> AllBinaryLayer.AllBinaryLayer -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPositionBottomLeft_impl this geographicMapInterfaceArray layer x y = do
-        let xCellPosition = ((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x))
-        let yCellPosition = (((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y)) + (jio (AllBinaryLayer.getHeight layer)))
+        xCellPosition <- jpure (((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x)))
+        yCellPosition <- jpure ((((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y)) + (jio (AllBinaryLayer.getHeight layer))))
         (BasicGeographicMap.getCellPositionAtXYNoThrow ((jindex geographicMapInterfaceArray (0))) xCellPosition yCellPosition)
 
 
@@ -193,8 +215,8 @@ getPositionBottomRight_super object_ a1 a2 a3 a4 = (getPositionBottomRight_impl 
 
 getPositionBottomRight_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> AllBinaryLayer.AllBinaryLayer -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getPositionBottomRight_impl this geographicMapInterfaceArray layer x y = do
-        let xCellPosition = (((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x)) + (jio (AllBinaryLayer.getWidth layer)))
-        let yCellPosition = (((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y)) + (jio (AllBinaryLayer.getHeight layer)))
+        xCellPosition <- jpure ((((jio (AllBinaryLayer.getXP layer)) + (Prelude.negate x)) + (jio (AllBinaryLayer.getWidth layer))))
+        yCellPosition <- jpure ((((jio (AllBinaryLayer.getYP layer)) + (Prelude.negate y)) + (jio (AllBinaryLayer.getHeight layer))))
         (BasicGeographicMap.getCellPositionAtXYNoThrow ((jindex geographicMapInterfaceArray (0))) xCellPosition yCellPosition)
 
 
@@ -208,7 +230,7 @@ getLeftPosition_super object_ a1 a2 = (getLeftPosition_impl (javaCast object_ ::
 getLeftPosition_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> AllBinaryLayer.AllBinaryLayer -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getLeftPosition_impl this geographicMapInterfaceArray layer = do
         xCellPosition <- (AllBinaryLayer.getXP layer)
-        let yCellPosition = ((jio (AllBinaryLayer.getYP layer)) + (jio (AllBinaryLayer.getHeight layer)))
+        yCellPosition <- jpure (((jio (AllBinaryLayer.getYP layer)) + (jio (AllBinaryLayer.getHeight layer))))
         (BasicGeographicMap.getCellPositionAtXYNoThrow ((jindex geographicMapInterfaceArray (0))) xCellPosition yCellPosition)
 
 
@@ -221,8 +243,8 @@ getRightPosition_super object_ a1 a2 = (getRightPosition_impl (javaCast object_ 
 
 getRightPosition_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> AllBinaryLayer.AllBinaryLayer -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getRightPosition_impl this geographicMapInterfaceArray layer = do
-        let xCellPosition = ((jio (AllBinaryLayer.getXP layer)) + (jio (AllBinaryLayer.getWidth layer)))
-        let yCellPosition = ((jio (AllBinaryLayer.getYP layer)) + (jio (AllBinaryLayer.getHeight layer)))
+        xCellPosition <- jpure (((jio (AllBinaryLayer.getXP layer)) + (jio (AllBinaryLayer.getWidth layer))))
+        yCellPosition <- jpure (((jio (AllBinaryLayer.getYP layer)) + (jio (AllBinaryLayer.getHeight layer))))
         (BasicGeographicMap.getCellPositionAtXYNoThrow ((jindex geographicMapInterfaceArray (0))) xCellPosition yCellPosition)
 
 
@@ -236,7 +258,7 @@ getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_super object_ a1 a2 
 getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> VelocityProperties.VelocityProperties -> AllBinaryLayer.AllBinaryLayer -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_impl this geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer x y = do
     javaCatchReturn $ do
-        geographicMapCellPosition <- newIORef (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
+        geographicMapCellPosition <- newIORef =<< jpure (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
         topLeftGeographicMapCellPosition <- (GeographicMapTopViewGameLayerBehavior2.getPositionTopLeft this geographicMapInterfaceArray layer x y)
         assignedValue <- (GeographicMapTopViewGameLayerBehavior2.getGeographicMapCellPositionIfNotSolidBlockOrOffMap this geographicMapInterfaceArray geographicMapCellTypeArray topLeftGeographicMapCellPosition velocityProperties layer)
         jset geographicMapCellPosition (assignedValue)
@@ -259,7 +281,7 @@ getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_impl this geographic
             pure ()
         else do
             pure ()
-        pure ((jget geographicMapCellPosition))
+        jpure ((jget geographicMapCellPosition))
 
 
 -- throws Exception
@@ -273,7 +295,7 @@ getGeographicMapCellPositionIfNotSolidBlockOrOffMap_impl :: GeographicMapTopView
 getGeographicMapCellPositionIfNotSolidBlockOrOffMap_impl this geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition velocityProperties layer = do
     javaCatchReturn $ do
         if (geographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
-            let possibleStepGeographicMapCellPosition = geographicMapCellPosition
+            possibleStepGeographicMapCellPosition <- jpure (geographicMapCellPosition)
             tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jindex geographicMapInterfaceArray (0))))
             when (((((jio (GeographicMapCellPosition.getColumn possibleStepGeographicMapCellPosition)) > 0) && ((jio (GeographicMapCellPosition.getRow possibleStepGeographicMapCellPosition)) > 0)) && ((jio (GeographicMapCellPosition.getColumn possibleStepGeographicMapCellPosition)) < (jio (AllBinaryTiledLayer.getColumns tiledLayer)))) && ((jio (GeographicMapCellPosition.getRow possibleStepGeographicMapCellPosition)) < (jio (AllBinaryTiledLayer.getRows tiledLayer)))) $ do
                 Control.Monad.void (MultiGeographicMapBehavior.getCellTypeAt ((jget (this).geographicMapBehavior)) geographicMapInterfaceArray geographicMapCellTypeArray possibleStepGeographicMapCellPosition)
@@ -288,7 +310,7 @@ getGeographicMapCellPositionIfNotSolidBlockOrOffMap_impl this geographicMapInter
         else do
             pure ()
         jset (this).previousGeographicMapCellPosition (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
-        pure (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
+        jpure (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
 
 
 -- throws Exception
@@ -301,7 +323,7 @@ moveAndLand_super object_ a1 a2 a3 a4 a5 a6 a7 = (moveAndLand_impl (javaCast obj
 moveAndLand_impl :: GeographicMapTopViewGameLayerBehavior2 -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> GeographicMapCellPosition.GeographicMapCellPosition -> VelocityProperties.VelocityProperties -> AllBinaryLayer.AllBinaryLayer -> Int -> Int -> IO (())
 moveAndLand_impl this geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition velocityProperties layer x y = do
         if (geographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
-            let topViewCharacterInterface = ((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface))
+            topViewCharacterInterface <- jpure (((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface)))
             Control.Monad.void (TopViewCharacterInterface.terrainMove topViewCharacterInterface geographicMapInterfaceArray geographicMapCellTypeArray x y)
         else do
             pure ()
@@ -321,9 +343,9 @@ move_impl this geographicMapInterfaceArray geographicMapCellTypeArray velocityPr
         geographicMapCellPosition <- (GeographicMapTopViewGameLayerBehavior2.getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation this geographicMapInterfaceArray geographicMapCellTypeArray velocityProperties layer x y)
         Control.Monad.void (GeographicMapTopViewGameLayerBehavior2.moveAndLand this geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition velocityProperties layer x y)
         if (geographicMapCellPosition == SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 -- throws Exception
@@ -342,12 +364,12 @@ left_impl this geographicMapInterfaceArray geographicMapCellTypeArray velocityPr
             hasSolidBlock <- (GeographicMapTopViewLayerBehavior.hasSolidBlock this geographicMapInterfaceArray geographicMapCellTypeArray)
             if hasSolidBlock then do
                 if (jget (this).autoStepBlocks) then do
-                    let topViewCharacterInterface = ((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface))
+                    topViewCharacterInterface <- jpure (((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface)))
                     Control.Monad.void (TopViewCharacterInterface.leftp topViewCharacterInterface)
                 else do
                     Control.Monad.void (BasicDecimal.setint ((jio (VelocityProperties.getVelocityXBasicDecimalP velocityProperties))) 0)
             else do
-                let topViewCharacterInterface = ((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface))
+                topViewCharacterInterface <- jpure (((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface)))
                 Control.Monad.void (TopViewCharacterInterface.leftp topViewCharacterInterface)
         pure ()
 
@@ -368,12 +390,12 @@ right_impl this geographicMapInterfaceArray geographicMapCellTypeArray velocityP
             hasSolidBlock <- (GeographicMapTopViewLayerBehavior.hasSolidBlock this geographicMapInterfaceArray geographicMapCellTypeArray)
             if hasSolidBlock then do
                 if (jget (this).autoStepBlocks) then do
-                    let topViewCharacterInterface = ((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface))
+                    topViewCharacterInterface <- jpure (((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface)))
                     Control.Monad.void (TopViewCharacterInterface.rightp topViewCharacterInterface)
                 else do
                     Control.Monad.void (BasicDecimal.setint ((jio (VelocityProperties.getVelocityXBasicDecimalP velocityProperties))) 0)
             else do
-                let topViewCharacterInterface = ((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface))
+                topViewCharacterInterface <- jpure (((javaCast layer :: TopViewCharacterInterface.TopViewCharacterInterface)))
                 Control.Monad.void (TopViewCharacterInterface.rightp topViewCharacterInterface)
         pure ()
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameCommandsFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified CanvasStrings -- org.allbinary.graphics.displayable.CanvasStrin
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data GameCommandsFactory = GameCommandsFactory
     { header_ :: JavaHeader
@@ -81,6 +85,88 @@ instance Eq GameCommandsFactory where
 instance JavaObjectClass GameCommandsFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.commands.GameCommandsFactory"
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "tOGGLE_FULLSCREEN" GameCommandsFactory a where
+    jfieldOf object = object.tOGGLE_FULLSCREEN
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "tOGGLE_KEYBOARD" GameCommandsFactory a where
+    jfieldOf object = object.tOGGLE_KEYBOARD
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sET_MENU_DISPLAYABLE" GameCommandsFactory a where
+    jfieldOf object = object.sET_MENU_DISPLAYABLE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "aPPLICATION_UPDATE" GameCommandsFactory a where
+    jfieldOf object = object.aPPLICATION_UPDATE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dISPLAY_ABOUT" GameCommandsFactory a where
+    jfieldOf object = object.dISPLAY_ABOUT
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "oPEN_WEB_URL" GameCommandsFactory a where
+    jfieldOf object = object.oPEN_WEB_URL
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "cLOSE_OPTIONS" GameCommandsFactory a where
+    jfieldOf object = object.cLOSE_OPTIONS
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dISPLAY_OPTIONS" GameCommandsFactory a where
+    jfieldOf object = object.dISPLAY_OPTIONS
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sTART_TRACE" GameCommandsFactory a where
+    jfieldOf object = object.sTART_TRACE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sTOP_TRACE" GameCommandsFactory a where
+    jfieldOf object = object.sTOP_TRACE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dEFAULT_OPTIONS" GameCommandsFactory a where
+    jfieldOf object = object.dEFAULT_OPTIONS
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sHOW_GAME_CANVAS" GameCommandsFactory a where
+    jfieldOf object = object.sHOW_GAME_CANVAS
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "cLOSE_AND_SHOW_GAME_CANVAS" GameCommandsFactory a where
+    jfieldOf object = object.cLOSE_AND_SHOW_GAME_CANVAS
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "qUIT_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.qUIT_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "rESTART_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.rESTART_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dISPLAY_SAVE_FORM" GameCommandsFactory a where
+    jfieldOf object = object.dISPLAY_SAVE_FORM
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sAVE" GameCommandsFactory a where
+    jfieldOf object = object.sAVE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dISPLAY_LOAD_FORM" GameCommandsFactory a where
+    jfieldOf object = object.dISPLAY_LOAD_FORM
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "lOAD_FILE" GameCommandsFactory a where
+    jfieldOf object = object.lOAD_FILE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "dELETE_FILE" GameCommandsFactory a where
+    jfieldOf object = object.dELETE_FILE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "eXIT_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.eXIT_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "eXIT_WITHOUT_PROGRESS_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.eXIT_WITHOUT_PROGRESS_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sTART_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.sTART_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "cONTINUE_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.cONTINUE_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "sELECT_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.sELECT_COMMAND
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "fEATURE_UPDATE" GameCommandsFactory a where
+    jfieldOf object = object.fEATURE_UPDATE
+
+instance (a ~ (Command.Command)) => JavaFieldOf.JFieldOf "bUY_COMMAND" GameCommandsFactory a where
+    jfieldOf object = object.bUY_COMMAND
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -162,7 +248,7 @@ getInstance = do
         when ((jget GameCommandsFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameCommandsFactory.instance_ (assignedValue)
-        pure ((javaCast (jget GameCommandsFactory.instance_) :: GameCommandsFactory))
+        jpure ((javaCast (jget GameCommandsFactory.instance_) :: GameCommandsFactory))
 
 new_ :: IO GameCommandsFactory
 new_ = do

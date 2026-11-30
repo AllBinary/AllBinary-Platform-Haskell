@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventorySearchLoopInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data InventorySearchLoopInfo = InventorySearchLoopInfo
     { header_ :: JavaHeader
@@ -56,6 +60,28 @@ instance Eq InventorySearchLoopInfo where
 instance JavaObjectClass InventorySearchLoopInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.inventory.InventorySearchLoopInfo"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastPage" InventorySearchLoopInfo a where
+    jfieldOf object = object.lastPage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentPage" InventorySearchLoopInfo a where
+    jfieldOf object = object.currentPage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "numberOfResultsOnCurrentPage" InventorySearchLoopInfo a where
+    jfieldOf object = object.numberOfResultsOnCurrentPage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "numberOfResults" InventorySearchLoopInfo a where
+    jfieldOf object = object.numberOfResults
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENT" InventorySearchLoopInfo a where
+    jfieldOf object = object.cURRENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nUM" InventorySearchLoopInfo a where
+    jfieldOf object = object.nUM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lAST" InventorySearchLoopInfo a where
+    jfieldOf object = object.lAST
 
 newRecord_ :: IO InventorySearchLoopInfo
 newRecord_ = do

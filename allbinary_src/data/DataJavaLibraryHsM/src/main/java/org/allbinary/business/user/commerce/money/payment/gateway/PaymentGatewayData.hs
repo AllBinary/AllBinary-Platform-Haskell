@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGatewayData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data PaymentGatewayData = PaymentGatewayData
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq PaymentGatewayData where
 instance JavaObjectClass PaymentGatewayData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "key" PaymentGatewayData a where
+    jfieldOf object = object.key
 
 cRYPTNUM :: Int
 cRYPTNUM = 5
@@ -188,7 +196,6 @@ newRecord_ = do
 
 initFields_ :: PaymentGatewayData -> IO ()
 initFields_ this = do
-    jset this.key (javaNull)
     pure ()
 
 new_1 :: String -> IO PaymentGatewayData
@@ -212,6 +219,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: PaymentGatewayData)
 
 toString_impl :: PaymentGatewayData -> IO (String)
 toString_impl this = do
-        pure ((jget (this).key))
+        jpure ((jget (this).key))
 
 

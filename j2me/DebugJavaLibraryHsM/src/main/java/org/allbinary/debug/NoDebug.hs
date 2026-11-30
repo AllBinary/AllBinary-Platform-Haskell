@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NoDebug where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified DebugInterface
+
+default (Int, Int64, Double)
 
 -- implements DebugInterface
 data NoDebug = NoDebug
@@ -50,6 +54,7 @@ instance Eq NoDebug where
 instance JavaObjectClass NoDebug where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.debug.NoDebug"
 
 sINGLETON :: IORef (DebugInterface.DebugInterface)
 {-# NOINLINE sINGLETON #-}
@@ -91,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (DebugInterface.DebugInterface)
 getInstance = do
-        pure ((jget NoDebug.sINGLETON))
+        jpure ((jget NoDebug.sINGLETON))
 
 
 start :: (JavaObjectClass this_) => this_ -> IO (())
@@ -124,7 +129,7 @@ getMaxTime_super object_ = (getMaxTime_impl (javaCast object_ :: NoDebug))
 
 getMaxTime_impl :: NoDebug -> IO (Int64)
 getMaxTime_impl this = do
-        pure (10000)
+        jpure (10000)
 
 
 getStartTime :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -135,7 +140,7 @@ getStartTime_super object_ = (getStartTime_impl (javaCast object_ :: NoDebug))
 
 getStartTime_impl :: NoDebug -> IO (Int64)
 getStartTime_impl this = do
-        pure (0)
+        jpure (0)
 
 
 isRunning :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -146,6 +151,6 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: NoDebug))
 
 isRunning_impl :: NoDebug -> IO (Bool)
 isRunning_impl this = do
-        pure (False)
+        jpure (False)
 
 

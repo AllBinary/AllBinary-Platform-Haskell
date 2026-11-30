@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module DemoGameBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,17 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AllBinaryGameCanvas -- same package or java.lang
 import qualified GameType -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified GameTypeFactory -- org.allbinary.game.GameTypeFactory
 import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data DemoGameBehavior = DemoGameBehavior
     { header_ :: JavaHeader
@@ -56,6 +64,10 @@ instance Eq DemoGameBehavior where
 instance JavaObjectClass DemoGameBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.DemoGameBehavior"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DemoGameBehavior a where
+    jfieldOf object = object.logUtil
 
 instance_ :: DemoGameBehavior
 {-# NOINLINE instance_ #-}
@@ -104,7 +116,7 @@ init_ this = do
 
 getInstance :: IO (DemoGameBehavior)
 getInstance = do
-        pure (DemoGameBehavior.instance_)
+        jpure (DemoGameBehavior.instance_)
 
 
 -- throws Exception

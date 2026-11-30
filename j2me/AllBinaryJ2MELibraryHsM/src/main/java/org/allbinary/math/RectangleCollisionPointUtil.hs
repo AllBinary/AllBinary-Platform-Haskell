@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RectangleCollisionPointUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified RectangleCollisionUtil -- same package or java.lang
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data RectangleCollisionPointUtil = RectangleCollisionPointUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq RectangleCollisionPointUtil where
 instance JavaObjectClass RectangleCollisionPointUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.RectangleCollisionPointUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,25 +91,25 @@ allPointsInside :: Int -> Int -> Int -> Int -> BasicArrayList.BasicArrayList -> 
 allPointsInside rectX1 rectY1 rectX2 rectY2 list = do
     javaCatchReturn $ do
         rectangleCollisionUtil <- (RectangleCollisionUtil.getInstance)
-        point <- newIORef (javaNull)
+        point <- newIORef =<< jpure (javaNull)
         index <- newIORef =<< (BasicArrayList.size list)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset point ((javaCast (jindex ((jget (list).objectArray)) ((jget index))) :: GPoint.GPoint))
             when (Prelude.not (jio (RectangleCollisionUtil.isInside rectangleCollisionUtil rectX1 rectY1 rectX2 rectY2 (jio (GPoint.getX ((jget point)))) (jio (GPoint.getY ((jget point))))))) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 
 allPointsInsideCell :: Int -> Int -> Int -> Int -> BasicArrayList.BasicArrayList -> Int -> Int -> IO (Bool)
 allPointsInsideCell rectX1 rectY1 rectX2 rectY2 list xCellSize yCellSize = do
     javaCatchReturn $ do
         rectangleCollisionUtil <- (RectangleCollisionUtil.getInstance)
-        point <- newIORef (javaNull)
+        point <- newIORef =<< jpure (javaNull)
         index <- newIORef =<< (BasicArrayList.size list)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset point ((javaCast (jindex ((jget (list).objectArray)) ((jget index))) :: GPoint.GPoint))
             when (Prelude.not (jio (RectangleCollisionUtil.isInside rectangleCollisionUtil rectX1 rectY1 rectX2 rectY2 ((jio (GPoint.getX ((jget point)))) * xCellSize) ((jio (GPoint.getY ((jget point)))) * yCellSize)))) $ do
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 

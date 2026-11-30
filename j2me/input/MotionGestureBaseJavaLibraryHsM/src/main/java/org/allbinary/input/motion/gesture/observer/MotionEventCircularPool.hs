@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionEventCircularPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified MotionGestureInput -- org.allbinary.input.motion.gesture.Motion
 import qualified TouchMotionGestureFactory -- org.allbinary.input.motion.gesture.TouchMotionGestureFactory
 import qualified AllBinaryEventCircularPool -- org.allbinary.logic.util.event.AllBinaryEventCircularPool
 
+default (Int, Int64, Double)
+
 data MotionEventCircularPool = MotionEventCircularPool
     { header_ :: JavaHeader
     , mIN :: IORef (Int)
@@ -56,6 +60,13 @@ instance Eq MotionEventCircularPool where
 instance JavaObjectClass MotionEventCircularPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.observer.MotionEventCircularPool"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mIN" MotionEventCircularPool a where
+    jfieldOf object = object.mIN
+
+instance (a ~ (AllBinaryEventCircularPool.AllBinaryEventCircularPool)) => JavaFieldOf.JFieldOf "eventPool" MotionEventCircularPool a where
+    jfieldOf object = object.eventPool
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -106,6 +117,6 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: MotionEven
 
 getInstance_impl :: MotionEventCircularPool -> MotionGestureInput.MotionGestureInput -> IO (MotionGestureEvent.MotionGestureEvent)
 getInstance_impl this motionGestureInput = do
-        pure ((javaCast (jio (AllBinaryEventCircularPool.getInstance ((jget (this).eventPool)) ((jio (MotionGestureInput.getId motionGestureInput)) - (jget (this).mIN)))) :: MotionGestureEvent.MotionGestureEvent))
+        jpure ((javaCast (jio (AllBinaryEventCircularPool.getInstance ((jget (this).eventPool)) ((jio (MotionGestureInput.getId motionGestureInput)) - (jget (this).mIN)))) :: MotionGestureEvent.MotionGestureEvent))
 
 

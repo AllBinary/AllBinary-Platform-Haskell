@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NoCrypt where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CryptInterface -- org.allbinary.init.crypt.jcehelper.CryptInterface
+
+default (Int, Int64, Double)
 
 -- implements CryptInterface
 data NoCrypt = NoCrypt
@@ -50,6 +54,7 @@ instance Eq NoCrypt where
 instance JavaObjectClass NoCrypt where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.jcehelper.NoCrypt"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,7 +95,7 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: NoCrypt)) a1
 
 encrypt_impl :: NoCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 encrypt_impl this array = do
-        pure (array)
+        jpure (array)
 
 
 decrypt :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (JavaArray (Int8))
@@ -101,6 +106,6 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: NoCrypt)) a1
 
 decrypt_impl :: NoCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 decrypt_impl this array = do
-        pure (array)
+        jpure (array)
 
 

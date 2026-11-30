@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module AllBinaryAdjustedAndroidImageRotationAnimation (module AllBinaryAdjustedAndroidImageRotationAnimation, module AllBinaryFlickerAndroidImageRotationAnimation) where
 
-import AllBinaryFlickerAndroidImageRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, setDx, setDx_super, setDx_impl, getDx, getDx_super, getDx_impl, setDy, setDy_super, setDy_impl, getDy, getDy_super, getDy_impl, paintXY, paintXY_super, paintXY_impl, dx, dy)
+import AllBinaryFlickerAndroidImageRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, setDx, setDx_super, setDx_impl, getDx, getDx_super, getDx_impl, setDy, setDy_super, setDy_impl, getDy, getDy_super, getDy_impl, paintXY, paintXY_super, paintXY_impl, dx, dy)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified AnimationBehavior -- org.allbinary.animation.AnimationBehavior
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified AllBinaryFlickerAndroidImageRotationAnimation
 
+default (Int, Int64, Double)
+
 data AllBinaryAdjustedAndroidImageRotationAnimation = AllBinaryAdjustedAndroidImageRotationAnimation
     { header_ :: JavaHeader
     , base :: AllBinaryFlickerAndroidImageRotationAnimation.AllBinaryFlickerAndroidImageRotationAnimation
@@ -59,6 +63,16 @@ instance Eq AllBinaryAdjustedAndroidImageRotationAnimation where
 instance JavaObjectClass AllBinaryAdjustedAndroidImageRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AllBinaryAdjustedAndroidImageRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryFlickerAndroidImageRotationAnimation.AllBinaryFlickerAndroidImageRotationAnimation) a => JavaFieldOf.JFieldOf n AllBinaryAdjustedAndroidImageRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" AllBinaryAdjustedAndroidImageRotationAnimation a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" AllBinaryAdjustedAndroidImageRotationAnimation a where
+    jfieldOf object = object.dy
 
 newRecord_ :: IO AllBinaryAdjustedAndroidImageRotationAnimation
 newRecord_ = do
@@ -78,8 +92,6 @@ newRecord_ = do
 
 initFields_ :: AllBinaryAdjustedAndroidImageRotationAnimation -> IO ()
 initFields_ this = do
-    jset this.dx (0)
-    jset this.dy (0)
     pure ()
 
 new_7 :: Image.Image -> Image.Image -> AngleInfo.AngleInfo -> Int16 -> Int -> Int -> AnimationBehavior.AnimationBehavior -> IO AllBinaryAdjustedAndroidImageRotationAnimation
@@ -131,7 +143,7 @@ getDx_super object_ = (getDx_impl (javaCast object_ :: AllBinaryAdjustedAndroidI
 
 getDx_impl :: AllBinaryAdjustedAndroidImageRotationAnimation -> IO (Int)
 getDx_impl this = do
-        pure ((jget (this).dx))
+        jpure ((jget (this).dx))
 
 
 setDy :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -154,7 +166,7 @@ getDy_super object_ = (getDy_impl (javaCast object_ :: AllBinaryAdjustedAndroidI
 
 getDy_impl :: AllBinaryAdjustedAndroidImageRotationAnimation -> IO (Int)
 getDy_impl this = do
-        pure ((jget (this).dy))
+        jpure ((jget (this).dy))
 
 
 paintXY :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> Int -> IO (())

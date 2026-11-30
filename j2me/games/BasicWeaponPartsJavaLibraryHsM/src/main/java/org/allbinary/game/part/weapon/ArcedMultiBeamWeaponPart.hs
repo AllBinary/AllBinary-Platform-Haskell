@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.part.weapon
 module ArcedMultiBeamWeaponPart (module ArcedMultiBeamWeaponPart, module BasicWeaponPart) where
 
-import BasicWeaponPart hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processScore, processScore_super, processScore_impl, weaponLayerCircularStaticPool, total, tOTAL_ANGLE)
+import BasicWeaponPart hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processScore, processScore_super, processScore_impl, weaponLayerCircularStaticPool, total, tOTAL_ANGLE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerMana
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified BasicWeaponPart
 
+default (Int, Int64, Double)
+
 data ArcedMultiBeamWeaponPart = ArcedMultiBeamWeaponPart
     { header_ :: JavaHeader
     , base :: BasicWeaponPart.BasicWeaponPart
@@ -63,6 +67,19 @@ instance Eq ArcedMultiBeamWeaponPart where
 instance JavaObjectClass ArcedMultiBeamWeaponPart where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.part.weapon.ArcedMultiBeamWeaponPart"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicWeaponPart.BasicWeaponPart) a => JavaFieldOf.JFieldOf n ArcedMultiBeamWeaponPart a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (WeaponLayerCircularPool.WeaponLayerCircularPool)) => JavaFieldOf.JFieldOf "weaponLayerCircularStaticPool" ArcedMultiBeamWeaponPart a where
+    jfieldOf object = object.weaponLayerCircularStaticPool
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "total" ArcedMultiBeamWeaponPart a where
+    jfieldOf object = object.total
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tOTAL_ANGLE" ArcedMultiBeamWeaponPart a where
+    jfieldOf object = object.tOTAL_ANGLE
 
 newRecord_ :: IO ArcedMultiBeamWeaponPart
 newRecord_ = do
@@ -78,9 +95,7 @@ newRecord_ = do
 
 initFields_ :: ArcedMultiBeamWeaponPart -> IO ()
 initFields_ this = do
-    jset this.weaponLayerCircularStaticPool (javaNull)
-    jset this.total (0)
-    jset this.tOTAL_ANGLE ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)))
+    jset this.tOTAL_ANGLE ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))
     pure ()
 
 new_7 :: Animation.Animation -> AllBinaryLayer.AllBinaryLayer -> WeaponLayerCircularPool.WeaponLayerCircularPool -> Int -> WeaponProperties.WeaponProperties -> ScoreableInterface.ScoreableInterface -> RelativeRelationship.RelativeRelationship -> IO ArcedMultiBeamWeaponPart
@@ -108,15 +123,15 @@ processScore_super object_ a1 a2 a3 a4 a5 = (processScore_impl (javaCast object_
 
 processScore_impl :: ArcedMultiBeamWeaponPart -> AllBinaryLayerManager.AllBinaryLayerManager -> Int16 -> Int16 -> WeaponProperties.WeaponProperties -> ScoreableInterface.ScoreableInterface -> IO (())
 processScore_impl this allbinaryLayerManager angle otherAngle weaponProperties scoreableInterface = do
-        let increment = (Prelude.fromIntegral (((((jget (this).total) - 1)) `quot` (jget (this).tOTAL_ANGLE))))
-        let minAngle = (Prelude.fromIntegral (((Prelude.fromIntegral angle) - (((((Prelude.fromIntegral increment) * (jget (this).total))) `Data.Bits.shiftR` 1)))))
-        next <- newIORef (0 :: Int)
-        weaponLayer <- newIORef (javaNull)
+        increment <- jpure ((Prelude.fromIntegral (((((jget (this).total) - 1)) `quot` (jget (this).tOTAL_ANGLE)))))
+        minAngle <- jpure ((Prelude.fromIntegral (((Prelude.fromIntegral angle :: Int) - (((((Prelude.fromIntegral increment :: Int) * (jget (this).total))) `Data.Bits.shiftR` 1))))))
+        next <- newIORef =<< jpure (0 :: Int)
+        weaponLayer <- newIORef =<< jpure (javaNull)
         forM_ [0 .. (jget (this).total) - 1] $ \index -> javaIteration (pure ()) $ do
-            assignedValue <- (WeaponLayerCircularPool.getInstanceWeaponLayer ((jget (this).weaponLayerCircularStaticPool)) (jio (BasicWeaponPart.getOwnerLayerInterface this)) (jio (RelativeRelationship.getX ((jget (this).base.relativeRelationship)))) (jio (RelativeRelationship.getY ((jget (this).base.relativeRelationship)))) 0 ((((Prelude.fromIntegral minAngle) + (Prelude.fromIntegral increment)) :: Int)) (Prelude.fromIntegral otherAngle) weaponProperties scoreableInterface)
+            assignedValue <- (WeaponLayerCircularPool.getInstanceWeaponLayer ((jget (this).weaponLayerCircularStaticPool)) (jio (BasicWeaponPart.getOwnerLayerInterface this)) (jio (RelativeRelationship.getX ((jget (this).base.relativeRelationship)))) (jio (RelativeRelationship.getY ((jget (this).base.relativeRelationship)))) 0 ((((Prelude.fromIntegral minAngle :: Int) + (Prelude.fromIntegral increment :: Int)) :: Int)) (Prelude.fromIntegral otherAngle :: Int) weaponProperties scoreableInterface)
             jset weaponLayer (assignedValue)
             Control.Monad.void (AllBinaryLayerManager.append allbinaryLayerManager (javaCast (jget weaponLayer)))
-            jset next (((jget next) + (Prelude.fromIntegral increment)))
+            jset next (((jget next) + (Prelude.fromIntegral increment :: Int)))
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition.processors.input
 module MouseActionScriptInput (module MouseActionScriptInput, module BasicProfileActionScriptInput) where
 
-import BasicProfileActionScriptInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setPoint, setPoint_super, setPoint_impl, getPoint, getPoint_super, getPoint_impl, getButtonClicks, getButtonClicks_super, getButtonClicks_impl, setButtonClicks, setButtonClicks_super, setButtonClicks_impl, showDialog, showDialog_super, showDialog_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, process, process_super, process_impl, log, log_super, log_impl, logUtil, point, buttons, nAME, mouseActionScriptInputJPanel)
+import BasicProfileActionScriptInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setPoint, setPoint_super, setPoint_impl, getPoint, getPoint_super, getPoint_impl, getButtonClicks, getButtonClicks_super, getButtonClicks_impl, setButtonClicks, setButtonClicks_super, setButtonClicks_impl, showDialog, showDialog_super, showDialog_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, process, process_super, process_impl, log, log_super, log_impl, logUtil, point, buttons, nAME, mouseActionScriptInputJPanel)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,6 +59,8 @@ import qualified NodeList -- org.w3c.dom.NodeList
 import qualified BasicProfileActionScriptInput
 import qualified MouseActionScriptInputInterface
 
+default (Int, Int64, Double)
+
 -- implements MouseActionScriptInputInterface
 data MouseActionScriptInput = MouseActionScriptInput
     { header_ :: JavaHeader
@@ -79,6 +83,22 @@ instance Eq MouseActionScriptInput where
 instance JavaObjectClass MouseActionScriptInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.MouseActionScriptInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicProfileActionScriptInput.BasicProfileActionScriptInput) a => JavaFieldOf.JFieldOf n MouseActionScriptInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MouseActionScriptInput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Point.Point)) => JavaFieldOf.JFieldOf "point" MouseActionScriptInput a where
+    jfieldOf object = object.point
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "buttons" MouseActionScriptInput a where
+    jfieldOf object = object.buttons
+
+instance (a ~ (MouseActionScriptInputJPanel.MouseActionScriptInputJPanel)) => JavaFieldOf.JFieldOf "mouseActionScriptInputJPanel" MouseActionScriptInput a where
+    jfieldOf object = object.mouseActionScriptInputJPanel
 
 nAME :: String
 nAME = "Mouse"
@@ -108,9 +128,6 @@ newRecord_ = do
 initFields_ :: MouseActionScriptInput -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.point (javaNull)
-    jset this.buttons (0)
-    jset this.mouseActionScriptInputJPanel (javaNull)
     pure ()
 
 new_1 :: Node.Node -> IO MouseActionScriptInput
@@ -133,14 +150,14 @@ init_1 this node = do
             forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
                 childNode <- (NodeList.item nodeList index)
                 if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget MouseActionScriptInputData.bUTTONS))) == 0) then do
-                    buttons <- (DomNodeHelper.getTextNodeValue childNode)
+                    buttons <- (DomNodeHelper.getTextNodeValue_j1 childNode)
                     Control.Monad.void (MouseActionScriptInput.setButtonClicks this (jio (jparseInt buttons)))
                 else if ((jio (Node.compareTo ((jio (Node.getNodeName childNode))) (jget MouseActionScriptInputData.mOVE))) == 0) then do
                     mouseXNode <- (DomSearchHelper.getNode (jget MouseActionScriptInputData.mOVE_X) (jio (Node.getChildNodes childNode)))
-                    mouseXString <- (DomNodeHelper.getTextNodeValue mouseXNode)
+                    mouseXString <- (DomNodeHelper.getTextNodeValue_j1 mouseXNode)
                     mouseXInteger <- (jparseInt mouseXString)
                     mouseYNode <- (DomSearchHelper.getNode (jget MouseActionScriptInputData.mOVE_Y) (jio (Node.getChildNodes childNode)))
-                    mouseYString <- (DomNodeHelper.getTextNodeValue mouseYNode)
+                    mouseYString <- (DomNodeHelper.getTextNodeValue_j1 mouseYNode)
                     mouseYInteger <- (jparseInt mouseYString)
                     newPoint <- (Point.new_2 (mouseXInteger) (mouseYInteger))
                     Control.Monad.void (MouseActionScriptInput.setPoint this newPoint)
@@ -192,7 +209,7 @@ getPoint_super object_ = (getPoint_impl (javaCast object_ :: MouseActionScriptIn
 
 getPoint_impl :: MouseActionScriptInput -> IO (Point.Point)
 getPoint_impl this = do
-        pure ((jget (this).point))
+        jpure ((jget (this).point))
 
 
 getButtonClicks :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -203,7 +220,7 @@ getButtonClicks_super object_ = (getButtonClicks_impl (javaCast object_ :: Mouse
 
 getButtonClicks_impl :: MouseActionScriptInput -> IO (Int)
 getButtonClicks_impl this = do
-        pure ((jget (this).buttons))
+        jpure ((jget (this).buttons))
 
 
 setButtonClicks :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -241,7 +258,7 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget MouseActionScriptInputData.bUTTONS) (javaToString (jio (MouseActionScriptInput.getButtonClicks this))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -254,13 +271,13 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: MouseActionScr
 toXmlNode_impl :: MouseActionScriptInput -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         node <- (BasicProfileActionScriptInput.toXmlNode_super this.base document)
-        mouseNode <- (ModDomHelper.createNodeWithValueNodes document (jget MouseActionScriptInputData.nAME) (jio (MouseActionScriptInput.toHashMap this)))
+        mouseNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (jget MouseActionScriptInputData.nAME) (jio (MouseActionScriptInput.toHashMap this))))
         Control.Monad.void (Node.appendChild node mouseNode)
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget MouseActionScriptInputData.mOVE_X) (javaToString (jget ((jio (MouseActionScriptInput.getPoint this))).x)))
         Control.Monad.void (HashMap.put hashMap (jget MouseActionScriptInputData.mOVE_Y) (javaToString (jget ((jio (MouseActionScriptInput.getPoint this))).y)))
         Control.Monad.void (Node.appendChild mouseNode (jio (ModDomHelper.createNodeWithValueNodes document (jget MouseActionScriptInputData.mOVE) hashMap)))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception

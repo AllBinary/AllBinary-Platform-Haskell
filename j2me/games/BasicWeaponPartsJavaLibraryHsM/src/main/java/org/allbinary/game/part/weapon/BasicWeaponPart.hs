@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicWeaponPart where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified SalvoInterface
 
+default (Int, Int64, Double)
+
 -- implements PartInterface
 -- implements SalvoInterface
 data BasicWeaponPart = BasicWeaponPart
@@ -68,6 +72,22 @@ instance Eq BasicWeaponPart where
 instance JavaObjectClass BasicWeaponPart where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.part.weapon.BasicWeaponPart"
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" BasicWeaponPart a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "ownerLayerInterface" BasicWeaponPart a where
+    jfieldOf object = object.ownerLayerInterface
+
+instance (a ~ (WeaponProperties.WeaponProperties)) => JavaFieldOf.JFieldOf "weaponProperties" BasicWeaponPart a where
+    jfieldOf object = object.weaponProperties
+
+instance (a ~ (ScoreableInterface.ScoreableInterface)) => JavaFieldOf.JFieldOf "scoreableInterface" BasicWeaponPart a where
+    jfieldOf object = object.scoreableInterface
+
+instance (a ~ (RelativeRelationship.RelativeRelationship)) => JavaFieldOf.JFieldOf "relativeRelationship" BasicWeaponPart a where
+    jfieldOf object = object.relativeRelationship
 
 nULL_BASIC_WEAPON_PART :: BasicWeaponPart
 {-# NOINLINE nULL_BASIC_WEAPON_PART #-}
@@ -181,7 +201,7 @@ getOwnerLayerInterface_super object_ = (getOwnerLayerInterface_impl (javaCast ob
 
 getOwnerLayerInterface_impl :: BasicWeaponPart -> IO (AllBinaryLayer.AllBinaryLayer)
 getOwnerLayerInterface_impl this = do
-        pure ((jget (this).ownerLayerInterface))
+        jpure ((jget (this).ownerLayerInterface))
 
 
 setOwnerLayerInterface :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> IO (())
@@ -204,7 +224,7 @@ getAnimationInterface_super object_ = (getAnimationInterface_impl (javaCast obje
 
 getAnimationInterface_impl :: BasicWeaponPart -> IO (Animation.Animation)
 getAnimationInterface_impl this = do
-        pure ((jget (this).animationInterface))
+        jpure ((jget (this).animationInterface))
 
 
 setAnimationInterface :: (JavaObjectClass this_) => this_ -> Animation.Animation -> IO (())
@@ -253,7 +273,7 @@ getWeaponProperties_super object_ = (getWeaponProperties_impl (javaCast object_ 
 
 getWeaponProperties_impl :: BasicWeaponPart -> IO (WeaponProperties.WeaponProperties)
 getWeaponProperties_impl this = do
-        pure ((jget (this).weaponProperties))
+        jpure ((jget (this).weaponProperties))
 
 
 setWeaponProperties :: (JavaObjectClass this_) => this_ -> WeaponProperties.WeaponProperties -> IO (())

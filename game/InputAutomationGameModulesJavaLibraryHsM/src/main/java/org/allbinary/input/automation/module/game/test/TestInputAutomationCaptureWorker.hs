@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.game.test
 module TestInputAutomationCaptureWorker (module TestInputAutomationCaptureWorker, module AbstractInputAutomationWorker) where
 
-import AbstractInputAutomationWorker hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processDataWorkerResults, processDataWorkerResults_super, processDataWorkerResults_impl, process, process_super, process_impl, getGenericProfileActions, getGenericProfileActions_super, getGenericProfileActions_impl, setGenericProfileActions, setGenericProfileActions_super, setGenericProfileActions_impl, logUtil, genericProfileActions, mESSAGE, pROCESS_DATA_WORKER_RESULTS, iMAGE_AVAILABLE_SO_PROCESSING, iMAGE_NOT_AVAILABLE)
+import AbstractInputAutomationWorker hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processDataWorkerResults, processDataWorkerResults_super, processDataWorkerResults_impl, process, process_super, process_impl, getGenericProfileActions, getGenericProfileActions_super, getGenericProfileActions_impl, setGenericProfileActions, setGenericProfileActions_super, setGenericProfileActions_impl, logUtil, genericProfileActions, mESSAGE, pROCESS_DATA_WORKER_RESULTS, iMAGE_AVAILABLE_SO_PROCESSING, iMAGE_NOT_AVAILABLE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified Set -- java.util.Set
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -48,6 +51,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified J2SECacheInterface -- org.allbinary.logic.util.cache.J2SECacheInterface
 import qualified ImageComparatorConstraintsInterface -- org.allbinary.media.image.comparison.ImageComparatorConstraintsInterface
 import qualified MotionRectangleConstraintsInterface -- org.allbinary.media.image.comparison.motion.MotionRectangleConstraintsInterface
+
+default (Int, Int64, Double)
 
 data TestInputAutomationCaptureWorker = TestInputAutomationCaptureWorker
     { header_ :: JavaHeader
@@ -72,6 +77,28 @@ instance Eq TestInputAutomationCaptureWorker where
 instance JavaObjectClass TestInputAutomationCaptureWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.test.TestInputAutomationCaptureWorker"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbstractInputAutomationWorker.AbstractInputAutomationWorker) a => JavaFieldOf.JFieldOf n TestInputAutomationCaptureWorker a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TestInputAutomationCaptureWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GenericProfileActions.GenericProfileActions)) => JavaFieldOf.JFieldOf "genericProfileActions" TestInputAutomationCaptureWorker a where
+    jfieldOf object = object.genericProfileActions
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mESSAGE" TestInputAutomationCaptureWorker a where
+    jfieldOf object = object.mESSAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_DATA_WORKER_RESULTS" TestInputAutomationCaptureWorker a where
+    jfieldOf object = object.pROCESS_DATA_WORKER_RESULTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE_AVAILABLE_SO_PROCESSING" TestInputAutomationCaptureWorker a where
+    jfieldOf object = object.iMAGE_AVAILABLE_SO_PROCESSING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE_NOT_AVAILABLE" TestInputAutomationCaptureWorker a where
+    jfieldOf object = object.iMAGE_NOT_AVAILABLE
 
 newRecord_ :: IO TestInputAutomationCaptureWorker
 newRecord_ = do
@@ -94,7 +121,6 @@ newRecord_ = do
 initFields_ :: TestInputAutomationCaptureWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.genericProfileActions (javaNull)
     jset this.mESSAGE ("GenericInputAutomationCaptureWorker")
     jset this.pROCESS_DATA_WORKER_RESULTS ("processDataWorkerResults")
     jset this.iMAGE_AVAILABLE_SO_PROCESSING ("Image Available so processing")
@@ -112,7 +138,7 @@ init_4 this inputAutomationActionInterface genericProfileActions imageComparator
         AbstractInputAutomationWorker.init_1 this.base (inputAutomationActionInterface)
         initFields_ this
         pure () -- super(...) is in the record above
-        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (this).mESSAGE) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (this).mESSAGE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         Control.Monad.void (TestInputAutomationCaptureWorker.setGenericProfileActions this genericProfileActions)
         pure ()
 
@@ -126,17 +152,17 @@ processDataWorkerResults_super object_ = (processDataWorkerResults_impl (javaCas
 
 processDataWorkerResults_impl :: TestInputAutomationCaptureWorker -> IO (())
 processDataWorkerResults_impl this = do
-        let cacheInterface = (javaCast (jio (CapturedBufferedImagesCacheSingleton.getInstance)) :: J2SECacheInterface.J2SECacheInterface)
+        cacheInterface <- jpure ((javaCast (jio (CapturedBufferedImagesCacheSingleton.getInstance)) :: J2SECacheInterface.J2SECacheInterface))
         if ((jio (Set.size ((jio (J2SECacheInterface.keySet cacheInterface))))) > 0) then do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (this).iMAGE_AVAILABLE_SO_PROCESSING) this (jget (this).pROCESS_DATA_WORKER_RESULTS))
-            let anyType = (jindex ((jio (Set.toArray ((jio (J2SECacheInterface.keySet cacheInterface)))))) (0))
+            anyType <- jpure ((jindex ((jio (Set.toArray ((jio (J2SECacheInterface.keySet cacheInterface)))))) (0)))
             hashMap <- (GenericProfileActions.getHashMap ((jio (TestInputAutomationCaptureWorker.getGenericProfileActions this))))
             set <- (HashMap.keySet hashMap)
             actionNameArray <- (Set.toArray set)
-            let size = (jlength actionNameArray)
+            size <- jpure ((jlength actionNameArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let actionNameString = (javaCast (jindex actionNameArray (index)) :: String)
-                let genericProfileAction = (javaCast (jio (HashMap.get hashMap actionNameString)) :: GenericProfileAction.GenericProfileAction)
+                actionNameString <- jpure ((javaCast (jindex actionNameArray (index)) :: String))
+                genericProfileAction <- jpure ((javaCast (jio (HashMap.get hashMap actionNameString)) :: GenericProfileAction.GenericProfileAction))
                 genericProfileActionScript <- (GenericProfileAction.getGenericProfileActionScript genericProfileAction)
                 vector <- (GenericProfileActionScript.getProfileActionConditionInterfaceVector genericProfileActionScript)
                 pure ()
@@ -155,7 +181,7 @@ process_super object_ = (process_impl (javaCast object_ :: TestInputAutomationCa
 
 process_impl :: TestInputAutomationCaptureWorker -> IO (())
 process_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget ((jget (this).base.commonStrings)).pROCESS))
+        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pROCESS))
         Control.Monad.void (AbstractInputAutomationWorker.startDataWorkers this)
         Control.Monad.void (TestInputAutomationCaptureWorker.processDataWorkerResults this)
         pure ()
@@ -169,7 +195,7 @@ getGenericProfileActions_super object_ = (getGenericProfileActions_impl (javaCas
 
 getGenericProfileActions_impl :: TestInputAutomationCaptureWorker -> IO (GenericProfileActions.GenericProfileActions)
 getGenericProfileActions_impl this = do
-        pure ((jget (this).genericProfileActions))
+        jpure ((jget (this).genericProfileActions))
 
 
 setGenericProfileActions :: (JavaObjectClass this_) => this_ -> GenericProfileActions.GenericProfileActions -> IO (())

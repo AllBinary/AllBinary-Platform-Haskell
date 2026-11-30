@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LinuxHardware where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -63,6 +65,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 -- implements HardwareInterface
 data LinuxHardware = LinuxHardware
     { header_ :: JavaHeader
@@ -96,6 +100,55 @@ instance Eq LinuxHardware where
 instance JavaObjectClass LinuxHardware where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.linux.LinuxHardware"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LinuxHardware a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" LinuxHardware a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "componentInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.componentInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "videoInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.videoInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "hardDriveControllerInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.hardDriveControllerInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "cpuInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.cpuInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "usbInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.usbInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "ethernetInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.ethernetInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "multimediaInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.multimediaInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "fireWireInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.fireWireInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "bridgeInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.bridgeInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "hardDriveInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.hardDriveInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "macInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.macInterfaceVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "monitorInterfaceVector" LinuxHardware a where
+    jfieldOf object = object.monitorInterfaceVector
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" LinuxHardware a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINHARDWARE" LinuxHardware a where
+    jfieldOf object = object.mINHARDWARE
 
 pCIFILE :: String
 pCIFILE = "/proc/pci"
@@ -122,8 +175,8 @@ newRecord_ = do
     let this = LinuxHardware header_ logUtil commonStrings componentInterfaceVector videoInterfaceVector hardDriveControllerInterfaceVector cpuInterfaceVector usbInterfaceVector ethernetInterfaceVector multimediaInterfaceVector fireWireInterfaceVector bridgeInterfaceVector hardDriveInterfaceVector macInterfaceVector monitorInterfaceVector nAME mINHARDWARE
     jregisterLevel header_ this
     HardwareInterface.registerInterface_ header_
-    jregisterMethod header_ "init" (\() -> init_impl this)
-    jregisterMethod header_ "init_2" (\() -> init_2_impl this)
+    jregisterMethod header_ "init_Method" (\() -> init_Method_j1_impl this)
+    jregisterMethod header_ "init_Method_2" (\() -> init_Method_j2_impl this)
     jregisterMethod header_ "getMultimedia" (\() -> getMultimedia_impl this)
     jregisterMethod header_ "getBridge" (\() -> getBridge_impl this)
     jregisterMethod header_ "getCpu" (\() -> getCpu_impl this)
@@ -146,18 +199,6 @@ initFields_ :: LinuxHardware -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.componentInterfaceVector (javaNull)
-    jset this.videoInterfaceVector (javaNull)
-    jset this.hardDriveControllerInterfaceVector (javaNull)
-    jset this.cpuInterfaceVector (javaNull)
-    jset this.usbInterfaceVector (javaNull)
-    jset this.ethernetInterfaceVector (javaNull)
-    jset this.multimediaInterfaceVector (javaNull)
-    jset this.fireWireInterfaceVector (javaNull)
-    jset this.bridgeInterfaceVector (javaNull)
-    jset this.hardDriveInterfaceVector (javaNull)
-    jset this.macInterfaceVector (javaNull)
-    jset this.monitorInterfaceVector (javaNull)
     jset this.nAME ("Linux Hardware Profile")
     jset this.mINHARDWARE (5)
     pure ()
@@ -171,7 +212,7 @@ new_1 path = do
 init_1 :: LinuxHardware -> String -> IO ()
 init_1 this path = do
         initFields_ this
-        Control.Monad.void (LinuxHardware.init this path)
+        Control.Monad.void (LinuxHardware.init_Method_j1 this path)
         pure ()
 
 new_ :: IO LinuxHardware
@@ -183,7 +224,7 @@ new_ = do
 init_ :: LinuxHardware -> IO ()
 init_ this = do
         initFields_ this
-        Control.Monad.void (LinuxHardware.init this pCIFILE)
+        Control.Monad.void (LinuxHardware.init_Method_j1 this pCIFILE)
         when ((jio (BasicArrayList.size ((jget (this).componentInterfaceVector)))) < (jget (this).mINHARDWARE)) $ do
             javaThrow ((JavaException "Exception" "Not Enough Data For A Valid License On Linux"))
         cpu <- (Cpu.new_)
@@ -196,35 +237,35 @@ init_ this = do
 
 
 -- throws Exception
-init :: (JavaObjectClass this_) => this_ -> String -> IO (())
-init object_ a1 = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: LinuxHardware))) () a1
+init_Method_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (())
+init_Method_j1 object_ a1 = jmethod object_ "init_Method" (\() -> (init_Method_j1_impl (javaCast object_ :: LinuxHardware))) () a1
 
-init_super :: (JavaObjectClass this_) => this_ -> String -> IO (())
-init_super object_ a1 = (init_impl (javaCast object_ :: LinuxHardware)) a1
+init_Method_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (())
+init_Method_j1_super object_ a1 = (init_Method_j1_impl (javaCast object_ :: LinuxHardware)) a1
 
-init_impl :: LinuxHardware -> String -> IO (())
-init_impl this filePath = do
-        let lineNumberReader = javaNull
-        handle (\(e :: JavaException) -> do
+init_Method_j1_impl :: LinuxHardware -> String -> IO (())
+init_Method_j1_impl this filePath = do
+        lineNumberReader <- jpure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oS))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Hardware Data: " ++ (jio (LinuxHardware.toString this))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             javaThrow (e)
             ) $ do
-            Control.Monad.void (LinuxHardware.init_2 this lineNumberReader filePath)
+            Control.Monad.void (LinuxHardware.init_Method_j2 this lineNumberReader filePath)
         pure ()
 
 
 -- throws Exception
-init_2 :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
-init_2 object_ a1 a2 = jmethod object_ "init_2" (\() -> (init_2_impl (javaCast object_ :: LinuxHardware))) () a1 a2
+init_Method_j2 :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
+init_Method_j2 object_ a1 a2 = jmethod object_ "init_Method_2" (\() -> (init_Method_j2_impl (javaCast object_ :: LinuxHardware))) () a1 a2
 
-init_2_super :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
-init_2_super object_ a1 a2 = (init_2_impl (javaCast object_ :: LinuxHardware)) a1 a2
+init_Method_j2_super :: (JavaObjectClass this_) => this_ -> LineNumberReader.LineNumberReader -> String -> IO (())
+init_Method_j2_super object_ a1 a2 = (init_Method_j2_impl (javaCast object_ :: LinuxHardware)) a1 a2
 
-init_2_impl :: LinuxHardware -> LineNumberReader.LineNumberReader -> String -> IO (())
-init_2_impl this lineNumberReader filePath = do
+init_Method_j2_impl :: LinuxHardware -> LineNumberReader.LineNumberReader -> String -> IO (())
+init_Method_j2_impl this lineNumberReader filePath = do
         lineNumberReader <- newIORef lineNumberReader
-        flip finally (do
+        flip Control.Exception.finally (do
             when ((jget lineNumberReader) /= javaNull) $ do
                 Control.Monad.void (LineNumberReader.close ((jget lineNumberReader)))
             ) $ do
@@ -256,9 +297,9 @@ init_2_impl this lineNumberReader filePath = do
             assignedValue <- (LineNumberReader.new_1 pciFile)
             jset lineNumberReader (assignedValue)
             when ((jget lineNumberReader) == javaNull) $ do
-                fileVector <- (SubDirectory.search ((jio (SubDirectory.getInstance))) filePath (jio (AbFile.createAbFile (jget ((jio (FilePathData.getInstance))).pATH_START))))
+                fileVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (SubDirectory.search_j2 ((jio (SubDirectory.getInstance))) filePath (jio (AbFile.createAbFile (jget ((jio (FilePathData.getInstance))).pATH_START)))))
                 when (Prelude.not (jio (BasicArrayList.isEmpty fileVector))) $ do
-                    let file = (javaCast (jio (BasicArrayList.get fileVector 0)) :: AbFile.AbFile)
+                    file <- jpure ((javaCast (jio (BasicArrayList.get fileVector 0)) :: AbFile.AbFile))
                     assignedValue <- (LineNumberReader.new_1 (jio (FileReader.new_1 (jio (AbFile.getPath file)))))
                     jset lineNumberReader (assignedValue)
                 when ((jget lineNumberReader) == javaNull) $ do
@@ -267,12 +308,12 @@ init_2_impl this lineNumberReader filePath = do
                 when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oS))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "PCI File Found" this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
                 nextLine <- newIORef =<< (LineNumberReader.readLine ((jget lineNumberReader)))
-                fix $ \loop -> when (((jget lineNumberReader) /= javaNull) && ((jget nextLine) /= javaNull)) $ javaIteration (loop) $ do
+                Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jget nextLine) /= javaNull) $ javaIteration (loop) $ do
                     when (jio (LinuxHardware.isNextHardware this (jget nextLine))) $ do
                         throwIO JavaBreak
                     assignedValue <- (LineNumberReader.readLine ((jget lineNumberReader)))
                     jset nextLine (assignedValue)
-                fix $ \loop -> when (jio (LinuxHardware.isNextHardware this (jget nextLine))) $ javaIteration (loop) $ do
+                fix $ \loop -> pure () >>= \() -> when (jio (LinuxHardware.isNextHardware this (jget nextLine))) $ javaIteration (loop) $ do
                     componentData <- (StringMaker.new_)
                     when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oS))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Found Hardware Device: " ++ javaToString (jio (BasicArrayList.size ((jget (this).componentInterfaceVector))))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
@@ -280,15 +321,15 @@ init_2_impl this lineNumberReader filePath = do
                     Control.Monad.void (StringMaker.append componentData (jget ((jio (CommonSeps.getInstance))).nEW_LINE))
                     assignedValue <- (LineNumberReader.readLine ((jget lineNumberReader)))
                     jset nextLine (assignedValue)
-                    componentType <- (PCComponentFactory.getComponentType ((jio (PCComponentFactory.getInstance))) (jget nextLine))
-                    fix $ \loop -> when ((jget lineNumberReader) /= javaNull) $ javaIteration (loop) $ do
+                    componentType <- (PCComponentFactory.getComponentType ((jio (PCComponentFactory.getInstance_j0))) (jget nextLine))
+                    Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when True $ javaIteration (loop) $ do
                         Control.Monad.void (StringMaker.append componentData (jget nextLine))
                         Control.Monad.void (StringMaker.append componentData (jget ((jio (CommonSeps.getInstance))).nEW_LINE))
                         assignedValue <- (LineNumberReader.readLine ((jget lineNumberReader)))
                         jset nextLine (assignedValue)
                         when (((jget nextLine) == javaNull) || (jio (LinuxHardware.isNextHardware this (jget nextLine)))) $ do
                             throwIO JavaBreak
-                    componentInterface <- (fmap (\value_ -> javaCast value_ :: HardwareComponentInterface.HardwareComponentInterface) (PCComponentFactory.getInstance_2 ((jio (PCComponentFactory.getInstance))) componentType (jio (StringMaker.toString componentData))))
+                    componentInterface <- (fmap (\value_ -> javaCast value_ :: HardwareComponentInterface.HardwareComponentInterface) (PCComponentFactory.getInstance_j2 ((jio (PCComponentFactory.getInstance_j0))) componentType (jio (StringMaker.toString componentData))))
                     when (componentInterface /= javaNull) $ do
                         Control.Monad.void (BasicArrayList.add ((jget (this).componentInterfaceVector)) componentInterface)
             else do
@@ -296,6 +337,14 @@ init_2_impl this lineNumberReader filePath = do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Could not load PCI File" this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
             Control.Monad.void (LineNumberReader.close ((jget lineNumberReader)))
         pure ()
+
+-- The Java overloads of init_Method by their parameter count
+class JArity_LinuxHardware_init_Method f_ where
+    init_Method :: f_
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (())) => JArity_LinuxHardware_init_Method (this_ -> a1 -> IO r_) where
+    init_Method = init_Method_j1
+instance (JavaObjectClass this_, a1 ~ (LineNumberReader.LineNumberReader), a2 ~ (String), r_ ~ (())) => JArity_LinuxHardware_init_Method (this_ -> a1 -> a2 -> IO r_) where
+    init_Method = init_Method_j2
 
 
 getMultimedia :: (JavaObjectClass this_) => this_ -> Int -> IO (MediaInterface.MediaInterface)
@@ -306,7 +355,7 @@ getMultimedia_super object_ a1 = (getMultimedia_impl (javaCast object_ :: LinuxH
 
 getMultimedia_impl :: LinuxHardware -> Int -> IO (MediaInterface.MediaInterface)
 getMultimedia_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).multimediaInterfaceVector)) index)) :: MediaInterface.MediaInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).multimediaInterfaceVector)) index)) :: MediaInterface.MediaInterface))
 
 
 getBridge :: (JavaObjectClass this_) => this_ -> Int -> IO (BridgeInterface.BridgeInterface)
@@ -317,7 +366,7 @@ getBridge_super object_ a1 = (getBridge_impl (javaCast object_ :: LinuxHardware)
 
 getBridge_impl :: LinuxHardware -> Int -> IO (BridgeInterface.BridgeInterface)
 getBridge_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).bridgeInterfaceVector)) index)) :: BridgeInterface.BridgeInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).bridgeInterfaceVector)) index)) :: BridgeInterface.BridgeInterface))
 
 
 getCpu :: (JavaObjectClass this_) => this_ -> Int -> IO (CpuInterface.CpuInterface)
@@ -328,7 +377,7 @@ getCpu_super object_ a1 = (getCpu_impl (javaCast object_ :: LinuxHardware)) a1
 
 getCpu_impl :: LinuxHardware -> Int -> IO (CpuInterface.CpuInterface)
 getCpu_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).cpuInterfaceVector)) index)) :: CpuInterface.CpuInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).cpuInterfaceVector)) index)) :: CpuInterface.CpuInterface))
 
 
 getEthernet :: (JavaObjectClass this_) => this_ -> Int -> IO (EthernetInterface.EthernetInterface)
@@ -339,7 +388,7 @@ getEthernet_super object_ a1 = (getEthernet_impl (javaCast object_ :: LinuxHardw
 
 getEthernet_impl :: LinuxHardware -> Int -> IO (EthernetInterface.EthernetInterface)
 getEthernet_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).ethernetInterfaceVector)) index)) :: EthernetInterface.EthernetInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).ethernetInterfaceVector)) index)) :: EthernetInterface.EthernetInterface))
 
 
 getFireWire :: (JavaObjectClass this_) => this_ -> Int -> IO (FireWireInterface.FireWireInterface)
@@ -350,7 +399,7 @@ getFireWire_super object_ a1 = (getFireWire_impl (javaCast object_ :: LinuxHardw
 
 getFireWire_impl :: LinuxHardware -> Int -> IO (FireWireInterface.FireWireInterface)
 getFireWire_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).fireWireInterfaceVector)) index)) :: FireWireInterface.FireWireInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).fireWireInterfaceVector)) index)) :: FireWireInterface.FireWireInterface))
 
 
 getHardDriveController :: (JavaObjectClass this_) => this_ -> Int -> IO (HardDriveControllerInterface.HardDriveControllerInterface)
@@ -361,7 +410,7 @@ getHardDriveController_super object_ a1 = (getHardDriveController_impl (javaCast
 
 getHardDriveController_impl :: LinuxHardware -> Int -> IO (HardDriveControllerInterface.HardDriveControllerInterface)
 getHardDriveController_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveControllerInterfaceVector)) index)) :: HardDriveControllerInterface.HardDriveControllerInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveControllerInterfaceVector)) index)) :: HardDriveControllerInterface.HardDriveControllerInterface))
 
 
 getHardDrive :: (JavaObjectClass this_) => this_ -> Int -> IO (HardDriveInterface.HardDriveInterface)
@@ -372,7 +421,7 @@ getHardDrive_super object_ a1 = (getHardDrive_impl (javaCast object_ :: LinuxHar
 
 getHardDrive_impl :: LinuxHardware -> Int -> IO (HardDriveInterface.HardDriveInterface)
 getHardDrive_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveInterfaceVector)) index)) :: HardDriveInterface.HardDriveInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).hardDriveInterfaceVector)) index)) :: HardDriveInterface.HardDriveInterface))
 
 
 getMachineAccessControlAddress :: (JavaObjectClass this_) => this_ -> Int -> IO (MachineAccessControlAddressInterface.MachineAccessControlAddressInterface)
@@ -383,7 +432,7 @@ getMachineAccessControlAddress_super object_ a1 = (getMachineAccessControlAddres
 
 getMachineAccessControlAddress_impl :: LinuxHardware -> Int -> IO (MachineAccessControlAddressInterface.MachineAccessControlAddressInterface)
 getMachineAccessControlAddress_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).macInterfaceVector)) index)) :: MachineAccessControlAddressInterface.MachineAccessControlAddressInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).macInterfaceVector)) index)) :: MachineAccessControlAddressInterface.MachineAccessControlAddressInterface))
 
 
 getMonitor :: (JavaObjectClass this_) => this_ -> Int -> IO (MonitorInterface.MonitorInterface)
@@ -394,7 +443,7 @@ getMonitor_super object_ a1 = (getMonitor_impl (javaCast object_ :: LinuxHardwar
 
 getMonitor_impl :: LinuxHardware -> Int -> IO (MonitorInterface.MonitorInterface)
 getMonitor_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).monitorInterfaceVector)) index)) :: MonitorInterface.MonitorInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).monitorInterfaceVector)) index)) :: MonitorInterface.MonitorInterface))
 
 
 getUsb :: (JavaObjectClass this_) => this_ -> Int -> IO (UsbInterface.UsbInterface)
@@ -405,7 +454,7 @@ getUsb_super object_ a1 = (getUsb_impl (javaCast object_ :: LinuxHardware)) a1
 
 getUsb_impl :: LinuxHardware -> Int -> IO (UsbInterface.UsbInterface)
 getUsb_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).usbInterfaceVector)) index)) :: UsbInterface.UsbInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).usbInterfaceVector)) index)) :: UsbInterface.UsbInterface))
 
 
 getVideo :: (JavaObjectClass this_) => this_ -> Int -> IO (VideoInterface.VideoInterface)
@@ -416,7 +465,7 @@ getVideo_super object_ a1 = (getVideo_impl (javaCast object_ :: LinuxHardware)) 
 
 getVideo_impl :: LinuxHardware -> Int -> IO (VideoInterface.VideoInterface)
 getVideo_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).videoInterfaceVector)) index)) :: VideoInterface.VideoInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).videoInterfaceVector)) index)) :: VideoInterface.VideoInterface))
 
 
 getComponent :: (JavaObjectClass this_) => this_ -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
@@ -427,7 +476,7 @@ getComponent_super object_ a1 = (getComponent_impl (javaCast object_ :: LinuxHar
 
 getComponent_impl :: LinuxHardware -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
 getComponent_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -441,7 +490,7 @@ toString_impl this = do
         hardwareBuffer <- (StringMaker.new_)
         size <- (BasicArrayList.size ((jget (this).componentInterfaceVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let componentInterface = (javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface)
+            componentInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
             Control.Monad.void (StringMaker.append hardwareBuffer "Component ")
             Control.Monad.void (StringMaker.appendint hardwareBuffer index)
             Control.Monad.void (StringMaker.append hardwareBuffer ": \n")
@@ -458,7 +507,7 @@ compareTo_super object_ a1 = (compareTo_impl (javaCast object_ :: LinuxHardware)
 
 compareTo_impl :: LinuxHardware -> HardwareInterface.HardwareInterface -> IO (Bool)
 compareTo_impl this hardwareInterface = do
-        pure (True)
+        jpure (True)
 
 
 difference :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
@@ -469,7 +518,7 @@ difference_super object_ a1 = (difference_impl (javaCast object_ :: LinuxHardwar
 
 difference_impl :: LinuxHardware -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
 difference_impl this hardwareInterface = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 
 isNextHardware :: (JavaObjectClass this_) => this_ -> String -> IO (Bool)
@@ -482,9 +531,9 @@ isNextHardware_impl :: LinuxHardware -> String -> IO (Bool)
 isNextHardware_impl this nextLine = do
     javaCatchReturn $ do
         when (nextLine /= javaNull) $ do
-            let index = (jstringIndexOf nextLine "Bus" 0)
+            index <- jpure ((jstringIndexOf nextLine "Bus" 0))
             when ((index >= 0) && (index < 4)) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameStrings = GameStrings
     { header_ :: JavaHeader
@@ -58,6 +62,37 @@ instance Eq GameStrings where
 instance JavaObjectClass GameStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.GameStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_TICK" GameStrings a where
+    jfieldOf object = object.pROCESS_TICK
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_GAME_INITIALIZED" GameStrings a where
+    jfieldOf object = object.oN_GAME_INITIALIZED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATESURFACE" GameStrings a where
+    jfieldOf object = object.uPDATESURFACE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_SET_DISPLAYABLE" GameStrings a where
+    jfieldOf object = object.oN_SET_DISPLAYABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNPAUSE" GameStrings a where
+    jfieldOf object = object.uNPAUSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOGGLE_MENU" GameStrings a where
+    jfieldOf object = object.tOGGLE_MENU
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_GAME_OVER" GameStrings a where
+    jfieldOf object = object.sET_GAME_OVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_STATE" GameStrings a where
+    jfieldOf object = object.gAME_STATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_GAME_STATE" GameStrings a where
+    jfieldOf object = object.sET_GAME_STATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTOP_GAME_CANVAS_RUNNABLE_INTERFACE" GameStrings a where
+    jfieldOf object = object.sTOP_GAME_CANVAS_RUNNABLE_INTERFACE
 
 instance_ :: GameStrings
 {-# NOINLINE instance_ #-}
@@ -113,6 +148,6 @@ init_ this = do
 
 getInstance :: IO (GameStrings)
 getInstance = do
-        pure (GameStrings.instance_)
+        jpure (GameStrings.instance_)
 
 

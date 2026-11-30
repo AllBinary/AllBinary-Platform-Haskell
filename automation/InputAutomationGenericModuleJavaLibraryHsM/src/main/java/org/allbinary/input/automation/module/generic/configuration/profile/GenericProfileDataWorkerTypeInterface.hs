@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GenericProfileDataWorkerTypeInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data GenericProfileDataWorkerTypeInterface = GenericProfileDataWorkerTypeInterface
@@ -51,6 +55,7 @@ instance Eq GenericProfileDataWorkerTypeInterface where
 instance JavaObjectClass GenericProfileDataWorkerTypeInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.configuration.profile.GenericProfileDataWorkerTypeInterface"
 
 fromHeader_ :: JavaHeader -> GenericProfileDataWorkerTypeInterface
 fromHeader_ header = GenericProfileDataWorkerTypeInterface header

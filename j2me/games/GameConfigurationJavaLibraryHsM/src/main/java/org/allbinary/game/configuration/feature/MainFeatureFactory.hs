@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MainFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Feature -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data MainFeatureFactory = MainFeatureFactory
     { header_ :: JavaHeader
@@ -54,6 +58,22 @@ instance Eq MainFeatureFactory where
 instance JavaObjectClass MainFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.MainFeatureFactory"
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "fULL_SCREEN" MainFeatureFactory a where
+    jfieldOf object = object.fULL_SCREEN
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "tITLE_BAR" MainFeatureFactory a where
+    jfieldOf object = object.tITLE_BAR
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "sTATIC" MainFeatureFactory a where
+    jfieldOf object = object.sTATIC
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "lOAD_ONDEMAND" MainFeatureFactory a where
+    jfieldOf object = object.lOAD_ONDEMAND
+
+instance (a ~ (Feature.Feature)) => JavaFieldOf.JFieldOf "lOAD_ALL" MainFeatureFactory a where
+    jfieldOf object = object.lOAD_ALL
 
 instance_ :: MainFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -99,6 +119,6 @@ init_ this = do
 
 getInstance :: IO (MainFeatureFactory)
 getInstance = do
-        pure (MainFeatureFactory.instance_)
+        jpure (MainFeatureFactory.instance_)
 
 

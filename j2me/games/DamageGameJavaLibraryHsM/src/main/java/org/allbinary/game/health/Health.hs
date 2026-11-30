@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Health where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified HealthInterface
 
+default (Int, Int64, Double)
+
 -- implements HealthInterface
 data Health = Health
     { header_ :: JavaHeader
@@ -58,6 +62,16 @@ instance Eq Health where
 instance JavaObjectClass Health where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.Health"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "health" Health a where
+    jfieldOf object = object.health
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxHealth" Health a where
+    jfieldOf object = object.maxHealth
+
+instance (a ~ (HealthListenerInterface.HealthListenerInterface)) => JavaFieldOf.JFieldOf "healthListenerInterface" Health a where
+    jfieldOf object = object.healthListenerInterface
 
 nULL_HEALTH :: Health
 {-# NOINLINE nULL_HEALTH #-}
@@ -96,8 +110,6 @@ newRecord_ = do
 
 initFields_ :: Health -> IO ()
 initFields_ this = do
-    jset this.health (0)
-    jset this.maxHealth (0)
     jset this.healthListenerInterface ((javaCast NullHealthListener.nULL_HEALTH_LISTENER :: HealthListenerInterface.HealthListenerInterface))
     pure ()
 
@@ -123,7 +135,7 @@ heal_super object_ a1 = (heal_impl (javaCast object_ :: Health)) a1
 
 heal_impl :: Health -> Int -> IO (())
 heal_impl this ahealth = do
-        let newHealth = ((jio (Health.getHealth this)) + ahealth)
+        newHealth <- jpure (((jio (Health.getHealth this)) + ahealth))
         if (newHealth > (jio (Health.getMaxHealth this))) then do
             Control.Monad.void (Health.setHealth this (jio (Health.getMaxHealth this)))
         else do
@@ -153,9 +165,9 @@ isDamaged_impl :: Health -> IO (Bool)
 isDamaged_impl this = do
     javaCatchReturn $ do
         if ((jio (Health.getHealth this)) /= (jio (Health.getMaxHealth this))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 damage :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -175,7 +187,7 @@ damage_impl this ahealth = do
             Control.Monad.void (StringMaker.append stringBuffer (jio (Health.toString this)))
             Control.Monad.void (ForcedLogUtil.log (jio (StringMaker.toString stringBuffer)) this)
             javaReturn (())
-        let health = ((jio (Health.getHealth this)) - ahealth)
+        health <- jpure (((jio (Health.getHealth this)) - ahealth))
         Control.Monad.void (Health.setHealth this health)
     pure ()
 
@@ -190,9 +202,9 @@ isAlive_impl :: Health -> IO (Bool)
 isAlive_impl this = do
     javaCatchReturn $ do
         if ((jio (Health.getHealth this)) <= 0) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 getMaxHealth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -203,7 +215,7 @@ getMaxHealth_super object_ = (getMaxHealth_impl (javaCast object_ :: Health))
 
 getMaxHealth_impl :: Health -> IO (Int)
 getMaxHealth_impl this = do
-        pure ((jget (this).maxHealth))
+        jpure ((jget (this).maxHealth))
 
 
 setMaxHealth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -246,7 +258,7 @@ getHealth_super object_ = (getHealth_impl (javaCast object_ :: Health))
 
 getHealth_impl :: Health -> IO (Int)
 getHealth_impl this = do
-        pure ((jget (this).health))
+        jpure ((jget (this).health))
 
 
 addListener :: (JavaObjectClass this_) => this_ -> HealthListenerInterface.HealthListenerInterface -> IO (())

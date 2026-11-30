@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GameTickDisplayInfoSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified DisplayInfoSingleton -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data GameTickDisplayInfoSingleton = GameTickDisplayInfoSingleton
     { header_ :: JavaHeader
@@ -54,6 +58,22 @@ instance Eq GameTickDisplayInfoSingleton where
 instance JavaObjectClass GameTickDisplayInfoSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.GameTickDisplayInfoSingleton"
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" GameTickDisplayInfoSingleton a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastWidth" GameTickDisplayInfoSingleton a where
+    jfieldOf object = object.lastWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastHeight" GameTickDisplayInfoSingleton a where
+    jfieldOf object = object.lastHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastHalfWidth" GameTickDisplayInfoSingleton a where
+    jfieldOf object = object.lastHalfWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastHalfHeight" GameTickDisplayInfoSingleton a where
+    jfieldOf object = object.lastHalfHeight
 
 instance_ :: GameTickDisplayInfoSingleton
 {-# NOINLINE instance_ #-}
@@ -104,7 +124,7 @@ init_ this = do
 
 getInstance :: IO (GameTickDisplayInfoSingleton)
 getInstance = do
-        pure (GameTickDisplayInfoSingleton.instance_)
+        jpure (GameTickDisplayInfoSingleton.instance_)
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -134,7 +154,7 @@ getLastWidth_super object_ = (getLastWidth_impl (javaCast object_ :: GameTickDis
 
 getLastWidth_impl :: GameTickDisplayInfoSingleton -> IO (Int)
 getLastWidth_impl this = do
-        pure ((jget (this).lastWidth))
+        jpure ((jget (this).lastWidth))
 
 
 getLastHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -145,7 +165,7 @@ getLastHeight_super object_ = (getLastHeight_impl (javaCast object_ :: GameTickD
 
 getLastHeight_impl :: GameTickDisplayInfoSingleton -> IO (Int)
 getLastHeight_impl this = do
-        pure ((jget (this).lastHeight))
+        jpure ((jget (this).lastHeight))
 
 
 getLastHalfWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -156,7 +176,7 @@ getLastHalfWidth_super object_ = (getLastHalfWidth_impl (javaCast object_ :: Gam
 
 getLastHalfWidth_impl :: GameTickDisplayInfoSingleton -> IO (Int)
 getLastHalfWidth_impl this = do
-        pure ((jget (this).lastHalfWidth))
+        jpure ((jget (this).lastHalfWidth))
 
 
 getLastHalfHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -167,6 +187,6 @@ getLastHalfHeight_super object_ = (getLastHalfHeight_impl (javaCast object_ :: G
 
 getLastHalfHeight_impl :: GameTickDisplayInfoSingleton -> IO (Int)
 getLastHalfHeight_impl this = do
-        pure ((jget (this).lastHalfHeight))
+        jpure ((jget (this).lastHalfHeight))
 
 

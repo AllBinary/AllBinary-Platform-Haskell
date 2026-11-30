@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.image.search
 module ImageComparisonSearchWorker (module ImageComparisonSearchWorker, module BasicEventHandler) where
 
-import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onImageComparisonResultsEvent, onImageComparisonResultsEvent_super, onImageComparisonResultsEvent_impl, onEvent, onEvent_super, onEvent_impl, isRunning, isRunning_super, isRunning_impl, setRunning, setRunning_super, setRunning_impl, run, run_super, run_impl, logUtil, commonStrings, imageComparisonInfoVector, index, running, imageSearchConstraintsInterface)
+import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onImageComparisonResultsEvent, onImageComparisonResultsEvent_super, onImageComparisonResultsEvent_impl, onEvent, onEvent_super, onEvent_impl, isRunning, isRunning_super, isRunning_impl, setRunning, setRunning_super, setRunning_impl, run, run_super, run_impl, logUtil, commonStrings, imageComparisonInfoVector, index, running, imageSearchConstraintsInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 
+default (Int, Int64, Double)
+
 -- implements ImageComparisonResultsListener
 data ImageComparisonSearchWorker = ImageComparisonSearchWorker
     { header_ :: JavaHeader
@@ -71,6 +75,28 @@ instance Eq ImageComparisonSearchWorker where
 instance JavaObjectClass ImageComparisonSearchWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.search.ImageComparisonSearchWorker"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEventHandler.BasicEventHandler) a => JavaFieldOf.JFieldOf n ImageComparisonSearchWorker a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageComparisonSearchWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageComparisonSearchWorker a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "imageComparisonInfoVector" ImageComparisonSearchWorker a where
+    jfieldOf object = object.imageComparisonInfoVector
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "index" ImageComparisonSearchWorker a where
+    jfieldOf object = object.index
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" ImageComparisonSearchWorker a where
+    jfieldOf object = object.running
+
+instance (a ~ (ImageComparisonSearchConstraintsInterface.ImageComparisonSearchConstraintsInterface)) => JavaFieldOf.JFieldOf "imageSearchConstraintsInterface" ImageComparisonSearchWorker a where
+    jfieldOf object = object.imageSearchConstraintsInterface
 
 newRecord_ :: IO ImageComparisonSearchWorker
 newRecord_ = do
@@ -96,10 +122,6 @@ initFields_ :: ImageComparisonSearchWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.imageComparisonInfoVector (javaNull)
-    jset this.index (0)
-    jset this.running (False)
-    jset this.imageSearchConstraintsInterface (javaNull)
     pure ()
 
 new_1 :: ImageComparisonSearchConstraintsInterface.ImageComparisonSearchConstraintsInterface -> IO ImageComparisonSearchWorker
@@ -151,7 +173,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: ImageComparisonSe
 
 isRunning_impl :: ImageComparisonSearchWorker -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -174,16 +196,16 @@ run_super object_ = (run_impl (javaCast object_ :: ImageComparisonSearchWorker))
 
 run_impl :: ImageComparisonSearchWorker -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (ImageComparisonSearchWorker.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
             Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
-            let imageComparisonInfo = (javaCast (jio (BasicArrayList.get ((jget (this).imageComparisonInfoVector)) 0)) :: ImageComparisonResult.ImageComparisonResult)
+            imageComparisonInfo <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).imageComparisonInfoVector)) 0)) :: ImageComparisonResult.ImageComparisonResult))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (ImageComparisonResult.toString imageComparisonInfo)) this (jget ((jget (this).commonStrings)).rUN))
-            let latestBufferedImage = (jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (1))
+            latestBufferedImage <- jpure ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (1)))
             Control.Monad.void (BasicArrayList.remove ((jget (this).imageComparisonInfoVector)) imageComparisonInfo)
             jset (this).index ((jget (this).index) + 1)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).eLAPSED) ++ javaToString (jio (TimeDelayHelper.getElapsedTNT timeHelper))) this (jget ((jget (this).commonStrings)).rUN))

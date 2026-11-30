@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StylesValidationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data StylesValidationFactory = StylesValidationFactory
     { header_ :: JavaHeader
@@ -64,6 +70,10 @@ instance Eq StylesValidationFactory where
 instance JavaObjectClass StylesValidationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.StylesValidationFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StylesValidationFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: StylesValidationFactory
 {-# NOINLINE instance_ #-}
@@ -81,7 +91,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = StylesValidationFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1_overload1" (\() -> getInstance_1_overload1_impl this)
+    jregisterMethod header_ "getInstance_1_overload1" (\() -> getInstance_j1_overload1_impl this)
     pure this
 
 initFields_ :: StylesValidationFactory -> IO ()
@@ -90,9 +100,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (StylesValidationFactory)
-getInstance = do
-        pure (StylesValidationFactory.instance_)
+getInstance_j0 :: IO (StylesValidationFactory)
+getInstance_j0 = do
+        jpure (StylesValidationFactory.instance_)
 
 new_ :: IO StylesValidationFactory
 new_ = do
@@ -108,48 +118,54 @@ init_ this = do
 
 
 -- Java overloads of getInstance: calls the overload for the types of the arguments
-getInstance_1 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (BasicArrayList.BasicArrayList)
-getInstance_1 this a1
-    | jisInstanceOf a1 (javaNull :: Document.Document) = getInstance_1_overload1 this (javaCast a1 :: Document.Document)
-    | jisInstanceOf a1 (javaNull :: HashMap.HashMap) = getInstance_1_overload2 this (javaCast a1 :: HashMap.HashMap)
-    | otherwise = getInstance_1_overload2 this (javaCast a1 :: HashMap.HashMap)
+getInstance_j1 :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (BasicArrayList.BasicArrayList)
+getInstance_j1 this a1
+    | jisInstanceOf a1 (javaNull :: Document.Document) = getInstance_j1_overload1 this (javaCast a1 :: Document.Document)
+    | jisInstanceOf a1 (javaNull :: HashMap.HashMap) = getInstance_j1_overload2 this (javaCast a1 :: HashMap.HashMap)
+    | otherwise = getInstance_j1_overload2 this (javaCast a1 :: HashMap.HashMap)
 
 -- throws Exception
-getInstance_1_overload1 :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (BasicArrayList.BasicArrayList)
-getInstance_1_overload1 object_ a1 = jmethod object_ "getInstance_1_overload1" (\() -> (getInstance_1_overload1_impl (javaCast object_ :: StylesValidationFactory))) () a1
+getInstance_j1_overload1 :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (BasicArrayList.BasicArrayList)
+getInstance_j1_overload1 object_ a1 = jmethod object_ "getInstance_1_overload1" (\() -> (getInstance_j1_overload1_impl (javaCast object_ :: StylesValidationFactory))) () a1
 
-getInstance_1_overload1_super :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (BasicArrayList.BasicArrayList)
-getInstance_1_overload1_super object_ a1 = (getInstance_1_overload1_impl (javaCast object_ :: StylesValidationFactory)) a1
+getInstance_j1_overload1_super :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (BasicArrayList.BasicArrayList)
+getInstance_j1_overload1_super object_ a1 = (getInstance_j1_overload1_impl (javaCast object_ :: StylesValidationFactory)) a1
 
-getInstance_1_overload1_impl :: StylesValidationFactory -> Document.Document -> IO (BasicArrayList.BasicArrayList)
-getInstance_1_overload1_impl this document = do
+getInstance_j1_overload1_impl :: StylesValidationFactory -> Document.Document -> IO (BasicArrayList.BasicArrayList)
+getInstance_j1_overload1_impl this document = do
     javaCatchReturn $ do
         commonStrings <- (CommonStrings.getInstance)
         nodeList <- (Document.getElementsByTagName document (jget ((jio (StylesData.getInstance))).nAME))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Style Present: " ++ (jio (XmlDocumentHelper.toString document))) this (jget (commonStrings).gET_INSTANCE))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Styles Present: " ++ javaToString (jio (NodeList.getLength nodeList))) this (jget (commonStrings).gET_INSTANCE))
         forM_ [0 .. (jio (NodeList.getLength nodeList)) - 1] $ \index -> javaIteration (pure ()) $ do
             stylesNode <- (NodeList.item nodeList index)
             styleNodeList <- (DomSearchHelper.getAllNodes (jget ((jio (StyleData.getInstance))).nAME) (jio (Node.getChildNodes stylesNode)))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Style Nodes Present: " ++ javaToString (jio (BasicArrayList.size styleNodeList))) this (jget (commonStrings).gET_INSTANCE))
             forM_ [0 .. (jio (BasicArrayList.size styleNodeList)) - 1] $ \styleNodesIndex -> javaIteration (pure ()) $ do
-                let styleNode = (javaCast (jio (BasicArrayList.get styleNodeList styleNodesIndex)) :: Node.Node)
+                styleNode <- jpure ((javaCast (jio (BasicArrayList.get styleNodeList styleNodesIndex)) :: Node.Node))
                 cssElementStyleNodeList <- (DomSearchHelper.getAllNodes (jget ((jio (CssElementData.getInstance))).nAME) (jio (Node.getChildNodes styleNode)))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Element Nodes Present: " ++ javaToString (jio (BasicArrayList.size cssElementStyleNodeList))) this (jget (commonStrings).gET_INSTANCE))
                 javaReturn =<< (CssElementsValidationFactory.getInstance cssElementStyleNodeList)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "No Style Present" this (jget (commonStrings).gET_INSTANCE))
         (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
 
 
 -- throws Exception
-getInstance_1_overload2 :: HashMap.HashMap -> IO (BasicArrayList.BasicArrayList)
-getInstance_1_overload2 hashMap = do
-        let stylesDocument = (javaCast (jio (HashMap.get hashMap (NameSpaceRequestParamData.dOCUMENT))) :: Document.Document)
-        (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (StylesValidationFactory.getInstance_1 ((jio (StylesValidationFactory.getInstance))) stylesDocument))
+getInstance_j1_overload2 :: HashMap.HashMap -> IO (BasicArrayList.BasicArrayList)
+getInstance_j1_overload2 hashMap = do
+        stylesDocument <- jpure ((javaCast (jio (HashMap.get hashMap (NameSpaceRequestParamData.dOCUMENT))) :: Document.Document))
+        (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (StylesValidationFactory.getInstance_j1 ((jio (StylesValidationFactory.getInstance_j0))) stylesDocument))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_StylesValidationFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (StylesValidationFactory)) => JArity_StylesValidationFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
 
 

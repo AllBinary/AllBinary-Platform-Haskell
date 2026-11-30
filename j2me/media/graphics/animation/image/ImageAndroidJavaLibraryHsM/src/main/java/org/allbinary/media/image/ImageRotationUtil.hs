@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified Canvas -- android.graphics.Canvas
 import qualified Matrix -- android.graphics.Matrix
 import qualified AndroidImageInterface -- org.microemu.android.device.AndroidImageInterface
 
+default (Int, Int64, Double)
+
 data ImageRotationUtil = ImageRotationUtil
     { header_ :: JavaHeader
     , matrix :: IORef (Matrix.Matrix)
@@ -58,6 +62,13 @@ instance Eq ImageRotationUtil where
 instance JavaObjectClass ImageRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageRotationUtil"
+
+instance (a ~ (Matrix.Matrix)) => JavaFieldOf.JFieldOf "matrix" ImageRotationUtil a where
+    jfieldOf object = object.matrix
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageRotationUtil a where
+    jfieldOf object = object.anchor
 
 instance_ :: ImageRotationUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageRotationUtil)
 getInstance = do
-        pure (ImageRotationUtil.instance_)
+        jpure (ImageRotationUtil.instance_)
 
 new_ :: IO ImageRotationUtil
 new_ = do

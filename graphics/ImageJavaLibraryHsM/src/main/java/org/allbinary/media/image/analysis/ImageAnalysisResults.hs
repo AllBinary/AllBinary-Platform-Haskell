@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageAnalysisResults where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageColorRangeResults -- same package or java.lang
 import qualified ImageColorResults -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ImageAnalysisResults = ImageAnalysisResults
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq ImageAnalysisResults where
 instance JavaObjectClass ImageAnalysisResults where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.analysis.ImageAnalysisResults"
+
+instance (a ~ (ImageColorRangeResults.ImageColorRangeResults)) => JavaFieldOf.JFieldOf "imageColorRangeResults" ImageAnalysisResults a where
+    jfieldOf object = object.imageColorRangeResults
+
+instance (a ~ (ImageColorResults.ImageColorResults)) => JavaFieldOf.JFieldOf "imageColorResults" ImageAnalysisResults a where
+    jfieldOf object = object.imageColorResults
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "averageAmbientLevel" ImageAnalysisResults a where
+    jfieldOf object = object.averageAmbientLevel
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,9 +92,6 @@ newRecord_ = do
 
 initFields_ :: ImageAnalysisResults -> IO ()
 initFields_ this = do
-    jset this.imageColorRangeResults (javaNull)
-    jset this.imageColorResults (javaNull)
-    jset this.averageAmbientLevel (0.0)
     pure ()
 
 new_ :: IO ImageAnalysisResults
@@ -107,7 +118,7 @@ getImageColorRangeResults_super object_ = (getImageColorRangeResults_impl (javaC
 
 getImageColorRangeResults_impl :: ImageAnalysisResults -> IO (ImageColorRangeResults.ImageColorRangeResults)
 getImageColorRangeResults_impl this = do
-        pure ((jget (this).imageColorRangeResults))
+        jpure ((jget (this).imageColorRangeResults))
 
 
 setImageColorRangeResults :: (JavaObjectClass this_) => this_ -> ImageColorRangeResults.ImageColorRangeResults -> IO (())
@@ -130,7 +141,7 @@ getAverageAmbientLevel_super object_ = (getAverageAmbientLevel_impl (javaCast ob
 
 getAverageAmbientLevel_impl :: ImageAnalysisResults -> IO (Float)
 getAverageAmbientLevel_impl this = do
-        pure ((jget (this).averageAmbientLevel))
+        jpure ((jget (this).averageAmbientLevel))
 
 
 setAverageAmbientLevel :: (JavaObjectClass this_) => this_ -> Float -> IO (())
@@ -153,7 +164,7 @@ getImageColorResults_super object_ = (getImageColorResults_impl (javaCast object
 
 getImageColorResults_impl :: ImageAnalysisResults -> IO (ImageColorResults.ImageColorResults)
 getImageColorResults_impl this = do
-        pure ((jget (this).imageColorResults))
+        jpure ((jget (this).imageColorResults))
 
 
 setImageColorResults :: (JavaObjectClass this_) => this_ -> ImageColorResults.ImageColorResults -> IO (())

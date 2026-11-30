@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.opengles
 module OpenGLESGL11ExtImage (module OpenGLESGL11ExtImage, module OpenGLESImage) where
 
-import OpenGLESImage hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, set, set_super, set_impl, draw, draw_super, draw_impl, logUtil, a, rectangle)
+import OpenGLESImage hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, set, set_super, set_impl, draw, draw_super, draw_impl, logUtil, a, rectangle)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified PlatformBitmapBaseFactory -- org.allbinary.platform.graphics.Pl
 import qualified PlatformTextureBaseFactory -- org.allbinary.platform.opengles.PlatformTextureBaseFactory
 import qualified OpenGLESImage
 
+default (Int, Int64, Double)
+
 data OpenGLESGL11ExtImage = OpenGLESGL11ExtImage
     { header_ :: JavaHeader
     , base :: OpenGLESImage.OpenGLESImage
@@ -67,6 +71,19 @@ instance Eq OpenGLESGL11ExtImage where
 instance JavaObjectClass OpenGLESGL11ExtImage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESGL11ExtImage"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (OpenGLESImage.OpenGLESImage) a => JavaFieldOf.JFieldOf n OpenGLESGL11ExtImage a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OpenGLESGL11ExtImage a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "a" OpenGLESGL11ExtImage a where
+    jfieldOf object = object.a
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "rectangle" OpenGLESGL11ExtImage a where
+    jfieldOf object = object.rectangle
 
 newRecord_ :: IO OpenGLESGL11ExtImage
 newRecord_ = do
@@ -85,8 +102,6 @@ newRecord_ = do
 initFields_ :: OpenGLESGL11ExtImage -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.a (0)
-    jset this.rectangle (javaNull)
     pure ()
 
 new_3 :: Image.Image -> PlatformBitmapBaseFactory.PlatformBitmapBaseFactory -> PlatformTextureBaseFactory.PlatformTextureBaseFactory -> IO OpenGLESGL11ExtImage
@@ -113,10 +128,10 @@ onDisplayChangeEvent_super object_ a1 = (onDisplayChangeEvent_impl (javaCast obj
 
 onDisplayChangeEvent_impl :: OpenGLESGL11ExtImage -> DisplayChangeEvent.DisplayChangeEvent -> IO (())
 onDisplayChangeEvent_impl this displayChangeEvent = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "onResize" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "onResize" e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this "onResize")
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "onResize")
             jset (this).a (((jio (DisplayInfoSingleton.getLastHeight ((jio (DisplayInfoSingleton.getInstance))))) - (jio (OpenGLESImage.getHeight this))))
         pure ()
 
@@ -130,12 +145,12 @@ set_super object_ a1 = (set_impl (javaCast object_ :: OpenGLESGL11ExtImage)) a1
 set_impl :: OpenGLESGL11ExtImage -> GL.GL -> IO (())
 set_impl this gl = do
         Control.Monad.void (OpenGLESGL11ExtImage.onDisplayChangeEvent this (jget ((jio (DisplayInfoSingleton.getInstance))).displayChangeEvent))
-        let gl11 = (javaCast gl :: GL11.GL11)
+        gl11 <- jpure ((javaCast gl :: GL11.GL11))
         when (jio (OpenGLESImage.initTexture_super this.base (javaCast gl11))) $ do
-            Control.Monad.void (PlatformTextureBaseFactory.load ((jget (this).base.textureFactory)) (javaCast gl11) (GL10.gL_TEXTURE_2D) 0 (javaCast this) 0 True)
-            Control.Monad.void (GL11.glTexParameteriv gl11 (GL10.gL_TEXTURE_2D) (GL11Ext.gL_TEXTURE_CROP_RECT_OES) (jget (this).rectangle) 0)
+            Control.Monad.void (PlatformTextureBaseFactory.load ((jget (JavaFieldOf.jfieldOf @"textureFactory" (this)))) (javaCast gl11) (GL10.gL_TEXTURE_2D) 0 (javaCast this) 0 True)
+            Control.Monad.void (GL11.glTexParameteriv_j4 gl11 (GL10.gL_TEXTURE_2D) (GL11Ext.gL_TEXTURE_CROP_RECT_OES) (jget (this).rectangle) 0)
             Control.Monad.void (GL11.glDisable gl11 (GL10.gL_TEXTURE_2D))
-            Control.Monad.void (OpenGLLogUtil.logError_2 ((jio (OpenGLLogUtil.getInstance))) (javaCast gl11) (javaCast this))
+            Control.Monad.void (OpenGLLogUtil.logError_j2 ((jio (OpenGLLogUtil.getInstance))) (javaCast gl11) (javaCast this))
         pure ()
 
 
@@ -148,8 +163,8 @@ draw_super object_ a1 a2 a3 a4 = (draw_impl (javaCast object_ :: OpenGLESGL11Ext
 draw_impl :: OpenGLESGL11ExtImage -> GL10.GL10 -> Int -> Int -> Int -> IO (())
 draw_impl this gl x y z = do
         Control.Monad.void (GL10.glEnable gl (GL10.gL_TEXTURE_2D))
-        Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (this).base.openGLESImageProperties)).textureID))
-        let gl11Ext = (javaCast gl :: GL11Ext.GL11Ext)
+        Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (JavaFieldOf.jfieldOf @"openGLESImageProperties" (this)))).textureID))
+        gl11Ext <- jpure ((javaCast gl :: GL11Ext.GL11Ext))
         Control.Monad.void (GL11Ext.glDrawTexfOES gl11Ext (Prelude.fromIntegral x) (Prelude.fromIntegral (((jget (this).a) - y))) (Prelude.fromIntegral z) (Prelude.fromIntegral (jio (OpenGLESImage.getWidth this))) (Prelude.fromIntegral (jio (OpenGLESImage.getHeight this))))
         Control.Monad.void (GL10.glDisable gl (GL10.gL_TEXTURE_2D))
         pure ()

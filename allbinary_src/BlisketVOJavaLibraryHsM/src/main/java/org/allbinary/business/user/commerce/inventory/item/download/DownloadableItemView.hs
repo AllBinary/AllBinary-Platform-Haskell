@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DownloadableItemView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified DownloadableItem -- same package or java.lang
 import qualified DownloadItemData -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified HashMap -- java.util.HashMap
 import qualified Set -- java.util.Set
@@ -44,6 +47,10 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data DownloadableItemView = DownloadableItemView
@@ -65,6 +72,16 @@ instance Eq DownloadableItemView where
 instance JavaObjectClass DownloadableItemView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.download.DownloadableItemView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DownloadableItemView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" DownloadableItemView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (DownloadableItem.DownloadableItem)) => JavaFieldOf.JFieldOf "downloadableItem" DownloadableItemView a where
+    jfieldOf object = object.downloadableItem
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,7 +107,6 @@ initFields_ :: DownloadableItemView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.downloadableItem (javaNull)
     pure ()
 
 new_1 :: DownloadableItem.DownloadableItem -> IO DownloadableItemView
@@ -115,10 +131,10 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: DownloadableIt
 
 toXmlNode_impl :: DownloadableItemView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "toXmlNode")
         hashMap <- (DownloadableItem.toHashMap ((jget (this).downloadableItem)))
-        let totalTime = (jio (DownloadableItem.getValidTime ((jget (this).downloadableItem))))
+        totalTime <- jpure ((jio (DownloadableItem.getValidTime ((jget (this).downloadableItem)))))
         calendar <- (Calendar.getInstance)
         year <- (Calendar.get calendar (Calendar.yEAR))
         month <- (Calendar.get calendar (Calendar.mONTH))
@@ -143,14 +159,14 @@ toXmlNode_impl this document = do
         node <- (Document.createElement document (DownloadItemData.nAME))
         stringUtil <- (StringUtil.getInstance)
         nameArray <- (Set.toArray keySet)
-        let size = (jlength nameArray)
+        size <- jpure ((jlength nameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex nameArray (index)) :: String)
-            value <- newIORef ((javaCast (jio (HashMap.get hashMap name)) :: String))
+            name <- jpure ((javaCast (jindex nameArray (index)) :: String))
+            value <- newIORef =<< jpure ((javaCast (jio (HashMap.get hashMap name)) :: String))
             assignedValue <- (StringUtil.getNonNull stringUtil (jget value))
             jset value (assignedValue)
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name (jget value))))
-        pure (node)
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name (jget value))))
+        jpure (node)
 
 
 toXmlDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -161,7 +177,7 @@ toXmlDoc_super object_ = (toXmlDoc_impl (javaCast object_ :: DownloadableItemVie
 
 toXmlDoc_impl :: DownloadableItemView -> IO (Document.Document)
 toXmlDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 view :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -172,6 +188,6 @@ view_super object_ = (view_impl (javaCast object_ :: DownloadableItemView))
 
 view_impl :: DownloadableItemView -> IO (String)
 view_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

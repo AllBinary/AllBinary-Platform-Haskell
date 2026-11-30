@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FormUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Rectangle -- org.allbinary.graphics.Rectangle
 import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.DisplayInfoSingleton
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 data FormUtil = FormUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq FormUtil where
 instance JavaObjectClass FormUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.FormUtil"
 
 instance_ :: FormUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (FormUtil)
 getInstance = do
-        pure (FormUtil.instance_)
+        jpure (FormUtil.instance_)
 
 
 createFormRectangle :: (JavaObjectClass this_) => this_ -> IO (Rectangle.Rectangle)
@@ -102,6 +107,6 @@ createFormRectangle_impl this = do
         displayInfo <- (DisplayInfoSingleton.getInstance)
         pointFactory <- (PointFactory.getInstance)
         rectangle <- (Rectangle.new_3 (jio (PointFactory.createXY pointFactory 30 10)) ((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - 30) ((jio (DisplayInfoSingleton.getLastHeight displayInfo)) - 35))
-        pure (rectangle)
+        jpure (rectangle)
 
 

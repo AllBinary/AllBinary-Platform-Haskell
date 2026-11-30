@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DbConnectionInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified DatabaseConnectionInfoInterface
+
+default (Int, Int64, Double)
 
 -- implements DatabaseConnectionInfoInterface
 data DbConnectionInfo = DbConnectionInfo
@@ -65,6 +69,43 @@ instance Eq DbConnectionInfo where
 instance JavaObjectClass DbConnectionInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.db.DbConnectionInfo"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "jdbcDriver" DbConnectionInfo a where
+    jfieldOf object = object.jdbcDriver
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" DbConnectionInfo a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" DbConnectionInfo a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "password" DbConnectionInfo a where
+    jfieldOf object = object.password
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "schema" DbConnectionInfo a where
+    jfieldOf object = object.schema
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "server" DbConnectionInfo a where
+    jfieldOf object = object.server
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "port" DbConnectionInfo a where
+    jfieldOf object = object.port
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "url" DbConnectionInfo a where
+    jfieldOf object = object.url
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "host" DbConnectionInfo a where
+    jfieldOf object = object.host
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sCHEMA_SEP" DbConnectionInfo a where
+    jfieldOf object = object.sCHEMA_SEP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uSER_NAME_KEY" DbConnectionInfo a where
+    jfieldOf object = object.uSER_NAME_KEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pASSWORD_KEY" DbConnectionInfo a where
+    jfieldOf object = object.pASSWORD_KEY
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -114,15 +155,6 @@ newRecord_ = do
 
 initFields_ :: DbConnectionInfo -> IO ()
 initFields_ this = do
-    jset this.jdbcDriver ("")
-    jset this.name ("")
-    jset this.userName ("")
-    jset this.password ("")
-    jset this.schema ("")
-    jset this.server ("")
-    jset this.port ("")
-    jset this.url ("")
-    jset this.host ("")
     jset this.sCHEMA_SEP ("://")
     jset this.uSER_NAME_KEY ("?user=")
     jset this.pASSWORD_KEY ("&password=")
@@ -170,7 +202,7 @@ getUrl_super object_ = (getUrl_impl (javaCast object_ :: DbConnectionInfo))
 
 getUrl_impl :: DbConnectionInfo -> IO (String)
 getUrl_impl this = do
-        pure ((jget (this).url))
+        jpure ((jget (this).url))
 
 
 getJdbcDriver :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -181,7 +213,7 @@ getJdbcDriver_super object_ = (getJdbcDriver_impl (javaCast object_ :: DbConnect
 
 getJdbcDriver_impl :: DbConnectionInfo -> IO (String)
 getJdbcDriver_impl this = do
-        pure ((jget (this).jdbcDriver))
+        jpure ((jget (this).jdbcDriver))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -192,7 +224,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: DbConnectionInfo))
 
 getName_impl :: DbConnectionInfo -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getUserName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -203,7 +235,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: DbConnectionI
 
 getUserName_impl :: DbConnectionInfo -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 getPassword :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -214,7 +246,7 @@ getPassword_super object_ = (getPassword_impl (javaCast object_ :: DbConnectionI
 
 getPassword_impl :: DbConnectionInfo -> IO (String)
 getPassword_impl this = do
-        pure ((jget (this).password))
+        jpure ((jget (this).password))
 
 
 updateHost :: (JavaObjectClass this_) => this_ -> IO (())
@@ -246,7 +278,7 @@ getHost_super object_ = (getHost_impl (javaCast object_ :: DbConnectionInfo))
 
 getHost_impl :: DbConnectionInfo -> IO (String)
 getHost_impl this = do
-        pure ((jget (this).host))
+        jpure ((jget (this).host))
 
 
 getSchema :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -257,7 +289,7 @@ getSchema_super object_ = (getSchema_impl (javaCast object_ :: DbConnectionInfo)
 
 getSchema_impl :: DbConnectionInfo -> IO (String)
 getSchema_impl this = do
-        pure ((jget (this).schema))
+        jpure ((jget (this).schema))
 
 
 getServer :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -268,7 +300,7 @@ getServer_super object_ = (getServer_impl (javaCast object_ :: DbConnectionInfo)
 
 getServer_impl :: DbConnectionInfo -> IO (String)
 getServer_impl this = do
-        pure ((jget (this).server))
+        jpure ((jget (this).server))
 
 
 getPort :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -279,7 +311,7 @@ getPort_super object_ = (getPort_impl (javaCast object_ :: DbConnectionInfo))
 
 getPort_impl :: DbConnectionInfo -> IO (String)
 getPort_impl this = do
-        pure ((jget (this).port))
+        jpure ((jget (this).port))
 
 
 setJdbcDriver :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -380,7 +412,7 @@ getUserNameKey_super object_ = (getUserNameKey_impl (javaCast object_ :: DbConne
 
 getUserNameKey_impl :: DbConnectionInfo -> IO (String)
 getUserNameKey_impl this = do
-        pure ((jget (this).uSER_NAME_KEY))
+        jpure ((jget (this).uSER_NAME_KEY))
 
 
 getPasswordKey :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -391,6 +423,6 @@ getPasswordKey_super object_ = (getPasswordKey_impl (javaCast object_ :: DbConne
 
 getPasswordKey_impl :: DbConnectionInfo -> IO (String)
 getPasswordKey_impl this = do
-        pure ((jget (this).pASSWORD_KEY))
+        jpure ((jget (this).pASSWORD_KEY))
 
 

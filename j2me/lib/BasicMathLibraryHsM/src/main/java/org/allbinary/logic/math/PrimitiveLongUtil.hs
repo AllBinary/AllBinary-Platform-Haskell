@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PrimitiveLongUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Any -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data PrimitiveLongUtil = PrimitiveLongUtil
     { header_ :: JavaHeader
@@ -61,6 +65,28 @@ instance Eq PrimitiveLongUtil where
 instance JavaObjectClass PrimitiveLongUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.PrimitiveLongUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PrimitiveLongUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "powerOfTen" PrimitiveLongUtil a where
+    jfieldOf object = object.powerOfTen
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxValue" PrimitiveLongUtil a where
+    jfieldOf object = object.maxValue
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxDigits" PrimitiveLongUtil a where
+    jfieldOf object = object.maxDigits
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "charArray" PrimitiveLongUtil a where
+    jfieldOf object = object.charArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentTotalDigits" PrimitiveLongUtil a where
+    jfieldOf object = object.currentTotalDigits
+
+instance (a ~ (PrimitiveLongSingleton.PrimitiveLongSingleton)) => JavaFieldOf.JFieldOf "primitiveLongSingleton" PrimitiveLongUtil a where
+    jfieldOf object = object.primitiveLongSingleton
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,11 +115,6 @@ newRecord_ = do
 initFields_ :: PrimitiveLongUtil -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.powerOfTen (0)
-    jset this.maxValue (0)
-    jset this.maxDigits (0)
-    jset this.charArray (javaNull)
-    jset this.currentTotalDigits (0)
     jset this.primitiveLongSingleton =<< (PrimitiveLongSingleton.getInstance)
     pure ()
 
@@ -105,7 +126,7 @@ createPowerOfTen powerOfTen = do
             logUtil <- (LogUtil.getInstance)
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) primitiveLongUtil (jget (commonStrings).cONSTRUCTOR) (JavaException "Exception" "Max must be power of 10"))
-        pure (primitiveLongUtil)
+        jpure (primitiveLongUtil)
 
 new_2 :: (JavaObjectClass o2) => Int -> o2 -> IO PrimitiveLongUtil
 new_2 powerOfTen unusedObject_ = do
@@ -121,7 +142,7 @@ init_2 this powerOfTen unusedObject_ = do
         jset (this).maxDigits (assignedValue)
         jset (this).powerOfTen (powerOfTen)
         jset (this).maxValue ((((powerOfTen * 10)) - 1))
-        jset (this).charArray ((jnewArray ((jget (this).maxDigits)) '\0'))
+        jset (this).charArray ((jnewArray ((jget (this).maxDigits)) '\0' :: JavaArray (Char)))
         pure ()
 
 
@@ -140,11 +161,11 @@ getCharArray_impl this value = do
         when (value > (jget (this).maxValue)) $ do
             Control.Monad.void (PrimitiveLongUtil.setCurrentTotalDigits this 3)
             javaReturn ((jget ((jget (this).primitiveLongSingleton)).uNK))
-        index <- newIORef (0 :: Int)
-        div <- newIORef ((jget (this).powerOfTen) :: Int)
-        lastValue <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget div) >= 1) $ javaIteration (loop) $ do
-            let digit = (((value - (jget lastValue))) `quot` (jget div))
+        index <- newIORef =<< jpure (0 :: Int)
+        div <- newIORef =<< jpure ((jget (this).powerOfTen) :: Int)
+        lastValue <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget div) >= 1) $ javaIteration (loop) $ do
+            digit <- jpure ((((value - (jget lastValue))) `quot` (jget div)))
             when ((digit >= 0) && (digit < 10)) $ do
                 if ((digit == 0) && ((jget index) == 0)) then do
                     pure ()
@@ -153,7 +174,7 @@ getCharArray_impl this value = do
                 jset lastValue (((jget lastValue) + (digit * (jget div))))
             jset div (((jget div) `quot` 10))
         Control.Monad.void (PrimitiveLongUtil.setCurrentTotalDigits this (jget index))
-        pure ((jget (this).charArray))
+        jpure ((jget (this).charArray))
 
 
 setCurrentTotalDigits :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -176,7 +197,7 @@ getCurrentTotalDigits_super object_ = (getCurrentTotalDigits_impl (javaCast obje
 
 getCurrentTotalDigits_impl :: PrimitiveLongUtil -> IO (Int)
 getCurrentTotalDigits_impl this = do
-        pure ((jget (this).currentTotalDigits))
+        jpure ((jget (this).currentTotalDigits))
 
 
 getMaxDigits :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -187,6 +208,6 @@ getMaxDigits_super object_ = (getMaxDigits_impl (javaCast object_ :: PrimitiveLo
 
 getMaxDigits_impl :: PrimitiveLongUtil -> IO (Int)
 getMaxDigits_impl this = do
-        pure ((jget (this).maxDigits))
+        jpure ((jget (this).maxDigits))
 
 

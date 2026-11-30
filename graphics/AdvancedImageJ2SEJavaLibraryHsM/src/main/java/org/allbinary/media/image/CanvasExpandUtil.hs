@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module CanvasExpandUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data CanvasExpandUtil = CanvasExpandUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -56,6 +60,13 @@ instance Eq CanvasExpandUtil where
 instance JavaObjectClass CanvasExpandUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.CanvasExpandUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CanvasExpandUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" CanvasExpandUtil a where
+    jfieldOf object = object.stringUtil
 
 instance_ :: CanvasExpandUtil
 {-# NOINLINE instance_ #-}
@@ -96,7 +107,7 @@ init_ this = do
 
 getInstance :: IO (CanvasExpandUtil)
 getInstance = do
-        pure (CanvasExpandUtil.instance_)
+        jpure (CanvasExpandUtil.instance_)
 
 
 -- throws Exception
@@ -110,9 +121,9 @@ process_impl :: CanvasExpandUtil -> ImageProcessorInput.ImageProcessorInput -> I
 process_impl this imageProcessorInput increaseX increaseY visitor = do
         imageUtil <- (ImageUtil.getInstance)
         bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
-        let subBufferedImageArray = (jnewArray ((jlength bufferedImageArray)) javaNull)
-        let size = (jlength bufferedImageArray)
-        bufferedImage <- newIORef (javaNull)
+        subBufferedImageArray <- jpure ((jnewArray ((jlength bufferedImageArray)) javaNull))
+        size <- jpure ((jlength bufferedImageArray))
+        bufferedImage <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset bufferedImage ((jindex bufferedImageArray (index)))
             assignedValue <- (ImageUtil.createBufferedImage imageUtil (jget bufferedImage) ((jio (BufferedImage.getWidth ((jget bufferedImage)))) + increaseX) ((jio (BufferedImage.getHeight ((jget bufferedImage)))) + increaseY) False)

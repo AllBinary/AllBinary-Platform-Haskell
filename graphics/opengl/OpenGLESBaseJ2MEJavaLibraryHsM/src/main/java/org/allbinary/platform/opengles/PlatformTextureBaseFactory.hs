@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformTextureBaseFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data PlatformTextureBaseFactory = PlatformTextureBaseFactory
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -52,6 +56,10 @@ instance Eq PlatformTextureBaseFactory where
 instance JavaObjectClass PlatformTextureBaseFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.platform.opengles.PlatformTextureBaseFactory"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PlatformTextureBaseFactory a where
+    jfieldOf object = object.commonStrings
 
 nULL_PLATFORM_TEXTURE_BASE_FACTORY :: PlatformTextureBaseFactory
 {-# NOINLINE nULL_PLATFORM_TEXTURE_BASE_FACTORY #-}

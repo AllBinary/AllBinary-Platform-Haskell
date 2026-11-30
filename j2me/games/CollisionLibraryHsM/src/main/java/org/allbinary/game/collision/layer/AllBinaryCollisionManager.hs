@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryCollisionManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CollidableInterfaceCompositeInterface -- org.allbinary.game.col
 import qualified CollidableCompositeLayer -- org.allbinary.game.layer.CollidableCompositeLayer
 import qualified LayerManager -- org.allbinary.layer.LayerManager
 
+default (Int, Int64, Double)
+
 data AllBinaryCollisionManager = AllBinaryCollisionManager
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq AllBinaryCollisionManager where
 instance JavaObjectClass AllBinaryCollisionManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.collision.layer.AllBinaryCollisionManager"
 
 allBinaryCollisionManager :: IORef (AllBinaryCollisionManager)
 {-# NOINLINE allBinaryCollisionManager #-}
@@ -91,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (AllBinaryCollisionManager)
 getInstance = do
-        pure ((jget AllBinaryCollisionManager.allBinaryCollisionManager))
+        jpure ((jget AllBinaryCollisionManager.allBinaryCollisionManager))
 
 
 -- throws Exception
@@ -105,7 +110,7 @@ process_impl :: AllBinaryCollisionManager -> LayerManager.LayerManager -> Collid
 process_impl this layerManager collidableInterfaceCompositeInterface startIndex = do
         size <- (LayerManager.getSize layerManager)
         forM_ [(startIndex + 1) .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let collidableInterfaceCompositeInterface2 = (javaCast (jio (LayerManager.getLayerAt layerManager index)) :: CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface)
+            collidableInterfaceCompositeInterface2 <- jpure ((javaCast (jio (LayerManager.getLayerAt layerManager index)) :: CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface))
             Control.Monad.void (AllBinaryCollisionManager.collide this layerManager collidableInterfaceCompositeInterface collidableInterfaceCompositeInterface2)
         pure ()
 

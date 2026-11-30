@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.gesture.observer
 module MotionGestureEvent (module MotionGestureEvent, module AllBinaryEventObject) where
 
-import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getMotionGesture, getMotionGesture_super, getMotionGesture_impl, setMotionGesture, setMotionGesture_super, setMotionGesture_impl, getPreviousPoint, getPreviousPoint_super, getPreviousPoint_impl, setPreviousPoint, setPreviousPoint_super, setPreviousPoint_impl, getCurrentPoint, getCurrentPoint_super, getCurrentPoint_impl, setCurrentPoint, setCurrentPoint_super, setCurrentPoint_impl, toString, toString_super, toString_impl, getId, getId_super, getId_impl, motionGesture, id, previousPoint, currentPoint, pREVIOUS, hASHCODE, commonLabels)
+import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getMotionGesture, getMotionGesture_super, getMotionGesture_impl, setMotionGesture, setMotionGesture_super, setMotionGesture_impl, getPreviousPoint, getPreviousPoint_super, getPreviousPoint_impl, setPreviousPoint, setPreviousPoint_super, setPreviousPoint_impl, getCurrentPoint, getCurrentPoint_super, getCurrentPoint_impl, setCurrentPoint, setCurrentPoint_super, setCurrentPoint_impl, toString, toString_super, toString_impl, getId, getId_super, getId_impl, motionGesture, id, previousPoint, currentPoint, pREVIOUS, hASHCODE, commonLabels)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 
+default (Int, Int64, Double)
+
 data MotionGestureEvent = MotionGestureEvent
     { header_ :: JavaHeader
     , base :: AllBinaryEventObject.AllBinaryEventObject
@@ -65,6 +69,25 @@ instance Eq MotionGestureEvent where
 instance JavaObjectClass MotionGestureEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.observer.MotionGestureEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryEventObject.AllBinaryEventObject) a => JavaFieldOf.JFieldOf n MotionGestureEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "motionGesture" MotionGestureEvent a where
+    jfieldOf object = object.motionGesture
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "id" MotionGestureEvent a where
+    jfieldOf object = object.id
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "previousPoint" MotionGestureEvent a where
+    jfieldOf object = object.previousPoint
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "currentPoint" MotionGestureEvent a where
+    jfieldOf object = object.currentPoint
+
+instance (a ~ (CommonLabels.CommonLabels)) => JavaFieldOf.JFieldOf "commonLabels" MotionGestureEvent a where
+    jfieldOf object = object.commonLabels
 
 pREVIOUS :: String
 pREVIOUS = " Previous: "
@@ -96,7 +119,6 @@ newRecord_ = do
 initFields_ :: MotionGestureEvent -> IO ()
 initFields_ this = do
     jset this.motionGesture ((jget ((jio (TouchMotionGestureFactory.getInstance))).nO_MOTION))
-    jset this.id (0)
     jset this.previousPoint ((jget ((jio (PointFactory.getInstance))).zERO_ZERO))
     jset this.currentPoint ((jget ((jio (PointFactory.getInstance))).zERO_ZERO))
     jset this.commonLabels =<< (CommonLabels.getInstance)
@@ -127,7 +149,7 @@ getMotionGesture_super object_ = (getMotionGesture_impl (javaCast object_ :: Mot
 
 getMotionGesture_impl :: MotionGestureEvent -> IO (MotionGestureInput.MotionGestureInput)
 getMotionGesture_impl this = do
-        pure ((jget (this).motionGesture))
+        jpure ((jget (this).motionGesture))
 
 
 setMotionGesture :: (JavaObjectClass this_) => this_ -> MotionGestureInput.MotionGestureInput -> IO (())
@@ -150,7 +172,7 @@ getPreviousPoint_super object_ = (getPreviousPoint_impl (javaCast object_ :: Mot
 
 getPreviousPoint_impl :: MotionGestureEvent -> IO (GPoint.GPoint)
 getPreviousPoint_impl this = do
-        pure ((jget (this).previousPoint))
+        jpure ((jget (this).previousPoint))
 
 
 setPreviousPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
@@ -173,7 +195,7 @@ getCurrentPoint_super object_ = (getCurrentPoint_impl (javaCast object_ :: Motio
 
 getCurrentPoint_impl :: MotionGestureEvent -> IO (GPoint.GPoint)
 getCurrentPoint_impl this = do
-        pure ((jget (this).currentPoint))
+        jpure ((jget (this).currentPoint))
 
 
 setCurrentPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())
@@ -216,6 +238,6 @@ getId_super object_ = (getId_impl (javaCast object_ :: MotionGestureEvent))
 
 getId_impl :: MotionGestureEvent -> IO (Int)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 

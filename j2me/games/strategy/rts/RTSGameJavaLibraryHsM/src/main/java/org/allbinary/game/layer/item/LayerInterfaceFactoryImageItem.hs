@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.item
 module LayerInterfaceFactoryImageItem (module LayerInterfaceFactoryImageItem, module ABCustomImageItem) where
 
-import ABCustomImageItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getLayerInterfaceFactoryInterface, getLayerInterfaceFactoryInterface_super, getLayerInterfaceFactoryInterface_impl, paintXY, paintXY_super, paintXY_impl, animationArray, layerInterfaceFactoryInterface)
+import ABCustomImageItem hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getLayerInterfaceFactoryInterface, getLayerInterfaceFactoryInterface_super, getLayerInterfaceFactoryInterface_impl, paintXY, paintXY_super, paintXY_impl, animationArray, layerInterfaceFactoryInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,15 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Layer -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified ABCustomImageItem -- org.allbinary.graphics.form.item.ABCustomImageItem
 import qualified Animation -- org.allbinary.animation.Animation
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified LayerInterfaceFactoryInterface -- org.allbinary.layer.LayerInterfaceFactoryInterface
+
+default (Int, Int64, Double)
 
 data LayerInterfaceFactoryImageItem = LayerInterfaceFactoryImageItem
     { header_ :: JavaHeader
@@ -58,6 +63,16 @@ instance Eq LayerInterfaceFactoryImageItem where
 instance JavaObjectClass LayerInterfaceFactoryImageItem where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.item.LayerInterfaceFactoryImageItem"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ABCustomImageItem.ABCustomImageItem) a => JavaFieldOf.JFieldOf n LayerInterfaceFactoryImageItem a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Animation.Animation))) => JavaFieldOf.JFieldOf "animationArray" LayerInterfaceFactoryImageItem a where
+    jfieldOf object = object.animationArray
+
+instance (a ~ (LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "layerInterfaceFactoryInterface" LayerInterfaceFactoryImageItem a where
+    jfieldOf object = object.layerInterfaceFactoryInterface
 
 newRecord_ :: IO LayerInterfaceFactoryImageItem
 newRecord_ = do
@@ -73,8 +88,6 @@ newRecord_ = do
 
 initFields_ :: LayerInterfaceFactoryImageItem -> IO ()
 initFields_ this = do
-    jset this.animationArray (javaNull)
-    jset this.layerInterfaceFactoryInterface (javaNull)
     pure ()
 
 new_7 :: String -> Image.Image -> Int -> String -> BasicColor.BasicColor -> JavaArray (Animation.Animation) -> LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface -> IO LayerInterfaceFactoryImageItem
@@ -101,7 +114,7 @@ getLayerInterfaceFactoryInterface_super object_ = (getLayerInterfaceFactoryInter
 
 getLayerInterfaceFactoryInterface_impl :: LayerInterfaceFactoryImageItem -> IO (LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface)
 getLayerInterfaceFactoryInterface_impl this = do
-        pure ((jget (this).layerInterfaceFactoryInterface))
+        jpure ((jget (this).layerInterfaceFactoryInterface))
 
 
 paintXY :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> Int -> Int -> IO (())
@@ -113,8 +126,8 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: LayerInterfa
 paintXY_impl :: LayerInterfaceFactoryImageItem -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
         Control.Monad.void (ABCustomImageItem.paintXY_super this.base graphics x y)
-        index <- newIORef ((jlength (jget (this).animationArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (Animation.paintXY ((jindex ((jget (this).animationArray)) ((jget index)))) graphics x y)
         pure ()
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map
 module GeographicMapCellPosition (module GeographicMapCellPosition, module CellPosition) where
 
-import CellPosition hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getPoint, getPoint_super, getPoint_impl, getMidPoint, getMidPoint_super, getMidPoint_impl, setMidPoint, setMidPoint_super, setMidPoint_impl, point, midPoint)
+import CellPosition hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getPoint, getPoint_super, getPoint_impl, getMidPoint, getMidPoint_super, getMidPoint_impl, setMidPoint, setMidPoint_super, setMidPoint_impl, point, midPoint)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified CellPosition -- org.allbinary.graphics.CellPosition
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified PointFactory -- org.allbinary.graphics.PointFactory
+
+default (Int, Int64, Double)
 
 data GeographicMapCellPosition = GeographicMapCellPosition
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq GeographicMapCellPosition where
 instance JavaObjectClass GeographicMapCellPosition where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellPosition"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CellPosition.CellPosition) a => JavaFieldOf.JFieldOf n GeographicMapCellPosition a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "point" GeographicMapCellPosition a where
+    jfieldOf object = object.point
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "midPoint" GeographicMapCellPosition a where
+    jfieldOf object = object.midPoint
 
 newRecord_ :: IO GeographicMapCellPosition
 newRecord_ = do
@@ -71,8 +85,6 @@ newRecord_ = do
 
 initFields_ :: GeographicMapCellPosition -> IO ()
 initFields_ this = do
-    jset this.point (javaNull)
-    jset this.midPoint (javaNull)
     pure ()
 
 new_6 :: Int -> Int -> Int -> Int -> Int -> Int -> IO GeographicMapCellPosition
@@ -86,8 +98,8 @@ init_6 this column row columns rows width height = do
         CellPosition.init_4 this.base (column) (row) (columns) (rows)
         initFields_ this
         pure () -- super(...) is in the record above
-        let x = ((jio (CellPosition.getColumn this)) * width)
-        let y = ((jio (CellPosition.getRow this)) * height)
+        x <- jpure (((jio (CellPosition.getColumn this)) * width))
+        y <- jpure (((jio (CellPosition.getRow this)) * height))
         pointFactory <- (PointFactory.getInstance)
         assignedValue <- (PointFactory.createXY pointFactory x y)
         jset (this).point (assignedValue)
@@ -104,7 +116,7 @@ getPoint_super object_ = (getPoint_impl (javaCast object_ :: GeographicMapCellPo
 
 getPoint_impl :: GeographicMapCellPosition -> IO (GPoint.GPoint)
 getPoint_impl this = do
-        pure ((jget (this).point))
+        jpure ((jget (this).point))
 
 
 getMidPoint :: (JavaObjectClass this_) => this_ -> IO (GPoint.GPoint)
@@ -115,7 +127,7 @@ getMidPoint_super object_ = (getMidPoint_impl (javaCast object_ :: GeographicMap
 
 getMidPoint_impl :: GeographicMapCellPosition -> IO (GPoint.GPoint)
 getMidPoint_impl this = do
-        pure ((jget (this).midPoint))
+        jpure ((jget (this).midPoint))
 
 
 setMidPoint :: (JavaObjectClass this_) => this_ -> GPoint.GPoint -> IO (())

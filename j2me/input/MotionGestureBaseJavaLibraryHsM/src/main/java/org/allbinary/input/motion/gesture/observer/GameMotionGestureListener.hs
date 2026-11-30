@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameMotionGestureListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified MotionGestureEventListener
 
+default (Int, Int64, Double)
+
 -- implements MotionGestureEventListener
 data GameMotionGestureListener = GameMotionGestureListener
     { header_ :: JavaHeader
@@ -67,6 +71,22 @@ instance Eq GameMotionGestureListener where
 instance JavaObjectClass GameMotionGestureListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.observer.GameMotionGestureListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameMotionGestureListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" GameMotionGestureListener a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "motionGestureCollection" GameMotionGestureListener a where
+    jfieldOf object = object.motionGestureCollection
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "touchGestureCollection" GameMotionGestureListener a where
+    jfieldOf object = object.touchGestureCollection
+
+instance (a ~ (CompleteMotionGestureListenerInterface.CompleteMotionGestureListenerInterface)) => JavaFieldOf.JFieldOf "signed" GameMotionGestureListener a where
+    jfieldOf object = object.signed
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -106,7 +126,6 @@ initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.motionGestureCollection =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.touchGestureCollection =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.signed (javaNull)
     pure ()
 
 new_1 :: CompleteMotionGestureListenerInterface.CompleteMotionGestureListenerInterface -> IO GameMotionGestureListener
@@ -251,7 +270,7 @@ released_super object_ a1 = (released_impl (javaCast object_ :: GameMotionGestur
 
 released_impl :: GameMotionGestureListener -> MotionGestureEvent.MotionGestureEvent -> IO (())
 released_impl this ev = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).commonStrings)).eXCEPTION_LABEL))
             Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jio (MotionGestureEvent.getMotionGesture ev)))))
@@ -282,7 +301,7 @@ onMotionGestureEvent_super object_ a1 = (onMotionGestureEvent_impl (javaCast obj
 
 onMotionGestureEvent_impl :: GameMotionGestureListener -> MotionGestureEvent.MotionGestureEvent -> IO (())
 onMotionGestureEvent_impl this ev = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).commonStrings)).eXCEPTION_LABEL))
             Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jio (MotionGestureEvent.getMotionGesture ev)))))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageRotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified PlaynMutableImage -- org.microemu.device.playn.PlaynMutableImag
 import qualified CanvasImage -- playn.core.CanvasImage
 import qualified CanvasSurface -- playn.core.CanvasSurface
 
+default (Int, Int64, Double)
+
 data ImageRotationUtil = ImageRotationUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq ImageRotationUtil where
 instance JavaObjectClass ImageRotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageRotationUtil"
 
 instance_ :: ImageRotationUtil
 {-# NOINLINE instance_ #-}
@@ -80,7 +85,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageRotationUtil)
 getInstance = do
-        pure (ImageRotationUtil.instance_)
+        jpure (ImageRotationUtil.instance_)
 
 new_ :: IO ImageRotationUtil
 new_ = do
@@ -107,18 +112,18 @@ createRotatedImage_impl this originalImage rotationInDegrees = do
     javaCatchReturn $ do
         image <- (fmap (\value_ -> javaCast value_ :: Image.Image) (ImageCreationUtil.getInstance ((jio (ImageCreationUtil.getInstance))) (jio (Image.getWidth originalImage)) (jio (Image.getHeight originalImage))))
         if (jio (Image.isMutable image)) then do
-            originalPlayNImage <- newIORef (javaNull)
+            originalPlayNImage <- newIORef =<< jpure (javaNull)
             if (jio (Image.isMutable originalImage)) then do
-                let originalHTMLImage = (javaCast originalImage :: PlaynMutableImage.PlaynMutableImage)
-                jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: Image.Image))
+                originalHTMLImage <- jpure ((javaCast originalImage :: PlaynMutableImage.PlaynMutableImage))
+                jset originalPlayNImage ((javaCast (jio (PlaynMutableImage.getImage originalHTMLImage)) :: Image.Image))
             else do
-                let originalHTMLImage = (javaCast originalImage :: PlaynImmutableImage.PlaynImmutableImage)
+                originalHTMLImage <- jpure ((javaCast originalImage :: PlaynImmutableImage.PlaynImmutableImage))
                 jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: Image.Image))
-            let htmlImage = (javaCast image :: PlaynMutableImage.PlaynMutableImage)
-            let canvasImage = (javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: CanvasImage.CanvasImage)
+            htmlImage <- jpure ((javaCast image :: PlaynMutableImage.PlaynMutableImage))
+            canvasImage <- jpure ((javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: CanvasImage.CanvasImage))
             canvasSurface <- (PlaynMutableImage.getCanvasSurface htmlImage canvasImage)
             Control.Monad.void (CanvasSurface.translate canvasSurface ((jio (Image.width ((jget originalPlayNImage)))) / 2) ((jio (Image.height ((jget originalPlayNImage)))) / 2))
-            Control.Monad.void (CanvasSurface.rotate canvasSurface (Prelude.realToFrac (jnumericDouble (rotationInDegrees * pi / 180))))
+            Control.Monad.void (CanvasSurface.rotate canvasSurface (Prelude.realToFrac (rotationInDegrees * pi / 180)))
             Control.Monad.void (CanvasSurface.drawImage canvasSurface (jget originalPlayNImage) ((Prelude.negate (jio (Image.width ((jget originalPlayNImage))))) / 2) ((Prelude.negate (jio (Image.height ((jget originalPlayNImage))))) / 2))
             javaReturn (image)
         else do

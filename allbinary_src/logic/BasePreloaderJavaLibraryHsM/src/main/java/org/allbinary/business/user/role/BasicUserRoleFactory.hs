@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicUserRoleFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicUserRole -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data BasicUserRoleFactory = BasicUserRoleFactory
     { header_ :: JavaHeader
@@ -70,6 +74,70 @@ instance Eq BasicUserRoleFactory where
 instance JavaObjectClass BasicUserRoleFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.BasicUserRoleFactory"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "iNACTIVITYTIMEOUT" BasicUserRoleFactory a where
+    jfieldOf object = object.iNACTIVITYTIMEOUT
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "cUSTOMERTIMEOUT" BasicUserRoleFactory a where
+    jfieldOf object = object.cUSTOMERTIMEOUT
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "cUSTOMERMAXSESSIONTIME" BasicUserRoleFactory a where
+    jfieldOf object = object.cUSTOMERMAXSESSIONTIME
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "mAXSESSIONTIME" BasicUserRoleFactory a where
+    jfieldOf object = object.mAXSESSIONTIME
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "iNSTALLER" BasicUserRoleFactory a where
+    jfieldOf object = object.iNSTALLER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "aDMINISTRATOR" BasicUserRoleFactory a where
+    jfieldOf object = object.aDMINISTRATOR
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "cUSTOMER" BasicUserRoleFactory a where
+    jfieldOf object = object.cUSTOMER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "sUBSCRIBERCUSTOMER" BasicUserRoleFactory a where
+    jfieldOf object = object.sUBSCRIBERCUSTOMER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "wHOLESALECUSTOMER" BasicUserRoleFactory a where
+    jfieldOf object = object.wHOLESALECUSTOMER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "sTOREMANAGER" BasicUserRoleFactory a where
+    jfieldOf object = object.sTOREMANAGER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "pRODUCTMANAGER" BasicUserRoleFactory a where
+    jfieldOf object = object.pRODUCTMANAGER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "cUSTOMERMANAGER" BasicUserRoleFactory a where
+    jfieldOf object = object.cUSTOMERMANAGER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "pAYMENTMANAGER" BasicUserRoleFactory a where
+    jfieldOf object = object.pAYMENTMANAGER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "oRDERMANAGER" BasicUserRoleFactory a where
+    jfieldOf object = object.oRDERMANAGER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "wEBMANAGER" BasicUserRoleFactory a where
+    jfieldOf object = object.wEBMANAGER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "rEVIEWER" BasicUserRoleFactory a where
+    jfieldOf object = object.rEVIEWER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "sHIPPING" BasicUserRoleFactory a where
+    jfieldOf object = object.sHIPPING
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "aDJUSTER" BasicUserRoleFactory a where
+    jfieldOf object = object.aDJUSTER
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "wORKFLOWEDITOR" BasicUserRoleFactory a where
+    jfieldOf object = object.wORKFLOWEDITOR
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "wIZARD" BasicUserRoleFactory a where
+    jfieldOf object = object.wIZARD
+
+instance (a ~ (BasicUserRole.BasicUserRole)) => JavaFieldOf.JFieldOf "vIEWEDITOR" BasicUserRoleFactory a where
+    jfieldOf object = object.vIEWEDITOR
 
 instance_ :: BasicUserRoleFactory
 {-# NOINLINE instance_ #-}
@@ -147,6 +215,6 @@ init_ this = do
 
 getInstance :: IO (BasicUserRoleFactory)
 getInstance = do
-        pure (BasicUserRoleFactory.instance_)
+        jpure (BasicUserRoleFactory.instance_)
 
 

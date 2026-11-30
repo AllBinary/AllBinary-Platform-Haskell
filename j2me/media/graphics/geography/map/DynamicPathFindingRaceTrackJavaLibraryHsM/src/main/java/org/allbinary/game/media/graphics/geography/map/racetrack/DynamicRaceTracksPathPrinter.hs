@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.media.graphics.geography.map.racetrack
 module DynamicRaceTracksPathPrinter (module DynamicRaceTracksPathPrinter, module RaceTracksPathPrinter) where
 
-import RaceTracksPathPrinter hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, printAllPaths, printAllPaths_super, printAllPaths_impl, logUtil)
+import RaceTracksPathPrinter hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, printAllPaths, printAllPaths_super, printAllPaths_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified BaseRaceTrackGeographicMap -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -42,6 +47,8 @@ import qualified RaceTrackRoadsGeographicMapCellHistoryFactory -- org.allbinary.
 import qualified RaceTracksPathPrinter -- org.allbinary.media.graphics.geography.map.racetrack.RaceTracksPathPrinter
 import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo
 import qualified PathGenerator -- org.allbinary.media.graphics.geography.pathfinding.PathGenerator
+
+default (Int, Int64, Double)
 
 data DynamicRaceTracksPathPrinter = DynamicRaceTracksPathPrinter
     { header_ :: JavaHeader
@@ -61,6 +68,13 @@ instance Eq DynamicRaceTracksPathPrinter where
 instance JavaObjectClass DynamicRaceTracksPathPrinter where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.media.graphics.geography.map.racetrack.DynamicRaceTracksPathPrinter"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RaceTracksPathPrinter.RaceTracksPathPrinter) a => JavaFieldOf.JFieldOf n DynamicRaceTracksPathPrinter a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DynamicRaceTracksPathPrinter a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO DynamicRaceTracksPathPrinter
 newRecord_ = do
@@ -97,7 +111,7 @@ printAllPaths_super object_ a1 a2 a3 = (printAllPaths_impl (javaCast object_ :: 
 
 printAllPaths_impl :: DynamicRaceTracksPathPrinter -> RaceTrackGeographicMapInterfaceFactoryInterface.RaceTrackGeographicMapInterfaceFactoryInterface -> PathFindingInfo.PathFindingInfo -> Int -> IO (())
 printAllPaths_impl this raceTrackGeographicMapInterfaceFactoryInterface pathFindingInfo size = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).pROCESS) e)
             ) $ do

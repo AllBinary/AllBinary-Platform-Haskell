@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageJ2MEScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Image -- javax.microedition.lcdui.Image
+
+default (Int, Int64, Double)
 
 data ImageJ2MEScaleUtil = ImageJ2MEScaleUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq ImageJ2MEScaleUtil where
 instance JavaObjectClass ImageJ2MEScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageJ2MEScaleUtil"
 
 instance_ :: ImageJ2MEScaleUtil
 {-# NOINLINE instance_ #-}
@@ -76,7 +81,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageJ2MEScaleUtil)
 getInstance = do
-        pure (ImageJ2MEScaleUtil.instance_)
+        jpure (ImageJ2MEScaleUtil.instance_)
 
 new_ :: IO ImageJ2MEScaleUtil
 new_ = do
@@ -100,12 +105,12 @@ scaleArray_super object_ a1 a2 a3 = (scaleArray_impl (javaCast object_ :: ImageJ
 
 scaleArray_impl :: ImageJ2MEScaleUtil -> JavaArray (Image.Image) -> Int -> Int -> IO (JavaArray (Image.Image))
 scaleArray_impl this images width height = do
-        let scaledImages = (jnewArray ((jlength images)) javaNull)
-        index <- newIORef ((jlength images) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        scaledImages <- jpure ((jnewArray ((jlength images)) javaNull))
+        index <- newIORef =<< jpure ((jlength images) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (ImageJ2MEScaleUtil.scale this (jindex images ((jget index))) width height)
             jsetIndex scaledImages ((jget index)) (assignedValue)
-        pure (scaledImages)
+        jpure (scaledImages)
 
 
 -- throws Exception
@@ -119,22 +124,22 @@ scale_impl :: ImageJ2MEScaleUtil -> Image.Image -> Int -> Int -> IO (Image.Image
 scale_impl this image width height = do
         sourceWidth <- (Image.getWidth image)
         sourceHeight <- (Image.getHeight image)
-        let originalData = (jnewArray (((jio (Image.getWidth image)) * (jio (Image.getHeight image)))) 0)
+        originalData <- jpure ((jnewArray (((jio (Image.getWidth image)) * (jio (Image.getHeight image)))) 0 :: JavaArray (Int)))
         Control.Monad.void (Image.getRGB image originalData 0 (jio (Image.getWidth image)) 0 0 (jio (Image.getWidth image)) (jio (Image.getHeight image)))
-        let scaledData = (jnewArray ((width * height)) 0)
-        let heightRatioFactor = (((8 * sourceHeight)) `quot` height)
-        let widthRatioFactor = (((8 * sourceWidth)) `quot` width)
-        scaledIndex <- newIORef (((jlength scaledData) - 1) :: Int)
-        dx <- newIORef (0 :: Int)
-        dy <- newIORef (0 :: Int)
-        index <- newIORef (height :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        scaledData <- jpure ((jnewArray ((width * height)) 0 :: JavaArray (Int)))
+        heightRatioFactor <- jpure ((((8 * sourceHeight)) `quot` height))
+        widthRatioFactor <- jpure ((((8 * sourceWidth)) `quot` width))
+        scaledIndex <- newIORef =<< jpure (((jlength scaledData) - 1) :: Int)
+        dx <- newIORef =<< jpure (0 :: Int)
+        dy <- newIORef =<< jpure (0 :: Int)
+        index <- newIORef =<< jpure (height :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset dy (((((jget index) * heightRatioFactor)) `Data.Bits.shiftR` 3))
-            index2 <- newIORef (width :: Int)
-            fix $ \loop -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            index2 <- newIORef =<< jpure (width :: Int)
+            fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 jset dx (((((jget index2) * widthRatioFactor)) `Data.Bits.shiftR` 3))
                 jsetIndex scaledData ((jpostIncrement scaledIndex (Prelude.subtract 1))) ((jindex originalData ((((sourceWidth * (jget dy))) + (jget dx)))))
         scaledImage <- (Image.createRGBImage scaledData width height True)
-        pure (scaledImage)
+        jpure (scaledImage)
 
 

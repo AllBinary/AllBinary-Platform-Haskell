@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MotionRectanglesImageInputOutput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -61,6 +63,8 @@ import qualified ImageIOInterface -- org.allbinary.media.image.io.ImageIOInterfa
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 -- implements ImageIOInterface
 data MotionRectanglesImageInputOutput = MotionRectanglesImageInputOutput
     { header_ :: JavaHeader
@@ -80,6 +84,13 @@ instance Eq MotionRectanglesImageInputOutput where
 instance JavaObjectClass MotionRectanglesImageInputOutput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.MotionRectanglesImageInputOutput"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MotionRectanglesImageInputOutput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_OF_IMAGES" MotionRectanglesImageInputOutput a where
+    jfieldOf object = object.nUMBER_OF_IMAGES
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -95,8 +106,8 @@ newRecord_ = do
     let this = MotionRectanglesImageInputOutput header_ logUtil nUMBER_OF_IMAGES
     jregisterLevel header_ this
     ImageIOInterface.registerInterface_ header_
-    jregisterMethod header_ "save" (\() -> save_impl this)
-    jregisterMethod header_ "save_2" (\() -> save_2_impl this)
+    jregisterMethod header_ "save" (\() -> save_j1_impl this)
+    jregisterMethod header_ "save_2" (\() -> save_j2_impl this)
     pure this
 
 initFields_ :: MotionRectanglesImageInputOutput -> IO ()
@@ -119,41 +130,41 @@ init_ this = do
 
 
 -- throws Exception
-save :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
-save object_ a1 = jmethod object_ "save" (\() -> (save_impl (javaCast object_ :: MotionRectanglesImageInputOutput))) () a1
+save_j1 :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
+save_j1 object_ a1 = jmethod object_ "save" (\() -> (save_j1_impl (javaCast object_ :: MotionRectanglesImageInputOutput))) () a1
 
-save_super :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
-save_super object_ a1 = (save_impl (javaCast object_ :: MotionRectanglesImageInputOutput)) a1
+save_j1_super :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
+save_j1_super object_ a1 = (save_j1_impl (javaCast object_ :: MotionRectanglesImageInputOutput)) a1
 
-save_impl :: MotionRectanglesImageInputOutput -> Int64 -> IO (())
-save_impl this frame = do
+save_j1_impl :: MotionRectanglesImageInputOutput -> Int64 -> IO (())
+save_j1_impl this frame = do
         commonStrings <- (CommonStrings.getInstance)
-        motionRectanglesResultsFrameCacheable <- newIORef ((javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (AllMotionRectanglesResultsCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) frame)) :: MotionRectanglesResultsFrameCacheable.MotionRectanglesResultsFrameCacheable))
+        motionRectanglesResultsFrameCacheable <- newIORef =<< jpure ((javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (AllMotionRectanglesResultsCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) frame)) :: MotionRectanglesResultsFrameCacheable.MotionRectanglesResultsFrameCacheable))
         if ((jget motionRectanglesResultsFrameCacheable) /= javaNull) then do
             motionRectangles <- newIORef =<< (MotionRectanglesResultsFrameCacheable.getMotionRectangles ((jget motionRectanglesResultsFrameCacheable)))
-            Control.Monad.void (MotionRectanglesImageInputOutput.save_2 this (jget motionRectangles) frame)
+            Control.Monad.void (MotionRectanglesImageInputOutput.save_j2 this (jget motionRectangles) frame)
             jset motionRectanglesResultsFrameCacheable ((javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (ConsolidatedMotionRectanglesResultsCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) frame)) :: MotionRectanglesResultsFrameCacheable.MotionRectanglesResultsFrameCacheable))
             assignedValue <- (MotionRectanglesResultsFrameCacheable.getMotionRectangles ((jget motionRectanglesResultsFrameCacheable)))
             jset motionRectangles (assignedValue)
-            Control.Monad.void (MotionRectanglesImageInputOutput.save_2 this (jget motionRectangles) frame)
+            Control.Monad.void (MotionRectanglesImageInputOutput.save_j2 this (jget motionRectangles) frame)
             jset motionRectanglesResultsFrameCacheable ((javaCast (jio (AutomaticCacheInterface.get (((javaCast (jio (ConstrainedMotionRectanglesResultsCacheSingleton.getInstance)) :: AutomaticCacheInterface.AutomaticCacheInterface))) frame)) :: MotionRectanglesResultsFrameCacheable.MotionRectanglesResultsFrameCacheable))
             assignedValue <- (MotionRectanglesResultsFrameCacheable.getMotionRectangles ((jget motionRectanglesResultsFrameCacheable)))
             jset motionRectangles (assignedValue)
-            Control.Monad.void (MotionRectanglesImageInputOutput.save_2 this (jget motionRectangles) frame)
+            Control.Monad.void (MotionRectanglesImageInputOutput.save_j2 this (jget motionRectangles) frame)
         else do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("No Motion Rectangle Results for Frame: " ++ javaToString frame) this (jget (commonStrings).sAVE))
         pure ()
 
 
 -- throws Exception
-save_2 :: (JavaObjectClass this_) => this_ -> MotionRectangles.MotionRectangles -> Int64 -> IO (())
-save_2 object_ a1 a2 = jmethod object_ "save_2" (\() -> (save_2_impl (javaCast object_ :: MotionRectanglesImageInputOutput))) () a1 a2
+save_j2 :: (JavaObjectClass this_) => this_ -> MotionRectangles.MotionRectangles -> Int64 -> IO (())
+save_j2 object_ a1 a2 = jmethod object_ "save_2" (\() -> (save_j2_impl (javaCast object_ :: MotionRectanglesImageInputOutput))) () a1 a2
 
-save_2_super :: (JavaObjectClass this_) => this_ -> MotionRectangles.MotionRectangles -> Int64 -> IO (())
-save_2_super object_ a1 a2 = (save_2_impl (javaCast object_ :: MotionRectanglesImageInputOutput)) a1 a2
+save_j2_super :: (JavaObjectClass this_) => this_ -> MotionRectangles.MotionRectangles -> Int64 -> IO (())
+save_j2_super object_ a1 a2 = (save_j2_impl (javaCast object_ :: MotionRectanglesImageInputOutput)) a1 a2
 
-save_2_impl :: MotionRectanglesImageInputOutput -> MotionRectangles.MotionRectangles -> Int64 -> IO (())
-save_2_impl this motionRectangles frame = do
+save_j2_impl :: MotionRectanglesImageInputOutput -> MotionRectangles.MotionRectangles -> Int64 -> IO (())
+save_j2_impl this motionRectangles frame = do
         commonStrings <- (CommonStrings.getInstance)
         filePathStringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append filePathStringBuffer (ImageOutputData.sAVE_PATH))
@@ -174,17 +185,17 @@ save_2_impl this motionRectangles frame = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Motion Image File Path 1: " ++ (jio (StringMaker.toString filePathStringBuffer1))) this (jget (commonStrings).sAVE))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Motion Image File Path 2: " ++ (jio (StringMaker.toString filePathStringBuffer2))) this (jget (commonStrings).sAVE))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Motion Image File Path 2: " ++ (jio (StringMaker.toString filePathStringBuffer3))) this (jget (commonStrings).sAVE))
-        let bufferedImageCacheables = (jnewArray ((jget (this).nUMBER_OF_IMAGES)) javaNull)
+        bufferedImageCacheables <- jpure ((jnewArray ((jget (this).nUMBER_OF_IMAGES)) javaNull))
         imageComparisonInfo <- (MotionRectangles.getImageComparisonResult motionRectangles)
-        let originalBufferedImage = (jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (0))
+        originalBufferedImage <- jpure ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (0)))
         bufferedImageInfo <- (BufferedImageInfoFactory.getInstance (jget (imageComparisonInfo).imageWidth) (jget (imageComparisonInfo).imageHeight) (jio (BufferedImage.getType originalBufferedImage)))
         poolInterface <- (BufferedImagePoolSingleton.getInstance)
         forM_ [0 .. (jget (this).nUMBER_OF_IMAGES) - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex bufferedImageCacheables (index) ((javaCast (jio (PoolInterface.remove poolInterface bufferedImageInfo)) :: BufferedImageCacheable.BufferedImageCacheable))
-        Control.Monad.void (BufferedImage.setData ((jio (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (0)))))) (jio (getData ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (1))))))
+        Control.Monad.void (BufferedImage.setData ((jio (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (0)))))) (jio (BufferedImage.getData ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (1))))))
         when ((jget (this).nUMBER_OF_IMAGES) > 1) $ do
-            Control.Monad.void (BufferedImage.setData ((jio (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (1)))))) (jio (getData ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (1))))))
-        bufferedImageGraphicsArray <- newIORef (javaNull)
+            Control.Monad.void (BufferedImage.setData ((jio (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (1)))))) (jio (BufferedImage.getData ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (1))))))
+        bufferedImageGraphicsArray <- newIORef =<< jpure (javaNull)
         jset bufferedImageGraphicsArray ((jnewArray ((jget (this).nUMBER_OF_IMAGES)) javaNull))
         forM_ [0 .. (jget (this).nUMBER_OF_IMAGES) - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (BufferedImage.getGraphics ((jio (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (index)))))))
@@ -192,7 +203,7 @@ save_2_impl this motionRectangles frame = do
         rectangelList <- (MotionRectangles.getVector motionRectangles)
         size <- (BasicArrayList.size rectangelList)
         forM_ [0 .. size - 1] $ \index2 -> javaIteration (pure ()) $ do
-            let motionRectangle = (javaCast (jio (BasicArrayList.get rectangelList index2)) :: MotionRectangle.MotionRectangle)
+            motionRectangle <- jpure ((javaCast (jio (BasicArrayList.get rectangelList index2)) :: MotionRectangle.MotionRectangle))
             rectangle <- (MotionRectangle.getRectangle motionRectangle)
             forM_ [0 .. (jget (this).nUMBER_OF_IMAGES) - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (Graphics.setColor ((jindex ((jget bufferedImageGraphicsArray)) (index))) (Color.oRANGE))
@@ -204,5 +215,13 @@ save_2_impl this motionRectangles frame = do
         when ((jget (this).nUMBER_OF_IMAGES) > 2) $ do
             Control.Monad.void (ImagePersistanceUtil.saveWithImageIO imagePersistanceUtil (jio (StringMaker.toString filePathStringBuffer3)) (jio (BufferedImageCacheable.getBufferedImage ((jindex bufferedImageCacheables (2))))))
         pure ()
+
+-- The Java overloads of save by their parameter count
+class JArity_MotionRectanglesImageInputOutput_save f_ where
+    save :: f_
+instance (JavaObjectClass this_, a1 ~ (Int64), r_ ~ (())) => JArity_MotionRectanglesImageInputOutput_save (this_ -> a1 -> IO r_) where
+    save = save_j1
+instance (JavaObjectClass this_, a1 ~ (MotionRectangles.MotionRectangles), a2 ~ (Int64), r_ ~ (())) => JArity_MotionRectanglesImageInputOutput_save (this_ -> a1 -> a2 -> IO r_) where
+    save = save_j2
 
 

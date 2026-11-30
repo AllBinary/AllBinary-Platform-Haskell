@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input
 module DirectionalAnalogLocationInputProcessor (module DirectionalAnalogLocationInputProcessor, module AnalogLocationInputProcessor) where
 
-import AnalogLocationInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, getSourceId, getSourceId_super, getSourceId_impl, logUtil, inputProcessorArray, gameKeyFactory, leftGameKeyEvent, rightGameKeyEvent, upGameKeyEvent, downGameKeyEvent, leftTriggerGameKeyEvent, rightTriggerGameKeyEvent)
+import AnalogLocationInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, getSourceId, getSourceId_super, getSourceId_impl, logUtil, inputProcessorArray, gameKeyFactory, leftGameKeyEvent, rightGameKeyEvent, upGameKeyEvent, downGameKeyEvent, leftTriggerGameKeyEvent, rightTriggerGameKeyEvent)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified LayerManager -- same package or java.lang
 import qualified AnalogLocationInputProcessor -- org.allbinary.android.input.motion.AnalogLocationInputProcessor
 import qualified GameInputProcessor -- org.allbinary.game.input.GameInputProcessor
 import qualified GameKeyEventSourceInterface -- org.allbinary.game.input.GameKeyEventSourceInterface
@@ -43,6 +46,8 @@ import qualified CustomGPoint -- org.allbinary.graphics.CustomGPoint
 import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerManager
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements GameKeyEventSourceInterface
 data DirectionalAnalogLocationInputProcessor = DirectionalAnalogLocationInputProcessor
@@ -71,6 +76,37 @@ instance Eq DirectionalAnalogLocationInputProcessor where
 instance JavaObjectClass DirectionalAnalogLocationInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.DirectionalAnalogLocationInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AnalogLocationInputProcessor.AnalogLocationInputProcessor) a => JavaFieldOf.JFieldOf n DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "inputProcessorArray" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.inputProcessorArray
+
+instance (a ~ (GameKeyFactory.GameKeyFactory)) => JavaFieldOf.JFieldOf "gameKeyFactory" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.gameKeyFactory
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "leftGameKeyEvent" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.leftGameKeyEvent
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "rightGameKeyEvent" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.rightGameKeyEvent
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "upGameKeyEvent" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.upGameKeyEvent
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "downGameKeyEvent" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.downGameKeyEvent
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "leftTriggerGameKeyEvent" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.leftTriggerGameKeyEvent
+
+instance (a ~ (GameKeyEvent.GameKeyEvent)) => JavaFieldOf.JFieldOf "rightTriggerGameKeyEvent" DirectionalAnalogLocationInputProcessor a where
+    jfieldOf object = object.rightTriggerGameKeyEvent
 
 newRecord_ :: IO DirectionalAnalogLocationInputProcessor
 newRecord_ = do
@@ -95,7 +131,6 @@ newRecord_ = do
 initFields_ :: DirectionalAnalogLocationInputProcessor -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.inputProcessorArray (javaNull)
     jset this.gameKeyFactory =<< (GameKeyFactory.getInstance)
     jset this.leftGameKeyEvent (GameKeyEvent.nONE)
     jset this.rightGameKeyEvent (GameKeyEvent.nONE)
@@ -116,7 +151,7 @@ init_1 this inputProcessorArray = do
         AnalogLocationInputProcessor.init_ this.base
         initFields_ this
         jset (this).inputProcessorArray (inputProcessorArray)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
@@ -143,11 +178,11 @@ process_super object_ a1 a2 = (process_impl (javaCast object_ :: DirectionalAnal
 
 process_impl :: DirectionalAnalogLocationInputProcessor -> AllBinaryLayerManager.AllBinaryLayerManager -> AnalogLocationInput.AnalogLocationInput -> IO (())
 process_impl this allbinaryLayerManager analogLocationInput = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Unable to process analog input" this (jget (commonStrings).pROCESS) e)
             ) $ do
-            customGPoint <- newIORef (javaNull)
+            customGPoint <- newIORef =<< jpure (javaNull)
             assignedValue <- (AnalogLocationInput.getCustomGPoint analogLocationInput)
             jset customGPoint (assignedValue)
             x <- (CustomGPoint.getX ((jget customGPoint)))
@@ -177,6 +212,6 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: DirectionalAn
 
 getSourceId_impl :: DirectionalAnalogLocationInputProcessor -> IO (Int)
 getSourceId_impl this = do
-        pure (0)
+        jpure (0)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitializerData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data InitializerData = InitializerData
     { header_ :: JavaHeader
@@ -90,6 +94,130 @@ instance Eq InitializerData where
 instance JavaObjectClass InitializerData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.InitializerData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dBUSER" InitializerData a where
+    jfieldOf object = object.dBUSER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dBPASSWORD" InitializerData a where
+    jfieldOf object = object.dBPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDMINJDBCDRIVER" InitializerData a where
+    jfieldOf object = object.aDMINJDBCDRIVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDMINSCHEMA" InitializerData a where
+    jfieldOf object = object.aDMINSCHEMA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDMINSERVER" InitializerData a where
+    jfieldOf object = object.aDMINSERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDMINPORT" InitializerData a where
+    jfieldOf object = object.aDMINPORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERJDBCDRIVER" InitializerData a where
+    jfieldOf object = object.cUSTOMERJDBCDRIVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERNAME" InitializerData a where
+    jfieldOf object = object.cUSTOMERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERUSERNAME" InitializerData a where
+    jfieldOf object = object.cUSTOMERUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERPASSWORD" InitializerData a where
+    jfieldOf object = object.cUSTOMERPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERSCHEMA" InitializerData a where
+    jfieldOf object = object.cUSTOMERSCHEMA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERSERVER" InitializerData a where
+    jfieldOf object = object.cUSTOMERSERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMERPORT" InitializerData a where
+    jfieldOf object = object.cUSTOMERPORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYJDBCDRIVER" InitializerData a where
+    jfieldOf object = object.hISTORYJDBCDRIVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYNAME" InitializerData a where
+    jfieldOf object = object.hISTORYNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYUSERNAME" InitializerData a where
+    jfieldOf object = object.hISTORYUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYPASSWORD" InitializerData a where
+    jfieldOf object = object.hISTORYPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYSCHEMA" InitializerData a where
+    jfieldOf object = object.hISTORYSCHEMA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYSERVER" InitializerData a where
+    jfieldOf object = object.hISTORYSERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hISTORYPORT" InitializerData a where
+    jfieldOf object = object.hISTORYPORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGJDBCDRIVER" InitializerData a where
+    jfieldOf object = object.lOGJDBCDRIVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGNAME" InitializerData a where
+    jfieldOf object = object.lOGNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGUSERNAME" InitializerData a where
+    jfieldOf object = object.lOGUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGPASSWORD" InitializerData a where
+    jfieldOf object = object.lOGPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGSCHEMA" InitializerData a where
+    jfieldOf object = object.lOGSCHEMA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGSERVER" InitializerData a where
+    jfieldOf object = object.lOGSERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOGPORT" InitializerData a where
+    jfieldOf object = object.lOGPORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYJDBCDRIVER" InitializerData a where
+    jfieldOf object = object.iNVENTORYJDBCDRIVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYNAME" InitializerData a where
+    jfieldOf object = object.iNVENTORYNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYUSERNAME" InitializerData a where
+    jfieldOf object = object.iNVENTORYUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYPASSWORD" InitializerData a where
+    jfieldOf object = object.iNVENTORYPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYSCHEMA" InitializerData a where
+    jfieldOf object = object.iNVENTORYSCHEMA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYSERVER" InitializerData a where
+    jfieldOf object = object.iNVENTORYSERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNVENTORYPORT" InitializerData a where
+    jfieldOf object = object.iNVENTORYPORT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESJDBCDRIVER" InitializerData a where
+    jfieldOf object = object.sTATICPAGESJDBCDRIVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESNAME" InitializerData a where
+    jfieldOf object = object.sTATICPAGESNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESUSERNAME" InitializerData a where
+    jfieldOf object = object.sTATICPAGESUSERNAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESPASSWORD" InitializerData a where
+    jfieldOf object = object.sTATICPAGESPASSWORD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESSCHEMA" InitializerData a where
+    jfieldOf object = object.sTATICPAGESSCHEMA
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESSERVER" InitializerData a where
+    jfieldOf object = object.sTATICPAGESSERVER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTATICPAGESPORT" InitializerData a where
+    jfieldOf object = object.sTATICPAGESPORT
 
 instance_ :: InitializerData
 {-# NOINLINE instance_ #-}
@@ -208,7 +336,7 @@ init_ this = do
 
 getInstance :: IO (InitializerData)
 getInstance = do
-        pure (InitializerData.instance_)
+        jpure (InitializerData.instance_)
 
 
 getJdbcDriverSolutionInfo :: (JavaObjectClass this_) => this_ -> IO (String)

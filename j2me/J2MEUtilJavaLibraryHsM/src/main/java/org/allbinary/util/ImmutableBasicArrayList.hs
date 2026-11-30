@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.util
 module ImmutableBasicArrayList (module ImmutableBasicArrayList, module BasicArrayListS) where
 
-import BasicArrayListS hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, add, add_super, add_impl, addAt, addAt_super, addAt_impl, toString, toString_super, toString_impl, name)
+import BasicArrayListS hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, add, add_super, add_impl, addAt, addAt_super, addAt_impl, toString, toString_super, toString_impl, name)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified BasicArrayListS
 
+default (Int, Int64, Double)
+
 data ImmutableBasicArrayList = ImmutableBasicArrayList
     { header_ :: JavaHeader
     , base :: BasicArrayListS.BasicArrayListS
@@ -55,6 +59,13 @@ instance Eq ImmutableBasicArrayList where
 instance JavaObjectClass ImmutableBasicArrayList where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.ImmutableBasicArrayList"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicArrayListS.BasicArrayListS) a => JavaFieldOf.JFieldOf n ImmutableBasicArrayList a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" ImmutableBasicArrayList a where
+    jfieldOf object = object.name
 
 newRecord_ :: IO ImmutableBasicArrayList
 newRecord_ = do
@@ -70,7 +81,6 @@ newRecord_ = do
 
 initFields_ :: ImmutableBasicArrayList -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
     pure ()
 
 new_2 :: String -> Int -> IO ImmutableBasicArrayList
@@ -98,7 +108,7 @@ add_impl :: ImmutableBasicArrayList -> JavaObject -> IO (Bool)
 add_impl this eObject_ = do
         let e = jtoObject eObject_
         Control.Monad.void (ForcedLogUtil.log (jget (this).name) this)
-        pure (True)
+        jpure (True)
 
 
 addAt :: (JavaObjectClass this_, JavaObjectClass o2) => this_ -> Int -> o2 -> IO (())
@@ -122,6 +132,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: ImmutableBasicArray
 
 toString_impl :: ImmutableBasicArrayList -> IO (String)
 toString_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

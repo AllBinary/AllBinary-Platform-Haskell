@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorCacheFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CachePolicyFactory -- org.allbinary.logic.util.cache.CachePolic
 import qualified CacheTypeFactory -- org.allbinary.logic.util.cache.CacheTypeFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ColorCacheFactory = ColorCacheFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq ColorCacheFactory where
 instance JavaObjectClass ColorCacheFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.ColorCacheFactory"
 
 cacheInterface :: IORef (AutomaticCacheInterface.AutomaticCacheInterface)
 {-# NOINLINE cacheInterface #-}
@@ -83,8 +88,8 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) (JavaClass "ColorCacheFactory") sTATIC_BLOCK e)
             ) $ do
             Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) (JavaClass "ColorCacheFactory") sTATIC_BLOCK)
@@ -108,6 +113,6 @@ init_ this = do
 
 getInstance :: IO (AutomaticCacheInterface.AutomaticCacheInterface)
 getInstance = do
-        pure ((jget ColorCacheFactory.cacheInterface))
+        jpure ((jget ColorCacheFactory.cacheInterface))
 
 

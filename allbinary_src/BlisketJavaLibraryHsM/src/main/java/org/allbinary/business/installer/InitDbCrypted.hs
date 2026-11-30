@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.installer
 module InitDbCrypted (module InitDbCrypted, module AbDatabaseManagement) where
 
-import AbDatabaseManagement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addUsers, addUsers_super, addUsers_impl, addDatabases, addDatabases_super, addDatabases_impl, addTables, addTables_super, addTables_impl, logUtil, userDbInitInfo, inventoryDbInitInfo, historyDbInitInfo, staticpagesDbInitInfo, logDbInitInfo, sQL_FILE)
+import AbDatabaseManagement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addUsers, addUsers_super, addUsers_impl, addDatabases, addDatabases_super, addDatabases_impl, addTables, addTables_super, addTables_impl, logUtil, userDbInitInfo, inventoryDbInitInfo, historyDbInitInfo, staticpagesDbInitInfo, logDbInitInfo, sQL_FILE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -52,6 +54,7 @@ import qualified AbSqlRow -- same package or java.lang
 import qualified AbSqlColumn -- same package or java.lang
 import qualified AbSqlTable -- same package or java.lang
 import qualified AbSqlBasic -- same package or java.lang
+import qualified InitSql -- same package or java.lang
 import qualified InitInfoEntity -- org.allbinary.business.init.InitInfoEntity
 import qualified DatabaseConnectionInfoInterface -- org.allbinary.business.init.db.DatabaseConnectionInfoInterface
 import qualified DbConnectionInfo -- org.allbinary.business.init.db.DbConnectionInfo
@@ -83,6 +86,8 @@ import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified FileFactory -- org.allbinary.logic.io.file.FileFactory
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 
+default (Int, Int64, Double)
+
 data InitDbCrypted = InitDbCrypted
     { header_ :: JavaHeader
     , base :: AbDatabaseManagement.AbDatabaseManagement
@@ -107,6 +112,31 @@ instance Eq InitDbCrypted where
 instance JavaObjectClass InitDbCrypted where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.installer.InitDbCrypted"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbDatabaseManagement.AbDatabaseManagement) a => JavaFieldOf.JFieldOf n InitDbCrypted a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InitDbCrypted a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (UserDbInitInfo.UserDbInitInfo)) => JavaFieldOf.JFieldOf "userDbInitInfo" InitDbCrypted a where
+    jfieldOf object = object.userDbInitInfo
+
+instance (a ~ (InventoryDbInitInfo.InventoryDbInitInfo)) => JavaFieldOf.JFieldOf "inventoryDbInitInfo" InitDbCrypted a where
+    jfieldOf object = object.inventoryDbInitInfo
+
+instance (a ~ (HistoryDbInitInfo.HistoryDbInitInfo)) => JavaFieldOf.JFieldOf "historyDbInitInfo" InitDbCrypted a where
+    jfieldOf object = object.historyDbInitInfo
+
+instance (a ~ (StaticPagesDbInitInfo.StaticPagesDbInitInfo)) => JavaFieldOf.JFieldOf "staticpagesDbInitInfo" InitDbCrypted a where
+    jfieldOf object = object.staticpagesDbInitInfo
+
+instance (a ~ (LogDbInitInfo.LogDbInitInfo)) => JavaFieldOf.JFieldOf "logDbInitInfo" InitDbCrypted a where
+    jfieldOf object = object.logDbInitInfo
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sQL_FILE" InitDbCrypted a where
+    jfieldOf object = object.sQL_FILE
 
 newRecord_ :: IO InitDbCrypted
 newRecord_ = do
@@ -129,11 +159,6 @@ newRecord_ = do
 initFields_ :: InitDbCrypted -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.userDbInitInfo (javaNull)
-    jset this.inventoryDbInitInfo (javaNull)
-    jset this.historyDbInitInfo (javaNull)
-    jset this.staticpagesDbInitInfo (javaNull)
-    jset this.logDbInitInfo (javaNull)
     jset this.sQL_FILE ("initWeblisket.sql")
     pure ()
 
@@ -160,11 +185,11 @@ addUsers_super object_ = (addUsers_impl (javaCast object_ :: InitDbCrypted))
 addUsers_impl :: InitDbCrypted -> IO (Bool)
 addUsers_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget (this).base.mETHOD_ADD_USERS) e)
-            pure (True)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))) e)
+            javaReturn (True)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget (this).base.mETHOD_ADD_USERS))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
             assignedValue <- (UserDbInitInfo.new_)
             jset (this).userDbInitInfo (assignedValue)
             assignedValue <- (InventoryDbInitInfo.new_)
@@ -178,35 +203,35 @@ addUsers_impl this = do
             cUSTOMERDB <- (UserDbInitInfo.getName ((jget (this).userDbInitInfo)))
             cUSTOMERDBUSER <- (UserDbInitInfo.getUserName ((jget (this).userDbInitInfo)))
             cUSTOMERDBPASSWORD <- (UserDbInitInfo.getPassword ((jget (this).userDbInitInfo)))
-            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_3 this cUSTOMERDB cUSTOMERDBUSER cUSTOMERDBPASSWORD))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_USER) ++ cUSTOMERDBUSER) this (jget (this).base.mETHOD_ADD_USERS))
+            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_j3 this cUSTOMERDB cUSTOMERDBUSER cUSTOMERDBPASSWORD))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_USER" (this))) ++ cUSTOMERDBUSER) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
                 javaReturn (False)
             iNVENTORYDB <- (InventoryDbInitInfo.getName ((jget (this).inventoryDbInitInfo)))
             iNVENTORYDBUSER <- (InventoryDbInitInfo.getUserName ((jget (this).inventoryDbInitInfo)))
             iNVENTORYDBPASSWORD <- (InventoryDbInitInfo.getPassword ((jget (this).inventoryDbInitInfo)))
-            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_3 this iNVENTORYDB iNVENTORYDBUSER iNVENTORYDBPASSWORD))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_USER) ++ iNVENTORYDBUSER) this (jget (this).base.mETHOD_ADD_USERS))
+            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_j3 this iNVENTORYDB iNVENTORYDBUSER iNVENTORYDBPASSWORD))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_USER" (this))) ++ iNVENTORYDBUSER) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
                 javaReturn (False)
             hISTORYDB <- (HistoryDbInitInfo.getName ((jget (this).historyDbInitInfo)))
             hISTORYDBUSER <- (HistoryDbInitInfo.getUserName ((jget (this).historyDbInitInfo)))
             hISTORYDBPASSWORD <- (HistoryDbInitInfo.getPassword ((jget (this).historyDbInitInfo)))
-            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_3 this hISTORYDB hISTORYDBUSER hISTORYDBPASSWORD))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_USER) ++ hISTORYDBUSER) this (jget (this).base.mETHOD_ADD_USERS))
+            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_j3 this hISTORYDB hISTORYDBUSER hISTORYDBPASSWORD))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_USER" (this))) ++ hISTORYDBUSER) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
                 javaReturn (False)
             sTATICPAGESDB <- (StaticPagesDbInitInfo.getName ((jget (this).staticpagesDbInitInfo)))
             sTATICPAGESDBUSER <- (StaticPagesDbInitInfo.getUserName ((jget (this).staticpagesDbInitInfo)))
             sTATICPAGESDBPASSWORD <- (StaticPagesDbInitInfo.getPassword ((jget (this).staticpagesDbInitInfo)))
-            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_3 this sTATICPAGESDB sTATICPAGESDBUSER sTATICPAGESDBPASSWORD))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_USER) ++ sTATICPAGESDBUSER) this (jget (this).base.mETHOD_ADD_USERS))
+            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_j3 this sTATICPAGESDB sTATICPAGESDBUSER sTATICPAGESDBPASSWORD))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_USER" (this))) ++ sTATICPAGESDBUSER) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
                 javaReturn (False)
             lOGDB <- (LogDbInitInfo.getName ((jget (this).logDbInitInfo)))
             lOGDBUSER <- (LogDbInitInfo.getUserName ((jget (this).logDbInitInfo)))
             lOGDBPASSWORD <- (LogDbInitInfo.getPassword ((jget (this).logDbInitInfo)))
-            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_3 this lOGDB lOGDBUSER lOGDBPASSWORD))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_USER) ++ lOGDBUSER) this (jget (this).base.mETHOD_ADD_USERS))
+            when (Prelude.not (jio (AbDatabaseManagement.addDbUser_j3 this lOGDB lOGDBUSER lOGDBPASSWORD))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_USER" (this))) ++ lOGDBUSER) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
                 javaReturn (False)
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eND) this (jget (this).base.mETHOD_ADD_USERS))
-            pure (True)
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_USERS" (this))))
+            javaReturn (True)
 
 
 addDatabases :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -218,11 +243,11 @@ addDatabases_super object_ = (addDatabases_impl (javaCast object_ :: InitDbCrypt
 addDatabases_impl :: InitDbCrypted -> IO (Bool)
 addDatabases_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget (this).base.mETHOD_ADD_DATABASES) e)
-            pure (True)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))) e)
+            javaReturn (True)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget (this).base.mETHOD_ADD_DATABASES))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))))
             assignedValue <- (UserDbInitInfo.new_)
             jset (this).userDbInitInfo (assignedValue)
             assignedValue <- (InventoryDbInitInfo.new_)
@@ -235,29 +260,29 @@ addDatabases_impl this = do
             jset (this).logDbInitInfo (assignedValue)
             cUSTOMERDB <- (UserDbInitInfo.getName ((jget (this).userDbInitInfo)))
             when (Prelude.not (jio (AbDatabaseManagement.addDb this cUSTOMERDB))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_DATABASE) ++ cUSTOMERDB) this (jget (this).base.mETHOD_ADD_DATABASES))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_DATABASE" (this))) ++ cUSTOMERDB) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))))
                 javaReturn (False)
             iNVENTORYDB <- (InventoryDbInitInfo.getName ((jget (this).inventoryDbInitInfo)))
             when (Prelude.not (jio (AbDatabaseManagement.addDb this iNVENTORYDB))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_DATABASE) ++ iNVENTORYDB) this (jget (this).base.mETHOD_ADD_DATABASES))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_DATABASE" (this))) ++ iNVENTORYDB) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))))
                 javaReturn (False)
             hISTORYDB <- (HistoryDbInitInfo.getName ((jget (this).historyDbInitInfo)))
             when (Prelude.not (jio (AbDatabaseManagement.addDb this hISTORYDB))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_DATABASE) ++ hISTORYDB) this (jget (this).base.mETHOD_ADD_DATABASES))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_DATABASE" (this))) ++ hISTORYDB) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))))
                 javaReturn (False)
             sTATICPAGESDB <- (StaticPagesDbInitInfo.getName ((jget (this).staticpagesDbInitInfo)))
             when (Prelude.not (jio (AbDatabaseManagement.addDb this sTATICPAGESDB))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_DATABASE) ++ sTATICPAGESDB) this (jget (this).base.mETHOD_ADD_DATABASES))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_DATABASE" (this))) ++ sTATICPAGESDB) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))))
                 javaReturn (False)
             lOGDB <- (LogDbInitInfo.getName ((jget (this).logDbInitInfo)))
             when (Prelude.not (jio (AbDatabaseManagement.addDb this lOGDB))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.uNABLE_TO_CREATE_DATABASE) ++ lOGDB) this (jget (this).base.mETHOD_ADD_DATABASES))
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"uNABLE_TO_CREATE_DATABASE" (this))) ++ lOGDB) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_DATABASES" (this))))
                 javaReturn (False)
-            file <- (fmap (\value_ -> javaCast value_ :: AbFile.AbFile) (FileFactory.getInstance_1 ((jio (FileFactory.getInstance))) (jget (this).sQL_FILE)))
+            file <- (fmap (\value_ -> javaCast value_ :: AbFile.AbFile) (FileFactory.getInstance_j1 ((jio (FileFactory.getInstance_j0))) (jget (this).sQL_FILE)))
             Control.Monad.void (AbFile.createNewFile file)
-            idOutData <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) file)
-            Control.Monad.void (AbDataOutputStream.writeBytes idOutData (jio (StringMaker.toString ((jget (this).base.sqlCommandLog)))))
-            pure (True)
+            idOutData <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) file)
+            Control.Monad.void (AbDataOutputStream.writeBytes idOutData (jio (StringMaker.toString ((jget (JavaFieldOf.jfieldOf @"sqlCommandLog" (this)))))))
+            javaReturn (True)
 
 
 addTables :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -268,16 +293,17 @@ addTables_super object_ = (addTables_impl (javaCast object_ :: InitDbCrypted))
 
 addTables_impl :: InitDbCrypted -> IO (Bool)
 addTables_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget (this).base.mETHOD_ADD_TABLES) e)
-            pure (False)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_TABLES" (this))) e)
+            javaReturn (False)
             ) $ do
             stringBuffer <- (StringMaker.new_)
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget (this).base.mETHOD_ADD_TABLES))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_TABLES" (this))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (UserEntity.createTable ((jio (UserEntityFactory.getInstance))))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (StoreFrontsEntity.createTable ((jio (StoreFrontsEntityFactory.getStoreFrontsEntityInstance ((jio (StoreFrontsEntityFactory.getInstance)))))))))
-            Control.Monad.void (StringMaker.append stringBuffer (jio (BillingAddressesEntityFactory.createTable ((jio (BillingAddressesEntityFactory.getInstance_1 ((jio (BillingAddressesEntityFactory.getInstance))) (jget ((jget (this).base.base.base.base.base.base.stringUtil)).eMPTY_STRING)))))))
-            Control.Monad.void (StringMaker.append stringBuffer (jio (ShippingAddressesEntityFactory.createTable ((jio (ShippingAddressesEntityFactory.getInstance_1 ((jio (ShippingAddressesEntityFactory.getInstance))) (jget ((jget (this).base.base.base.base.base.base.stringUtil)).eMPTY_STRING)))))))
+            Control.Monad.void (StringMaker.append stringBuffer (jio (BillingAddressesEntityFactory.createTable ((jio (BillingAddressesEntityFactory.getInstance_j1 ((jio (BillingAddressesEntityFactory.getInstance_j0))) (jget ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))).eMPTY_STRING)))))))
+            Control.Monad.void (StringMaker.append stringBuffer (jio (ShippingAddressesEntityFactory.createTable ((jio (ShippingAddressesEntityFactory.getInstance_j1 ((jio (ShippingAddressesEntityFactory.getInstance_j0))) (jget ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))).eMPTY_STRING)))))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentEntity.createTable ((jio (PaymentEntityFactory.getPaymentEntityInstance ((jio (PaymentEntityFactory.getInstance)))))))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (QuoteRequestEntity.createTable ((jio (QuoteRequestEntityFactory.getQuoteRequestEntityInstance ((jio (QuoteRequestEntityFactory.getInstance)))))))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (OrderHistoryEntity.createTable ((jio (OrderHistoryEntityFactory.getInstance))))))
@@ -290,7 +316,7 @@ addTables_impl this = do
             Control.Monad.void (StringMaker.append stringBuffer (jio (LogTableEntity.createTable ((jio (LogTableEntityFactory.getLogTableEntityInstance ((jio (LogTableEntityFactory.getInstance)))))))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (StaticPagesEntity.createTable ((jio (StaticPagesEntityFactory.getStaticPagesEntityInstance ((jio (StaticPagesEntityFactory.getInstance)))))))))
             Control.Monad.void (StringMaker.append stringBuffer (jio (TransformInfoEntity.createTable ((jio (TransformInfoEntityBuilder.getInstance))))))
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget this.base.aDD_TABLES_RESULTS_LABEL) ++ (jio (StringMaker.toString stringBuffer))) this (jget (this).base.mETHOD_ADD_TABLES))
-            pure (True)
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (JavaFieldOf.jfieldOf @"aDD_TABLES_RESULTS_LABEL" this)) ++ (jio (StringMaker.toString stringBuffer))) this (jget (JavaFieldOf.jfieldOf @"mETHOD_ADD_TABLES" (this))))
+            javaReturn (True)
 
 

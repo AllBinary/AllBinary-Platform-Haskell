@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicColorCacheFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicColorFactory -- same package or java.lang
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data BasicColorCacheFactory = BasicColorCacheFactory
     { header_ :: JavaHeader
     , hashtable :: IORef (ABHashtable.ABHashtable)
@@ -54,6 +58,10 @@ instance Eq BasicColorCacheFactory where
 instance JavaObjectClass BasicColorCacheFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.BasicColorCacheFactory"
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" BasicColorCacheFactory a where
+    jfieldOf object = object.hashtable
 
 instance_ :: BasicColorCacheFactory
 {-# NOINLINE instance_ #-}
@@ -83,7 +91,7 @@ initFields_ this = do
 
 getInstance :: IO (BasicColorCacheFactory)
 getInstance = do
-        pure (BasicColorCacheFactory.instance_)
+        jpure (BasicColorCacheFactory.instance_)
 
 new_ :: IO BasicColorCacheFactory
 new_ = do
@@ -118,11 +126,11 @@ getAndOrCreate_super object_ a1 = (getAndOrCreate_impl (javaCast object_ :: Basi
 
 getAndOrCreate_impl :: BasicColorCacheFactory -> Int -> IO (BasicColor.BasicColor)
 getAndOrCreate_impl this integer = do
-        basicColor <- newIORef ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) integer)) :: BasicColor.BasicColor))
+        basicColor <- newIORef =<< jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashtable)) integer)) :: BasicColor.BasicColor))
         when ((jget basicColor) == javaNull) $ do
             assignedValue <- (BasicColorFactory.createInstance ((jio (BasicColorFactory.getInstance))) (integer))
             jset basicColor (assignedValue)
             Control.Monad.void (ABHashtable.put ((jget (this).hashtable)) integer (jget basicColor))
-        pure ((jget basicColor))
+        jpure ((jget basicColor))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbTransformer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified InputStream -- java.io.InputStream
 import qualified StringBufferInputStream -- java.io.StringBufferInputStream
 import qualified URIResolver -- javax.xml.transform.URIResolver
@@ -41,7 +44,11 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified TransformInfoObjectConfigGenerator -- org.allbinary.logic.visual.transform.info.objectConfig.generator.TransformInfoObjectConfigGenerator
 import qualified TransformInfoObjectConfigGeneratorFactory -- org.allbinary.logic.visual.transform.info.objectConfig.generator.TransformInfoObjectConfigGeneratorFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified BasicTransformerInterface
+
+default (Int, Int64, Double)
 
 -- implements BasicTransformerInterface
 data AbTransformer = AbTransformer
@@ -65,6 +72,22 @@ instance Eq AbTransformer where
 instance JavaObjectClass AbTransformer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.AbTransformer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbTransformer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbTransformer a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" AbTransformer a where
+    jfieldOf object = object.transformInfoInterface
+
+instance (a ~ (InputStream.InputStream)) => JavaFieldOf.JFieldOf "inputStream" AbTransformer a where
+    jfieldOf object = object.inputStream
+
+instance (a ~ (URIResolver.URIResolver)) => JavaFieldOf.JFieldOf "uriResolver" AbTransformer a where
+    jfieldOf object = object.uriResolver
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -96,9 +119,6 @@ initFields_ :: AbTransformer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.transformInfoInterface (javaNull)
-    jset this.inputStream (javaNull)
-    jset this.uriResolver (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO AbTransformer
@@ -122,7 +142,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: AbTransformer -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure ((jget (this).transformInfoInterface))
+        jpure ((jget (this).transformInfoInterface))
 
 
 setInputStream :: (JavaObjectClass this_) => this_ -> InputStream.InputStream -> IO (())
@@ -157,7 +177,7 @@ getInputStream_super object_ = (getInputStream_impl (javaCast object_ :: AbTrans
 
 getInputStream_impl :: AbTransformer -> IO (InputStream.InputStream)
 getInputStream_impl this = do
-        pure ((jget (this).inputStream))
+        jpure ((jget (this).inputStream))
 
 
 getURIResolver :: (JavaObjectClass this_) => this_ -> IO (URIResolver.URIResolver)
@@ -168,7 +188,7 @@ getURIResolver_super object_ = (getURIResolver_impl (javaCast object_ :: AbTrans
 
 getURIResolver_impl :: AbTransformer -> IO (URIResolver.URIResolver)
 getURIResolver_impl this = do
-        pure ((jget (this).uriResolver))
+        jpure ((jget (this).uriResolver))
 
 
 getStreamSource :: (JavaObjectClass this_) => this_ -> IO (StreamSource.StreamSource)
@@ -191,19 +211,20 @@ translate_super object_ a1 = (translate_impl (javaCast object_ :: AbTransformer)
 
 translate_impl :: AbTransformer -> String -> IO (String)
 translate_impl this xmlDocumentStr = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (TransformInfoInterface.log ((jget (this).transformInfoInterface)))) this "translate(document)" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).xMLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).xMLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("xml: \n" ++ xmlDocumentStr) this "translate(String xmlDocumentStr)")
             when ((jio (AbTransformer.getURIResolver this)) == javaNull) $ do
                 javaThrow ((JavaException "Exception" "No URIResolver"))
-            result <- (XslHelper.translate ((jio (XslHelper.getInstance))) (jio (AbTransformer.getURIResolver this)) (jio (StreamSource.new_1 (jio (AbTransformer.getInputStream this)))) (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 xmlDocumentStr)))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).xSLLOGGING))) $ do
+            result <- (XslHelper.translate_j3 ((jio (XslHelper.getInstance))) (jio (AbTransformer.getURIResolver this)) (jio (StreamSource.new_1 (jio (AbTransformer.getInputStream this)))) (jio (StreamSource.new_1 (jio (StringBufferInputStream.new_1 xmlDocumentStr)))))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).xSLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("translated xml: " ++ result) this "translate(String xmlDocumentStr)")
-            transformInfoObjectConfigGeneratorInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator) (TransformInfoObjectConfigGeneratorFactory.getInstance_1 ((jio (TransformInfoObjectConfigGeneratorFactory.getInstance))) (jio (AbTransformer.getTransformInfoInterface this))))
-            (TransformInfoObjectConfigGenerator.process transformInfoObjectConfigGeneratorInterface result)
+            transformInfoObjectConfigGeneratorInterface <- (fmap (\value_ -> javaCast value_ :: TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator) (TransformInfoObjectConfigGeneratorFactory.getInstance_j1 ((jio (TransformInfoObjectConfigGeneratorFactory.getInstance_j0))) (jio (AbTransformer.getTransformInfoInterface this))))
+            javaReturn =<< (TransformInfoObjectConfigGenerator.process transformInfoObjectConfigGeneratorInterface result)
 
 

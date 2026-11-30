@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.tags
 module TableTag (module TableTag, module PropertiesTag) where
 
-import PropertiesTag hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setIsSelected, setIsSelected_super, setIsSelected_impl, isEnabled, isEnabled_super, isEnabled_impl, setTagHelperFactory, setTagHelperFactory_super, setTagHelperFactory_impl, getTagHelperFactoryInterface, getTagHelperFactoryInterface_super, getTagHelperFactoryInterface_impl, setTagRequestHelperFactory, setTagRequestHelperFactory_super, setTagRequestHelperFactory_impl, getTagRequestHelperFactoryInterface, getTagRequestHelperFactoryInterface_super, getTagRequestHelperFactoryInterface_impl, setCurrent, setCurrent_super, setCurrent_impl, getCurrent, getCurrent_super, getCurrent_impl, setTotal, setTotal_super, setTotal_impl, getTotal, getTotal_super, getTotal_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, update, update_super, update_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil, enabled, tagHelperFactoryInterface, tagRequestHelperFactoryInterface, requestObject, current, total)
+import PropertiesTag hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setIsSelected, setIsSelected_super, setIsSelected_impl, isEnabled, isEnabled_super, isEnabled_impl, setTagHelperFactory, setTagHelperFactory_super, setTagHelperFactory_impl, getTagHelperFactoryInterface, getTagHelperFactoryInterface_super, getTagHelperFactoryInterface_impl, setTagRequestHelperFactory, setTagRequestHelperFactory_super, setTagRequestHelperFactory_impl, getTagRequestHelperFactoryInterface, getTagRequestHelperFactoryInterface_super, getTagRequestHelperFactoryInterface_impl, setCurrent, setCurrent_super, setCurrent_impl, getCurrent, getCurrent_super, getCurrent_impl, setTotal, setTotal_super, setTotal_impl, getTotal, getTotal_super, getTotal_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, update, update_super, update_impl, doStartTag, doStartTag_super, doStartTag_impl, logUtil, enabled, tagHelperFactoryInterface, tagRequestHelperFactoryInterface, requestObject, current, total)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified TagStrings -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified HashMap -- same package or java.lang
@@ -51,6 +54,11 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified PropertiesTag -- tags.PropertiesTag
+import qualified GLOBALS2 -- org.allbinary.globals.GLOBALS2
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TableTag = TableTag
     { header_ :: JavaHeader
@@ -76,6 +84,31 @@ instance Eq TableTag where
 instance JavaObjectClass TableTag where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.tags.TableTag"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PropertiesTag.PropertiesTag) a => JavaFieldOf.JFieldOf n TableTag a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TableTag a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "enabled" TableTag a where
+    jfieldOf object = object.enabled
+
+instance (a ~ (TagHelperFactoryInterface.TagHelperFactoryInterface)) => JavaFieldOf.JFieldOf "tagHelperFactoryInterface" TableTag a where
+    jfieldOf object = object.tagHelperFactoryInterface
+
+instance (a ~ (TagHelperFactoryInterface.TagHelperFactoryInterface)) => JavaFieldOf.JFieldOf "tagRequestHelperFactoryInterface" TableTag a where
+    jfieldOf object = object.tagRequestHelperFactoryInterface
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "requestObject" TableTag a where
+    jfieldOf object = object.requestObject
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "current" TableTag a where
+    jfieldOf object = object.current
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "total" TableTag a where
+    jfieldOf object = object.total
 
 newRecord_ :: IO TableTag
 newRecord_ = do
@@ -113,12 +146,6 @@ newRecord_ = do
 initFields_ :: TableTag -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.enabled ("")
-    jset this.tagHelperFactoryInterface (javaNull)
-    jset this.tagRequestHelperFactoryInterface (javaNull)
-    jset this.requestObject (javaNull)
-    jset this.current (javaNull)
-    jset this.total (javaNull)
     pure ()
 
 new_ :: IO TableTag
@@ -131,7 +158,7 @@ init_ :: TableTag -> IO ()
 init_ this = do
         PropertiesTag.init_ this.base
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -160,8 +187,8 @@ isEnabled_impl this = do
     javaCatchReturn $ do
         when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).enabled)))) $ do
             when ((jio (BooleanUtil.getFromString ((jio (BooleanUtil.getInstance))) (jget (this).enabled))) || ((Prelude.fromEnum (Prelude.compare (jget (this).enabled) "on") - 1) == 0)) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 setTagHelperFactory :: (JavaObjectClass this_) => this_ -> TagHelperFactoryInterface.TagHelperFactoryInterface -> IO (())
@@ -184,7 +211,7 @@ getTagHelperFactoryInterface_super object_ = (getTagHelperFactoryInterface_impl 
 
 getTagHelperFactoryInterface_impl :: TableTag -> IO (TagHelperFactoryInterface.TagHelperFactoryInterface)
 getTagHelperFactoryInterface_impl this = do
-        pure ((jget (this).tagHelperFactoryInterface))
+        jpure ((jget (this).tagHelperFactoryInterface))
 
 
 setTagRequestHelperFactory :: (JavaObjectClass this_) => this_ -> TagHelperFactoryInterface.TagHelperFactoryInterface -> IO (())
@@ -207,7 +234,7 @@ getTagRequestHelperFactoryInterface_super object_ = (getTagRequestHelperFactoryI
 
 getTagRequestHelperFactoryInterface_impl :: TableTag -> IO (TagHelperFactoryInterface.TagHelperFactoryInterface)
 getTagRequestHelperFactoryInterface_impl this = do
-        pure ((jget (this).tagRequestHelperFactoryInterface))
+        jpure ((jget (this).tagRequestHelperFactoryInterface))
 
 
 setCurrent :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -230,7 +257,7 @@ getCurrent_super object_ = (getCurrent_impl (javaCast object_ :: TableTag))
 
 getCurrent_impl :: TableTag -> IO (Int)
 getCurrent_impl this = do
-        pure ((jget (this).current))
+        jpure ((jget (this).current))
 
 
 setTotal :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -253,7 +280,7 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: TableTag))
 
 getTotal_impl :: TableTag -> IO (Int)
 getTotal_impl this = do
-        pure ((jget (this).total))
+        jpure ((jget (this).total))
 
 
 -- throws LicensingException
@@ -265,17 +292,18 @@ drop_super object_ = (drop_impl (javaCast object_ :: TableTag))
 
 drop_impl :: TableTag -> IO (String)
 drop_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to drop table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to drop table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).dROP) e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             anyType <- (TagHelperFactoryInterface.getInstance ((jio (TableTag.getTagHelperFactoryInterface this))) (jio (PropertiesTag.getPropertiesHashMap this)) (jget this.base.pageContext))
             addressHelperClass <- (jobjectGetClass anyType)
             method <- (Class.getMethod addressHelperClass "drop" javaNull)
-            let result = (javaCast (jio (Method.invoke method anyType javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -287,17 +315,18 @@ create_super object_ = (create_impl (javaCast object_ :: TableTag))
 
 create_impl :: TableTag -> IO (String)
 create_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to create table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to create table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "create()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             anyType <- (TagHelperFactoryInterface.getInstance ((jio (TableTag.getTagHelperFactoryInterface this))) (jio (PropertiesTag.getPropertiesHashMap this)) (jget this.base.pageContext))
             addressHelperClass <- (jobjectGetClass anyType)
             method <- (Class.getMethod addressHelperClass "create" javaNull)
-            let result = (javaCast (jio (Method.invoke method anyType javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -309,17 +338,18 @@ restore_super object_ = (restore_impl (javaCast object_ :: TableTag))
 
 restore_impl :: TableTag -> IO (String)
 restore_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to restore backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to restore backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "restore()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             anyType <- (TagHelperFactoryInterface.getInstance ((jio (TableTag.getTagHelperFactoryInterface this))) (jio (PropertiesTag.getPropertiesHashMap this)) (jget this.base.pageContext))
             addressHelperClass <- (jobjectGetClass anyType)
             method <- (Class.getMethod addressHelperClass "restore" javaNull)
-            let result = (javaCast (jio (Method.invoke method anyType javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -331,17 +361,18 @@ backup_super object_ = (backup_impl (javaCast object_ :: TableTag))
 
 backup_impl :: TableTag -> IO (String)
 backup_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to make backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to make backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "backup()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             anyType <- (TagHelperFactoryInterface.getInstance ((jio (TableTag.getTagHelperFactoryInterface this))) (jio (PropertiesTag.getPropertiesHashMap this)) (jget this.base.pageContext))
             addressHelperClass <- (jobjectGetClass anyType)
             method <- (Class.getMethod addressHelperClass "backup" javaNull)
-            let result = (javaCast (jio (Method.invoke method anyType javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject (anyType)) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -353,16 +384,17 @@ insert_super object_ = (insert_impl (javaCast object_ :: TableTag))
 
 insert_impl :: TableTag -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to insert"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to insert")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "insert()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             helperClass <- (jobjectGetClass (jget (this).requestObject))
             method <- (Class.getMethod helperClass "insert" javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).requestObject) javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).requestObject))) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -374,16 +406,17 @@ delete_super object_ = (delete_impl (javaCast object_ :: TableTag))
 
 delete_impl :: TableTag -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to delete"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to delete")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "delete()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             helperClass <- (jobjectGetClass (jget (this).requestObject))
             method <- (Class.getMethod helperClass (jget ((jget this.base.base.base.commonStrings)).delete) javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).requestObject) javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).requestObject))) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws LicensingException
@@ -395,16 +428,17 @@ update_super object_ = (update_impl (javaCast object_ :: TableTag))
 
 update_impl :: TableTag -> IO (String)
 update_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to update"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to update")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "update()" e)
-            pure (error)
+            javaReturn (error)
             ) $ do
             helperClass <- (jobjectGetClass (jget (this).requestObject))
             method <- (Class.getMethod helperClass "update" javaNull)
-            let result = (javaCast (jio (Method.invoke method (jget (this).requestObject) javaNull)) :: String)
-            pure (result)
+            result <- jpure ((javaCast (jio (Method.invoke method (jtoObject ((jget (this).requestObject))) (javaNull))) :: String))
+            javaReturn (result)
 
 
 -- throws JspTagException
@@ -417,12 +451,12 @@ doStartTag_super object_ = (doStartTag_impl (javaCast object_ :: TableTag))
 doStartTag_impl :: TableTag -> IO (Int)
 doStartTag_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (AbResponseHandler.sendJspTagLicensingRedirect (jget (this).base.pageContext) e)
-            pure (sKIP_BODY)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (AbResponseHandler.sendJspTagLicensingRedirect (jget (this).base.pageContext) (javaCast e))
+            javaReturn (sKIP_BODY :: Int)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
-                let request = (javaCast (jio (getRequest ((jget (this).base.pageContext)))) :: HttpServletRequest.HttpServletRequest)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
+                request <- jpure ((javaCast (jio (getRequest ((jget (this).base.pageContext)))) :: HttpServletRequest.HttpServletRequest))
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "TableTag Helper: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (Class.getName ((jio (jobjectGetClass (jio (TableTag.getTagHelperFactoryInterface this))))))))
@@ -430,12 +464,12 @@ doStartTag_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (HttpServletRequest.getRequestURI request)))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.base.tagStrings)).dO_START_TAG))
             if ((jio (TableTag.getTagRequestHelperFactoryInterface this)) /= javaNull) then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TableTag RequestHelper: " ++ (jio (Class.getName ((jio (jobjectGetClass (jio (TableTag.getTagRequestHelperFactoryInterface this)))))))) this (jget ((jget (this).base.base.tagStrings)).dO_START_TAG))
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "TableTag RequestHelper: null" this (jget ((jget (this).base.base.tagStrings)).dO_START_TAG))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAG))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAG))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TableTag this.getCommand(): " ++ (jio (PropertiesTag.getCommand this))) this (jget ((jget this.base.base.tagStrings)).dO_START_TAG))
             when (jio (TableTag.isEnabled this)) $ do
                 when ((jio (PropertiesTag.getCommand this)) /= javaNull) $ do
@@ -448,40 +482,40 @@ doStartTag_impl this = do
                         Control.Monad.void (TableTag.delete this)
                     else when (((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget this.base.base.base.commonStrings)).uPDATE)) - 1) == 0) || ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jio (SqlStrings.getInstance))).uPDATE)) - 1) == 0)) $ do
                         Control.Monad.void (TableTag.update this)
-                    if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).bACKUP)) - 1) == 0) then do
+                    if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (GLOBALS2.bACKUP)) - 1) == 0) then do
                         output <- (TableTag.backup this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
-                        javaReturn (sKIP_BODY)
-                    else if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).rESTORE)) - 1) == 0) then do
+                        javaReturn (sKIP_BODY :: Int)
+                    else if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (GLOBALS2.rESTORE)) - 1) == 0) then do
                         Control.Monad.void (HashMap.put ((jio (PropertiesTag.getPropertiesHashMap this))) "current" (jio (TableTag.getCurrent this)))
                         Control.Monad.void (HashMap.put ((jio (PropertiesTag.getPropertiesHashMap this))) "total" (jio (TableTag.getTotal this)))
                         output <- (TableTag.restore this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
-                        javaReturn (sKIP_BODY)
+                        javaReturn (sKIP_BODY :: Int)
                     else if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget this.base.base.base.commonStrings)).dROP)) - 1) == 0) then do
                         output <- (TableTag.drop this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
-                        javaReturn (sKIP_BODY)
+                        javaReturn (sKIP_BODY :: Int)
                     else if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget this.base.base.base.commonStrings)).cREATE)) - 1) == 0) then do
                         output <- (TableTag.create this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
-                        javaReturn (sKIP_BODY)
+                        javaReturn (sKIP_BODY :: Int)
                     else if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget this.base.base.base.commonStrings)).iNSERT)) - 1) == 0) then do
                         output <- (TableTag.insert this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
                     else if ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget this.base.base.base.commonStrings)).dELETE)) - 1) == 0) then do
                         output <- (TableTag.delete this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
                     else when ((Prelude.fromEnum (Prelude.compare (jio (PropertiesTag.getCommand this)) (jget ((jget this.base.base.base.commonStrings)).uPDATE)) - 1) == 0) $ do
                         output <- (TableTag.update this)
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).jSPTAGEXTRAOUTPUT))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).jSPTAGEXTRAOUTPUT))) $ do
                             Control.Monad.void (print ((jio (getOut ((jget (this).base.pageContext))))) (output ++ "<br />"))
-            pure (eVAL_BODY_INCLUDE)
+            javaReturn (eVAL_BODY_INCLUDE :: Int)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SaveMotionRectanglesResultsWorker where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified MotionRectanglesResultsListener
 
+default (Int, Int64, Double)
+
 -- implements MotionRectanglesResultsListener
 data SaveMotionRectanglesResultsWorker = SaveMotionRectanglesResultsWorker
     { header_ :: JavaHeader
@@ -65,6 +69,19 @@ instance Eq SaveMotionRectanglesResultsWorker where
 instance JavaObjectClass SaveMotionRectanglesResultsWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.SaveMotionRectanglesResultsWorker"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SaveMotionRectanglesResultsWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SaveMotionRectanglesResultsWorker a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" SaveMotionRectanglesResultsWorker a where
+    jfieldOf object = object.running
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "motionRectanglesVector" SaveMotionRectanglesResultsWorker a where
+    jfieldOf object = object.motionRectanglesVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,8 +111,6 @@ initFields_ :: SaveMotionRectanglesResultsWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.running (False)
-    jset this.motionRectanglesVector (javaNull)
     pure ()
 
 new_ :: IO SaveMotionRectanglesResultsWorker
@@ -120,7 +135,7 @@ getMotionRectanglesVector_super object_ = (getMotionRectanglesVector_impl (javaC
 
 getMotionRectanglesVector_impl :: SaveMotionRectanglesResultsWorker -> IO (BasicArrayList.BasicArrayList)
 getMotionRectanglesVector_impl this = do
-        pure ((jget (this).motionRectanglesVector))
+        jpure ((jget (this).motionRectanglesVector))
 
 
 onMotionRectanglesImageComparisonResultsEvent :: (JavaObjectClass this_) => this_ -> MotionRectanglesResultsEvent.MotionRectanglesResultsEvent -> IO (())
@@ -156,7 +171,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: SaveMotionRectang
 
 isRunning_impl :: SaveMotionRectanglesResultsWorker -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -179,16 +194,16 @@ run_super object_ = (run_impl (javaCast object_ :: SaveMotionRectanglesResultsWo
 
 run_impl :: SaveMotionRectanglesResultsWorker -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (SaveMotionRectanglesResultsWorker.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
             Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
-            let motionRectanglesResultsEvent = (javaCast (jio (BasicArrayList.get ((jio (SaveMotionRectanglesResultsWorker.getMotionRectanglesVector this))) 0)) :: MotionRectanglesResultsEvent.MotionRectanglesResultsEvent)
+            motionRectanglesResultsEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jio (SaveMotionRectanglesResultsWorker.getMotionRectanglesVector this))) 0)) :: MotionRectanglesResultsEvent.MotionRectanglesResultsEvent))
             motionRectangles <- (MotionRectanglesResultsEvent.getMotionRectangles motionRectanglesResultsEvent)
-            Control.Monad.void (MotionRectanglesImageInputOutput.save_2 ((jio (MotionRectanglesImageInputOutput.new_))) motionRectangles (jio (MotionRectanglesResultsEvent.getFrame motionRectanglesResultsEvent)))
+            Control.Monad.void (MotionRectanglesImageInputOutput.save_j2 ((jio (MotionRectanglesImageInputOutput.new_))) motionRectangles (jio (MotionRectanglesResultsEvent.getFrame motionRectanglesResultsEvent)))
             Control.Monad.void (BasicArrayList.remove ((jio (SaveMotionRectanglesResultsWorker.getMotionRectanglesVector this))) motionRectangles)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).eLAPSED) ++ javaToString (jio (TimeDelayHelper.getElapsedTNT timeHelper))) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eND) this (jget ((jget (this).commonStrings)).rUN))

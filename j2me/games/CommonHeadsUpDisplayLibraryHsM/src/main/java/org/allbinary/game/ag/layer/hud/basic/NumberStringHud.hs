@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic
 module NumberStringHud (module NumberStringHud, module BasicHud) where
 
-import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, get, get_super, get_impl, add, add_super, add_impl, set, set_super, set_impl, reduce, reduce_super, reduce_impl, paint, paint_super, paint_impl, paintXY, paintXY_super, paintXY_impl, paintThreed, paintThreed_super, paintThreed_impl, primitiveLongUtil, prependString, pREPEND_STRING, value, max, offset, valueString, valueTotalDigits)
+import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, get, get_super, get_impl, add, add_super, add_impl, set, set_super, set_impl, reduce, reduce_super, reduce_impl, paint, paint_super, paint_impl, paintXY, paintXY_super, paintXY_impl, paintThreed, paintThreed_super, paintThreed_impl, primitiveLongUtil, prependString, pREPEND_STRING, value, max, offset, valueString, valueTotalDigits)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInterface
 import qualified PrimitiveLongSingleton -- org.allbinary.logic.math.PrimitiveLongSingleton
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
+
+default (Int, Int64, Double)
 
 -- implements PaintableInterface
 data NumberStringHud = NumberStringHud
@@ -69,6 +73,34 @@ instance Eq NumberStringHud where
 instance JavaObjectClass NumberStringHud where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.NumberStringHud"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicHud.BasicHud) a => JavaFieldOf.JFieldOf n NumberStringHud a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" NumberStringHud a where
+    jfieldOf object = object.primitiveLongUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "prependString" NumberStringHud a where
+    jfieldOf object = object.prependString
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "pREPEND_STRING" NumberStringHud a where
+    jfieldOf object = object.pREPEND_STRING
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "value" NumberStringHud a where
+    jfieldOf object = object.value
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "max" NumberStringHud a where
+    jfieldOf object = object.max
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offset" NumberStringHud a where
+    jfieldOf object = object.offset
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "valueString" NumberStringHud a where
+    jfieldOf object = object.valueString
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "valueTotalDigits" NumberStringHud a where
+    jfieldOf object = object.valueTotalDigits
 
 newRecord_ :: IO NumberStringHud
 newRecord_ = do
@@ -97,14 +129,6 @@ newRecord_ = do
 
 initFields_ :: NumberStringHud -> IO ()
 initFields_ this = do
-    jset this.primitiveLongUtil (javaNull)
-    jset this.prependString (javaNull)
-    jset this.pREPEND_STRING (javaNull)
-    jset this.value (0)
-    jset this.max (0)
-    jset this.offset (0)
-    jset this.valueString (javaNull)
-    jset this.valueTotalDigits (0)
     pure ()
 
 new_6 :: String -> Int -> Int -> Int -> Int -> BasicColor.BasicColor -> IO NumberStringHud
@@ -153,7 +177,7 @@ get_super object_ = (get_impl (javaCast object_ :: NumberStringHud))
 
 get_impl :: NumberStringHud -> IO (Int)
 get_impl this = do
-        pure ((jget (this).value))
+        jpure ((jget (this).value))
 
 
 add :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -218,12 +242,12 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: NumberString
 
 paintXY_impl :: NumberStringHud -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        Control.Monad.void (MyFontProcessor.process ((jget (this).base.myFontProcessor)) graphics)
-        let charArray = (jget (this).pREPEND_STRING)
-        let len = (jlength (jget (this).pREPEND_STRING))
-        let charArray2 = (jget (this).valueString)
-        let len2 = (jget (this).valueTotalDigits)
-        Control.Monad.void (BasicColorSetUtil.setBasicColorP ((jget (this).base.basicSetColorUtil)) graphics (jio (BasicHud.getBasicColorP this)))
+        Control.Monad.void (MyFontProcessor.process ((jget (JavaFieldOf.jfieldOf @"myFontProcessor" (this)))) graphics)
+        charArray <- jpure ((jget (this).pREPEND_STRING))
+        len <- jpure ((jlength (jget (this).pREPEND_STRING)))
+        charArray2 <- jpure ((jget (this).valueString))
+        len2 <- jpure ((jget (this).valueTotalDigits))
+        Control.Monad.void (BasicColorSetUtil.setBasicColorP ((jget (JavaFieldOf.jfieldOf @"basicSetColorUtil" (this)))) graphics (jio (BasicHud.getBasicColorP this)))
         Control.Monad.void (Graphics.drawChars graphics charArray 0 len x y 0)
         Control.Monad.void (Graphics.drawChars graphics charArray2 0 len2 (x - (jget (this).offset)) y 0)
         pure ()

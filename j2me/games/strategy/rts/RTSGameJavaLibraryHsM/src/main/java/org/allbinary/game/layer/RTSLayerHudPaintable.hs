@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module RTSLayerHudPaintable (module RTSLayerHudPaintable, module SelectionHudPaintable) where
 
-import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, paint, paint_super, paint_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, getRtsLayer, getRtsLayer_super, getRtsLayer_impl, instance_, weaponProperties, rtsLayer, costY, costY1, fontHeight)
+import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, paint, paint_super, paint_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, getRtsLayer, getRtsLayer_super, getRtsLayer_impl, instance_, weaponProperties, rtsLayer, costY, costY1, fontHeight)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified RTSLayer -- same package or java.lang
 import qualified WeaponProperties -- same package or java.lang
 import qualified MyFontProcessor -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
@@ -43,6 +47,8 @@ import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.laye
 import qualified BasicWeaponPart -- org.allbinary.game.part.weapon.BasicWeaponPart
 import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFontInterface
 import qualified SelectionHudPaintable
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data RTSLayerHudPaintable = RTSLayerHudPaintable
@@ -67,6 +73,25 @@ instance Eq RTSLayerHudPaintable where
 instance JavaObjectClass RTSLayerHudPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayerHudPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SelectionHudPaintable.SelectionHudPaintable) a => JavaFieldOf.JFieldOf n RTSLayerHudPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "weaponProperties" RTSLayerHudPaintable a where
+    jfieldOf object = object.weaponProperties
+
+instance (a ~ (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)) => JavaFieldOf.JFieldOf "rtsLayer" RTSLayerHudPaintable a where
+    jfieldOf object = object.rtsLayer
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "costY" RTSLayerHudPaintable a where
+    jfieldOf object = object.costY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "costY1" RTSLayerHudPaintable a where
+    jfieldOf object = object.costY1
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeight" RTSLayerHudPaintable a where
+    jfieldOf object = object.fontHeight
 
 instance_ :: RTSLayerHudPaintable
 {-# NOINLINE instance_ #-}
@@ -95,15 +120,12 @@ initFields_ :: RTSLayerHudPaintable -> IO ()
 initFields_ this = do
     jset this.weaponProperties =<< (StringUtil.getArrayInstance ((jio (StringUtil.getInstance))))
     jset this.rtsLayer =<< (CollidableDestroyableDamageableLayer.getNullInstance)
-    jset this.costY (0)
-    jset this.costY1 (0)
-    jset this.fontHeight (0)
     pure ()
 
 
 getInstance :: IO (RTSLayerHudPaintable)
 getInstance = do
-        pure (RTSLayerHudPaintable.instance_)
+        jpure (RTSLayerHudPaintable.instance_)
 
 new_ :: IO RTSLayerHudPaintable
 new_ = do
@@ -148,7 +170,7 @@ updateSelectionInfo_super object_ = (updateSelectionInfo_impl (javaCast object_ 
 updateSelectionInfo_impl :: RTSLayerHudPaintable -> IO (())
 updateSelectionInfo_impl this = do
         Control.Monad.void (SelectionHudPaintable.setName this (jio (CollidableDestroyableDamageableLayer.getName ((jio (RTSLayerHudPaintable.getRtsLayer this))))))
-        let partInterface = (javaCast (jindex ((jio (CollidableDestroyableDamageableLayer.getPartInterfaceArray ((jio (RTSLayerHudPaintable.getRtsLayer this)))))) (0)) :: BasicWeaponPart.BasicWeaponPart)
+        partInterface <- jpure ((javaCast (jindex ((jio (CollidableDestroyableDamageableLayer.getPartInterfaceArray ((jio (RTSLayerHudPaintable.getRtsLayer this)))))) (0)) :: BasicWeaponPart.BasicWeaponPart))
         assignedValue <- (WeaponProperties.toStringArray ((jio (BasicWeaponPart.getWeaponProperties partInterface))))
         jset (this).weaponProperties (assignedValue)
         jset (this).base.myFontProcessor ((jget (this).base.updateMyFontProcessor))
@@ -164,7 +186,7 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: RTSLayerHudPaintable))
 paint_impl :: RTSLayerHudPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         Control.Monad.void (SelectionHudPaintable.paint_super this.base graphics)
-        let size = (jlength (jget (this).weaponProperties))
+        size <- jpure ((jlength (jget (this).weaponProperties)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (Graphics.drawString graphics (jindex ((jget (this).weaponProperties)) (index)) (jget (this).base.textX) ((jget (this).base.y) + ((((index + 1)) * (jget (this).fontHeight)))) 0)
         pure ()
@@ -190,6 +212,6 @@ getRtsLayer_super object_ = (getRtsLayer_impl (javaCast object_ :: RTSLayerHudPa
 
 getRtsLayer_impl :: RTSLayerHudPaintable -> IO (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
 getRtsLayer_impl this = do
-        pure ((jget (this).rtsLayer))
+        jpure ((jget (this).rtsLayer))
 
 

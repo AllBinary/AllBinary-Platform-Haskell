@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SqlConnectionPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,10 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data SqlConnectionPool = SqlConnectionPool
     { header_ :: JavaHeader
@@ -70,6 +76,46 @@ instance Eq SqlConnectionPool where
 instance JavaObjectClass SqlConnectionPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.connection.pool.SqlConnectionPool"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SqlConnectionPool a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StdUtil.StdUtil)) => JavaFieldOf.JFieldOf "stdUtil" SqlConnectionPool a where
+    jfieldOf object = object.stdUtil
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "connectionHashMap" SqlConnectionPool a where
+    jfieldOf object = object.connectionHashMap
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fIRST_NEW_CONNECTION_CREATED" SqlConnectionPool a where
+    jfieldOf object = object.fIRST_NEW_CONNECTION_CREATED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fIRST" SqlConnectionPool a where
+    jfieldOf object = object.fIRST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEW_CONNECTION_FOR" SqlConnectionPool a where
+    jfieldOf object = object.nEW_CONNECTION_FOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATED" SqlConnectionPool a where
+    jfieldOf object = object.cREATED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nUMBER_OF_SQL_CONNECTIONS_FOR" SqlConnectionPool a where
+    jfieldOf object = object.nUMBER_OF_SQL_CONNECTIONS_FOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nUMBER_OF_SQL_CONNECTION_VECTORS" SqlConnectionPool a where
+    jfieldOf object = object.nUMBER_OF_SQL_CONNECTION_VECTORS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iS" SqlConnectionPool a where
+    jfieldOf object = object.iS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cONNECTION_ALLREADY_CLOSED" SqlConnectionPool a where
+    jfieldOf object = object.cONNECTION_ALLREADY_CLOSED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_GET" SqlConnectionPool a where
+    jfieldOf object = object.mETHOD_GET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_ADD" SqlConnectionPool a where
+    jfieldOf object = object.mETHOD_ADD
 
 instance_ :: SqlConnectionPool
 {-# NOINLINE instance_ #-}
@@ -123,7 +169,7 @@ initFields_ this = do
 
 getInstance :: IO (SqlConnectionPool)
 getInstance = do
-        pure (SqlConnectionPool.instance_)
+        jpure (SqlConnectionPool.instance_)
 
 new_ :: IO SqlConnectionPool
 new_ = do
@@ -151,15 +197,15 @@ get_impl this url = do
         if ((jget (this).connectionHashMap) == javaNull) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jget (this).stdUtil))))
             jset (this).connectionHashMap (assignedValue)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).fIRST_NEW_CONNECTION_CREATED) ++ url) this (jget this.mETHOD_GET))
             javaReturn =<< (DriverManager.getConnection url)
         else do
-            connectionVector <- newIORef ((javaCast (jio (HashMap.get ((jget (this).connectionHashMap)) url)) :: BasicArrayList.BasicArrayList))
+            connectionVector <- newIORef =<< jpure ((javaCast (jio (HashMap.get ((jget (this).connectionHashMap)) url)) :: BasicArrayList.BasicArrayList))
             if ((jget connectionVector) == javaNull) then do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
                 jset connectionVector (assignedValue)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).fIRST))
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).nEW_CONNECTION_FOR))
@@ -168,18 +214,18 @@ get_impl this url = do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD_GET))
                 javaReturn =<< (DriverManager.getConnection url)
             else if ((jio (BasicArrayList.size ((jget connectionVector)))) == 0) then do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).nEW_CONNECTION_FOR)))) url))) (jget (this).cREATED)))))) this (jget this.mETHOD_GET))
                 javaReturn =<< (DriverManager.getConnection url)
             else do
                 stringBuffer <- (StringMaker.new_)
                 size <- (BasicArrayList.size ((jget connectionVector)))
                 forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-                    let sqlConnection = (javaCast (jio (BasicArrayList.get ((jget connectionVector)) i)) :: Connection.Connection)
+                    sqlConnection <- jpure ((javaCast (jio (BasicArrayList.get ((jget connectionVector)) i)) :: Connection.Connection))
                     when (Prelude.not (jio (Connection.isClosed sqlConnection))) $ do
                         Control.Monad.void (BasicArrayList.remove ((jget connectionVector)) sqlConnection)
                         Control.Monad.void (HashMap.put ((jget (this).connectionHashMap)) url (jget connectionVector))
-                        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+                        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
                             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                             Control.Monad.void (StringMaker.append stringBuffer (jget (this).nUMBER_OF_SQL_CONNECTIONS_FOR))
                             Control.Monad.void (StringMaker.append stringBuffer url)
@@ -188,7 +234,7 @@ get_impl this url = do
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget this.nUMBER_OF_SQL_CONNECTION_VECTORS) ++ javaToString (jio (HashMap.size ((jget (this).connectionHashMap))))) this (jget (this).mETHOD_GET))
                             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget this.mETHOD_GET))
                         javaReturn ((javaCast sqlConnection :: Connection.Connection))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).nEW_CONNECTION_FOR))
             Control.Monad.void (StringMaker.append stringBuffer url)
@@ -207,7 +253,7 @@ add_super object_ a1 a2 = (add_impl (javaCast object_ :: SqlConnectionPool)) a1 
 add_impl :: SqlConnectionPool -> String -> Connection.Connection -> IO (())
 add_impl this url sqlConnection = do
         when (Prelude.not (jio (Connection.isClosed sqlConnection))) $ do
-            connectionVector <- newIORef (javaNull)
+            connectionVector <- newIORef =<< jpure (javaNull)
             if ((jget (this).connectionHashMap) == javaNull) then do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jget (this).stdUtil))))
                 jset (this).connectionHashMap (assignedValue)
@@ -221,7 +267,7 @@ add_impl this url sqlConnection = do
                     jset connectionVector (assignedValue)
                 Control.Monad.void (BasicArrayList.add ((jget connectionVector)) sqlConnection)
                 Control.Monad.void (HashMap.put ((jget (this).connectionHashMap)) url (jget connectionVector))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).nUMBER_OF_SQL_CONNECTIONS_FOR))
                 Control.Monad.void (StringMaker.append stringBuffer url)
@@ -229,7 +275,7 @@ add_impl this url sqlConnection = do
                 Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size ((jget connectionVector)))))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).nUMBER_OF_SQL_CONNECTION_VECTORS) ++ javaToString (jio (HashMap.size ((jget (this).connectionHashMap))))) this (jget (this).mETHOD_ADD))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD_ADD))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGPOOL))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGPOOL))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (this).cONNECTION_ALLREADY_CLOSED) this (jget this.mETHOD_ADD))
         pure ()
 

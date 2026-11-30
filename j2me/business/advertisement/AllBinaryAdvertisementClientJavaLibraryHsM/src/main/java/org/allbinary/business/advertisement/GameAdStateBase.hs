@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GameAdStateBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLo
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 
+default (Int, Int64, Double)
+
 data GameAdStateBase = GameAdStateBase
     { header_ :: JavaHeader
     , adConfigurationP :: IORef (AdConfiguration.AdConfiguration)
@@ -59,6 +63,16 @@ instance Eq GameAdStateBase where
 instance JavaObjectClass GameAdStateBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.GameAdStateBase"
+
+instance (a ~ (AdConfiguration.AdConfiguration)) => JavaFieldOf.JFieldOf "adConfigurationP" GameAdStateBase a where
+    jfieldOf object = object.adConfigurationP
+
+instance (a ~ (Advertisements.Advertisements)) => JavaFieldOf.JFieldOf "advertisementsP" GameAdStateBase a where
+    jfieldOf object = object.advertisementsP
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "okayToShowAdsP" GameAdStateBase a where
+    jfieldOf object = object.okayToShowAdsP
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -99,9 +113,7 @@ newRecord_ = do
 
 initFields_ :: GameAdStateBase -> IO ()
 initFields_ this = do
-    jset this.adConfigurationP (javaNull)
     jset this.advertisementsP =<< (Advertisements.new_)
-    jset this.okayToShowAdsP (False)
     pure ()
 
 new_1 :: AdConfiguration.AdConfiguration -> IO GameAdStateBase
@@ -160,7 +172,7 @@ isShowingAtLocation_super object_ a1 = (isShowingAtLocation_impl (javaCast objec
 
 isShowingAtLocation_impl :: GameAdStateBase -> Int -> IO (Bool)
 isShowingAtLocation_impl this location = do
-        pure (False)
+        jpure (False)
 
 
 isShowingAt :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -171,7 +183,7 @@ isShowingAt_super object_ = (isShowingAt_impl (javaCast object_ :: GameAdStateBa
 
 isShowingAt_impl :: GameAdStateBase -> IO (Bool)
 isShowingAt_impl this = do
-        pure (False)
+        jpure (False)
 
 
 show :: (JavaObjectClass this_) => this_ -> IO (())
@@ -285,7 +297,7 @@ isGameIsReady_super object_ = (isGameIsReady_impl (javaCast object_ :: GameAdSta
 
 isGameIsReady_impl :: GameAdStateBase -> IO (Bool)
 isGameIsReady_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getAdvertisements :: (JavaObjectClass this_) => this_ -> IO (Advertisements.Advertisements)
@@ -296,7 +308,7 @@ getAdvertisements_super object_ = (getAdvertisements_impl (javaCast object_ :: G
 
 getAdvertisements_impl :: GameAdStateBase -> IO (Advertisements.Advertisements)
 getAdvertisements_impl this = do
-        pure ((jget (this).advertisementsP))
+        jpure ((jget (this).advertisementsP))
 
 
 getAdConfiguration :: (JavaObjectClass this_) => this_ -> IO (AdConfiguration.AdConfiguration)
@@ -307,7 +319,7 @@ getAdConfiguration_super object_ = (getAdConfiguration_impl (javaCast object_ ::
 
 getAdConfiguration_impl :: GameAdStateBase -> IO (AdConfiguration.AdConfiguration)
 getAdConfiguration_impl this = do
-        pure ((jget (this).adConfigurationP))
+        jpure ((jget (this).adConfigurationP))
 
 
 isOkayToShowPageAd :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -318,7 +330,7 @@ isOkayToShowPageAd_super object_ = (isOkayToShowPageAd_impl (javaCast object_ ::
 
 isOkayToShowPageAd_impl :: GameAdStateBase -> IO (Bool)
 isOkayToShowPageAd_impl this = do
-        pure (False)
+        jpure (False)
 
 
 setOkayToShowAds :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -341,7 +353,7 @@ isOkayToShowAds_super object_ = (isOkayToShowAds_impl (javaCast object_ :: GameA
 
 isOkayToShowAds_impl :: GameAdStateBase -> IO (Bool)
 isOkayToShowAds_impl this = do
-        pure ((jget (this).okayToShowAdsP))
+        jpure ((jget (this).okayToShowAdsP))
 
 
 isEnabled :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -352,6 +364,6 @@ isEnabled_super object_ = (isEnabled_impl (javaCast object_ :: GameAdStateBase))
 
 isEnabled_impl :: GameAdStateBase -> IO (Bool)
 isEnabled_impl this = do
-        pure (False)
+        jpure (False)
 
 

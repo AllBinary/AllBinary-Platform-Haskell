@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ProfileActionScriptConditionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified ColorAtActionScriptCondition -- same package or java.lang
 import qualified DomSearchHelper -- org.allbinary.data.tree.dom.DomSearchHelper
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data ProfileActionScriptConditionFactory = ProfileActionScriptConditionFactory
     { header_ :: JavaHeader
     }
@@ -57,6 +61,7 @@ instance Eq ProfileActionScriptConditionFactory where
 instance JavaObjectClass ProfileActionScriptConditionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.ProfileActionScriptConditionFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,7 +96,7 @@ init_ this = do
 -- throws Exception
 getInstance :: Node.Node -> IO (ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface)
 getInstance node = do
-        profileActionScriptConditionInterface <- newIORef (javaNull)
+        profileActionScriptConditionInterface <- newIORef =<< jpure (javaNull)
         if ((jio (DomSearchHelper.getNodeNoThrow (jget ColorAtActionScriptConditionData.nAME) (jio (Node.getChildNodes node)))) /= javaNull) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface) (ColorAtActionScriptCondition.new_1 node))
             jset profileActionScriptConditionInterface (assignedValue)
@@ -101,6 +106,6 @@ getInstance node = do
         else when ((jio (DomSearchHelper.getNodeNoThrow (jget AlwaysActionScriptConditionData.nAME) (jio (Node.getChildNodes node)))) /= javaNull) $ do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: ProfileActionScriptConditionInterface.ProfileActionScriptConditionInterface) (AlwaysActionScriptCondition.new_1 node))
             jset profileActionScriptConditionInterface (assignedValue)
-        pure ((jget profileActionScriptConditionInterface))
+        jpure ((jget profileActionScriptConditionInterface))
 
 

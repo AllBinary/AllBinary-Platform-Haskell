@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MyFormUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified SWTJOGLProcessor -- org.allbinary.graphics.threed.SWTJOGLProces
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data MyFormUtil = MyFormUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -63,6 +67,16 @@ instance Eq MyFormUtil where
 instance JavaObjectClass MyFormUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.MyFormUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MyFormUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" MyFormUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "popupMenuRectangle" MyFormUtil a where
+    jfieldOf object = object.popupMenuRectangle
 
 instance_ :: MyFormUtil
 {-# NOINLINE instance_ #-}
@@ -106,7 +120,7 @@ init_ this = do
 
 getInstance :: IO (MyFormUtil)
 getInstance = do
-        pure (MyFormUtil.instance_)
+        jpure (MyFormUtil.instance_)
 
 
 updateMeasurement :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())
@@ -121,7 +135,7 @@ updateMeasurement_impl this graphics = do
         displayInfo <- (DisplayInfoSingleton.getInstance)
         features <- (Features.getInstance)
         isOpenGL <- (Features.isDefault features (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))
-        let tOTAL_CHAR_WIDTH = (if ((jio (SWTJOGLProcessor.isJOGL ((jio (SWTJOGLProcessor.getInstance))))) && isOpenGL) then 2 else 3)
+        tOTAL_CHAR_WIDTH <- jpure ((if ((jio (SWTJOGLProcessor.isJOGL ((jio (SWTJOGLProcessor.getInstance))))) && isOpenGL) then 2 else 3))
         width <- (MyFontProcessor.defaultStringWidth font tOTAL_CHAR_WIDTH)
         pointFactory <- (PointFactory.getInstance)
         if ((jio (DisplayInfoSingleton.getLastHeight displayInfo)) < 320) then do
@@ -141,6 +155,6 @@ getPopupMenuRectangle_super object_ = (getPopupMenuRectangle_impl (javaCast obje
 
 getPopupMenuRectangle_impl :: MyFormUtil -> IO (Rectangle.Rectangle)
 getPopupMenuRectangle_impl this = do
-        pure ((jget (this).popupMenuRectangle))
+        jpure ((jget (this).popupMenuRectangle))
 
 

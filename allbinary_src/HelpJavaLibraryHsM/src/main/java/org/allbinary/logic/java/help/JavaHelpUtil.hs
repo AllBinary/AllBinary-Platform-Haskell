@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module JavaHelpUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 -- import java.awt.*
 -- import javax.swing.*
 
+default (Int, Int64, Double)
+
 data JavaHelpUtil = JavaHelpUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -68,6 +72,22 @@ instance Eq JavaHelpUtil where
 instance JavaObjectClass JavaHelpUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.help.JavaHelpUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" JavaHelpUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Point.Point)) => JavaFieldOf.JFieldOf "point" JavaHelpUtil a where
+    jfieldOf object = object.point
+
+instance (a ~ (Dimension.Dimension)) => JavaFieldOf.JFieldOf "dimension" JavaHelpUtil a where
+    jfieldOf object = object.dimension
+
+instance (a ~ (ActionEvent.ActionEvent)) => JavaFieldOf.JFieldOf "contextSensitiveHelpActionEvent" JavaHelpUtil a where
+    jfieldOf object = object.contextSensitiveHelpActionEvent
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" JavaHelpUtil a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: JavaHelpUtil
 {-# NOINLINE instance_ #-}
@@ -106,7 +126,7 @@ initFields_ this = do
 
 getInstance :: IO (JavaHelpUtil)
 getInstance = do
-        pure (JavaHelpUtil.instance_)
+        jpure (JavaHelpUtil.instance_)
 
 new_ :: IO JavaHelpUtil
 new_ = do
@@ -136,13 +156,14 @@ getHelpSet_overload1_super object_ a1 = (getHelpSet_overload1_impl (javaCast obj
 
 getHelpSet_overload1_impl :: JavaHelpUtil -> String -> IO (HelpSet.HelpSet)
 getHelpSet_overload1_impl this filePath = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) (jio (JavaHelpUtil.getInstance)) "set" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: HelpSet.HelpSet))
             ) $ do
             helpSetURI <- (File.toURI ((jio (File.new_1 filePath))))
             helpSetURL <- (URI.toURL helpSetURI)
-            (JavaHelpUtil.getHelpSet this helpSetURL)
+            javaReturn =<< (JavaHelpUtil.getHelpSet this helpSetURL)
 
 
 getHelpSet_overload2 :: (JavaObjectClass this_) => this_ -> URL.URL -> IO (HelpSet.HelpSet)
@@ -153,11 +174,12 @@ getHelpSet_overload2_super object_ a1 = (getHelpSet_overload2_impl (javaCast obj
 
 getHelpSet_overload2_impl :: JavaHelpUtil -> URL.URL -> IO (HelpSet.HelpSet)
 getHelpSet_overload2_impl this url = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) (jio (JavaHelpUtil.getInstance)) "set" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: HelpSet.HelpSet))
             ) $ do
-            (HelpSet.new_2 javaNull url)
+            javaReturn =<< (HelpSet.new_2 javaNull url)
 
 
 show :: (JavaObjectClass this_) => this_ -> HelpSet.HelpSet -> IO (())
@@ -168,7 +190,7 @@ show_super object_ a1 = (show_impl (javaCast object_ :: JavaHelpUtil)) a1
 
 show_impl :: JavaHelpUtil -> HelpSet.HelpSet -> IO (())
 show_impl this helpSet = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) (jio (JavaHelpUtil.getInstance)) "show" e)
             ) $ do
             helpBroker <- (HelpSet.createHelpBroker helpSet)
@@ -181,7 +203,7 @@ show_impl this helpSet = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             pure ()
             ) $ do
             javaHelpUtil <- (JavaHelpUtil.getInstance)

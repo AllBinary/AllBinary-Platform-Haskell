@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RaceGameStateFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified GameStateFactory -- same package or java.lang
 import qualified GameState -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data RaceGameStateFactory = RaceGameStateFactory
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq RaceGameStateFactory where
 instance JavaObjectClass RaceGameStateFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.state.RaceGameStateFactory"
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "sTART_GAME_STATE" RaceGameStateFactory a where
+    jfieldOf object = object.sTART_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "yELLOW_LIGHT_GAME_STATE" RaceGameStateFactory a where
+    jfieldOf object = object.yELLOW_LIGHT_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "rED_LIGHT_GAME_STATE" RaceGameStateFactory a where
+    jfieldOf object = object.rED_LIGHT_GAME_STATE
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -98,6 +112,6 @@ getInstance = do
         when ((jget RaceGameStateFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset RaceGameStateFactory.instance_ (assignedValue)
-        pure ((javaCast (jget RaceGameStateFactory.instance_) :: RaceGameStateFactory))
+        jpure ((javaCast (jget RaceGameStateFactory.instance_) :: RaceGameStateFactory))
 
 

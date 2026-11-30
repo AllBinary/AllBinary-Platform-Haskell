@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.media.image
 module BufferedImageUtil2 where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import qualified Graphics2D -- same package or java.lang
 import qualified BufferedImage -- java.awt.image.BufferedImage
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 data BufferedImageUtil2 = BufferedImageUtil2
     { header_ :: JavaHeader
     , imageUtil :: IORef (ImageUtil.ImageUtil)
@@ -41,6 +45,10 @@ instance Eq BufferedImageUtil2 where
 instance JavaObjectClass BufferedImageUtil2 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.BufferedImageUtil2"
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" BufferedImageUtil2 a where
+    jfieldOf object = object.imageUtil
 
 instance_ :: BufferedImageUtil2
 {-# NOINLINE instance_ #-}
@@ -79,7 +87,7 @@ init_ this = do
 
 getInstance :: IO (BufferedImageUtil2)
 getInstance = do
-        pure (BufferedImageUtil2.instance_)
+        jpure (BufferedImageUtil2.instance_)
 
 
 createSpriteImage :: (JavaObjectClass this_) => this_ -> JavaArray (BufferedImage.BufferedImage) -> IO (BufferedImage.BufferedImage)
@@ -90,9 +98,9 @@ createSpriteImage_super object_ a1 = (createSpriteImage_impl (javaCast object_ :
 
 createSpriteImage_impl :: BufferedImageUtil2 -> JavaArray (BufferedImage.BufferedImage) -> IO (BufferedImage.BufferedImage)
 createSpriteImage_impl this bufferedImageArray = do
-        columns <- newIORef ((jlength bufferedImageArray) :: Int)
-        let max = (jget columns)
-        rows <- newIORef (0 :: Int)
+        columns <- newIORef =<< jpure ((jlength bufferedImageArray) :: Int)
+        max <- jpure ((jget columns))
+        rows <- newIORef =<< jpure (0 :: Int)
         when ((jlength bufferedImageArray) < (jget columns)) $ do
             jset columns ((jlength bufferedImageArray))
         jset rows ((((jlength bufferedImageArray) `quot` (jget columns))))
@@ -100,8 +108,8 @@ createSpriteImage_impl this bufferedImageArray = do
             jset rows ((jget rows) + 1)
         bufferedImage <- (ImageUtil.create ((jget (this).imageUtil)) ((jio (BufferedImage.getWidth ((jindex bufferedImageArray (0))) javaNull)) * (jget columns)) ((jio (BufferedImage.getHeight ((jindex bufferedImageArray (0))) javaNull)) * (jget rows)))
         g <- (BufferedImage.createGraphics bufferedImage)
-        columnIndex <- newIORef (0 :: Int)
-        rowIndex <- newIORef (0 :: Int)
+        columnIndex <- newIORef =<< jpure (0 :: Int)
+        rowIndex <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (jlength bufferedImageArray) - 1] $ \index -> javaIteration (pure ()) $ do
             when (((index `quot` max) /= 0) && ((index `rem` max) == 0)) $ do
                 jset rowIndex ((jget rowIndex) + 1)
@@ -109,6 +117,6 @@ createSpriteImage_impl this bufferedImageArray = do
             Control.Monad.void (Graphics2D.drawImage g (jindex bufferedImageArray (index)) ((jio (BufferedImage.getWidth ((jindex bufferedImageArray (index))) javaNull)) * (jget columnIndex)) ((jio (BufferedImage.getHeight ((jindex bufferedImageArray (index))) javaNull)) * (jget rowIndex)) (jio (BufferedImage.getWidth ((jindex bufferedImageArray (index))) javaNull)) (jio (BufferedImage.getHeight ((jindex bufferedImageArray (index))) javaNull)) javaNull)
             jset columnIndex ((jget columnIndex) + 1)
         Control.Monad.void (Graphics2D.dispose g)
-        pure (bufferedImage)
+        jpure (bufferedImage)
 
 

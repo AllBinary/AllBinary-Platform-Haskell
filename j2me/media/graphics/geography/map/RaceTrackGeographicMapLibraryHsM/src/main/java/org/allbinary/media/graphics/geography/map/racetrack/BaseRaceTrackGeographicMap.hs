@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.racetrack
 module BaseRaceTrackGeographicMap (module BaseRaceTrackGeographicMap, module BasicGeographicMap) where
 
-import BasicGeographicMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getRaceTrackInfo, getRaceTrackInfo_super, getRaceTrackInfo_impl, setRaceTrackInfo, setRaceTrackInfo_super, setRaceTrackInfo_impl, setMiniBasicGeographicMap, setMiniBasicGeographicMap_super, setMiniBasicGeographicMap_impl, getMiniBasicGeographicMap, getMiniBasicGeographicMap_super, getMiniBasicGeographicMap_impl, getRaceTrackData, getRaceTrackData_super, getRaceTrackData_impl, setRaceTrackData, setRaceTrackData_super, setRaceTrackData_impl, getId, getId_super, getId_impl, getName, getName_super, getName_impl, reset, reset_super, reset_impl, getAllBinaryTiledLayer, getAllBinaryTiledLayer_super, getAllBinaryTiledLayer_impl, getCellTypeFromMapCellTypeInt, getCellTypeFromMapCellTypeInt_super, getCellTypeFromMapCellTypeInt_impl, getCellTypeAt, getCellTypeAt_super, getCellTypeAt_impl, getForegroundBasicColor, getForegroundBasicColor_super, getForegroundBasicColor_impl, getBackgroundBasicColor, getBackgroundBasicColor_super, getBackgroundBasicColor_impl, logUtil, raceTrackInfo, raceTrackData, miniGeographicMap)
+import BasicGeographicMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getRaceTrackInfo, getRaceTrackInfo_super, getRaceTrackInfo_impl, setRaceTrackInfo, setRaceTrackInfo_super, setRaceTrackInfo_impl, setMiniBasicGeographicMap, setMiniBasicGeographicMap_super, setMiniBasicGeographicMap_impl, getMiniBasicGeographicMap, getMiniBasicGeographicMap_super, getMiniBasicGeographicMap_impl, getRaceTrackData, getRaceTrackData_super, getRaceTrackData_impl, setRaceTrackData, setRaceTrackData_super, setRaceTrackData_impl, getId, getId_super, getId_impl, getName, getName_super, getName_impl, reset, reset_super, reset_impl, getAllBinaryTiledLayer, getAllBinaryTiledLayer_super, getAllBinaryTiledLayer_impl, getCellTypeFromMapCellTypeInt, getCellTypeFromMapCellTypeInt_super, getCellTypeFromMapCellTypeInt_impl, getCellTypeAt, getCellTypeAt_super, getCellTypeAt_impl, getForegroundBasicColor, getForegroundBasicColor_super, getForegroundBasicColor_impl, getBackgroundBasicColor, getBackgroundBasicColor_super, getBackgroundBasicColor_impl, logUtil, raceTrackInfo, raceTrackData, miniGeographicMap)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified RaceTrackInfo -- same package or java.lang
 import qualified RaceTrackData -- same package or java.lang
 import qualified BasicGeographicMapCellPositionFactory -- same package or java.lang
 import qualified SimpleGeographicMap -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
@@ -48,6 +51,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography.map.GeographicMapCellType
 import qualified RaceTrackGeographicMapInterface
+
+default (Int, Int64, Double)
 
 -- implements RaceTrackGeographicMapInterface
 data BaseRaceTrackGeographicMap = BaseRaceTrackGeographicMap
@@ -71,6 +76,22 @@ instance Eq BaseRaceTrackGeographicMap where
 instance JavaObjectClass BaseRaceTrackGeographicMap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.BaseRaceTrackGeographicMap"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicGeographicMap.BasicGeographicMap) a => JavaFieldOf.JFieldOf n BaseRaceTrackGeographicMap a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BaseRaceTrackGeographicMap a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (RaceTrackInfo.RaceTrackInfo)) => JavaFieldOf.JFieldOf "raceTrackInfo" BaseRaceTrackGeographicMap a where
+    jfieldOf object = object.raceTrackInfo
+
+instance (a ~ (RaceTrackData.RaceTrackData)) => JavaFieldOf.JFieldOf "raceTrackData" BaseRaceTrackGeographicMap a where
+    jfieldOf object = object.raceTrackData
+
+instance (a ~ (BasicGeographicMap.BasicGeographicMap)) => JavaFieldOf.JFieldOf "miniGeographicMap" BaseRaceTrackGeographicMap a where
+    jfieldOf object = object.miniGeographicMap
 
 newRecord_ :: IO BaseRaceTrackGeographicMap
 newRecord_ = do
@@ -102,9 +123,6 @@ newRecord_ = do
 initFields_ :: BaseRaceTrackGeographicMap -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.raceTrackInfo (javaNull)
-    jset this.raceTrackData (javaNull)
-    jset this.miniGeographicMap (javaNull)
     pure ()
 
 new_7 :: RaceTrackInfo.RaceTrackInfo -> RaceTrackData.RaceTrackData -> AllBinaryTiledLayer.AllBinaryTiledLayer -> BasicGeographicMap.BasicGeographicMap -> GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface -> GeographicMapCellPositionBaseFactory.GeographicMapCellPositionBaseFactory -> GeographicMapCellTypeFactory.GeographicMapCellTypeFactory -> IO BaseRaceTrackGeographicMap
@@ -128,7 +146,7 @@ init_7 this raceTrackInfo raceTrackData tiledLayer miniGeographicMap geographicM
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR))
             javaThrow ((JavaException "Exception" error))
         when ((jio (AllBinaryTiledLayer.getRows miniTiledLayer)) /= (jio (BasicGeographicMapCellPositionFactory.getRows ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory this)))))) $ do
-            let error = "RaceTrackMap has incorrect Mini Map rows"
+            error <- jpure ("RaceTrackMap has incorrect Mini Map rows")
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR))
             javaThrow ((JavaException "Exception" error))
@@ -143,7 +161,7 @@ getRaceTrackInfo_super object_ = (getRaceTrackInfo_impl (javaCast object_ :: Bas
 
 getRaceTrackInfo_impl :: BaseRaceTrackGeographicMap -> IO (RaceTrackInfo.RaceTrackInfo)
 getRaceTrackInfo_impl this = do
-        pure ((jget (this).raceTrackInfo))
+        jpure ((jget (this).raceTrackInfo))
 
 
 setRaceTrackInfo :: (JavaObjectClass this_) => this_ -> RaceTrackInfo.RaceTrackInfo -> IO (())
@@ -178,7 +196,7 @@ getMiniBasicGeographicMap_super object_ = (getMiniBasicGeographicMap_impl (javaC
 
 getMiniBasicGeographicMap_impl :: BaseRaceTrackGeographicMap -> IO (BasicGeographicMap.BasicGeographicMap)
 getMiniBasicGeographicMap_impl this = do
-        pure ((jget (this).miniGeographicMap))
+        jpure ((jget (this).miniGeographicMap))
 
 
 getRaceTrackData :: (JavaObjectClass this_) => this_ -> IO (RaceTrackData.RaceTrackData)
@@ -189,7 +207,7 @@ getRaceTrackData_super object_ = (getRaceTrackData_impl (javaCast object_ :: Bas
 
 getRaceTrackData_impl :: BaseRaceTrackGeographicMap -> IO (RaceTrackData.RaceTrackData)
 getRaceTrackData_impl this = do
-        pure ((jget (this).raceTrackData))
+        jpure ((jget (this).raceTrackData))
 
 
 setRaceTrackData :: (JavaObjectClass this_) => this_ -> RaceTrackData.RaceTrackData -> IO (())

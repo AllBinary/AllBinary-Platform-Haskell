@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicPaymentTypeUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data BasicPaymentTypeUtil = BasicPaymentTypeUtil
     { header_ :: JavaHeader
     , paymentTypeVector :: IORef (BasicArrayList.BasicArrayList)
@@ -53,6 +57,10 @@ instance Eq BasicPaymentTypeUtil where
 instance JavaObjectClass BasicPaymentTypeUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.BasicPaymentTypeUtil"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "paymentTypeVector" BasicPaymentTypeUtil a where
+    jfieldOf object = object.paymentTypeVector
 
 instance_ :: BasicPaymentTypeUtil
 {-# NOINLINE instance_ #-}
@@ -91,7 +99,7 @@ staticInit_ = do
 
 getInstance :: IO (BasicPaymentTypeUtil)
 getInstance = do
-        pure (BasicPaymentTypeUtil.instance_)
+        jpure (BasicPaymentTypeUtil.instance_)
 
 new_ :: IO BasicPaymentTypeUtil
 new_ = do
@@ -130,7 +138,7 @@ get_impl this paymentTypeString = do
     javaCatchReturn $ do
         size <- (BasicArrayList.size ((jget (this).paymentTypeVector)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let paymentType = (javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: BasicPaymentType.BasicPaymentType)
+            paymentType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: BasicPaymentType.BasicPaymentType))
             when ((Prelude.fromEnum (Prelude.compare (jio (BasicPaymentType.getName paymentType)) paymentTypeString) - 1) == 0) $ do
                 javaReturn (paymentType)
         javaThrow ((JavaException "Exception" ("Unknown PaymentType: " ++ paymentTypeString)))
@@ -158,9 +166,9 @@ difference_impl this a_PaymentTypeVector = do
         diff <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size ((jget (this).paymentTypeVector)))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let paymentType = (javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: BasicPaymentType.BasicPaymentType)
+            paymentType <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).paymentTypeVector)) i)) :: BasicPaymentType.BasicPaymentType))
             when (Prelude.not (jio (BasicArrayList.contains a_PaymentTypeVector paymentType))) $ do
                 Control.Monad.void (BasicArrayList.add diff paymentType)
-        pure (diff)
+        jpure (diff)
 
 

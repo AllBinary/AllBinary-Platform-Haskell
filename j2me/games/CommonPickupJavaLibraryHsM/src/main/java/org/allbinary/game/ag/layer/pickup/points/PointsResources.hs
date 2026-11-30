@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PointsResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data PointsResources = PointsResources
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq PointsResources where
 instance JavaObjectClass PointsResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.pickup.points.PointsResources"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE" PointsResources a where
+    jfieldOf object = object.rESOURCE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_2" PointsResources a where
+    jfieldOf object = object.rESOURCE_2
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_3" PointsResources a where
+    jfieldOf object = object.rESOURCE_3
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rESOURCE_4" PointsResources a where
+    jfieldOf object = object.rESOURCE_4
 
 sINGLETON :: PointsResources
 {-# NOINLINE sINGLETON #-}
@@ -97,6 +114,6 @@ init_ this = do
 
 getInstance :: IO (PointsResources)
 getInstance = do
-        pure (PointsResources.sINGLETON)
+        jpure (PointsResources.sINGLETON)
 
 

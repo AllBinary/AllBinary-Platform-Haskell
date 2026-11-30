@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WebCommandProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data WebCommandProcessor = WebCommandProcessor
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,19 @@ instance Eq WebCommandProcessor where
 instance JavaObjectClass WebCommandProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.screen.WebCommandProcessor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" WebCommandProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AboutCommandProcessor.AboutCommandProcessor)) => JavaFieldOf.JFieldOf "aboutCommandProcessor" WebCommandProcessor a where
+    jfieldOf object = object.aboutCommandProcessor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wEB_VIEW_ACTIVITY" WebCommandProcessor a where
+    jfieldOf object = object.wEB_VIEW_ACTIVITY
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" WebCommandProcessor a where
+    jfieldOf object = object.list
 
 instance_ :: WebCommandProcessor
 {-# NOINLINE instance_ #-}
@@ -108,7 +125,7 @@ init_ this = do
 
 getInstance :: IO (WebCommandProcessor)
 getInstance = do
-        pure (WebCommandProcessor.instance_)
+        jpure (WebCommandProcessor.instance_)
 
 
 process :: (JavaObjectClass this_) => this_ -> CommandListener.CommandListener -> Command.Command -> Canvas.Canvas -> IO (())
@@ -119,11 +136,11 @@ process_super object_ a1 a2 a3 = (process_impl (javaCast object_ :: WebCommandPr
 
 process_impl :: WebCommandProcessor -> CommandListener.CommandListener -> Command.Command -> Canvas.Canvas -> IO (())
 process_impl this midletCommandListener command canvas = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "process" e)
             ) $ do
-            let context = (javaCast (jio (AboutCommandProcessor.getContext ((jget (this).aboutCommandProcessor)))) :: Context.Context)
+            context <- jpure ((javaCast (jio (AboutCommandProcessor.getContext ((jget (this).aboutCommandProcessor)))) :: Context.Context))
             intent <- (Intent.new_2 context (jio (ClassLoader.loadClass ((jio (TsUtil.getClassClassLoader ((jio (TsUtil.getInstance))) this))) (jget (this).wEB_VIEW_ACTIVITY))))
             Control.Monad.void (Intent.putExtra intent (jget ((jget (this).aboutCommandProcessor)).uRL) (javaCast (jio (BasicArrayList.removeAt ((jget (this).list)) 0)) :: String))
             Control.Monad.void (Intent.setFlags intent (Intent.fLAG_ACTIVITY_NEW_TASK))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module StartIntermissionPaintable (module StartIntermissionPaintable, module InitUpdatePaintable) where
 
-import InitUpdatePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paint, paint_super, paint_impl, update, update_super, update_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, fontDebugFactory, basicSetColorUtil, gameCanvas, stringArray, fontSize, font, lastWidth, updateMyFontProcessor, myFontProcessor, basicColor, color, lineYOffsetArray, hasChanged, anchor, fontHeightP, bEGIN_LEVEL, eMPTY_STRING)
+import InitUpdatePaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, paint, paint_super, paint_impl, update, update_super, update_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, fontDebugFactory, basicSetColorUtil, gameCanvas, stringArray, fontSize, font, lastWidth, updateMyFontProcessor, myFontProcessor, basicColor, color, lineYOffsetArray, hasChanged, anchor, fontHeightP, bEGIN_LEVEL, eMPTY_STRING)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified GHC.Float
 import qualified AllBinaryGameCanvas -- same package or java.lang
 import qualified GameInfo -- same package or java.lang
 import qualified AllBinaryGameLayerManager -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified Anchor -- org.allbinary.graphics.Anchor
@@ -50,6 +53,8 @@ import qualified InitUpdatePaintable -- org.allbinary.graphics.paint.InitUpdateP
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data StartIntermissionPaintable = StartIntermissionPaintable
@@ -86,6 +91,61 @@ instance Eq StartIntermissionPaintable where
 instance JavaObjectClass StartIntermissionPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.StartIntermissionPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (InitUpdatePaintable.InitUpdatePaintable) a => JavaFieldOf.JFieldOf n StartIntermissionPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (FontDebugFactory.FontDebugFactory)) => JavaFieldOf.JFieldOf "fontDebugFactory" StartIntermissionPaintable a where
+    jfieldOf object = object.fontDebugFactory
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" StartIntermissionPaintable a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (AllBinaryGameCanvas.AllBinaryGameCanvas)) => JavaFieldOf.JFieldOf "gameCanvas" StartIntermissionPaintable a where
+    jfieldOf object = object.gameCanvas
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "stringArray" StartIntermissionPaintable a where
+    jfieldOf object = object.stringArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontSize" StartIntermissionPaintable a where
+    jfieldOf object = object.fontSize
+
+instance (a ~ (Font.Font)) => JavaFieldOf.JFieldOf "font" StartIntermissionPaintable a where
+    jfieldOf object = object.font
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "lastWidth" StartIntermissionPaintable a where
+    jfieldOf object = object.lastWidth
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "updateMyFontProcessor" StartIntermissionPaintable a where
+    jfieldOf object = object.updateMyFontProcessor
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" StartIntermissionPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" StartIntermissionPaintable a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "color" StartIntermissionPaintable a where
+    jfieldOf object = object.color
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "lineYOffsetArray" StartIntermissionPaintable a where
+    jfieldOf object = object.lineYOffsetArray
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasChanged" StartIntermissionPaintable a where
+    jfieldOf object = object.hasChanged
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" StartIntermissionPaintable a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeightP" StartIntermissionPaintable a where
+    jfieldOf object = object.fontHeightP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bEGIN_LEVEL" StartIntermissionPaintable a where
+    jfieldOf object = object.bEGIN_LEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" StartIntermissionPaintable a where
+    jfieldOf object = object.eMPTY_STRING
 
 newRecord_ :: IO StartIntermissionPaintable
 newRecord_ = do
@@ -122,19 +182,12 @@ initFields_ :: StartIntermissionPaintable -> IO ()
 initFields_ this = do
     jset this.fontDebugFactory =<< (FontDebugFactory.getInstance)
     jset this.basicSetColorUtil =<< (BasicColorSetUtil.getInstance)
-    jset this.gameCanvas (javaNull)
-    jset this.stringArray (javaNull)
-    jset this.fontSize (0)
-    jset this.font (javaNull)
-    jset this.lastWidth (javaNull)
     jset this.updateMyFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
     jset this.myFontProcessor ((jget (this).updateMyFontProcessor))
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).bLACK))
-    jset this.color (0)
     jset this.lineYOffsetArray ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY))
     jset this.hasChanged (True)
     jset this.anchor ((jget Anchor.tOP_LEFT))
-    jset this.fontHeightP (0)
     jset this.bEGIN_LEVEL ("Begin Level ")
     jset this.eMPTY_STRING ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     pure ()
@@ -151,7 +204,7 @@ init_4 this gameCanvas stringArray basicColor font = do
         initFields_ this
         jset (this).gameCanvas (gameCanvas)
         jset (this).stringArray (stringArray)
-        jset (this).lastWidth ((jnewArray ((jlength (jget (this).stringArray))) 0))
+        jset (this).lastWidth ((jnewArray ((jlength (jget (this).stringArray))) 0 :: JavaArray (Int)))
         Control.Monad.void (StartIntermissionPaintable.setBasicColorP this basicColor)
         assignedValue <- (BasicColor.intValue basicColor)
         jset (this).color (assignedValue)
@@ -190,7 +243,7 @@ paint_impl this graphics = do
         Control.Monad.void (FontDebugFactory.setFont ((jget (this).fontDebugFactory)) (jget (this).font) graphics)
         displayInfo <- (DisplayInfoSingleton.getInstance)
         Control.Monad.void (BasicColorSetUtil.setBasicColorP3 ((jget (this).basicSetColorUtil)) graphics (jget (this).basicColor) (jget (this).color))
-        beginWidth <- newIORef (0 :: Int)
+        beginWidth <- newIORef =<< jpure (0 :: Int)
         forM_ [((jlength (jget (this).lineYOffsetArray)) - 1), ((jlength (jget (this).lineYOffsetArray)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when (jget (this).hasChanged) $ do
                 jsetIndex ((jget (this).lastWidth)) (index) ((((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jindex ((jget (this).stringArray)) (index)))) `Data.Bits.shiftR` 1)))
@@ -237,6 +290,6 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: StartIn
 
 getBasicColorP_impl :: StartIntermissionPaintable -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 

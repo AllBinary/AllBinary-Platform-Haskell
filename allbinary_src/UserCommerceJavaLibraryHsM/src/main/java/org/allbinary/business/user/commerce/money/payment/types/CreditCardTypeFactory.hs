@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CreditCardTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CreditCardType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data CreditCardTypeFactory = CreditCardTypeFactory
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq CreditCardTypeFactory where
 instance JavaObjectClass CreditCardTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.CreditCardTypeFactory"
+
+instance (a ~ (CreditCardType.CreditCardType)) => JavaFieldOf.JFieldOf "vISA" CreditCardTypeFactory a where
+    jfieldOf object = object.vISA
+
+instance (a ~ (CreditCardType.CreditCardType)) => JavaFieldOf.JFieldOf "mASTERCARD" CreditCardTypeFactory a where
+    jfieldOf object = object.mASTERCARD
+
+instance (a ~ (CreditCardType.CreditCardType)) => JavaFieldOf.JFieldOf "dISCOVER" CreditCardTypeFactory a where
+    jfieldOf object = object.dISCOVER
+
+instance (a ~ (CreditCardType.CreditCardType)) => JavaFieldOf.JFieldOf "aMERICANEXPRESS" CreditCardTypeFactory a where
+    jfieldOf object = object.aMERICANEXPRESS
 
 instance_ :: CreditCardTypeFactory
 {-# NOINLINE instance_ #-}
@@ -96,6 +113,6 @@ init_ this = do
 
 getInstance :: IO (CreditCardTypeFactory)
 getInstance = do
-        pure (CreditCardTypeFactory.instance_)
+        jpure (CreditCardTypeFactory.instance_)
 
 

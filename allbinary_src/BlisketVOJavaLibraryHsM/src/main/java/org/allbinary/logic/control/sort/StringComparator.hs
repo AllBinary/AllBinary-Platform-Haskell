@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StringComparator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Comparator -- java.util.Comparator
+
+default (Int, Int64, Double)
 
 -- implements Comparator
 data StringComparator = StringComparator
@@ -51,6 +55,7 @@ instance Eq StringComparator where
 instance JavaObjectClass StringComparator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.sort.StringComparator"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,8 +99,8 @@ compare_impl :: StringComparator -> JavaObject -> JavaObject -> IO (Int)
 compare_impl this anyTypeObject_ object2Object_ = do
         let anyType = jtoObject anyTypeObject_
         let object2 = jtoObject object2Object_
-        let string = (javaCast anyType :: String)
-        let string2 = (javaCast object2 :: String)
-        pure ((Prelude.fromEnum (Prelude.compare string string2) - 1))
+        string <- jpure ((javaCast anyType :: String))
+        string2 <- jpure ((javaCast object2 :: String))
+        jpure ((Prelude.fromEnum (Prelude.compare string string2) - 1))
 
 

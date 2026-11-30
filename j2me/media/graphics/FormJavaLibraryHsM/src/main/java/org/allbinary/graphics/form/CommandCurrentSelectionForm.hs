@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.form
 module CommandCurrentSelectionForm (module CommandCurrentSelectionForm, module ScrollCurrentSelectionForm) where
 
-import ScrollCurrentSelectionForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, initAnimations, initAnimations_super, initAnimations_impl, addAll, addAll_super, addAll_impl, addAt, addAt_super, addAt_impl, updateAll, updateAll_super, updateAll_impl, updateAt, updateAt_super, updateAt_impl, getSelectedCommand, getSelectedCommand_super, getSelectedCommand_impl, append, append_super, append_impl, delete, delete_super, delete_impl, deleteAll, deleteAll_super, deleteAll_impl, insert, insert_super, insert_impl, set, set_super, set_impl, paint, paint_super, paint_impl, paintItem, paintItem_super, paintItem_impl, paintUnselectedItem, paintUnselectedItem_super, paintUnselectedItem_impl, selectedAnimationArray, unSelectedAnimationArray)
+import ScrollCurrentSelectionForm hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, initAnimations, initAnimations_super, initAnimations_impl, addAll, addAll_super, addAll_impl, addAt, addAt_super, addAt_impl, updateAll, updateAll_super, updateAll_impl, updateAt, updateAt_super, updateAt_impl, getSelectedCommand, getSelectedCommand_super, getSelectedCommand_impl, append, append_super, append_impl, delete, delete_super, delete_impl, deleteAll, deleteAll_super, deleteAll_impl, insert, insert_super, insert_impl, set, set_super, set_impl, paint, paint_super, paint_impl, paintItem, paintItem_super, paintItem_impl, paintUnselectedItem, paintUnselectedItem_super, paintUnselectedItem_impl, selectedAnimationArray, unSelectedAnimationArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified ItemPaintableFactory -- same package or java.lang
 import qualified MyFontProcessor -- same package or java.lang
 import qualified ScrollSelectionForm -- same package or java.lang
 import qualified PaintableForm -- same package or java.lang
+import qualified CustomCustomItem -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
@@ -49,6 +52,8 @@ import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFo
 import qualified CommandTextItem -- org.allbinary.graphics.form.item.CommandTextItem
 import qualified ABCustomItem -- org.allbinary.graphics.form.item.ABCustomItem
 import qualified ScrollCurrentSelectionForm
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data CommandCurrentSelectionForm = CommandCurrentSelectionForm
@@ -70,6 +75,16 @@ instance Eq CommandCurrentSelectionForm where
 instance JavaObjectClass CommandCurrentSelectionForm where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.CommandCurrentSelectionForm"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ScrollCurrentSelectionForm.ScrollCurrentSelectionForm) a => JavaFieldOf.JFieldOf n CommandCurrentSelectionForm a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Animation.Animation))) => JavaFieldOf.JFieldOf "selectedAnimationArray" CommandCurrentSelectionForm a where
+    jfieldOf object = object.selectedAnimationArray
+
+instance (a ~ (JavaArray (Animation.Animation))) => JavaFieldOf.JFieldOf "unSelectedAnimationArray" CommandCurrentSelectionForm a where
+    jfieldOf object = object.unSelectedAnimationArray
 
 newRecord_ :: IO CommandCurrentSelectionForm
 newRecord_ = do
@@ -141,11 +156,11 @@ initAnimations_super object_ = (initAnimations_impl (javaCast object_ :: Command
 initAnimations_impl :: CommandCurrentSelectionForm -> IO (())
 initAnimations_impl this = do
         nullAnimation <- (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
-        index <- newIORef ((jlength (jget (this).selectedAnimationArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).selectedAnimationArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jsetIndex ((jget (this).selectedAnimationArray)) ((jget index)) (nullAnimation)
-        index <- newIORef ((jlength (jget (this).unSelectedAnimationArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).unSelectedAnimationArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jsetIndex ((jget (this).unSelectedAnimationArray)) ((jget index)) (nullAnimation)
         pure ()
 
@@ -158,8 +173,8 @@ addAll_super object_ a1 = (addAll_impl (javaCast object_ :: CommandCurrentSelect
 
 addAll_impl :: CommandCurrentSelectionForm -> JavaArray (ABCustomItem.ABCustomItem) -> IO (())
 addAll_impl this items = do
-        index <- newIORef ((jlength items) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength items) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (CommandCurrentSelectionForm.addAt this (jget index) (jindex items ((jget index))))
         pure ()
 
@@ -173,14 +188,14 @@ addAt_super object_ a1 a2 = (addAt_impl (javaCast object_ :: CommandCurrentSelec
 addAt_impl :: CommandCurrentSelectionForm -> Int -> ABCustomItem.ABCustomItem -> IO (())
 addAt_impl this index item = do
         basicColorFactory <- (BasicColorFactory.getInstance)
-        let buttonColor = (jget (basicColorFactory).tRANSPARENT_GREY)
-        let selectedButtonColor = (jget (basicColorFactory).tRANSPARENT_RED)
+        buttonColor <- jpure ((jget (basicColorFactory).tRANSPARENT_GREY))
+        selectedButtonColor <- jpure ((jget (basicColorFactory).tRANSPARENT_RED))
         width <- (ABCustomItem.getMinimumWidth item)
         height <- (ABCustomItem.getMinimumHeight item)
-        adjustedBorder <- newIORef (3 :: Int)
-        let offset = (Prelude.negate (((jget (this).base.base.halfBorder) + (jget adjustedBorder))))
-        let rectWidth = ((width + (jget (this).base.base.border)) - (jget adjustedBorder))
-        let rectHeight = ((height + (jget (this).base.base.border)) - (jget adjustedBorder))
+        adjustedBorder <- newIORef =<< jpure (3 :: Int)
+        offset <- jpure ((Prelude.negate (((jget (this).base.base.halfBorder) + (jget adjustedBorder)))))
+        rectWidth <- jpure (((width + (jget (this).base.base.border)) - (jget adjustedBorder)))
+        rectHeight <- jpure (((height + (jget (this).base.base.border)) - (jget adjustedBorder)))
         if ((jio (J2MEUtil.isJ2ME)) || (jio (J2MEUtil.isHTML))) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: Animation.Animation) (RectangleAdjustedAnimation.new_5 rectWidth rectHeight offset offset selectedButtonColor))
             jsetIndex ((jget (this).selectedAnimationArray)) (index) (assignedValue)
@@ -205,8 +220,8 @@ updateAll_super object_ a1 a2 = (updateAll_impl (javaCast object_ :: CommandCurr
 
 updateAll_impl :: CommandCurrentSelectionForm -> Graphics.Graphics -> JavaArray (ABCustomItem.ABCustomItem) -> IO (())
 updateAll_impl this graphics items = do
-        index <- newIORef ((jlength items) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength items) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (ABCustomItem.preMeasurement ((jindex items ((jget index)))) graphics)
             Control.Monad.void (CommandCurrentSelectionForm.updateAt this (jget index) (jindex items ((jget index))))
         pure ()
@@ -221,23 +236,23 @@ updateAt_super object_ a1 a2 = (updateAt_impl (javaCast object_ :: CommandCurren
 updateAt_impl :: CommandCurrentSelectionForm -> Int -> ABCustomItem.ABCustomItem -> IO (())
 updateAt_impl this index item = do
         basicColorFactory <- (BasicColorFactory.getInstance)
-        let buttonColor = (jget (basicColorFactory).tRANSPARENT_GREY)
-        let selectedButtonColor = (jget (basicColorFactory).tRANSPARENT_RED)
+        buttonColor <- jpure ((jget (basicColorFactory).tRANSPARENT_GREY))
+        selectedButtonColor <- jpure ((jget (basicColorFactory).tRANSPARENT_RED))
         width <- (ABCustomItem.getMinimumWidth item)
         height <- (ABCustomItem.getMinimumHeight item)
-        adjustedBorder <- newIORef (3 :: Int)
-        let offset = (Prelude.negate (((jget (this).base.base.halfBorder) + (jget adjustedBorder))))
-        let rectWidth = ((width + (jget (this).base.base.border)) - (jget adjustedBorder))
-        let rectHeight = ((height + (jget (this).base.base.border)) - (jget adjustedBorder))
+        adjustedBorder <- newIORef =<< jpure (3 :: Int)
+        offset <- jpure ((Prelude.negate (((jget (this).base.base.halfBorder) + (jget adjustedBorder)))))
+        rectWidth <- jpure (((width + (jget (this).base.base.border)) - (jget adjustedBorder)))
+        rectHeight <- jpure (((height + (jget (this).base.base.border)) - (jget adjustedBorder)))
         if ((jio (J2MEUtil.isJ2ME)) || (jio (J2MEUtil.isHTML))) then do
-            let rectangleAdjustedAnimation = (javaCast (jindex ((jget (this).selectedAnimationArray)) (index)) :: RectangleAdjustedAnimation.RectangleAdjustedAnimation)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setWidth rectangleAdjustedAnimation rectWidth)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setHeight rectangleAdjustedAnimation rectHeight)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setOffsetX rectangleAdjustedAnimation offset)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setOffsetY rectangleAdjustedAnimation offset)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setBasicColorP rectangleAdjustedAnimation selectedButtonColor)
+            rectangleAdjustedAnimation <- jpure ((javaCast (jindex ((jget (this).selectedAnimationArray)) (index)) :: RectangleAdjustedAnimation.RectangleAdjustedAnimation))
+            Control.Monad.void (RectangleAdjustedAnimation.setWidth rectangleAdjustedAnimation rectWidth)
+            Control.Monad.void (RectangleAdjustedAnimation.setHeight rectangleAdjustedAnimation rectHeight)
+            Control.Monad.void (RectangleAdjustedAnimation.setOffsetX rectangleAdjustedAnimation offset)
+            Control.Monad.void (RectangleAdjustedAnimation.setOffsetY rectangleAdjustedAnimation offset)
+            Control.Monad.void (RectangleAdjustedAnimation.setBasicColorP rectangleAdjustedAnimation selectedButtonColor)
         else do
-            let rectangleAdjustedAnimation = (javaCast (jindex ((jget (this).selectedAnimationArray)) (index)) :: RectangleFilledAdjustedAnimation.RectangleFilledAdjustedAnimation)
+            rectangleAdjustedAnimation <- jpure ((javaCast (jindex ((jget (this).selectedAnimationArray)) (index)) :: RectangleFilledAdjustedAnimation.RectangleFilledAdjustedAnimation))
             Control.Monad.void (RectangleFilledAdjustedAnimation.setWidth rectangleAdjustedAnimation rectWidth)
             Control.Monad.void (RectangleFilledAdjustedAnimation.setHeight rectangleAdjustedAnimation rectHeight)
             Control.Monad.void (RectangleFilledAdjustedAnimation.setOffsetX rectangleAdjustedAnimation offset)
@@ -245,14 +260,14 @@ updateAt_impl this index item = do
             Control.Monad.void (RectangleFilledAdjustedAnimation.setBasicColorP rectangleAdjustedAnimation selectedButtonColor)
         jset adjustedBorder (4)
         if ((jio (J2MEUtil.isJ2ME)) || (jio (J2MEUtil.isHTML))) then do
-            let rectangleAdjustedAnimation = (javaCast (jindex ((jget (this).unSelectedAnimationArray)) (index)) :: RectangleAdjustedAnimation.RectangleAdjustedAnimation)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setWidth rectangleAdjustedAnimation rectWidth)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setHeight rectangleAdjustedAnimation rectHeight)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setOffsetX rectangleAdjustedAnimation offset)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setOffsetY rectangleAdjustedAnimation offset)
-            Control.Monad.void (RectangleFilledAdjustedAnimation.setBasicColorP rectangleAdjustedAnimation buttonColor)
+            rectangleAdjustedAnimation <- jpure ((javaCast (jindex ((jget (this).unSelectedAnimationArray)) (index)) :: RectangleAdjustedAnimation.RectangleAdjustedAnimation))
+            Control.Monad.void (RectangleAdjustedAnimation.setWidth rectangleAdjustedAnimation rectWidth)
+            Control.Monad.void (RectangleAdjustedAnimation.setHeight rectangleAdjustedAnimation rectHeight)
+            Control.Monad.void (RectangleAdjustedAnimation.setOffsetX rectangleAdjustedAnimation offset)
+            Control.Monad.void (RectangleAdjustedAnimation.setOffsetY rectangleAdjustedAnimation offset)
+            Control.Monad.void (RectangleAdjustedAnimation.setBasicColorP rectangleAdjustedAnimation buttonColor)
         else do
-            let rectangleAdjustedAnimation = (javaCast (jindex ((jget (this).unSelectedAnimationArray)) (index)) :: RectangleFilledAdjustedAnimation.RectangleFilledAdjustedAnimation)
+            rectangleAdjustedAnimation <- jpure ((javaCast (jindex ((jget (this).unSelectedAnimationArray)) (index)) :: RectangleFilledAdjustedAnimation.RectangleFilledAdjustedAnimation))
             Control.Monad.void (RectangleFilledAdjustedAnimation.setWidth rectangleAdjustedAnimation rectWidth)
             Control.Monad.void (RectangleFilledAdjustedAnimation.setHeight rectangleAdjustedAnimation rectHeight)
             Control.Monad.void (RectangleFilledAdjustedAnimation.setOffsetX rectangleAdjustedAnimation offset)
@@ -270,7 +285,7 @@ getSelectedCommand_super object_ = (getSelectedCommand_impl (javaCast object_ ::
 getSelectedCommand_impl :: CommandCurrentSelectionForm -> IO (Command.Command)
 getSelectedCommand_impl this = do
         index <- (ScrollCurrentSelectionForm.getSelectedIndex_super this.base)
-        let commandTextItem = (javaCast (jio (ScrollCurrentSelectionForm.get this index)) :: CommandTextItem.CommandTextItem)
+        commandTextItem <- jpure ((javaCast (jio (ScrollCurrentSelectionForm.get this index)) :: CommandTextItem.CommandTextItem))
         (CommandTextItem.getCommand commandTextItem)
 
 
@@ -284,7 +299,7 @@ append_impl :: CommandCurrentSelectionForm -> ABCustomItem.ABCustomItem -> IO (I
 append_impl this item = do
         result <- (ScrollCurrentSelectionForm.append_super this.base item)
         Control.Monad.void (CommandCurrentSelectionForm.addAt this result item)
-        pure (result)
+        jpure (result)
 
 
 delete :: (JavaObjectClass this_) => this_ -> Int -> IO (())

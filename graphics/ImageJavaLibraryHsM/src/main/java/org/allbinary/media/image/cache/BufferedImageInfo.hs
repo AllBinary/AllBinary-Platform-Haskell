@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedImageInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
+
+default (Int, Int64, Double)
 
 data BufferedImageInfo = BufferedImageInfo
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq BufferedImageInfo where
 instance JavaObjectClass BufferedImageInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.cache.BufferedImageInfo"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" BufferedImageInfo a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" BufferedImageInfo a where
+    jfieldOf object = object.height
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "type_" BufferedImageInfo a where
+    jfieldOf object = object.type_
 
 newRecord_ :: IO BufferedImageInfo
 newRecord_ = do
@@ -73,9 +87,6 @@ newRecord_ = do
 
 initFields_ :: BufferedImageInfo -> IO ()
 initFields_ this = do
-    jset this.width (0)
-    jset this.height (0)
-    jset this.type_ (0)
     pure ()
 
 new_3 :: Int -> Int -> Int -> IO BufferedImageInfo
@@ -101,7 +112,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: BufferedImageInfo))
 
 getWidth_impl :: BufferedImageInfo -> IO (Int)
 getWidth_impl this = do
-        pure ((jget (this).width))
+        jpure ((jget (this).width))
 
 
 setWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -124,7 +135,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: BufferedImageInfo
 
 getHeight_impl :: BufferedImageInfo -> IO (Int)
 getHeight_impl this = do
-        pure ((jget (this).height))
+        jpure ((jget (this).height))
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -147,7 +158,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: BufferedImageInfo))
 
 getType_impl :: BufferedImageInfo -> IO (Int)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 setType :: (JavaObjectClass this_) => this_ -> Int -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SensorGameUpdateProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AllBinarySensor -- org.allbinary.input.AllBinarySensor
 import qualified NoAllBinarySensor -- org.allbinary.input.NoAllBinarySensor
 import qualified AccelerometerSensorFactory -- org.allbinary.input.accelerometer.AccelerometerSensorFactory
 
+default (Int, Int64, Double)
+
 data SensorGameUpdateProcessor = SensorGameUpdateProcessor
     { header_ :: JavaHeader
     , inputSensor :: IORef (AllBinarySensor.AllBinarySensor)
@@ -56,6 +60,10 @@ instance Eq SensorGameUpdateProcessor where
 instance JavaObjectClass SensorGameUpdateProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.gyro.SensorGameUpdateProcessor"
+
+instance (a ~ (AllBinarySensor.AllBinarySensor)) => JavaFieldOf.JFieldOf "inputSensor" SensorGameUpdateProcessor a where
+    jfieldOf object = object.inputSensor
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: SensorGameUpdateProcessor -> IO ()
 initFields_ this = do
-    jset this.inputSensor (javaNull)
     pure ()
 
 new_ :: IO SensorGameUpdateProcessor
@@ -113,7 +120,7 @@ getInputSensor_super object_ = (getInputSensor_impl (javaCast object_ :: SensorG
 
 getInputSensor_impl :: SensorGameUpdateProcessor -> IO (AllBinarySensor.AllBinarySensor)
 getInputSensor_impl this = do
-        pure ((jget (this).inputSensor))
+        jpure ((jget (this).inputSensor))
 
 
 -- throws Exception
@@ -152,9 +159,9 @@ isAnySensor_impl :: SensorGameUpdateProcessor -> IO (Bool)
 isAnySensor_impl this = do
     javaCatchReturn $ do
         if ((jtoObject (jget (this).inputSensor)) == (jtoObject (jio (NoAllBinarySensor.getInstance)))) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 setNoSensors :: (JavaObjectClass this_) => this_ -> IO (())

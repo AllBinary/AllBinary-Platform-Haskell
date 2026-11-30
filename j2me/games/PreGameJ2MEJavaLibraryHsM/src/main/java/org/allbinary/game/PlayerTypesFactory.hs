@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PlayerTypesFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PlayerType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data PlayerTypesFactory = PlayerTypesFactory
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq PlayerTypesFactory where
 instance JavaObjectClass PlayerTypesFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.PlayerTypesFactory"
+
+instance (a ~ (PlayerType.PlayerType)) => JavaFieldOf.JFieldOf "pLAYER_TYPE_ONE" PlayerTypesFactory a where
+    jfieldOf object = object.pLAYER_TYPE_ONE
+
+instance (a ~ (PlayerType.PlayerType)) => JavaFieldOf.JFieldOf "pLAYER_TYPE_TWO" PlayerTypesFactory a where
+    jfieldOf object = object.pLAYER_TYPE_TWO
+
+instance (a ~ (PlayerType.PlayerType)) => JavaFieldOf.JFieldOf "pLAYER_TYPE_THREE" PlayerTypesFactory a where
+    jfieldOf object = object.pLAYER_TYPE_THREE
 
 sINGLETON :: PlayerTypesFactory
 {-# NOINLINE sINGLETON #-}
@@ -93,6 +107,6 @@ init_ this = do
 
 getInstance :: IO (PlayerTypesFactory)
 getInstance = do
-        pure (PlayerTypesFactory.sINGLETON)
+        jpure (PlayerTypesFactory.sINGLETON)
 
 

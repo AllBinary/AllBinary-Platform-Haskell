@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module OrderHelper (module OrderHelper, module TagHelper) where
 
-import TagHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setPaymentGateway, setPaymentGateway_super, setPaymentGateway_impl, process, process_super, process_impl, logUtil, weblisketSession, storeFrontInterface, propertiesHashMap, pageContext, request)
+import TagHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setPaymentGateway, setPaymentGateway_super, setPaymentGateway_impl, process, process_super, process_impl, logUtil, weblisketSession, storeFrontInterface, propertiesHashMap, pageContext, request)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -53,7 +56,11 @@ import qualified WeblisketSession -- org.allbinary.logic.communication.http.requ
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TagHelper
+
+default (Int, Int64, Double)
 
 data OrderHelper = OrderHelper
     { header_ :: JavaHeader
@@ -78,6 +85,28 @@ instance Eq OrderHelper where
 instance JavaObjectClass OrderHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.OrderHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TagHelper.TagHelper) a => JavaFieldOf.JFieldOf n OrderHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OrderHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" OrderHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" OrderHelper a where
+    jfieldOf object = object.storeFrontInterface
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "propertiesHashMap" OrderHelper a where
+    jfieldOf object = object.propertiesHashMap
+
+instance (a ~ (PageContext.PageContext)) => JavaFieldOf.JFieldOf "pageContext" OrderHelper a where
+    jfieldOf object = object.pageContext
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" OrderHelper a where
+    jfieldOf object = object.request
 
 newRecord_ :: IO OrderHelper
 newRecord_ = do
@@ -98,11 +127,6 @@ newRecord_ = do
 initFields_ :: OrderHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.weblisketSession (javaNull)
-    jset this.storeFrontInterface (javaNull)
-    jset this.propertiesHashMap (javaNull)
-    jset this.pageContext (javaNull)
-    jset this.request (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO OrderHelper
@@ -118,7 +142,7 @@ init_2 this propertiesHashMap pageContext = do
         jset (this).propertiesHashMap (propertiesHashMap)
         jset (this).pageContext (pageContext)
         jset (this).request ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
-        let storeName = (javaCast (jio (HashMap.get propertiesHashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String)
+        storeName <- jpure ((javaCast (jio (HashMap.get propertiesHashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
         when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) storeName))) $ do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance storeName))
             jset (this).storeFrontInterface (assignedValue)
@@ -135,11 +159,12 @@ setPaymentGateway_super object_ = (setPaymentGateway_impl (javaCast object_ :: O
 
 setPaymentGateway_impl :: OrderHelper -> IO (Bool)
 setPaymentGateway_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Failed to set PaymentGateway for Order: ")
-                handle (\(ex :: JavaException) -> do
+                Control.Exception.handle (\(ex :: JavaException) -> do
                     Control.Monad.void (StringMaker.append stringBuffer " Exception Getting")
                     ) $ do
                     orderInterface <- (WeblisketSession.getOrder ((jget (this).weblisketSession)))
@@ -148,32 +173,32 @@ setPaymentGateway_impl this = do
                         Control.Monad.void (StringMaker.append stringBuffer " to: ")
                         Control.Monad.void (StringMaker.append stringBuffer (jio (OrderInterface.getPaymentMethod orderInterface)))
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "setPaymentGateway()" e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            paymentGatewayBoolean <- newIORef (False)
+            paymentGatewayBoolean <- newIORef =<< jpure (False)
             orderInterface <- (WeblisketSession.getOrder ((jget (this).weblisketSession)))
-            let requestPaymentGateway = (javaCast (jio (HttpServletRequest.getParameter ((jget (this).request)) (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String)
+            requestPaymentGateway <- jpure ((javaCast (jio (HttpServletRequest.getParameter ((jget (this).request)) (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))) :: String))
             when (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) requestPaymentGateway))) $ do
                 Control.Monad.void (WeblisketSession.setPaymentMethod ((jget (this).weblisketSession)) requestPaymentGateway)
                 Control.Monad.void (OrderInterface.setPaymentMethod orderInterface requestPaymentGateway)
                 jset paymentGatewayBoolean (True)
-            let paymentGatewayEntityInterface = (javaCast (jio (PaymentGatewayEntityFactory.getInstance)) :: PaymentGatewayEntity.PaymentGatewayEntity)
+            paymentGatewayEntityInterface <- jpure ((javaCast (jio (PaymentGatewayEntityFactory.getInstance)) :: PaymentGatewayEntity.PaymentGatewayEntity))
             paymentTypeVector <- (PaymentGatewayEntity.findPaymentTypeVectorByStore paymentGatewayEntityInterface (jio (WeblisketSession.getStoreName ((jget (this).weblisketSession)))))
             when ((jio (BasicArrayList.size paymentTypeVector)) == 1) $ do
-                let paymentType = (javaCast (jio (BasicArrayList.get paymentTypeVector 0)) :: BasicPaymentType.BasicPaymentType)
-                let paymentGatewayInterface = (javaCast (jio (PaymentGatewayEntity.getPaymentGatewayInterface paymentGatewayEntityInterface (jio (WeblisketSession.getStoreName ((jget (this).weblisketSession)))) paymentType)) :: PaymentGatewayInterface.PaymentGatewayInterface)
+                paymentType <- jpure ((javaCast (jio (BasicArrayList.get paymentTypeVector 0)) :: BasicPaymentType.BasicPaymentType))
+                paymentGatewayInterface <- jpure ((javaCast (jio (PaymentGatewayEntity.getPaymentGatewayInterface paymentGatewayEntityInterface (jio (WeblisketSession.getStoreName ((jget (this).weblisketSession)))) paymentType)) :: PaymentGatewayInterface.PaymentGatewayInterface))
                 paymentGateway <- (PaymentGatewayInterface.getName paymentGatewayInterface)
                 Control.Monad.void (WeblisketSession.setPaymentMethod ((jget (this).weblisketSession)) paymentGateway)
                 Control.Monad.void (OrderInterface.setPaymentMethod orderInterface paymentGateway)
                 jset paymentGatewayBoolean (True)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Successfully set PaymentGateway Order: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (OrderInterface.getId orderInterface)))
                 Control.Monad.void (StringMaker.append stringBuffer " to: ")
                 Control.Monad.void (StringMaker.append stringBuffer (jio (OrderInterface.getPaymentMethod orderInterface)))
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "setPaymentGateway()")
-            pure ((jget paymentGatewayBoolean))
+            javaReturn ((jget paymentGatewayBoolean))
 
 
 process :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -184,23 +209,24 @@ process_super object_ = (process_impl (javaCast object_ :: OrderHelper))
 
 process_impl :: OrderHelper -> IO (String)
 process_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Failed to Process Order: ")
-            handle (\(ex :: JavaException) -> do
+            Control.Exception.handle (\(ex :: JavaException) -> do
                 Control.Monad.void (StringMaker.append stringBuffer " Exception Getting Id")
                 ) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (OrderInterface.getId ((jio (WeblisketSession.getOrder ((jget (this).weblisketSession))))))))
             error <- (StringMaker.toString stringBuffer)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).pROCESS) e)
-            pure (error)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).pROCESS) e)
+            javaReturn (error)
             ) $ do
             order <- (WeblisketSession.getOrder ((jget (this).weblisketSession)))
             Control.Monad.void (OrderInterface.setStoreName order (jio (StoreFrontInterface.getName ((jget (this).storeFrontInterface)))))
             result <- (OrderProcessorUtil.process ((jio (OrderProcessorUtil.getInstance))) (jio (WeblisketSession.getUserName ((jget (this).weblisketSession)))) (javaCast order :: Order.Order))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Successfully Processed Order: " ++ result) this "processOrder()")
-            pure (result)
+            javaReturn (result)
 
 

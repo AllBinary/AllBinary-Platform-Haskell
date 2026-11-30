@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.configuration
 module ApplicationConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ApplicationConfiguration = ApplicationConfiguration
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,22 @@ instance Eq ApplicationConfiguration where
 instance JavaObjectClass ApplicationConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.configuration.ApplicationConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ApplicationConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "fullscreen" ApplicationConfiguration a where
+    jfieldOf object = object.fullscreen
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "showTitleBar" ApplicationConfiguration a where
+    jfieldOf object = object.showTitleBar
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "progressBarView" ApplicationConfiguration a where
+    jfieldOf object = object.progressBarView
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE" ApplicationConfiguration a where
+    jfieldOf object = object.fILE
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -100,7 +120,7 @@ getInstance = do
         when ((jget ApplicationConfiguration.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset ApplicationConfiguration.instance_ (assignedValue)
-        pure ((javaCast (jget ApplicationConfiguration.instance_) :: ApplicationConfiguration))
+        jpure ((javaCast (jget ApplicationConfiguration.instance_) :: ApplicationConfiguration))
 
 new_ :: IO ApplicationConfiguration
 new_ = do
@@ -111,11 +131,11 @@ new_ = do
 init_ :: ApplicationConfiguration -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
-            if (jio (FileFactory.isFile ((jio (FileFactory.getInstance))) (jget (this).fILE))) then do
+            if (jio (FileFactory.isFile ((jio (FileFactory.getInstance_j0))) (jget (this).fILE))) then do
                 Control.Monad.void (ApplicationConfiguration.read this)
             else do
                 Control.Monad.void (ApplicationConfiguration.write this)
@@ -168,10 +188,10 @@ write_super object_ = (write_impl (javaCast object_ :: ApplicationConfiguration)
 
 write_impl :: ApplicationConfiguration -> IO (())
 write_impl this = do
-        closeable <- newIORef ((javaCast NullCloseable.nULL_CLOSEABLE :: Closeable.Closeable))
-        flip finally (do
+        closeable <- newIORef =<< jpure ((javaCast NullCloseable.nULL_CLOSEABLE :: Closeable.Closeable))
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (jget closeable))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Write Configuration: " ++ (jio (ApplicationConfiguration.toString this))) this "write")
@@ -237,7 +257,7 @@ isFullscreen_super object_ = (isFullscreen_impl (javaCast object_ :: Application
 
 isFullscreen_impl :: ApplicationConfiguration -> IO (Bool)
 isFullscreen_impl this = do
-        pure ((jget (this).fullscreen))
+        jpure ((jget (this).fullscreen))
 
 
 setShowTitleBar :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -260,7 +280,7 @@ isShowTitleBar_super object_ = (isShowTitleBar_impl (javaCast object_ :: Applica
 
 isShowTitleBar_impl :: ApplicationConfiguration -> IO (Bool)
 isShowTitleBar_impl this = do
-        pure ((jget (this).showTitleBar))
+        jpure ((jget (this).showTitleBar))
 
 
 setProgressBarView :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -283,7 +303,7 @@ isProgressBarView_super object_ = (isProgressBarView_impl (javaCast object_ :: A
 
 isProgressBarView_impl :: ApplicationConfiguration -> IO (Bool)
 isProgressBarView_impl this = do
-        pure ((jget (this).progressBarView))
+        jpure ((jget (this).progressBarView))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

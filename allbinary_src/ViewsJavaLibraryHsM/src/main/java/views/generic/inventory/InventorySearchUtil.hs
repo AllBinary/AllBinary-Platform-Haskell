@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventorySearchUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,12 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InventoryColumnUtil -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
+import qualified AbContext -- same package or java.lang
+import qualified BasicTransformer -- same package or java.lang
+import qualified AbTransformer -- same package or java.lang
+import qualified TransformInfoHttp -- same package or java.lang
+import qualified TransformInfo -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StoreFrontInterface -- org.allbinary.business.context.modules.storefront.StoreFrontInterface
@@ -63,6 +71,10 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InventorySearchUtil = InventorySearchUtil
     { header_ :: JavaHeader
@@ -84,6 +96,19 @@ instance Eq InventorySearchUtil where
 instance JavaObjectClass InventorySearchUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.inventory.InventorySearchUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventorySearchUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InventorySearchUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonPhoneStrings.CommonPhoneStrings)) => JavaFieldOf.JFieldOf "commonPhoneStrings" InventorySearchUtil a where
+    jfieldOf object = object.commonPhoneStrings
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" InventorySearchUtil a where
+    jfieldOf object = object.basicItemData
 
 instance_ :: InventorySearchUtil
 {-# NOINLINE instance_ #-}
@@ -130,7 +155,7 @@ init_ this = do
 
 getInstance :: IO (InventorySearchUtil)
 getInstance = do
-        pure (InventorySearchUtil.instance_)
+        jpure (InventorySearchUtil.instance_)
 
 
 -- throws Exception
@@ -146,17 +171,17 @@ getBasicItemIdColumn_impl this searchRequest = do
         storeFrontInterface <- (SearchRequest.getStoreFront searchRequest)
         inventorySearchUtil <- (InventoryColumnUtil.getInstance)
         column <- (InventoryColumnUtil.getColumnWhereLike inventorySearchUtil inventoryEntityInterface (jio (StoreFrontInterface.getCategoryPath storeFrontInterface)) (jget ((jget this.basicItemData)).iD))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Items Found: " ++ javaToString (jio (BasicArrayList.size column))) this "search")
         subStoreVector <- (StoreFrontInterface.getSubStores storeFrontInterface)
         size <- (BasicArrayList.size subStoreVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let subStore = (javaCast (jio (BasicArrayList.get subStoreVector index)) :: String)
+            subStore <- jpure ((javaCast (jio (BasicArrayList.get subStoreVector index)) :: String))
             substoreIdColumn <- (InventoryColumnUtil.getColumnWhereLike inventorySearchUtil inventoryEntityInterface subStore (jget ((jget this.basicItemData)).iD))
             Control.Monad.void (BasicArrayList.addAllList column substoreIdColumn)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Items Found Including SubStores: " ++ javaToString (jio (BasicArrayList.size column))) this "search")
-        pure (column)
+        jpure (column)
 
 
 -- throws Exception
@@ -168,12 +193,12 @@ getNoResults_super object_ a1 a2 = (getNoResults_impl (javaCast object_ :: Inven
 
 getNoResults_impl :: InventorySearchUtil -> TransformDocumentInterface.TransformDocumentInterface -> Node.Node -> IO (String)
 getNoResults_impl this viewDocumentInterface inventoryNode = do
-        Control.Monad.void (Node.appendChild inventoryNode (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc viewDocumentInterface)) (SearchData.tOTAL_NUMBER_PAGES) (jget ((jget (this).commonPhoneStrings)).zERO))))
-        Control.Monad.void (Node.appendChild inventoryNode (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc viewDocumentInterface)) (SearchData.tOTAL_NUMBER_ITEMS) (jget ((jget (this).commonPhoneStrings)).zERO))))
+        Control.Monad.void (Node.appendChild inventoryNode (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc viewDocumentInterface)) (SearchData.tOTAL_NUMBER_PAGES) (jget ((jget (this).commonPhoneStrings)).zERO))))
+        Control.Monad.void (Node.appendChild inventoryNode (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc viewDocumentInterface)) (SearchData.tOTAL_NUMBER_ITEMS) (jget ((jget (this).commonPhoneStrings)).zERO))))
         success <- (XmlDocumentHelper.toString (jio (TransformDocumentInterface.getDoc viewDocumentInterface)))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("No Results Xml: " ++ success) this "search")
-        pure (success)
+        jpure (success)
 
 
 search :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> SearchRequest.SearchRequest -> BasicArrayList.BasicArrayList -> IO (JavaArray (String))
@@ -185,42 +210,42 @@ search_super object_ a1 a2 a3 = (search_impl (javaCast object_ :: InventorySearc
 search_impl :: InventorySearchUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> SearchRequest.SearchRequest -> BasicArrayList.BasicArrayList -> IO (JavaArray (String))
 search_impl this abeClientInformation searchRequest column = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).fAILURE) this "search" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: JavaArray (String)))
             ) $ do
             inventoryEntityInterface <- (InventoryEntityFactory.getInventoryEntityInstance ((jio (InventoryEntityFactory.getInstance))))
             searchParams <- (SearchRequest.getParams searchRequest)
-            let startPage = (jio (SearchParams.getStartPageInt searchParams))
-            endPage <- newIORef ((jio (SearchParams.getEndPageInt searchParams)) :: Int)
-            pageLength <- newIORef ((jio (SearchParams.getLengthInt searchParams)) :: Int)
-            savedPagesInRange <- newIORef (0 :: Int)
-            columnValueHashMap <- (SearchParams.get searchParams)
+            startPage <- jpure ((jio (SearchParams.getStartPageInt searchParams)))
+            endPage <- newIORef =<< jpure ((jio (SearchParams.getEndPageInt searchParams)) :: Int)
+            pageLength <- newIORef =<< jpure ((jio (SearchParams.getLengthInt searchParams)) :: Int)
+            savedPagesInRange <- newIORef =<< jpure (0 :: Int)
+            columnValueHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (SearchParams.get searchParams))
             keyword <- newIORef =<< (Replace.all ((jio (Replace.new_2 "-" (jget ((jio (CommonSeps.getInstance))).sPACE)))) (javaCast (jio (HashMap.get columnValueHashMap (jget ((jget this.basicItemData)).kEYWORDS))) :: String))
             when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget keyword))) $ do
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: JavaArray (String)))
             stringBuffer <- (StringMaker.new_)
             if (startPage >= 0) then do
                 when ((jget pageLength) == 0) $ do
                     jset pageLength (SearchData.dEFAULT_PAGE_LENGTH)
-                let mAXPAGES = 100
-                let productListingPages = (jnewArray (mAXPAGES) javaNull)
-                let documents = (jnewArray (mAXPAGES) javaNull)
-                let inventoryNodes = (jnewArray (mAXPAGES) javaNull)
+                mAXPAGES <- jpure (100)
+                productListingPages <- jpure ((jnewArray (mAXPAGES) javaNull))
+                documents <- jpure ((jnewArray (mAXPAGES) javaNull))
+                inventoryNodes <- jpure ((jnewArray (mAXPAGES) javaNull))
                 jset keyword ((Prelude.map Data.Char.toUpper (jget keyword)))
-                lastPage <- newIORef ((Prelude.negate 1) :: Int)
-                numberOfResultsOnCurrentPage <- newIORef (0 :: Int)
-                numberOfResults <- newIORef (0 :: Int)
-                viewDocumentInterface <- newIORef =<< (TransformStoreDocumentFactory.getInstance_1 searchRequest)
+                lastPage <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
+                numberOfResultsOnCurrentPage <- newIORef =<< jpure (0 :: Int)
+                numberOfResults <- newIORef =<< jpure (0 :: Int)
+                viewDocumentInterface <- newIORef =<< (TransformStoreDocumentFactory.getInstance_j1 searchRequest)
                 inventoryNode <- newIORef =<< (Document.createElement ((jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface))))) (InventoryData.iNVENTORY))
                 Control.Monad.void (Node.appendChild ((jio (TransformDocumentInterface.getBaseNode ((jget viewDocumentInterface))))) (jget inventoryNode))
-                Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.pAGE) (javaToString (Prelude.fromIntegral (startPage) :: Int)))))
+                Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.pAGE) (javaToString (Prelude.fromIntegral (startPage) :: Int)))))
                 when ((jio (SearchRequest.getFileBaseName searchRequest)) /= javaNull) $ do
                     Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (SearchRequest.getFileBaseNameNode searchRequest (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))))))
-                currentPage <- newIORef ((Prelude.negate 1) :: Int)
+                currentPage <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
                 size <- (BasicArrayList.size column)
-                forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+                Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                     product <- (jnewString (javaCast (jio (BasicArrayList.get column index)) :: String))
                     itemInterface <- (InventoryEntity.getItem inventoryEntityInterface product)
                     keywords <- newIORef =<< (ItemInterface.getKeywords itemInterface)
@@ -228,23 +253,23 @@ search_impl this abeClientInformation searchRequest column = do
                     when ((jstringIndexOf (jget keywords) (jget keyword) 0) /= (Prelude.negate 1)) $ do
                         when ((((jget currentPage) + 1) >= startPage) && (((jget currentPage) + 1) <= (jget endPage))) $ do
                             itemNode <- (BasicItemView.toXmlNode ((jio (BasicItemView.new_2 itemInterface (javaCast (jio (BasicArrayListD.new_)))))) (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))))
-                            Control.Monad.void (Node.appendChild itemNode (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (BasketData.iTEMTOTALINBASKET) (jget ((jget (this).commonPhoneStrings)).oNE))))
+                            Control.Monad.void (Node.appendChild itemNode (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (BasketData.iTEMTOTALINBASKET) (jget ((jget (this).commonPhoneStrings)).oNE))))
                             Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (Node.cloneNode itemNode True)))
                         jset currentPage (((((((jget numberOfResults) + 1)) `quot` (jget pageLength))) - 1))
                         jset numberOfResultsOnCurrentPage ((jget numberOfResultsOnCurrentPage) + 1)
                         when ((jget lastPage) < (jget currentPage)) $ do
                             when (((jget currentPage) >= startPage) && ((jget currentPage) <= (jget endPage))) $ do
-                                Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.tOTAL_NUMBER_ITEMS_ON_THIS_PAGE) (javaToString (Prelude.fromIntegral ((jget numberOfResultsOnCurrentPage)) :: Int)))))
+                                Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.tOTAL_NUMBER_ITEMS_ON_THIS_PAGE) (javaToString (Prelude.fromIntegral ((jget numberOfResultsOnCurrentPage)) :: Int)))))
                                 assignedValue <- (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))
                                 jsetIndex documents ((jget currentPage)) (assignedValue)
                                 jsetIndex inventoryNodes ((jget currentPage)) ((jget inventoryNode))
                                 jset savedPagesInRange ((jget savedPagesInRange) + 1)
-                                assignedValue <- (TransformStoreDocumentFactory.getInstance_1 searchRequest)
+                                assignedValue <- (TransformStoreDocumentFactory.getInstance_j1 searchRequest)
                                 jset viewDocumentInterface (assignedValue)
                                 assignedValue <- (Document.createElement ((jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface))))) (InventoryData.iNVENTORY))
                                 jset inventoryNode (assignedValue)
                                 Control.Monad.void (Node.appendChild ((jio (TransformDocumentInterface.getBaseNode ((jget viewDocumentInterface))))) (jget inventoryNode))
-                                Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.pAGE) (javaToString (Prelude.fromIntegral (((jget currentPage) + 1)) :: Int)))))
+                                Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.pAGE) (javaToString (Prelude.fromIntegral (((jget currentPage) + 1)) :: Int)))))
                                 when ((jio (SearchRequest.getFileBaseName searchRequest)) /= javaNull) $ do
                                     Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (SearchRequest.getFileBaseNameNode searchRequest (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))))))
                             jset lastPage ((jget currentPage))
@@ -253,7 +278,7 @@ search_impl this abeClientInformation searchRequest column = do
                         when ((jget lastPage) >= (mAXPAGES - 1)) $ do
                             throwIO JavaBreak
                 when (((jget numberOfResultsOnCurrentPage) > 0) && (((((jget currentPage) + 1) >= startPage) && (((jget currentPage) + 1) <= (jget endPage))))) $ do
-                    Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.tOTAL_NUMBER_ITEMS_ON_THIS_PAGE) (javaToString (Prelude.fromIntegral (((jget numberOfResultsOnCurrentPage) - 1)) :: Int)))))
+                    Control.Monad.void (Node.appendChild ((jget inventoryNode)) (jio (ModDomHelper.createNameValueNodes_j3 (jio (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))) (SearchData.tOTAL_NUMBER_ITEMS_ON_THIS_PAGE) (javaToString (Prelude.fromIntegral (((jget numberOfResultsOnCurrentPage) - 1)) :: Int)))))
                     assignedValue <- (TransformDocumentInterface.getDoc ((jget viewDocumentInterface)))
                     jsetIndex documents (((jget lastPage) + 1)) (assignedValue)
                     jsetIndex inventoryNodes (((jget lastPage) + 1)) ((jget inventoryNode))
@@ -264,18 +289,18 @@ search_impl this abeClientInformation searchRequest column = do
                     jset endPage ((mAXPAGES - 1))
                 forM_ [startPage .. (jget endPage)] $ \index -> javaIteration (pure ()) $ do
                     when (index <= (jget lastPage)) $ do
-                        let tempDocument = (jindex documents (index))
-                        Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes_3 tempDocument (SearchData.tOTAL_NUMBER_PAGES) (javaToString (Prelude.fromIntegral (((jget lastPage) + 1)) :: Int)))))
-                        Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes_3 tempDocument (SearchData.tOTAL_NUMBER_ITEMS) (javaToString (Prelude.fromIntegral ((jget numberOfResults)) :: Int)))))
+                        tempDocument <- jpure ((jindex documents (index)))
+                        Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes_j3 tempDocument (SearchData.tOTAL_NUMBER_PAGES) (javaToString (Prelude.fromIntegral (((jget lastPage) + 1)) :: Int)))))
+                        Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes_j3 tempDocument (SearchData.tOTAL_NUMBER_ITEMS) (javaToString (Prelude.fromIntegral ((jget numberOfResults)) :: Int)))))
                         forM_ [0 .. (jget lastPage)] $ \pageIndex -> javaIteration (pure ()) $ do
                             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                             Control.Monad.void (StringMaker.append stringBuffer (jio (SearchRequest.getFileBaseName searchRequest)))
                             if ((jio (StringMaker.length stringBuffer)) > 0) then do
                                 when (pageIndex /= 0) $ do
                                     Control.Monad.void (StringMaker.append stringBuffer (javaToString pageIndex))
-                                Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes tempDocument (SearchData.pAGE_INFO) (javaToString pageIndex) (jio (StringMaker.toString stringBuffer)))))
+                                Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes_j4 tempDocument (SearchData.pAGE_INFO) (javaToString pageIndex) (jio (StringMaker.toString stringBuffer)))))
                             else do
-                                Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes tempDocument (SearchData.pAGE_INFO) (javaToString pageIndex) (SearchData.sEARCH))))
+                                Control.Monad.void (Node.appendChild ((jindex inventoryNodes (index))) (jio (ModDomHelper.createNameValueNodes_j4 tempDocument (SearchData.pAGE_INFO) (javaToString pageIndex) (SearchData.sEARCH))))
                         success <- (XmlDocumentHelper.toString tempDocument)
                         assignedValue <- (StoreTransformer.translate ((jio (StoreTransformer.new_2 abeClientInformation (javaCast (jio (TransformInfoHttpSearch.new_1 searchRequest)) :: TransformInfoInterface.TransformInfoInterface)))) success)
                         jsetIndex productListingPages (index) (assignedValue)
@@ -285,6 +310,6 @@ search_impl this abeClientInformation searchRequest column = do
                     jsetIndex productListingPages (0) (assignedValue)
                 javaReturn (productListingPages)
             else do
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: JavaArray (String)))
 
 

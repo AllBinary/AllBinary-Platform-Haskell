@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TimeLastModifiedView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified ModDomHelper -- org.allbinary.data.tree.dom.ModDomHelper
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data TimeLastModifiedView = TimeLastModifiedView
     { header_ :: JavaHeader
@@ -57,6 +61,10 @@ instance Eq TimeLastModifiedView where
 instance JavaObjectClass TimeLastModifiedView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.time.modified.TimeLastModifiedView"
+
+instance (a ~ (TimeLastModified.TimeLastModified)) => JavaFieldOf.JFieldOf "timeLastModified" TimeLastModifiedView a where
+    jfieldOf object = object.timeLastModified
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,7 +86,6 @@ newRecord_ = do
 
 initFields_ :: TimeLastModifiedView -> IO ()
 initFields_ this = do
-    jset this.timeLastModified (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -116,7 +123,7 @@ new_1_overload2 node = do
 init_1_overload2 :: TimeLastModifiedView -> Node.Node -> IO ()
 init_1_overload2 this node = do
         initFields_ this
-        Control.Monad.void (TimeLastModifiedView.setTimeLastModified this (jio (TimeLastModified.new_1 (jio (DomNodeHelper.getTextNodeValue node)))))
+        Control.Monad.void (TimeLastModifiedView.setTimeLastModified this (jio (TimeLastModified.new_1 (jio (DomNodeHelper.getTextNodeValue_j1 node)))))
         pure ()
 
 
@@ -140,7 +147,7 @@ getTimeLastModified_super object_ = (getTimeLastModified_impl (javaCast object_ 
 
 getTimeLastModified_impl :: TimeLastModifiedView -> IO (TimeLastModified.TimeLastModified)
 getTimeLastModified_impl this = do
-        pure ((jget (this).timeLastModified))
+        jpure ((jget (this).timeLastModified))
 
 
 setTimeLastModified :: (JavaObjectClass this_) => this_ -> TimeLastModified.TimeLastModified -> IO (())

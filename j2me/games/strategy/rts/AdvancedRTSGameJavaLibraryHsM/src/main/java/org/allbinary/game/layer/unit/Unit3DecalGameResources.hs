@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.unit
 module Unit3DecalGameResources (module Unit3DecalGameResources, module BasicGameResources) where
 
-import BasicGameResources hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, append, append_super, append_impl, getString, getString_super, getString_impl, instance_)
+import BasicGameResources hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, append, append_super, append_impl, getString, getString_super, getString_impl, instance_)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AndroidUtil -- org.allbinary.AndroidUtil
 import qualified GraphicsFeatureFactory -- org.allbinary.game.configuration.feature.GraphicsFeatureFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data Unit3DecalGameResources = Unit3DecalGameResources
     { header_ :: JavaHeader
     , base :: BasicGameResources.BasicGameResources
@@ -56,6 +60,10 @@ instance Eq Unit3DecalGameResources where
 instance JavaObjectClass Unit3DecalGameResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.unit.Unit3DecalGameResources"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicGameResources.BasicGameResources) a => JavaFieldOf.JFieldOf n Unit3DecalGameResources a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -80,7 +88,7 @@ getInstance = do
         when ((jget Unit3DecalGameResources.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset Unit3DecalGameResources.instance_ (assignedValue)
-        pure ((javaCast (javaCast (jget Unit3DecalGameResources.instance_) :: Unit3DecalGameResources) :: BasicGameResources.BasicGameResources))
+        jpure ((javaCast (javaCast (jget Unit3DecalGameResources.instance_) :: Unit3DecalGameResources) :: BasicGameResources.BasicGameResources))
 
 new_ :: IO Unit3DecalGameResources
 new_ = do
@@ -92,13 +100,13 @@ init_ :: Unit3DecalGameResources -> IO ()
 init_ this = do
         BasicGameResources.init_ this.base
         initFields_ this
-        let rOOT = "/unit_decal"
-        let sMALL = "_40_by_40.png"
-        let mEDIUM = sMALL
-        let sIZE_FOUR = sMALL
-        let sIZE_FIVE = sMALL
-        let sIZE_SIX = sMALL
-        let sIZE = (jarrayFromList [sMALL, mEDIUM, sIZE_FOUR, sIZE_FIVE, sIZE_SIX])
+        rOOT <- jpure ("/unit_decal")
+        sMALL <- jpure ("_40_by_40.png")
+        mEDIUM <- jpure (sMALL)
+        sIZE_FOUR <- jpure (sMALL)
+        sIZE_FIVE <- jpure (sMALL)
+        sIZE_SIX <- jpure (sMALL)
+        sIZE <- jpure ((jarrayFromList [sMALL, mEDIUM, sIZE_FOUR, sIZE_FIVE, sIZE_SIX]))
         Control.Monad.void (BasicGameResources.init_super this.base rOOT sIZE)
         pure ()
 

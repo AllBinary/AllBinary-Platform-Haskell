@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module Layer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data Layer = Layer
     { header_ :: JavaHeader
@@ -61,6 +65,28 @@ instance Eq Layer where
 instance JavaObjectClass Layer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.Layer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Layer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "x" Layer a where
+    jfieldOf object = object.x
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "y" Layer a where
+    jfieldOf object = object.y
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "z" Layer a where
+    jfieldOf object = object.z
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "width" Layer a where
+    jfieldOf object = object.width
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" Layer a where
+    jfieldOf object = object.height
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "visible" Layer a where
+    jfieldOf object = object.visible
 
 {-# NOINLINE iD #-}
 iD = unsafePerformIO ((SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 0))
@@ -103,11 +129,7 @@ newRecord_ = do
 initFields_ :: Layer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.x (0)
-    jset this.y (0)
     jset this.z (3)
-    jset this.width (0)
-    jset this.height (0)
     jset this.visible (True)
     pure ()
 
@@ -174,7 +196,7 @@ getXP_super object_ = (getXP_impl (javaCast object_ :: Layer))
 
 getXP_impl :: Layer -> IO (Int)
 getXP_impl this = do
-        pure ((jget (this).x))
+        jpure ((jget (this).x))
 
 
 getYP :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -185,7 +207,7 @@ getYP_super object_ = (getYP_impl (javaCast object_ :: Layer))
 
 getYP_impl :: Layer -> IO (Int)
 getYP_impl this = do
-        pure ((jget (this).y))
+        jpure ((jget (this).y))
 
 
 getZP :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -196,7 +218,7 @@ getZP_super object_ = (getZP_impl (javaCast object_ :: Layer))
 
 getZP_impl :: Layer -> IO (Int)
 getZP_impl this = do
-        pure ((jget (this).z))
+        jpure ((jget (this).z))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -207,7 +229,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: Layer))
 
 getWidth_impl :: Layer -> IO (Int)
 getWidth_impl this = do
-        pure ((jget (this).width))
+        jpure ((jget (this).width))
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -218,7 +240,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: Layer))
 
 getHeight_impl :: Layer -> IO (Int)
 getHeight_impl this = do
-        pure ((jget (this).height))
+        jpure ((jget (this).height))
 
 
 getDepth :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -229,7 +251,7 @@ getDepth_super object_ = (getDepth_impl (javaCast object_ :: Layer))
 
 getDepth_impl :: Layer -> IO (Int64)
 getDepth_impl this = do
-        pure (0)
+        jpure (0)
 
 
 setVisible :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -252,7 +274,7 @@ isVisible_super object_ = (isVisible_impl (javaCast object_ :: Layer))
 
 isVisible_impl :: Layer -> IO (Bool)
 isVisible_impl this = do
-        pure ((jget (this).visible))
+        jpure ((jget (this).visible))
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())

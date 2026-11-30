@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ShippingMethods where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,7 +41,11 @@ import qualified ShippingInterface -- org.allbinary.business.user.commerce.shipp
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ShippingMethodsInterface
+
+default (Int, Int64, Double)
 
 -- implements ShippingMethodsInterface
 data ShippingMethods = ShippingMethods
@@ -62,6 +68,19 @@ instance Eq ShippingMethods where
 instance JavaObjectClass ShippingMethods where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.shipping.ShippingMethods"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ShippingMethods a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ShippingMethods a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "shippingVector" ShippingMethods a where
+    jfieldOf object = object.shippingVector
+
+instance (a ~ (ShippingInterface.ShippingInterface)) => JavaFieldOf.JFieldOf "defaultShippingMethodInterface" ShippingMethods a where
+    jfieldOf object = object.defaultShippingMethodInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,8 +107,6 @@ initFields_ :: ShippingMethods -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.shippingVector (javaNull)
-    jset this.defaultShippingMethodInterface (javaNull)
     pure ()
 
 new_2 :: AbeClientInformationInterface.AbeClientInformationInterface -> StoreFrontInterface.StoreFrontInterface -> IO ShippingMethods
@@ -116,7 +133,7 @@ get_super object_ = (get_impl (javaCast object_ :: ShippingMethods))
 
 get_impl :: ShippingMethods -> IO (BasicArrayList.BasicArrayList)
 get_impl this = do
-        pure ((jget (this).shippingVector))
+        jpure ((jget (this).shippingVector))
 
 
 -- throws Exception
@@ -129,14 +146,14 @@ getShippingInterface_super object_ a1 = (getShippingInterface_impl (javaCast obj
 getShippingInterface_impl :: ShippingMethods -> String -> IO (ShippingInterface.ShippingInterface)
 getShippingInterface_impl this name = do
     javaCatchReturn $ do
-        shipping <- newIORef (javaNull)
+        shipping <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size ((jget (this).shippingVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset shipping ((javaCast (jio (BasicArrayList.get ((jget (this).shippingVector)) index)) :: ShippingInterface.ShippingInterface))
             when ((Prelude.fromEnum (Prelude.compare name (jio (ShippingInterface.getName ((jget shipping))))) - 1) == 0) $ do
                 javaReturn ((jget shipping))
-        let error = ("Error Finding Shipping: " ++ name)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sHIPPINGERROR))) $ do
+        error <- jpure (("Error Finding Shipping: " ++ name))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sHIPPINGERROR))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getShippingInterface(String name)")
         javaThrow ((JavaException "Exception" error))
 
@@ -150,6 +167,6 @@ getDefault_super object_ = (getDefault_impl (javaCast object_ :: ShippingMethods
 
 getDefault_impl :: ShippingMethods -> IO (ShippingInterface.ShippingInterface)
 getDefault_impl this = do
-        pure ((jget (this).defaultShippingMethodInterface))
+        jpure ((jget (this).defaultShippingMethodInterface))
 
 

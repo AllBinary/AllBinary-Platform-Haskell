@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map
 module BasicGeographicMap (module BasicGeographicMap, module SimpleGeographicMap) where
 
-import SimpleGeographicMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getCellPosition, getCellPosition_super, getCellPosition_impl, getCellPositionNoThrow, getCellPositionNoThrow_super, getCellPositionNoThrow_impl, isOfFourDirections, isOfFourDirections_super, isOfFourDirections_impl, getCellPositionAtXY, getCellPositionAtXY_super, getCellPositionAtXY_impl, getCellPositionAtXYNoThrow, getCellPositionAtXYNoThrow_super, getCellPositionAtXYNoThrow_impl, isOnMap, isOnMap_super, isOnMap_impl, getCellPositionAtNoThrow, getCellPositionAtNoThrow_super, getCellPositionAtNoThrow_impl, getCellPositionsAt, getCellPositionsAt_super, getCellPositionsAt_impl, getCellTypeAtXY, getCellTypeAtXY_super, getCellTypeAtXY_impl, getGeographicMapCellPositionFactory, getGeographicMapCellPositionFactory_super, getGeographicMapCellPositionFactory_impl, getGeographicMapCellPositionFactoryInterface, getGeographicMapCellPositionFactoryInterface_super, getGeographicMapCellPositionFactoryInterface_impl, getGeographicMapCellTypeFactory, getGeographicMapCellTypeFactory_super, getGeographicMapCellTypeFactory_impl, getId, getId_super, getId_impl, getName, getName_super, getName_impl, reset, reset_super, reset_impl, getAllBinaryTiledLayer, getAllBinaryTiledLayer_super, getAllBinaryTiledLayer_impl, getCellTypeFromMapCellTypeInt, getCellTypeFromMapCellTypeInt_super, getCellTypeFromMapCellTypeInt_impl, getCellTypeAt, getCellTypeAt_super, getCellTypeAt_impl, getForegroundBasicColor, getForegroundBasicColor_super, getForegroundBasicColor_impl, getBackgroundBasicColor, getBackgroundBasicColor_super, getBackgroundBasicColor_impl, nULL_BASIC_GEOGRAPHIC_MAP_ARRAY, mathUtil, geographicMapCellPositionFactory, geographicMapCellPositionFactoryInterface, geographicMapCellTypeFactory)
+import SimpleGeographicMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getCellPosition, getCellPosition_super, getCellPosition_impl, getCellPositionNoThrow, getCellPositionNoThrow_super, getCellPositionNoThrow_impl, isOfFourDirections, isOfFourDirections_super, isOfFourDirections_impl, getCellPositionAtXY, getCellPositionAtXY_super, getCellPositionAtXY_impl, getCellPositionAtXYNoThrow, getCellPositionAtXYNoThrow_super, getCellPositionAtXYNoThrow_impl, isOnMap, isOnMap_super, isOnMap_impl, getCellPositionAtNoThrow, getCellPositionAtNoThrow_super, getCellPositionAtNoThrow_impl, getCellPositionsAt, getCellPositionsAt_super, getCellPositionsAt_impl, getCellTypeAtXY, getCellTypeAtXY_super, getCellTypeAtXY_impl, getGeographicMapCellPositionFactory, getGeographicMapCellPositionFactory_super, getGeographicMapCellPositionFactory_impl, getGeographicMapCellPositionFactoryInterface, getGeographicMapCellPositionFactoryInterface_super, getGeographicMapCellPositionFactoryInterface_impl, getGeographicMapCellTypeFactory, getGeographicMapCellTypeFactory_super, getGeographicMapCellTypeFactory_impl, getId, getId_super, getId_impl, getName, getName_super, getName_impl, reset, reset_super, reset_impl, getAllBinaryTiledLayer, getAllBinaryTiledLayer_super, getAllBinaryTiledLayer_impl, getCellTypeFromMapCellTypeInt, getCellTypeFromMapCellTypeInt_super, getCellTypeFromMapCellTypeInt_impl, getCellTypeAt, getCellTypeAt_super, getCellTypeAt_impl, getForegroundBasicColor, getForegroundBasicColor_super, getForegroundBasicColor_impl, getBackgroundBasicColor, getBackgroundBasicColor_super, getBackgroundBasicColor_impl, nULL_BASIC_GEOGRAPHIC_MAP_ARRAY, mathUtil, geographicMapCellPositionFactory, geographicMapCellPositionFactoryInterface, geographicMapCellTypeFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified SimpleGeographicMap
 import qualified GeographicMapInterface
 
+default (Int, Int64, Double)
+
 -- implements GeographicMapInterface
 data BasicGeographicMap = BasicGeographicMap
     { header_ :: JavaHeader
@@ -69,6 +73,22 @@ instance Eq BasicGeographicMap where
 instance JavaObjectClass BasicGeographicMap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.BasicGeographicMap"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SimpleGeographicMap.SimpleGeographicMap) a => JavaFieldOf.JFieldOf n BasicGeographicMap a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" BasicGeographicMap a where
+    jfieldOf object = object.mathUtil
+
+instance (a ~ (BasicGeographicMapCellPositionFactory.BasicGeographicMapCellPositionFactory)) => JavaFieldOf.JFieldOf "geographicMapCellPositionFactory" BasicGeographicMap a where
+    jfieldOf object = object.geographicMapCellPositionFactory
+
+instance (a ~ (GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface)) => JavaFieldOf.JFieldOf "geographicMapCellPositionFactoryInterface" BasicGeographicMap a where
+    jfieldOf object = object.geographicMapCellPositionFactoryInterface
+
+instance (a ~ (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory)) => JavaFieldOf.JFieldOf "geographicMapCellTypeFactory" BasicGeographicMap a where
+    jfieldOf object = object.geographicMapCellTypeFactory
 
 nULL_BASIC_GEOGRAPHIC_MAP_ARRAY :: JavaArray (BasicGeographicMap)
 nULL_BASIC_GEOGRAPHIC_MAP_ARRAY = (jnewArray (0) javaNull)
@@ -109,9 +129,6 @@ newRecord_ = do
 initFields_ :: BasicGeographicMap -> IO ()
 initFields_ this = do
     jset this.mathUtil =<< (MathUtil.getInstance)
-    jset this.geographicMapCellPositionFactory (javaNull)
-    jset this.geographicMapCellPositionFactoryInterface (javaNull)
-    jset this.geographicMapCellTypeFactory (javaNull)
     pure ()
 
 new_9 :: Int -> String -> JavaArray (Int) -> AllBinaryTiledLayer.AllBinaryTiledLayer -> BasicColor.BasicColor -> BasicColor.BasicColor -> GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface -> GeographicMapCellPositionBaseFactory.GeographicMapCellPositionBaseFactory -> GeographicMapCellTypeFactory.GeographicMapCellTypeFactory -> IO BasicGeographicMap
@@ -202,8 +219,8 @@ isOfFourDirections_impl this oldGeographicMapCellPosition newGeographicMapCellPo
     javaCatchReturn $ do
         forM_ [0 .. 4 - 1] $ \index -> javaIteration (pure ()) $ do
             when (newGeographicMapCellPosition == (jio (BasicGeographicMap.getCellPositionNoThrow this index oldGeographicMapCellPosition))) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -234,7 +251,7 @@ getCellPositionAtXYNoThrow_impl this x y = do
         i_column <- (MathUtil.abs ((jget (this).mathUtil)) (x `quot` (jio (AllBinaryTiledLayer.getCellHeight allBinaryTiledLayer))))
         i_row <- (MathUtil.abs ((jget (this).mathUtil)) (y `quot` (jio (AllBinaryTiledLayer.getCellWidth allBinaryTiledLayer))))
         if (((jio (AllBinaryTiledLayer.getColumns allBinaryTiledLayer)) > i_column) && ((jio (AllBinaryTiledLayer.getRows allBinaryTiledLayer)) > i_row)) then do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 javaReturn (SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION)
                 ) $ do
                 javaReturn =<< (BasicGeographicMapCellPositionFactory.getAt ((jget (this).geographicMapCellPositionFactory)) i_column i_row)
@@ -256,9 +273,9 @@ isOnMap_impl this geographicMapCellPosition = do
         i_column <- (GeographicMapCellPosition.getColumn geographicMapCellPosition)
         i_row <- (GeographicMapCellPosition.getRow geographicMapCellPosition)
         if (((jio (AllBinaryTiledLayer.getColumns allBinaryTiledLayer)) > i_column) && ((jio (AllBinaryTiledLayer.getRows allBinaryTiledLayer)) > i_row)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -274,13 +291,13 @@ getCellPositionAtNoThrow_impl this x y x2 y2 geographicMapCellPositionList = do
         allBinaryTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer this)
         i_columnMin <- (MathUtil.abs ((jget (this).mathUtil)) (x `quot` (jio (AllBinaryTiledLayer.getCellHeight allBinaryTiledLayer))))
         i_rowMin <- (MathUtil.abs ((jget (this).mathUtil)) (y `quot` (jio (AllBinaryTiledLayer.getCellWidth allBinaryTiledLayer))))
-        let i_columnMax = ((jio (MathUtil.abs ((jget (this).mathUtil)) (x2 `quot` (jio (AllBinaryTiledLayer.getCellHeight allBinaryTiledLayer))))) + 1)
-        let i_rowMax = ((jio (MathUtil.abs ((jget (this).mathUtil)) (y2 `quot` (jio (AllBinaryTiledLayer.getCellWidth allBinaryTiledLayer))))) + 1)
+        i_columnMax <- jpure (((jio (MathUtil.abs ((jget (this).mathUtil)) (x2 `quot` (jio (AllBinaryTiledLayer.getCellHeight allBinaryTiledLayer))))) + 1))
+        i_rowMax <- jpure (((jio (MathUtil.abs ((jget (this).mathUtil)) (y2 `quot` (jio (AllBinaryTiledLayer.getCellWidth allBinaryTiledLayer))))) + 1))
         forM_ [i_columnMin .. i_columnMax - 1] $ \columnIndex -> javaIteration (pure ()) $ do
             forM_ [i_rowMin .. i_rowMax - 1] $ \rowIndex -> javaIteration (pure ()) $ do
                 when (((jio (AllBinaryTiledLayer.getColumns allBinaryTiledLayer)) > columnIndex) && ((jio (AllBinaryTiledLayer.getRows allBinaryTiledLayer)) > rowIndex)) $ do
                     Control.Monad.void (BasicArrayList.add geographicMapCellPositionList (jio (BasicGeographicMapCellPositionFactory.getAt ((jget (this).geographicMapCellPositionFactory)) columnIndex rowIndex)))
-        pure (geographicMapCellPositionList)
+        jpure (geographicMapCellPositionList)
 
 
 -- throws Exception
@@ -292,20 +309,20 @@ getCellPositionsAt_super object_ a1 a2 a3 = (getCellPositionsAt_impl (javaCast o
 
 getCellPositionsAt_impl :: BasicGeographicMap -> Layer.Layer -> JavaArray (JavaArray (GeographicMapCellPosition.GeographicMapCellPosition)) -> JavaArray (JavaArray (GeographicMapCellPosition.GeographicMapCellPosition)) -> IO (Bool)
 getCellPositionsAt_impl this layer currentCellPositionArray cellPositionArray = do
-        hasChanged <- newIORef (False :: Bool)
-        let size = (jlength cellPositionArray)
-        let size2 = (jlength (jindex cellPositionArray (0)))
-        let xPortion = ((jio (Layer.getXP layer)) `quot` ((size - 1)))
-        let yPortion = ((jio (Layer.getYP layer)) `quot` ((size - 1)))
+        hasChanged <- newIORef =<< jpure (False :: Bool)
+        size <- jpure ((jlength cellPositionArray))
+        size2 <- jpure ((jlength (jindex cellPositionArray (0))))
+        xPortion <- jpure (((jio (Layer.getXP layer)) `quot` ((size - 1))))
+        yPortion <- jpure (((jio (Layer.getYP layer)) `quot` ((size - 1))))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0 .. size2 - 1] $ \index2 -> javaIteration (pure ()) $ do
-                let x = (xPortion * index)
-                let y = (yPortion * index)
+                x <- jpure ((xPortion * index))
+                y <- jpure ((yPortion * index))
                 assignedValue <- (BasicGeographicMap.getCellPositionAtXY this x y)
                 jsetIndex ((jindex cellPositionArray (index))) (index2) (assignedValue)
                 when ((jindex ((jindex currentCellPositionArray (index))) (index2)) /= (jindex ((jindex cellPositionArray (index))) (index2))) $ do
                     jset hasChanged (True)
-        pure ((jget hasChanged))
+        jpure ((jget hasChanged))
 
 
 -- throws Exception
@@ -329,7 +346,7 @@ getGeographicMapCellPositionFactory_super object_ = (getGeographicMapCellPositio
 
 getGeographicMapCellPositionFactory_impl :: BasicGeographicMap -> IO (BasicGeographicMapCellPositionFactory.BasicGeographicMapCellPositionFactory)
 getGeographicMapCellPositionFactory_impl this = do
-        pure ((jget (this).geographicMapCellPositionFactory))
+        jpure ((jget (this).geographicMapCellPositionFactory))
 
 
 getGeographicMapCellPositionFactoryInterface :: (JavaObjectClass this_) => this_ -> IO (GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface)
@@ -340,7 +357,7 @@ getGeographicMapCellPositionFactoryInterface_super object_ = (getGeographicMapCe
 
 getGeographicMapCellPositionFactoryInterface_impl :: BasicGeographicMap -> IO (GeographicMapCellPositionFactoryInterface.GeographicMapCellPositionFactoryInterface)
 getGeographicMapCellPositionFactoryInterface_impl this = do
-        pure ((jget (this).geographicMapCellPositionFactoryInterface))
+        jpure ((jget (this).geographicMapCellPositionFactoryInterface))
 
 
 getGeographicMapCellTypeFactory :: (JavaObjectClass this_) => this_ -> IO (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory)
@@ -351,7 +368,7 @@ getGeographicMapCellTypeFactory_super object_ = (getGeographicMapCellTypeFactory
 
 getGeographicMapCellTypeFactory_impl :: BasicGeographicMap -> IO (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory)
 getGeographicMapCellTypeFactory_impl this = do
-        pure ((jget (this).geographicMapCellTypeFactory))
+        jpure ((jget (this).geographicMapCellTypeFactory))
 
 
 getId :: (JavaObjectClass this_) => this_ -> IO (Int)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ChangedPixelsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified BufferedImageInfoFactory -- org.allbinary.media.image.cache.Buf
 import qualified BufferedImagePoolSingleton -- org.allbinary.media.image.cache.BufferedImagePoolSingleton
 import qualified PixelDelta -- org.allbinary.media.image.comparison.pixel.PixelDelta
 
+default (Int, Int64, Double)
+
 data ChangedPixelsUtil = ChangedPixelsUtil
     { header_ :: JavaHeader
     }
@@ -60,6 +64,7 @@ instance Eq ChangedPixelsUtil where
 instance JavaObjectClass ChangedPixelsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.ChangedPixelsUtil"
 
 sTART_X :: Int
 sTART_X = 0
@@ -73,7 +78,8 @@ oFFSET = 0
 sCAN_SIZE :: Int
 sCAN_SIZE = 0
 
-cLEAR_INT_ARRAY = (jnewArray ((1800 * 1600)) 0)
+cLEAR_INT_ARRAY :: JavaArray (Int)
+cLEAR_INT_ARRAY = (jnewArray ((1800 * 1600)) 0 :: JavaArray (Int))
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,24 +114,24 @@ init_ this = do
 -- throws Exception
 generateBufferedImageChacheables :: ImageComparisonResult.ImageComparisonResult -> IO (JavaArray (BufferedImageCacheable.BufferedImageCacheable))
 generateBufferedImageChacheables imageComparisonInfo = do
-        bufferedImageCacheables <- newIORef (javaNull)
-        let originalBufferedImage = (jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (0))
+        bufferedImageCacheables <- newIORef =<< jpure (javaNull)
+        originalBufferedImage <- jpure ((jindex ((jio (ImageComparisonResult.getBufferedImages imageComparisonInfo))) (0)))
         jset bufferedImageCacheables ((jnewArray (2) javaNull))
         bufferedImageInfo <- (BufferedImageInfoFactory.getInstance (jget (imageComparisonInfo).imageWidth) (jget (imageComparisonInfo).imageHeight) (jio (BufferedImage.getType originalBufferedImage)))
         poolInterface <- (BufferedImagePoolSingleton.getInstance)
         forM_ [0 .. (jlength (jget bufferedImageCacheables)) - 1] $ \index -> javaIteration (pure ()) $ do
-            let bufferedImageCacheable = (javaCast (jio (PoolInterface.remove poolInterface bufferedImageInfo)) :: BufferedImageCacheable.BufferedImageCacheable)
+            bufferedImageCacheable <- jpure ((javaCast (jio (PoolInterface.remove poolInterface bufferedImageInfo)) :: BufferedImageCacheable.BufferedImageCacheable))
             jsetIndex ((jget bufferedImageCacheables)) (index) (bufferedImageCacheable)
             Control.Monad.void (BufferedImage.setRGB ((jio (BufferedImageCacheable.getBufferedImage ((jindex ((jget bufferedImageCacheables)) (index)))))) (ChangedPixelsUtil.sTART_X) (ChangedPixelsUtil.sTART_Y) (jio (BufferedImageInfo.getWidth bufferedImageInfo)) (jio (BufferedImageInfo.getHeight bufferedImageInfo)) (ChangedPixelsUtil.cLEAR_INT_ARRAY) (ChangedPixelsUtil.oFFSET) (ChangedPixelsUtil.sCAN_SIZE))
         vector <- (ImageComparisonResult.getNonMatchingPixelVector imageComparisonInfo)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let pixelDelta = (javaCast (jio (BasicArrayList.get vector index)) :: PixelDelta.PixelDelta)
+            pixelDelta <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: PixelDelta.PixelDelta))
             when ((jio (PixelDelta.getColorDelta pixelDelta)) == javaNull) $ do
                 Control.Monad.void (putStr (javaToString "ColorDelta"))
                 Control.Monad.void (jsystemExit 0)
             Control.Monad.void (BufferedImage.setRGB ((jio (BufferedImageCacheable.getBufferedImage ((jindex ((jget bufferedImageCacheables)) (0)))))) (jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta))))) (jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta))))) (jio (ColorDelta.getRgb1 ((jio (PixelDelta.getColorDelta pixelDelta))))))
             Control.Monad.void (BufferedImage.setRGB ((jio (BufferedImageCacheable.getBufferedImage ((jindex ((jget bufferedImageCacheables)) (1)))))) (jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta))))) (jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta))))) (jio (ColorDelta.getRgb2 ((jio (PixelDelta.getColorDelta pixelDelta))))))
-        pure ((jget bufferedImageCacheables))
+        jpure ((jget bufferedImageCacheables))
 
 

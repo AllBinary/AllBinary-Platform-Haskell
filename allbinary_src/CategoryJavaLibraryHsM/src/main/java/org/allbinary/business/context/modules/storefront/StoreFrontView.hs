@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StoreFrontInterface -- same package or java.lang
 import qualified StoreFrontData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasketData -- org.allbinary.business.user.commerce.inventory.basket.BasketData
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
@@ -41,6 +44,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data StoreFrontView = StoreFrontView
@@ -61,6 +68,13 @@ instance Eq StoreFrontView where
 instance JavaObjectClass StoreFrontView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.StoreFrontView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StoreFrontView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" StoreFrontView a where
+    jfieldOf object = object.storeFrontInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,7 +96,6 @@ newRecord_ = do
 initFields_ :: StoreFrontView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.storeFrontInterface (javaNull)
     pure ()
 
 new_1 :: StoreFrontInterface.StoreFrontInterface -> IO StoreFrontView
@@ -94,7 +107,7 @@ new_1 storeFrontInterface = do
 init_1 :: StoreFrontView -> StoreFrontInterface.StoreFrontInterface -> IO ()
 init_1 this storeFrontInterface = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Constructing: StoreFrontView for: " ++ (jio (StoreFrontInterface.getName storeFrontInterface))) this (jget (commonStrings).gET_INSTANCE))
         jset (this).storeFrontInterface (storeFrontInterface)
@@ -117,7 +130,7 @@ toXmlNode_impl this document = do
         Control.Monad.void (HashMap.put hashMap (jget (storeFrontData).cURRENTHOSTNAME) (jio (StoreFrontInterface.getCurrentHostName ((jget (this).storeFrontInterface)))))
         Control.Monad.void (HashMap.put hashMap (jget (storeFrontData).cURRENTHOSTNAMEPATH) (jio (StoreFrontInterface.getCurrentHostNamePath ((jget (this).storeFrontInterface)))))
         Control.Monad.void (HashMap.put hashMap (BasketData.nAME) (jio (StoreFrontInterface.getBasketName ((jget (this).storeFrontInterface)))))
-        node <- (ModDomHelper.createNameValueNodes_3 document (jget (storeFrontData).nAME) hashMap)
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (jget (storeFrontData).nAME) hashMap))
+        jpure (node)
 
 

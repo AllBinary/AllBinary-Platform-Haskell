@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageArrayRotationAnimationCacheableInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AnimationBehavior -- org.allbinary.animation.AnimationBehavior
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 import qualified CacheableInterfaceFactoryInterface -- org.allbinary.logic.util.cache.CacheableInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements CacheableInterfaceFactoryInterface
 data ImageArrayRotationAnimationCacheableInterfaceFactory = ImageArrayRotationAnimationCacheableInterfaceFactory
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq ImageArrayRotationAnimationCacheableInterfaceFactory where
 instance JavaObjectClass ImageArrayRotationAnimationCacheableInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArrayRotationAnimationCacheableInterfaceFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

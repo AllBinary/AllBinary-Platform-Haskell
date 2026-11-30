@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.waypoint
 module Waypoint2SelectedLogHelper (module Waypoint2SelectedLogHelper, module Waypoint2LogHelper) where
 
-import Waypoint2LogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, initRange, initRange_super, initRange_impl, processPossibleTarget, processPossibleTarget_super, processPossibleTarget_impl, processSetTarget, processSetTarget_super, processSetTarget_impl, processPossibleTargetCloser, processPossibleTargetCloser_super, processPossibleTargetCloser_impl, setTarget, setTarget_super, setTarget_impl, setTargetPath, setTargetPath_super, setTargetPath_impl, setTargetPathIgnoreNewPath, setTargetPathIgnoreNewPath_super, setTargetPathIgnoreNewPath_impl, processWaypoint, processWaypoint_super, processWaypoint_impl, processWaypointTracked, processWaypointTracked_super, processWaypointTracked_impl, processWaypointTrackedVisit, processWaypointTrackedVisit_super, processWaypointTrackedVisit_impl, processWaypointTrackedWithoutProgress, processWaypointTrackedWithoutProgress_super, processWaypointTrackedWithoutProgress_impl, wander, wander_super, wander_impl, targetDestroyed, targetDestroyed_super, targetDestroyed_impl, processTargeting, processTargeting_super, processTargeting_impl, processTargetingNonWayPoint, processTargetingNonWayPoint_super, processTargetingNonWayPoint_impl, removeWaypoint, removeWaypoint_super, removeWaypoint_impl, removeWaypointList, removeWaypointList_super, removeWaypointList_impl, removeWaypointClear, removeWaypointClear_super, removeWaypointClear_impl, clearTarget, clearTarget_super, clearTarget_impl, addWaypointFromUser, addWaypointFromUser_super, addWaypointFromUser_impl, targetMovedSoRetarget, targetMovedSoRetarget_super, targetMovedSoRetarget_impl, logUtil, instanceC, commonSeps, positionStrings, stringUtil, eNEMY_POSSIBLE_TARGET, cLOSE_RANGE, sENSOR_RANGE, oNLY_TARGETS, sHORTER_THAN_CURRENT_TARGET_DISTANCE, cURRENT_TARGET_DESTROYED, cURRENT_TARGET_NOT_AVAILABLE, pROCESS_POSSIBLE_TARGET)
+import Waypoint2LogHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, initRange, initRange_super, initRange_impl, processPossibleTarget, processPossibleTarget_super, processPossibleTarget_impl, processSetTarget, processSetTarget_super, processSetTarget_impl, processPossibleTargetCloser, processPossibleTargetCloser_super, processPossibleTargetCloser_impl, setTarget, setTarget_super, setTarget_impl, setTargetPath, setTargetPath_super, setTargetPath_impl, setTargetPathIgnoreNewPath, setTargetPathIgnoreNewPath_super, setTargetPathIgnoreNewPath_impl, processWaypoint, processWaypoint_super, processWaypoint_impl, processWaypointTracked, processWaypointTracked_super, processWaypointTracked_impl, processWaypointTrackedVisit, processWaypointTrackedVisit_super, processWaypointTrackedVisit_impl, processWaypointTrackedWithoutProgress, processWaypointTrackedWithoutProgress_super, processWaypointTrackedWithoutProgress_impl, wander, wander_super, wander_impl, targetDestroyed, targetDestroyed_super, targetDestroyed_impl, processTargeting, processTargeting_super, processTargeting_impl, processTargetingNonWayPoint, processTargetingNonWayPoint_super, processTargetingNonWayPoint_impl, removeWaypoint, removeWaypoint_super, removeWaypoint_impl, removeWaypointList, removeWaypointList_super, removeWaypointList_impl, removeWaypointClear, removeWaypointClear_super, removeWaypointClear_impl, clearTarget, clearTarget_super, clearTarget_impl, addWaypointFromUser, addWaypointFromUser_super, addWaypointFromUser_impl, targetMovedSoRetarget, targetMovedSoRetarget_super, targetMovedSoRetarget_impl, logUtil, instanceC, commonSeps, positionStrings, stringUtil, eNEMY_POSSIBLE_TARGET, cLOSE_RANGE, sENSOR_RANGE, oNLY_TARGETS, sHORTER_THAN_CURRENT_TARGET_DISTANCE, cURRENT_TARGET_DESTROYED, cURRENT_TARGET_NOT_AVAILABLE, pROCESS_POSSIBLE_TARGET)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GeographicMapCellHistory -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
 import qualified WaypointBehaviorBase -- org.allbinary.game.layer.WaypointBehaviorBase
 import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer
@@ -44,6 +48,8 @@ import qualified PositionStrings -- org.allbinary.math.PositionStrings
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified Waypoint2LogHelper
+
+default (Int, Int64, Double)
 
 data Waypoint2SelectedLogHelper = Waypoint2SelectedLogHelper
     { header_ :: JavaHeader
@@ -74,6 +80,46 @@ instance Eq Waypoint2SelectedLogHelper where
 instance JavaObjectClass Waypoint2SelectedLogHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.Waypoint2SelectedLogHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Waypoint2LogHelper.Waypoint2LogHelper) a => JavaFieldOf.JFieldOf n Waypoint2SelectedLogHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (PositionStrings.PositionStrings)) => JavaFieldOf.JFieldOf "positionStrings" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.positionStrings
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNEMY_POSSIBLE_TARGET" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.eNEMY_POSSIBLE_TARGET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSE_RANGE" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.cLOSE_RANGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sENSOR_RANGE" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.sENSOR_RANGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oNLY_TARGETS" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.oNLY_TARGETS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHORTER_THAN_CURRENT_TARGET_DISTANCE" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.sHORTER_THAN_CURRENT_TARGET_DISTANCE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENT_TARGET_DESTROYED" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.cURRENT_TARGET_DESTROYED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENT_TARGET_NOT_AVAILABLE" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.cURRENT_TARGET_NOT_AVAILABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_POSSIBLE_TARGET" Waypoint2SelectedLogHelper a where
+    jfieldOf object = object.pROCESS_POSSIBLE_TARGET
 
 instanceC :: Waypoint2SelectedLogHelper
 {-# NOINLINE instanceC #-}
@@ -150,7 +196,7 @@ init_ this = do
 
 getInstance :: IO (Waypoint2LogHelper.Waypoint2LogHelper)
 getInstance = do
-        pure ((javaCast Waypoint2SelectedLogHelper.instanceC :: Waypoint2LogHelper.Waypoint2LogHelper))
+        jpure ((javaCast Waypoint2SelectedLogHelper.instanceC :: Waypoint2LogHelper.Waypoint2LogHelper))
 
 
 initRange :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> Int -> Int -> IO (())

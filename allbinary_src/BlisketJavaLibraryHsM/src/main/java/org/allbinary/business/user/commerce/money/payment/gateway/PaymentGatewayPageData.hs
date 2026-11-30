@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGatewayPageData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data PaymentGatewayPageData = PaymentGatewayPageData
     { header_ :: JavaHeader
@@ -59,6 +63,34 @@ instance Eq PaymentGatewayPageData where
 instance JavaObjectClass PaymentGatewayPageData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayPageData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAKEPAYMENT" PaymentGatewayPageData a where
+    jfieldOf object = object.mAKEPAYMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cHECKOUT" PaymentGatewayPageData a where
+    jfieldOf object = object.cHECKOUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPING" PaymentGatewayPageData a where
+    jfieldOf object = object.sHIPPING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGADDRESS" PaymentGatewayPageData a where
+    jfieldOf object = object.sHIPPINGADDRESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sHIPPINGADDRESSACTION" PaymentGatewayPageData a where
+    jfieldOf object = object.sHIPPINGADDRESSACTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bILLINGADDRESS" PaymentGatewayPageData a where
+    jfieldOf object = object.bILLINGADDRESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pAYMENT" PaymentGatewayPageData a where
+    jfieldOf object = object.pAYMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aUTHORIZE" PaymentGatewayPageData a where
+    jfieldOf object = object.aUTHORIZE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fINISH" PaymentGatewayPageData a where
+    jfieldOf object = object.fINISH
 
 eXTENSION :: String
 eXTENSION = ".jsp"
@@ -99,15 +131,6 @@ newRecord_ = do
 
 initFields_ :: PaymentGatewayPageData -> IO ()
 initFields_ this = do
-    jset this.mAKEPAYMENT (javaNull)
-    jset this.cHECKOUT (javaNull)
-    jset this.sHIPPING (javaNull)
-    jset this.sHIPPINGADDRESS (javaNull)
-    jset this.sHIPPINGADDRESSACTION (javaNull)
-    jset this.bILLINGADDRESS (javaNull)
-    jset this.pAYMENT (javaNull)
-    jset this.aUTHORIZE (javaNull)
-    jset this.fINISH (javaNull)
     pure ()
 
 new_2 :: String -> String -> IO PaymentGatewayPageData
@@ -119,7 +142,7 @@ new_2 location paymentMethod = do
 init_2 :: PaymentGatewayPageData -> String -> String -> IO ()
 init_2 this location paymentMethod = do
         initFields_ this
-        let paymentMethodString = (PaymentGatewayPageData.nAME ++ paymentMethod)
+        paymentMethodString <- jpure ((PaymentGatewayPageData.nAME ++ paymentMethod))
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer location)
         Control.Monad.void (StringMaker.append stringBuffer "MakePayment")

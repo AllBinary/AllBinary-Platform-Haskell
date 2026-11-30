@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AssignWaypointsUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,12 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PrimaryWaypointHelper -- same package or java.lang
 import qualified WaypointBehaviorBase -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicVelocityProperties -- same package or java.lang
 import qualified AdvancedRTSGameLayer -- org.allbinary.game.layer.AdvancedRTSGameLayer
 import qualified NullPathFindingLayer -- org.allbinary.game.layer.NullPathFindingLayer
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
@@ -43,6 +51,8 @@ import qualified UnitWaypointBehavior -- org.allbinary.game.layer.unit.UnitWaypo
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data AssignWaypointsUtil = AssignWaypointsUtil
     { header_ :: JavaHeader
@@ -62,6 +72,13 @@ instance Eq AssignWaypointsUtil where
 instance JavaObjectClass AssignWaypointsUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.AssignWaypointsUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AssignWaypointsUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (RTSLayerEvent.RTSLayerEvent)) => JavaFieldOf.JFieldOf "wAYPOINT_EVENT" AssignWaypointsUtil a where
+    jfieldOf object = object.wAYPOINT_EVENT
 
 instance_ :: AssignWaypointsUtil
 {-# NOINLINE instance_ #-}
@@ -102,7 +119,7 @@ init_ this = do
 
 getInstance :: IO (AssignWaypointsUtil)
 getInstance = do
-        pure (AssignWaypointsUtil.instance_)
+        jpure (AssignWaypointsUtil.instance_)
 
 
 set :: (JavaObjectClass this_) => this_ -> UnitLayer.UnitLayer -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> IO (())
@@ -113,19 +130,19 @@ set_super object_ a1 a2 = (set_impl (javaCast object_ :: AssignWaypointsUtil)) a
 
 set_impl :: AssignWaypointsUtil -> UnitLayer.UnitLayer -> AdvancedRTSGameLayer.AdvancedRTSGameLayer -> IO (())
 set_impl this unitLayer ownerAdvancedRTSGameLayer = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "set" e)
             ) $ do
             list <- (WaypointBehaviorBase.getOwnedWaypointList ((jio (AdvancedRTSGameLayer.getWaypointBehavior ownerAdvancedRTSGameLayer))))
-            let unitWaypointBehavior = (javaCast (jio (UnitLayer.getWaypointBehavior unitLayer)) :: UnitWaypointBehavior.UnitWaypointBehavior)
+            unitWaypointBehavior <- jpure ((javaCast (jio (UnitLayer.getWaypointBehavior unitLayer)) :: UnitWaypointBehavior.UnitWaypointBehavior))
             forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-                let waypointLayer = (javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer)
-                Control.Monad.void (RTSLayerEvent.setRtsLayer ((jget (this).wAYPOINT_EVENT)) (javaCast waypointLayer))
+                ownedWaypointLayer <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer))
+                Control.Monad.void (RTSLayerEvent.setRtsLayer ((jget (this).wAYPOINT_EVENT)) (javaCast ownedWaypointLayer))
                 Control.Monad.void (UnitWaypointBehavior.onWaypointEvent unitWaypointBehavior (jget (this).wAYPOINT_EVENT))
             waypointLayer <- (PrimaryWaypointHelper.getWaypointLayer ((jio (PrimaryWaypointHelper.getInstance))))
             when ((jtoObject waypointLayer) /= (jtoObject NullPathFindingLayer.nULL_PATH_FINDING_LAYER)) $ do
-                Control.Monad.void (RTSLayerEvent.setRtsLayer ((jget (this).wAYPOINT_EVENT)) (javaCast waypointLayer))
+                Control.Monad.void (RTSLayerEvent.setRtsLayer ((jget (this).wAYPOINT_EVENT)) waypointLayer)
                 Control.Monad.void (UnitWaypointBehavior.onWaypointEvent unitWaypointBehavior (jget (this).wAYPOINT_EVENT))
         pure ()
 

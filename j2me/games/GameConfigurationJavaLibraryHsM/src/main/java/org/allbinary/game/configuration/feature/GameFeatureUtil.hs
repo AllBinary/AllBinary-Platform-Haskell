@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameFeatureUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified EnumerationUtil -- org.allbinary.util.EnumerationUtil
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 
+default (Int, Int64, Double)
+
 data GameFeatureUtil = GameFeatureUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -67,6 +71,22 @@ instance Eq GameFeatureUtil where
 instance JavaObjectClass GameFeatureUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GameFeatureUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameFeatureUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" GameFeatureUtil a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" GameFeatureUtil a where
+    jfieldOf object = object.enumerationUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_GAME_FEATURE_CHANGE" GameFeatureUtil a where
+    jfieldOf object = object.oN_GAME_FEATURE_CHANGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_FEATURE_CHANGED" GameFeatureUtil a where
+    jfieldOf object = object.gAME_FEATURE_CHANGED
 
 instance_ :: GameFeatureUtil
 {-# NOINLINE instance_ #-}
@@ -118,7 +138,7 @@ init_ this = do
 
 getInstance :: IO (GameFeatureUtil)
 getInstance = do
-        pure (GameFeatureUtil.instance_)
+        jpure (GameFeatureUtil.instance_)
 
 
 -- throws Exception
@@ -131,17 +151,17 @@ setDefault_super object_ a1 = (setDefault_impl (javaCast object_ :: GameFeatureU
 setDefault_impl :: GameFeatureUtil -> ChoiceGroup.ChoiceGroup -> IO (())
 setDefault_impl this choiceGroup = do
         stringBuffer <- (StringMaker.new_)
-        let mETHOD_NAME = "setDefault"
-        let sELECTED_ARRAY_RETURN = "selectedArray_return["
-        let sELECTED_SEP = "] = "
-        let selectedArray_return = (jnewArray ((jio (ChoiceGroup.size choiceGroup))) False)
+        mETHOD_NAME <- jpure ("setDefault")
+        sELECTED_ARRAY_RETURN <- jpure ("selectedArray_return[")
+        sELECTED_SEP <- jpure ("] = ")
+        selectedArray_return <- jpure ((jnewArray ((jio (ChoiceGroup.size choiceGroup))) False :: JavaArray (Bool)))
         total <- (ChoiceGroup.getSelectedFlags choiceGroup selectedArray_return)
         Control.Monad.void (StringMaker.append stringBuffer "Multiple Total Choices: ")
         Control.Monad.void (StringMaker.appendint stringBuffer total)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
         features <- (Features.getInstance)
         forM_ [0 .. (jlength selectedArray_return) - 1] $ \index -> javaIteration (pure ()) $ do
-            let isSelected = (jindex selectedArray_return (index))
+            isSelected <- jpure ((jindex selectedArray_return (index)))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer sELECTED_ARRAY_RETURN)
             Control.Monad.void (StringMaker.appendint stringBuffer index)
@@ -169,17 +189,17 @@ updateMultiple_super object_ a1 = (updateMultiple_impl (javaCast object_ :: Game
 updateMultiple_impl :: GameFeatureUtil -> ChoiceGroup.ChoiceGroup -> IO (())
 updateMultiple_impl this choiceGroup = do
         stringBuffer <- (StringMaker.new_)
-        let mETHOD_NAME = "updateMultiple"
-        let sELECTED_ARRAY_RETURN = "selectedArray_return["
-        let sELECTED_SEP = "] = "
-        let selectedArray_return = (jnewArray ((jio (ChoiceGroup.size choiceGroup))) False)
+        mETHOD_NAME <- jpure ("updateMultiple")
+        sELECTED_ARRAY_RETURN <- jpure ("selectedArray_return[")
+        sELECTED_SEP <- jpure ("] = ")
+        selectedArray_return <- jpure ((jnewArray ((jio (ChoiceGroup.size choiceGroup))) False :: JavaArray (Bool)))
         total <- (ChoiceGroup.getSelectedFlags choiceGroup selectedArray_return)
         Control.Monad.void (StringMaker.append stringBuffer "Multiple Total Choices: ")
         Control.Monad.void (StringMaker.appendint stringBuffer total)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
         features <- (Features.getInstance)
         forM_ [0 .. (jlength selectedArray_return) - 1] $ \index -> javaIteration (pure ()) $ do
-            let isSelected = (jindex selectedArray_return (index))
+            isSelected <- jpure ((jindex selectedArray_return (index)))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer sELECTED_ARRAY_RETURN)
             Control.Monad.void (StringMaker.appendint stringBuffer index)
@@ -205,16 +225,16 @@ updateExclusiveForChoiceGroup_super object_ a1 = (updateExclusiveForChoiceGroup_
 updateExclusiveForChoiceGroup_impl :: GameFeatureUtil -> ChoiceGroup.ChoiceGroup -> IO (())
 updateExclusiveForChoiceGroup_impl this choiceGroup = do
         stringBuffer <- (StringMaker.new_)
-        let mETHOD_NAME = "updateExclusive"
-        let sELECTED_ARRAY_RETURN = "selectedArray_return["
-        let sELECTED_SEP = "] = "
-        let selectedArray_return = (jnewArray ((jio (ChoiceGroup.size choiceGroup))) False)
+        mETHOD_NAME <- jpure ("updateExclusive")
+        sELECTED_ARRAY_RETURN <- jpure ("selectedArray_return[")
+        sELECTED_SEP <- jpure ("] = ")
+        selectedArray_return <- jpure ((jnewArray ((jio (ChoiceGroup.size choiceGroup))) False :: JavaArray (Bool)))
         total <- (ChoiceGroup.getSelectedFlags choiceGroup selectedArray_return)
         Control.Monad.void (StringMaker.append stringBuffer "Exclusive Total Choices: 1==")
         Control.Monad.void (StringMaker.appendint stringBuffer total)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this mETHOD_NAME)
         forM_ [0 .. (jlength selectedArray_return) - 1] $ \index -> javaIteration (pure ()) $ do
-            let isSelected = (jindex selectedArray_return (index))
+            isSelected <- jpure ((jindex selectedArray_return (index)))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer sELECTED_ARRAY_RETURN)
             Control.Monad.void (StringMaker.appendint stringBuffer index)
@@ -237,12 +257,12 @@ isExclusive_impl :: GameFeatureUtil -> String -> IO (Bool)
 isExclusive_impl this itemLabel = do
     javaCatchReturn $ do
         enumeration <- (ABHashtable.keys ((jio (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance)))))))
-        name <- newIORef ("")
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        name <- newIORef =<< jpure ("")
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
             jset name ((javaCast (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)) :: String))
             when ((jio (TsUtil.compareTo ((jget (this).tsUtil)) itemLabel (jget name))) == 0) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -258,9 +278,9 @@ updateExclusive_impl this selectedChoiceLabel = do
         gameFeature <- (Feature.getInstance selectedChoiceLabel)
         hashtable <- (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance))))
         objectArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) hashtable)
-        basicArrayList <- newIORef (javaNull)
-        anyType <- newIORef (javaNull)
-        let size = (jlength objectArray)
+        basicArrayList <- newIORef =<< jpure (javaNull)
+        anyType <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength objectArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset anyType ((javaCast (jindex objectArray (index)) :: Any.Any))
             jset basicArrayList ((javaCast (jio (ABHashtable.get hashtable (jget anyType))) :: BasicArrayList.BasicArrayList))

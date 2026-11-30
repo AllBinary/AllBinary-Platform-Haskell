@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputRobot where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 -- import java.awt.*
 import qualified InputRobotInterface
 
+default (Int, Int64, Double)
+
 -- implements InputRobotInterface
 data InputRobot = InputRobot
     { header_ :: JavaHeader
@@ -65,6 +69,13 @@ instance Eq InputRobot where
 instance JavaObjectClass InputRobot where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.InputRobot"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputRobot a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Robot.Robot)) => JavaFieldOf.JFieldOf "robot" InputRobot a where
+    jfieldOf object = object.robot
 
 nAME :: String
 nAME = "Java Robot"
@@ -80,10 +91,10 @@ newRecord_ = do
     jregisterMethod header_ "getName" (\() -> getName_impl this)
     jregisterMethod header_ "getHelpSet" (\() -> getHelpSet_impl this)
     jregisterMethod header_ "getMousePoint" (\() -> getMousePoint_impl this)
-    jregisterMethod header_ "mouseMoveToTarget" (\() -> mouseMoveToTarget_impl this)
-    jregisterMethod header_ "mouseMove" (\() -> mouseMove_impl this)
-    jregisterMethod header_ "mouseMove_2_overload1" (\() -> mouseMove_2_overload1_impl this)
-    jregisterMethod header_ "mouseMoveToTarget_1" (\() -> mouseMoveToTarget_1_impl this)
+    jregisterMethod header_ "mouseMoveToTarget" (\() -> mouseMoveToTarget_j3_impl this)
+    jregisterMethod header_ "mouseMove" (\() -> mouseMove_j1_impl this)
+    jregisterMethod header_ "mouseMove_2_overload1" (\() -> mouseMove_j2_overload1_impl this)
+    jregisterMethod header_ "mouseMoveToTarget_1" (\() -> mouseMoveToTarget_j1_impl this)
     jregisterMethod header_ "createScreenCapture" (\() -> createScreenCapture_impl this)
     jregisterMethod header_ "delay" (\() -> delay_impl this)
     jregisterMethod header_ "getAutoDelay" (\() -> getAutoDelay_impl this)
@@ -91,7 +102,7 @@ newRecord_ = do
     jregisterMethod header_ "isAutoWaitForIdle" (\() -> isAutoWaitForIdle_impl this)
     jregisterMethod header_ "keyPress" (\() -> keyPress_impl this)
     jregisterMethod header_ "keyRelease" (\() -> keyRelease_impl this)
-    jregisterMethod header_ "mouseMove_2_overload2" (\() -> mouseMove_2_overload2_impl this)
+    jregisterMethod header_ "mouseMove_2_overload2" (\() -> mouseMove_j2_overload2_impl this)
     jregisterMethod header_ "mousePress" (\() -> mousePress_impl this)
     jregisterMethod header_ "mouseRelease" (\() -> mouseRelease_impl this)
     jregisterMethod header_ "mouseWheel" (\() -> mouseWheel_impl this)
@@ -106,7 +117,6 @@ newRecord_ = do
 initFields_ :: InputRobot -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.robot (javaNull)
     pure ()
 
 new_1 :: GraphicsDevice.GraphicsDevice -> IO InputRobot
@@ -131,7 +141,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: InputRobot))
 
 getName_impl :: InputRobot -> IO (String)
 getName_impl this = do
-        pure (InputRobot.nAME)
+        jpure (InputRobot.nAME)
 
 
 getHelpSet :: (JavaObjectClass this_) => this_ -> IO (HelpSet.HelpSet)
@@ -142,7 +152,7 @@ getHelpSet_super object_ = (getHelpSet_impl (javaCast object_ :: InputRobot))
 
 getHelpSet_impl :: InputRobot -> IO (HelpSet.HelpSet)
 getHelpSet_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getMousePoint :: (JavaObjectClass this_) => this_ -> IO (Point.Point)
@@ -154,18 +164,18 @@ getMousePoint_super object_ = (getMousePoint_impl (javaCast object_ :: InputRobo
 getMousePoint_impl :: InputRobot -> IO (Point.Point)
 getMousePoint_impl this = do
         point <- (MouseInfo.getLocation ((jio (MouseInfo.getPointerInfo))))
-        pure (point)
+        jpure (point)
 
 
 -- throws Exception
-mouseMoveToTarget :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget object_ a1 a2 a3 = jmethod object_ "mouseMoveToTarget" (\() -> (mouseMoveToTarget_impl (javaCast object_ :: InputRobot))) () a1 a2 a3
+mouseMoveToTarget_j3 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3 object_ a1 a2 a3 = jmethod object_ "mouseMoveToTarget" (\() -> (mouseMoveToTarget_j3_impl (javaCast object_ :: InputRobot))) () a1 a2 a3
 
-mouseMoveToTarget_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_super object_ a1 a2 a3 = (mouseMoveToTarget_impl (javaCast object_ :: InputRobot)) a1 a2 a3
+mouseMoveToTarget_j3_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3_super object_ a1 a2 a3 = (mouseMoveToTarget_j3_impl (javaCast object_ :: InputRobot)) a1 a2 a3
 
-mouseMoveToTarget_impl :: InputRobot -> Rectangle.Rectangle -> Int -> Int -> IO (())
-mouseMoveToTarget_impl this rectangle x y = do
+mouseMoveToTarget_j3_impl :: InputRobot -> Rectangle.Rectangle -> Int -> Int -> IO (())
+mouseMoveToTarget_j3_impl this rectangle x y = do
         point <- (PointHelper.getCenterPoint rectangle)
         Control.Monad.void (Robot.mouseMove ((jget (this).robot)) ((jget (point).x) + x) ((jget (point).y) + y))
         message <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Moved Mouse To: x: "))) (Prelude.fromInteger (jnumericInteger (jget (point).x)))))) " y: "))) (Prelude.fromInteger (jnumericInteger (jget (point).y)))))) " in the middle of: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) rectangle))))))
@@ -173,31 +183,31 @@ mouseMoveToTarget_impl this rectangle x y = do
         pure ()
 
 
-mouseMove :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
-mouseMove object_ a1 = jmethod object_ "mouseMove" (\() -> (mouseMove_impl (javaCast object_ :: InputRobot))) () a1
+mouseMove_j1 :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
+mouseMove_j1 object_ a1 = jmethod object_ "mouseMove" (\() -> (mouseMove_j1_impl (javaCast object_ :: InputRobot))) () a1
 
-mouseMove_super :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
-mouseMove_super object_ a1 = (mouseMove_impl (javaCast object_ :: InputRobot)) a1
+mouseMove_j1_super :: (JavaObjectClass this_) => this_ -> Point.Point -> IO (())
+mouseMove_j1_super object_ a1 = (mouseMove_j1_impl (javaCast object_ :: InputRobot)) a1
 
-mouseMove_impl :: InputRobot -> Point.Point -> IO (())
-mouseMove_impl this point = do
-        Control.Monad.void (InputRobot.mouseMove_2 this (jget (point).x) (jget (point).y))
+mouseMove_j1_impl :: InputRobot -> Point.Point -> IO (())
+mouseMove_j1_impl this point = do
+        Control.Monad.void (InputRobot.mouseMove_j2 this (jget (point).x) (jget (point).y))
         pure ()
 
 
 -- Java overloads of mouseMove: calls the overload for the types of the arguments
-mouseMove_2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_2 this a1 a2
-    | otherwise = mouseMove_2_overload1 this a1 a2
+mouseMove_j2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2 this a1 a2
+    | otherwise = mouseMove_j2_overload1 this a1 a2
 
-mouseMove_2_overload1 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_2_overload1 object_ a1 a2 = jmethod object_ "mouseMove_2_overload1" (\() -> (mouseMove_2_overload1_impl (javaCast object_ :: InputRobot))) () a1 a2
+mouseMove_j2_overload1 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2_overload1 object_ a1 a2 = jmethod object_ "mouseMove_2_overload1" (\() -> (mouseMove_j2_overload1_impl (javaCast object_ :: InputRobot))) () a1 a2
 
-mouseMove_2_overload1_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_2_overload1_super object_ a1 a2 = (mouseMove_2_overload1_impl (javaCast object_ :: InputRobot)) a1 a2
+mouseMove_j2_overload1_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2_overload1_super object_ a1 a2 = (mouseMove_j2_overload1_impl (javaCast object_ :: InputRobot)) a1 a2
 
-mouseMove_2_overload1_impl :: InputRobot -> Int -> Int -> IO (())
-mouseMove_2_overload1_impl this x y = do
+mouseMove_j2_overload1_impl :: InputRobot -> Int -> Int -> IO (())
+mouseMove_j2_overload1_impl this x y = do
         Control.Monad.void (Robot.mouseMove ((jget (this).robot)) x y)
         message <- (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Moved Mouse To: x: "))) x))) " y: "))) y))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) message this "moveMouse")
@@ -205,16 +215,24 @@ mouseMove_2_overload1_impl this x y = do
 
 
 -- throws Exception
-mouseMoveToTarget_1 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_1 object_ a1 = jmethod object_ "mouseMoveToTarget_1" (\() -> (mouseMoveToTarget_1_impl (javaCast object_ :: InputRobot))) () a1
+mouseMoveToTarget_j1 :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1 object_ a1 = jmethod object_ "mouseMoveToTarget_1" (\() -> (mouseMoveToTarget_j1_impl (javaCast object_ :: InputRobot))) () a1
 
-mouseMoveToTarget_1_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_1_super object_ a1 = (mouseMoveToTarget_1_impl (javaCast object_ :: InputRobot)) a1
+mouseMoveToTarget_j1_super :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1_super object_ a1 = (mouseMoveToTarget_j1_impl (javaCast object_ :: InputRobot)) a1
 
-mouseMoveToTarget_1_impl :: InputRobot -> Rectangle.Rectangle -> IO (())
-mouseMoveToTarget_1_impl this rectangle = do
-        Control.Monad.void (InputRobot.mouseMoveToTarget this rectangle 0 0)
+mouseMoveToTarget_j1_impl :: InputRobot -> Rectangle.Rectangle -> IO (())
+mouseMoveToTarget_j1_impl this rectangle = do
+        Control.Monad.void (InputRobot.mouseMoveToTarget_j3 this rectangle 0 0)
         pure ()
+
+-- The Java overloads of mouseMoveToTarget by their parameter count
+class JArity_InputRobot_mouseMoveToTarget f_ where
+    mouseMoveToTarget :: f_
+instance (JavaObjectClass this_, a1 ~ (Rectangle.Rectangle), a2 ~ (Int), a3 ~ (Int), r_ ~ (())) => JArity_InputRobot_mouseMoveToTarget (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    mouseMoveToTarget = mouseMoveToTarget_j3
+instance (JavaObjectClass this_, a1 ~ (Rectangle.Rectangle), r_ ~ (())) => JArity_InputRobot_mouseMoveToTarget (this_ -> a1 -> IO r_) where
+    mouseMoveToTarget = mouseMoveToTarget_j1
 
 
 createScreenCapture :: (JavaObjectClass this_) => this_ -> Rectangle.Rectangle -> IO (BufferedImage.BufferedImage)
@@ -297,16 +315,24 @@ keyRelease_impl this keycode = do
         pure ()
 
 
-mouseMove_2_overload2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_2_overload2 object_ a1 a2 = jmethod object_ "mouseMove_2_overload2" (\() -> (mouseMove_2_overload2_impl (javaCast object_ :: InputRobot))) () a1 a2
+mouseMove_j2_overload2 :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2_overload2 object_ a1 a2 = jmethod object_ "mouseMove_2_overload2" (\() -> (mouseMove_j2_overload2_impl (javaCast object_ :: InputRobot))) () a1 a2
 
-mouseMove_2_overload2_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
-mouseMove_2_overload2_super object_ a1 a2 = (mouseMove_2_overload2_impl (javaCast object_ :: InputRobot)) a1 a2
+mouseMove_j2_overload2_super :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
+mouseMove_j2_overload2_super object_ a1 a2 = (mouseMove_j2_overload2_impl (javaCast object_ :: InputRobot)) a1 a2
 
-mouseMove_2_overload2_impl :: InputRobot -> Int -> Int -> IO (())
-mouseMove_2_overload2_impl this x y = do
+mouseMove_j2_overload2_impl :: InputRobot -> Int -> Int -> IO (())
+mouseMove_j2_overload2_impl this x y = do
         Control.Monad.void (Robot.mouseMove ((jget (this).robot)) x y)
         pure ()
+
+-- The Java overloads of mouseMove by their parameter count
+class JArity_InputRobot_mouseMove f_ where
+    mouseMove :: f_
+instance (JavaObjectClass this_, a1 ~ (Point.Point), r_ ~ (())) => JArity_InputRobot_mouseMove (this_ -> a1 -> IO r_) where
+    mouseMove = mouseMove_j1
+instance (JavaObjectClass this_, a1 ~ (Int), a2 ~ (Int), r_ ~ (())) => JArity_InputRobot_mouseMove (this_ -> a1 -> a2 -> IO r_) where
+    mouseMove = mouseMove_j2
 
 
 mousePress :: (JavaObjectClass this_) => this_ -> Int -> IO (())

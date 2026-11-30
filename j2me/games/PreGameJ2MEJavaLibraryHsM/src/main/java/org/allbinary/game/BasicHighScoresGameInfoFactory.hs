@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicHighScoresGameInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GameTypeFactory -- same package or java.lang
 import qualified GameMode -- same package or java.lang
 import qualified PlayerTypesFactory -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data BasicHighScoresGameInfoFactory = BasicHighScoresGameInfoFactory
     { header_ :: JavaHeader
     , mULTI_PLAYER_SERVER :: IORef (GameInfo.GameInfo)
@@ -54,6 +58,13 @@ instance Eq BasicHighScoresGameInfoFactory where
 instance JavaObjectClass BasicHighScoresGameInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.BasicHighScoresGameInfoFactory"
+
+instance (a ~ (GameInfo.GameInfo)) => JavaFieldOf.JFieldOf "mULTI_PLAYER_SERVER" BasicHighScoresGameInfoFactory a where
+    jfieldOf object = object.mULTI_PLAYER_SERVER
+
+instance (a ~ (GameInfo.GameInfo)) => JavaFieldOf.JFieldOf "sINGLE_PLAYER_SERVER" BasicHighScoresGameInfoFactory a where
+    jfieldOf object = object.sINGLE_PLAYER_SERVER
 
 sINGLETON :: BasicHighScoresGameInfoFactory
 {-# NOINLINE sINGLETON #-}
@@ -93,6 +104,6 @@ init_ this = do
 
 getInstance :: IO (BasicHighScoresGameInfoFactory)
 getInstance = do
-        pure (BasicHighScoresGameInfoFactory.sINGLETON)
+        jpure (BasicHighScoresGameInfoFactory.sINGLETON)
 
 

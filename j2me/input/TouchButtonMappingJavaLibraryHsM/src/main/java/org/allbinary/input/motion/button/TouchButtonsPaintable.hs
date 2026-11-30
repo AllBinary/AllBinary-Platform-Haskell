@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module TouchButtonsPaintable (module TouchButtonsPaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, paint, paint_super, paint_impl, foregroundBasicColor, foregroundColor, basicSetColorUtil, touchButtonFactory)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, paint, paint_super, paint_impl, foregroundBasicColor, foregroundColor, basicSetColorUtil, touchButtonFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicColorSetUtil -- org.allbinary.graphics.color.BasicColorSet
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data TouchButtonsPaintable = TouchButtonsPaintable
     { header_ :: JavaHeader
     , base :: Paintable.Paintable
@@ -61,6 +65,22 @@ instance Eq TouchButtonsPaintable where
 instance JavaObjectClass TouchButtonsPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonsPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n TouchButtonsPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "foregroundBasicColor" TouchButtonsPaintable a where
+    jfieldOf object = object.foregroundBasicColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "foregroundColor" TouchButtonsPaintable a where
+    jfieldOf object = object.foregroundColor
+
+instance (a ~ (BasicColorSetUtil.BasicColorSetUtil)) => JavaFieldOf.JFieldOf "basicSetColorUtil" TouchButtonsPaintable a where
+    jfieldOf object = object.basicSetColorUtil
+
+instance (a ~ (TouchButtonFactory.TouchButtonFactory)) => JavaFieldOf.JFieldOf "touchButtonFactory" TouchButtonsPaintable a where
+    jfieldOf object = object.touchButtonFactory
 
 newRecord_ :: IO TouchButtonsPaintable
 newRecord_ = do
@@ -77,8 +97,6 @@ newRecord_ = do
 
 initFields_ :: TouchButtonsPaintable -> IO ()
 initFields_ this = do
-    jset this.foregroundBasicColor (javaNull)
-    jset this.foregroundColor (0)
     jset this.basicSetColorUtil =<< (BasicColorSetUtil.getInstance)
     jset this.touchButtonFactory =<< (TouchButtonFactory.getInstance)
     pure ()
@@ -109,13 +127,13 @@ paint_impl :: TouchButtonsPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         list <- (TouchButtonFactory.getList ((jget (this).touchButtonFactory)))
         Control.Monad.void (BasicColorSetUtil.setBasicColorP3 ((jget (this).basicSetColorUtil)) graphics (jget (this).foregroundBasicColor) (jget (this).foregroundColor))
-        touchButton <- newIORef (javaNull)
+        touchButton <- newIORef =<< jpure (javaNull)
         index <- newIORef =<< (BasicArrayList.size list)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset touchButton ((javaCast (jindex ((jget (list).objectArray)) ((jget index))) :: TouchButton.TouchButton))
             Control.Monad.void (TouchButton.paint ((jget touchButton)) graphics)
         index <- newIORef =<< (BasicArrayList.size list)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset touchButton ((javaCast (jindex ((jget (list).objectArray)) ((jget index))) :: TouchButton.TouchButton))
             Control.Monad.void (TouchButton.paintHint ((jget touchButton)) graphics)
         pure ()

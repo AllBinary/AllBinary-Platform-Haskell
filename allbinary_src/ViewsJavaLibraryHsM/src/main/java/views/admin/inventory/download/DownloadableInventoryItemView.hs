@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.admin.inventory.download
 module DownloadableInventoryItemView (module DownloadableInventoryItemView, module HttpStoreComponentView) where
 
-import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTypeId, getTypeId_super, getTypeId_impl, getFormData, getFormData_super, getFormData_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, processFile, processFile_super, processFile_impl, unzip, unzip_super, unzip_impl, getItemFilePath, getItemFilePath_super, getItemFilePath_impl, setRequestHashMap, setRequestHashMap_super, setRequestHashMap_impl, getRequestHashMap, getRequestHashMap_super, getRequestHashMap_impl, getDownloadableItem, getDownloadableItem_super, getDownloadableItem_impl, logUtil, basicItemData, request, id, itemInterface, downloadableItem, requestHashMap, tYPE_ID)
+import HttpStoreComponentView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTypeId, getTypeId_super, getTypeId_impl, getFormData, getFormData_super, getFormData_impl, addDomNodeInterfaces, addDomNodeInterfaces_super, addDomNodeInterfaces_impl, view, view_super, view_impl, processFile, processFile_super, processFile_impl, unzip, unzip_super, unzip_impl, getItemFilePath, getItemFilePath_super, getItemFilePath_impl, setRequestHashMap, setRequestHashMap_super, setRequestHashMap_impl, getRequestHashMap, getRequestHashMap_super, getRequestHashMap_impl, getDownloadableItem, getDownloadableItem_super, getDownloadableItem_impl, logUtil, basicItemData, request, id, itemInterface, downloadableItem, requestHashMap, tYPE_ID)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified PageContext -- same package or java.lang
 import qualified WeblisketSession -- same package or java.lang
+import qualified RequestParams -- same package or java.lang
 import qualified ByteArrayInputStream -- java.io.ByteArrayInputStream
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -60,6 +63,10 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 import qualified HttpStoreComponentView -- views.business.context.modules.storefront.HttpStoreComponentView
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements RequestMapInterface
 data DownloadableInventoryItemView = DownloadableInventoryItemView
@@ -86,6 +93,31 @@ instance Eq DownloadableInventoryItemView where
 instance JavaObjectClass DownloadableInventoryItemView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.inventory.download.DownloadableInventoryItemView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpStoreComponentView.HttpStoreComponentView) a => JavaFieldOf.JFieldOf n DownloadableInventoryItemView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DownloadableInventoryItemView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" DownloadableInventoryItemView a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" DownloadableInventoryItemView a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" DownloadableInventoryItemView a where
+    jfieldOf object = object.id
+
+instance (a ~ (ItemInterface.ItemInterface)) => JavaFieldOf.JFieldOf "itemInterface" DownloadableInventoryItemView a where
+    jfieldOf object = object.itemInterface
+
+instance (a ~ (DownloadableItem.DownloadableItem)) => JavaFieldOf.JFieldOf "downloadableItem" DownloadableInventoryItemView a where
+    jfieldOf object = object.downloadableItem
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "requestHashMap" DownloadableInventoryItemView a where
+    jfieldOf object = object.requestHashMap
 
 tYPE_ID :: IORef (Int)
 {-# NOINLINE tYPE_ID #-}
@@ -121,11 +153,6 @@ initFields_ :: DownloadableInventoryItemView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.request (javaNull)
-    jset this.id ("")
-    jset this.itemInterface (javaNull)
-    jset this.downloadableItem (javaNull)
-    jset this.requestHashMap (javaNull)
     pure ()
 
 new_1 :: TransformInfoInterface.TransformInfoInterface -> IO DownloadableInventoryItemView
@@ -166,7 +193,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: DownloadableInven
 
 getTypeId_impl :: DownloadableInventoryItemView -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget DownloadableInventoryItemView.tYPE_ID))
+        jpure ((jget DownloadableInventoryItemView.tYPE_ID))
 
 
 -- throws Exception
@@ -207,13 +234,14 @@ view_super object_ = (view_impl (javaCast object_ :: DownloadableInventoryItemVi
 
 view_impl :: DownloadableInventoryItemView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
             Control.Monad.void (DownloadableInventoryItemView.addDomNodeInterfaces this)
-            (HttpStoreComponentView.view_super this.base)
+            javaReturn =<< (HttpStoreComponentView.view_super this.base)
 
 
 -- throws Exception
@@ -236,8 +264,8 @@ processFile_impl this fileItem = do
         file <- (AbFile.createAbFile (jio (StringMaker.toString stringBuffer)))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (AbFile.getPath file)) this "processFiles()")
         Control.Monad.void (AbFile.createNewFile file)
-        byteArray <- (FileItem.get fileItem)
-        Control.Monad.void (FileUtil.write ((jio (FileUtil.getInstance))) (jio (ByteArrayInputStream.new_1 byteArray)) file)
+        byteArray <- (fmap (\value_ -> javaCast value_ :: JavaArray (Int8)) (FileItem.get fileItem))
+        Control.Monad.void (FileUtil.write_j2 ((jio (FileUtil.getInstance))) (jio (ByteArrayInputStream.new_1 byteArray)) file)
         pure ()
 
 
@@ -304,7 +332,7 @@ getRequestHashMap_super object_ = (getRequestHashMap_impl (javaCast object_ :: D
 
 getRequestHashMap_impl :: DownloadableInventoryItemView -> IO (HashMap.HashMap)
 getRequestHashMap_impl this = do
-        pure ((jget (this).requestHashMap))
+        jpure ((jget (this).requestHashMap))
 
 
 getDownloadableItem :: (JavaObjectClass this_) => this_ -> IO (DownloadableItem.DownloadableItem)
@@ -315,6 +343,6 @@ getDownloadableItem_super object_ = (getDownloadableItem_impl (javaCast object_ 
 
 getDownloadableItem_impl :: DownloadableInventoryItemView -> IO (DownloadableItem.DownloadableItem)
 getDownloadableItem_impl this = do
-        pure ((jget (this).downloadableItem))
+        jpure ((jget (this).downloadableItem))
 
 

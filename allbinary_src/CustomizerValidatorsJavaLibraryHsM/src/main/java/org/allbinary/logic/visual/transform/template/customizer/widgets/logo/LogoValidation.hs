@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.visual.transform.template.customizer.widgets.logo
 module LogoValidation (module LogoValidation, module Validation) where
 
-import Validation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getFormData, getFormData_super, getFormData_impl, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, processLogoFile, processLogoFile_super, processLogoFile_impl, logUtil, logoFileItem, logoAbPath, logoFile, isFile)
+import Validation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getFormData, getFormData_super, getFormData_impl, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, toHashMap, toHashMap_super, toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, processLogoFile, processLogoFile_super, processLogoFile_impl, logUtil, logoFileItem, logoAbPath, logoFile, isFile, new_1_overload1, init_1_overload1, new_1_overload2, init_1_overload2)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LogoData -- same package or java.lang
 import qualified LogoImageFileUtil -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
@@ -51,6 +54,10 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data LogoValidation = LogoValidation
@@ -75,6 +82,25 @@ instance Eq LogoValidation where
 instance JavaObjectClass LogoValidation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.customizer.widgets.logo.LogoValidation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Validation.Validation) a => JavaFieldOf.JFieldOf n LogoValidation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LogoValidation a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (FileItem.FileItem)) => JavaFieldOf.JFieldOf "logoFileItem" LogoValidation a where
+    jfieldOf object = object.logoFileItem
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "logoAbPath" LogoValidation a where
+    jfieldOf object = object.logoAbPath
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "logoFile" LogoValidation a where
+    jfieldOf object = object.logoFile
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isFile" LogoValidation a where
+    jfieldOf object = object.isFile
 
 newRecord_ :: IO LogoValidation
 newRecord_ = do
@@ -101,10 +127,6 @@ newRecord_ = do
 initFields_ :: LogoValidation -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.logoFileItem (javaNull)
-    jset this.logoAbPath (javaNull)
-    jset this.logoFile (javaNull)
-    jset this.isFile (False)
     pure ()
 
 new_ :: IO LogoValidation
@@ -183,7 +205,7 @@ getFormData_impl this hashMap = do
         when ((jget (this).logoFileItem) /= javaNull) $ do
             assignedValue <- (HttpRequestUtil.generateFileName ((jio (HttpRequestUtil.getInstance))) (jio (FileItem.getName ((jget (this).logoFileItem)))))
             jset (this).logoFile (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "HashMap: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (HashMap.toString hashMap)))
@@ -202,33 +224,33 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: LogoValidation))
 isValid_impl :: LogoValidation -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (this).base.commonStrings)).iS_VALID) e)
-            pure (False)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID) e)
+            javaReturn (False)
             ) $ do
-            let valid = True
+            valid <- jpure (True)
             fileData <- (FileData.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "LogoValidation" this (jget ((jget (this).base.commonStrings)).iS_VALID))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "LogoValidation" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
             when (Prelude.not (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jio (AbPath.toString ((jget (this).logoAbPath)))) 0 512))) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("logoPath is invalid: " ++ (jio (AbPath.toString ((jget (this).logoAbPath))))) this (jget ((jget (this).base.commonStrings)).iS_VALID))
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("logoPath is invalid: " ++ (jio (AbPath.toString ((jget (this).logoAbPath))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
                 javaReturn (False)
             when (Prelude.not (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jget (this).logoFile) (jget (fileData).mINLEN) (jget (fileData).mAXLEN)))) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("logoFile is invalid: " ++ (jget (this).logoFile)) this (jget ((jget (this).base.commonStrings)).iS_VALID))
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("logoFile is invalid: " ++ (jget (this).logoFile)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
                 javaReturn (False)
             when (jget (this).isFile) $ do
                 when ((jget (this).logoFileItem) == javaNull) $ do
                     javaReturn (False)
                 when (((jio (FileItem.getSize ((jget (this).logoFileItem)))) > (jget (fileData).mAXIMAGEFILESIZE)) || ((jio (FileItem.getSize ((jget (this).logoFileItem)))) < (jget (fileData).mINIMAGEFILESIZE))) $ do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-                        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Image File Is Not The Right Size. " ++ javaToString (jget (fileData).mINIMAGEFILESIZE)) ++ "< > ") ++ javaToString (jget (fileData).mAXIMAGEFILESIZE)) this (jget ((jget (this).base.commonStrings)).iS_VALID))
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+                        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("Image File Is Not The Right Size. " ++ javaToString (jget (fileData).mINIMAGEFILESIZE)) ++ "< > ") ++ javaToString (jget (fileData).mAXIMAGEFILESIZE)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
                     javaReturn (False)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Logo Validation: " ++ javaToString valid) this (jget ((jget (this).base.commonStrings)).iS_VALID))
-            pure (valid)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Logo Validation: " ++ javaToString valid) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
+            javaReturn (valid)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -239,14 +261,15 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: LogoVal
 
 validationInfo_impl :: LogoValidation -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Logo is not valid.")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -257,7 +280,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: LogoValidation -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -268,7 +291,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: LogoValidation -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -288,7 +311,7 @@ toHashMap_impl this = do
         else do
             Control.Monad.void (HashMap.put hashMap (jget ((jio (LogoData.getInstance))).iMAGEPATH) javaNull)
             Control.Monad.void (HashMap.put hashMap (jget ((jio (LogoData.getInstance))).iMAGEFILENAME) (jget (this).logoFile))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -301,7 +324,7 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: LogoValidation
 toXmlNode_impl :: LogoValidation -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         hashMap <- (LogoValidation.toHashMap this)
-        (ModDomHelper.createNameValueNodes_3 document (jget ((jio (LogoData.getInstance))).nAME) hashMap)
+        (ModDomHelper.createNameValueNodes_j3 document (jget ((jio (LogoData.getInstance))).nAME) hashMap)
 
 
 -- throws Exception
@@ -313,7 +336,7 @@ processLogoFile_super object_ = (processLogoFile_impl (javaCast object_ :: LogoV
 
 processLogoFile_impl :: LogoValidation -> IO (())
 processLogoFile_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Processing logoFile: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (AbPath.toString ((jget (this).logoAbPath)))))

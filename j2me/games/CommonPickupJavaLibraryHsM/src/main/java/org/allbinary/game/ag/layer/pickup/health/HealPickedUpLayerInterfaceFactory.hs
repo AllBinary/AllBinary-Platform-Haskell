@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.pickup.health
 module HealPickedUpLayerInterfaceFactory (module HealPickedUpLayerInterfaceFactory, module PickedUpLayerInterfaceFactory) where
 
-import PickedUpLayerInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, getTotal, getTotal_super, getTotal_impl, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, pickedUpLayerInterfaceFactoryInterface, pool)
+import PickedUpLayerInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, getTotal, getTotal_super, getTotal_impl, getInstance, getInstance_super, getInstance_impl, process, process_super, process_impl, pickedUpLayerInterfaceFactoryInterface, pool)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified PickedUpLayerTypeFactory -- org.allbinary.game.layer.pickup.Pic
 import qualified PickupProcessorInterface -- org.allbinary.game.layer.pickup.PickupProcessorInterface
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 -- implements PickupProcessorInterface
 data HealPickedUpLayerInterfaceFactory = HealPickedUpLayerInterfaceFactory
     { header_ :: JavaHeader
@@ -64,6 +68,13 @@ instance Eq HealPickedUpLayerInterfaceFactory where
 instance JavaObjectClass HealPickedUpLayerInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.pickup.health.HealPickedUpLayerInterfaceFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PickedUpLayerInterfaceFactory.PickedUpLayerInterfaceFactory) a => JavaFieldOf.JFieldOf n HealPickedUpLayerInterfaceFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (HealLayerCircularStaticPool.HealLayerCircularStaticPool)) => JavaFieldOf.JFieldOf "pool" HealPickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.pool
 
 pickedUpLayerInterfaceFactoryInterface :: IORef (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)
 {-# NOINLINE pickedUpLayerInterfaceFactoryInterface #-}
@@ -116,12 +127,12 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: HealPickedUpLayerIn
 
 getTotal_impl :: HealPickedUpLayerInterfaceFactory -> IO (Int)
 getTotal_impl this = do
-        pure (1)
+        jpure (1)
 
 
 getInstance :: IO (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)
 getInstance = do
-        pure ((jget HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface))
+        jpure ((jget HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface))
 
 
 -- throws Exception

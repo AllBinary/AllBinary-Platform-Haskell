@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.hud.event
 module GameNotificationEvent (module GameNotificationEvent, module AllBinaryEventObject) where
 
-import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getString, getString_super, getString_impl, getSeconds, getSeconds_super, getSeconds_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, getPermanent, getPermanent_super, getPermanent_impl, setString, setString_super, setString_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, string, seconds, basicColor, removeable)
+import AllBinaryEventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getString, getString_super, getString_impl, getSeconds, getSeconds_super, getSeconds_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, getPermanent, getPermanent_super, getPermanent_impl, setString, setString_super, setString_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, string, seconds, basicColor, removeable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
+
+default (Int, Int64, Double)
 
 data GameNotificationEvent = GameNotificationEvent
     { header_ :: JavaHeader
@@ -59,6 +63,22 @@ instance Eq GameNotificationEvent where
 instance JavaObjectClass GameNotificationEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.hud.event.GameNotificationEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryEventObject.AllBinaryEventObject) a => JavaFieldOf.JFieldOf n GameNotificationEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "string" GameNotificationEvent a where
+    jfieldOf object = object.string
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "seconds" GameNotificationEvent a where
+    jfieldOf object = object.seconds
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" GameNotificationEvent a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "removeable" GameNotificationEvent a where
+    jfieldOf object = object.removeable
 
 newRecord_ :: IO GameNotificationEvent
 newRecord_ = do
@@ -81,9 +101,7 @@ newRecord_ = do
 initFields_ :: GameNotificationEvent -> IO ()
 initFields_ this = do
     jset this.string ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-    jset this.seconds (javaNull)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).bLACK))
-    jset this.removeable (javaNull)
     pure ()
 
 new_5 :: (JavaObjectClass o1) => o1 -> String -> Int -> BasicColor.BasicColor -> Bool -> IO GameNotificationEvent
@@ -113,7 +131,7 @@ getString_super object_ = (getString_impl (javaCast object_ :: GameNotificationE
 
 getString_impl :: GameNotificationEvent -> IO (String)
 getString_impl this = do
-        pure ((jget (this).string))
+        jpure ((jget (this).string))
 
 
 getSeconds :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -124,7 +142,7 @@ getSeconds_super object_ = (getSeconds_impl (javaCast object_ :: GameNotificatio
 
 getSeconds_impl :: GameNotificationEvent -> IO (Int)
 getSeconds_impl this = do
-        pure ((jget (this).seconds))
+        jpure ((jget (this).seconds))
 
 
 getBasicColorP :: (JavaObjectClass this_) => this_ -> IO (BasicColor.BasicColor)
@@ -135,7 +153,7 @@ getBasicColorP_super object_ = (getBasicColorP_impl (javaCast object_ :: GameNot
 
 getBasicColorP_impl :: GameNotificationEvent -> IO (BasicColor.BasicColor)
 getBasicColorP_impl this = do
-        pure ((jget (this).basicColor))
+        jpure ((jget (this).basicColor))
 
 
 getPermanent :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -146,7 +164,7 @@ getPermanent_super object_ = (getPermanent_impl (javaCast object_ :: GameNotific
 
 getPermanent_impl :: GameNotificationEvent -> IO (Bool)
 getPermanent_impl this = do
-        pure ((jget (this).removeable))
+        jpure ((jget (this).removeable))
 
 
 setString :: (JavaObjectClass this_) => this_ -> String -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.building
 module BuildingLayer (module BuildingLayer, module AdvancedRTSGameLayer) where
 
-import AdvancedRTSGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createSimulated, createSimulated_super, createSimulated_impl, initVisibility, initVisibility_super, initVisibility_impl, construct, construct_super, construct_impl, onMovement, onMovement_super, onMovement_impl, processBuiltTick, processBuiltTick_super, processBuiltTick_impl, calculateEfficiency, calculateEfficiency_super, calculateEfficiency_impl, getCost, getCost_super, getCost_impl, getDowngradeCost, getDowngradeCost_super, getDowngradeCost_impl, getUpgradeCost, getUpgradeCost_super, getUpgradeCost_impl, downgrade, downgrade_super, downgrade_impl, upgrade, upgrade_super, upgrade_impl, getBuildingLevelCost, getBuildingLevelCost_super, getBuildingLevelCost_impl, setBuildingLevelCost, setBuildingLevelCost_super, setBuildingLevelCost_impl, getProductivity, getProductivity_super, getProductivity_impl, setProductivity, setProductivity_super, setProductivity_impl, getEfficiency, getEfficiency_super, getEfficiency_impl, setEfficiency, setEfficiency_super, setEfficiency_impl, generateMoveOutOfBuildAreaPaths, generateMoveOutOfBuildAreaPaths_super, generateMoveOutOfBuildAreaPaths_impl, getMoveOutOfBuildAreaPath, getMoveOutOfBuildAreaPath_super, getMoveOutOfBuildAreaPath_impl, getEndGeographicMapCellPositionList, getEndGeographicMapCellPositionList_super, getEndGeographicMapCellPositionList_impl, shouldHandleStartSameAsEnd, shouldHandleStartSameAsEnd_super, shouldHandleStartSameAsEnd_impl, paint, paint_super, paint_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, addVisibility, addVisibility_super, addVisibility_impl, removeVisibility, removeVisibility_super, removeVisibility_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl, getType, getType_super, getType_impl, getStaticType, getStaticType_super, getStaticType_impl, getRotationAnimationInterface, getRotationAnimationInterface_super, getRotationAnimationInterface_impl, setFrame, setFrame_super, setFrame_impl, buildingLevelCost, productivity, efficiency, efficiencyPerLevel, trackingEvent, damageFloaters, damageFloatersPaintableInterface, healthBar, pathsHashtable, local, timeDelayHelper)
+import AdvancedRTSGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createSimulated, createSimulated_super, createSimulated_impl, initVisibility, initVisibility_super, initVisibility_impl, construct, construct_super, construct_impl, onMovement, onMovement_super, onMovement_impl, processBuiltTick, processBuiltTick_super, processBuiltTick_impl, calculateEfficiency, calculateEfficiency_super, calculateEfficiency_impl, getCost, getCost_super, getCost_impl, getDowngradeCost, getDowngradeCost_super, getDowngradeCost_impl, getUpgradeCost, getUpgradeCost_super, getUpgradeCost_impl, downgrade, downgrade_super, downgrade_impl, upgrade, upgrade_super, upgrade_impl, getBuildingLevelCost, getBuildingLevelCost_super, getBuildingLevelCost_impl, setBuildingLevelCost, setBuildingLevelCost_super, setBuildingLevelCost_impl, getProductivity, getProductivity_super, getProductivity_impl, setProductivity, setProductivity_super, setProductivity_impl, getEfficiency, getEfficiency_super, getEfficiency_impl, setEfficiency, setEfficiency_super, setEfficiency_impl, generateMoveOutOfBuildAreaPaths, generateMoveOutOfBuildAreaPaths_super, generateMoveOutOfBuildAreaPaths_impl, getMoveOutOfBuildAreaPath, getMoveOutOfBuildAreaPath_super, getMoveOutOfBuildAreaPath_impl, getEndGeographicMapCellPositionList, getEndGeographicMapCellPositionList_super, getEndGeographicMapCellPositionList_impl, shouldHandleStartSameAsEnd, shouldHandleStartSameAsEnd_super, shouldHandleStartSameAsEnd_impl, paint, paint_super, paint_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, addVisibility, addVisibility_super, addVisibility_impl, removeVisibility, removeVisibility_super, removeVisibility_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl, getType, getType_super, getType_impl, getStaticType, getStaticType_super, getStaticType_impl, getRotationAnimationInterface, getRotationAnimationInterface_super, getRotationAnimationInterface_impl, setFrame, setFrame_super, setFrame_impl, buildingLevelCost, productivity, efficiency, efficiencyPerLevel, trackingEvent, damageFloaters, damageFloatersPaintableInterface, healthBar, pathsHashtable, local, timeDelayHelper)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -51,6 +53,14 @@ import qualified CollidableCompositeLayer -- same package or java.lang
 import qualified AllBinaryGameLayer -- same package or java.lang
 import qualified AllBinaryLayer -- same package or java.lang
 import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified CollidableBaseBehavior -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified WaypointBase -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified ExplosionBasicSound -- org.allbinary.ag.weapon.media.audio.ExplosionBasicSound
 import qualified NullAnimationFactory -- org.allbinary.animation.NullAnimationFactory
@@ -99,6 +109,8 @@ import qualified RemoteInfo -- org.allbinary.game.multiplayer.layer.RemoteInfo
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified RotationAnimation -- org.allbinary.animation.RotationAnimation
 
+default (Int, Int64, Double)
+
 -- implements RotationAnimationInterfaceCompositeInterface
 -- implements TrackingEventListenerInterface
 data BuildingLayer = BuildingLayer
@@ -129,6 +141,43 @@ instance Eq BuildingLayer where
 instance JavaObjectClass BuildingLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.building.BuildingLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AdvancedRTSGameLayer.AdvancedRTSGameLayer) a => JavaFieldOf.JFieldOf n BuildingLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "buildingLevelCost" BuildingLayer a where
+    jfieldOf object = object.buildingLevelCost
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "productivity" BuildingLayer a where
+    jfieldOf object = object.productivity
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "efficiency" BuildingLayer a where
+    jfieldOf object = object.efficiency
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "efficiencyPerLevel" BuildingLayer a where
+    jfieldOf object = object.efficiencyPerLevel
+
+instance (a ~ (TrackingEvent.TrackingEvent)) => JavaFieldOf.JFieldOf "trackingEvent" BuildingLayer a where
+    jfieldOf object = object.trackingEvent
+
+instance (a ~ (DamageFloaters.DamageFloaters)) => JavaFieldOf.JFieldOf "damageFloaters" BuildingLayer a where
+    jfieldOf object = object.damageFloaters
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "damageFloatersPaintableInterface" BuildingLayer a where
+    jfieldOf object = object.damageFloatersPaintableInterface
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "healthBar" BuildingLayer a where
+    jfieldOf object = object.healthBar
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "pathsHashtable" BuildingLayer a where
+    jfieldOf object = object.pathsHashtable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "local" BuildingLayer a where
+    jfieldOf object = object.local
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" BuildingLayer a where
+    jfieldOf object = object.timeDelayHelper
 
 newRecord_ :: IO BuildingLayer
 newRecord_ = do
@@ -184,16 +233,6 @@ newRecord_ = do
 
 initFields_ :: BuildingLayer -> IO ()
 initFields_ this = do
-    jset this.buildingLevelCost (0)
-    jset this.productivity (0)
-    jset this.efficiency (0)
-    jset this.efficiencyPerLevel (0)
-    jset this.trackingEvent (javaNull)
-    jset this.damageFloaters (javaNull)
-    jset this.damageFloatersPaintableInterface (javaNull)
-    jset this.healthBar (javaNull)
-    jset this.pathsHashtable (javaNull)
-    jset this.local (False)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 3000)
     pure ()
 
@@ -245,7 +284,7 @@ initVisibility_super object_ a1 = (initVisibility_impl (javaCast object_ :: Buil
 
 initVisibility_impl :: BuildingLayer -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> IO (())
 initVisibility_impl this rtsPlayerLayerInterface = do
-        let advancedRTSPlayerLayerInterface = (javaCast rtsPlayerLayerInterface :: AdvancedRTSPlayerLayerInterface.AdvancedRTSPlayerLayerInterface)
+        advancedRTSPlayerLayerInterface <- jpure ((javaCast rtsPlayerLayerInterface :: AdvancedRTSPlayerLayerInterface.AdvancedRTSPlayerLayerInterface))
         if (jio (AdvancedRTSPlayerLayerInterface.isLocalPlayer advancedRTSPlayerLayerInterface)) then do
             jset (this).local (True)
             Control.Monad.void (BuildingLayer.addVisibility this)
@@ -277,10 +316,10 @@ onMovement_super object_ a1 = (onMovement_impl (javaCast object_ :: BuildingLaye
 
 onMovement_impl :: BuildingLayer -> TrackingEvent.TrackingEvent -> IO (())
 onMovement_impl this trackingEvent = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.base.base.base.base.base.logUtil)) (jget ((jget (this).base.base.base.base.base.base.commonStrings)).eXCEPTION) this "onMovement" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "onMovement" e)
             ) $ do
-            let layerInterface = (javaCast (jio (TrackingEvent.getLayerInterface trackingEvent)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer)
+            layerInterface <- jpure ((javaCast (jio (TrackingEvent.getLayerInterface trackingEvent)) :: AdvancedRTSGameLayer.AdvancedRTSGameLayer))
             when ((jindex ((jio (AdvancedRTSGameLayer.getGroupInterface layerInterface))) (0)) /= (jindex ((jio (AdvancedRTSGameLayer.getGroupInterface this))) (0))) $ do
                 Control.Monad.void (AdvancedRTSGameLayer.onMovementFound layerInterface (jget (this).trackingEvent))
         pure ()
@@ -296,18 +335,18 @@ processBuiltTick_super object_ a1 = (processBuiltTick_impl (javaCast object_ :: 
 processBuiltTick_impl :: BuildingLayer -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processBuiltTick_impl this allBinaryLayerManager = do
         when (jio (Health.isDamaged ((jio (AdvancedRTSGameLayer.getHealthInterface this))))) $ do
-            Control.Monad.void (AdvancedRTSGameLayer.setAnimationInterface this (javaCast (jget (this).base.base.destroyAnimationInterface)))
+            Control.Monad.void (AdvancedRTSGameLayer.setAnimationInterface this (javaCast (jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
         if (Prelude.not (jio (Health.isAlive ((jio (AdvancedRTSGameLayer.getHealthInterface this)))))) then do
             if (jio (AdvancedRTSGameLayer.isReadyForExplosion this)) then do
-                currentFrame <- (IndexedAnimation.getFrame ((jget (this).base.base.destroyAnimationInterface)))
-                let size = ((jio (IndexedAnimation.getSize ((jget (this).base.base.destroyAnimationInterface)))) - 1)
+                currentFrame <- (IndexedAnimation.getFrame ((jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
+                size <- jpure (((jio (IndexedAnimation.getSize ((jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))) - 1))
                 if ((currentFrame == size) && (Prelude.not (jio (TimeDelayHelper.isTimeTNT ((jget (this).timeDelayHelper)))))) then do
                     when (Prelude.not (jio (Health.isAlive ((jio (AdvancedRTSGameLayer.getHealthInterface this)))))) $ do
                         Control.Monad.void (BuildingLayer.setDestroyed this True)
                 else do
-                    Control.Monad.void (IndexedAnimation.nextFrame ((jget (this).base.base.destroyAnimationInterface)))
+                    Control.Monad.void (IndexedAnimation.nextFrame ((jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
             else do
-                Control.Monad.void (AdvancedRTSGameLayer.setAnimationInterface this (javaCast (jget (this).base.base.destroyAnimationInterface)))
+                Control.Monad.void (AdvancedRTSGameLayer.setAnimationInterface this (javaCast (jget (JavaFieldOf.jfieldOf @"destroyAnimationInterface" (this)))))
                 Control.Monad.void (PlayerQueue.add ((jio (SecondaryPlayerQueueFactory.getInstance))) (jio (ExplosionBasicSound.getInstance)))
                 Control.Monad.void (ShakeAnimationListener.onSmallShakeEvent ((jget (this).base.shakeListener)))
                 Control.Monad.void (AllBinaryVibrationME.vibrate ((jget (this).base.vibration)) (jget (this).base.duration) 0 0)
@@ -315,7 +354,7 @@ processBuiltTick_impl this allBinaryLayerManager = do
                 Control.Monad.void (AdvancedRTSGameLayer.setReadyForExplosion this True)
         else do
             Control.Monad.void (AdvancedRTSGameLayer.processBuiltTick_super this.base allBinaryLayerManager)
-        Control.Monad.void (IndexedAnimation.nextFrame ((jget (this).base.base.indexedButShouldBeRotationAnimationInterface)))
+        Control.Monad.void (IndexedAnimation.nextFrame ((jget (JavaFieldOf.jfieldOf @"indexedButShouldBeRotationAnimationInterface" (this)))))
         pure ()
 
 
@@ -327,7 +366,7 @@ calculateEfficiency_super object_ = (calculateEfficiency_impl (javaCast object_ 
 
 calculateEfficiency_impl :: BuildingLayer -> IO (Int)
 calculateEfficiency_impl this = do
-        pure ((jget (this).efficiencyPerLevel))
+        jpure ((jget (this).efficiencyPerLevel))
 
 
 getCost :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -339,7 +378,7 @@ getCost_super object_ = (getCost_impl (javaCast object_ :: BuildingLayer))
 getCost_impl :: BuildingLayer -> IO (Int)
 getCost_impl this = do
         total <- (RTSLayerUtil.getCostExponential ((jio (RTSLayerUtil.getInstance))) (Prelude.fromIntegral (((jio (AdvancedRTSGameLayer.getLevel this)) * (jio (BuildingLayer.getBuildingLevelCost this))))))
-        pure ((Prelude.fromIntegral total))
+        jpure ((Prelude.fromIntegral total))
 
 
 getDowngradeCost :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -351,8 +390,8 @@ getDowngradeCost_super object_ = (getDowngradeCost_impl (javaCast object_ :: Bui
 getDowngradeCost_impl :: BuildingLayer -> IO (Int)
 getDowngradeCost_impl this = do
         downgradeCost <- (RTSLayerUtil.getCostExponential ((jio (RTSLayerUtil.getInstance))) (Prelude.fromIntegral (((((jio (AdvancedRTSGameLayer.getLevel this)) - 1)) * (jio (BuildingLayer.getBuildingLevelCost this))))))
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.base.base.base.base.base.logUtil)) ("Cost: " ++ javaToString downgradeCost) this "getDowngradeCost")
-        pure ((((Prelude.fromIntegral downgradeCost) * 9) `quot` 10))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) ("Cost: " ++ javaToString downgradeCost) this "getDowngradeCost")
+        jpure ((((Prelude.fromIntegral downgradeCost) * 9) `quot` 10))
 
 
 getUpgradeCost :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -364,7 +403,7 @@ getUpgradeCost_super object_ = (getUpgradeCost_impl (javaCast object_ :: Buildin
 getUpgradeCost_impl :: BuildingLayer -> IO (Int)
 getUpgradeCost_impl this = do
         upgradeCost <- (RTSLayerUtil.getCostExponential ((jio (RTSLayerUtil.getInstance))) (Prelude.fromIntegral (((((jio (AdvancedRTSGameLayer.getLevel this)) + 1)) * (jio (BuildingLayer.getBuildingLevelCost this))))))
-        pure ((Prelude.fromIntegral upgradeCost))
+        jpure ((Prelude.fromIntegral upgradeCost))
 
 
 downgrade :: (JavaObjectClass this_) => this_ -> IO (())
@@ -405,7 +444,7 @@ getBuildingLevelCost_super object_ = (getBuildingLevelCost_impl (javaCast object
 
 getBuildingLevelCost_impl :: BuildingLayer -> IO (Int)
 getBuildingLevelCost_impl this = do
-        pure ((jget (this).buildingLevelCost))
+        jpure ((jget (this).buildingLevelCost))
 
 
 setBuildingLevelCost :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -428,7 +467,7 @@ getProductivity_super object_ = (getProductivity_impl (javaCast object_ :: Build
 
 getProductivity_impl :: BuildingLayer -> IO (Int)
 getProductivity_impl this = do
-        pure ((jget (this).productivity))
+        jpure ((jget (this).productivity))
 
 
 setProductivity :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -451,7 +490,7 @@ getEfficiency_super object_ = (getEfficiency_impl (javaCast object_ :: BuildingL
 
 getEfficiency_impl :: BuildingLayer -> IO (Int)
 getEfficiency_impl this = do
-        pure ((jget (this).efficiency))
+        jpure ((jget (this).efficiency))
 
 
 setEfficiency :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -475,14 +514,14 @@ generateMoveOutOfBuildAreaPaths_super object_ = (generateMoveOutOfBuildAreaPaths
 
 generateMoveOutOfBuildAreaPaths_impl :: BuildingLayer -> IO (())
 generateMoveOutOfBuildAreaPaths_impl this = do
-        occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList ((jget (this).base.base.geographicMapCellPositionAreaBase)))
-        surroundList <- (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList ((jget (this).base.base.geographicMapCellPositionAreaBase)))
-        let nO_DIRECTION = (jget ((jio (DirectionFactory.getInstance))).nO_DIRECTION)
+        occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionAreaBase" (this)))))
+        surroundList <- (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionAreaBase" (this)))))
+        nO_DIRECTION <- jpure ((jget ((jio (DirectionFactory.getInstance))).nO_DIRECTION))
         geographicMapDirectionUtil <- (GeographicMapDirectionUtil.getInstance)
-        pathsList <- newIORef (javaNull)
-        occupyGeographicMapCellPosition <- newIORef (javaNull)
-        surroundGeographicMapCellPosition <- newIORef (javaNull)
-        list <- newIORef (javaNull)
+        pathsList <- newIORef =<< jpure (javaNull)
+        occupyGeographicMapCellPosition <- newIORef =<< jpure (javaNull)
+        surroundGeographicMapCellPosition <- newIORef =<< jpure (javaNull)
+        list <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size occupyList)) - 1), ((jio (BasicArrayList.size occupyList)) - 1) + (-1) .. 0] $ \index2 -> javaIteration (pure ()) $ do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             jset pathsList (assignedValue)
@@ -506,8 +545,8 @@ getMoveOutOfBuildAreaPath_super object_ a1 = (getMoveOutOfBuildAreaPath_impl (ja
 
 getMoveOutOfBuildAreaPath_impl :: BuildingLayer -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (BasicArrayList.BasicArrayList)
 getMoveOutOfBuildAreaPath_impl this geographicMapCellPosition = do
-        let pathsList = (javaCast (jio (ABHashtable.get ((jget (this).pathsHashtable)) geographicMapCellPosition)) :: BasicArrayList.BasicArrayList)
-        pure (pathsList)
+        pathsList <- jpure ((javaCast (jio (ABHashtable.get ((jget (this).pathsHashtable)) geographicMapCellPosition)) :: BasicArrayList.BasicArrayList))
+        jpure (pathsList)
 
 
 getEndGeographicMapCellPositionList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -518,7 +557,7 @@ getEndGeographicMapCellPositionList_super object_ = (getEndGeographicMapCellPosi
 
 getEndGeographicMapCellPositionList_impl :: BuildingLayer -> IO (BasicArrayList.BasicArrayList)
 getEndGeographicMapCellPositionList_impl this = do
-        (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList ((jget (this).base.base.geographicMapCellPositionAreaBase)))
+        (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionAreaBase" (this)))))
 
 
 shouldHandleStartSameAsEnd :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -529,7 +568,7 @@ shouldHandleStartSameAsEnd_super object_ = (shouldHandleStartSameAsEnd_impl (jav
 
 shouldHandleStartSameAsEnd_impl :: BuildingLayer -> IO (Bool)
 shouldHandleStartSameAsEnd_impl this = do
-        pure (False)
+        jpure (False)
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())
@@ -572,7 +611,7 @@ getDamage_super object_ a1 = (getDamage_impl (javaCast object_ :: BuildingLayer)
 
 getDamage_impl :: BuildingLayer -> Int -> IO (Int)
 getDamage_impl this damageType = do
-        pure (0)
+        jpure (0)
 
 
 addVisibility :: (JavaObjectClass this_) => this_ -> IO (())
@@ -583,7 +622,7 @@ addVisibility_super object_ = (addVisibility_impl (javaCast object_ :: BuildingL
 
 addVisibility_impl :: BuildingLayer -> IO (())
 addVisibility_impl this = do
-        let geographicMapCellPositionArea = (jget (this).base.base.geographicMapCellPositionAreaBase)
+        geographicMapCellPositionArea <- jpure ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionAreaBase" (this))))
         occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList geographicMapCellPositionArea)
         Control.Monad.void (VisibleCellPositionsSingleton.addStationaryCellPositions ((jio (VisibleCellPositionsSingleton.getInstance))) occupyList)
         surroundList <- (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList geographicMapCellPositionArea)
@@ -599,9 +638,9 @@ removeVisibility_super object_ = (removeVisibility_impl (javaCast object_ :: Bui
 
 removeVisibility_impl :: BuildingLayer -> IO (())
 removeVisibility_impl this = do
-        occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList ((jget (this).base.base.geographicMapCellPositionAreaBase)))
+        occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionAreaBase" (this)))))
         Control.Monad.void (VisibleCellPositionsSingleton.removeStationaryCellPositions ((jio (VisibleCellPositionsSingleton.getInstance))) occupyList)
-        surroundList <- (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList ((jget (this).base.base.geographicMapCellPositionAreaBase)))
+        surroundList <- (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionAreaBase" (this)))))
         Control.Monad.void (VisibleCellPositionsSingleton.removeStationaryCellPositions ((jio (VisibleCellPositionsSingleton.getInstance))) surroundList)
         pure ()
 
@@ -646,9 +685,9 @@ createHudPaintable_super object_ = (createHudPaintable_impl (javaCast object_ ::
 createHudPaintable_impl :: BuildingLayer -> IO (SelectionHudPaintable.SelectionHudPaintable)
 createHudPaintable_impl this = do
         buildingInfoHudPaintable <- (BuildingInfoHudPaintable.getInstance)
-        Control.Monad.void (BuildingInfoHudPaintable.setBasicColorP buildingInfoHudPaintable (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jget (this).base.base.base.base.allBinaryGameLayerManagerP)))))
+        Control.Monad.void (BuildingInfoHudPaintable.setBasicColorP buildingInfoHudPaintable (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this)))))))
         Control.Monad.void (BuildingInfoHudPaintable.setRtsLayer buildingInfoHudPaintable (javaCast this))
-        pure ((javaCast buildingInfoHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
+        jpure ((javaCast buildingInfoHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
 
 
 getHudPaintable :: (JavaObjectClass this_) => this_ -> IO (SelectionHudPaintable.SelectionHudPaintable)
@@ -660,7 +699,7 @@ getHudPaintable_super object_ = (getHudPaintable_impl (javaCast object_ :: Build
 getHudPaintable_impl :: BuildingLayer -> IO (SelectionHudPaintable.SelectionHudPaintable)
 getHudPaintable_impl this = do
         buildingInfoHudPaintable <- (BuildingInfoHudPaintable.getInstance)
-        pure ((javaCast buildingInfoHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
+        jpure ((javaCast buildingInfoHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -676,7 +715,7 @@ getType_impl this = do
 
 getStaticType :: IO (Int)
 getStaticType = do
-        pure (2)
+        jpure (2)
 
 
 getRotationAnimationInterface :: (JavaObjectClass this_) => this_ -> IO (RotationAnimation.RotationAnimation)

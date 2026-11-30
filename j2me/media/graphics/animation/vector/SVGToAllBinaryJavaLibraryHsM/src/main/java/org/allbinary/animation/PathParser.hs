@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.animation
 module PathParser where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,11 +21,14 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified StringBuffer -- same package or java.lang
 import qualified FixedPoint -- same package or java.lang
 import qualified PGUtil -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
+
+default (Int, Int64, Double)
 
 data PathParser = PathParser
     { header_ :: JavaHeader
@@ -41,6 +46,7 @@ instance Eq PathParser where
 instance JavaObjectClass PathParser where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.PathParser"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -75,7 +81,7 @@ tokenize d = do
         tokens <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         sb <- (StringBuffer.new_)
         forM_ [0 .. (Prelude.length d) - 1] $ \i -> javaIteration (pure ()) $ do
-            let c = (d Prelude.!! i)
+            c <- jpure ((d Prelude.!! i))
             if (((((c == ' ') || (c == ',')) || (c == '\t')) || (c == '\n')) || (c == '\r')) then do
                 when ((jio (StringBuffer.length sb)) > 0) $ do
                     Control.Monad.void (BasicArrayList.add tokens (jio (StringBuffer.toString sb)))
@@ -89,24 +95,24 @@ tokenize d = do
                 Control.Monad.void (StringBuffer.append sb c)
         when ((jio (StringBuffer.length sb)) > 0) $ do
             Control.Monad.void (BasicArrayList.add tokens (jio (StringBuffer.toString sb)))
-        let res = (jnewArray ((jio (BasicArrayList.size tokens))) javaNull)
-        Control.Monad.void (BasicArrayList.toArrayType tokens res)
-        pure (res)
+        res <- jpure ((jnewArray ((jio (BasicArrayList.size tokens))) javaNull))
+        Control.Monad.void (jarrayToList (res) >>= \fillElements_ -> let fillArray_ = jarrayFromList (map jtoObject fillElements_) in (BasicArrayList.toArrayType tokens fillArray_) >>= \fillResult_ -> jarrayToList fillArray_ >>= \filledElements_ -> mapM_ (\(fillIndex_, fillValue_) -> jsetIndex (res) fillIndex_ (javaCast fillValue_)) (zip [0 ..] filledElements_) >> pure fillResult_)
+        jpure (res)
 
 
 parsePath :: String -> JavaArray (Int) -> JavaArray (Int) -> Int -> IO (Int)
 parsePath d outX outY maxPoints = do
         tokens <- (PathParser.tokenize d)
-        let count = (jarrayFromList [0] :: JavaArray Int)
+        count <- jpure ((jarrayFromList [0] :: JavaArray Int))
         fixedPoint <- (FixedPoint.getInstance)
-        curX <- newIORef (0 :: Int)
-        curY <- newIORef (0 :: Int)
-        startX <- newIORef (0 :: Int)
-        startY <- newIORef (0 :: Int)
-        idx <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget idx) < (jlength tokens)) $ javaIteration (loop) $ do
-            let tok = (jindex tokens ((jpostIncrement idx (+ 1))))
-            let cmd = (tok Prelude.!! 0)
+        curX <- newIORef =<< jpure (0 :: Int)
+        curY <- newIORef =<< jpure (0 :: Int)
+        startX <- newIORef =<< jpure (0 :: Int)
+        startY <- newIORef =<< jpure (0 :: Int)
+        idx <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget idx) < (jlength tokens)) $ javaIteration (loop) $ do
+            tok <- jpure ((jindex tokens ((jpostIncrement idx (+ 1)))))
+            cmd <- jpure ((tok Prelude.!! 0))
             if ((cmd == 'M') || (cmd == 'm')) then do
                 x <- newIORef =<< (FixedPoint.toFixed fixedPoint (jio (jparseDouble (jindex tokens ((jpostIncrement idx (+ 1)))))))
                 y <- newIORef =<< (FixedPoint.toFixed fixedPoint (jio (jparseDouble (jindex tokens ((jpostIncrement idx (+ 1)))))))
@@ -162,7 +168,7 @@ parsePath d outX outY maxPoints = do
                 jsetIndex outX ((jindex count (0))) ((jget curX))
                 jsetIndex outY ((jindex count (0))) ((jget curY))
                 jsetIndex count (0) ((jindex count (0)) + 1)
-            fix $ \loop -> when (((jget idx) < (jlength tokens)) && (Prelude.not (jio (PathParser.isCommand (jindex tokens ((jget idx))))))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (((jget idx) < (jlength tokens)) && (Prelude.not (jio (PathParser.isCommand (jindex tokens ((jget idx))))))) $ javaIteration (loop) $ do
                 if ((((cmd == 'M') || (cmd == 'm')) || (cmd == 'L')) || (cmd == 'l')) then do
                     x <- newIORef =<< (FixedPoint.toFixed fixedPoint (jio (jparseDouble (jindex tokens ((jpostIncrement idx (+ 1)))))))
                     y <- newIORef =<< (FixedPoint.toFixed fixedPoint (jio (jparseDouble (jindex tokens ((jpostIncrement idx (+ 1)))))))
@@ -182,12 +188,12 @@ parsePath d outX outY maxPoints = do
                     jsetIndex outX ((jindex count (0))) ((jget curX))
                     jsetIndex outY ((jindex count (0))) ((jget curY))
                     jsetIndex count (0) ((jindex count (0)) + 1)
-        pure ((jindex count (0)))
+        jpure ((jindex count (0)))
 
 
 isCommand :: String -> IO (Bool)
 isCommand tok = do
-        let c = (tok Prelude.!! 0)
-        pure (((jstringIndexOf "MmLlVvCcZz" c 0) >= 0))
+        c <- jpure ((tok Prelude.!! 0))
+        jpure (((jstringIndexOf "MmLlVvCcZz" c 0) >= 0))
 
 

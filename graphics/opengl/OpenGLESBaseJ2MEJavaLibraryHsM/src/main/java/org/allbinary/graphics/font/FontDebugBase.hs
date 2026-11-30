@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.font
 module FontDebugBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -23,6 +25,8 @@ import qualified Any -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 
+default (Int, Int64, Double)
+
 data FontDebugBase = FontDebugBase
     { header_ :: JavaHeader
     , sET_FONT :: IORef (String)
@@ -40,6 +44,10 @@ instance Eq FontDebugBase where
 instance JavaObjectClass FontDebugBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.font.FontDebugBase"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_FONT" FontDebugBase a where
+    jfieldOf object = object.sET_FONT
 
 instanceBase :: FontDebugBase
 {-# NOINLINE instanceBase #-}
@@ -80,7 +88,7 @@ init_ this = do
 
 getInstance :: IO (FontDebugBase)
 getInstance = do
-        pure (FontDebugBase.instanceBase)
+        jpure (FontDebugBase.instanceBase)
 
 
 debugMetrics :: (JavaObjectClass this_, JavaObjectClass o3) => this_ -> Font.Font -> Float -> o3 -> StringMaker.StringMaker -> IO (())

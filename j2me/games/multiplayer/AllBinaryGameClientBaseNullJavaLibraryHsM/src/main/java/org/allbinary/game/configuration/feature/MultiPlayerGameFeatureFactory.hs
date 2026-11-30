@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.configuration.feature
 module MultiPlayerGameFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -23,6 +25,8 @@ import qualified Any -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified GameCommandsFactory -- org.allbinary.game.commands.GameCommandsFactory
 
+default (Int, Int64, Double)
+
 data MultiPlayerGameFeatureFactory = MultiPlayerGameFeatureFactory
     { header_ :: JavaHeader
     }
@@ -39,6 +43,7 @@ instance Eq MultiPlayerGameFeatureFactory where
 instance JavaObjectClass MultiPlayerGameFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.MultiPlayerGameFeatureFactory"
 
 instance_ :: MultiPlayerGameFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -65,7 +70,7 @@ initFields_ this = do
 
 getInstance :: IO (MultiPlayerGameFeatureFactory)
 getInstance = do
-        pure (MultiPlayerGameFeatureFactory.instance_)
+        jpure (MultiPlayerGameFeatureFactory.instance_)
 
 new_ :: IO MultiPlayerGameFeatureFactory
 new_ = do
@@ -90,7 +95,7 @@ addCommands_impl :: MultiPlayerGameFeatureFactory -> JavaObject -> IO (())
 addCommands_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
         gameCommandsFactory <- (GameCommandsFactory.getInstance)
-        let canvas = (javaCast anyType :: Canvas.Canvas)
+        canvas <- jpure ((javaCast anyType :: Canvas.Canvas))
         Control.Monad.void (Canvas.addCommand canvas (jget (gameCommandsFactory).qUIT_COMMAND))
         pure ()
 

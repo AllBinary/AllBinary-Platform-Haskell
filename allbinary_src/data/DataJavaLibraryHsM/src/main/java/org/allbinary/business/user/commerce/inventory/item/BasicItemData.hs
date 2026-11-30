@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicItemData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data BasicItemData = BasicItemData
     { header_ :: JavaHeader
@@ -77,6 +81,94 @@ instance Eq BasicItemData where
 instance JavaObjectClass BasicItemData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.BasicItemData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iTEM" BasicItemData a where
+    jfieldOf object = object.iTEM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL" BasicItemData a where
+    jfieldOf object = object.tOTAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iD" BasicItemData a where
+    jfieldOf object = object.iD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nUMBER" BasicItemData a where
+    jfieldOf object = object.nUMBER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNBASKETS" BasicItemData a where
+    jfieldOf object = object.iNBASKETS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wEIGHT" BasicItemData a where
+    jfieldOf object = object.wEIGHT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEWORUSED" BasicItemData a where
+    jfieldOf object = object.nEWORUSED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUMMARY" BasicItemData a where
+    jfieldOf object = object.sUMMARY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dISTRIBUTOR" BasicItemData a where
+    jfieldOf object = object.dISTRIBUTOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iDUSEDBYDISTRIBUTOR" BasicItemData a where
+    jfieldOf object = object.iDUSEDBYDISTRIBUTOR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRODUCEDBY" BasicItemData a where
+    jfieldOf object = object.pRODUCEDBY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRODUCTIONDATE" BasicItemData a where
+    jfieldOf object = object.pRODUCTIONDATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTARTPRODUCTIONDATE" BasicItemData a where
+    jfieldOf object = object.sTARTPRODUCTIONDATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESCRIPTION" BasicItemData a where
+    jfieldOf object = object.dESCRIPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEYWORDS" BasicItemData a where
+    jfieldOf object = object.kEYWORDS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cATEGORY" BasicItemData a where
+    jfieldOf object = object.cATEGORY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tYPE" BasicItemData a where
+    jfieldOf object = object.tYPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iMAGE" BasicItemData a where
+    jfieldOf object = object.iMAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sMALLIMAGE" BasicItemData a where
+    jfieldOf object = object.sMALLIMAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mEDIUMIMAGE" BasicItemData a where
+    jfieldOf object = object.mEDIUMIMAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lARGEIMAGE" BasicItemData a where
+    jfieldOf object = object.lARGEIMAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRICE" BasicItemData a where
+    jfieldOf object = object.pRICE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOMMENT" BasicItemData a where
+    jfieldOf object = object.cOMMENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMS" BasicItemData a where
+    jfieldOf object = object.cUSTOMS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOWNLOADS" BasicItemData a where
+    jfieldOf object = object.dOWNLOADS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gROUPS" BasicItemData a where
+    jfieldOf object = object.gROUPS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oPTIONS" BasicItemData a where
+    jfieldOf object = object.oPTIONS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERMISSIONS" BasicItemData a where
+    jfieldOf object = object.pERMISSIONS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPECIALS" BasicItemData a where
+    jfieldOf object = object.sPECIALS
 
 instance_ :: BasicItemData
 {-# NOINLINE instance_ #-}
@@ -170,6 +262,6 @@ init_ this = do
 
 getInstance :: IO (BasicItemData)
 getInstance = do
-        pure (BasicItemData.instance_)
+        jpure (BasicItemData.instance_)
 
 

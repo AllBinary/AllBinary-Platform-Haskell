@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.health
 module HealthBarThreedAnimation (module HealthBarThreedAnimation, module HealthBarAnimation) where
 
-import HealthBarAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateColor, updateColor_super, updateColor_impl, updateSize, updateSize_super, updateSize_impl, onHealthChange, onHealthChange_super, onHealthChange_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, rectangle, basicColorFactory, object3dProcessor)
+import HealthBarAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateColor, updateColor_super, updateColor_impl, updateSize, updateSize_super, updateSize_impl, onHealthChange, onHealthChange_super, onHealthChange_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, rectangle, basicColorFactory, object3dProcessor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicColor -- same package or java.lang
 import qualified Animation -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified ColorBufferList -- min3d.core.ColorBufferList
@@ -47,6 +50,8 @@ import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFac
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified HealthBarAnimation
+
+default (Int, Int64, Double)
 
 data HealthBarThreedAnimation = HealthBarThreedAnimation
     { header_ :: JavaHeader
@@ -68,6 +73,19 @@ instance Eq HealthBarThreedAnimation where
 instance JavaObjectClass HealthBarThreedAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.health.HealthBarThreedAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HealthBarAnimation.HealthBarAnimation) a => JavaFieldOf.JFieldOf n HealthBarThreedAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rectangle" HealthBarThreedAnimation a where
+    jfieldOf object = object.rectangle
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" HealthBarThreedAnimation a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (Object3dProcessor.Object3dProcessor)) => JavaFieldOf.JFieldOf "object3dProcessor" HealthBarThreedAnimation a where
+    jfieldOf object = object.object3dProcessor
 
 newRecord_ :: IO HealthBarThreedAnimation
 newRecord_ = do
@@ -86,7 +104,6 @@ newRecord_ = do
 
 initFields_ :: HealthBarThreedAnimation -> IO ()
 initFields_ this = do
-    jset this.rectangle (javaNull)
     jset this.basicColorFactory =<< (BasicColorFactory.getInstance)
     jset this.object3dProcessor =<< (Object3dProcessorUtil.getInstanceObject3dProcessor ((jio (Object3dProcessorUtil.getInstance))))
     pure ()
@@ -102,10 +119,10 @@ init_2 this layerInterface location = do
         HealthBarAnimation.init_2 this.base (layerInterface) (location)
         initFields_ this
         pure () -- super(...) is in the record above
-        jset (this).base.base.basicColor ((jget ((jget (this).basicColorFactory)).gREEN))
-        assignedValue <- (BasicColor.intValue ((jget (this).base.base.basicColor)))
-        jset (this).base.base.colorP (assignedValue)
-        assignedValue <- (Rectangle.new_5 0 0 1 1 (jget (this).base.base.basicColor))
+        jset (JavaFieldOf.jfieldOf @"basicColor" (this)) ((jget ((jget (this).basicColorFactory)).gREEN))
+        assignedValue <- (BasicColor.intValue ((jget (JavaFieldOf.jfieldOf @"basicColor" (this)))))
+        jset (JavaFieldOf.jfieldOf @"colorP" (this)) (assignedValue)
+        assignedValue <- (Rectangle.new_5 0 0 1 1 (jget (JavaFieldOf.jfieldOf @"basicColor" (this))))
         jset (this).rectangle (assignedValue)
         Control.Monad.void (Rectangle.setDoubleSidedEnabled ((jget (this).rectangle)) True)
         Control.Monad.void (Rectangle.setNormalsEnabled ((jget (this).rectangle)) False)
@@ -123,9 +140,9 @@ updateColor_impl :: HealthBarThreedAnimation -> IO (())
 updateColor_impl this = do
         colorBufferList <- (Rectangle.getColor4BufferList ((jio (Rectangle.getVertices ((jget (this).rectangle))))))
         size <- (ColorBufferList.size colorBufferList)
-        index <- newIORef (size :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            Control.Monad.void (ColorBufferList.set colorBufferList (jget index) (jget (this).base.base.basicColor))
+        index <- newIORef =<< jpure (size :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            Control.Monad.void (ColorBufferList.set colorBufferList (jget index) (jget (JavaFieldOf.jfieldOf @"basicColor" (this))))
         pure ()
 
 
@@ -138,21 +155,21 @@ updateSize_super object_ = (updateSize_impl (javaCast object_ :: HealthBarThreed
 updateSize_impl :: HealthBarThreedAnimation -> IO (())
 updateSize_impl this = do
         number3dBufferList <- (Rectangle.getPointsOnFacesNumber3dBufferList ((jio (Rectangle.getVertices ((jget (this).rectangle))))))
-        let width = (jget (this).base.x2)
-        let height = ((jget (this).base.thickness) * 2)
-        let segsH = 1
-        let segsW = 1
-        row <- newIORef (0 :: Int)
-        col <- newIORef (0 :: Int)
-        let w = (Prelude.fromIntegral (width `quot` segsW))
-        let h = (Prelude.fromIntegral (height `quot` segsH))
-        let width5 = ((Prelude.fromIntegral width) / 2.0)
-        let height5 = ((Prelude.fromIntegral height) / 2.0)
-        index <- newIORef (0 :: Int)
+        width <- jpure ((jget (JavaFieldOf.jfieldOf @"x2" (this))))
+        height <- jpure (((jget (JavaFieldOf.jfieldOf @"thickness" (this))) * 2))
+        segsH <- jpure (1)
+        segsW <- jpure (1)
+        row <- newIORef =<< jpure (0 :: Int)
+        col <- newIORef =<< jpure (0 :: Int)
+        w <- jpure ((Prelude.fromIntegral (width `quot` segsW)))
+        h <- jpure ((Prelude.fromIntegral (height `quot` segsH)))
+        width5 <- jpure (((Prelude.fromIntegral width) / 2.0))
+        height5 <- jpure (((Prelude.fromIntegral height) / 2.0))
+        index <- newIORef =<< jpure (0 :: Int)
         jset row (0)
-        fix $ \loop -> when ((jget row) <= segsH) $ javaIteration (do { jset row ((jget row) + 1); loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jget row) <= segsH) $ javaIteration (do { jset row ((jget row) + 1); loop }) $ do
             jset col (0)
-            fix $ \loop -> when ((jget col) <= segsW) $ javaIteration (do { jset col ((jget col) + 1); loop }) $ do
+            fix $ \loop -> pure () >>= \() -> when ((jget col) <= segsW) $ javaIteration (do { jset col ((jget col) + 1); loop }) $ do
                 Control.Monad.void (Number3dBufferList.set number3dBufferList (jpostIncrement index (+ 1)) (((Prelude.fromIntegral (jget col)) * w) - width5) (((Prelude.fromIntegral (jget row)) * h) - height5) (0.0))
         pure ()
 
@@ -179,13 +196,13 @@ paintThreedXYZ_super object_ a1 a2 a3 a4 = (paintThreedXYZ_impl (javaCast object
 
 paintThreedXYZ_impl :: HealthBarThreedAnimation -> Graphics.Graphics -> Int -> Int -> Int -> IO (())
 paintThreedXYZ_impl this graphics x y z = do
-        let openGLESGraphics = (javaCast graphics :: OpenGLESGraphics.OpenGLESGraphics)
+        openGLESGraphics <- jpure ((javaCast graphics :: OpenGLESGraphics.OpenGLESGraphics))
         gl <- (OpenGLESGraphics.getGl10 openGLESGraphics)
-        viewPosition <- (AllBinaryLayer.getViewPosition ((jget (this).base.allbinaryLayer)))
+        viewPosition <- (AllBinaryLayer.getViewPosition ((jget (JavaFieldOf.jfieldOf @"allbinaryLayer" (this)))))
         positionNumber3d <- (Rectangle.getPosition ((jget (this).rectangle)))
         jset (positionNumber3d).x ((Prelude.negate ((Prelude.fromIntegral (jio (ViewPositionBase.getX viewPosition))))))
         jset (positionNumber3d).z ((Prelude.negate ((Prelude.fromIntegral (jio (ViewPositionBase.getY viewPosition))))))
-        jset (positionNumber3d).y ((Prelude.fromIntegral ((jio (ViewPositionBase.getZ viewPosition)) + (jio (AllBinaryLayer.getHeight ((jget (this).base.allbinaryLayer)))))))
+        jset (positionNumber3d).y ((Prelude.fromIntegral ((jio (ViewPositionBase.getZ viewPosition)) + (jio (AllBinaryLayer.getHeight ((jget (JavaFieldOf.jfieldOf @"allbinaryLayer" (this)))))))))
         Control.Monad.void (Object3dProcessor.drawObject ((jget (this).object3dProcessor)) gl (jget (this).rectangle))
         pure ()
 

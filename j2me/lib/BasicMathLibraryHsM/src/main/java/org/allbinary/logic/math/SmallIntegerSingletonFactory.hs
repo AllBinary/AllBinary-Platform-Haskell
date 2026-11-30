@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SmallIntegerSingletonFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified AndroidUtil -- org.allbinary.AndroidUtil
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data SmallIntegerSingletonFactory = SmallIntegerSingletonFactory
     { header_ :: JavaHeader
@@ -59,6 +63,28 @@ instance Eq SmallIntegerSingletonFactory where
 instance JavaObjectClass SmallIntegerSingletonFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.SmallIntegerSingletonFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nEGATIVE_MAX" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.nEGATIVE_MAX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "pOSITIVE_MAX" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.pOSITIVE_MAX
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "iNTEGER_ARRAY" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.iNTEGER_ARRAY
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "sTRING_ARRAY" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.sTRING_ARRAY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mIN" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.mIN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastMin" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.lastMin
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastNegativeMin" SmallIntegerSingletonFactory a where
+    jfieldOf object = object.lastNegativeMin
 
 instance_ :: SmallIntegerSingletonFactory
 {-# NOINLINE instance_ #-}
@@ -106,7 +132,7 @@ initFields_ this = do
 
 getInstance :: IO (SmallIntegerSingletonFactory)
 getInstance = do
-        pure (SmallIntegerSingletonFactory.instance_)
+        jpure (SmallIntegerSingletonFactory.instance_)
 
 
 getMin :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -132,7 +158,7 @@ getMin_impl this = do
         when ((jget (this).mIN) <= minAllowed) $ do
             logUtil <- (LogUtil.getInstance)
             Control.Monad.void (LogUtil.put logUtil "This means you loaded the InputFactory before determining the platform input size requirements." this "getMin" (JavaException "Exception" ""))
-        pure ((jget (this).mIN))
+        jpure ((jget (this).mIN))
 
 
 getMinAllowed :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -145,12 +171,12 @@ getMinAllowed_impl :: SmallIntegerSingletonFactory -> IO (Int)
 getMinAllowed_impl this = do
     javaCatchReturn $ do
         if (jio (J2MEUtil.isJ2ME)) then do
-            javaReturn (0)
+            javaReturn (0 :: Int)
         else do
             if (jio (AndroidUtil.isAndroid)) then do
-                javaReturn (0x101)
+                javaReturn (0x101 :: Int)
             else do
-                javaReturn (23)
+                javaReturn (23 :: Int)
 
 
 initWithRange :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -212,7 +238,7 @@ getAt_super object_ a1 = (getAt_impl (javaCast object_ :: SmallIntegerSingletonF
 
 getAt_impl :: SmallIntegerSingletonFactory -> Int -> IO (Int)
 getAt_impl this index = do
-        pure ((jindex ((jget (this).iNTEGER_ARRAY)) ((index + (jget (this).nEGATIVE_MAX)))))
+        jpure ((jindex ((jget (this).iNTEGER_ARRAY)) ((index + (jget (this).nEGATIVE_MAX)))))
 
 
 getAtNoThrow :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -226,7 +252,7 @@ getAtNoThrow_impl this index = do
     javaCatchReturn $ do
         when ((index + (jget (this).nEGATIVE_MAX)) > ((jlength (jget (this).iNTEGER_ARRAY)) - 1)) $ do
             javaReturn ((jindex ((jget (this).iNTEGER_ARRAY)) (((Prelude.negate 1) + (jget (this).nEGATIVE_MAX)))))
-        pure ((jindex ((jget (this).iNTEGER_ARRAY)) ((index + (jget (this).nEGATIVE_MAX)))))
+        jpure ((jindex ((jget (this).iNTEGER_ARRAY)) ((index + (jget (this).nEGATIVE_MAX)))))
 
 
 createInstance :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -240,7 +266,7 @@ createInstance_impl this index = do
         integer <- newIORef =<< (SmallIntegerSingletonFactory.getAt this index)
         when ((jget integer) == javaNull) $ do
             jset integer ((Prelude.fromIntegral (index) :: Int))
-        pure ((jget integer))
+        jpure ((jget integer))
 
 
 getString :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -251,9 +277,9 @@ getString_super object_ a1 = (getString_impl (javaCast object_ :: SmallIntegerSi
 
 getString_impl :: SmallIntegerSingletonFactory -> Int -> IO (String)
 getString_impl this index = do
-        let i = (index + (jget (this).nEGATIVE_MAX))
+        i <- jpure ((index + (jget (this).nEGATIVE_MAX)))
         when ((jindex ((jget (this).sTRING_ARRAY)) (i)) == javaNull) $ do
             jsetIndex ((jget (this).sTRING_ARRAY)) (i) ((javaToString (jindex ((jget (this).iNTEGER_ARRAY)) (i))))
-        pure ((jindex ((jget (this).sTRING_ARRAY)) (i)))
+        jpure ((jindex ((jget (this).sTRING_ARRAY)) (i)))
 
 

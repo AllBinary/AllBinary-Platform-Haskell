@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.compound
 module SimultaneousCompoundRotationAnimation (module SimultaneousCompoundRotationAnimation, module RotationAnimation) where
 
-import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, nextFrame, nextFrame_super, nextFrame_impl, previousRotation, previousRotation_super, previousRotation_impl, nextRotation, nextRotation_super, nextRotation_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, setFrameByDirection, setFrameByDirection_super, setFrameByDirection_impl, setFrameToAngle, setFrameToAngle_super, setFrameToAngle_impl, adjustFrameToAngle, adjustFrameToAngle_super, adjustFrameToAngle_impl, adjustFrame, adjustFrame_super, adjustFrame_impl, getAngleInfoP, getAngleInfoP_super, getAngleInfoP_impl, getAnimationInterfaceArray, getAnimationInterfaceArray_super, getAnimationInterfaceArray_impl, setAnimationInterfaceArray, setAnimationInterfaceArray_super, setAnimationInterfaceArray_impl, set, set_super, set_impl, animationInterfaceArray)
+import RotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, nextFrame, nextFrame_super, nextFrame_impl, previousRotation, previousRotation_super, previousRotation_impl, nextRotation, nextRotation_super, nextRotation_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, setFrameByDirection, setFrameByDirection_super, setFrameByDirection_impl, setFrameToAngle, setFrameToAngle_super, setFrameToAngle_impl, adjustFrameToAngle, adjustFrameToAngle_super, adjustFrameToAngle_impl, adjustFrame, adjustFrame_super, adjustFrame_impl, getAngleInfoP, getAngleInfoP_super, getAngleInfoP_impl, getAnimationInterfaceArray, getAnimationInterfaceArray_super, getAnimationInterfaceArray_impl, setAnimationInterfaceArray, setAnimationInterfaceArray_super, setAnimationInterfaceArray_impl, set, set_super, set_impl, animationInterfaceArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 
+default (Int, Int64, Double)
+
 data SimultaneousCompoundRotationAnimation = SimultaneousCompoundRotationAnimation
     { header_ :: JavaHeader
     , base :: RotationAnimation.RotationAnimation
@@ -61,6 +65,13 @@ instance Eq SimultaneousCompoundRotationAnimation where
 instance JavaObjectClass SimultaneousCompoundRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.compound.SimultaneousCompoundRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RotationAnimation.RotationAnimation) a => JavaFieldOf.JFieldOf n SimultaneousCompoundRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (RotationAnimation.RotationAnimation))) => JavaFieldOf.JFieldOf "animationInterfaceArray" SimultaneousCompoundRotationAnimation a where
+    jfieldOf object = object.animationInterfaceArray
 
 newRecord_ :: IO SimultaneousCompoundRotationAnimation
 newRecord_ = do
@@ -93,7 +104,6 @@ newRecord_ = do
 
 initFields_ :: SimultaneousCompoundRotationAnimation -> IO ()
 initFields_ this = do
-    jset this.animationInterfaceArray (javaNull)
     pure ()
 
 new_2 :: JavaArray (RotationAnimation.RotationAnimation) -> AnimationBehavior.AnimationBehavior -> IO SimultaneousCompoundRotationAnimation
@@ -119,8 +129,8 @@ setFrame_super object_ a1 = (setFrame_impl (javaCast object_ :: SimultaneousComp
 
 setFrame_impl :: SimultaneousCompoundRotationAnimation -> Int -> IO (())
 setFrame_impl this frameIndex = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.setFrame ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) frameIndex)
         pure ()
 
@@ -167,8 +177,8 @@ previousFrame_super object_ = (previousFrame_impl (javaCast object_ :: Simultane
 
 previousFrame_impl :: SimultaneousCompoundRotationAnimation -> IO (())
 previousFrame_impl this = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.previousFrame ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))))
         pure ()
 
@@ -182,8 +192,8 @@ nextFrame_super object_ = (nextFrame_impl (javaCast object_ :: SimultaneousCompo
 
 nextFrame_impl :: SimultaneousCompoundRotationAnimation -> IO (())
 nextFrame_impl this = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.nextFrame ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))))
         pure ()
 
@@ -196,8 +206,8 @@ previousRotation_super object_ = (previousRotation_impl (javaCast object_ :: Sim
 
 previousRotation_impl :: SimultaneousCompoundRotationAnimation -> IO (())
 previousRotation_impl this = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.previousRotation ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))))
         pure ()
 
@@ -210,8 +220,8 @@ nextRotation_super object_ = (nextRotation_impl (javaCast object_ :: Simultaneou
 
 nextRotation_impl :: SimultaneousCompoundRotationAnimation -> IO (())
 nextRotation_impl this = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.nextRotation ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))))
         pure ()
 
@@ -246,8 +256,8 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: Simultaneous
 
 paintXY_impl :: SimultaneousCompoundRotationAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.paintXY ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) graphics x y)
         pure ()
 
@@ -260,8 +270,8 @@ paintThreedXYZ_super object_ a1 a2 a3 a4 = (paintThreedXYZ_impl (javaCast object
 
 paintThreedXYZ_impl :: SimultaneousCompoundRotationAnimation -> Graphics.Graphics -> Int -> Int -> Int -> IO (())
 paintThreedXYZ_impl this graphics x y z = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.paintThreedXYZ ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) graphics x y z)
         pure ()
 
@@ -274,8 +284,8 @@ setFrameByDirection_super object_ a1 = (setFrameByDirection_impl (javaCast objec
 
 setFrameByDirection_impl :: SimultaneousCompoundRotationAnimation -> Direction.Direction -> IO (())
 setFrameByDirection_impl this direction = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.setFrameByDirection ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) direction)
         pure ()
 
@@ -288,8 +298,8 @@ setFrameToAngle_super object_ a1 = (setFrameToAngle_impl (javaCast object_ :: Si
 
 setFrameToAngle_impl :: SimultaneousCompoundRotationAnimation -> Angle.Angle -> IO (())
 setFrameToAngle_impl this angle = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.setFrameToAngle ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) angle)
         pure ()
 
@@ -314,8 +324,8 @@ adjustFrame_super object_ a1 = (adjustFrame_impl (javaCast object_ :: Simultaneo
 
 adjustFrame_impl :: SimultaneousCompoundRotationAnimation -> Int16 -> IO (())
 adjustFrame_impl this angle = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.adjustFrame ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) angle)
         pure ()
 
@@ -339,7 +349,7 @@ getAnimationInterfaceArray_super object_ = (getAnimationInterfaceArray_impl (jav
 
 getAnimationInterfaceArray_impl :: SimultaneousCompoundRotationAnimation -> IO (JavaArray (RotationAnimation.RotationAnimation))
 getAnimationInterfaceArray_impl this = do
-        pure ((jget (this).animationInterfaceArray))
+        jpure ((jget (this).animationInterfaceArray))
 
 
 setAnimationInterfaceArray :: (JavaObjectClass this_) => this_ -> JavaArray (RotationAnimation.RotationAnimation) -> IO (())
@@ -363,8 +373,8 @@ set_super object_ a1 = (set_impl (javaCast object_ :: SimultaneousCompoundRotati
 
 set_impl :: SimultaneousCompoundRotationAnimation -> GL.GL -> IO (())
 set_impl this gl = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (RotationAnimation.set ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) gl)
         pure ()
 

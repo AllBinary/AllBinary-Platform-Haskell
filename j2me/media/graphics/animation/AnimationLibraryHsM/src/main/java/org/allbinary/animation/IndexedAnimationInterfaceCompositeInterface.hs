@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module IndexedAnimationInterfaceCompositeInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data IndexedAnimationInterfaceCompositeInterface = IndexedAnimationInterfaceCompositeInterface
@@ -49,6 +53,7 @@ instance Eq IndexedAnimationInterfaceCompositeInterface where
 instance JavaObjectClass IndexedAnimationInterfaceCompositeInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.IndexedAnimationInterfaceCompositeInterface"
 
 fromHeader_ :: JavaHeader -> IndexedAnimationInterfaceCompositeInterface
 fromHeader_ header = IndexedAnimationInterfaceCompositeInterface header

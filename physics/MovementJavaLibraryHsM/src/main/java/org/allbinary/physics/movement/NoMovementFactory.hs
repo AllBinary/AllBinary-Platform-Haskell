@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NoMovementFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Movement -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data NoMovementFactory = NoMovementFactory
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq NoMovementFactory where
 instance JavaObjectClass NoMovementFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.physics.movement.NoMovementFactory"
+
+instance (a ~ (Movement.Movement)) => JavaFieldOf.JFieldOf "movement" NoMovementFactory a where
+    jfieldOf object = object.movement
 
 instance_ :: NoMovementFactory
 {-# NOINLINE instance_ #-}
@@ -88,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (NoMovementFactory)
 getInstance = do
-        pure (NoMovementFactory.instance_)
+        jpure (NoMovementFactory.instance_)
 
 
 getMovmentInstance :: (JavaObjectClass this_) => this_ -> IO (Movement.Movement)
@@ -99,6 +107,6 @@ getMovmentInstance_super object_ = (getMovmentInstance_impl (javaCast object_ ::
 
 getMovmentInstance_impl :: NoMovementFactory -> IO (Movement.Movement)
 getMovmentInstance_impl this = do
-        pure ((jget (this).movement))
+        jpure ((jget (this).movement))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified ImageCache -- org.allbinary.image.ImageCache
 
+default (Int, Int64, Double)
+
 data ImageScaleUtil = ImageScaleUtil
     { header_ :: JavaHeader
     , imageUtil :: IORef (ImageUtil.ImageUtil)
@@ -60,6 +64,16 @@ instance Eq ImageScaleUtil where
 instance JavaObjectClass ImageScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageScaleUtil"
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" ImageScaleUtil a where
+    jfieldOf object = object.imageUtil
+
+instance (a ~ (ImageJ2SEUtil.ImageJ2SEUtil)) => JavaFieldOf.JFieldOf "imageJ2SEUtil" ImageScaleUtil a where
+    jfieldOf object = object.imageJ2SEUtil
+
+instance (a ~ (ImageCreationUtil.ImageCreationUtil)) => JavaFieldOf.JFieldOf "imageCreationUtil" ImageScaleUtil a where
+    jfieldOf object = object.imageCreationUtil
 
 instance_ :: ImageScaleUtil
 {-# NOINLINE instance_ #-}
@@ -95,7 +109,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageScaleUtil)
 getInstance = do
-        pure (ImageScaleUtil.instance_)
+        jpure (ImageScaleUtil.instance_)
 
 new_ :: IO ImageScaleUtil
 new_ = do
@@ -119,7 +133,7 @@ createImage2_super object_ a1 a2 a3 a4 a5 a6 a7 = (createImage2_impl (javaCast o
 
 createImage2_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> IO (Image.Image)
 createImage2_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached = do
-        (ImageScaleUtil.createImage3 this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached True)
+        (ImageScaleUtil.createImage3 this imageCache originalImage (scaleNominatorX) (scaleDenominatorX) (scaleNominatorY) (scaleDenominatorY) cached True)
 
 
 -- throws Exception
@@ -133,17 +147,17 @@ createImage3_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> F
 createImage3_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached mutable = do
         width <- (Image.getWidth originalImage)
         height <- (Image.getHeight originalImage)
-        let scaleX = (scaleNominatorX / scaleDenominatorX)
-        let scaleY = (scaleNominatorY / scaleDenominatorY)
-        image <- newIORef (javaNull)
+        scaleX <- jpure ((scaleNominatorX / scaleDenominatorX))
+        scaleY <- jpure ((scaleNominatorY / scaleDenominatorY))
+        image <- newIORef =<< jpure (javaNull)
         if cached then do
             assignedValue <- (ImageCache.get imageCache (jio (Class.getName ((jio (jobjectGetClass this))))) (Prelude.truncate (((Prelude.fromIntegral width) * scaleX))) (Prelude.truncate (((Prelude.fromIntegral height) * scaleY))))
             jset image (assignedValue)
         else do
             assignedValue <- (ImageCache.get imageCache "createImage" (Prelude.truncate (((Prelude.fromIntegral width) * scaleX))) (Prelude.truncate (((Prelude.fromIntegral height) * scaleY))))
             jset image (assignedValue)
-        Control.Monad.void (ImageScaleUtil.scale this originalImage (jget image) scaleX scaleY True)
-        pure ((jget image))
+        Control.Monad.void (ImageScaleUtil.scale this originalImage (jget image) (scaleX) (scaleY) True)
+        jpure ((jget image))
 
 
 -- throws Exception
@@ -156,9 +170,9 @@ scale2_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (scale2_impl (javaCast object_ ::
 scale2_impl :: ImageScaleUtil -> Image.Image -> JavaArray (Image.Image) -> JavaArray (Image.Image) -> Int -> Float -> Float -> Float -> Float -> IO (())
 scale2_impl this originalImage originalImageArray ximageToShowArray unused scaleX scaleY maxScaleX maxScaleY = do
         when (((maxScaleX * (Prelude.fromIntegral (jio (Image.getWidth originalImage)))) > (Prelude.fromIntegral (jio (Image.getWidth ((jindex originalImageArray (0))))))) || ((maxScaleY * (Prelude.fromIntegral (jio (Image.getHeight originalImage)))) > (Prelude.fromIntegral (jio (Image.getHeight ((jindex originalImageArray (0)))))))) $ do
-            assignedValue <- (ImageCreationUtil.createImage ((jget (this).imageCreationUtil)) (jio (Image.getWidth originalImage)) (jio (Image.getHeight originalImage)) maxScaleX maxScaleY)
+            assignedValue <- (ImageCreationUtil.createImage ((jget (this).imageCreationUtil)) (jio (Image.getWidth originalImage)) (jio (Image.getHeight originalImage)) (maxScaleX) (maxScaleY))
             jsetIndex originalImageArray (0) (assignedValue)
-        Control.Monad.void (ImageScaleUtil.scale this originalImage (jindex originalImageArray (0)) scaleX scaleY False)
+        Control.Monad.void (ImageScaleUtil.scale this originalImage (jindex originalImageArray (0)) (scaleX) (scaleY) False)
         pure ()
 
 

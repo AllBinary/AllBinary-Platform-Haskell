@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationServiceConsumer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified OSGIServiceInterface -- org.allbinary.osgi.OSGIServiceInterface
 import qualified OSGIServiceVisitorInterface -- org.allbinary.osgi.OSGIServiceVisitorInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data InputAutomationServiceConsumer = InputAutomationServiceConsumer
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -63,6 +67,25 @@ instance Eq InputAutomationServiceConsumer where
 instance JavaObjectClass InputAutomationServiceConsumer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.osgi.service.InputAutomationServiceConsumer"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationServiceConsumer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationServiceConsumer a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (OSGIServiceUtil.OSGIServiceUtil)) => JavaFieldOf.JFieldOf "osgiServiceUtil" InputAutomationServiceConsumer a where
+    jfieldOf object = object.osgiServiceUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "registryName" InputAutomationServiceConsumer a where
+    jfieldOf object = object.registryName
+
+instance (a ~ (BundleContext.BundleContext)) => JavaFieldOf.JFieldOf "bundleContext" InputAutomationServiceConsumer a where
+    jfieldOf object = object.bundleContext
+
+instance (a ~ (OSGIServiceVisitorInterface.OSGIServiceVisitorInterface)) => JavaFieldOf.JFieldOf "osgiServiceVisitorInterface" InputAutomationServiceConsumer a where
+    jfieldOf object = object.osgiServiceVisitorInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -96,9 +119,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.osgiServiceUtil =<< (OSGIServiceUtil.getInstance)
-    jset this.registryName ("")
-    jset this.bundleContext (javaNull)
-    jset this.osgiServiceVisitorInterface (javaNull)
     pure ()
 
 new_3 :: String -> BundleContext.BundleContext -> OSGIServiceVisitorInterface.OSGIServiceVisitorInterface -> IO InputAutomationServiceConsumer
@@ -129,7 +149,7 @@ process_impl this = do
         vector <- (OSGIServiceUtil.getServicesObjectVector ((jget (this).osgiServiceUtil)) (jio (InputAutomationServiceConsumer.getBundleContext this)) (jio (InputAutomationServiceConsumer.getServiceReferences this)))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("Processing " ++ javaToString (jio (BasicArrayList.size vector))) ++ " Services") this (jget ((jget (this).commonStrings)).pROCESS))
         size <- (BasicArrayList.size vector)
-        osgiServiceInterface <- newIORef (javaNull)
+        osgiServiceInterface <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset osgiServiceInterface ((javaCast (jio (BasicArrayList.get vector index)) :: OSGIServiceInterface.OSGIServiceInterface))
             when (Prelude.not (jio (OSGIServiceVisitorInterface.visit ((jio (InputAutomationServiceConsumer.getOsgiServiceVisitorInterface this))) (jget osgiServiceInterface)))) $ do
@@ -157,7 +177,7 @@ getBundleContext_super object_ = (getBundleContext_impl (javaCast object_ :: Inp
 
 getBundleContext_impl :: InputAutomationServiceConsumer -> IO (BundleContext.BundleContext)
 getBundleContext_impl this = do
-        pure ((jget (this).bundleContext))
+        jpure ((jget (this).bundleContext))
 
 
 setBundleContext :: (JavaObjectClass this_) => this_ -> BundleContext.BundleContext -> IO (())
@@ -180,7 +200,7 @@ getRegistryName_super object_ = (getRegistryName_impl (javaCast object_ :: Input
 
 getRegistryName_impl :: InputAutomationServiceConsumer -> IO (String)
 getRegistryName_impl this = do
-        pure ((jget (this).registryName))
+        jpure ((jget (this).registryName))
 
 
 setRegistryName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -203,7 +223,7 @@ getOsgiServiceVisitorInterface_super object_ = (getOsgiServiceVisitorInterface_i
 
 getOsgiServiceVisitorInterface_impl :: InputAutomationServiceConsumer -> IO (OSGIServiceVisitorInterface.OSGIServiceVisitorInterface)
 getOsgiServiceVisitorInterface_impl this = do
-        pure ((jget (this).osgiServiceVisitorInterface))
+        jpure ((jget (this).osgiServiceVisitorInterface))
 
 
 setOsgiServiceVisitorInterface :: (JavaObjectClass this_) => this_ -> OSGIServiceVisitorInterface.OSGIServiceVisitorInterface -> IO (())

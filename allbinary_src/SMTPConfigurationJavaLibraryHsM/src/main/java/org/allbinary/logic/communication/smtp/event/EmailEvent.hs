@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.communication.smtp.event
 module EmailEvent (module EmailEvent, module EventObject) where
 
-import EventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getEmailInfo, getEmailInfo_super, getEmailInfo_impl, getAttempts, getAttempts_super, getAttempts_impl, setAttempts, setAttempts_super, setAttempts_impl, toString, toString_super, toString_impl, emailInfo, userEmailEventNameData, attempts)
+import EventObject hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getEmailInfo, getEmailInfo_super, getEmailInfo_impl, getAttempts, getAttempts_super, getAttempts_impl, setAttempts, setAttempts_super, setAttempts_impl, toString, toString_super, toString_impl, emailInfo, userEmailEventNameData, attempts)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Any -- same package or java.lang
 import qualified EventObject -- java.util.EventObject
 import qualified EmailInfo -- org.allbinary.logic.communication.smtp.info.EmailInfo
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data EmailEvent = EmailEvent
     { header_ :: JavaHeader
@@ -58,6 +62,19 @@ instance Eq EmailEvent where
 instance JavaObjectClass EmailEvent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.event.EmailEvent"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (EventObject.EventObject) a => JavaFieldOf.JFieldOf n EmailEvent a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (EmailInfo.EmailInfo)) => JavaFieldOf.JFieldOf "emailInfo" EmailEvent a where
+    jfieldOf object = object.emailInfo
+
+instance (a ~ (UserEmailEventNameData.UserEmailEventNameData)) => JavaFieldOf.JFieldOf "userEmailEventNameData" EmailEvent a where
+    jfieldOf object = object.userEmailEventNameData
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "attempts" EmailEvent a where
+    jfieldOf object = object.attempts
 
 newRecord_ :: IO EmailEvent
 newRecord_ = do
@@ -76,9 +93,6 @@ newRecord_ = do
 
 initFields_ :: EmailEvent -> IO ()
 initFields_ this = do
-    jset this.emailInfo (javaNull)
-    jset this.userEmailEventNameData (javaNull)
-    jset this.attempts (0)
     pure ()
 
 new_4 :: (JavaObjectClass o1) => o1 -> UserEmailEventNameData.UserEmailEventNameData -> EmailInfo.EmailInfo -> Int -> IO EmailEvent
@@ -106,7 +120,7 @@ getEmailInfo_super object_ = (getEmailInfo_impl (javaCast object_ :: EmailEvent)
 
 getEmailInfo_impl :: EmailEvent -> IO (EmailInfo.EmailInfo)
 getEmailInfo_impl this = do
-        pure ((jget (this).emailInfo))
+        jpure ((jget (this).emailInfo))
 
 
 getAttempts :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -117,7 +131,7 @@ getAttempts_super object_ = (getAttempts_impl (javaCast object_ :: EmailEvent))
 
 getAttempts_impl :: EmailEvent -> IO (Int)
 getAttempts_impl this = do
-        pure ((jget (this).attempts))
+        jpure ((jget (this).attempts))
 
 
 setAttempts :: (JavaObjectClass this_) => this_ -> Int -> IO (())

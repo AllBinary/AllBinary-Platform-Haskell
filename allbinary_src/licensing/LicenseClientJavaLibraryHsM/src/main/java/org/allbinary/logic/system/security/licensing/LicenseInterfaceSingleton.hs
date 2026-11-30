@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseInterfaceSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified AbeNoLicense -- same package or java.lang
 import qualified AbeLicenseInterface -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data LicenseInterfaceSingleton = LicenseInterfaceSingleton
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq LicenseInterfaceSingleton where
 instance JavaObjectClass LicenseInterfaceSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LicenseInterfaceSingleton"
 
 licenseInterface :: IORef (AbeLicenseInterface.AbeLicenseInterface)
 {-# NOINLINE licenseInterface #-}
@@ -85,7 +90,7 @@ init_ this = do
 
 getInstance :: IO (AbeLicenseInterface.AbeLicenseInterface)
 getInstance = do
-        pure ((jget LicenseInterfaceSingleton.licenseInterface))
+        jpure ((jget LicenseInterfaceSingleton.licenseInterface))
 
 
 init :: AbeLicenseInterface.AbeLicenseInterface -> IO (())

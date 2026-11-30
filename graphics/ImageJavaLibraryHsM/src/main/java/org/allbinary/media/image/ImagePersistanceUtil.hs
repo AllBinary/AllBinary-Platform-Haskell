@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- To change this license header, choose License Headers in Project Properties. 
@@ -9,6 +10,7 @@
 module ImagePersistanceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified PNGImageWriter -- org.apache.batik.ext.awt.image.codec.png.PNGImageWriter
 
+default (Int, Int64, Double)
+
 data ImagePersistanceUtil = ImagePersistanceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -57,6 +61,13 @@ instance Eq ImagePersistanceUtil where
 instance JavaObjectClass ImagePersistanceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImagePersistanceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImagePersistanceUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImagePersistanceUtil a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: ImagePersistanceUtil
 {-# NOINLINE instance_ #-}
@@ -99,7 +110,7 @@ init_ this = do
 
 getInstance :: IO (ImagePersistanceUtil)
 getInstance = do
-        pure (ImagePersistanceUtil.instance_)
+        jpure (ImagePersistanceUtil.instance_)
 
 
 -- throws Exception
@@ -113,7 +124,7 @@ saveWithBatik_impl :: ImagePersistanceUtil -> AbFile.AbFile -> BufferedImage.Buf
 saveWithBatik_impl this file bufferedImage = do
         batikPNGImageWriter <- (PNGImageWriter.new_)
         fileOutputStream <- (AbFileOutputStream.createFromAbFile file)
-        flip finally (do
+        flip Control.Exception.finally (do
             Control.Monad.void (AbFileOutputStream.flush fileOutputStream)
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast fileOutputStream))
             ) $ do
@@ -150,15 +161,15 @@ saveWithImageIO_overload2_super object_ a1 a2 = (saveWithImageIO_overload2_impl 
 saveWithImageIO_overload2_impl :: ImagePersistanceUtil -> File.File -> BufferedImage.BufferedImage -> IO (())
 saveWithImageIO_overload2_impl this file bufferedImage = do
     javaCatchReturn $ do
-        writer <- newIORef (javaNull)
-        ios <- newIORef (javaNull)
-        flip finally (do
-            handle (\(e2 :: JavaException) -> do
+        writer <- newIORef =<< jpure (javaNull)
+        ios <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
+            Control.Exception.handle (\(e2 :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sAVE) e2)
                 ) $ do
                 when ((jget ios) /= javaNull) $ do
                     Control.Monad.void (ImageOutputStream.flush ((jget ios)))
-                    handle (\(e :: JavaException) -> do
+                    Control.Exception.handle (\(e :: JavaException) -> do
                         Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget this.commonStrings)).eXCEPTION) (jget ios) (jget ((jget this.commonStrings)).cLOSE) e)
                         ) $ do
                         when ((jget ios) /= javaNull) $ do
@@ -166,7 +177,7 @@ saveWithImageIO_overload2_impl this file bufferedImage = do
                             Control.Monad.void (ImageOutputStream.close ((jget ios)))
                 when ((jget writer) /= javaNull) $ do
                     Control.Monad.void (ImageWriter.dispose ((jget writer)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sAVE) e)
             ) $ do
             iter <- (ImageIO.getImageWritersByFormatName "jpeg")
@@ -181,7 +192,7 @@ saveWithImageIO_overload2_impl this file bufferedImage = do
             Control.Monad.void (ImageWriteParam.setCompressionMode iwp (ImageWriteParam.mODE_EXPLICIT))
             Control.Monad.void (ImageWriteParam.setCompressionQuality iwp (0.95))
             Control.Monad.void (ImageWriter.write ((jget writer)) javaNull (jio (IIOImage.new_3 bufferedImage javaNull javaNull)) iwp)
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Wrote Image: " ++ javaToString (jio (File.getAbsolutePath file))) this (jget ((jget (this).commonStrings)).sAVE))
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Wrote Image: " ++ (jio (File.getAbsolutePath file))) this (jget ((jget (this).commonStrings)).sAVE))
     pure ()
 
 

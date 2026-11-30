@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RTSLayer2LogHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PathFindingLayerInterface -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data RTSLayer2LogHelper = RTSLayer2LogHelper
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq RTSLayer2LogHelper where
 instance JavaObjectClass RTSLayer2LogHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayer2LogHelper"
 
 instance_ :: RTSLayer2LogHelper
 {-# NOINLINE instance_ #-}
@@ -94,7 +99,7 @@ init_ this = do
 
 getInstance :: IO (RTSLayer2LogHelper)
 getInstance = do
-        pure (RTSLayer2LogHelper.instance_)
+        jpure (RTSLayer2LogHelper.instance_)
 
 
 steeringUp :: (JavaObjectClass this_) => this_ -> PathFindingLayerInterface.PathFindingLayerInterface -> IO (())

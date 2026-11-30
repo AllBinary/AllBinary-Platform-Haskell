@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PickUpShippingModule where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified OrderInterface -- org.allbinary.business.user.commerce.inventor
 import qualified Money -- org.allbinary.business.user.commerce.money.Money
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ShippingInterface
+
+default (Int, Int64, Double)
 
 -- implements ShippingInterface
 data PickUpShippingModule = PickUpShippingModule
@@ -56,6 +60,16 @@ instance Eq PickUpShippingModule where
 instance JavaObjectClass PickUpShippingModule where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.shipping.modules.PickUpShippingModule"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PickUpShippingModule a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" PickUpShippingModule a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "description" PickUpShippingModule a where
+    jfieldOf object = object.description
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -116,7 +130,7 @@ getDescription_super object_ = (getDescription_impl (javaCast object_ :: PickUpS
 
 getDescription_impl :: PickUpShippingModule -> IO (String)
 getDescription_impl this = do
-        pure ((jget (this).description))
+        jpure ((jget (this).description))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -127,6 +141,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: PickUpShippingModule)
 
 getName_impl :: PickUpShippingModule -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

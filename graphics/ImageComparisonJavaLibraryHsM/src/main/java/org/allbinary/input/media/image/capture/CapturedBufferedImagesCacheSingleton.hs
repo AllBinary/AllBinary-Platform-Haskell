@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CapturedBufferedImagesCacheSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CachePolicyFactory -- org.allbinary.logic.util.cache.CachePolic
 import qualified CacheTypeFactory -- org.allbinary.logic.util.cache.CacheTypeFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data CapturedBufferedImagesCacheSingleton = CapturedBufferedImagesCacheSingleton
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -56,6 +60,10 @@ instance Eq CapturedBufferedImagesCacheSingleton where
 instance JavaObjectClass CapturedBufferedImagesCacheSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.media.image.capture.CapturedBufferedImagesCacheSingleton"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CapturedBufferedImagesCacheSingleton a where
+    jfieldOf object = object.logUtil
 
 cacheInterface :: IORef (AutomaticCacheInterface.AutomaticCacheInterface)
 {-# NOINLINE cacheInterface #-}
@@ -95,7 +103,7 @@ init_ this = do
 
 getInstance :: IO (CacheInterface.CacheInterface)
 getInstance = do
-        pure ((javaCast (jget CapturedBufferedImagesCacheSingleton.cacheInterface) :: CacheInterface.CacheInterface))
+        jpure ((javaCast (jget CapturedBufferedImagesCacheSingleton.cacheInterface) :: CacheInterface.CacheInterface))
 
 
 -- Java static initializer: call this before the class is used
@@ -103,9 +111,9 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        let instance_ = "CapturedBufferedImagesCacheSingleton"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        instance_ <- jpure ("CapturedBufferedImagesCacheSingleton")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) instance_ sTATIC_BLOCK e)
             ) $ do
             Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) instance_ sTATIC_BLOCK)

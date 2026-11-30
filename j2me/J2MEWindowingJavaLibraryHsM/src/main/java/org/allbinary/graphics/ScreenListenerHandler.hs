@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ScreenListenerHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ScreenEmptyListener -- same package or java.lang
 import qualified ScreenListenerInterface -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ScreenListenerHandler = ScreenListenerHandler
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq ScreenListenerHandler where
 instance JavaObjectClass ScreenListenerHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.ScreenListenerHandler"
+
+instance (a ~ (ScreenListenerInterface.ScreenListenerInterface)) => JavaFieldOf.JFieldOf "screenListenerInterface" ScreenListenerHandler a where
+    jfieldOf object = object.screenListenerInterface
 
 instance_ :: ScreenListenerHandler
 {-# NOINLINE instance_ #-}
@@ -91,7 +99,7 @@ init_ this = do
 
 getInstance :: IO (ScreenListenerHandler)
 getInstance = do
-        pure (ScreenListenerHandler.instance_)
+        jpure (ScreenListenerHandler.instance_)
 
 
 setListener :: (JavaObjectClass this_) => this_ -> ScreenListenerInterface.ScreenListenerInterface -> IO (())

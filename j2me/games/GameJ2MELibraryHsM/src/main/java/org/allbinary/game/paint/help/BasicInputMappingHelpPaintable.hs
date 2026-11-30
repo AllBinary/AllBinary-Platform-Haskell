@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.paint.help
 module BasicInputMappingHelpPaintable (module BasicInputMappingHelpPaintable, module HelpPaintable) where
 
-import HelpPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, update, update_super, update_impl, get, get_super, get_impl, gameInputMappingArray, nONE)
+import HelpPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, update, update_super, update_impl, get, get_super, get_impl, gameInputMappingArray, nONE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified HelpPaintable
 
+default (Int, Int64, Double)
+
 data BasicInputMappingHelpPaintable = BasicInputMappingHelpPaintable
     { header_ :: JavaHeader
     , base :: HelpPaintable.HelpPaintable
@@ -65,6 +69,16 @@ instance Eq BasicInputMappingHelpPaintable where
 instance JavaObjectClass BasicInputMappingHelpPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.paint.help.BasicInputMappingHelpPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HelpPaintable.HelpPaintable) a => JavaFieldOf.JFieldOf n BasicInputMappingHelpPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (GameInputMapping.GameInputMapping))) => JavaFieldOf.JFieldOf "gameInputMappingArray" BasicInputMappingHelpPaintable a where
+    jfieldOf object = object.gameInputMappingArray
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" BasicInputMappingHelpPaintable a where
+    jfieldOf object = object.nONE
 
 newRecord_ :: IO BasicInputMappingHelpPaintable
 newRecord_ = do
@@ -80,7 +94,6 @@ newRecord_ = do
 
 initFields_ :: BasicInputMappingHelpPaintable -> IO ()
 initFields_ this = do
-    jset this.gameInputMappingArray (javaNull)
     jset this.nONE ((jget ((jio (GameKeyFactory.getInstance))).nONE))
     pure ()
 
@@ -109,13 +122,13 @@ update_super object_ a1 a2 = (update_impl (javaCast object_ :: BasicInputMapping
 update_impl :: BasicInputMappingHelpPaintable -> GameKey.GameKey -> Input.Input -> IO (())
 update_impl this selectedGameKey selectedInput = do
         gameKeyMapping <- (PlatformInputMappingFactory.getPersistentInputMappingInstance ((jio (PlatformInputMappingFactory.getInstance))))
-        let eQUAL = " = "
+        eQUAL <- jpure (" = ")
         stringMaker <- (StringMaker.new_)
-        let size = (jlength (jget (this).gameInputMappingArray))
-        let keyInfo = (jnewArray (size) javaNull)
-        gameInputMapping <- newIORef (javaNull)
-        gameKey <- newIORef (javaNull)
-        list <- newIORef (javaNull)
+        size <- jpure ((jlength (jget (this).gameInputMappingArray)))
+        keyInfo <- jpure ((jnewArray (size) javaNull))
+        gameInputMapping <- newIORef =<< jpure (javaNull)
+        gameKey <- newIORef =<< jpure (javaNull)
+        list <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset gameInputMapping ((jindex ((jget (this).gameInputMappingArray)) (index)))
             assignedValue <- (GameInputMapping.getGameKey ((jget gameInputMapping)))
@@ -139,8 +152,8 @@ get_impl :: BasicInputMappingHelpPaintable -> BasicArrayList.BasicArrayList -> I
 get_impl this keyList = do
         commonSeps <- (CommonSeps.getInstance)
         stringBuffer <- (StringMaker.new_)
-        let aND = "and "
-        key <- newIORef (javaNull)
+        aND <- jpure ("and ")
+        key <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size keyList)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset key ((javaCast (jindex ((jget (keyList).objectArray)) (index)) :: Input.Input))

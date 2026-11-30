@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontOrdersStatisticsData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data StoreFrontOrdersStatisticsData = StoreFrontOrdersStatisticsData
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq StoreFrontOrdersStatisticsData where
 instance JavaObjectClass StoreFrontOrdersStatisticsData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.orders.StoreFrontOrdersStatisticsData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" StoreFrontOrdersStatisticsData a where
+    jfieldOf object = object.nAME
 
 instance_ :: StoreFrontOrdersStatisticsData
 {-# NOINLINE instance_ #-}
@@ -76,7 +84,7 @@ initFields_ this = do
 
 getInstance :: IO (StoreFrontOrdersStatisticsData)
 getInstance = do
-        pure (StoreFrontOrdersStatisticsData.instance_)
+        jpure (StoreFrontOrdersStatisticsData.instance_)
 
 new_ :: IO StoreFrontOrdersStatisticsData
 new_ = do

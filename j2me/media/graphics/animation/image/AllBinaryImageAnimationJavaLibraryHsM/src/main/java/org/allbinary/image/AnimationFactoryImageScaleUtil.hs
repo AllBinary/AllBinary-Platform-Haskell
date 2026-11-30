@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AnimationFactoryImageScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified ImageJ2MEScaleUtil -- org.allbinary.media.image.ImageJ2MEScaleU
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AnimationFactoryImageScaleUtil = AnimationFactoryImageScaleUtil
     { header_ :: JavaHeader
     , imageScaleUtil :: IORef (ImageJ2MEScaleUtil.ImageJ2MEScaleUtil)
@@ -58,6 +62,10 @@ instance Eq AnimationFactoryImageScaleUtil where
 instance JavaObjectClass AnimationFactoryImageScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.AnimationFactoryImageScaleUtil"
+
+instance (a ~ (ImageJ2MEScaleUtil.ImageJ2MEScaleUtil)) => JavaFieldOf.JFieldOf "imageScaleUtil" AnimationFactoryImageScaleUtil a where
+    jfieldOf object = object.imageScaleUtil
 
 instance_ :: AnimationFactoryImageScaleUtil
 {-# NOINLINE instance_ #-}
@@ -97,7 +105,7 @@ init_ this = do
 
 getInstance :: IO (AnimationFactoryImageScaleUtil)
 getInstance = do
-        pure (AnimationFactoryImageScaleUtil.instance_)
+        jpure (AnimationFactoryImageScaleUtil.instance_)
 
 
 -- throws Exception
@@ -109,20 +117,20 @@ createImage_super object_ a1 a2 a3 a4 a5 = (createImage_impl (javaCast object_ :
 
 createImage_impl :: AnimationFactoryImageScaleUtil -> Image.Image -> Int -> Int -> Int -> Int -> IO (Image.Image)
 createImage_impl this image width height scaleWidth scaleHeight = do
-        scaledImage <- newIORef (javaNull)
+        scaledImage <- newIORef =<< jpure (javaNull)
         if ((scaleWidth /= 0) && (scaleHeight /= 0)) then do
-            let scaleX = (((Prelude.fromIntegral scaleWidth)) / ((Prelude.fromIntegral width)))
-            let scaleY = (((Prelude.fromIntegral scaleHeight)) / ((Prelude.fromIntegral height)))
+            scaleX <- jpure ((((Prelude.fromIntegral scaleWidth)) / ((Prelude.fromIntegral width))))
+            scaleY <- jpure ((((Prelude.fromIntegral scaleHeight)) / ((Prelude.fromIntegral height))))
             if ((((scaleX == 1.0) && (scaleY == 1.0))) || (((scaleX == 0.0) || (scaleY == 0.0)))) then do
                 jset scaledImage (image)
             else do
-                let scaledWidth = (Prelude.truncate ((scaleX * (Prelude.fromIntegral width))))
-                let scaledHeight = (Prelude.truncate ((scaleY * (Prelude.fromIntegral height))))
+                scaledWidth <- jpure ((Prelude.truncate ((scaleX * (Prelude.fromIntegral width)))))
+                scaledHeight <- jpure ((Prelude.truncate ((scaleY * (Prelude.fromIntegral height)))))
                 assignedValue <- (ImageJ2MEScaleUtil.scale ((jget (this).imageScaleUtil)) image scaledWidth scaledHeight)
                 jset scaledImage (assignedValue)
         else do
             jset scaledImage (image)
-        pure ((jget scaledImage))
+        jpure ((jget scaledImage))
 
 
 -- throws Exception
@@ -137,8 +145,8 @@ processAdjust_impl this baseImageAnimationFactory = do
         scaleProperties <- (BaseImageAnimationFactory.getScalePropertiesP baseImageAnimationFactory)
         if (((jget (scaleProperties).scaleWidth) /= 0) && ((jget (scaleProperties).scaleHeight) /= 0)) then do
             animationFactoryInitializationVisitor <- (BaseImageAnimationFactory.getAnimationFactoryInitializationVisitorP baseImageAnimationFactory)
-            let scaleX = (((Prelude.fromIntegral (jget (scaleProperties).scaleWidth))) / ((Prelude.fromIntegral (jget (animationFactoryInitializationVisitor).width))))
-            let scaleY = (((Prelude.fromIntegral (jget (scaleProperties).scaleHeight))) / ((Prelude.fromIntegral (jget (animationFactoryInitializationVisitor).height))))
+            scaleX <- jpure ((((Prelude.fromIntegral (jget (scaleProperties).scaleWidth))) / ((Prelude.fromIntegral (jget (animationFactoryInitializationVisitor).width)))))
+            scaleY <- jpure ((((Prelude.fromIntegral (jget (scaleProperties).scaleHeight))) / ((Prelude.fromIntegral (jget (animationFactoryInitializationVisitor).height)))))
             if ((((scaleX == 1.0) && (scaleY == 1.0))) || (((scaleX == 0.0) || (scaleY == 0.0)))) then do
                 pure ()
             else do

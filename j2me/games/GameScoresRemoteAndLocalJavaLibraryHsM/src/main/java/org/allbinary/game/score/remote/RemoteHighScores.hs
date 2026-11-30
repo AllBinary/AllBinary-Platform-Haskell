@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score.remote
 module RemoteHighScores (module RemoteHighScores, module HighScores) where
 
-import HighScores hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getInstancePreload, getInstancePreload_super, getInstancePreload_impl, addHighScore, addHighScore_super, addHighScore_impl, update, update_super, update_impl, setAscending, setAscending_super, setAscending_impl, getAscending, getAscending_super, getAscending_impl, getSoftwareInformation, getSoftwareInformation_super, getSoftwareInformation_impl, logUtil, enumerationUtil, hashTable, abeClientInformation, softwareInformation, ascending, aSCENDING)
+import HighScores hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getInstancePreload, getInstancePreload_super, getInstancePreload_impl, addHighScore, addHighScore_super, addHighScore_impl, update, update_super, update_impl, setAscending, setAscending_super, setAscending_impl, getAscending, getAscending_super, getAscending_impl, getSoftwareInformation, getSoftwareInformation_super, getSoftwareInformation_impl, logUtil, enumerationUtil, hashTable, abeClientInformation, softwareInformation, ascending, aSCENDING)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,6 +56,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified EnumerationUtil -- org.allbinary.util.EnumerationUtil
 
+default (Int, Int64, Double)
+
 data RemoteHighScores = RemoteHighScores
     { header_ :: JavaHeader
     , base :: HighScores.HighScores
@@ -77,6 +81,28 @@ instance Eq RemoteHighScores where
 instance JavaObjectClass RemoteHighScores where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.remote.RemoteHighScores"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HighScores.HighScores) a => JavaFieldOf.JFieldOf n RemoteHighScores a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RemoteHighScores a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" RemoteHighScores a where
+    jfieldOf object = object.enumerationUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" RemoteHighScores a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (SoftwareInformation.SoftwareInformation)) => JavaFieldOf.JFieldOf "softwareInformation" RemoteHighScores a where
+    jfieldOf object = object.softwareInformation
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "ascending" RemoteHighScores a where
+    jfieldOf object = object.ascending
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aSCENDING" RemoteHighScores a where
+    jfieldOf object = object.aSCENDING
 
 hashTable :: ABHashtable.ABHashtable
 {-# NOINLINE hashTable #-}
@@ -105,9 +131,6 @@ initFields_ :: RemoteHighScores -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.enumerationUtil =<< (EnumerationUtil.getInstance)
-    jset this.abeClientInformation (javaNull)
-    jset this.softwareInformation (javaNull)
-    jset this.ascending (javaNull)
     jset this.aSCENDING ("ASCENDING")
     pure ()
 
@@ -137,18 +160,19 @@ getInstance abeClientInformation softwareInformation gameInfo heading columnTwoH
 
 getInstancePreload :: AbeClientInformationInterface.AbeClientInformationInterface -> SoftwareInformation.SoftwareInformation -> GameInfo.GameInfo -> String -> String -> Bool -> Bool -> IO (HighScores.HighScores)
 getInstancePreload abeClientInformation softwareInformation gameInfo heading columnTwoHeading isAscending preload = do
+    javaCatchReturn $ do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) (jio (RemoteErrorHighScoresSingletonFactory.getInstance)) (jget (commonStrings).gET_INSTANCE) e)
-            (RemoteErrorHighScoresSingletonFactory.getInstance)
+            javaReturn =<< (RemoteErrorHighScoresSingletonFactory.getInstance)
             ) $ do
-            highScores <- newIORef ((javaCast (jio (ABHashtable.get RemoteHighScores.hashTable gameInfo)) :: HighScores.HighScores))
+            highScores <- newIORef =<< jpure ((javaCast (jio (ABHashtable.get RemoteHighScores.hashTable gameInfo)) :: HighScores.HighScores))
             when ((jget highScores) == javaNull) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: HighScores.HighScores) (new_7 abeClientInformation softwareInformation gameInfo heading columnTwoHeading isAscending preload))
                 jset highScores (assignedValue)
                 Control.Monad.void (ABHashtable.put RemoteHighScores.hashTable gameInfo (jget highScores))
-            pure ((jget highScores))
+            javaReturn ((jget highScores))
 
 
 addHighScore :: (JavaObjectClass this_) => this_ -> HighScore.HighScore -> IO (())
@@ -172,22 +196,22 @@ update_super object_ a1 = (update_impl (javaCast object_ :: RemoteHighScores)) a
 update_impl :: RemoteHighScores -> ABHashtable.ABHashtable -> IO (())
 update_impl this hashtable = do
         Control.Monad.void (BasicArrayList.clear ((jio (HighScores.getList this))))
-        let vector = (javaCast (jio (ABHashtable.get hashtable (javaCast (jget ((jio (RemoteHighScoresData.getInstance))).hIGH_SCORES) :: Any.Any))) :: BasicArrayList.BasicArrayList)
+        vector <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast (jget ((jio (RemoteHighScoresData.getInstance))).hIGH_SCORES) :: Any.Any))) :: BasicArrayList.BasicArrayList))
         if (vector /= javaNull) then do
             size <- (BasicArrayList.size vector)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let highScoreVector = (javaCast (jio (BasicArrayList.get vector index)) :: BasicArrayList.BasicArrayList)
-                let displayName = (javaCast (jio (BasicArrayList.get highScoreVector 0)) :: String)
-                let score = (javaCast (jio (BasicArrayList.get highScoreVector 1)) :: String)
+                highScoreVector <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: BasicArrayList.BasicArrayList))
+                displayName <- jpure ((javaCast (jio (BasicArrayList.get highScoreVector 0)) :: String))
+                score <- jpure ((javaCast (jio (BasicArrayList.get highScoreVector 1)) :: String))
                 longScore <- (jparseLong score)
-                highScore <- (HighScore.new_4 (Prelude.negate 1) displayName javaNull longScore)
+                highScore <- (HighScore.new_4 (Prelude.negate 1) displayName javaNull (longScore))
                 Control.Monad.void (BasicArrayList.add ((jio (HighScores.getList this))) highScore)
         else do
             nEXT_ELEMENT <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).nEXT)))) "Element: "))))
             commonStrings <- (CommonStrings.getInstance)
             enumeration <- (ABHashtable.elements hashtable)
-            nextElement <- newIORef (javaNull)
-            fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+            nextElement <- newIORef =<< jpure (javaNull)
+            fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
                 assignedValue <- (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)
                 jset nextElement (assignedValue)
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (nEXT_ELEMENT ++ javaToString (jget nextElement)) this (jget (commonStrings).pROCESS))
@@ -214,7 +238,7 @@ getAscending_super object_ = (getAscending_impl (javaCast object_ :: RemoteHighS
 
 getAscending_impl :: RemoteHighScores -> IO (Bool)
 getAscending_impl this = do
-        pure ((jget (this).ascending))
+        jpure ((jget (this).ascending))
 
 
 getSoftwareInformation :: (JavaObjectClass this_) => this_ -> IO (SoftwareInformation.SoftwareInformation)
@@ -225,6 +249,6 @@ getSoftwareInformation_super object_ = (getSoftwareInformation_impl (javaCast ob
 
 getSoftwareInformation_impl :: RemoteHighScores -> IO (SoftwareInformation.SoftwareInformation)
 getSoftwareInformation_impl this = do
-        pure ((jget (this).softwareInformation))
+        jpure ((jget (this).softwareInformation))
 
 

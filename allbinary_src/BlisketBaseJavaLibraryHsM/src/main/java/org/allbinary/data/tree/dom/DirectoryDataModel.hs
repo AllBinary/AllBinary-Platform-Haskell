@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DirectoryDataModel where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified DomNodeInterface
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 -- implements TransformInterface
 data DirectoryDataModel = DirectoryDataModel
@@ -65,6 +69,16 @@ instance Eq DirectoryDataModel where
 instance JavaObjectClass DirectoryDataModel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.DirectoryDataModel"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "fileBasicArrayList" DirectoryDataModel a where
+    jfieldOf object = object.fileBasicArrayList
+
+instance (a ~ (TransformDocumentInterface.TransformDocumentInterface)) => JavaFieldOf.JFieldOf "transformDocumentInterface" DirectoryDataModel a where
+    jfieldOf object = object.transformDocumentInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nO_TYPE" DirectoryDataModel a where
+    jfieldOf object = object.nO_TYPE
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,8 +107,6 @@ newRecord_ = do
 
 initFields_ :: DirectoryDataModel -> IO ()
 initFields_ this = do
-    jset this.fileBasicArrayList (javaNull)
-    jset this.transformDocumentInterface (javaNull)
     jset this.nO_TYPE (0)
     pure ()
 
@@ -107,7 +119,7 @@ new_1 file = do
 init_1 :: DirectoryDataModel -> AbFile.AbFile -> IO ()
 init_1 this file = do
         initFields_ this
-        assignedValue <- (Directory.search_1 ((jio (Directory.getInstance))) file)
+        assignedValue <- (Directory.search_j1 ((jio (Directory.getInstance))) file)
         jset (this).fileBasicArrayList (assignedValue)
         jset (this).transformDocumentInterface ((javaCast (jio (TransformDocumentFactory.getInstance)) :: TransformDocumentInterface.TransformDocumentInterface))
         pure ()
@@ -121,7 +133,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: DirectoryDataMode
 
 getTypeId_impl :: DirectoryDataModel -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget (this).nO_TYPE))
+        jpure ((jget (this).nO_TYPE))
 
 
 -- throws Exception
@@ -133,7 +145,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: DirectoryDataModel -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 setTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> TransformDocumentInterface.TransformDocumentInterface -> IO (())
@@ -156,7 +168,7 @@ getTransformDocumentInterface_super object_ = (getTransformDocumentInterface_imp
 
 getTransformDocumentInterface_impl :: DirectoryDataModel -> IO (TransformDocumentInterface.TransformDocumentInterface)
 getTransformDocumentInterface_impl this = do
-        pure ((jget (this).transformDocumentInterface))
+        jpure ((jget (this).transformDocumentInterface))
 
 
 -- throws Exception
@@ -170,14 +182,14 @@ toXmlNode_impl :: DirectoryDataModel -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         dirNode <- (Document.createElement document "dir")
         size <- (BasicArrayList.size ((jget (this).fileBasicArrayList)))
-        nextFile <- newIORef (javaNull)
-        fileNode <- newIORef (javaNull)
+        nextFile <- newIORef =<< jpure (javaNull)
+        fileNode <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextFile ((javaCast (jio (BasicArrayList.get ((jget (this).fileBasicArrayList)) index)) :: AbFile.AbFile))
             assignedValue <- (FileDomDataModel.toXmlNode ((jio (FileDomDataModel.new_1 (jget nextFile)))) document)
             jset fileNode (assignedValue)
             Control.Monad.void (Node.appendChild dirNode (jget fileNode))
-        pure (dirNode)
+        jpure (dirNode)
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.event
 module DownKeyEventHandler (module DownKeyEventHandler, module DownKeyEventHandlerBase) where
 
-import DownKeyEventHandlerBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getInstanceForDevice, getInstanceForDevice_super, getInstanceForDevice_impl, getInstanceForPlayer, getInstanceForPlayer_super, getInstanceForPlayer_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListenerSingleThreaded, removeListenerSingleThreaded_super, removeListenerSingleThreaded_impl, removeListener, removeListener_super, removeListener_impl, instance_, instanceArray, playerInputIdFactory)
+import DownKeyEventHandlerBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getInstanceForDevice, getInstanceForDevice_super, getInstanceForDevice_impl, getInstanceForPlayer, getInstanceForPlayer_super, getInstanceForPlayer_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListenerSingleThreaded, removeListenerSingleThreaded_super, removeListenerSingleThreaded_impl, removeListener, removeListener_super, removeListener_impl, instance_, instanceArray, playerInputIdFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified LocalPlayerInputIdFactory -- org.allbinary.game.input.LocalPlay
 import qualified EventListenerInterface -- org.allbinary.logic.util.event.EventListenerInterface
 import qualified DownKeyEventHandlerBase
 
+default (Int, Int64, Double)
+
 data DownKeyEventHandler = DownKeyEventHandler
     { header_ :: JavaHeader
     , base :: DownKeyEventHandlerBase.DownKeyEventHandlerBase
@@ -55,6 +59,13 @@ instance Eq DownKeyEventHandler where
 instance JavaObjectClass DownKeyEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.event.DownKeyEventHandler"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (DownKeyEventHandlerBase.DownKeyEventHandlerBase) a => JavaFieldOf.JFieldOf n DownKeyEventHandler a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LocalPlayerInputIdFactory.LocalPlayerInputIdFactory)) => JavaFieldOf.JFieldOf "playerInputIdFactory" DownKeyEventHandler a where
+    jfieldOf object = object.playerInputIdFactory
 
 instance_ :: DownKeyEventHandler
 {-# NOINLINE instance_ #-}
@@ -85,7 +96,7 @@ initFields_ this = do
 
 getInstance :: IO (DownKeyEventHandler)
 getInstance = do
-        pure (DownKeyEventHandler.instance_)
+        jpure (DownKeyEventHandler.instance_)
 
 
 getInstanceForDevice :: (JavaObjectClass this_) => this_ -> Int -> IO (DownKeyEventHandlerBase.DownKeyEventHandlerBase)
@@ -97,7 +108,7 @@ getInstanceForDevice_super object_ a1 = (getInstanceForDevice_impl (javaCast obj
 getInstanceForDevice_impl :: DownKeyEventHandler -> Int -> IO (DownKeyEventHandlerBase.DownKeyEventHandlerBase)
 getInstanceForDevice_impl this deviceId = do
         playerInputId <- (LocalPlayerInputIdFactory.getPlayerForDevice ((jget (this).playerInputIdFactory)) deviceId)
-        pure ((jindex DownKeyEventHandler.instanceArray (playerInputId)))
+        jpure ((jindex DownKeyEventHandler.instanceArray (playerInputId)))
 
 
 getInstanceForPlayer :: (JavaObjectClass this_) => this_ -> Int -> IO (DownKeyEventHandlerBase.DownKeyEventHandlerBase)
@@ -108,7 +119,7 @@ getInstanceForPlayer_super object_ a1 = (getInstanceForPlayer_impl (javaCast obj
 
 getInstanceForPlayer_impl :: DownKeyEventHandler -> Int -> IO (DownKeyEventHandlerBase.DownKeyEventHandlerBase)
 getInstanceForPlayer_impl this playerInputId = do
-        pure ((jindex DownKeyEventHandler.instanceArray (playerInputId)))
+        jpure ((jindex DownKeyEventHandler.instanceArray (playerInputId)))
 
 new_ :: IO DownKeyEventHandler
 new_ = do

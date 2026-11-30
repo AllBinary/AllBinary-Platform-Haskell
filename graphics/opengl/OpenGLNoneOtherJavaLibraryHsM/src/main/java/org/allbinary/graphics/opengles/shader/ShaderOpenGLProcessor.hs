@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.opengles.shader
 module ShaderOpenGLProcessor (module ShaderOpenGLProcessor, module OpenGLProcessor) where
 
-import OpenGLProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process0, process0_super, process0_impl, process1, process1_super, process1_impl, process, process_super, process_impl, process2, process2_super, process2_impl, process3, process3_super, process3_impl)
+import OpenGLProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process0, process0_super, process0_impl, process1, process1_super, process1_impl, process, process_super, process_impl, process2, process2_super, process2_impl, process3, process3_super, process3_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified OpenGLProcessor -- org.allbinary.graphics.opengles.OpenGLProcessor
+
+default (Int, Int64, Double)
 
 data ShaderOpenGLProcessor = ShaderOpenGLProcessor
     { header_ :: JavaHeader
@@ -40,6 +44,10 @@ instance Eq ShaderOpenGLProcessor where
 instance JavaObjectClass ShaderOpenGLProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.ShaderOpenGLProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (OpenGLProcessor.OpenGLProcessor) a => JavaFieldOf.JFieldOf n ShaderOpenGLProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO ShaderOpenGLProcessor
 newRecord_ = do

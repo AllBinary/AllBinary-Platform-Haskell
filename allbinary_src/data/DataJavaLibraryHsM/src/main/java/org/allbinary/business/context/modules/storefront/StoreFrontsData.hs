@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontsData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data StoreFrontsData = StoreFrontsData
     { header_ :: JavaHeader
@@ -55,6 +59,28 @@ instance Eq StoreFrontsData where
 instance JavaObjectClass StoreFrontsData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.StoreFrontsData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tYPE" StoreFrontsData a where
+    jfieldOf object = object.tYPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rETAIL" StoreFrontsData a where
+    jfieldOf object = object.rETAIL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sUBSCRIPTION" StoreFrontsData a where
+    jfieldOf object = object.sUBSCRIPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aUCTION" StoreFrontsData a where
+    jfieldOf object = object.aUCTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEWS" StoreFrontsData a where
+    jfieldOf object = object.nEWS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bLOG" StoreFrontsData a where
+    jfieldOf object = object.bLOG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fORUM" StoreFrontsData a where
+    jfieldOf object = object.fORUM
 
 instance_ :: StoreFrontsData
 {-# NOINLINE instance_ #-}
@@ -104,6 +130,6 @@ init_ this = do
 
 getInstance :: IO (StoreFrontsData)
 getInstance = do
-        pure (StoreFrontsData.instance_)
+        jpure (StoreFrontsData.instance_)
 
 

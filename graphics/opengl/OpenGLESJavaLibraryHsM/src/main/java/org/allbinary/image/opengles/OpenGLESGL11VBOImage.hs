@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.opengles
 module OpenGLESGL11VBOImage (module OpenGLESGL11VBOImage, module OpenGLESImage) where
 
-import OpenGLESImage hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initVertices, initVertices_super, initVertices_impl, set, set_super, set_impl, drawRegion, drawRegion_super, drawRegion_impl, draw, draw_super, draw_impl, glUtil, textureVertexFloatBuffer, regionRectangleFloatArray, regionRectangleVertexFloatBuffer, regionTextureRectangleFloatArray, regionTextureVertexFloatBuffer)
+import OpenGLESImage hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initVertices, initVertices_super, initVertices_impl, set, set_super, set_impl, drawRegion, drawRegion_super, drawRegion_impl, draw, draw_super, draw_impl, glUtil, textureVertexFloatBuffer, regionRectangleFloatArray, regionRectangleVertexFloatBuffer, regionTextureRectangleFloatArray, regionTextureVertexFloatBuffer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified PlatformBitmapBaseFactory -- org.allbinary.platform.graphics.Pl
 import qualified PlatformTextureBaseFactory -- org.allbinary.platform.opengles.PlatformTextureBaseFactory
 import qualified OpenGLESImage
 
+default (Int, Int64, Double)
+
 data OpenGLESGL11VBOImage = OpenGLESGL11VBOImage
     { header_ :: JavaHeader
     , base :: OpenGLESImage.OpenGLESImage
@@ -69,6 +73,28 @@ instance Eq OpenGLESGL11VBOImage where
 instance JavaObjectClass OpenGLESGL11VBOImage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESGL11VBOImage"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (OpenGLESImage.OpenGLESImage) a => JavaFieldOf.JFieldOf n OpenGLESGL11VBOImage a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GLUtil.GLUtil)) => JavaFieldOf.JFieldOf "glUtil" OpenGLESGL11VBOImage a where
+    jfieldOf object = object.glUtil
+
+instance (a ~ (FloatBuffer.FloatBuffer)) => JavaFieldOf.JFieldOf "textureVertexFloatBuffer" OpenGLESGL11VBOImage a where
+    jfieldOf object = object.textureVertexFloatBuffer
+
+instance (a ~ (JavaArray (Float))) => JavaFieldOf.JFieldOf "regionRectangleFloatArray" OpenGLESGL11VBOImage a where
+    jfieldOf object = object.regionRectangleFloatArray
+
+instance (a ~ (FloatBuffer.FloatBuffer)) => JavaFieldOf.JFieldOf "regionRectangleVertexFloatBuffer" OpenGLESGL11VBOImage a where
+    jfieldOf object = object.regionRectangleVertexFloatBuffer
+
+instance (a ~ (JavaArray (Float))) => JavaFieldOf.JFieldOf "regionTextureRectangleFloatArray" OpenGLESGL11VBOImage a where
+    jfieldOf object = object.regionTextureRectangleFloatArray
+
+instance (a ~ (FloatBuffer.FloatBuffer)) => JavaFieldOf.JFieldOf "regionTextureVertexFloatBuffer" OpenGLESGL11VBOImage a where
+    jfieldOf object = object.regionTextureVertexFloatBuffer
 
 newRecord_ :: IO OpenGLESGL11VBOImage
 newRecord_ = do
@@ -94,7 +120,7 @@ initFields_ this = do
     jset this.textureVertexFloatBuffer =<< (ByteBuffer.asFloatBuffer ((jio (ByteBuffer.order ((jio (ByteBuffer.allocateDirect ((4 * 4) * 2)))) (jio (ByteOrder.nativeOrder))))))
     jset this.regionRectangleFloatArray ((jarrayFromList [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] :: JavaArray Float))
     jset this.regionRectangleVertexFloatBuffer =<< (ByteBuffer.asFloatBuffer ((jio (ByteBuffer.order ((jio (ByteBuffer.allocateDirect ((4 * 4) * 3)))) (jio (ByteOrder.nativeOrder))))))
-    jset this.regionTextureRectangleFloatArray ((jnewArray (8) 0.0))
+    jset this.regionTextureRectangleFloatArray ((jnewArray (8) 0.0 :: JavaArray (Float)))
     jset this.regionTextureVertexFloatBuffer =<< (ByteBuffer.asFloatBuffer ((jio (ByteBuffer.order ((jio (ByteBuffer.allocateDirect ((4 * 4) * 2)))) (jio (ByteOrder.nativeOrder))))))
     pure ()
 
@@ -143,11 +169,11 @@ set_super object_ a1 = (set_impl (javaCast object_ :: OpenGLESGL11VBOImage)) a1
 
 set_impl :: OpenGLESGL11VBOImage -> GL.GL -> IO (())
 set_impl this gl = do
-        let gl10 = (javaCast gl :: GL10.GL10)
+        gl10 <- jpure ((javaCast gl :: GL10.GL10))
         when (jio (OpenGLESImage.initTexture_super this.base gl10)) $ do
-            Control.Monad.void (PlatformTextureBaseFactory.load ((jget (this).base.textureFactory)) gl10 (GL10.gL_TEXTURE_2D) 0 (javaCast this) 0 True)
+            Control.Monad.void (PlatformTextureBaseFactory.load ((jget (JavaFieldOf.jfieldOf @"textureFactory" (this)))) gl10 (GL10.gL_TEXTURE_2D) 0 (javaCast this) 0 True)
             Control.Monad.void (GL10.glDisable gl10 (GL10.gL_TEXTURE_2D))
-            Control.Monad.void (OpenGLLogUtil.logError_2 ((jio (OpenGLLogUtil.getInstance))) gl10 (javaCast this))
+            Control.Monad.void (OpenGLLogUtil.logError_j2 ((jio (OpenGLLogUtil.getInstance))) gl10 (javaCast this))
         pure ()
 
 
@@ -179,7 +205,7 @@ drawRegion_impl this gl viewHeight x_src y_src width height x y z = do
         Control.Monad.void (GL10.glVertexPointer gl 3 (GL10.gL_FLOAT) 0 (javaCast (jget (this).regionRectangleVertexFloatBuffer)))
         Control.Monad.void (GL10.glEnableClientState gl (GL10.gL_VERTEX_ARRAY))
         Control.Monad.void (GL10.glEnable gl (GL10.gL_TEXTURE_2D))
-        Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (this).base.openGLESImageProperties)).textureID))
+        Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (JavaFieldOf.jfieldOf @"openGLESImageProperties" (this)))).textureID))
         Control.Monad.void (GL10.glEnableClientState gl (GL10.gL_TEXTURE_COORD_ARRAY))
         Control.Monad.void (GLUtil.position ((jget (this).glUtil)) (javaCast (jget (this).regionTextureVertexFloatBuffer)) 0)
         Control.Monad.void (GL10.glTexCoordPointer gl 2 (GL10.gL_FLOAT) 0 (javaCast (jget (this).regionTextureVertexFloatBuffer)))
@@ -210,7 +236,7 @@ draw_impl this gl x y z = do
         Control.Monad.void (GL10.glVertexPointer gl 3 (GL10.gL_FLOAT) 0 (javaCast (jget (this).regionRectangleVertexFloatBuffer)))
         Control.Monad.void (GL10.glEnableClientState gl (GL10.gL_VERTEX_ARRAY))
         Control.Monad.void (GL10.glEnable gl (GL10.gL_TEXTURE_2D))
-        Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (this).base.openGLESImageProperties)).textureID))
+        Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (JavaFieldOf.jfieldOf @"openGLESImageProperties" (this)))).textureID))
         Control.Monad.void (GL10.glEnableClientState gl (GL10.gL_TEXTURE_COORD_ARRAY))
         Control.Monad.void (GLUtil.position ((jget (this).glUtil)) (javaCast (jget (this).textureVertexFloatBuffer)) 0)
         Control.Monad.void (GL10.glTexCoordPointer gl 2 (GL10.gL_FLOAT) 0 (javaCast (jget (this).textureVertexFloatBuffer)))

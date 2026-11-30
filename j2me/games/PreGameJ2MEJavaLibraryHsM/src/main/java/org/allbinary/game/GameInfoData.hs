@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInfoData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameInfoData = GameInfoData
     { header_ :: JavaHeader
@@ -54,6 +58,25 @@ instance Eq GameInfoData where
 instance JavaObjectClass GameInfoData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.GameInfoData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_TYPE" GameInfoData a where
+    jfieldOf object = object.gAME_TYPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_MODE" GameInfoData a where
+    jfieldOf object = object.gAME_MODE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pLAYER_TYPE" GameInfoData a where
+    jfieldOf object = object.pLAYER_TYPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "hIGHEST_LEVEL" GameInfoData a where
+    jfieldOf object = object.hIGHEST_LEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cURRENT_LEVEL" GameInfoData a where
+    jfieldOf object = object.cURRENT_LEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sOFTWARE_INFORMATION" GameInfoData a where
+    jfieldOf object = object.sOFTWARE_INFORMATION
 
 instance_ :: GameInfoData
 {-# NOINLINE instance_ #-}
@@ -91,7 +114,7 @@ initFields_ this = do
 
 getInstance :: IO (GameInfoData)
 getInstance = do
-        pure (GameInfoData.instance_)
+        jpure (GameInfoData.instance_)
 
 new_ :: IO GameInfoData
 new_ = do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.behavior.topview.placement
 module AllAnimationsEverywhereTileMapPlacementVisitor (module AllAnimationsEverywhereTileMapPlacementVisitor, module TileMapPlacementVisitor) where
 
-import TileMapPlacementVisitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, visit, visit_super, visit_impl)
+import TileMapPlacementVisitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, visit, visit_super, visit_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TiledMap -- org.mapeditor.core.TiledMap
 import qualified TileMapPlacementVisitor
+
+default (Int, Int64, Double)
 
 data AllAnimationsEverywhereTileMapPlacementVisitor = AllAnimationsEverywhereTileMapPlacementVisitor
     { header_ :: JavaHeader
@@ -52,6 +56,10 @@ instance Eq AllAnimationsEverywhereTileMapPlacementVisitor where
 instance JavaObjectClass AllAnimationsEverywhereTileMapPlacementVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.behavior.topview.placement.AllAnimationsEverywhereTileMapPlacementVisitor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TileMapPlacementVisitor.TileMapPlacementVisitor) a => JavaFieldOf.JFieldOf n AllAnimationsEverywhereTileMapPlacementVisitor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO AllAnimationsEverywhereTileMapPlacementVisitor
 newRecord_ = do
@@ -86,8 +94,8 @@ visit_super object_ a1 a2 = (visit_impl (javaCast object_ :: AllAnimationsEveryw
 
 visit_impl :: AllAnimationsEverywhereTileMapPlacementVisitor -> TiledMap.TiledMap -> JavaArray (JavaArray (Int)) -> IO (())
 visit_impl this lastMap mapData = do
-        let size = (jlength mapData)
-        let size2 = ((jlength (jindex mapData (0))) - 7)
+        size <- jpure ((jlength mapData))
+        size2 <- jpure (((jlength (jindex mapData (0))) - 7))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0, 0 + (7) .. size2 - 1] $ \index2 -> javaIteration (pure ()) $ do
                 jsetIndex ((jindex mapData (index))) (index2) (1)

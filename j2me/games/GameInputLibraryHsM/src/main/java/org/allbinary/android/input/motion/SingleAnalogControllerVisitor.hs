@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.android.input.motion
 module SingleAnalogControllerVisitor (module SingleAnalogControllerVisitor, module AnalogControllerVisitor) where
 
-import AnalogControllerVisitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, playerInputId)
+import AnalogControllerVisitor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, playerInputId)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified AnalogLocationInputFactory -- org.allbinary.game.input.analog.A
 import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerManager
 import qualified AnalogControllerVisitor
 
+default (Int, Int64, Double)
+
 data SingleAnalogControllerVisitor = SingleAnalogControllerVisitor
     { header_ :: JavaHeader
     , base :: AnalogControllerVisitor.AnalogControllerVisitor
@@ -56,6 +60,13 @@ instance Eq SingleAnalogControllerVisitor where
 instance JavaObjectClass SingleAnalogControllerVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.SingleAnalogControllerVisitor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AnalogControllerVisitor.AnalogControllerVisitor) a => JavaFieldOf.JFieldOf n SingleAnalogControllerVisitor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "playerInputId" SingleAnalogControllerVisitor a where
+    jfieldOf object = object.playerInputId
 
 newRecord_ :: IO SingleAnalogControllerVisitor
 newRecord_ = do
@@ -69,7 +80,6 @@ newRecord_ = do
 
 initFields_ :: SingleAnalogControllerVisitor -> IO ()
 initFields_ this = do
-    jset this.playerInputId (0)
     pure ()
 
 new_1 :: Int -> IO SingleAnalogControllerVisitor

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified HashMap -- java.util.HashMap
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data CategoryFactoryInterface = CategoryFactoryInterface
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq CategoryFactoryInterface where
 instance JavaObjectClass CategoryFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.CategoryFactoryInterface"
 
 fromHeader_ :: JavaHeader -> CategoryFactoryInterface
 fromHeader_ header = CategoryFactoryInterface header
@@ -65,24 +70,32 @@ toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
 
 
-getRootInstance :: (JavaObjectClass this_) => this_ -> IO (CategoryInterface.CategoryInterface)
-getRootInstance object_ = jmethod object_ "getRootInstance" (\() -> (getRootInstance_impl (javaCast object_ :: CategoryFactoryInterface))) ()
+getRootInstance_j0 :: (JavaObjectClass this_) => this_ -> IO (CategoryInterface.CategoryInterface)
+getRootInstance_j0 object_ = jmethod object_ "getRootInstance" (\() -> (getRootInstance_j0_impl (javaCast object_ :: CategoryFactoryInterface))) ()
 
-getRootInstance_super :: (JavaObjectClass this_) => this_ -> IO (CategoryInterface.CategoryInterface)
-getRootInstance_super object_ = (getRootInstance_impl (javaCast object_ :: CategoryFactoryInterface))
+getRootInstance_j0_super :: (JavaObjectClass this_) => this_ -> IO (CategoryInterface.CategoryInterface)
+getRootInstance_j0_super object_ = (getRootInstance_j0_impl (javaCast object_ :: CategoryFactoryInterface))
 
-getRootInstance_impl :: CategoryFactoryInterface -> IO (CategoryInterface.CategoryInterface)
-getRootInstance_impl this = javaAbstractMethod "getRootInstance"
+getRootInstance_j0_impl :: CategoryFactoryInterface -> IO (CategoryInterface.CategoryInterface)
+getRootInstance_j0_impl this = javaAbstractMethod "getRootInstance"
 
 
-getRootInstance_1 :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (CategoryInterface.CategoryInterface)
-getRootInstance_1 object_ a1 = jmethod object_ "getRootInstance_1" (\() -> (getRootInstance_1_impl (javaCast object_ :: CategoryFactoryInterface))) () a1
+getRootInstance_j1 :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (CategoryInterface.CategoryInterface)
+getRootInstance_j1 object_ a1 = jmethod object_ "getRootInstance_1" (\() -> (getRootInstance_j1_impl (javaCast object_ :: CategoryFactoryInterface))) () a1
 
-getRootInstance_1_super :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (CategoryInterface.CategoryInterface)
-getRootInstance_1_super object_ a1 = (getRootInstance_1_impl (javaCast object_ :: CategoryFactoryInterface)) a1
+getRootInstance_j1_super :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (CategoryInterface.CategoryInterface)
+getRootInstance_j1_super object_ a1 = (getRootInstance_j1_impl (javaCast object_ :: CategoryFactoryInterface)) a1
 
-getRootInstance_1_impl :: CategoryFactoryInterface -> AbPath.AbPath -> IO (CategoryInterface.CategoryInterface)
-getRootInstance_1_impl this categoryPath = javaAbstractMethod "getRootInstance"
+getRootInstance_j1_impl :: CategoryFactoryInterface -> AbPath.AbPath -> IO (CategoryInterface.CategoryInterface)
+getRootInstance_j1_impl this categoryPath = javaAbstractMethod "getRootInstance"
+
+-- The Java overloads of getRootInstance by their parameter count
+class JArity_CategoryFactoryInterface_getRootInstance f_ where
+    getRootInstance :: f_
+instance (JavaObjectClass this_, r_ ~ (CategoryInterface.CategoryInterface)) => JArity_CategoryFactoryInterface_getRootInstance (this_ -> IO r_) where
+    getRootInstance = getRootInstance_j0
+instance (JavaObjectClass this_, a1 ~ (AbPath.AbPath), r_ ~ (CategoryInterface.CategoryInterface)) => JArity_CategoryFactoryInterface_getRootInstance (this_ -> a1 -> IO r_) where
+    getRootInstance = getRootInstance_j1
 
 
 getRootInstanceFromNode :: (JavaObjectClass this_) => this_ -> Node.Node -> IO (CategoryInterface.CategoryInterface)

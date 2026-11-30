@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module DirectoryFileVisitor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified File -- java.io.File
 import qualified FileFilter -- java.io.FileFilter
 import qualified VisitorInterface -- org.allbinary.logic.util.visitor.VisitorInterface
 
+default (Int, Int64, Double)
+
 -- implements VisitorInterface
 -- implements FileFilter
 data DirectoryFileVisitor = DirectoryFileVisitor
@@ -54,6 +58,7 @@ instance Eq DirectoryFileVisitor where
 instance JavaObjectClass DirectoryFileVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.directory.DirectoryFileVisitor"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -97,7 +102,7 @@ accept_super object_ a1 = (accept_impl (javaCast object_ :: DirectoryFileVisitor
 
 accept_impl :: DirectoryFileVisitor -> File.File -> IO (Bool)
 accept_impl this arg0 = do
-        pure (((javaCast (jio (DirectoryFileVisitor.visit this (javaCast arg0 :: Any.Any))) :: Bool)))
+        jpure (((javaCast (jio (DirectoryFileVisitor.visit this (javaCast arg0 :: Any.Any))) :: Bool)))
 
 
 visit :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Any.Any)
@@ -110,13 +115,13 @@ visit_impl :: DirectoryFileVisitor -> JavaObject -> IO (Any.Any)
 visit_impl this anyTypeObject_ = do
     let anyType = jtoObject anyTypeObject_
     javaCatchReturn $ do
-        let file = (javaCast anyType :: File.File)
-        index <- newIORef (1 :: Int)
+        file <- jpure ((javaCast anyType :: File.File))
+        index <- newIORef =<< jpure (1 :: Int)
         aFile <- newIORef =<< (File.getParentFile file)
-        fix $ \loop -> when (((jassign aFile ((jio (File.getParentFile ((jget aFile))))))) /= javaNull) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (((jassign aFile ((jio (File.getParentFile ((jget aFile))))))) /= javaNull) $ javaIteration (loop) $ do
             jset index ((jget index) + 1)
         when ((jio (File.isDirectory file)) && ((jget index) < 5)) $ do
-            javaReturn ((jtoObject True))
-        pure ((jtoObject False))
+            javaReturn ((jtoObject (jtoObject True)))
+        jpure ((jtoObject (jtoObject False)))
 
 

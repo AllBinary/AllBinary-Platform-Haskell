@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 
+default (Int, Int64, Double)
+
 data ResourceUtil = ResourceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -70,6 +74,19 @@ instance Eq ResourceUtil where
 instance JavaObjectClass ResourceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.resource.ResourceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ResourceUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "context" ResourceUtil a where
+    jfieldOf object = object.context
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "resources" ResourceUtil a where
+    jfieldOf object = object.resources
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashMap" ResourceUtil a where
+    jfieldOf object = object.hashMap
 
 instance_ :: ResourceUtil
 {-# NOINLINE instance_ #-}
@@ -112,7 +129,7 @@ initFields_ this = do
 
 getInstance :: IO (ResourceUtil)
 getInstance = do
-        pure (ResourceUtil.instance_)
+        jpure (ResourceUtil.instance_)
 
 new_ :: IO ResourceUtil
 new_ = do
@@ -147,7 +164,7 @@ getContext_super object_ = (getContext_impl (javaCast object_ :: ResourceUtil))
 
 getContext_impl :: ResourceUtil -> IO (Context.Context)
 getContext_impl this = do
-        pure ((javaCast (jget (this).context) :: Context.Context))
+        jpure ((javaCast (jget (this).context) :: Context.Context))
 
 
 setContextFromActivity :: (JavaObjectClass this_) => this_ -> Activity.Activity -> IO (())
@@ -182,10 +199,10 @@ getResourceId_super object_ a1 = (getResourceId_impl (javaCast object_ :: Resour
 
 getResourceId_impl :: ResourceUtil -> String -> IO (Int)
 getResourceId_impl this resource = do
-        let value = (javaCast (jio (ABHashtable.get ((jget (this).hashMap)) resource)) :: Int)
+        value <- jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashMap)) resource)) :: Int))
         when ((jio (DebugFactory.getInstance)) /= (jio (NoDebug.getInstance))) $ do
             Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) resource))) (jget ((jio (CommonSeps.getInstance))).cOLON)))) (javaToString value)))))) this "getResourceId")
-        pure (value)
+        jpure (value)
 
 
 addResource :: (JavaObjectClass this_) => this_ -> String -> Int -> IO (())
@@ -214,14 +231,14 @@ containsDuplicate_impl :: ResourceUtil -> String -> Int -> IO (Bool)
 containsDuplicate_impl this resource value = do
     javaCatchReturn $ do
         objectArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) (jget (this).hashMap))
-        index <- newIORef ((jlength objectArray) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let integer = (javaCast (jio (ABHashtable.get ((jget (this).hashMap)) (javaCast (jindex objectArray ((jget index))) :: Any.Any))) :: Int)
+        index <- newIORef =<< jpure ((jlength objectArray) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            integer <- jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashMap)) (javaCast (jindex objectArray ((jget index))) :: Any.Any))) :: Int))
             when ((jtoObject resource) /= (jtoObject (jindex objectArray ((jget index))))) $ do
                 when (value /= integer) $ do
                     when (value == integer) $ do
-                        javaReturn (True)
-        pure (False)
+                        javaReturn (True :: Bool)
+        jpure (False)
 
 
 setResources :: (JavaObjectClass this_) => this_ -> Resources.Resources -> IO (())
@@ -247,12 +264,12 @@ getResourceAsStream_super object_ a1 = (getResourceAsStream_impl (javaCast objec
 getResourceAsStream_impl :: ResourceUtil -> String -> IO (InputStream.InputStream)
 getResourceAsStream_impl this resource = do
     javaCatchReturn $ do
-        let integer = (javaCast (jio (ABHashtable.get ((jget (this).hashMap)) resource)) :: Int)
-        let id = integer
-        let resources = ((javaCast (jget (this).resources) :: Resources.Resources))
+        integer <- jpure ((javaCast (jio (ABHashtable.get ((jget (this).hashMap)) resource)) :: Int))
+        id <- jpure (integer)
+        resources <- jpure (((javaCast (jget (this).resources) :: Resources.Resources)))
         inputStream <- (Resources.openRawResource resources id)
         when (inputStream /= javaNull) $ do
             javaReturn (inputStream)
-        pure (inputStream)
+        jpure (inputStream)
 
 

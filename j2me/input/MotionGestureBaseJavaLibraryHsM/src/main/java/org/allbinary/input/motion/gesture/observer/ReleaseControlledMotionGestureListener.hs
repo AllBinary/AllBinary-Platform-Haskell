@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ReleaseControlledMotionGestureListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified MotionGestureEventListener
 
+default (Int, Int64, Double)
+
 -- implements MotionGestureEventListener
 data ReleaseControlledMotionGestureListener = ReleaseControlledMotionGestureListener
     { header_ :: JavaHeader
@@ -68,6 +72,25 @@ instance Eq ReleaseControlledMotionGestureListener where
 instance JavaObjectClass ReleaseControlledMotionGestureListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.observer.ReleaseControlledMotionGestureListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ReleaseControlledMotionGestureListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ReleaseControlledMotionGestureListener a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "currentMotionGesture" ReleaseControlledMotionGestureListener a where
+    jfieldOf object = object.currentMotionGesture
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isMouseGestureOccurring" ReleaseControlledMotionGestureListener a where
+    jfieldOf object = object.isMouseGestureOccurring
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "motionGestureCollection" ReleaseControlledMotionGestureListener a where
+    jfieldOf object = object.motionGestureCollection
+
+instance (a ~ (CompleteMotionGestureListenerInterface.CompleteMotionGestureListenerInterface)) => JavaFieldOf.JFieldOf "signed" ReleaseControlledMotionGestureListener a where
+    jfieldOf object = object.signed
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -109,7 +132,6 @@ initFields_ this = do
     jset this.currentMotionGesture ((jget ((jio (TouchMotionGestureFactory.getInstance))).nO_MOTION))
     jset this.isMouseGestureOccurring (False)
     jset this.motionGestureCollection =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.signed (javaNull)
     pure ()
 
 new_1 :: CompleteMotionGestureListenerInterface.CompleteMotionGestureListenerInterface -> IO ReleaseControlledMotionGestureListener
@@ -268,7 +290,7 @@ released_super object_ a1 = (released_impl (javaCast object_ :: ReleaseControlle
 released_impl :: ReleaseControlledMotionGestureListener -> MotionGestureEvent.MotionGestureEvent -> IO (())
 released_impl this ev = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eXCEPTION_LABEL)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jio (MotionGestureEvent.getMotionGesture ev))))))))) this "release" e)
             ) $ do
             when ((jget (this).isMouseGestureOccurring) == False) $ do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseInitInfoUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified DatabaseEncoder -- org.allbinary.logic.system.security.crypt.Da
 import qualified WeakCrypt -- org.allbinary.logic.system.security.crypt.WeakCrypt
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 
+default (Int, Int64, Double)
+
 data LicenseInitInfoUtil = LicenseInitInfoUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -69,6 +73,25 @@ instance Eq LicenseInitInfoUtil where
 instance JavaObjectClass LicenseInitInfoUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.LicenseInitInfoUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" LicenseInitInfoUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" LicenseInitInfoUtil a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNITFILENAME" LicenseInitInfoUtil a where
+    jfieldOf object = object.iNITFILENAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aBOUT" LicenseInitInfoUtil a where
+    jfieldOf object = object.aBOUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRIVACY_POLICY" LicenseInitInfoUtil a where
+    jfieldOf object = object.pRIVACY_POLICY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "filePath" LicenseInitInfoUtil a where
+    jfieldOf object = object.filePath
 
 instance_ :: LicenseInitInfoUtil
 {-# NOINLINE instance_ #-}
@@ -121,7 +144,7 @@ init_ this = do
 
 getInstance :: IO (LicenseInitInfoUtil)
 getInstance = do
-        pure (LicenseInitInfoUtil.instance_)
+        jpure (LicenseInitInfoUtil.instance_)
 
 
 setFilePath :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -147,18 +170,18 @@ write_impl :: LicenseInitInfoUtil -> LicenseInitInfo.LicenseInitInfo -> IO (())
 write_impl this initData = do
         when ((jget (this).filePath) == (jget ((jget (this).stringUtil)).eMPTY_STRING)) $ do
             jset (this).filePath (((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (PATH_GLOBALS.getInstance))).iNIT_PATH)))
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Command Failed: " ++ (jget (this).iNITFILENAME)) this "write" e)
             Control.Monad.void (FileStreamFactory.delete ((jio (FileStreamFactory.getInstance))) (jget (this).filePath) (jget (this).iNITFILENAME))
             javaThrow (e)
             ) $ do
             tsUtil <- (TsUtil.getInstance)
-            dataOutputStream <- (fmap (\value_ -> javaCast value_ :: AbDataOutputStream.AbDataOutputStream) (DataOutputStreamFactory.getInstance_2 ((jio (DataOutputStreamFactory.getInstance))) (jget (this).filePath) (jget (this).iNITFILENAME)))
+            dataOutputStream <- (fmap (\value_ -> javaCast value_ :: AbDataOutputStream.AbDataOutputStream) (DataOutputStreamFactory.getInstance_j2 ((jio (DataOutputStreamFactory.getInstance_j0))) (jget (this).filePath) (jget (this).iNITFILENAME)))
             licenseIdCrypted <- (TsUtil.getByteArray tsUtil (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 1))) (jio (LicenseInitInfo.getLicenseId initData)))))
             Control.Monad.void (AbDataOutputStream.writeUTF dataOutputStream (jio (DatabaseEncoder.encode licenseIdCrypted)))
             numberOfLicenseServers <- (LicenseInitInfo.getNumberOfServers initData)
             Control.Monad.void (AbDataOutputStream.writeInt dataOutputStream numberOfLicenseServers)
-            licenseServerCrypted <- newIORef (javaNull)
+            licenseServerCrypted <- newIORef =<< jpure (javaNull)
             forM_ [0 .. numberOfLicenseServers - 1] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (TsUtil.getByteArray tsUtil (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 3))) (jio (LicenseInitInfo.getServer initData index)))))
                 jset licenseServerCrypted (assignedValue)
@@ -188,11 +211,11 @@ readAgain_super object_ a1 = (readAgain_impl (javaCast object_ :: LicenseInitInf
 readAgain_impl :: LicenseInitInfoUtil -> Int -> IO (LicenseInitInfo.LicenseInitInfo)
 readAgain_impl this initializeCounter = do
     javaCatchReturn $ do
-        let mETHOD_NAME = "readAgain"
+        mETHOD_NAME <- jpure ("readAgain")
         when ((jget (this).filePath) == (jget ((jget (this).stringUtil)).eMPTY_STRING)) $ do
             jset (this).filePath (((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (PATH_GLOBALS.getInstance))).iNIT_PATH)))
-        handle (\(e :: JavaException) -> do
-            handle (\(e2 :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e2 :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("LicenseInitInfo Read Retry: " ++ (jget (this).iNITFILENAME)) this "readAgain()" e2)
                 ) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Command Failed: " ++ (jget (this).iNITFILENAME)) this mETHOD_NAME e)
@@ -209,7 +232,7 @@ readAgain_impl this initializeCounter = do
                 Control.Monad.void (LicenseInitInfo.setLicenseId initInfo (jio (WeakCrypt.decrypt ((jio (WeakCrypt.new_1 1))) licenseIdDecoded)))
                 numberOfLicenseServers <- (AbDataInputStream.readInt iData)
                 nEXT_FILE <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).nEXT)))) " License Server From File: "))))
-                licenseServerDecoded <- newIORef ("")
+                licenseServerDecoded <- newIORef =<< jpure ("")
                 forM_ [0 .. numberOfLicenseServers - 1] $ \index -> javaIteration (pure ()) $ do
                     assignedValue <- (DatabaseEncoder.decode (jio (AbDataInputStream.readUTF iData)))
                     jset decodedByteArray (assignedValue)
@@ -230,6 +253,6 @@ getFilePath_super object_ = (getFilePath_impl (javaCast object_ :: LicenseInitIn
 
 getFilePath_impl :: LicenseInitInfoUtil -> IO (String)
 getFilePath_impl this = do
-        pure ((jget (this).filePath))
+        jpure ((jget (this).filePath))
 
 

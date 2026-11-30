@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceLoadingLevelFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ResourceLoadingLevel -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ResourceLoadingLevelFactory = ResourceLoadingLevelFactory
     { header_ :: JavaHeader
@@ -56,6 +60,28 @@ instance Eq ResourceLoadingLevelFactory where
 instance JavaObjectClass ResourceLoadingLevelFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.resource.ResourceLoadingLevelFactory"
+
+instance (a ~ (ResourceLoadingLevel.ResourceLoadingLevel)) => JavaFieldOf.JFieldOf "lOAD_EARLY" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.lOAD_EARLY
+
+instance (a ~ (ResourceLoadingLevel.ResourceLoadingLevel)) => JavaFieldOf.JFieldOf "lOAD_TOUCH" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.lOAD_TOUCH
+
+instance (a ~ (ResourceLoadingLevel.ResourceLoadingLevel)) => JavaFieldOf.JFieldOf "lOAD_GAME" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.lOAD_GAME
+
+instance (a ~ (ResourceLoadingLevel.ResourceLoadingLevel)) => JavaFieldOf.JFieldOf "lEVEL" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.lEVEL
+
+instance (a ~ (ResourceLoadingLevel.ResourceLoadingLevel)) => JavaFieldOf.JFieldOf "mAX_LEVEL" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.mAX_LEVEL
+
+instance (a ~ (ResourceLoadingLevel.ResourceLoadingLevel)) => JavaFieldOf.JFieldOf "lOAD_ALL" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.lOAD_ALL
+
+instance (a ~ (JavaArray (ResourceLoadingLevel.ResourceLoadingLevel))) => JavaFieldOf.JFieldOf "rESOURCE_LOADING_LEVEL_ARRAY" ResourceLoadingLevelFactory a where
+    jfieldOf object = object.rESOURCE_LOADING_LEVEL_ARRAY
 
 instance_ :: ResourceLoadingLevelFactory
 {-# NOINLINE instance_ #-}
@@ -106,7 +132,7 @@ init_ this = do
 
 getInstance :: IO (ResourceLoadingLevelFactory)
 getInstance = do
-        pure (ResourceLoadingLevelFactory.instance_)
+        jpure (ResourceLoadingLevelFactory.instance_)
 
 
 getLevelString :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -121,6 +147,6 @@ getLevelString_impl this level = do
         forM_ [0 .. (jlength (jget (this).rESOURCE_LOADING_LEVEL_ARRAY)) - 1] $ \index -> javaIteration (pure ()) $ do
             when (level == (jio (ResourceLoadingLevel.getLevel ((jindex ((jget (this).rESOURCE_LOADING_LEVEL_ARRAY)) (index)))))) $ do
                 javaReturn =<< (ResourceLoadingLevel.getName ((jindex ((jget (this).rESOURCE_LOADING_LEVEL_ARRAY)) (index))))
-        pure ((javaToString level))
+        jpure ((javaToString level))
 
 

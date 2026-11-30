@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLESImageProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data OpenGLESImageProperties = OpenGLESImageProperties
     { header_ :: JavaHeader
@@ -58,6 +62,37 @@ instance Eq OpenGLESImageProperties where
 instance JavaObjectClass OpenGLESImageProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImageProperties"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "textureID" OpenGLESImageProperties a where
+    jfieldOf object = object.textureID
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleX" OpenGLESImageProperties a where
+    jfieldOf object = object.scaleX
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleY" OpenGLESImageProperties a where
+    jfieldOf object = object.scaleY
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleX2" OpenGLESImageProperties a where
+    jfieldOf object = object.scaleX2
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleY2" OpenGLESImageProperties a where
+    jfieldOf object = object.scaleY2
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "angle" OpenGLESImageProperties a where
+    jfieldOf object = object.angle
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "redf" OpenGLESImageProperties a where
+    jfieldOf object = object.redf
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "greenf" OpenGLESImageProperties a where
+    jfieldOf object = object.greenf
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "bluef" OpenGLESImageProperties a where
+    jfieldOf object = object.bluef
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "alphaf" OpenGLESImageProperties a where
+    jfieldOf object = object.alphaf
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,11 +124,9 @@ initFields_ this = do
     jset this.scaleY (1.0)
     jset this.scaleX2 (1.0)
     jset this.scaleY2 (1.0)
-    jset this.angle (0)
     jset this.redf (1.0)
     jset this.greenf (1.0)
     jset this.bluef (1.0)
-    jset this.alphaf (0.0)
     pure ()
 
 new_ :: IO OpenGLESImageProperties

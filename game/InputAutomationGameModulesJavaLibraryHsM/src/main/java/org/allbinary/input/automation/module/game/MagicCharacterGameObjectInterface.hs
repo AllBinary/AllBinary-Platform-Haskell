@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MagicCharacterGameObjectInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified HitPointGameObjectInterface -- same package or java.lang
 import qualified MagicGameObjectInterface -- same package or java.lang
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data MagicCharacterGameObjectInterface = MagicCharacterGameObjectInterface
@@ -51,6 +55,7 @@ instance Eq MagicCharacterGameObjectInterface where
 instance JavaObjectClass MagicCharacterGameObjectInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.MagicCharacterGameObjectInterface"
 
 fromHeader_ :: JavaHeader -> MagicCharacterGameObjectInterface
 fromHeader_ header = MagicCharacterGameObjectInterface header

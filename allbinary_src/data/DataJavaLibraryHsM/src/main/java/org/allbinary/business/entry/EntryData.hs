@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EntryData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data EntryData = EntryData
     { header_ :: JavaHeader
@@ -57,6 +61,34 @@ instance Eq EntryData where
 instance JavaObjectClass EntryData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.entry.EntryData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iD" EntryData a where
+    jfieldOf object = object.iD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNCRYPTION" EntryData a where
+    jfieldOf object = object.eNCRYPTION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tIMECREATED" EntryData a where
+    jfieldOf object = object.tIMECREATED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lASTMODIFIED" EntryData a where
+    jfieldOf object = object.lASTMODIFIED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEFAULT" EntryData a where
+    jfieldOf object = object.dEFAULT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPECIAL" EntryData a where
+    jfieldOf object = object.sPECIAL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNABLE" EntryData a where
+    jfieldOf object = object.eNABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "yES" EntryData a where
+    jfieldOf object = object.yES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO" EntryData a where
+    jfieldOf object = object.nO
 
 instance_ :: EntryData
 {-# NOINLINE instance_ #-}
@@ -100,7 +132,7 @@ initFields_ this = do
 
 getInstance :: IO (EntryData)
 getInstance = do
-        pure (EntryData.instance_)
+        jpure (EntryData.instance_)
 
 new_ :: IO EntryData
 new_ = do

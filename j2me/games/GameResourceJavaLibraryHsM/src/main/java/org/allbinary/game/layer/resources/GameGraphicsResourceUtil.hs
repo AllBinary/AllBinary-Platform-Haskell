@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameGraphicsResourceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data GameGraphicsResourceUtil = GameGraphicsResourceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -63,6 +67,19 @@ instance Eq GameGraphicsResourceUtil where
 instance JavaObjectClass GameGraphicsResourceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.resources.GameGraphicsResourceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameGraphicsResourceUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPRITE" GameGraphicsResourceUtil a where
+    jfieldOf object = object.sPRITE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "qUARTER" GameGraphicsResourceUtil a where
+    jfieldOf object = object.qUARTER
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" GameGraphicsResourceUtil a where
+    jfieldOf object = object.name
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -101,7 +118,7 @@ getInstance = do
         when ((jget GameGraphicsResourceUtil.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameGraphicsResourceUtil.instance_ (assignedValue)
-        pure ((javaCast (jget GameGraphicsResourceUtil.instance_) :: GameGraphicsResourceUtil))
+        jpure ((javaCast (jget GameGraphicsResourceUtil.instance_) :: GameGraphicsResourceUtil))
 
 new_ :: IO GameGraphicsResourceUtil
 new_ = do
@@ -112,7 +129,7 @@ new_ = do
 init_ :: GameGraphicsResourceUtil -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
@@ -131,7 +148,7 @@ getString_super object_ = (getString_impl (javaCast object_ :: GameGraphicsResou
 getString_impl :: GameGraphicsResourceUtil -> IO (String)
 getString_impl this = do
         graphicsFeatureFactory <- (GraphicsFeatureFactory.getInstance)
-        graphicsFeature <- newIORef ((jget (graphicsFeatureFactory).nONE))
+        graphicsFeature <- newIORef =<< jpure ((jget (graphicsFeatureFactory).nONE))
         features <- (Features.getInstance)
         if (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_TO_ARRAY_GRAPHICS)))) then do
             jset graphicsFeature ((jget (graphicsFeatureFactory).iMAGE_TO_ARRAY_GRAPHICS))
@@ -184,6 +201,6 @@ getName_super object_ = (getName_impl (javaCast object_ :: GameGraphicsResourceU
 
 getName_impl :: GameGraphicsResourceUtil -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 

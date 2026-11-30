@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameSkill where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data GameSkill = GameSkill
     { header_ :: JavaHeader
@@ -63,6 +67,28 @@ instance Eq GameSkill where
 instance JavaObjectClass GameSkill where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.skill.GameSkill"
+
+instance (a ~ (GameSkillType.GameSkillType)) => JavaFieldOf.JFieldOf "gameSkillType" GameSkill a where
+    jfieldOf object = object.gameSkillType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "extra" GameSkill a where
+    jfieldOf object = object.extra
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "time" GameSkill a where
+    jfieldOf object = object.time
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" GameSkill a where
+    jfieldOf object = object.vector
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gAME_SKILL_LABEL" GameSkill a where
+    jfieldOf object = object.gAME_SKILL_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXTRA_LABEL" GameSkill a where
+    jfieldOf object = object.eXTRA_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tIME_LABEL" GameSkill a where
+    jfieldOf object = object.tIME_LABEL
 
 hashMap :: IORef (HashMap.HashMap)
 {-# NOINLINE hashMap #-}
@@ -93,10 +119,6 @@ newRecord_ = do
 
 initFields_ :: GameSkill -> IO ()
 initFields_ this = do
-    jset this.gameSkillType (javaNull)
-    jset this.extra ("")
-    jset this.time (0)
-    jset this.vector (javaNull)
     jset this.gAME_SKILL_LABEL ("GameSkill: ")
     jset this.eXTRA_LABEL ("Extra: ")
     jset this.tIME_LABEL ("Time: ")
@@ -128,7 +150,7 @@ getGameSkillType_super object_ = (getGameSkillType_impl (javaCast object_ :: Gam
 
 getGameSkillType_impl :: GameSkill -> IO (GameSkillType.GameSkillType)
 getGameSkillType_impl this = do
-        pure ((jget (this).gameSkillType))
+        jpure ((jget (this).gameSkillType))
 
 
 setGameSkillType :: (JavaObjectClass this_) => this_ -> GameSkillType.GameSkillType -> IO (())
@@ -151,7 +173,7 @@ getExtra_super object_ = (getExtra_impl (javaCast object_ :: GameSkill))
 
 getExtra_impl :: GameSkill -> IO (String)
 getExtra_impl this = do
-        pure ((jget (this).extra))
+        jpure ((jget (this).extra))
 
 
 setExtra :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -174,7 +196,7 @@ getTime_super object_ = (getTime_impl (javaCast object_ :: GameSkill))
 
 getTime_impl :: GameSkill -> IO (Int)
 getTime_impl this = do
-        pure ((jget (this).time))
+        jpure ((jget (this).time))
 
 
 setTime :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -209,12 +231,12 @@ getProperties_super object_ = (getProperties_impl (javaCast object_ :: GameSkill
 
 getProperties_impl :: GameSkill -> IO (BasicArrayList.BasicArrayList)
 getProperties_impl this = do
-        pure ((jget (this).vector))
+        jpure ((jget (this).vector))
 
 
 getInstance :: GameSkillType.GameSkillType -> String -> IO (GameSkill)
 getInstance gameSkillType extra = do
-        pure ((javaCast (jio (HashMap.get ((jget GameSkill.hashMap)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (GameSkillType.getName gameSkillType))))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) extra))))))) :: GameSkill))
+        jpure ((javaCast (jio (HashMap.get ((jget GameSkill.hashMap)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (GameSkillType.getName gameSkillType))))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) extra))))))) :: GameSkill))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

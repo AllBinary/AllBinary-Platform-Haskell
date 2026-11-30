@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PrimaryWaypointHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified NullPathFindingLayer -- org.allbinary.game.layer.NullPathFindin
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
 import qualified WaypointLayer -- org.allbinary.game.layer.waypoint.WaypointLayer
 
+default (Int, Int64, Double)
+
 data PrimaryWaypointHelper = PrimaryWaypointHelper
     { header_ :: JavaHeader
     , waypointLayer :: IORef (PathFindingLayerInterface.PathFindingLayerInterface)
@@ -52,6 +56,10 @@ instance Eq PrimaryWaypointHelper where
 instance JavaObjectClass PrimaryWaypointHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.PrimaryWaypointHelper"
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "waypointLayer" PrimaryWaypointHelper a where
+    jfieldOf object = object.waypointLayer
 
 instance_ :: PrimaryWaypointHelper
 {-# NOINLINE instance_ #-}
@@ -81,7 +89,7 @@ initFields_ this = do
 
 getInstance :: IO (PrimaryWaypointHelper)
 getInstance = do
-        pure (PrimaryWaypointHelper.instance_)
+        jpure (PrimaryWaypointHelper.instance_)
 
 new_ :: IO PrimaryWaypointHelper
 new_ = do
@@ -104,7 +112,7 @@ getWaypointLayer_super object_ = (getWaypointLayer_impl (javaCast object_ :: Pri
 
 getWaypointLayer_impl :: PrimaryWaypointHelper -> IO (PathFindingLayerInterface.PathFindingLayerInterface)
 getWaypointLayer_impl this = do
-        pure ((jget (this).waypointLayer))
+        jpure ((jget (this).waypointLayer))
 
 
 setWaypointLayer :: (JavaObjectClass this_) => this_ -> WaypointLayer.WaypointLayer -> IO (())

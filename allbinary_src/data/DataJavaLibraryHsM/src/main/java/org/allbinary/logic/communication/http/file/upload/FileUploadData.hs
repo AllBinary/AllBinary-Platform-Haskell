@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileUploadData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data FileUploadData = FileUploadData
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq FileUploadData where
 instance JavaObjectClass FileUploadData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.file.upload.FileUploadData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE" FileUploadData a where
+    jfieldOf object = object.fILE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPLOAD_TO_FILE_PATH" FileUploadData a where
+    jfieldOf object = object.uPLOAD_TO_FILE_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE_DATA" FileUploadData a where
+    jfieldOf object = object.fILE_DATA
 
 instance_ :: FileUploadData
 {-# NOINLINE instance_ #-}
@@ -92,6 +106,6 @@ init_ this = do
 
 getInstance :: IO (FileUploadData)
 getInstance = do
-        pure (FileUploadData.instance_)
+        jpure (FileUploadData.instance_)
 
 

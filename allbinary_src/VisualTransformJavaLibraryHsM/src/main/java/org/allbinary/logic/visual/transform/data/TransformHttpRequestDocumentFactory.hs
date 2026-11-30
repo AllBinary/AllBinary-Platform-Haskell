@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformHttpRequestDocumentFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified TransformDocumentInterface -- same package or java.lang
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified WeblisketSession -- org.allbinary.logic.communication.http.request.session.WeblisketSession
 
+default (Int, Int64, Double)
+
 data TransformHttpRequestDocumentFactory = TransformHttpRequestDocumentFactory
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq TransformHttpRequestDocumentFactory where
 instance JavaObjectClass TransformHttpRequestDocumentFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.data.TransformHttpRequestDocumentFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,6 +91,6 @@ init_ this = do
 -- throws Exception
 getInstance :: PageContext.PageContext -> WeblisketSession.WeblisketSession -> IO (TransformDocumentInterface.TransformDocumentInterface)
 getInstance pageContext weblisketSession = do
-        pure ((javaCast (jio (TransformHttpRequestDocument.new_2 pageContext weblisketSession)) :: TransformDocumentInterface.TransformDocumentInterface))
+        jpure ((javaCast (jio (TransformHttpRequestDocument.new_2 pageContext weblisketSession)) :: TransformDocumentInterface.TransformDocumentInterface))
 
 

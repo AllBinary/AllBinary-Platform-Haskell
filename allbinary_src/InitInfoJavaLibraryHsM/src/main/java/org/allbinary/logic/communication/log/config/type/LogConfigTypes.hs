@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogConfigTypes where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data LogConfigTypes = LogConfigTypes
     { header_ :: JavaHeader
     }
@@ -58,6 +62,7 @@ instance Eq LogConfigTypes where
 instance JavaObjectClass LogConfigTypes where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.config.type.LogConfigTypes"
 
 jSP_ERROR_NO_FUNCTION :: String
 jSP_ERROR_NO_FUNCTION = "in JSP Not In Function"
@@ -105,7 +110,7 @@ init_ this = do
 
 init :: IO (())
 init = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putSE "Unable to initialize LogConfigTypes" "LogConfigTypes" "init()" e)
             ) $ do
             Control.Monad.void (PreLogUtil.put "Initialize LogconfigTypes" "LogConfigTypes" "init()")
@@ -124,14 +129,14 @@ getInstance :: Node.Node -> IO (LogConfigType.LogConfigType)
 getInstance node = do
     javaCatchReturn $ do
         nameValueNode <- (DomSearchHelper.getNode (jget ((jio (LogConfigTypeData.getInstance))).nAME) (jio (Node.getChildNodes node)))
-        name <- (DomNodeHelper.getTextNodeValue nameValueNode)
+        name <- (DomNodeHelper.getTextNodeValue_j1 nameValueNode)
         descriptionValueNode <- (DomSearchHelper.getNodeNoThrow (jget ((jio (LogConfigTypeData.getInstance))).dESCRIPTION) (jio (Node.getChildNodes node)))
         when (descriptionValueNode /= javaNull) $ do
-            description <- (DomNodeHelper.getTextNodeValue descriptionValueNode)
+            description <- (DomNodeHelper.getTextNodeValue_j1 descriptionValueNode)
             pure ()
-        let availableLogConfigTypes = (jget LogConfigType.availableLogConfigTypes)
+        availableLogConfigTypes <- jpure ((jget LogConfigType.availableLogConfigTypes))
         size <- (BasicArrayList.size availableLogConfigTypes)
-        logConfigType <- newIORef (javaNull)
+        logConfigType <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset logConfigType ((javaCast (jio (BasicArrayList.get availableLogConfigTypes index)) :: LogConfigType.LogConfigType))
             when ((Prelude.fromEnum (Prelude.compare (jio (LogConfigType.getName ((jget logConfigType)))) name) - 1) == 0) $ do

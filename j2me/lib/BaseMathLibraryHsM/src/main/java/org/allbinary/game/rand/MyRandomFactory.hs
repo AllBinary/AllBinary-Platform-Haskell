@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MyRandomFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified MathUtil -- org.allbinary.logic.math.MathUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 data MyRandomFactory = MyRandomFactory
     { header_ :: JavaHeader
     , mathUtil :: IORef (MathUtil.MathUtil)
@@ -57,6 +61,13 @@ instance Eq MyRandomFactory where
 instance JavaObjectClass MyRandomFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.rand.MyRandomFactory"
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" MyRandomFactory a where
+    jfieldOf object = object.mathUtil
+
+instance (a ~ (Random.Random)) => JavaFieldOf.JFieldOf "rand" MyRandomFactory a where
+    jfieldOf object = object.rand
 
 instance_ :: MyRandomFactory
 {-# NOINLINE instance_ #-}
@@ -88,13 +99,12 @@ newRecord_ = do
 initFields_ :: MyRandomFactory -> IO ()
 initFields_ this = do
     jset this.mathUtil =<< (MathUtil.getInstance)
-    jset this.rand (javaNull)
     pure ()
 
 
 getInstance :: IO (MyRandomFactory)
 getInstance = do
-        pure (MyRandomFactory.instance_)
+        jpure (MyRandomFactory.instance_)
 
 new_ :: IO MyRandomFactory
 new_ = do
@@ -131,8 +141,8 @@ getNextInt_super object_ a1 = (getNextInt_impl (javaCast object_ :: MyRandomFact
 
 getNextInt_impl :: MyRandomFactory -> Int -> IO (Int)
 getNextInt_impl this range = do
-        let div = ((((2147483647 :: Int) `quot` range)) + 1)
-        pure ((((jio (Random.nextInt ((jget (this).rand)))) `quot` div)))
+        div <- jpure (((((2147483647 :: Int) `quot` range)) + 1))
+        jpure ((((jio (Random.nextInt ((jget (this).rand)))) `quot` div)))
 
 
 getAbsoluteNextInt :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -156,7 +166,7 @@ getAbsoluteNextIntAllowZero_impl :: MyRandomFactory -> Int -> IO (Int)
 getAbsoluteNextIntAllowZero_impl this range = do
     javaCatchReturn $ do
         if (range == 0) then do
-            javaReturn (0)
+            javaReturn (0 :: Int)
         else do
             javaReturn =<< (MathUtil.abs ((jget (this).mathUtil)) (jio (MyRandomFactory.getNextInt this range)))
 
@@ -181,10 +191,10 @@ shuffleTotal_super object_ a1 a2 = (shuffleTotal_impl (javaCast object_ :: MyRan
 
 shuffleTotal_impl :: MyRandomFactory -> JavaArray (Int) -> Int -> IO (())
 shuffleTotal_impl this intArray shuffleTotal = do
-        let size = (jlength intArray)
-        randomIndex <- newIORef (0 :: Int)
-        randomIndex2 <- newIORef (0 :: Int)
-        value <- newIORef (0 :: Int)
+        size <- jpure ((jlength intArray))
+        randomIndex <- newIORef =<< jpure (0 :: Int)
+        randomIndex2 <- newIORef =<< jpure (0 :: Int)
+        value <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. shuffleTotal - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (MyRandomFactory.getAbsoluteNextIntAllowZero this size)
             jset randomIndex (assignedValue)
@@ -216,11 +226,11 @@ shuffle2Total_super object_ a1 a2 a3 = (shuffle2Total_impl (javaCast object_ :: 
 
 shuffle2Total_impl :: MyRandomFactory -> JavaArray (Int) -> JavaArray (Int) -> Int -> IO (())
 shuffle2Total_impl this intArray intArray2 shuffleTotal = do
-        let size = (jlength intArray)
-        randomIndex <- newIORef (0 :: Int)
-        randomIndex2 <- newIORef (0 :: Int)
-        value <- newIORef (0 :: Int)
-        value2 <- newIORef (0 :: Int)
+        size <- jpure ((jlength intArray))
+        randomIndex <- newIORef =<< jpure (0 :: Int)
+        randomIndex2 <- newIORef =<< jpure (0 :: Int)
+        value <- newIORef =<< jpure (0 :: Int)
+        value2 <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. shuffleTotal - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (MyRandomFactory.getAbsoluteNextIntAllowZero this size)
             jset randomIndex (assignedValue)
@@ -240,14 +250,14 @@ main args = do
         randomFactory <- (MyRandomFactory.getInstance)
         stringBuilder <- (StringMaker.new_)
         commonSeps <- (CommonSeps.getInstance)
-        let size2 = 100
+        size2 <- jpure (100)
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append ((jio (StringMaker.appendint stringBuilder (jio (MyRandomFactory.getAbsoluteNextInt randomFactory 3))))) (jget (commonSeps).cOMMA))
         Control.Monad.void (putStrLn (javaToString (jio (StringMaker.toString stringBuilder))))
         Control.Monad.void (StringMaker.delete stringBuilder 0 (jio (StringMaker.length stringBuilder)))
-        let intArray = (jnewArray (52) 0)
-        let intArray2 = (jnewArray (52) 0)
-        let size = (jlength intArray)
+        intArray <- jpure ((jnewArray (52) 0 :: JavaArray (Int)))
+        intArray2 <- jpure ((jnewArray (52) 0 :: JavaArray (Int)))
+        size <- jpure ((jlength intArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex intArray (index) (index)
             jsetIndex intArray2 (index) (index)
@@ -259,7 +269,7 @@ main args = do
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append ((jio (StringMaker.appendint stringBuilder (jindex intArray2 (index))))) (jget (commonSeps).cOMMA))
         Control.Monad.void (putStrLn (javaToString (jio (StringMaker.toString stringBuilder))))
-        found <- newIORef (False :: Bool)
+        found <- newIORef =<< jpure (False :: Bool)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset found (False)
             forM_ [0 .. size - 1] $ \index2 -> javaIteration (pure ()) $ do

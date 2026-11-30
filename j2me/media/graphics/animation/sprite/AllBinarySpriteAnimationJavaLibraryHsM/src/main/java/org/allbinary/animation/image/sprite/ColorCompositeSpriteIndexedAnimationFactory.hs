@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image.sprite
 module ColorCompositeSpriteIndexedAnimationFactory (module ColorCompositeSpriteIndexedAnimationFactory, module BaseImageAnimationFactory) where
 
-import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getInstanceAnimation, getInstanceAnimation_super, getInstanceAnimation_impl, animationFactorySpriteScaleUtil, basicColorArray)
+import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getInstanceAnimation, getInstanceAnimation_super, getInstanceAnimation_impl, animationFactorySpriteScaleUtil, basicColorArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified AnimationFactorySpriteScaleUtil -- org.allbinary.image.sprite.AnimationFactorySpriteScaleUtil
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 
+default (Int, Int64, Double)
+
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data ColorCompositeSpriteIndexedAnimationFactory = ColorCompositeSpriteIndexedAnimationFactory
     { header_ :: JavaHeader
@@ -65,6 +69,16 @@ instance Eq ColorCompositeSpriteIndexedAnimationFactory where
 instance JavaObjectClass ColorCompositeSpriteIndexedAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.sprite.ColorCompositeSpriteIndexedAnimationFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseImageAnimationFactory.BaseImageAnimationFactory) a => JavaFieldOf.JFieldOf n ColorCompositeSpriteIndexedAnimationFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (AnimationFactorySpriteScaleUtil.AnimationFactorySpriteScaleUtil)) => JavaFieldOf.JFieldOf "animationFactorySpriteScaleUtil" ColorCompositeSpriteIndexedAnimationFactory a where
+    jfieldOf object = object.animationFactorySpriteScaleUtil
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "basicColorArray" ColorCompositeSpriteIndexedAnimationFactory a where
+    jfieldOf object = object.basicColorArray
 
 newRecord_ :: IO ColorCompositeSpriteIndexedAnimationFactory
 newRecord_ = do
@@ -82,7 +96,6 @@ newRecord_ = do
 initFields_ :: ColorCompositeSpriteIndexedAnimationFactory -> IO ()
 initFields_ this = do
     jset this.animationFactorySpriteScaleUtil =<< (AnimationFactorySpriteScaleUtil.getInstance)
-    jset this.basicColorArray (javaNull)
     pure ()
 
 new_5 :: Image.Image -> JavaArray (BasicColor.BasicColor) -> Int -> Int -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO ColorCompositeSpriteIndexedAnimationFactory
@@ -109,8 +122,8 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: ColorCompo
 
 getInstance_impl :: ColorCompositeSpriteIndexedAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
-        sprite <- (AnimationFactorySpriteScaleUtil.createImage ((jget (this).animationFactorySpriteScaleUtil)) (jio (BaseImageAnimationFactory.getImage this)) (jget ((jget (this).base.animationFactoryInitializationVisitor)).width) (jget ((jget (this).base.animationFactoryInitializationVisitor)).height) (jget ((jget (this).base.scaleProperties)).scaleWidth) (jget ((jget (this).base.scaleProperties)).scaleHeight))
-        (fmap (\value_ -> javaCast value_ :: Animation.Animation) (SpriteIndexedAnimation.new_4 sprite (jio (BaseImageAnimationFactory.getImage this)) (jget (this).basicColorArray) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).base.animationBehaviorFactory))))))
+        sprite <- (AnimationFactorySpriteScaleUtil.createImage ((jget (this).animationFactorySpriteScaleUtil)) (jio (BaseImageAnimationFactory.getImage this)) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).width) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).height) (jget ((jget (JavaFieldOf.jfieldOf @"scaleProperties" (this)))).scaleWidth) (jget ((jget (JavaFieldOf.jfieldOf @"scaleProperties" (this)))).scaleHeight))
+        (fmap (\value_ -> javaCast value_ :: Animation.Animation) (SpriteIndexedAnimation.new_4 sprite (jio (BaseImageAnimationFactory.getImage this)) (jget (this).basicColorArray) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (JavaFieldOf.jfieldOf @"animationBehaviorFactory" (this))))))))
 
 
 -- throws Exception

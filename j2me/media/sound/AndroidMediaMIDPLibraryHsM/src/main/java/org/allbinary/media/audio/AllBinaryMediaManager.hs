@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryMediaManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,7 @@ import qualified MediaPlayerUtil -- same package or java.lang
 import qualified NoPlayer -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified ProgressCanvas -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified IOException -- java.io.IOException
 import qualified InputStream -- java.io.InputStream
 import qualified MediaException -- javax.microedition.media.MediaException
@@ -52,6 +55,8 @@ import qualified ABSystemWrapper -- org.allbinary.logic.ABSystemWrapper
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data AllBinaryMediaManager = AllBinaryMediaManager
     { header_ :: JavaHeader
@@ -69,6 +74,7 @@ instance Eq AllBinaryMediaManager where
 instance JavaObjectClass AllBinaryMediaManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.AllBinaryMediaManager"
 
 tHIS :: String
 tHIS = "AllBinaryMediaManagerAndroid"
@@ -109,7 +115,7 @@ init_ this = do
 
 isMuted :: IO (Bool)
 isMuted = do
-        pure (False)
+        jpure (False)
 
 
 setMuted :: Bool -> IO (())
@@ -119,7 +125,7 @@ setMuted aMuted = do
 
 update :: IO (Bool)
 update = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -145,9 +151,9 @@ shutdown soundsFactoryInterface = do
         when (jio (SoundsFactoryInterface.isInitialized soundsFactoryInterface)) $ do
             Control.Monad.void (Sounds.stopAll ((jio (Sounds.new_1 soundsFactoryInterface))))
             soundInterfaceArray <- (SoundsFactoryInterface.getSoundInterfaceArray soundsFactoryInterface)
-            player <- newIORef (javaNull)
-            player2 <- newIORef (javaNull)
-            androidMediaPlayerWrapper <- newIORef (javaNull)
+            player <- newIORef =<< jpure (javaNull)
+            player2 <- newIORef =<< jpure (javaNull)
+            androidMediaPlayerWrapper <- newIORef =<< jpure (javaNull)
             forM_ [0 .. (jlength soundInterfaceArray) - 1] $ \i -> javaIteration (pure ()) $ do
                 when ((jindex soundInterfaceArray (i)) /= javaNull) $ do
                     assignedValue <- (Sound.getPlayerP ((jindex soundInterfaceArray (i))))
@@ -175,7 +181,7 @@ createPlayer resource = do
         jset AllBinaryMediaManager.mostUsedTotal ((jget AllBinaryMediaManager.mostUsedTotal) + 1)
         logUtil <- (LogUtil.getInstance)
         if (jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (GameFeatureFactory.getInstance))).sOUND)))) then do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put logUtil (("Could not create AndroidMediaPlayerWrapper using NoPlayer at " ++ (jget ((jio (CommonLabels.getInstance))).tOTAL_LABEL)) ++ javaToString (jget AllBinaryMediaManager.mostUsedTotal)) (AllBinaryMediaManager.tHIS) "createPlayer" e)
                 javaReturn ((javaCast NoPlayer.nO_PLAYER :: Player.Player))
                 ) $ do
@@ -199,6 +205,6 @@ playTone frequency time volume = do
 
 isInitialized :: IO (Bool)
 isInitialized = do
-        pure (True)
+        jpure (True)
 
 

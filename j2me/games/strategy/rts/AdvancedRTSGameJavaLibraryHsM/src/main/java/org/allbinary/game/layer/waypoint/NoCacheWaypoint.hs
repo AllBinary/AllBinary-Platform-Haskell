@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.waypoint
 module NoCacheWaypoint (module NoCacheWaypoint, module WaypointBase) where
 
-import WaypointBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, releaseCachedPaths, releaseCachedPaths_super, releaseCachedPaths_impl, getPathsListFromCacheOnly, getPathsListFromCacheOnly_super, getPathsListFromCacheOnly_impl, getPathsListRunnable, getPathsListRunnable_super, getPathsListRunnable_impl, getEndGeographicMapCellPosition, getEndGeographicMapCellPosition_super, getEndGeographicMapCellPosition_impl, createPaths, createPaths_super, createPaths_impl, onEvent, onEvent_super, onEvent_impl, onBuildingEvent, onBuildingEvent_super, onBuildingEvent_impl, reset, reset_super, reset_impl, visit, visit_super, visit_impl, ownerLayer)
+import WaypointBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, releaseCachedPaths, releaseCachedPaths_super, releaseCachedPaths_impl, getPathsListFromCacheOnly, getPathsListFromCacheOnly_super, getPathsListFromCacheOnly_impl, getPathsListRunnable, getPathsListRunnable_super, getPathsListRunnable_impl, getEndGeographicMapCellPosition, getEndGeographicMapCellPosition_super, getEndGeographicMapCellPosition_impl, createPaths, createPaths_super, createPaths_impl, onEvent, onEvent_super, onEvent_impl, onBuildingEvent, onBuildingEvent_super, onBuildingEvent_impl, reset, reset_super, reset_impl, visit, visit_super, visit_impl, ownerLayer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,6 +57,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified WaypointBase
 
+default (Int, Int64, Double)
+
 -- implements BuildingEventListenerInterface
 data NoCacheWaypoint = NoCacheWaypoint
     { header_ :: JavaHeader
@@ -74,6 +78,13 @@ instance Eq NoCacheWaypoint where
 instance JavaObjectClass NoCacheWaypoint where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.NoCacheWaypoint"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WaypointBase.WaypointBase) a => JavaFieldOf.JFieldOf n NoCacheWaypoint a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "ownerLayer" NoCacheWaypoint a where
+    jfieldOf object = object.ownerLayer
 
 newRecord_ :: IO NoCacheWaypoint
 newRecord_ = do
@@ -97,7 +108,6 @@ newRecord_ = do
 
 initFields_ :: NoCacheWaypoint -> IO ()
 initFields_ this = do
-    jset this.ownerLayer (javaNull)
     pure ()
 
 new_2 :: PathFindingLayerInterface.PathFindingLayerInterface -> Sound.Sound -> IO NoCacheWaypoint
@@ -173,13 +183,13 @@ getEndGeographicMapCellPosition_super object_ a1 = (getEndGeographicMapCellPosit
 getEndGeographicMapCellPosition_impl :: NoCacheWaypoint -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 getEndGeographicMapCellPosition_impl this startGeographicMapCellPosition = do
         endList <- (PathFindingLayerInterface.getEndGeographicMapCellPositionList ((jget (this).ownerLayer)))
-        endGeographicMapCellPosition <- newIORef ((javaCast (jio (BasicArrayListUtil.getRandom ((jio (BasicArrayListUtil.getInstance))) endList)) :: GeographicMapCellPosition.GeographicMapCellPosition))
+        endGeographicMapCellPosition <- newIORef =<< jpure ((javaCast (jio (BasicArrayListUtil.getRandom ((jio (BasicArrayListUtil.getInstance))) endList)) :: GeographicMapCellPosition.GeographicMapCellPosition))
         when (startGeographicMapCellPosition == (jget endGeographicMapCellPosition)) $ do
-            forM_ [((jio (BasicArrayList.size endList)) - 1), ((jio (BasicArrayList.size endList)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
+            Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [((jio (BasicArrayList.size endList)) - 1), ((jio (BasicArrayList.size endList)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
                 jset endGeographicMapCellPosition ((javaCast (jio (BasicArrayList.get endList index)) :: GeographicMapCellPosition.GeographicMapCellPosition))
                 when (startGeographicMapCellPosition /= (jget endGeographicMapCellPosition)) $ do
                     throwIO JavaBreak
-        pure ((jget endGeographicMapCellPosition))
+        jpure ((jget endGeographicMapCellPosition))
 
 
 -- throws Exception
@@ -200,11 +210,11 @@ createPaths_impl this startGeographicMapCellPosition = do
                 javaReturn =<< (BasicArrayListUtil.getImmutableInstance ((jio (BasicArrayListUtil.getInstance))))
             else do
                 javaThrow ((JavaException "Exception" ("Start should not be End: " ++ jconcatObject GeographicMapCellPosition.toString endGeographicMapCellPosition)))
-        let geographicMapCompositeInterface = (javaCast (jget (this).base.allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
-        let raceTrackGeographicMap = (javaCast geographicMapInterface :: RaceTrackGeographicMap.RaceTrackGeographicMap)
+        geographicMapCompositeInterface <- jpure ((javaCast (jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
+        raceTrackGeographicMap <- jpure ((javaCast geographicMapInterface :: RaceTrackGeographicMap.RaceTrackGeographicMap))
         raceTrackGeographicMapCellTypeFactory <- (RaceTrackGeographicMap.getGeographicMapCellTypeFactory raceTrackGeographicMap)
-        let customMapGenerator = (javaCast (jio (RaceTrackGeographicMap.getCustomMapGenerator raceTrackGeographicMap)) :: CustomMapGenerator.CustomMapGenerator)
+        customMapGenerator <- jpure ((javaCast (jio (RaceTrackGeographicMap.getCustomMapGenerator raceTrackGeographicMap)) :: CustomMapGenerator.CustomMapGenerator))
         Control.Monad.void (CustomMapGenerator.copyMapIntoCustomMap customMapGenerator)
         customMapArray <- (CustomMapGenerator.getCustomMapArray customMapGenerator)
         assignedValue <- (GeographicMapCellTypeFactory.getStartType raceTrackGeographicMapCellTypeFactory)
@@ -215,7 +225,7 @@ createPaths_impl this startGeographicMapCellPosition = do
         list <- (PathGenerator.getInstanceNoCache ((jio (PathGenerator.getInstance))) geographicMapInterface pathFindingInfo 2)
         when ((jio (BasicArrayList.size list)) < 1) $ do
             javaThrow ((JavaException "Exception" "Path may have been cleared by clearing caching"))
-        pure (list)
+        jpure (list)
 
 
 onEvent :: (JavaObjectClass this_) => this_ -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
@@ -268,9 +278,9 @@ visit_impl this unitLayer = do
             javaReturn (())
         size <- (BasicArrayList.size ((jio (WaypointBase.getConnectedWaypointList this))))
         when (size > 0) $ do
-            let unitWaypointBehavior = (javaCast (jio (PathFindingLayerInterface.getWaypointBehavior unitLayer)) :: UnitWaypointBehavior.UnitWaypointBehavior)
-            fix $ \loop -> when ((jio (BasicArrayList.size ((jio (WaypointBase.getConnectedWaypointList this))))) > 0) $ javaIteration (loop) $ do
-                let rtsLayer = (javaCast (jio (BasicArrayList.get ((jio (WaypointBase.getConnectedWaypointList this))) 0)) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
+            unitWaypointBehavior <- jpure ((javaCast (jio (PathFindingLayerInterface.getWaypointBehavior unitLayer)) :: UnitWaypointBehavior.UnitWaypointBehavior))
+            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jio (BasicArrayList.size ((jio (WaypointBase.getConnectedWaypointList this))))) > 0) $ javaIteration (loop) $ do
+                rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jio (WaypointBase.getConnectedWaypointList this))) 0)) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
                 if (jio (CollidableDestroyableDamageableLayer.isDestroyed rtsLayer)) then do
                     Control.Monad.void (BasicArrayList.remove ((jio (WaypointBase.getConnectedWaypointList this))) rtsLayer)
                 else do

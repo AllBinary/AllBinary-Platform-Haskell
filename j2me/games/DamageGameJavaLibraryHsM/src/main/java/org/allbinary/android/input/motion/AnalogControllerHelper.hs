@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AnalogControllerHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified AnalogControllerConfigurationFactory -- same package or java.lang
 import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
+
+default (Int, Int64, Double)
 
 data AnalogControllerHelper = AnalogControllerHelper
     { header_ :: JavaHeader
@@ -57,6 +61,25 @@ instance Eq AnalogControllerHelper where
 instance JavaObjectClass AnalogControllerHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.AnalogControllerHelper"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "reduceTimeFactor" AnalogControllerHelper a where
+    jfieldOf object = object.reduceTimeFactor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sCALE_VALUE" AnalogControllerHelper a where
+    jfieldOf object = object.sCALE_VALUE
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "rightTimeElapsedHelper" AnalogControllerHelper a where
+    jfieldOf object = object.rightTimeElapsedHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "leftTimeElapsedHelper" AnalogControllerHelper a where
+    jfieldOf object = object.leftTimeElapsedHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "downTimeElapsedHelper" AnalogControllerHelper a where
+    jfieldOf object = object.downTimeElapsedHelper
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "upTimeElapsedHelper" AnalogControllerHelper a where
+    jfieldOf object = object.upTimeElapsedHelper
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +106,6 @@ newRecord_ = do
 
 initFields_ :: AnalogControllerHelper -> IO ()
 initFields_ this = do
-    jset this.reduceTimeFactor (0)
     jset this.sCALE_VALUE ((jget ((jio (AnalogControllerConfigurationFactory.getInstance))).sCALE_VALUE))
     jset this.rightTimeElapsedHelper =<< (TimeDelayHelper.new_1 0)
     jset this.leftTimeElapsedHelper =<< (TimeDelayHelper.new_1 0)

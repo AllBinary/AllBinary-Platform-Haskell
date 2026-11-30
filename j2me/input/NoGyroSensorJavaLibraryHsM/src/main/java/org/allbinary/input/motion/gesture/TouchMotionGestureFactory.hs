@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchMotionGestureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified MotionGestureInput -- same package or java.lang
 import qualified InputFactory -- org.allbinary.game.input.InputFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data TouchMotionGestureFactory = TouchMotionGestureFactory
     { header_ :: JavaHeader
@@ -66,6 +70,49 @@ instance Eq TouchMotionGestureFactory where
 instance JavaObjectClass TouchMotionGestureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.gesture.TouchMotionGestureFactory"
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "lEFT" TouchMotionGestureFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rIGHT" TouchMotionGestureFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "uP" TouchMotionGestureFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dOWN" TouchMotionGestureFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "pRESSED" TouchMotionGestureFactory a where
+    jfieldOf object = object.pRESSED
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "rELEASED" TouchMotionGestureFactory a where
+    jfieldOf object = object.rELEASED
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dIAGONAL_DOWN_RIGHT" TouchMotionGestureFactory a where
+    jfieldOf object = object.dIAGONAL_DOWN_RIGHT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dIAGONAL_DOWN_LEFT" TouchMotionGestureFactory a where
+    jfieldOf object = object.dIAGONAL_DOWN_LEFT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dIAGONAL_UP_RIGHT" TouchMotionGestureFactory a where
+    jfieldOf object = object.dIAGONAL_UP_RIGHT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "dIAGONAL_UP_LEFT" TouchMotionGestureFactory a where
+    jfieldOf object = object.dIAGONAL_UP_LEFT
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "sCROLL_UP" TouchMotionGestureFactory a where
+    jfieldOf object = object.sCROLL_UP
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "sCROLL_DOWN" TouchMotionGestureFactory a where
+    jfieldOf object = object.sCROLL_DOWN
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "nO_MOTION" TouchMotionGestureFactory a where
+    jfieldOf object = object.nO_MOTION
+
+instance (a ~ (MotionGestureInput.MotionGestureInput)) => JavaFieldOf.JFieldOf "lAST_MOTION" TouchMotionGestureFactory a where
+    jfieldOf object = object.lAST_MOTION
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -99,20 +146,6 @@ newRecord_ = do
 
 initFields_ :: TouchMotionGestureFactory -> IO ()
 initFields_ this = do
-    jset this.lEFT (javaNull)
-    jset this.rIGHT (javaNull)
-    jset this.uP (javaNull)
-    jset this.dOWN (javaNull)
-    jset this.pRESSED (javaNull)
-    jset this.rELEASED (javaNull)
-    jset this.dIAGONAL_DOWN_RIGHT (javaNull)
-    jset this.dIAGONAL_DOWN_LEFT (javaNull)
-    jset this.dIAGONAL_UP_RIGHT (javaNull)
-    jset this.dIAGONAL_UP_LEFT (javaNull)
-    jset this.sCROLL_UP (javaNull)
-    jset this.sCROLL_DOWN (javaNull)
-    jset this.nO_MOTION (javaNull)
-    jset this.lAST_MOTION (javaNull)
     pure ()
 
 
@@ -121,7 +154,7 @@ getInstance = do
         when ((jget TouchMotionGestureFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset TouchMotionGestureFactory.instance_ (assignedValue)
-        pure ((javaCast (jget TouchMotionGestureFactory.instance_) :: TouchMotionGestureFactory))
+        jpure ((javaCast (jget TouchMotionGestureFactory.instance_) :: TouchMotionGestureFactory))
 
 new_ :: IO TouchMotionGestureFactory
 new_ = do
@@ -132,7 +165,7 @@ new_ = do
 init_ :: TouchMotionGestureFactory -> IO ()
 init_ this = do
         initFields_ this
-        let mAX = (jget ((jio (InputFactory.getInstance))).mAX)
+        mAX <- jpure ((jget ((jio (InputFactory.getInstance))).mAX))
         assignedValue <- (MotionGestureInput.new_2 (mAX - 3) "Left Touch")
         jset (this).lEFT (assignedValue)
         assignedValue <- (MotionGestureInput.new_2 (mAX - 4) "Right Touch")

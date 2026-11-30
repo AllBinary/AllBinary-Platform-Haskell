@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module MultiGeographicMapBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GeographicMapCellType -- same package or java.lang
 import qualified BasicGeographicMap -- same package or java.lang
 import qualified GeographicMapCellPosition -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data MultiGeographicMapBehavior = MultiGeographicMapBehavior
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq MultiGeographicMapBehavior where
 instance JavaObjectClass MultiGeographicMapBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.MultiGeographicMapBehavior"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,13 +95,13 @@ getCellTypeAt_super object_ a1 a2 a3 = (getCellTypeAt_impl (javaCast object_ :: 
 
 getCellTypeAt_impl :: MultiGeographicMapBehavior -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (JavaArray (GeographicMapCellType.GeographicMapCellType))
 getCellTypeAt_impl this geographicMapInterfaceArray geographicMapCellTypeArray geographicMapCellPosition = do
-        let size = (jlength geographicMapInterfaceArray)
-        cellType <- newIORef (GeographicMapCellType.nULL_GEOGRAPHIC_MAP_CELL_TYPE)
-        index <- newIORef (size :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        size <- jpure ((jlength geographicMapInterfaceArray))
+        cellType <- newIORef =<< jpure (GeographicMapCellType.nULL_GEOGRAPHIC_MAP_CELL_TYPE)
+        index <- newIORef =<< jpure (size :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (BasicGeographicMap.getCellTypeAt ((jindex geographicMapInterfaceArray ((jget index)))) geographicMapCellPosition)
             jset cellType (assignedValue)
             jsetIndex geographicMapCellTypeArray ((jget index)) ((jget cellType))
-        pure (geographicMapCellTypeArray)
+        jpure (geographicMapCellTypeArray)
 
 

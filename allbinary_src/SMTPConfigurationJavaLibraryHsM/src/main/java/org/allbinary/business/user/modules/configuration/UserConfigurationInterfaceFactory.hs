@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserConfigurationInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data UserConfigurationInterfaceFactory = UserConfigurationInterfaceFactory
     { header_ :: JavaHeader
     }
@@ -62,6 +66,7 @@ instance Eq UserConfigurationInterfaceFactory where
 instance JavaObjectClass UserConfigurationInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.modules.configuration.UserConfigurationInterfaceFactory"
 
 configurationName :: String
 configurationName = "DefaultUserConfiguration"
@@ -97,31 +102,39 @@ init_ this = do
 
 
 -- Java overloads of getInstance: calls the overload for the types of the arguments
-getInstance :: (JavaObjectClass o1) => o1 -> IO (UserConfigurationInterface.UserConfigurationInterface)
-getInstance a1
-    | jisInstanceOf a1 (javaNull :: Document.Document) = getInstance_overload1 (javaCast a1 :: Document.Document)
-    | jisInstanceOf a1 (javaNull :: UserRole.UserRole) = getInstance_overload2 (javaCast a1 :: UserRole.UserRole)
-    | otherwise = getInstance_overload2 (javaCast a1 :: UserRole.UserRole)
+getInstance_j1 :: (JavaObjectClass o1) => o1 -> IO (UserConfigurationInterface.UserConfigurationInterface)
+getInstance_j1 a1
+    | jisInstanceOf a1 (javaNull :: Document.Document) = getInstance_j1_overload1 (javaCast a1 :: Document.Document)
+    | jisInstanceOf a1 (javaNull :: UserRole.UserRole) = getInstance_j1_overload2 (javaCast a1 :: UserRole.UserRole)
+    | otherwise = getInstance_j1_overload2 (javaCast a1 :: UserRole.UserRole)
 
 -- throws Exception
-getInstance_overload1 :: Document.Document -> IO (UserConfigurationInterface.UserConfigurationInterface)
-getInstance_overload1 document = do
+getInstance_j1_overload1 :: Document.Document -> IO (UserConfigurationInterface.UserConfigurationInterface)
+getInstance_j1_overload1 document = do
         configurationNode <- (DomSearchHelper.getNode (UserConfigurationData.nAME) (jio (Document.getChildNodes document)))
-        pure ((javaCast (jio (UserConfigurationView.getUserConfigurationInterface ((jio (UserConfigurationView.new_1 configurationNode))))) :: UserConfigurationInterface.UserConfigurationInterface))
+        jpure ((javaCast (jio (UserConfigurationView.getUserConfigurationInterface ((jio (UserConfigurationView.new_1 configurationNode))))) :: UserConfigurationInterface.UserConfigurationInterface))
 
 
 -- throws Exception
-getInstance_overload2 :: UserRole.UserRole -> IO (UserConfigurationInterface.UserConfigurationInterface)
-getInstance_overload2 userRole = do
+getInstance_j1_overload2 :: UserRole.UserRole -> IO (UserConfigurationInterface.UserConfigurationInterface)
+getInstance_j1_overload2 userRole = do
         abPath <- (AbPath.new_2 ((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).uSERCONFIGURATIONPATH)) (((UserConfigurationInterfaceFactory.configurationName ++ (jio (UserRole.toString userRole))) ++ (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP)) ++ UserConfigurationData.uNCRYPTED_EXTENSION))
         documentString <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (UserConfigurationData.uNCRYPTED_EXTENSION) (UserConfigurationData.eNCRYPTED_EXTENSION)))) abPath)
-        document <- (DomDocumentHelper.create_1 documentString)
-        (UserConfigurationInterfaceFactory.getInstance document)
+        document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 documentString))
+        (UserConfigurationInterfaceFactory.getInstance_j1 document)
 
 
 -- throws Exception
-getInstance_0 :: IO (UserConfigurationInterface.UserConfigurationInterface)
-getInstance_0 = do
+getInstance_j0 :: IO (UserConfigurationInterface.UserConfigurationInterface)
+getInstance_j0 = do
         (fmap (\value_ -> javaCast value_ :: UserConfigurationInterface.UserConfigurationInterface) (UserConfiguration.new_))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_UserConfigurationInterfaceFactory_getInstance f_ where
+    getInstance :: f_
+instance (JavaObjectClass o1, r_ ~ (UserConfigurationInterface.UserConfigurationInterface)) => JArity_UserConfigurationInterfaceFactory_getInstance (o1 -> IO r_) where
+    getInstance = getInstance_j1
+instance (r_ ~ (UserConfigurationInterface.UserConfigurationInterface)) => JArity_UserConfigurationInterfaceFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
 
 

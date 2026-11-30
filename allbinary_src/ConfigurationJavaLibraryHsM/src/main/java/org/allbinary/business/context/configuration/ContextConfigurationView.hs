@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ContextConfigurationView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data ContextConfigurationView = ContextConfigurationView
     { header_ :: JavaHeader
@@ -61,6 +65,10 @@ instance Eq ContextConfigurationView where
 instance JavaObjectClass ContextConfigurationView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfigurationView"
+
+instance (a ~ (ContextConfigurationInterface.ContextConfigurationInterface)) => JavaFieldOf.JFieldOf "contextConfigurationInterface" ContextConfigurationView a where
+    jfieldOf object = object.contextConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +89,6 @@ newRecord_ = do
 
 initFields_ :: ContextConfigurationView -> IO ()
 initFields_ this = do
-    jset this.contextConfigurationInterface (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -136,7 +143,7 @@ getContextConfigurationInterface_super object_ = (getContextConfigurationInterfa
 
 getContextConfigurationInterface_impl :: ContextConfigurationView -> IO (ContextConfigurationInterface.ContextConfigurationInterface)
 getContextConfigurationInterface_impl this = do
-        pure ((jget (this).contextConfigurationInterface))
+        jpure ((jget (this).contextConfigurationInterface))
 
 
 -- throws Exception
@@ -151,6 +158,6 @@ toXmlNode_impl this document = do
         node <- (Document.createElement document (jget ((jio (ContextConfigurationData.getInstance))).nAME))
         emailServerConfigurationView <- (EmailServerConfigurationView.new_1 (jio (ContextConfigurationInterface.getEmailServerConfigurationInterface ((jio (ContextConfigurationView.getContextConfigurationInterface this))))))
         Control.Monad.void (Node.appendChild node (jio (EmailServerConfigurationView.toXmlNode emailServerConfigurationView document)))
-        pure (node)
+        jpure (node)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NumberOnOwnGroupSequenceAIFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified NumberInSameGroupSequence -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified NumberOnOwnGroupSequenceAI -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified BasicAI -- same package or java.lang
 import qualified ArtificialIntelligenceInterface -- org.allbinary.ai.ArtificialIntelligenceInterface
 import qualified GameInput -- org.allbinary.game.input.GameInput
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
@@ -43,6 +47,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data NumberOnOwnGroupSequenceAIFactory = NumberOnOwnGroupSequenceAIFactory
     { header_ :: JavaHeader
@@ -61,6 +67,10 @@ instance Eq NumberOnOwnGroupSequenceAIFactory where
 instance JavaObjectClass NumberOnOwnGroupSequenceAIFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.NumberOnOwnGroupSequenceAIFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" NumberOnOwnGroupSequenceAIFactory a where
+    jfieldOf object = object.logUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -102,9 +112,9 @@ getInstance_super object_ a1 a2 a3 a4 = (getInstance_impl (javaCast object_ :: N
 
 getInstance_impl :: NumberOnOwnGroupSequenceAIFactory -> ABHashtable.ABHashtable -> JavaArray (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface) -> AllBinaryLayer.AllBinaryLayer -> GameInput.GameInput -> IO (ArtificialIntelligenceInterface.ArtificialIntelligenceInterface)
 getInstance_impl this hashtable artificialIntelligenceInterface ownerLayerInterface gameInput = do
-        let integerArray = (jget ((jio (NumberInSameGroupSequence.getInstance))).nUMBER_ON_SAME_TEAM_SEQUENCE)
+        integerArray <- jpure ((jget ((jio (NumberInSameGroupSequence.getInstance))).nUMBER_ON_SAME_TEAM_SEQUENCE))
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        forM_ [0 .. (jlength integerArray) - 1] $ \index -> javaIteration (pure ()) $ do
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. (jlength integerArray) - 1] $ \index -> javaIteration (pure ()) $ do
             integerCanBeNull <- (ABHashtable.get hashtable (javaCast (jindex integerArray (index)) :: Any.Any))
             when (integerCanBeNull == javaNull) $ do
                 throwIO JavaBreak
@@ -121,7 +131,7 @@ getInstance_impl this hashtable artificialIntelligenceInterface ownerLayerInterf
             javaThrow ((JavaException "Exception" "Not enough AI properties."))
         when (((jlength artificialIntelligenceInterface) - 1) < (jio (BasicArrayList.size list))) $ do
             javaThrow ((JavaException "Exception" "Too Many AI properties."))
-        let numberOnSameTeam = (jnewArray ((jio (BasicArrayList.size list))) javaNull)
+        numberOnSameTeam <- jpure ((jnewArray ((jio (BasicArrayList.size list))) javaNull))
         forM_ [0 .. (jlength numberOnSameTeam) - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex numberOnSameTeam (index) ((javaCast (jindex ((jget (list).objectArray)) (index)) :: Int))
         (fmap (\value_ -> javaCast value_ :: ArtificialIntelligenceInterface.ArtificialIntelligenceInterface) (NumberOnOwnGroupSequenceAI.new_4 numberOnSameTeam artificialIntelligenceInterface ownerLayerInterface gameInput))

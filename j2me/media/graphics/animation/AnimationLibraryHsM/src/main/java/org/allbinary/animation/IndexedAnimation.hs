@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation
 module IndexedAnimation (module IndexedAnimation, module Animation) where
 
-import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationBehavior, getAnimationBehavior_super, getAnimationBehavior_impl, reset, reset_super, reset_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, isLastFrame, isLastFrame_super, isLastFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, setState, setState_super, setState_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, logUtil, commonStrings, animationBehaviorP)
+import Animation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationBehavior, getAnimationBehavior_super, getAnimationBehavior_impl, reset, reset_super, reset_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, isLastFrame, isLastFrame_super, isLastFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, setState, setState_super, setState_impl, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, logUtil, commonStrings, animationBehaviorP)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Animation
 import qualified IndexedAnimationInterface
+
+default (Int, Int64, Double)
 
 -- implements IndexedAnimationInterface
 data IndexedAnimation = IndexedAnimation
@@ -60,6 +64,19 @@ instance Eq IndexedAnimation where
 instance JavaObjectClass IndexedAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.IndexedAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Animation.Animation) a => JavaFieldOf.JFieldOf n IndexedAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" IndexedAnimation a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" IndexedAnimation a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AnimationBehavior.AnimationBehavior)) => JavaFieldOf.JFieldOf "animationBehaviorP" IndexedAnimation a where
+    jfieldOf object = object.animationBehaviorP
 
 newRecord_ :: IO IndexedAnimation
 newRecord_ = do
@@ -90,7 +107,6 @@ initFields_ :: IndexedAnimation -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.animationBehaviorP (javaNull)
     pure ()
 
 new_1 :: AnimationBehavior.AnimationBehavior -> IO IndexedAnimation
@@ -115,7 +131,7 @@ getAnimationBehavior_super object_ = (getAnimationBehavior_impl (javaCast object
 
 getAnimationBehavior_impl :: IndexedAnimation -> IO (AnimationBehavior.AnimationBehavior)
 getAnimationBehavior_impl this = do
-        pure ((jget (this).animationBehaviorP))
+        jpure ((jget (this).animationBehaviorP))
 
 
 reset :: (JavaObjectClass this_) => this_ -> IO (())
@@ -150,7 +166,7 @@ getFrame_super object_ = (getFrame_impl (javaCast object_ :: IndexedAnimation))
 
 getFrame_impl :: IndexedAnimation -> IO (Int)
 getFrame_impl this = do
-        pure (0)
+        jpure (0)
 
 
 -- throws Exception
@@ -173,7 +189,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: IndexedAnimation))
 
 getSize_impl :: IndexedAnimation -> IO (Int)
 getSize_impl this = do
-        pure (0)
+        jpure (0)
 
 
 previousFrame :: (JavaObjectClass this_) => this_ -> IO (())
@@ -197,9 +213,9 @@ isLastFrame_impl :: IndexedAnimation -> IO (Bool)
 isLastFrame_impl this = do
     javaCatchReturn $ do
         if ((jio (IndexedAnimation.getFrame this)) == ((jio (IndexedAnimation.getSize this)) - 1)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 setSequence :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -246,7 +262,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: IndexedAnimation))
 
 getWidth_impl :: IndexedAnimation -> IO (Int)
 getWidth_impl this = do
-        pure (0)
+        jpure (0)
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -257,6 +273,6 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: IndexedAnimation)
 
 getHeight_impl :: IndexedAnimation -> IO (Int)
 getHeight_impl this = do
-        pure (0)
+        jpure (0)
 
 

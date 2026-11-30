@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformAssetManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified InputStream -- java.io.InputStream
 import qualified ResourceUtil -- org.allbinary.data.resource.ResourceUtil
 
+default (Int, Int64, Double)
+
 data PlatformAssetManager = PlatformAssetManager
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq PlatformAssetManager where
 instance JavaObjectClass PlatformAssetManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.PlatformAssetManager"
 
 instance_ :: PlatformAssetManager
 {-# NOINLINE instance_ #-}
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (PlatformAssetManager)
 getInstance = do
-        pure (PlatformAssetManager.instance_)
+        jpure (PlatformAssetManager.instance_)
 
 
 -- throws Exception
@@ -100,6 +105,6 @@ getResourceAsStream_impl :: PlatformAssetManager -> String -> IO (InputStream.In
 getResourceAsStream_impl this resource = do
         resourceUtil <- (ResourceUtil.getInstance)
         inputStream <- (ResourceUtil.getResourceAsStream resourceUtil resource)
-        pure (inputStream)
+        jpure (inputStream)
 
 

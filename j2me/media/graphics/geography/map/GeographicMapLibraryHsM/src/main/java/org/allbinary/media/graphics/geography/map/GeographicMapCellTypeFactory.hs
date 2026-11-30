@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapCellTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GeographicMapCellType -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+
+default (Int, Int64, Double)
 
 data GeographicMapCellTypeFactory = GeographicMapCellTypeFactory
     { header_ :: JavaHeader
@@ -52,6 +56,13 @@ instance Eq GeographicMapCellTypeFactory where
 instance JavaObjectClass GeographicMapCellTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GeographicMapCellTypeFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (JavaArray (GeographicMapCellType.GeographicMapCellType))) => JavaFieldOf.JFieldOf "geographicMapCellTypeArray" GeographicMapCellTypeFactory a where
+    jfieldOf object = object.geographicMapCellTypeArray
 
 instance_ :: GeographicMapCellTypeFactory
 {-# NOINLINE instance_ #-}
@@ -97,7 +108,7 @@ init_ this = do
 
 getInstance :: IO (GeographicMapCellTypeFactory)
 getInstance = do
-        pure (GeographicMapCellTypeFactory.instance_)
+        jpure (GeographicMapCellTypeFactory.instance_)
 
 
 get :: (JavaObjectClass this_) => this_ -> Int -> IO (GeographicMapCellType.GeographicMapCellType)
@@ -108,7 +119,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: GeographicMapCellTypeFacto
 
 get_impl :: GeographicMapCellTypeFactory -> Int -> IO (GeographicMapCellType.GeographicMapCellType)
 get_impl this type_ = do
-        pure ((jindex ((jget (this).geographicMapCellTypeArray)) (type_)))
+        jpure ((jindex ((jget (this).geographicMapCellTypeArray)) (type_)))
 
 
 getGeographicMapCellTypeArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (GeographicMapCellType.GeographicMapCellType))
@@ -119,7 +130,7 @@ getGeographicMapCellTypeArray_super object_ = (getGeographicMapCellTypeArray_imp
 
 getGeographicMapCellTypeArray_impl :: GeographicMapCellTypeFactory -> IO (JavaArray (GeographicMapCellType.GeographicMapCellType))
 getGeographicMapCellTypeArray_impl this = do
-        pure ((jget (this).geographicMapCellTypeArray))
+        jpure ((jget (this).geographicMapCellTypeArray))
 
 
 getStartType :: (JavaObjectClass this_) => this_ -> IO (Int)

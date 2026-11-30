@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module
 module TestInputAutomationActionWorker (module TestInputAutomationActionWorker, module AbstractInputAutomationWorker) where
 
-import AbstractInputAutomationWorker hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processBetweenWorkers, processBetweenWorkers_super, processBetweenWorkers_impl, process, process_super, process_impl, logUtil, sleep)
+import AbstractInputAutomationWorker hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processBetweenWorkers, processBetweenWorkers_super, processBetweenWorkers_impl, process, process_super, process_impl, logUtil, sleep)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified InputAutomationActionInterface -- same package or java.lang
 import qualified Thread -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified Set -- java.util.Set
 import qualified InputRobotFactory -- org.allbinary.input.automation.robot.InputRobotFactory
 import qualified InputRobotInterface -- org.allbinary.input.automation.robot.InputRobotInterface
@@ -44,6 +47,8 @@ import qualified ImageComparatorConstraintsInterface -- org.allbinary.media.imag
 import qualified MotionRectangleConstraintsInterface -- org.allbinary.media.image.comparison.motion.MotionRectangleConstraintsInterface
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified AbstractInputAutomationWorker
+
+default (Int, Int64, Double)
 
 data TestInputAutomationActionWorker = TestInputAutomationActionWorker
     { header_ :: JavaHeader
@@ -64,6 +69,16 @@ instance Eq TestInputAutomationActionWorker where
 instance JavaObjectClass TestInputAutomationActionWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.TestInputAutomationActionWorker"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbstractInputAutomationWorker.AbstractInputAutomationWorker) a => JavaFieldOf.JFieldOf n TestInputAutomationActionWorker a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TestInputAutomationActionWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sleep" TestInputAutomationActionWorker a where
+    jfieldOf object = object.sleep
 
 newRecord_ :: IO TestInputAutomationActionWorker
 newRecord_ = do
@@ -80,7 +95,6 @@ newRecord_ = do
 initFields_ :: TestInputAutomationActionWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.sleep (0)
     pure ()
 
 new_4 :: Int -> InputAutomationActionInterface.InputAutomationActionInterface -> ImageComparatorConstraintsInterface.ImageComparatorConstraintsInterface -> MotionRectangleConstraintsInterface.MotionRectangleConstraintsInterface -> IO TestInputAutomationActionWorker
@@ -122,13 +136,13 @@ process_super object_ = (process_impl (javaCast object_ :: TestInputAutomationAc
 process_impl :: TestInputAutomationActionWorker -> IO (())
 process_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).sTART) this (jget ((jget (this).base.commonStrings)).pROCESS))
-        hashtable <- (InputRobotFactory.get ((jio (InputRobotFactory.getInstance))))
+        hashtable <- (InputRobotFactory.get_j0 ((jio (InputRobotFactory.getInstance))))
         set <- (ABHashtable.keySet hashtable)
         inputTypeNameArray <- (Set.toArray set)
-        let size = (jlength inputTypeNameArray)
+        size <- jpure ((jlength inputTypeNameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let inputTypeNameString = (javaCast (jindex inputTypeNameArray (index)) :: String)
-            let robot = (javaCast (jio (ABHashtable.get hashtable inputTypeNameString)) :: InputRobotInterface.InputRobotInterface)
+            inputTypeNameString <- jpure ((javaCast (jindex inputTypeNameArray (index)) :: String))
+            robot <- jpure ((javaCast (jio (ABHashtable.get hashtable inputTypeNameString)) :: InputRobotInterface.InputRobotInterface))
             when ((jget (this).sleep) > 0) $ do
                 Control.Monad.void (threadDelay (Prelude.fromIntegral (jget (this).sleep) * 1000))
         pure ()

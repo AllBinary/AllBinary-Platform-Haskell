@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InitInfoDocument where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Document -- org.w3c.dom.Document
+
+default (Int, Int64, Double)
 
 data InitInfoDocument = InitInfoDocument
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq InitInfoDocument where
 instance JavaObjectClass InitInfoDocument where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.InitInfoDocument"
+
+instance (a ~ (Document.Document)) => JavaFieldOf.JFieldOf "initInfoDocument" InitInfoDocument a where
+    jfieldOf object = object.initInfoDocument
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -67,7 +75,6 @@ newRecord_ = do
 
 initFields_ :: InitInfoDocument -> IO ()
 initFields_ this = do
-    jset this.initInfoDocument (javaNull)
     pure ()
 
 new_ :: IO InitInfoDocument

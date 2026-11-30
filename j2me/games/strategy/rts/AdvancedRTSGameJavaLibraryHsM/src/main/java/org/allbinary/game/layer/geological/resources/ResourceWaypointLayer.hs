@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.geological.resources
 module ResourceWaypointLayer (module ResourceWaypointLayer, module WaypointLayer) where
 
-import WaypointLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl)
+import WaypointLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,7 @@ import qualified CollidableCompositeLayer -- same package or java.lang
 import qualified AllBinaryGameLayer -- same package or java.lang
 import qualified AllBinaryLayer -- same package or java.lang
 import qualified Layer -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified SelectionHudPaintable -- org.allbinary.game.layer.SelectionHudPaintable
 import qualified WaypointLayer -- org.allbinary.game.layer.waypoint.WaypointLayer
 import qualified AnimationInterfaceFactoryInterface -- org.allbinary.animation.AnimationInterfaceFactoryInterface
@@ -51,6 +54,8 @@ import qualified Group -- org.allbinary.game.identification.Group
 import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindingLayerInterface
 import qualified Rectangle -- org.allbinary.graphics.Rectangle
 import qualified RemoteInfo -- org.allbinary.game.multiplayer.layer.RemoteInfo
+
+default (Int, Int64, Double)
 
 data ResourceWaypointLayer = ResourceWaypointLayer
     { header_ :: JavaHeader
@@ -69,6 +74,10 @@ instance Eq ResourceWaypointLayer where
 instance JavaObjectClass ResourceWaypointLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.geological.resources.ResourceWaypointLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WaypointLayer.WaypointLayer) a => JavaFieldOf.JFieldOf n ResourceWaypointLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO ResourceWaypointLayer
 newRecord_ = do
@@ -107,9 +116,9 @@ createHudPaintable_super object_ = (createHudPaintable_impl (javaCast object_ ::
 createHudPaintable_impl :: ResourceWaypointLayer -> IO (SelectionHudPaintable.SelectionHudPaintable)
 createHudPaintable_impl this = do
         rtsLayerHudPaintable <- (GeologicalResourceInfoHudPaintableSingleton.getInstance)
-        Control.Monad.void (GeologicalResourceInfoHudPaintable.setBasicColorP rtsLayerHudPaintable (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jget (this).base.base.base.base.base.allBinaryGameLayerManagerP)))))
+        Control.Monad.void (GeologicalResourceInfoHudPaintable.setBasicColorP rtsLayerHudPaintable (jio (AllBinaryGameLayerManager.getForegroundBasicColor ((jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this)))))))
         Control.Monad.void (GeologicalResourceInfoHudPaintable.setRtsLayer rtsLayerHudPaintable (javaCast this))
-        pure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
+        jpure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
 
 
 getHudPaintable :: (JavaObjectClass this_) => this_ -> IO (SelectionHudPaintable.SelectionHudPaintable)
@@ -121,6 +130,6 @@ getHudPaintable_super object_ = (getHudPaintable_impl (javaCast object_ :: Resou
 getHudPaintable_impl :: ResourceWaypointLayer -> IO (SelectionHudPaintable.SelectionHudPaintable)
 getHudPaintable_impl this = do
         rtsLayerHudPaintable <- (GeologicalResourceInfoHudPaintableSingleton.getInstance)
-        pure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
+        jpure ((javaCast rtsLayerHudPaintable :: SelectionHudPaintable.SelectionHudPaintable))
 
 

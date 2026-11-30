@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.communication.sql
 module SqlStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data SqlStrings = SqlStrings
     { header_ :: JavaHeader
@@ -72,6 +76,112 @@ instance Eq SqlStrings where
 instance JavaObjectClass SqlStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.SqlStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE_DATABASE" SqlStrings a where
+    jfieldOf object = object.cREATE_DATABASE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dROP_TABLE" SqlStrings a where
+    jfieldOf object = object.dROP_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE_TABLE" SqlStrings a where
+    jfieldOf object = object.cREATE_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTART" SqlStrings a where
+    jfieldOf object = object.sTART
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECT" SqlStrings a where
+    jfieldOf object = object.sELECT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fROM" SqlStrings a where
+    jfieldOf object = object.fROM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECT_ALL" SqlStrings a where
+    jfieldOf object = object.sELECT_ALL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "wHERE" SqlStrings a where
+    jfieldOf object = object.wHERE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aND" SqlStrings a where
+    jfieldOf object = object.aND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATE" SqlStrings a where
+    jfieldOf object = object.uPDATE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET" SqlStrings a where
+    jfieldOf object = object.sET
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECT_ALL_FROM" SqlStrings a where
+    jfieldOf object = object.sELECT_ALL_FROM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dELETE" SqlStrings a where
+    jfieldOf object = object.dELETE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lIKE_QUOTE" SqlStrings a where
+    jfieldOf object = object.lIKE_QUOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSERT_INTO" SqlStrings a where
+    jfieldOf object = object.iNSERT_INTO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vALUES" SqlStrings a where
+    jfieldOf object = object.vALUES
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDER_BY" SqlStrings a where
+    jfieldOf object = object.oRDER_BY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOUNT" SqlStrings a where
+    jfieldOf object = object.cOUNT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aSC" SqlStrings a where
+    jfieldOf object = object.aSC
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESC" SqlStrings a where
+    jfieldOf object = object.dESC
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pRIMARY_KEY" SqlStrings a where
+    jfieldOf object = object.pRIMARY_KEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND" SqlStrings a where
+    jfieldOf object = object.eND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUAL_QUOTE" SqlStrings a where
+    jfieldOf object = object.eQUAL_QUOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSE_QUOTE" SqlStrings a where
+    jfieldOf object = object.cLOSE_QUOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUAL_QUOTE_NO_SPACE" SqlStrings a where
+    jfieldOf object = object.eQUAL_QUOTE_NO_SPACE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eSCAPE" SqlStrings a where
+    jfieldOf object = object.eSCAPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOUBLE_ESCAPE" SqlStrings a where
+    jfieldOf object = object.dOUBLE_ESCAPE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mORE_THAN_QUOTE" SqlStrings a where
+    jfieldOf object = object.mORE_THAN_QUOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lESS_THAN_QUOTE" SqlStrings a where
+    jfieldOf object = object.lESS_THAN_QUOTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sINGLE_QUOTE_COMMA_SEP" SqlStrings a where
+    jfieldOf object = object.sINGLE_QUOTE_COMMA_SEP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iD" SqlStrings a where
+    jfieldOf object = object.iD
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sQL_STATEMENT_LABEL" SqlStrings a where
+    jfieldOf object = object.sQL_STATEMENT_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cOLUMN_VALUE" SqlStrings a where
+    jfieldOf object = object.cOLUMN_VALUE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cREATE_RETURN" SqlStrings a where
+    jfieldOf object = object.cREATE_RETURN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fIELD_VALUE" SqlStrings a where
+    jfieldOf object = object.fIELD_VALUE
 
 instance_ :: SqlStrings
 {-# NOINLINE instance_ #-}
@@ -177,6 +287,6 @@ init_ this = do
 
 getInstance :: IO (SqlStrings)
 getInstance = do
-        pure (SqlStrings.instance_)
+        jpure (SqlStrings.instance_)
 
 

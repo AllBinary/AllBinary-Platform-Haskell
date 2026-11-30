@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module RTSLayerCompositePaintable (module RTSLayerCompositePaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, update, update_super, update_impl, paint, paint_super, paint_impl, setUpgradeCost, setUpgradeCost_super, setUpgradeCost_impl, getUpgradeCost, getUpgradeCost_super, getUpgradeCost_impl, setDownGradeCost, setDownGradeCost_super, setDownGradeCost_impl, getDownGradeCost, getDownGradeCost_super, getDownGradeCost_impl, upgradeCost, downGradeCost, uPGRADE, dOWNGRADE, upgradableRTSLayerHudPaintable)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, update, update_super, update_impl, paint, paint_super, paint_impl, setUpgradeCost, setUpgradeCost_super, setUpgradeCost_impl, getUpgradeCost, getUpgradeCost_super, getUpgradeCost_impl, setDownGradeCost, setDownGradeCost_super, setDownGradeCost_impl, getDownGradeCost, getDownGradeCost_super, getDownGradeCost_impl, upgradeCost, downGradeCost, uPGRADE, dOWNGRADE, upgradableRTSLayerHudPaintable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,10 +36,13 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified UpgradableRTSLayerHudPaintable -- same package or java.lang
 import qualified RTSLayer -- same package or java.lang
+import qualified SelectionHudPaintable -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+
+default (Int, Int64, Double)
 
 data RTSLayerCompositePaintable = RTSLayerCompositePaintable
     { header_ :: JavaHeader
@@ -61,6 +66,25 @@ instance Eq RTSLayerCompositePaintable where
 instance JavaObjectClass RTSLayerCompositePaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayerCompositePaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n RTSLayerCompositePaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "upgradeCost" RTSLayerCompositePaintable a where
+    jfieldOf object = object.upgradeCost
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "downGradeCost" RTSLayerCompositePaintable a where
+    jfieldOf object = object.downGradeCost
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPGRADE" RTSLayerCompositePaintable a where
+    jfieldOf object = object.uPGRADE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOWNGRADE" RTSLayerCompositePaintable a where
+    jfieldOf object = object.dOWNGRADE
+
+instance (a ~ (UpgradableRTSLayerHudPaintable.UpgradableRTSLayerHudPaintable)) => JavaFieldOf.JFieldOf "upgradableRTSLayerHudPaintable" RTSLayerCompositePaintable a where
+    jfieldOf object = object.upgradableRTSLayerHudPaintable
 
 newRecord_ :: IO RTSLayerCompositePaintable
 newRecord_ = do
@@ -87,7 +111,6 @@ initFields_ this = do
     jset this.downGradeCost ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
     jset this.uPGRADE ("Up: $")
     jset this.dOWNGRADE ("Down: $-")
-    jset this.upgradableRTSLayerHudPaintable (javaNull)
     pure ()
 
 new_1 :: UpgradableRTSLayerHudPaintable.UpgradableRTSLayerHudPaintable -> IO RTSLayerCompositePaintable
@@ -131,8 +154,8 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: RTSLayerCompositePaint
 
 paint_impl :: RTSLayerCompositePaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
-        Control.Monad.void (Graphics.drawString graphics (jio (RTSLayerCompositePaintable.getDownGradeCost this)) (jget ((jget (this).upgradableRTSLayerHudPaintable)).base.textX) (jget ((jget (this).upgradableRTSLayerHudPaintable)).costY1) 0)
-        Control.Monad.void (Graphics.drawString graphics (jio (RTSLayerCompositePaintable.getUpgradeCost this)) (jget ((jget (this).upgradableRTSLayerHudPaintable)).base.textX) (jget ((jget (this).upgradableRTSLayerHudPaintable)).costY) 0)
+        Control.Monad.void (Graphics.drawString graphics (jio (RTSLayerCompositePaintable.getDownGradeCost this)) (jget (javaCast ((jget (this).upgradableRTSLayerHudPaintable)) :: SelectionHudPaintable.SelectionHudPaintable).textX) (jget ((jget (this).upgradableRTSLayerHudPaintable)).costY1) 0)
+        Control.Monad.void (Graphics.drawString graphics (jio (RTSLayerCompositePaintable.getUpgradeCost this)) (jget (javaCast ((jget (this).upgradableRTSLayerHudPaintable)) :: SelectionHudPaintable.SelectionHudPaintable).textX) (jget ((jget (this).upgradableRTSLayerHudPaintable)).costY) 0)
         pure ()
 
 
@@ -156,7 +179,7 @@ getUpgradeCost_super object_ = (getUpgradeCost_impl (javaCast object_ :: RTSLaye
 
 getUpgradeCost_impl :: RTSLayerCompositePaintable -> IO (String)
 getUpgradeCost_impl this = do
-        pure ((jget (this).upgradeCost))
+        jpure ((jget (this).upgradeCost))
 
 
 setDownGradeCost :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -179,6 +202,6 @@ getDownGradeCost_super object_ = (getDownGradeCost_impl (javaCast object_ :: RTS
 
 getDownGradeCost_impl :: RTSLayerCompositePaintable -> IO (String)
 getDownGradeCost_impl this = do
-        pure ((jget (this).downGradeCost))
+        jpure ((jget (this).downGradeCost))
 
 

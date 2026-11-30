@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GeographicMapCompositeInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GeographicMapCellType -- same package or java.lang
 import qualified BasicGeographicMap -- same package or java.lang
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data GeographicMapCompositeInterface = GeographicMapCompositeInterface
@@ -51,6 +55,7 @@ instance Eq GeographicMapCompositeInterface where
 instance JavaObjectClass GeographicMapCompositeInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCompositeInterface"
 
 fromHeader_ :: JavaHeader -> GeographicMapCompositeInterface
 fromHeader_ header = GeographicMapCompositeInterface header

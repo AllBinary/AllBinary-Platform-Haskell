@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DamageableBaseBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Class -- same package or java.lang
 import qualified DamageableInterface
+
+default (Int, Int64, Double)
 
 -- implements DamageableInterface
 data DamageableBaseBehavior = DamageableBaseBehavior
@@ -51,6 +55,7 @@ instance Eq DamageableBaseBehavior where
 instance JavaObjectClass DamageableBaseBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.damage.DamageableBaseBehavior"
 
 instance_ :: DamageableBaseBehavior
 {-# NOINLINE instance_ #-}
@@ -90,7 +95,7 @@ init_ this = do
 
 getInstance :: IO (DamageableBaseBehavior)
 getInstance = do
-        pure (DamageableBaseBehavior.instance_)
+        jpure (DamageableBaseBehavior.instance_)
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -125,6 +130,6 @@ getDamage_super object_ a1 = (getDamage_impl (javaCast object_ :: DamageableBase
 
 getDamage_impl :: DamageableBaseBehavior -> Int -> IO (Int)
 getDamage_impl this damageType = do
-        pure (6000)
+        jpure (6000)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageJ2SERotationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified Graphics2D -- java.awt.Graphics2D
 import qualified Image -- java.awt.Image
 import qualified BufferedImage -- java.awt.image.BufferedImage
 
+default (Int, Int64, Double)
+
 data ImageJ2SERotationUtil = ImageJ2SERotationUtil
     { header_ :: JavaHeader
     , imageUtil :: IORef (ImageUtil.ImageUtil)
@@ -56,6 +60,16 @@ instance Eq ImageJ2SERotationUtil where
 instance JavaObjectClass ImageJ2SERotationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageJ2SERotationUtil"
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" ImageJ2SERotationUtil a where
+    jfieldOf object = object.imageUtil
+
+instance (a ~ (ImageJ2SEUtil.ImageJ2SEUtil)) => JavaFieldOf.JFieldOf "imageJ2SEUtil" ImageJ2SERotationUtil a where
+    jfieldOf object = object.imageJ2SEUtil
+
+instance (a ~ (Double)) => JavaFieldOf.JFieldOf "tWO_PIE" ImageJ2SERotationUtil a where
+    jfieldOf object = object.tWO_PIE
 
 instance_ :: ImageJ2SERotationUtil
 {-# NOINLINE instance_ #-}
@@ -88,13 +102,13 @@ initFields_ :: ImageJ2SERotationUtil -> IO ()
 initFields_ this = do
     jset this.imageUtil =<< (ImageUtil.getInstance)
     jset this.imageJ2SEUtil =<< (ImageJ2SEUtil.getInstance)
-    jset this.tWO_PIE ((2 * Math.pI))
+    jset this.tWO_PIE ((2.0 * (Prelude.pi :: Double)))
     pure ()
 
 
 getInstance :: IO (ImageJ2SERotationUtil)
 getInstance = do
-        pure (ImageJ2SERotationUtil.instance_)
+        jpure (ImageJ2SERotationUtil.instance_)
 
 new_ :: IO ImageJ2SERotationUtil
 new_ = do
@@ -129,7 +143,7 @@ getRotatedImageRadians_super object_ a1 a2 = (getRotatedImageRadians_impl (javaC
 getRotatedImageRadians_impl :: ImageJ2SERotationUtil -> Image.Image -> Double -> IO (BufferedImage.BufferedImage)
 getRotatedImageRadians_impl this bufferedImage radians = do
         newBufferedImage <- (ImageUtil.create ((jget (this).imageUtil)) (jio (Image.getWidth bufferedImage javaNull)) (jio (Image.getHeight bufferedImage javaNull)))
-        (ImageJ2SERotationUtil.drawRotatedImageRadians this bufferedImage newBufferedImage (jio (BufferedImage.createGraphics newBufferedImage)) radians)
+        (ImageJ2SERotationUtil.drawRotatedImageRadians this bufferedImage newBufferedImage (jio (BufferedImage.createGraphics newBufferedImage)) (radians))
 
 
 drawRotatedImageRadians :: (JavaObjectClass this_) => this_ -> Image.Image -> BufferedImage.BufferedImage -> Graphics2D.Graphics2D -> Double -> IO (BufferedImage.BufferedImage)
@@ -143,7 +157,7 @@ drawRotatedImageRadians_impl this bufferedImage newBufferedImage g radians = do
         Control.Monad.void (Graphics2D.rotate g radians ((jio (BufferedImage.getWidth newBufferedImage javaNull)) / 2) ((jio (BufferedImage.getHeight newBufferedImage javaNull)) / 2))
         Control.Monad.void (Graphics2D.drawImage g bufferedImage 0 0 (jio (Image.getWidth bufferedImage javaNull)) (jio (Image.getHeight bufferedImage javaNull)) javaNull)
         Control.Monad.void (Graphics2D.dispose g)
-        pure (newBufferedImage)
+        jpure (newBufferedImage)
 
 
 rotateImage :: (JavaObjectClass this_) => this_ -> Image.Image -> BufferedImage.BufferedImage -> Int -> IO (BufferedImage.BufferedImage)
@@ -180,14 +194,14 @@ getRotatedImages_super object_ a1 a2 a3 = (getRotatedImages_impl (javaCast objec
 
 getRotatedImages_impl :: ImageJ2SERotationUtil -> Image.Image -> Int -> Int -> IO (JavaArray (BufferedImage.BufferedImage))
 getRotatedImages_impl this bufferedImage numberOfFrames totalAngle = do
-        let bufferedImageArray = (jnewArray (numberOfFrames) javaNull)
-        let arc = ((((jget (this).tWO_PIE)) * (Prelude.fromIntegral totalAngle)) / 360.0)
-        let size = (jlength bufferedImageArray)
+        bufferedImageArray <- jpure ((jnewArray (numberOfFrames) javaNull))
+        arc <- jpure (((((jget (this).tWO_PIE)) * (Prelude.fromIntegral totalAngle)) / 360.0))
+        size <- jpure ((jlength bufferedImageArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let radians = (((arc / (Prelude.fromIntegral size))) * (Prelude.fromIntegral index))
-            assignedValue <- (ImageJ2SERotationUtil.getRotatedImageRadians this bufferedImage radians)
+            radians <- jpure ((((arc / (Prelude.fromIntegral size))) * (Prelude.fromIntegral index)))
+            assignedValue <- (ImageJ2SERotationUtil.getRotatedImageRadians this bufferedImage (radians))
             jsetIndex bufferedImageArray (index) (assignedValue)
-        pure (bufferedImageArray)
+        jpure (bufferedImageArray)
 
 
 createSpriteImage :: (JavaObjectClass this_) => this_ -> JavaArray (BufferedImage.BufferedImage) -> IO (BufferedImage.BufferedImage)
@@ -198,20 +212,20 @@ createSpriteImage_super object_ a1 = (createSpriteImage_impl (javaCast object_ :
 
 createSpriteImage_impl :: ImageJ2SERotationUtil -> JavaArray (BufferedImage.BufferedImage) -> IO (BufferedImage.BufferedImage)
 createSpriteImage_impl this bufferedImageArray = do
-        columns <- newIORef (9 :: Int)
-        rows <- newIORef (0 :: Int)
-        let size = (jlength bufferedImageArray)
+        columns <- newIORef =<< jpure (9 :: Int)
+        rows <- newIORef =<< jpure (0 :: Int)
+        size <- jpure ((jlength bufferedImageArray))
         when (size < (jget columns)) $ do
             jset columns (size)
         jset rows (((size `quot` (jget columns))))
         when ((size `rem` (jget columns)) /= 0) $ do
             jset rows ((jget rows) + 1)
-        let firstBufferedImage = (jindex bufferedImageArray (0))
+        firstBufferedImage <- jpure ((jindex bufferedImageArray (0)))
         bufferedImage <- (ImageUtil.create ((jget (this).imageUtil)) ((jio (BufferedImage.getWidth firstBufferedImage javaNull)) * (jget columns)) ((jio (BufferedImage.getHeight firstBufferedImage javaNull)) * (jget rows)))
         g <- (BufferedImage.createGraphics bufferedImage)
-        columnIndex <- newIORef (0 :: Int)
-        rowIndex <- newIORef (0 :: Int)
-        nextBufferedImage <- newIORef (javaNull)
+        columnIndex <- newIORef =<< jpure (0 :: Int)
+        rowIndex <- newIORef =<< jpure (0 :: Int)
+        nextBufferedImage <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when (((index `quot` 9) /= 0) && ((index `rem` 9) == 0)) $ do
                 jset rowIndex ((jget rowIndex) + 1)
@@ -220,6 +234,6 @@ createSpriteImage_impl this bufferedImageArray = do
             Control.Monad.void (Graphics2D.drawImage g (jget nextBufferedImage) ((jio (BufferedImage.getWidth ((jget nextBufferedImage)) javaNull)) * (jget columnIndex)) ((jio (BufferedImage.getHeight ((jget nextBufferedImage)) javaNull)) * (jget rowIndex)) (jio (BufferedImage.getWidth ((jget nextBufferedImage)) javaNull)) (jio (BufferedImage.getHeight ((jget nextBufferedImage)) javaNull)) javaNull)
             jset columnIndex ((jget columnIndex) + 1)
         Control.Monad.void (Graphics2D.dispose g)
-        pure (bufferedImage)
+        jpure (bufferedImage)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PoolType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CacheType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data PoolType = PoolType
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq PoolType where
 instance JavaObjectClass PoolType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.PoolType"
+
+instance (a ~ (CacheType.CacheType)) => JavaFieldOf.JFieldOf "cacheType" PoolType a where
+    jfieldOf object = object.cacheType
 
 newRecord_ :: IO PoolType
 newRecord_ = do
@@ -63,7 +71,6 @@ newRecord_ = do
 
 initFields_ :: PoolType -> IO ()
 initFields_ this = do
-    jset this.cacheType (javaNull)
     pure ()
 
 new_1 :: CacheType.CacheType -> IO PoolType
@@ -87,7 +94,7 @@ getCacheType_super object_ = (getCacheType_impl (javaCast object_ :: PoolType))
 
 getCacheType_impl :: PoolType -> IO (CacheType.CacheType)
 getCacheType_impl this = do
-        pure ((jget (this).cacheType))
+        jpure ((jget (this).cacheType))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -98,7 +105,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: PoolType))
 
 toString_impl :: PoolType -> IO (String)
 toString_impl this = do
-        let pOOL_TYPE = "PoolType: "
-        pure ((pOOL_TYPE ++ (jio (CacheType.toString ((jio (PoolType.getCacheType this)))))))
+        pOOL_TYPE <- jpure ("PoolType: ")
+        jpure ((pOOL_TYPE ++ (jio (CacheType.toString ((jio (PoolType.getCacheType this)))))))
 
 

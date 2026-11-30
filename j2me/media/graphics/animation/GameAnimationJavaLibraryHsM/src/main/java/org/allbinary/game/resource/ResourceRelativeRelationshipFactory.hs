@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceRelativeRelationshipFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified ResourceRelativeRelationshipFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements ResourceRelativeRelationshipFactoryInterface
 data ResourceRelativeRelationshipFactory = ResourceRelativeRelationshipFactory
     { header_ :: JavaHeader
@@ -60,6 +64,16 @@ instance Eq ResourceRelativeRelationshipFactory where
 instance JavaObjectClass ResourceRelativeRelationshipFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.resource.ResourceRelativeRelationshipFactory"
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" ResourceRelativeRelationshipFactory a where
+    jfieldOf object = object.basicArrayListUtil
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" ResourceRelativeRelationshipFactory a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" ResourceRelativeRelationshipFactory a where
+    jfieldOf object = object.initialized
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,7 +103,6 @@ initFields_ :: ResourceRelativeRelationshipFactory -> IO ()
 initFields_ this = do
     jset this.basicArrayListUtil =<< (BasicArrayListUtil.getInstance)
     jset this.hashtable =<< (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
-    jset this.initialized (False)
     pure ()
 
 new_ :: IO ResourceRelativeRelationshipFactory
@@ -129,7 +142,7 @@ getResourceRelativeRelationshipList_impl this resource = do
         listCanBeNull <- (ABHashtable.get ((jget (this).hashtable)) resource)
         when (listCanBeNull == javaNull) $ do
             javaReturn =<< (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil)))
-        pure ((javaCast listCanBeNull :: BasicArrayList.BasicArrayList))
+        jpure ((javaCast listCanBeNull :: BasicArrayList.BasicArrayList))
 
 
 -- throws Exception
@@ -158,7 +171,7 @@ isLoadingLevel_super object_ a1 = (isLoadingLevel_impl (javaCast object_ :: Reso
 
 isLoadingLevel_impl :: ResourceRelativeRelationshipFactory -> Int -> IO (Bool)
 isLoadingLevel_impl this level = do
-        pure (False)
+        jpure (False)
 
 
 isFeature :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -169,7 +182,7 @@ isFeature_super object_ = (isFeature_impl (javaCast object_ :: ResourceRelativeR
 
 isFeature_impl :: ResourceRelativeRelationshipFactory -> IO (Bool)
 isFeature_impl this = do
-        pure (False)
+        jpure (False)
 
 
 setInitialized :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -192,6 +205,6 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: ResourceR
 
 isInitialized_impl :: ResourceRelativeRelationshipFactory -> IO (Bool)
 isInitialized_impl this = do
-        pure ((jget (this).initialized))
+        jpure ((jget (this).initialized))
 
 

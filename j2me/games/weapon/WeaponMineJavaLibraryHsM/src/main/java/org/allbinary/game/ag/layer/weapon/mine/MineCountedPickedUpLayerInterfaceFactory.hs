@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.weapon.mine
 module MineCountedPickedUpLayerInterfaceFactory (module MineCountedPickedUpLayerInterfaceFactory, module CountedPickedUpLayerInterfaceFactory) where
 
-import CountedPickedUpLayerInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, getInstance, getInstance_super, getInstance_impl, getTotal, getTotal_super, getTotal_impl, getNextInstance, getNextInstance_super, getNextInstance_impl, weaponLayerCircularStaticPool, pickedUpLayerInterfaceFactoryInterface, weaponProperties, smallIntegerSingletonFactory)
+import CountedPickedUpLayerInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, getInstance, getInstance_super, getInstance_impl, getTotal, getTotal_super, getTotal_impl, getNextInstance, getNextInstance_super, getNextInstance_impl, weaponLayerCircularStaticPool, pickedUpLayerInterfaceFactoryInterface, weaponProperties, smallIntegerSingletonFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,7 @@ import qualified MineLayerCircularStaticPool -- same package or java.lang
 import qualified MineWeaponResources -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified AnimationInterfaceFactoryInterface -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified FeaturedAnimationInterfaceFactoryInterfaceFactory -- org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory
 import qualified WeaponProperties -- org.allbinary.game.combat.weapon.WeaponProperties
 import qualified CountedPickedUpLayerInterfaceFactory -- org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactory
@@ -47,6 +50,8 @@ import qualified ScoreableInterface -- org.allbinary.game.score.ScoreableInterfa
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data MineCountedPickedUpLayerInterfaceFactory = MineCountedPickedUpLayerInterfaceFactory
     { header_ :: JavaHeader
@@ -68,6 +73,19 @@ instance Eq MineCountedPickedUpLayerInterfaceFactory where
 instance JavaObjectClass MineCountedPickedUpLayerInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.weapon.mine.MineCountedPickedUpLayerInterfaceFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CountedPickedUpLayerInterfaceFactory.CountedPickedUpLayerInterfaceFactory) a => JavaFieldOf.JFieldOf n MineCountedPickedUpLayerInterfaceFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (WeaponLayerCircularPool.WeaponLayerCircularPool)) => JavaFieldOf.JFieldOf "weaponLayerCircularStaticPool" MineCountedPickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.weaponLayerCircularStaticPool
+
+instance (a ~ (WeaponProperties.WeaponProperties)) => JavaFieldOf.JFieldOf "weaponProperties" MineCountedPickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.weaponProperties
+
+instance (a ~ (SmallIntegerSingletonFactory.SmallIntegerSingletonFactory)) => JavaFieldOf.JFieldOf "smallIntegerSingletonFactory" MineCountedPickedUpLayerInterfaceFactory a where
+    jfieldOf object = object.smallIntegerSingletonFactory
 
 pickedUpLayerInterfaceFactoryInterface :: IORef (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)
 {-# NOINLINE pickedUpLayerInterfaceFactoryInterface #-}
@@ -89,7 +107,7 @@ newRecord_ = do
 initFields_ :: MineCountedPickedUpLayerInterfaceFactory -> IO ()
 initFields_ this = do
     jset this.weaponLayerCircularStaticPool =<< (MineLayerCircularStaticPool.getInstance)
-    jset this.weaponProperties =<< (WeaponProperties.new_5 (Prelude.negate 1) (Prelude.negate 1) 0 8000 (Prelude.fromIntegral (10 :: Int)))
+    jset this.weaponProperties =<< (WeaponProperties.new_5 (Prelude.negate 1) (Prelude.negate 1) (0 :: Int64) 8000 (Prelude.fromIntegral (10 :: Int)))
     jset this.smallIntegerSingletonFactory =<< (SmallIntegerSingletonFactory.getInstance)
     pure ()
 
@@ -117,7 +135,7 @@ init_ this = do
 
 getInstance :: IO (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)
 getInstance = do
-        pure ((jget MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface))
+        jpure ((jget MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -128,7 +146,7 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: MineCountedPickedUp
 
 getTotal_impl :: MineCountedPickedUpLayerInterfaceFactory -> IO (Int)
 getTotal_impl this = do
-        pure (3)
+        jpure (3)
 
 
 -- throws Exception
@@ -140,9 +158,9 @@ getNextInstance_super object_ a1 a2 a3 a4 = (getNextInstance_impl (javaCast obje
 
 getNextInstance_impl :: MineCountedPickedUpLayerInterfaceFactory -> ABHashtable.ABHashtable -> Int -> Int -> Int -> IO (AllBinaryLayer.AllBinaryLayer)
 getNextInstance_impl this hashtable x y z = do
-        let sourceLayerInterface = (javaCast (jio (ABHashtable.get hashtable (javaCast (jio (SmallIntegerSingletonFactory.getAt ((jget (this).smallIntegerSingletonFactory)) 0)) :: Any.Any))) :: AllBinaryLayer.AllBinaryLayer)
-        let angle = (javaCast (jio (ABHashtable.get hashtable (javaCast (jio (SmallIntegerSingletonFactory.getAt ((jget (this).smallIntegerSingletonFactory)) 1)) :: Any.Any))) :: Int)
-        let scoreableInterface = (javaCast sourceLayerInterface :: ScoreableInterface.ScoreableInterface)
+        sourceLayerInterface <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast (jio (SmallIntegerSingletonFactory.getAt ((jget (this).smallIntegerSingletonFactory)) 0)) :: Any.Any))) :: AllBinaryLayer.AllBinaryLayer))
+        angle <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast (jio (SmallIntegerSingletonFactory.getAt ((jget (this).smallIntegerSingletonFactory)) 1)) :: Any.Any))) :: Int))
+        scoreableInterface <- jpure ((javaCast sourceLayerInterface :: ScoreableInterface.ScoreableInterface))
         (fmap (\value_ -> javaCast value_ :: AllBinaryLayer.AllBinaryLayer) (WeaponLayerCircularPool.getInstanceWeaponLayer ((jget (this).weaponLayerCircularStaticPool)) sourceLayerInterface x y z (angle) 0 (jget (this).weaponProperties) scoreableInterface))
 
 

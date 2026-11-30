@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.actions.script.condition.processors.input
 module BasicProfileActionScriptInput (module BasicProfileActionScriptInput, module BasicProfileActionScriptProcessor) where
 
-import BasicProfileActionScriptProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getTime, getTime_super, getTime_impl, setTime, setTime_super, setTime_impl, basicProfileActionScriptInput_toHashMap, basicProfileActionScriptInput_toHashMap_super, basicProfileActionScriptInput_toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, setInputRobotInterface, setInputRobotInterface_super, setInputRobotInterface_impl, getInputRobotInterface, getInputRobotInterface_super, getInputRobotInterface_impl, toString, toString_super, toString_impl, logUtil, inputRobotInterface, time)
+import BasicProfileActionScriptProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getTime, getTime_super, getTime_impl, setTime, setTime_super, setTime_impl, basicProfileActionScriptInput_toHashMap, basicProfileActionScriptInput_toHashMap_super, basicProfileActionScriptInput_toHashMap_impl, toXmlNode, toXmlNode_super, toXmlNode_impl, setInputRobotInterface, setInputRobotInterface_super, setInputRobotInterface_impl, getInputRobotInterface, getInputRobotInterface_super, getInputRobotInterface_impl, toString, toString_super, toString_impl, logUtil, inputRobotInterface, time)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,6 +56,8 @@ import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified ProfileActionScriptInputInterface
 
+default (Int, Int64, Double)
+
 -- implements ProfileActionScriptInputInterface
 data BasicProfileActionScriptInput = BasicProfileActionScriptInput
     { header_ :: JavaHeader
@@ -75,6 +79,19 @@ instance Eq BasicProfileActionScriptInput where
 instance JavaObjectClass BasicProfileActionScriptInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.BasicProfileActionScriptInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicProfileActionScriptProcessor.BasicProfileActionScriptProcessor) a => JavaFieldOf.JFieldOf n BasicProfileActionScriptInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicProfileActionScriptInput a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (InputRobotInterface.InputRobotInterface)) => JavaFieldOf.JFieldOf "inputRobotInterface" BasicProfileActionScriptInput a where
+    jfieldOf object = object.inputRobotInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "time" BasicProfileActionScriptInput a where
+    jfieldOf object = object.time
 
 newRecord_ :: IO BasicProfileActionScriptInput
 newRecord_ = do
@@ -98,8 +115,6 @@ newRecord_ = do
 initFields_ :: BasicProfileActionScriptInput -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.inputRobotInterface (javaNull)
-    jset this.time (0)
     pure ()
 
 new_2 :: String -> Node.Node -> IO BasicProfileActionScriptInput
@@ -115,14 +130,14 @@ init_2 this label node = do
         pure () -- super(...) is in the record above
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jget (this).base.base.commonStrings)).sTART) ++ label) this (jget ((jget (this).base.base.commonStrings)).cONSTRUCTOR))
         actionNode <- (DomSearchHelper.getNode (jget GenericProfileActionScriptInputData.tYPE) (jio (Node.getChildNodes node)))
-        inputTypeString <- (DomNodeHelper.getTextNodeValue actionNode)
+        inputTypeString <- (DomNodeHelper.getTextNodeValue_j1 actionNode)
         timeNode <- (DomSearchHelper.getNodeNoThrow (jget GenericProfileActionScriptInputData.dELAY) (jio (Node.getChildNodes node)))
         if (timeNode /= javaNull) then do
-            delayString <- (DomNodeHelper.getTextNodeValue timeNode)
+            delayString <- (DomNodeHelper.getTextNodeValue_j1 timeNode)
             Control.Monad.void (BasicProfileActionScriptInput.setTime this (jio (jparseInt delayString)))
         else do
             Control.Monad.void (BasicProfileActionScriptInput.setTime this 0)
-        Control.Monad.void (BasicProfileActionScriptInput.setInputRobotInterface this (javaCast (jio (InputRobotFactory.get_1 ((jio (InputRobotFactory.getInstance))) inputTypeString))))
+        Control.Monad.void (BasicProfileActionScriptInput.setInputRobotInterface this (javaCast (jio (InputRobotFactory.get_j1 ((jio (InputRobotFactory.getInstance))) inputTypeString))))
         pure ()
 
 new_1 :: String -> IO BasicProfileActionScriptInput
@@ -138,10 +153,10 @@ init_1 this label = do
         pure () -- super(...) is in the record above
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jget (this).base.base.commonStrings)).sTART) ++ label) this (jget ((jget (this).base.base.commonStrings)).cONSTRUCTOR))
         inputRobotFactory <- (InputRobotFactory.getInstance)
-        let hashtable = (javaCast (jio (InputRobotFactory.get inputRobotFactory)) :: ABHashtable.ABHashtable)
+        hashtable <- jpure ((javaCast (jio (InputRobotFactory.get_j0 inputRobotFactory)) :: ABHashtable.ABHashtable))
         set <- (ABHashtable.keySet hashtable)
         iterator <- (Set.iterator set)
-        Control.Monad.void (BasicProfileActionScriptInput.setInputRobotInterface this (javaCast (jio (InputRobotFactory.get_1 inputRobotFactory (javaCast (jio (Iterator.next iterator)) :: String)))))
+        Control.Monad.void (BasicProfileActionScriptInput.setInputRobotInterface this (javaCast (jio (InputRobotFactory.get_j1 inputRobotFactory (javaCast (jio (Iterator.next iterator)) :: String)))))
         Control.Monad.void (BasicProfileActionScriptInput.setTime this 0)
         pure ()
 
@@ -154,7 +169,7 @@ getTime_super object_ = (getTime_impl (javaCast object_ :: BasicProfileActionScr
 
 getTime_impl :: BasicProfileActionScriptInput -> IO (Int)
 getTime_impl this = do
-        pure ((jget (this).time))
+        jpure ((jget (this).time))
 
 
 setTime :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -181,7 +196,7 @@ basicProfileActionScriptInput_toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget GenericProfileActionScriptInputData.tYPE) (jio (InputRobotInterface.getName ((jio (BasicProfileActionScriptInput.getInputRobotInterface this))))))
         Control.Monad.void (HashMap.put hashMap (jget GenericProfileActionScriptInputData.dELAY) (javaToString (jio (BasicProfileActionScriptInput.getTime this))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this "toHashMap()")
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -193,8 +208,8 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: BasicProfileAc
 
 toXmlNode_impl :: BasicProfileActionScriptInput -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        node <- (ModDomHelper.createNodeWithValueNodes document (jget GenericProfileActionScriptInputData.nAME) (jio (BasicProfileActionScriptInput.basicProfileActionScriptInput_toHashMap this)))
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (jget GenericProfileActionScriptInputData.nAME) (jio (BasicProfileActionScriptInput.basicProfileActionScriptInput_toHashMap this))))
+        jpure (node)
 
 
 setInputRobotInterface :: (JavaObjectClass this_) => this_ -> InputRobotInterface.InputRobotInterface -> IO (())
@@ -217,7 +232,7 @@ getInputRobotInterface_super object_ = (getInputRobotInterface_impl (javaCast ob
 
 getInputRobotInterface_impl :: BasicProfileActionScriptInput -> IO (InputRobotInterface.InputRobotInterface)
 getInputRobotInterface_impl this = do
-        pure ((jget (this).inputRobotInterface))
+        jpure ((jget (this).inputRobotInterface))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

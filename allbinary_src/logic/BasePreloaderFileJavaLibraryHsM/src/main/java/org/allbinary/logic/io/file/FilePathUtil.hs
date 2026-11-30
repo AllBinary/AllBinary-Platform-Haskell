@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FilePathUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified FilePathData -- same package or java.lang
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 
+default (Int, Int64, Double)
+
 data FilePathUtil = FilePathUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq FilePathUtil where
 instance JavaObjectClass FilePathUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FilePathUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,6 +97,6 @@ adjust path = do
         when (jio (StringValidationUtil.isEmpty stringValidationUtil (jget path))) $ do
             javaReturn ((jget (filePathData).pATH_START))
         jset path ((jstringReplace (jget path) (jget (abPathData).sEPARATORCHAR) (jget (filePathData).sEPARATORCHAR)))
-        pure ((jget path))
+        jpure ((jget path))
 
 

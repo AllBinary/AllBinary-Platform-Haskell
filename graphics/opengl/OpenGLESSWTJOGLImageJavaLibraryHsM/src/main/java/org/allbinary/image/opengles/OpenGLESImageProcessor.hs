@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLESImageProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
+
+default (Int, Int64, Double)
 
 data OpenGLESImageProcessor = OpenGLESImageProcessor
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq OpenGLESImageProcessor where
 instance JavaObjectClass OpenGLESImageProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImageProcessor"
 
 instance_ :: OpenGLESImageProcessor
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLESImageProcessor)
 getInstance = do
-        pure (OpenGLESImageProcessor.instance_)
+        jpure (OpenGLESImageProcessor.instance_)
 
 
 translate :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> Float -> Float -> IO (())
@@ -99,7 +104,7 @@ translate_super object_ a1 a2 a3 = (translate_impl (javaCast object_ :: OpenGLES
 
 translate_impl :: OpenGLESImageProcessor -> GL10.GL10 -> Float -> Float -> IO (())
 translate_impl this gl translateX translateY = do
-        Control.Monad.void (GL10.glTranslatef gl translateX translateY 0)
+        Control.Monad.void (GL10.glTranslatef gl (translateX) (translateY) (0 :: Float))
         pure ()
 
 
@@ -111,7 +116,7 @@ rotate_super object_ a1 a2 = (rotate_impl (javaCast object_ :: OpenGLESImageProc
 
 rotate_impl :: OpenGLESImageProcessor -> GL10.GL10 -> Float -> IO (())
 rotate_impl this gl angle = do
-        Control.Monad.void (GL10.glRotatef gl (Prelude.negate angle) 0 0 1)
+        Control.Monad.void (GL10.glRotatef gl (Prelude.negate angle) (0 :: Float) (0 :: Float) (1 :: Float))
         pure ()
 
 
@@ -123,7 +128,7 @@ scale_super object_ a1 a2 a3 = (scale_impl (javaCast object_ :: OpenGLESImagePro
 
 scale_impl :: OpenGLESImageProcessor -> GL10.GL10 -> Float -> Float -> IO (())
 scale_impl this gl scaleX scaleY = do
-        Control.Monad.void (GL10.glScalef gl scaleX scaleY 1)
+        Control.Monad.void (GL10.glScalef gl (scaleX) (scaleY) (1 :: Float))
         pure ()
 
 

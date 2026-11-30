@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileJDialogListenerInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified File -- java.io.File
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data FileJDialogListenerInterface = FileJDialogListenerInterface
@@ -50,6 +54,7 @@ instance Eq FileJDialogListenerInterface where
 instance JavaObjectClass FileJDialogListenerInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.gui.dialog.FileJDialogListenerInterface"
 
 fromHeader_ :: JavaHeader -> FileJDialogListenerInterface
 fromHeader_ header = FileJDialogListenerInterface header

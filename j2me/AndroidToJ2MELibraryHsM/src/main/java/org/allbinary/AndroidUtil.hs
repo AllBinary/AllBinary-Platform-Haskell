@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Activity -- android.app.Activity
 import qualified Build -- android.os.Build
 
+default (Int, Int64, Double)
+
 data AndroidUtil = AndroidUtil
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq AndroidUtil where
 instance JavaObjectClass AndroidUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.AndroidUtil"
 
 nULL_ACTIVITY :: Activity.Activity
 {-# NOINLINE nULL_ACTIVITY #-}
@@ -91,12 +96,12 @@ isMemoryRestrictive :: IO (Bool)
 isMemoryRestrictive = do
     javaCatchReturn $ do
         when (AndroidUtil.version < 30) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 isAndroid :: IO (Bool)
 isAndroid = do
-        pure (True)
+        jpure (True)
 
 

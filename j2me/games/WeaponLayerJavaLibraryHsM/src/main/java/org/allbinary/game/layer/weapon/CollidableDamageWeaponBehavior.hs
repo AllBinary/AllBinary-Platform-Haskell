@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.weapon
 module CollidableDamageWeaponBehavior (module CollidableDamageWeaponBehavior, module CollidableDestroyableDamageableBehavior) where
 
-import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, isCollisionInterface, isCollisionInterface_super, isCollisionInterface_impl, collideInterface, collideInterface_super, collideInterface_impl, getCollisionTypeWith, getCollisionTypeWith_super, getCollisionTypeWith_impl, isCollided, isCollided_super, isCollided_impl, setCollided, setCollided_super, setCollided_impl, collided, collisionHelper)
+import CollidableDestroyableDamageableBehavior hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, isCollision, isCollision_super, isCollision_impl, collide, collide_super, collide_impl, isCollisionInterface, isCollisionInterface_super, isCollisionInterface_impl, collideInterface, collideInterface_super, collideInterface_impl, getCollisionTypeWith, getCollisionTypeWith_super, getCollisionTypeWith_impl, isCollided, isCollided_super, isCollided_impl, setCollided, setCollided_super, setCollided_impl, collided, collisionHelper)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified CollidableCompositeLayer -- org.allbinary.game.layer.Collidable
 import qualified CollidableDestroyableDamageableBehavior -- org.allbinary.game.layer.special.CollidableDestroyableDamageableBehavior
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 
+default (Int, Int64, Double)
+
 data CollidableDamageWeaponBehavior = CollidableDamageWeaponBehavior
     { header_ :: JavaHeader
     , base :: CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior
@@ -64,6 +68,16 @@ instance Eq CollidableDamageWeaponBehavior where
 instance JavaObjectClass CollidableDamageWeaponBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.weapon.CollidableDamageWeaponBehavior"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CollidableDestroyableDamageableBehavior.CollidableDestroyableDamageableBehavior) a => JavaFieldOf.JFieldOf n CollidableDamageWeaponBehavior a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "collided" CollidableDamageWeaponBehavior a where
+    jfieldOf object = object.collided
+
+instance (a ~ (CollisionHelper.CollisionHelper)) => JavaFieldOf.JFieldOf "collisionHelper" CollidableDamageWeaponBehavior a where
+    jfieldOf object = object.collisionHelper
 
 newRecord_ :: IO CollidableDamageWeaponBehavior
 newRecord_ = do
@@ -85,8 +99,6 @@ newRecord_ = do
 
 initFields_ :: CollidableDamageWeaponBehavior -> IO ()
 initFields_ this = do
-    jset this.collided (False)
-    jset this.collisionHelper (javaNull)
     pure ()
 
 new_1 :: Bool -> IO CollidableDamageWeaponBehavior
@@ -132,7 +144,7 @@ isCollision_impl this ownerLayer collisionLayer = do
         when (jio (CollisionHelper.isCollidable ((jget (this).collisionHelper)) collisionLayer)) $ do
             when ((jindex ((jio (CollidableCompositeLayer.getGroupInterface ownerLayer))) (0)) /= (jindex ((jio (CollidableCompositeLayer.getGroupInterface collisionLayer))) (0))) $ do
                 javaReturn =<< (CollidableDestroyableDamageableBehavior.isCollision_super this.base ownerLayer collisionLayer)
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -159,11 +171,11 @@ isCollisionInterface_impl :: CollidableDamageWeaponBehavior -> CollidableComposi
 isCollisionInterface_impl this ownerLayer collidableInterfaceCompositeInterface = do
     javaCatchReturn $ do
         when (jio (CollisionHelper.isCollidable ((jget (this).collisionHelper)) (javaCast collidableInterfaceCompositeInterface :: CollidableCompositeLayer.CollidableCompositeLayer))) $ do
-            let layerInterface = (javaCast collidableInterfaceCompositeInterface :: AllBinaryLayer.AllBinaryLayer)
+            layerInterface <- jpure ((javaCast collidableInterfaceCompositeInterface :: AllBinaryLayer.AllBinaryLayer))
             when ((jindex ((jio (CollidableCompositeLayer.getGroupInterface ownerLayer))) (0)) /= (jindex ((jio (AllBinaryLayer.getGroupInterface layerInterface))) (0))) $ do
-                when (jio (LayerCollisionUtil.isCollision ((jget (this).base.base.layerCollisionUtil)) (javaCast ownerLayer) layerInterface)) $ do
-                    javaReturn (True)
-        pure (False)
+                when (jio (LayerCollisionUtil.isCollision ((jget (JavaFieldOf.jfieldOf @"layerCollisionUtil" (this)))) (javaCast ownerLayer) layerInterface)) $ do
+                    javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -175,7 +187,7 @@ collideInterface_super object_ a1 a2 = (collideInterface_impl (javaCast object_ 
 
 collideInterface_impl :: CollidableDamageWeaponBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface -> IO (())
 collideInterface_impl this ownerLayer collidableInterfaceCompositeInterface = do
-        Control.Monad.void (DamageUtil.process ((jget (this).base.damageUtil)) (javaCast ownerLayer :: DamageableInterface.DamageableInterface) (javaCast collidableInterfaceCompositeInterface :: DamageableInterface.DamageableInterface))
+        Control.Monad.void (DamageUtil.process ((jget (JavaFieldOf.jfieldOf @"damageUtil" (this)))) (javaCast ownerLayer :: DamageableInterface.DamageableInterface) (javaCast collidableInterfaceCompositeInterface :: DamageableInterface.DamageableInterface))
         jset (this).collided (True)
         pure ()
 
@@ -188,7 +200,7 @@ getCollisionTypeWith_super object_ a1 = (getCollisionTypeWith_impl (javaCast obj
 
 getCollisionTypeWith_impl :: CollidableDamageWeaponBehavior -> AllBinaryLayer.AllBinaryLayer -> IO (CollisionType.CollisionType)
 getCollisionTypeWith_impl this layerInterface = do
-        pure ((jget ((jio (CollisionTypeFactory.getInstance))).cOLLISION))
+        jpure ((jget ((jio (CollisionTypeFactory.getInstance))).cOLLISION))
 
 
 isCollided :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -199,7 +211,7 @@ isCollided_super object_ = (isCollided_impl (javaCast object_ :: CollidableDamag
 
 isCollided_impl :: CollidableDamageWeaponBehavior -> IO (Bool)
 isCollided_impl this = do
-        pure ((jget (this).collided))
+        jpure ((jget (this).collided))
 
 
 setCollided :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

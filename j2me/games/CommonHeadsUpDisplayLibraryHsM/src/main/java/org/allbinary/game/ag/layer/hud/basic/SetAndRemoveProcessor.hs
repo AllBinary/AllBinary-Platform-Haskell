@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic
 module SetAndRemoveProcessor (module SetAndRemoveProcessor, module Processor) where
 
-import Processor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, updateMeasurementProcessor)
+import Processor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, updateMeasurementProcessor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PlayerGameNotificationHud -- same package or java.lang
 import qualified Processor -- org.allbinary.canvas.Processor
+
+default (Int, Int64, Double)
 
 data SetAndRemoveProcessor = SetAndRemoveProcessor
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq SetAndRemoveProcessor where
 instance JavaObjectClass SetAndRemoveProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.SetAndRemoveProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Processor.Processor) a => JavaFieldOf.JFieldOf n SetAndRemoveProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (PlayerGameNotificationHud.PlayerGameNotificationHud)) => JavaFieldOf.JFieldOf "updateMeasurementProcessor" SetAndRemoveProcessor a where
+    jfieldOf object = object.updateMeasurementProcessor
 
 newRecord_ :: IO SetAndRemoveProcessor
 newRecord_ = do
@@ -66,7 +77,6 @@ newRecord_ = do
 
 initFields_ :: SetAndRemoveProcessor -> IO ()
 initFields_ this = do
-    jset this.updateMeasurementProcessor (javaNull)
     pure ()
 
 new_1 :: PlayerGameNotificationHud.PlayerGameNotificationHud -> IO SetAndRemoveProcessor

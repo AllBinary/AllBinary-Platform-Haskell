@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MidletExitProcessorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AppletUtil -- org.allbinary.AppletUtil
 import qualified J2MEUtil -- org.allbinary.J2MEUtil
 import qualified Processor -- org.allbinary.canvas.Processor
 
+default (Int, Int64, Double)
+
 data MidletExitProcessorFactory = MidletExitProcessorFactory
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq MidletExitProcessorFactory where
 instance JavaObjectClass MidletExitProcessorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.midlet.MidletExitProcessorFactory"
 
 instance_ :: MidletExitProcessorFactory
 {-# NOINLINE instance_ #-}
@@ -89,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (MidletExitProcessorFactory)
 getInstance = do
-        pure (MidletExitProcessorFactory.instance_)
+        jpure (MidletExitProcessorFactory.instance_)
 
 
 getExitInstance :: (JavaObjectClass this_) => this_ -> MIDlet.MIDlet -> IO (Processor.Processor)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module LogConfigTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified LogConfigType -- same package or java.lang
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data LogConfigTypeFactory = LogConfigTypeFactory
     { header_ :: JavaHeader
@@ -120,6 +124,214 @@ instance Eq LogConfigTypeFactory where
 instance JavaObjectClass LogConfigTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_DESCRIPTION" LogConfigTypeFactory a where
+    jfieldOf object = object.nO_DESCRIPTION
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "aUTHENTICATION" LogConfigTypeFactory a where
+    jfieldOf object = object.aUTHENTICATION
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "aUTHENTICATIONERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.aUTHENTICATIONERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "cATEGORY" LogConfigTypeFactory a where
+    jfieldOf object = object.cATEGORY
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "cATEGORYERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.cATEGORYERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "cRYPT" LogConfigTypeFactory a where
+    jfieldOf object = object.cRYPT
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "cRYPTERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.cRYPTERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "eMAILLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.eMAILLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "eMAILLOGGINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.eMAILLOGGINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "eNTITYFACTORYERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.eNTITYFACTORYERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "nETBEANS_MODULE" LogConfigTypeFactory a where
+    jfieldOf object = object.nETBEANS_MODULE
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "nETBEANS_MODULE_ERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.nETBEANS_MODULE_ERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "fACTORYERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.fACTORYERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "fILE" LogConfigTypeFactory a where
+    jfieldOf object = object.fILE
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "fILEERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.fILEERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "hTTP" LogConfigTypeFactory a where
+    jfieldOf object = object.hTTP
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "hTTPERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.hTTPERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "hTTPREQUEST" LogConfigTypeFactory a where
+    jfieldOf object = object.hTTPREQUEST
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "hTTPREQUESTERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.hTTPREQUESTERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "iDLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.iDLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "jSPEXTRAOUTPUT" LogConfigTypeFactory a where
+    jfieldOf object = object.jSPEXTRAOUTPUT
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "jSPTAGEXTRAOUTPUT" LogConfigTypeFactory a where
+    jfieldOf object = object.jSPTAGEXTRAOUTPUT
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "jSPTAG" LogConfigTypeFactory a where
+    jfieldOf object = object.jSPTAG
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "jSPTAGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.jSPTAGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "lICENSING" LogConfigTypeFactory a where
+    jfieldOf object = object.lICENSING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "lICENSINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.lICENSINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "lOADER" LogConfigTypeFactory a where
+    jfieldOf object = object.lOADER
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "lOADERERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.lOADERERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "oS" LogConfigTypeFactory a where
+    jfieldOf object = object.oS
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "oSERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.oSERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "pAYMENT" LogConfigTypeFactory a where
+    jfieldOf object = object.pAYMENT
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "pAYMENTERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.pAYMENTERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "pRELOADER" LogConfigTypeFactory a where
+    jfieldOf object = object.pRELOADER
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "pRELOADERERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.pRELOADERERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "pRODUCTSEARCHLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.pRODUCTSEARCHLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "pRODUCTSEARCHLOGGINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.pRODUCTSEARCHLOGGINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sERVLET" LogConfigTypeFactory a where
+    jfieldOf object = object.sERVLET
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sERVLETERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sERVLETERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sHIPPINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sHIPPINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sQLLOGGINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sQLLOGGINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sQLLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.sQLLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sQLTAGS" LogConfigTypeFactory a where
+    jfieldOf object = object.sQLTAGS
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sQLTAGSERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sQLTAGSERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sTYLE" LogConfigTypeFactory a where
+    jfieldOf object = object.sTYLE
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sTYLEERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sTYLEERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "tAGHELPER" LogConfigTypeFactory a where
+    jfieldOf object = object.tAGHELPER
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "tAGHELPERERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.tAGHELPERERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "tAGHELPERFACTORY" LogConfigTypeFactory a where
+    jfieldOf object = object.tAGHELPERFACTORY
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "tAGHELPERFACTORYERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.tAGHELPERFACTORYERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "tAX" LogConfigTypeFactory a where
+    jfieldOf object = object.tAX
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "tAXERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.tAXERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "vALIDATION" LogConfigTypeFactory a where
+    jfieldOf object = object.vALIDATION
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "vALIDATIONERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.vALIDATIONERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "vIEW" LogConfigTypeFactory a where
+    jfieldOf object = object.vIEW
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "vIEWERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.vIEWERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "vIEWFACTORYERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.vIEWFACTORYERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "wORKFLOW" LogConfigTypeFactory a where
+    jfieldOf object = object.wORKFLOW
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "wORKFLOWERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.wORKFLOWERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "xMLLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.xMLLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "xMLLOGGINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.xMLLOGGINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "xSLLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.xSLLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "xSLLOGGINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.xSLLOGGINGERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "rEPLACE" LogConfigTypeFactory a where
+    jfieldOf object = object.rEPLACE
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "rEPLACE_INFO" LogConfigTypeFactory a where
+    jfieldOf object = object.rEPLACE_INFO
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "rEPLACEERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.rEPLACEERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sQLLOGGINGPOOL" LogConfigTypeFactory a where
+    jfieldOf object = object.sQLLOGGINGPOOL
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sQLLOGGINGPOOLERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sQLLOGGINGPOOLERROR
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sTATICPAGEGENERATIONLOGGING" LogConfigTypeFactory a where
+    jfieldOf object = object.sTATICPAGEGENERATIONLOGGING
+
+instance (a ~ (LogConfigType.LogConfigType)) => JavaFieldOf.JFieldOf "sTATICPAGEGENERATIONLOGGINGERROR" LogConfigTypeFactory a where
+    jfieldOf object = object.sTATICPAGEGENERATIONLOGGINGERROR
 
 instance_ :: LogConfigTypeFactory
 {-# NOINLINE instance_ #-}
@@ -283,7 +495,7 @@ initFields_ this = do
 
 getInstance :: IO (LogConfigTypeFactory)
 getInstance = do
-        pure (LogConfigTypeFactory.instance_)
+        jpure (LogConfigTypeFactory.instance_)
 
 new_ :: IO LogConfigTypeFactory
 new_ = do

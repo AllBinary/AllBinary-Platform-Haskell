@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DirectionUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified NamedAngle -- same package or java.lang
 import qualified Angle -- org.allbinary.math.Angle
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
 
+default (Int, Int64, Double)
+
 data DirectionUtil = DirectionUtil
     { header_ :: JavaHeader
     , directionArray :: IORef (JavaArray (Angle.Angle))
@@ -55,6 +59,13 @@ instance Eq DirectionUtil where
 instance JavaObjectClass DirectionUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.direction.DirectionUtil"
+
+instance (a ~ (JavaArray (Angle.Angle))) => JavaFieldOf.JFieldOf "directionArray" DirectionUtil a where
+    jfieldOf object = object.directionArray
+
+instance (a ~ (JavaArray (Angle.Angle))) => JavaFieldOf.JFieldOf "directionArray2" DirectionUtil a where
+    jfieldOf object = object.directionArray2
 
 instance_ :: DirectionUtil
 {-# NOINLINE instance_ #-}
@@ -86,7 +97,7 @@ initFields_ this = do
 
 getInstance :: IO (DirectionUtil)
 getInstance = do
-        pure (DirectionUtil.instance_)
+        jpure (DirectionUtil.instance_)
 
 new_ :: IO DirectionUtil
 new_ = do
@@ -118,7 +129,7 @@ getAngle_super object_ a1 = (getAngle_impl (javaCast object_ :: DirectionUtil)) 
 
 getAngle_impl :: DirectionUtil -> Direction.Direction -> IO (Angle.Angle)
 getAngle_impl this direction = do
-        pure ((jindex ((jget (this).directionArray2)) ((jio (Direction.getValue direction)))))
+        jpure ((jindex ((jget (this).directionArray2)) ((jio (Direction.getValue direction)))))
 
 
 getFrameAngle :: (JavaObjectClass this_) => this_ -> Direction.Direction -> IO (Angle.Angle)
@@ -129,6 +140,6 @@ getFrameAngle_super object_ a1 = (getFrameAngle_impl (javaCast object_ :: Direct
 
 getFrameAngle_impl :: DirectionUtil -> Direction.Direction -> IO (Angle.Angle)
 getFrameAngle_impl this direction = do
-        pure ((jindex ((jget (this).directionArray)) ((jio (Direction.getValue direction)))))
+        jpure ((jindex ((jget (this).directionArray)) ((jio (Direction.getValue direction)))))
 
 

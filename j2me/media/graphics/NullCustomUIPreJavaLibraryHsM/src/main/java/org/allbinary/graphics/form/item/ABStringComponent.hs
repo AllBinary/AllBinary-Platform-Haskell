@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.form.item
 module ABStringComponent where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFactory
 
+default (Int, Int64, Double)
+
 data ABStringComponent = ABStringComponent
     { header_ :: JavaHeader
     }
@@ -38,6 +42,7 @@ instance Eq ABStringComponent where
 instance JavaObjectClass ABStringComponent where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.item.ABStringComponent"
 
 nULL_STRING_COMPONENT :: ABStringComponent
 {-# NOINLINE nULL_STRING_COMPONENT #-}
@@ -72,7 +77,7 @@ getBackgroundBasicColor_super object_ = (getBackgroundBasicColor_impl (javaCast 
 
 getBackgroundBasicColor_impl :: ABStringComponent -> IO (BasicColor.BasicColor)
 getBackgroundBasicColor_impl this = do
-        pure ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
+        jpure ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
 
 new_2 :: BasicColor.BasicColor -> BasicColor.BasicColor -> IO ABStringComponent
 new_2 backgroundBasicColor foregroundBasicColor = do
@@ -95,7 +100,7 @@ getForegroundBasicColor_super object_ = (getForegroundBasicColor_impl (javaCast 
 
 getForegroundBasicColor_impl :: ABStringComponent -> IO (BasicColor.BasicColor)
 getForegroundBasicColor_impl this = do
-        pure ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
+        jpure ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
 
 
 setForegroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())

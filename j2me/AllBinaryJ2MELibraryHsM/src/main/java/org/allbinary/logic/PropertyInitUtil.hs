@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PropertyInitUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data PropertyInitUtil = PropertyInitUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq PropertyInitUtil where
 instance JavaObjectClass PropertyInitUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.PropertyInitUtil"
 
 instance_ :: PropertyInitUtil
 {-# NOINLINE instance_ #-}
@@ -89,6 +94,6 @@ getInstance value = do
         commonStrings <- (CommonStrings.getInstance)
         logUtil <- (LogUtil.getInstance)
         Control.Monad.void (LogUtil.putF logUtil (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "PropertyInitUtil: "))) value))))) logUtil (jget (commonStrings).cONSTRUCTOR))
-        pure (PropertyInitUtil.instance_)
+        jpure (PropertyInitUtil.instance_)
 
 

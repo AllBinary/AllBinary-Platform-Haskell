@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.opengles
 module OpenGLUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified Runnable -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 
+default (Int, Int64, Double)
+
 data OpenGLUtil = OpenGLUtil
     { header_ :: JavaHeader
     }
@@ -38,6 +42,7 @@ instance Eq OpenGLUtil where
 instance JavaObjectClass OpenGLUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLUtil"
 
 instance_ :: OpenGLUtil
 {-# NOINLINE instance_ #-}
@@ -76,7 +81,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLUtil)
 getInstance = do
-        pure (OpenGLUtil.instance_)
+        jpure (OpenGLUtil.instance_)
 
 
 addImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (Image.Image)
@@ -87,7 +92,7 @@ addImage_super object_ a1 = (addImage_impl (javaCast object_ :: OpenGLUtil)) a1
 
 addImage_impl :: OpenGLUtil -> Image.Image -> IO (Image.Image)
 addImage_impl this image = do
-        pure (image)
+        jpure (image)
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DirectoryBooleanFileVisitor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Any -- same package or java.lang
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified VisitorInterface -- org.allbinary.logic.util.visitor.VisitorInterface
 
+default (Int, Int64, Double)
+
 -- implements VisitorInterface
 data DirectoryBooleanFileVisitor = DirectoryBooleanFileVisitor
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq DirectoryBooleanFileVisitor where
 instance JavaObjectClass DirectoryBooleanFileVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.directory.DirectoryBooleanFileVisitor"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -101,7 +106,7 @@ visit_overload1_super object_ a1 = (visit_overload1_impl (javaCast object_ :: Di
 visit_overload1_impl :: DirectoryBooleanFileVisitor -> JavaObject -> IO (Any.Any)
 visit_overload1_impl this anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
-        pure ((jtoObject (javaCast (jio (DirectoryBooleanFileVisitor.visit this (javaCast anyType :: AbFile.AbFile))) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (DirectoryBooleanFileVisitor.visit this (javaCast anyType :: AbFile.AbFile))) :: Any.Any)))
 
 
 visit_overload2 :: (JavaObjectClass this_) => this_ -> AbFile.AbFile -> IO (Bool)
@@ -115,6 +120,6 @@ visit_overload2_impl this file = do
     javaCatchReturn $ do
         when (jio (AbFile.isDirectory file)) $ do
             javaReturn (True)
-        pure (False)
+        jpure (False)
 
 

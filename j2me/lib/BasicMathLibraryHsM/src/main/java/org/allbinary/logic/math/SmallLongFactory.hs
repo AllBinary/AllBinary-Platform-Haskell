@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SmallLongFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data SmallLongFactory = SmallLongFactory
     { header_ :: JavaHeader
@@ -55,6 +59,28 @@ instance Eq SmallLongFactory where
 instance JavaObjectClass SmallLongFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.SmallLongFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nEGATIVE_MAX" SmallLongFactory a where
+    jfieldOf object = object.nEGATIVE_MAX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "pOSITIVE_MAX" SmallLongFactory a where
+    jfieldOf object = object.pOSITIVE_MAX
+
+instance (a ~ (JavaArray (Int64))) => JavaFieldOf.JFieldOf "iNTEGER_ARRAY" SmallLongFactory a where
+    jfieldOf object = object.iNTEGER_ARRAY
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "sTRING_ARRAY" SmallLongFactory a where
+    jfieldOf object = object.sTRING_ARRAY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mIN" SmallLongFactory a where
+    jfieldOf object = object.mIN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastMin" SmallLongFactory a where
+    jfieldOf object = object.lastMin
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastNegativeMin" SmallLongFactory a where
+    jfieldOf object = object.lastNegativeMin
 
 instance_ :: SmallLongFactory
 {-# NOINLINE instance_ #-}
@@ -98,7 +124,7 @@ initFields_ this = do
 
 getInstance :: IO (SmallLongFactory)
 getInstance = do
-        pure (SmallLongFactory.instance_)
+        jpure (SmallLongFactory.instance_)
 
 
 initWithRange :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -163,7 +189,7 @@ getInstanceNoThrow_impl this index = do
     javaCatchReturn $ do
         when ((index + (Prelude.fromIntegral (jget (this).nEGATIVE_MAX))) > (Prelude.fromIntegral ((jlength (jget (this).iNTEGER_ARRAY)) - 1))) $ do
             javaReturn ((jindex ((jget (this).iNTEGER_ARRAY)) (((Prelude.negate 1) + (jget (this).nEGATIVE_MAX)))))
-        pure ((jindex ((jget (this).iNTEGER_ARRAY)) ((((Prelude.fromIntegral index)) + (jget (this).nEGATIVE_MAX)))))
+        jpure ((jindex ((jget (this).iNTEGER_ARRAY)) ((((Prelude.fromIntegral index)) + (jget (this).nEGATIVE_MAX)))))
 
 
 getString :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -174,9 +200,9 @@ getString_super object_ a1 = (getString_impl (javaCast object_ :: SmallLongFacto
 
 getString_impl :: SmallLongFactory -> Int -> IO (String)
 getString_impl this index = do
-        let i = (index + (jget (this).nEGATIVE_MAX))
+        i <- jpure ((index + (jget (this).nEGATIVE_MAX)))
         when ((jindex ((jget (this).sTRING_ARRAY)) (i)) == javaNull) $ do
             jsetIndex ((jget (this).sTRING_ARRAY)) (i) ((javaToString (jindex ((jget (this).iNTEGER_ARRAY)) (i))))
-        pure ((jindex ((jget (this).sTRING_ARRAY)) (i)))
+        jpure ((jindex ((jget (this).sTRING_ARRAY)) (i)))
 
 

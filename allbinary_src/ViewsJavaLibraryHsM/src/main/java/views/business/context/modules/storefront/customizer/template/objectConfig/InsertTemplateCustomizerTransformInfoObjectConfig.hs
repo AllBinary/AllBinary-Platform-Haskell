@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.business.context.modules.storefront.customizer.template.objectConfig
 module InsertTemplateCustomizerTransformInfoObjectConfig (module InsertTemplateCustomizerTransformInfoObjectConfig, module NoTemplateTransformInfoObjectConfig) where
 
-import NoTemplateTransformInfoObjectConfig hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, set, set_super, set_impl, logUtil)
+import NoTemplateTransformInfoObjectConfig hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, set, set_super, set_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified TransformInfoDomNode -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified TransformInfoDomNodeView -- org.allbinary.logic.visual.transform.info.TransformInfoDomNodeView
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
@@ -40,7 +44,11 @@ import qualified TransformInfoObjectConfigData -- org.allbinary.logic.visual.tra
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified NoTemplateTransformInfoObjectConfig
+
+default (Int, Int64, Double)
 
 data InsertTemplateCustomizerTransformInfoObjectConfig = InsertTemplateCustomizerTransformInfoObjectConfig
     { header_ :: JavaHeader
@@ -60,6 +68,13 @@ instance Eq InsertTemplateCustomizerTransformInfoObjectConfig where
 instance JavaObjectClass InsertTemplateCustomizerTransformInfoObjectConfig where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.business.context.modules.storefront.customizer.template.objectConfig.InsertTemplateCustomizerTransformInfoObjectConfig"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (NoTemplateTransformInfoObjectConfig.NoTemplateTransformInfoObjectConfig) a => JavaFieldOf.JFieldOf n InsertTemplateCustomizerTransformInfoObjectConfig a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InsertTemplateCustomizerTransformInfoObjectConfig a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO InsertTemplateCustomizerTransformInfoObjectConfig
 newRecord_ = do
@@ -127,19 +142,19 @@ set_super object_ a1 = (set_impl (javaCast object_ :: InsertTemplateCustomizerTr
 
 set_impl :: InsertTemplateCustomizerTransformInfoObjectConfig -> String -> IO (())
 set_impl this aParentViewName = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Setting: " ++ aParentViewName) this "set()")
         document <- (NoTemplateTransformInfoObjectConfig.toXmlDoc this)
         parentComponentsNodeList <- (Document.getElementsByTagName document (jget ((jio (TransformInfosData.getInstance))).nAME))
         if ((parentComponentsNodeList /= javaNull) && ((jio (NodeList.getLength parentComponentsNodeList)) > 0)) then do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Replacing" this "set()")
             componentNode <- (NodeList.item ((jio (NodeList.getChildNodes ((jio (NodeList.item parentComponentsNodeList 0)))))) 0)
             when (componentNode /= javaNull) $ do
                 Control.Monad.void (Document.removeChild document componentNode)
             Control.Monad.void (NodeList.appendChild ((jio (NodeList.item parentComponentsNodeList 0))) (jio (TransformInfoDomNodeView.toXmlNode ((jio (TransformInfoDomNodeView.new_1 aParentViewName))) document)))
         else do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Setting" this "set()")
             objectConfigNode <- (Document.item ((jio (Document.getElementsByTagName document (jget ((jio (TransformInfoObjectConfigData.getInstance))).nAME)))) 0)
             parentComponentsNode <- (Document.createElement document (jget ((jio (TransformInfosData.getInstance))).nAME))

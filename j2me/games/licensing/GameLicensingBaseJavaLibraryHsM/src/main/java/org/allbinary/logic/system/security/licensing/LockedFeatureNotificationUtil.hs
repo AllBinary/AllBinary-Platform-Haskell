@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LockedFeatureNotificationUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallI
 import qualified ErrorSound -- org.allbinary.media.audio.ErrorSound
 import qualified PrimaryPlayerQueueFactory -- org.allbinary.media.audio.PrimaryPlayerQueueFactory
 
+default (Int, Int64, Double)
+
 data LockedFeatureNotificationUtil = LockedFeatureNotificationUtil
     { header_ :: JavaHeader
     , gameNotificationEvent :: IORef (GameNotificationEvent.GameNotificationEvent)
@@ -59,6 +63,10 @@ instance Eq LockedFeatureNotificationUtil where
 instance JavaObjectClass LockedFeatureNotificationUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LockedFeatureNotificationUtil"
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "gameNotificationEvent" LockedFeatureNotificationUtil a where
+    jfieldOf object = object.gameNotificationEvent
 
 instance_ :: LockedFeatureNotificationUtil
 {-# NOINLINE instance_ #-}
@@ -98,7 +106,7 @@ init_ this = do
 
 getInstance :: IO (LockedFeatureNotificationUtil)
 getInstance = do
-        pure (LockedFeatureNotificationUtil.instance_)
+        jpure (LockedFeatureNotificationUtil.instance_)
 
 
 -- throws Exception

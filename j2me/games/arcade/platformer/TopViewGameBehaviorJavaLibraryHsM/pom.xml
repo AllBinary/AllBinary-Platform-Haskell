@@ -171,10 +171,9 @@
                                 <argument>../../../../AllBinaryJ2MELibraryHsM/src/main/java</argument>
                                 <argument>../../../../J2MEColorJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../../AllBinary-Platform-Integrationhaskell/communication/XmlRpc/XmlRpcJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../AllBinary-Platform-Integrationhaskell/data/json/j2me-jsonHs/src/main/java</argument>
+                                <argument>../../../../../../AllBinary-Platform-Integrationhaskell/data/json/j2me-jsonHs/src</argument>
                                 <argument>../../../../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-midpHs/src/main/java</argument>
                                 <argument>../../../../media/graphics/layer/AllBinaryLayerJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-midpHs/src/main/java</argument>
                                 <argument>../../../../EventJ2MELibraryHsM/src/main/java</argument>
                                 <argument>../../../../lib/TrigJ2MELibraryHsM/src/main/java</argument>
                                 <argument>../../../../FullScreenNoneJavaLibraryHsM/src/main/java</argument>
@@ -224,7 +223,6 @@
                                 <argument>../../../../J2MEWindowingJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/TempMIDPJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../replace_these_stub_projects/allbinary_src/J2MEOnlyJavaLibraryHsM/src/main/java</argument>
-                                <argument>../../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-cldcHs/src/main/java</argument>
                                 <argument>../../../../../allbinary_src/cache/BaseCacheJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../../graphics/opengl/SWTWithoutJOGLJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/graphics/ImageCacheJ2MEJavaLibraryHsM/src/main/java</argument>
@@ -253,7 +251,7 @@
                                 <argument>../../../GameSoundsJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/graphics/animation/AnimationResourceJavaLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/MediaDataHsM/src/main/java</argument>
-                                <argument>../../../../../../working_thirdpartyhaskell/embedded/j2me/microemulator/2_0_4/microemu-extensions/microemu-jsr-135Hs/src/main/java</argument>
+                                <argument>../../../../../../AllBinary-Platform-Integrationhaskell/embedded/j2me/microemulator/3.0.0/microemulator/microemu-extensions/microemu-jsr-135-no-javaxHs/src/main/java</argument>
                                 <argument>../../../../logging/LoggingJ2MEExceptionHsM/src/main/java</argument>
                                 <argument>../../../../lib/BaseMathLibraryHsM/src/main/java</argument>
                                 <argument>../../../../media/graphics/NullCustomUIPreJavaLibraryHsM/src/main/java</argument>

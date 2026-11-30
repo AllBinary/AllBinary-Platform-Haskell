@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module HttpData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data HttpData = HttpData
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq HttpData where
 instance JavaObjectClass HttpData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.HttpData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eQUALS" HttpData a where
+    jfieldOf object = object.eQUALS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pARAM_SEP" HttpData a where
+    jfieldOf object = object.pARAM_SEP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uRL_PARAM_SEP" HttpData a where
+    jfieldOf object = object.uRL_PARAM_SEP
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uRL_LABEL" HttpData a where
+    jfieldOf object = object.uRL_LABEL
 
 instance_ :: HttpData
 {-# NOINLINE instance_ #-}
@@ -77,16 +94,13 @@ newRecord_ = do
 
 initFields_ :: HttpData -> IO ()
 initFields_ this = do
-    jset this.eQUALS (javaNull)
-    jset this.pARAM_SEP (javaNull)
-    jset this.uRL_PARAM_SEP (javaNull)
     jset this.uRL_LABEL ("Url: ")
     pure ()
 
 
 getInstance :: IO (HttpData)
 getInstance = do
-        pure (HttpData.instance_)
+        jpure (HttpData.instance_)
 
 new_ :: IO HttpData
 new_ = do

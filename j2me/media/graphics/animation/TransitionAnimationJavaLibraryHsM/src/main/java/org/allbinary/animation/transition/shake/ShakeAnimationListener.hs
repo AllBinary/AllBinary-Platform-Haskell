@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ShakeAnimationListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ShakeEvent -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ShakeAnimationListener = ShakeAnimationListener
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq ShakeAnimationListener where
 instance JavaObjectClass ShakeAnimationListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.transition.shake.ShakeAnimationListener"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -135,6 +140,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: ShakeAnimationListene
 
 getType_impl :: ShakeAnimationListener -> IO (Int)
 getType_impl this = do
-        pure (0)
+        jpure (0)
 
 

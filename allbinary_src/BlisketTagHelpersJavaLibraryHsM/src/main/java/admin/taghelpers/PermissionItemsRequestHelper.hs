@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module PermissionItemsRequestHelper (module PermissionItemsRequestHelper, module ModifyTable) where
 
-import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getFormData, getFormData_super, getFormData_impl, getHashMap, getHashMap_super, getHashMap_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, update, update_super, update_impl, logUtil, basicItemData, request, id, enabled, number, who, what, type_, remoteAddr, startTime, endTime, price, timeEntered, lastModified)
+import ModifyTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getFormData, getFormData_super, getFormData_impl, getHashMap, getHashMap_super, getHashMap_impl, insert, insert_super, insert_impl, delete, delete_super, delete_impl, update, update_super, update_impl, logUtil, basicItemData, request, id, enabled, number, who, what, type_, remoteAddr, startTime, endTime, price, timeEntered, lastModified)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified PermissionItemsEntity -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -48,7 +51,11 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ModifyTable
+
+default (Int, Int64, Double)
 
 data PermissionItemsRequestHelper = PermissionItemsRequestHelper
     { header_ :: JavaHeader
@@ -82,6 +89,55 @@ instance Eq PermissionItemsRequestHelper where
 instance JavaObjectClass PermissionItemsRequestHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.PermissionItemsRequestHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ModifyTable.ModifyTable) a => JavaFieldOf.JFieldOf n PermissionItemsRequestHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PermissionItemsRequestHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" PermissionItemsRequestHelper a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" PermissionItemsRequestHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" PermissionItemsRequestHelper a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "enabled" PermissionItemsRequestHelper a where
+    jfieldOf object = object.enabled
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "number" PermissionItemsRequestHelper a where
+    jfieldOf object = object.number
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "who" PermissionItemsRequestHelper a where
+    jfieldOf object = object.who
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "what" PermissionItemsRequestHelper a where
+    jfieldOf object = object.what
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "type_" PermissionItemsRequestHelper a where
+    jfieldOf object = object.type_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "remoteAddr" PermissionItemsRequestHelper a where
+    jfieldOf object = object.remoteAddr
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "startTime" PermissionItemsRequestHelper a where
+    jfieldOf object = object.startTime
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "endTime" PermissionItemsRequestHelper a where
+    jfieldOf object = object.endTime
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "price" PermissionItemsRequestHelper a where
+    jfieldOf object = object.price
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeEntered" PermissionItemsRequestHelper a where
+    jfieldOf object = object.timeEntered
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lastModified" PermissionItemsRequestHelper a where
+    jfieldOf object = object.lastModified
 
 newRecord_ :: IO PermissionItemsRequestHelper
 newRecord_ = do
@@ -115,19 +171,6 @@ initFields_ :: PermissionItemsRequestHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.request (javaNull)
-    jset this.id ("")
-    jset this.enabled ("")
-    jset this.number ("")
-    jset this.who ("")
-    jset this.what ("")
-    jset this.type_ ("")
-    jset this.remoteAddr ("")
-    jset this.startTime ("")
-    jset this.endTime ("")
-    jset this.price ("")
-    jset this.timeEntered ("")
-    jset this.lastModified ("")
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO PermissionItemsRequestHelper
@@ -202,7 +245,7 @@ getHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (values)
+        jpure (values)
 
 
 insert :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -213,11 +256,12 @@ insert_super object_ = (insert_impl (javaCast object_ :: PermissionItemsRequestH
 
 insert_impl :: PermissionItemsRequestHelper -> IO (String)
 insert_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = (("Failed to insert " ++ (jget (this).id)) ++ " into items table")
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "inserts()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ((("Failed to insert " ++ (jget (this).id)) ++ " into items table"))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "inserts()" e)
+            javaReturn (error)
             ) $ do
             calendar <- (Calendar.getInstance)
             time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
@@ -235,10 +279,10 @@ insert_impl this = do
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (BasicArrayList.add values time)
             Control.Monad.void (PermissionItemsEntity.insert ((jio (PermissionItemsEntityFactory.getPermissionItemsEntityInstance ((jio (PermissionItemsEntityFactory.getInstance)))))) values)
-            let success = (("Successfully inserted " ++ (jget (this).id)) ++ " into items table")
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ((("Successfully inserted " ++ (jget (this).id)) ++ " into items table"))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "insert()")
-            pure (success)
+            javaReturn (success)
 
 
 delete :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -249,17 +293,18 @@ delete_super object_ = (delete_impl (javaCast object_ :: PermissionItemsRequestH
 
 delete_impl :: PermissionItemsRequestHelper -> IO (String)
 delete_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to delete"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "delete()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to delete")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "delete()" e)
+            javaReturn (error)
             ) $ do
             Control.Monad.void (PermissionItemsEntity.delete ((jio (PermissionItemsEntityFactory.getPermissionItemsEntityInstance ((jio (PermissionItemsEntityFactory.getInstance)))))) (jget (this).id))
-            let success = "Successfully deleted"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            success <- jpure ("Successfully deleted")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "delete()")
-            pure (success)
+            javaReturn (success)
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -270,17 +315,18 @@ update_super object_ = (update_impl (javaCast object_ :: PermissionItemsRequestH
 
 update_impl :: PermissionItemsRequestHelper -> IO (String)
 update_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = ("Failed to update: " ++ (jget (this).id))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "update()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure (("Failed to update: " ++ (jget (this).id)))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "update()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Update Pricing Successful"
+            success <- jpure ("Update Pricing Successful")
             values <- (PermissionItemsRequestHelper.getHashMap this)
             Control.Monad.void (PermissionItemsEntity.update ((jio (PermissionItemsEntityFactory.getPermissionItemsEntityInstance ((jio (PermissionItemsEntityFactory.getInstance)))))) values)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).id)))) (jget ((jio (CommonSeps.getInstance))).sPACE)))) success))))) this "update()")
-            pure (success)
+            javaReturn (success)
 
 

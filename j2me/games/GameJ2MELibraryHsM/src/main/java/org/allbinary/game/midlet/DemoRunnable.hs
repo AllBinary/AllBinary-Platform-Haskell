@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DemoRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,13 @@ import qualified DemoGameMidlet -- same package or java.lang
 import qualified DemoGameMidletEvent -- same package or java.lang
 import qualified DemoGameMidletStateFactory -- same package or java.lang
 import qualified DemoGameMidletEventHandler -- same package or java.lang
+import qualified AllBinaryMidlet -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified ProgressCanvasFactory -- org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory
 import qualified MyCommandsFactory -- org.allbinary.graphics.displayable.command.MyCommandsFactory
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -42,6 +51,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Runnable
+
+default (Int, Int64, Double)
 
 -- implements Runnable
 data DemoRunnable = DemoRunnable
@@ -64,6 +75,19 @@ instance Eq DemoRunnable where
 instance JavaObjectClass DemoRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.DemoRunnable"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DemoRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" DemoRunnable a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (DemoGameMidlet.DemoGameMidlet)) => JavaFieldOf.JFieldOf "demoGameMidlet" DemoRunnable a where
+    jfieldOf object = object.demoGameMidlet
+
+instance (a ~ (DemoGameMidletEvent.DemoGameMidletEvent)) => JavaFieldOf.JFieldOf "startDemoGameMidletEvent" DemoRunnable a where
+    jfieldOf object = object.startDemoGameMidletEvent
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,8 +112,6 @@ initFields_ :: DemoRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.demoGameMidlet (javaNull)
-    jset this.startDemoGameMidletEvent (javaNull)
     pure ()
 
 new_1 :: DemoGameMidlet.DemoGameMidlet -> IO DemoRunnable
@@ -115,7 +137,7 @@ run_super object_ = (run_impl (javaCast object_ :: DemoRunnable))
 
 run_impl :: DemoRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).sTART_LABEL)))) "GameCanvasRunnableInterface"))))) this (jget ((jget (this).commonStrings)).rUN))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThemeValidation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ThemeData -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified Validation -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -65,7 +68,11 @@ import qualified CssStyleValidation -- org.allbinary.logic.visual.transform.temp
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified ThemeInterface
+
+default (Int, Int64, Double)
 
 -- implements ThemeInterface
 -- implements ValidationInterface
@@ -96,6 +103,34 @@ instance Eq ThemeValidation where
 instance JavaObjectClass ThemeValidation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.theme.ThemeValidation"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ThemeValidation a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ThemeValidation a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" ThemeValidation a where
+    jfieldOf object = object.transformInfoInterface
+
+instance (a ~ (ValidationInterface.ValidationInterface)) => JavaFieldOf.JFieldOf "styleValidationInterface" ThemeValidation a where
+    jfieldOf object = object.styleValidationInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "themeName" ThemeValidation a where
+    jfieldOf object = object.themeName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "themePreviewImageName" ThemeValidation a where
+    jfieldOf object = object.themePreviewImageName
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "webAppAbPath" ThemeValidation a where
+    jfieldOf object = object.webAppAbPath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "categoryAbPath" ThemeValidation a where
+    jfieldOf object = object.categoryAbPath
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "fileAbPath" ThemeValidation a where
+    jfieldOf object = object.fileAbPath
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -121,8 +156,8 @@ newRecord_ = do
     ValidationInterface.registerInterface_ header_
     DomNodeInterface.registerInterface_ header_
     CompositeTransformInfoInterface.registerInterface_ header_
-    jregisterMethod header_ "init" (\() -> init_impl this)
-    jregisterMethod header_ "init_1" (\() -> init_1_impl this)
+    jregisterMethod header_ "init_Method" (\() -> init_Method_j0_impl this)
+    jregisterMethod header_ "init_Method_1" (\() -> init_Method_j1_impl this)
     jregisterMethod header_ "getTransformInfoInterface" (\() -> getTransformInfoInterface_impl this)
     jregisterMethod header_ "getName" (\() -> getName_impl this)
     jregisterMethod header_ "getPreviewImageName" (\() -> getPreviewImageName_impl this)
@@ -143,13 +178,6 @@ initFields_ :: ThemeValidation -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.transformInfoInterface (javaNull)
-    jset this.styleValidationInterface (javaNull)
-    jset this.themeName (javaNull)
-    jset this.themePreviewImageName (javaNull)
-    jset this.webAppAbPath (javaNull)
-    jset this.categoryAbPath (javaNull)
-    jset this.fileAbPath (javaNull)
     pure ()
 
 new_3 :: TransformInfoInterface.TransformInfoInterface -> CssStyleValidation.CssStyleValidation -> String -> IO ThemeValidation
@@ -169,7 +197,7 @@ init_3 this transformInfoInterface cssStyleValidation categoryThemePath = do
         assignedValue <- (AbPathData.getNameFromPath pathData categoryThemePath)
         jset (this).themeName (assignedValue)
         jset (this).styleValidationInterface ((javaCast cssStyleValidation :: ValidationInterface.ValidationInterface))
-        Control.Monad.void (ThemeValidation.init this)
+        Control.Monad.void (ThemeValidation.init_Method_j0 this)
         pure ()
 
 -- Java overloaded constructors with 2 parameters: call the overload for the types of the arguments
@@ -203,7 +231,7 @@ init_2_overload1 this transformInfoInterface hashMap = do
         jset (this).categoryAbPath (assignedValue)
         assignedValue <- (AbPathData.getNameFromPath pathData (jio (AbPath.toString categoryThemeAbPath)))
         jset (this).themeName (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "CategoryThemePath: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (AbPath.toString categoryThemeAbPath)))
@@ -212,7 +240,7 @@ init_2_overload1 this transformInfoInterface hashMap = do
             Control.Monad.void (StringMaker.append stringBuffer " & ThemeName: ")
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).themeName))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Http Request Constructor" this (jio (StringMaker.toString stringBuffer)))
-        Control.Monad.void (ThemeValidation.init this)
+        Control.Monad.void (ThemeValidation.init_Method_j0 this)
         pure ()
 
 new_2_overload2 :: StoreThemeCategoryInterface.StoreThemeCategoryInterface -> Node.Node -> IO ThemeValidation
@@ -230,48 +258,56 @@ init_2_overload2 this storeThemeCategoryInterface node = do
         jset (this).categoryAbPath (assignedValue)
         themeNameNode <- (DomSearchHelper.getNode (jget ((jio (ThemeData.getInstance))).nAME) (jio (Node.getChildNodes node)))
         valueNode <- (DomSearchHelper.getNode (DomData.vALUE) (jio (Node.getChildNodes themeNameNode)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue valueNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 valueNode)
         jset (this).themeName (assignedValue)
         previewImageNameNode <- (DomSearchHelper.getNode (jget ((jio (ThemeData.getInstance))).pREVIEW_IMAGE_NAME) (jio (Node.getChildNodes node)))
         previewImageNameValueNode <- (DomSearchHelper.getNode (DomData.vALUE) (jio (Node.getChildNodes previewImageNameNode)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue previewImageNameValueNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 previewImageNameValueNode)
         jset (this).themePreviewImageName (assignedValue)
         assignedValue <- (StoreThemeCategoryInterface.getWebAppPath storeThemeCategoryInterface)
         jset (this).webAppAbPath (assignedValue)
-        Control.Monad.void (ThemeValidation.init_1 this storeThemeCategoryInterface)
+        Control.Monad.void (ThemeValidation.init_Method_j1 this storeThemeCategoryInterface)
         pure ()
 
 
 -- throws Exception
-init :: (JavaObjectClass this_) => this_ -> IO (())
-init object_ = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: ThemeValidation))) ()
+init_Method_j0 :: (JavaObjectClass this_) => this_ -> IO (())
+init_Method_j0 object_ = jmethod object_ "init_Method" (\() -> (init_Method_j0_impl (javaCast object_ :: ThemeValidation))) ()
 
-init_super :: (JavaObjectClass this_) => this_ -> IO (())
-init_super object_ = (init_impl (javaCast object_ :: ThemeValidation))
+init_Method_j0_super :: (JavaObjectClass this_) => this_ -> IO (())
+init_Method_j0_super object_ = (init_Method_j0_impl (javaCast object_ :: ThemeValidation))
 
-init_impl :: ThemeValidation -> IO (())
-init_impl this = do
+init_Method_j0_impl :: ThemeValidation -> IO (())
+init_Method_j0_impl this = do
         categoryFactoryInterface <- (fmap (\value_ -> javaCast value_ :: CategoryFactoryInterface.CategoryFactoryInterface) (StoreThemeCategoryFactory.new_1 (jio (ThemeValidation.getTransformInfoInterface this))))
         categoryLoaderInterface <- (CategoryLoaderFactory.getInstance categoryFactoryInterface)
-        let rootStoreThemeCategoryInterface = (javaCast (jio (CategoryFactoryInterface.getRootInstance categoryFactoryInterface)) :: StoreThemeCategoryInterface.StoreThemeCategoryInterface)
-        Control.Monad.void (ThemeValidation.init_1 this rootStoreThemeCategoryInterface)
+        rootStoreThemeCategoryInterface <- jpure ((javaCast (jio (CategoryFactoryInterface.getRootInstance_j0 categoryFactoryInterface)) :: StoreThemeCategoryInterface.StoreThemeCategoryInterface))
+        Control.Monad.void (ThemeValidation.init_Method_j1 this rootStoreThemeCategoryInterface)
         pure ()
 
 
 -- throws Exception
-init_1 :: (JavaObjectClass this_) => this_ -> StoreThemeCategoryInterface.StoreThemeCategoryInterface -> IO (())
-init_1 object_ a1 = jmethod object_ "init_1" (\() -> (init_1_impl (javaCast object_ :: ThemeValidation))) () a1
+init_Method_j1 :: (JavaObjectClass this_) => this_ -> StoreThemeCategoryInterface.StoreThemeCategoryInterface -> IO (())
+init_Method_j1 object_ a1 = jmethod object_ "init_Method_1" (\() -> (init_Method_j1_impl (javaCast object_ :: ThemeValidation))) () a1
 
-init_1_super :: (JavaObjectClass this_) => this_ -> StoreThemeCategoryInterface.StoreThemeCategoryInterface -> IO (())
-init_1_super object_ a1 = (init_1_impl (javaCast object_ :: ThemeValidation)) a1
+init_Method_j1_super :: (JavaObjectClass this_) => this_ -> StoreThemeCategoryInterface.StoreThemeCategoryInterface -> IO (())
+init_Method_j1_super object_ a1 = (init_Method_j1_impl (javaCast object_ :: ThemeValidation)) a1
 
-init_1_impl :: ThemeValidation -> StoreThemeCategoryInterface.StoreThemeCategoryInterface -> IO (())
-init_1_impl this storeThemeCategoryInterface = do
+init_Method_j1_impl :: ThemeValidation -> StoreThemeCategoryInterface.StoreThemeCategoryInterface -> IO (())
+init_Method_j1_impl this storeThemeCategoryInterface = do
         assignedValue <- (AbPath.new_2 ((jio (AbPath.toString ((jio (StoreThemeCategoryInterface.getRootFilePath storeThemeCategoryInterface))))) ++ (jio (AbPath.toString ((jget (this).categoryAbPath))))) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         jset (this).fileAbPath (assignedValue)
         assignedValue <- (StoreThemeCategoryInterface.getWebAppPath storeThemeCategoryInterface)
         jset (this).webAppAbPath (assignedValue)
         pure ()
+
+-- The Java overloads of init_Method by their parameter count
+class JArity_ThemeValidation_init_Method f_ where
+    init_Method :: f_
+instance (JavaObjectClass this_, r_ ~ (())) => JArity_ThemeValidation_init_Method (this_ -> IO r_) where
+    init_Method = init_Method_j0
+instance (JavaObjectClass this_, a1 ~ (StoreThemeCategoryInterface.StoreThemeCategoryInterface), r_ ~ (())) => JArity_ThemeValidation_init_Method (this_ -> a1 -> IO r_) where
+    init_Method = init_Method_j1
 
 
 -- throws Exception
@@ -283,7 +319,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: ThemeValidation -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure ((jget (this).transformInfoInterface))
+        jpure ((jget (this).transformInfoInterface))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -294,7 +330,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: ThemeValidation))
 
 getName_impl :: ThemeValidation -> IO (String)
 getName_impl this = do
-        pure ((jget (this).themeName))
+        jpure ((jget (this).themeName))
 
 
 getPreviewImageName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -305,7 +341,7 @@ getPreviewImageName_super object_ = (getPreviewImageName_impl (javaCast object_ 
 
 getPreviewImageName_impl :: ThemeValidation -> IO (String)
 getPreviewImageName_impl this = do
-        pure ((jget (this).themePreviewImageName))
+        jpure ((jget (this).themePreviewImageName))
 
 
 getPreviewImagePath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -316,7 +352,7 @@ getPreviewImagePath_super object_ = (getPreviewImagePath_impl (javaCast object_ 
 
 getPreviewImagePath_impl :: ThemeValidation -> IO (String)
 getPreviewImagePath_impl this = do
-        pure (((jio (AbPath.toString ((jget (this).webAppAbPath)))) ++ (jio (AbPath.toString ((jget (this).categoryAbPath))))))
+        jpure (((jio (AbPath.toString ((jget (this).webAppAbPath)))) ++ (jio (AbPath.toString ((jget (this).categoryAbPath))))))
 
 
 getPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -342,10 +378,10 @@ getCssStyleValidation_impl this = do
         when ((jget (this).styleValidationInterface) == javaNull) $ do
             cssStyleFileAbPath <- (AbPath.new_2 (jio (AbPath.toString ((jget (this).fileAbPath)))) (((jget (this).themeName) ++ (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP)) ++ (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION)))
             cryptFileReader <- (CryptFileReader.new_2 (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION) (jget ((jio (CategoryData.getInstance))).eNCRYPTED_EXTENSION))
-            document <- (DomDocumentHelper.create_1 (jio (CryptFileReader.get cryptFileReader cssStyleFileAbPath)))
+            document <- (fmap (\value_ -> javaCast value_ :: Document.Document) (DomDocumentHelper.create_j1 (jio (CryptFileReader.get cryptFileReader cssStyleFileAbPath))))
             assignedValue <- (fmap (\value_ -> javaCast value_ :: ValidationInterface.ValidationInterface) (CssStyleValidation.new_1 document))
             jset (this).styleValidationInterface (assignedValue)
-        pure ((javaCast (jget (this).styleValidationInterface) :: CssStyleValidation.CssStyleValidation))
+        jpure ((javaCast (jget (this).styleValidationInterface) :: CssStyleValidation.CssStyleValidation))
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -356,13 +392,14 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: ThemeValidation))
 
 isValid_impl :: ThemeValidation -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (this).commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            isValid <- newIORef (True)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            isValid <- newIORef =<< jpure (True)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).iS_VALID))
             when (Prelude.not (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jio (AbPath.toString ((jget (this).categoryAbPath)))) (AbSqlData.mINSTRING) (AbSqlData.mAXSTRING)))) $ do
                 jset isValid (False)
@@ -370,9 +407,9 @@ isValid_impl this = do
                 jset isValid (False)
             when (Prelude.not (jio (CssStyleValidation.isValid ((jio (ThemeValidation.getCssStyleValidation this)))))) $ do
                 jset isValid (False)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("End: " ++ javaToString (jget isValid)) this (jget ((jget (this).commonStrings)).iS_VALID))
-            pure ((jget isValid))
+            javaReturn ((jget isValid))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -383,14 +420,15 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: ThemeVa
 
 validationInfo_impl :: ThemeValidation -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Theme Validation Error")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -401,7 +439,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: ThemeValidation -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -412,7 +450,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: ThemeValidation -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -423,7 +461,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: ThemeValidation))
 
 getKey_impl :: ThemeValidation -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (ThemeValidation.getName this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (ThemeValidation.getName this)) :: Any.Any)))
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -439,7 +477,7 @@ toVector_impl this = do
         Control.Monad.void (BasicArrayList.add vector (jio (ThemeValidation.getPath this)))
         Control.Monad.void (BasicArrayList.add vector (jio (ThemeValidation.getPreviewImageName this)))
         Control.Monad.void (BasicArrayList.add vector (jio (ThemeValidation.getPreviewImagePath this)))
-        pure (vector)
+        jpure (vector)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -456,7 +494,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (jget (themeData).pATH) (jio (ThemeValidation.getPath this)))
         Control.Monad.void (HashMap.put hashMap (jget (themeData).pREVIEW_IMAGE_NAME) (jio (ThemeValidation.getPreviewImageName this)))
         Control.Monad.void (HashMap.put hashMap (jget (themeData).pREVIEW_IMAGE_PATH) (jio (ThemeValidation.getPreviewImagePath this)))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -468,9 +506,9 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: ThemeValidatio
 
 toXmlNode_impl :: ThemeValidation -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        node <- (ModDomHelper.createNameValueNodes_3 document (jget ((jio (ThemeData.getInstance))).nAME) (jio (ThemeValidation.toHashMap this)))
-        let domNodeInterface = (javaCast (jio (ThemeValidation.getCssStyleValidation this)) :: DomNodeInterface.DomNodeInterface)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (jget ((jio (ThemeData.getInstance))).nAME) (jio (ThemeValidation.toHashMap this))))
+        domNodeInterface <- jpure ((javaCast (jio (ThemeValidation.getCssStyleValidation this)) :: DomNodeInterface.DomNodeInterface))
         Control.Monad.void (Node.appendChild node (jio (DomNodeInterface.toXmlNode domNodeInterface document)))
-        pure (node)
+        jpure (node)
 
 

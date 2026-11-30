@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DisplayInBrowserContraints where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Node -- org.w3c.dom.Node
 import qualified DisplayInBrowserContraintsInterface
+
+default (Int, Int64, Double)
 
 -- implements DisplayInBrowserContraintsInterface
 data DisplayInBrowserContraints = DisplayInBrowserContraints
@@ -55,6 +59,19 @@ instance Eq DisplayInBrowserContraints where
 instance JavaObjectClass DisplayInBrowserContraints where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.contraints.display.browser.DisplayInBrowserContraints"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "frameable" DisplayInBrowserContraints a where
+    jfieldOf object = object.frameable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "mountable" DisplayInBrowserContraints a where
+    jfieldOf object = object.mountable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "quickFrameable" DisplayInBrowserContraints a where
+    jfieldOf object = object.quickFrameable
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mountedLink" DisplayInBrowserContraints a where
+    jfieldOf object = object.mountedLink
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,10 +101,6 @@ newRecord_ = do
 
 initFields_ :: DisplayInBrowserContraints -> IO ()
 initFields_ this = do
-    jset this.frameable (False)
-    jset this.mountable (False)
-    jset this.quickFrameable (False)
-    jset this.mountedLink ("")
     pure ()
 
 new_1 :: Node.Node -> IO DisplayInBrowserContraints
@@ -111,7 +124,7 @@ isMountable_super object_ = (isMountable_impl (javaCast object_ :: DisplayInBrow
 
 isMountable_impl :: DisplayInBrowserContraints -> IO (Bool)
 isMountable_impl this = do
-        pure ((jget (this).mountable))
+        jpure ((jget (this).mountable))
 
 
 setMountable :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -134,7 +147,7 @@ isFrameable_super object_ = (isFrameable_impl (javaCast object_ :: DisplayInBrow
 
 isFrameable_impl :: DisplayInBrowserContraints -> IO (Bool)
 isFrameable_impl this = do
-        pure ((jget (this).frameable))
+        jpure ((jget (this).frameable))
 
 
 setFrameable :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -157,7 +170,7 @@ isQuickFrameable_super object_ = (isQuickFrameable_impl (javaCast object_ :: Dis
 
 isQuickFrameable_impl :: DisplayInBrowserContraints -> IO (Bool)
 isQuickFrameable_impl this = do
-        pure ((jget (this).quickFrameable))
+        jpure ((jget (this).quickFrameable))
 
 
 setQuickFrameable :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -180,7 +193,7 @@ getMountedLink_super object_ = (getMountedLink_impl (javaCast object_ :: Display
 
 getMountedLink_impl :: DisplayInBrowserContraints -> IO (String)
 getMountedLink_impl this = do
-        pure ((jget (this).mountedLink))
+        jpure ((jget (this).mountedLink))
 
 
 setMountedLink :: (JavaObjectClass this_) => this_ -> String -> IO (())

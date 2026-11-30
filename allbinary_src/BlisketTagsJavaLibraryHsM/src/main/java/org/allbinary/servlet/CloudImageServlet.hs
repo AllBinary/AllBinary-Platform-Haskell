@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.servlet
 module CloudImageServlet (module CloudImageServlet, module HttpServlet) where
 
-import HttpServlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processRequest, processRequest_super, processRequest_impl, doGet, doGet_super, doGet_impl, doPost, doPost_super, doPost_impl, getServletInfo, getServletInfo_super, getServletInfo_impl, logUtil, commonStrings)
+import HttpServlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processRequest, processRequest_super, processRequest_impl, doGet, doGet_super, doGet_impl, doPost, doPost_super, doPost_impl, getServletInfo, getServletInfo_super, getServletInfo_impl, logUtil, commonStrings)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BlisketServletUtil -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified ByteArrayOutputStream -- java.io.ByteArrayOutputStream
 import qualified IOException -- java.io.IOException
 import qualified InputStream -- java.io.InputStream
@@ -46,6 +49,10 @@ import qualified CloudStreamUtil -- org.allbinary.logic.io.CloudStreamUtil
 import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data CloudImageServlet = CloudImageServlet
     { header_ :: JavaHeader
@@ -66,6 +73,16 @@ instance Eq CloudImageServlet where
 instance JavaObjectClass CloudImageServlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.servlet.CloudImageServlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpServlet.HttpServlet) a => JavaFieldOf.JFieldOf n CloudImageServlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CloudImageServlet a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CloudImageServlet a where
+    jfieldOf object = object.commonStrings
 
 newRecord_ :: IO CloudImageServlet
 newRecord_ = do
@@ -108,13 +125,13 @@ processRequest_super object_ a1 a2 = (processRequest_impl (javaCast object_ :: C
 
 processRequest_impl :: CloudImageServlet -> HttpServletRequest.HttpServletRequest -> HttpServletResponse.HttpServletResponse -> IO (())
 processRequest_impl this request response = do
-        inputStream <- newIORef (javaNull)
-        flip finally (do
+        inputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (jio (HttpServletResponse.getOutputStream response)))
             when (Prelude.not (jio (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget inputStream))))) $ do
                 Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_NOT_FOUND))
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "processRequest()" e)
             ) $ do
             Control.Monad.void (BlisketServletUtil.init ((jio (BlisketServletUtil.getInstance))) request)
@@ -123,7 +140,7 @@ processRequest_impl this request response = do
             assignedValue <- (CloudStreamUtil.getFile ((jio (CloudStreamUtil.getInstance))) file)
             jset inputStream (assignedValue)
             outputStream <- (ByteArrayOutputStream.new_1 8000)
-            byteArray <- (StreamUtil.getByteArray ((jio (StreamUtil.getInstance))) (jget inputStream) outputStream (jnewArray (16384) 0))
+            byteArray <- (StreamUtil.getByteArray ((jio (StreamUtil.getInstance))) (jget inputStream) outputStream (jnewArray (16384) 0 :: JavaArray (Int8)))
             Control.Monad.void (HttpServletResponse.setContentType response "image/jpeg;charset=utf-8")
             Control.Monad.void (HttpServletResponse.write ((jio (HttpServletResponse.getOutputStream response))) byteArray)
         pure ()
@@ -163,6 +180,6 @@ getServletInfo_super object_ = (getServletInfo_impl (javaCast object_ :: CloudIm
 
 getServletInfo_impl :: CloudImageServlet -> IO (String)
 getServletInfo_impl this = do
-        pure ("Serves Up Cloud Image")
+        jpure ("Serves Up Cloud Image")
 
 

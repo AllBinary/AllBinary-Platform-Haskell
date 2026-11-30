@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLImageUtilBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified InputStream -- java.io.InputStream
 import qualified OpenGLBitmap -- org.allbinary.graphics.OpenGLBitmap
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 
+default (Int, Int64, Double)
+
 data OpenGLImageUtilBase = OpenGLImageUtilBase
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq OpenGLImageUtilBase where
 instance JavaObjectClass OpenGLImageUtilBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLImageUtilBase"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -64,8 +69,8 @@ newRecord_ = do
     header_ <- newJavaHeader
     let this = OpenGLImageUtilBase header_
     jregisterLevel header_ this
-    jregisterMethod header_ "paint" (\() -> paint_impl this)
-    jregisterMethod header_ "paint_4" (\() -> paint_4_impl this)
+    jregisterMethod header_ "paint" (\() -> paint_j3_impl this)
+    jregisterMethod header_ "paint_4" (\() -> paint_j4_impl this)
     jregisterMethod header_ "createImage" (\() -> createImage_impl this)
     jregisterMethod header_ "createImageFromInputStream" (\() -> createImageFromInputStream_impl this)
     pure this
@@ -85,26 +90,34 @@ init_ this = do
     initFields_ this
 
 
-paint :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> IO (OpenGLBitmap.OpenGLBitmap)
-paint object_ a1 a2 a3 = jmethod object_ "paint" (\() -> (paint_impl (javaCast object_ :: OpenGLImageUtilBase))) () a1 a2 a3
+paint_j3 :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> IO (OpenGLBitmap.OpenGLBitmap)
+paint_j3 object_ a1 a2 a3 = jmethod object_ "paint" (\() -> (paint_j3_impl (javaCast object_ :: OpenGLImageUtilBase))) () a1 a2 a3
 
-paint_super :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> IO (OpenGLBitmap.OpenGLBitmap)
-paint_super object_ a1 a2 a3 = (paint_impl (javaCast object_ :: OpenGLImageUtilBase)) a1 a2 a3
+paint_j3_super :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> IO (OpenGLBitmap.OpenGLBitmap)
+paint_j3_super object_ a1 a2 a3 = (paint_j3_impl (javaCast object_ :: OpenGLImageUtilBase)) a1 a2 a3
 
-paint_impl :: OpenGLImageUtilBase -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> IO (OpenGLBitmap.OpenGLBitmap)
-paint_impl this alphaBitmap originalBitmap index = do
+paint_j3_impl :: OpenGLImageUtilBase -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> IO (OpenGLBitmap.OpenGLBitmap)
+paint_j3_impl this alphaBitmap originalBitmap index = do
         javaThrow ((JavaException "RuntimeException" ""))
 
 
-paint_4 :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> BasicColor.BasicColor -> IO (OpenGLBitmap.OpenGLBitmap)
-paint_4 object_ a1 a2 a3 a4 = jmethod object_ "paint_4" (\() -> (paint_4_impl (javaCast object_ :: OpenGLImageUtilBase))) () a1 a2 a3 a4
+paint_j4 :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> BasicColor.BasicColor -> IO (OpenGLBitmap.OpenGLBitmap)
+paint_j4 object_ a1 a2 a3 a4 = jmethod object_ "paint_4" (\() -> (paint_j4_impl (javaCast object_ :: OpenGLImageUtilBase))) () a1 a2 a3 a4
 
-paint_4_super :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> BasicColor.BasicColor -> IO (OpenGLBitmap.OpenGLBitmap)
-paint_4_super object_ a1 a2 a3 a4 = (paint_4_impl (javaCast object_ :: OpenGLImageUtilBase)) a1 a2 a3 a4
+paint_j4_super :: (JavaObjectClass this_) => this_ -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> BasicColor.BasicColor -> IO (OpenGLBitmap.OpenGLBitmap)
+paint_j4_super object_ a1 a2 a3 a4 = (paint_j4_impl (javaCast object_ :: OpenGLImageUtilBase)) a1 a2 a3 a4
 
-paint_4_impl :: OpenGLImageUtilBase -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> BasicColor.BasicColor -> IO (OpenGLBitmap.OpenGLBitmap)
-paint_4_impl this colorBitmap originalBitmap alpha basicColor = do
+paint_j4_impl :: OpenGLImageUtilBase -> OpenGLBitmap.OpenGLBitmap -> OpenGLBitmap.OpenGLBitmap -> Int -> BasicColor.BasicColor -> IO (OpenGLBitmap.OpenGLBitmap)
+paint_j4_impl this colorBitmap originalBitmap alpha basicColor = do
         javaThrow ((JavaException "RuntimeException" ""))
+
+-- The Java overloads of paint by their parameter count
+class JArity_OpenGLImageUtilBase_paint f_ where
+    paint :: f_
+instance (JavaObjectClass this_, a1 ~ (OpenGLBitmap.OpenGLBitmap), a2 ~ (OpenGLBitmap.OpenGLBitmap), a3 ~ (Int), r_ ~ (OpenGLBitmap.OpenGLBitmap)) => JArity_OpenGLImageUtilBase_paint (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    paint = paint_j3
+instance (JavaObjectClass this_, a1 ~ (OpenGLBitmap.OpenGLBitmap), a2 ~ (OpenGLBitmap.OpenGLBitmap), a3 ~ (Int), a4 ~ (BasicColor.BasicColor), r_ ~ (OpenGLBitmap.OpenGLBitmap)) => JArity_OpenGLImageUtilBase_paint (this_ -> a1 -> a2 -> a3 -> a4 -> IO r_) where
+    paint = paint_j4
 
 
 -- throws IOException

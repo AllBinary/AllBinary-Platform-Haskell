@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageUnifierProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageUnifierCell -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ImageUnifierProperties = ImageUnifierProperties
     { header_ :: JavaHeader
@@ -52,6 +56,16 @@ instance Eq ImageUnifierProperties where
 instance JavaObjectClass ImageUnifierProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageUnifierProperties"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rows" ImageUnifierProperties a where
+    jfieldOf object = object.rows
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "columns" ImageUnifierProperties a where
+    jfieldOf object = object.columns
+
+instance (a ~ (ImageUnifierCell.ImageUnifierCell)) => JavaFieldOf.JFieldOf "imageUnifierCell" ImageUnifierProperties a where
+    jfieldOf object = object.imageUnifierCell
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,9 +93,6 @@ newRecord_ = do
 
 initFields_ :: ImageUnifierProperties -> IO ()
 initFields_ this = do
-    jset this.rows (javaNull)
-    jset this.columns (javaNull)
-    jset this.imageUnifierCell (javaNull)
     pure ()
 
 new_ :: IO ImageUnifierProperties
@@ -105,7 +116,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: ImageUnifierPropert
 
 getWidth_impl :: ImageUnifierProperties -> IO (Int)
 getWidth_impl this = do
-        pure (((jio (ImageUnifierProperties.getColumns this)) * (jio (ImageUnifierCell.getWidth ((jio (ImageUnifierProperties.getImageUnifierCell this)))))))
+        jpure (((jio (ImageUnifierProperties.getColumns this)) * (jio (ImageUnifierCell.getWidth ((jio (ImageUnifierProperties.getImageUnifierCell this)))))))
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -116,7 +127,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: ImageUnifierPrope
 
 getHeight_impl :: ImageUnifierProperties -> IO (Int)
 getHeight_impl this = do
-        pure (((jio (ImageUnifierProperties.getRows this)) * (jio (ImageUnifierCell.getHeight ((jio (ImageUnifierProperties.getImageUnifierCell this)))))))
+        jpure (((jio (ImageUnifierProperties.getRows this)) * (jio (ImageUnifierCell.getHeight ((jio (ImageUnifierProperties.getImageUnifierCell this)))))))
 
 
 getRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -127,7 +138,7 @@ getRows_super object_ = (getRows_impl (javaCast object_ :: ImageUnifierPropertie
 
 getRows_impl :: ImageUnifierProperties -> IO (Int)
 getRows_impl this = do
-        pure ((jget (this).rows))
+        jpure ((jget (this).rows))
 
 
 setRows :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -150,7 +161,7 @@ getColumns_super object_ = (getColumns_impl (javaCast object_ :: ImageUnifierPro
 
 getColumns_impl :: ImageUnifierProperties -> IO (Int)
 getColumns_impl this = do
-        pure ((jget (this).columns))
+        jpure ((jget (this).columns))
 
 
 setColumns :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -173,7 +184,7 @@ getImageUnifierCell_super object_ = (getImageUnifierCell_impl (javaCast object_ 
 
 getImageUnifierCell_impl :: ImageUnifierProperties -> IO (ImageUnifierCell.ImageUnifierCell)
 getImageUnifierCell_impl this = do
-        pure ((jget (this).imageUnifierCell))
+        jpure ((jget (this).imageUnifierCell))
 
 
 setImageUnifierCell :: (JavaObjectClass this_) => this_ -> ImageUnifierCell.ImageUnifierCell -> IO (())

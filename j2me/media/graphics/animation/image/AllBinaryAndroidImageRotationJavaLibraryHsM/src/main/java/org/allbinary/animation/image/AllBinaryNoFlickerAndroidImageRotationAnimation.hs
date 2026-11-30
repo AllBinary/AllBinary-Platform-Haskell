@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module AllBinaryNoFlickerAndroidImageRotationAnimation (module AllBinaryNoFlickerAndroidImageRotationAnimation, module ImageBaseRotationAnimation) where
 
-import ImageBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, changeBasicColor, changeBasicColor_super, changeBasicColor_impl, setAlpha, setAlpha_super, setAlpha_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, updateImage, updateImage_super, updateImage_impl, setFrame, setFrame_super, setFrame_impl, swap, swap_super, swap_impl, paintXY, paintXY_super, paintXY_impl, imageModifierUtil, androidImageUtil, matrix, halfWidth, halfHeight, increment, originalImage, twoImages, imageToShow, bufferedImageIndex)
+import ImageBaseRotationAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, changeBasicColor, changeBasicColor_super, changeBasicColor_impl, setAlpha, setAlpha_super, setAlpha_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, updateImage, updateImage_super, updateImage_impl, setFrame, setFrame_super, setFrame_impl, swap, swap_super, swap_impl, paintXY, paintXY_super, paintXY_impl, imageModifierUtil, androidImageUtil, matrix, halfWidth, halfHeight, increment, originalImage, twoImages, imageToShow, bufferedImageIndex)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified ImageCopyUtil -- org.allbinary.media.image.ImageCopyUtil
 import qualified ImageModifierUtil -- org.allbinary.media.image.ImageModifierUtil
 import qualified ImageBaseRotationAnimation
 
+default (Int, Int64, Double)
+
 data AllBinaryNoFlickerAndroidImageRotationAnimation = AllBinaryNoFlickerAndroidImageRotationAnimation
     { header_ :: JavaHeader
     , base :: ImageBaseRotationAnimation.ImageBaseRotationAnimation
@@ -75,6 +79,40 @@ instance Eq AllBinaryNoFlickerAndroidImageRotationAnimation where
 instance JavaObjectClass AllBinaryNoFlickerAndroidImageRotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AllBinaryNoFlickerAndroidImageRotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageBaseRotationAnimation.ImageBaseRotationAnimation) a => JavaFieldOf.JFieldOf n AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ImageModifierUtil.ImageModifierUtil)) => JavaFieldOf.JFieldOf "imageModifierUtil" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.imageModifierUtil
+
+instance (a ~ (AndroidImageUtil.AndroidImageUtil)) => JavaFieldOf.JFieldOf "androidImageUtil" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.androidImageUtil
+
+instance (a ~ (Matrix.Matrix)) => JavaFieldOf.JFieldOf "matrix" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.matrix
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfWidth" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.halfWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "halfHeight" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.halfHeight
+
+instance (a ~ (Int16)) => JavaFieldOf.JFieldOf "increment" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.increment
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "originalImage" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.originalImage
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "twoImages" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.twoImages
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "imageToShow" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.imageToShow
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bufferedImageIndex" AllBinaryNoFlickerAndroidImageRotationAnimation a where
+    jfieldOf object = object.bufferedImageIndex
 
 newRecord_ :: IO AllBinaryNoFlickerAndroidImageRotationAnimation
 newRecord_ = do
@@ -108,13 +146,7 @@ initFields_ this = do
     jset this.imageModifierUtil =<< (ImageModifierUtil.getInstanceOrCreate)
     jset this.androidImageUtil =<< (AndroidImageUtil.getInstance)
     jset this.matrix =<< (Matrix.new_)
-    jset this.halfWidth (0)
-    jset this.halfHeight (0)
-    jset this.increment (0)
-    jset this.originalImage (javaNull)
     jset this.twoImages ((jnewArray (2) javaNull))
-    jset this.imageToShow (javaNull)
-    jset this.bufferedImageIndex (0)
     pure ()
 
 new_5 :: Image.Image -> Image.Image -> AngleInfo.AngleInfo -> Int16 -> AnimationBehavior.AnimationBehavior -> IO AllBinaryNoFlickerAndroidImageRotationAnimation
@@ -131,7 +163,7 @@ init_5 this originalImage image angleInfo totalAngle animationBehavior = do
         jset (this).originalImage (originalImage)
         jset (this).halfWidth ((((jio (Image.getWidth image)) `Data.Bits.shiftR` 1)))
         jset (this).halfHeight ((((jio (Image.getHeight image)) `Data.Bits.shiftR` 1)))
-        jset (this).increment (((jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).base.base.angleInfo)))))))))
+        jset (this).increment (((jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))))))))))
         jset (this).imageToShow (image)
         jsetIndex ((jget (this).twoImages)) (0) (image)
         assignedValue <- (ImageCopyUtil.createImage ((jio (ImageCopyUtil.getInstance))) image)
@@ -147,7 +179,7 @@ setBasicColorP_super object_ a1 = (setBasicColorP_impl (javaCast object_ :: AllB
 
 setBasicColorP_impl :: AllBinaryNoFlickerAndroidImageRotationAnimation -> BasicColor.BasicColor -> IO (())
 setBasicColorP_impl this basicColor = do
-        changed <- newIORef (False :: Bool)
+        changed <- newIORef =<< jpure (False :: Bool)
         when (((jio (ImageBaseRotationAnimation.getBasicColorP this)) == javaNull) || ((jio (BasicColor.intValue ((jio (ImageBaseRotationAnimation.getBasicColorP this))))) /= (jio (BasicColor.intValue basicColor)))) $ do
             Control.Monad.void (ImageModifierUtil.setColor ((jget (this).imageModifierUtil)) (jget (this).originalImage) (jget (this).imageToShow) 0 basicColor)
             jset changed (True)
@@ -178,11 +210,11 @@ setAlpha_super object_ a1 = (setAlpha_impl (javaCast object_ :: AllBinaryNoFlick
 
 setAlpha_impl :: AllBinaryNoFlickerAndroidImageRotationAnimation -> Int -> IO (())
 setAlpha_impl this alpha = do
-        changed <- newIORef (False :: Bool)
-        when ((jget (this).base.base.base.base.alphaP) /= alpha) $ do
+        changed <- newIORef =<< jpure (False :: Bool)
+        when ((jget (JavaFieldOf.jfieldOf @"alphaP" (this))) /= alpha) $ do
             jset changed (True)
         Control.Monad.void (ImageBaseRotationAnimation.setAlpha_super this.base alpha)
-        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jget (this).originalImage) (jget (this).imageToShow) 0 (jget (this).base.base.base.base.alphaP))
+        Control.Monad.void (ImageModifierUtil.setAlpha ((jget (this).imageModifierUtil)) (jget (this).originalImage) (jget (this).imageToShow) 0 (jget (JavaFieldOf.jfieldOf @"alphaP" (this))))
         when (jget changed) $ do
             Control.Monad.void (Matrix.setRotate ((jget (this).matrix)) (0.0) (Prelude.fromIntegral (jget (this).halfWidth)) (Prelude.fromIntegral (jget (this).halfHeight)))
             Control.Monad.void (AllBinaryNoFlickerAndroidImageRotationAnimation.updateImage this)
@@ -238,10 +270,10 @@ setFrame_super object_ a1 = (setFrame_impl (javaCast object_ :: AllBinaryNoFlick
 
 setFrame_impl :: AllBinaryNoFlickerAndroidImageRotationAnimation -> Int -> IO (())
 setFrame_impl this index = do
-        currentFrame <- (CircularIndexUtil.getIndex ((jget (this).base.base.circularIndexUtil)))
-        Control.Monad.void (CircularIndexUtil.setIndex ((jget (this).base.base.circularIndexUtil)) index)
-        newFrame <- (CircularIndexUtil.getIndex ((jget (this).base.base.circularIndexUtil)))
-        Control.Monad.void (AngleInfo.adjustAngle ((jget (this).base.base.angleInfo)) newFrame)
+        currentFrame <- (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
+        Control.Monad.void (CircularIndexUtil.setIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))) index)
+        newFrame <- (CircularIndexUtil.getIndex ((jget (JavaFieldOf.jfieldOf @"circularIndexUtil" (this)))))
+        Control.Monad.void (AngleInfo.adjustAngle ((jget (JavaFieldOf.jfieldOf @"angleInfo" (this)))) newFrame)
         Control.Monad.void (Matrix.setRotate ((jget (this).matrix)) ((Prelude.fromIntegral ((newFrame - currentFrame))) * (Prelude.fromIntegral (jget (this).increment))) (Prelude.fromIntegral (jget (this).halfWidth)) (Prelude.fromIntegral (jget (this).halfHeight)))
         Control.Monad.void (AllBinaryNoFlickerAndroidImageRotationAnimation.updateImage this)
         pure ()
@@ -271,7 +303,7 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: AllBinaryNoF
 
 paintXY_impl :: AllBinaryNoFlickerAndroidImageRotationAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
-        Control.Monad.void (Graphics.drawImage graphics (jget (this).imageToShow) x y (jget (this).base.anchor))
+        Control.Monad.void (Graphics.drawImage graphics (jget (this).imageToShow) x y (jget (JavaFieldOf.jfieldOf @"anchor" (this))))
         pure ()
 
 

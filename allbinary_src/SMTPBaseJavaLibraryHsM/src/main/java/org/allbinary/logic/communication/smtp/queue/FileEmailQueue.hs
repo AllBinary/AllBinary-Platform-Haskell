@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileEmailQueue where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified DomDocumentQueueInterface -- org.allbinary.data.tree.dom.document.DomDocumentQueueInterface
+
+default (Int, Int64, Double)
 
 data FileEmailQueue = FileEmailQueue
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq FileEmailQueue where
 instance JavaObjectClass FileEmailQueue where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.queue.FileEmailQueue"
+
+instance (a ~ (DomDocumentQueueInterface.DomDocumentQueueInterface)) => JavaFieldOf.JFieldOf "domDocumentQueueInterface" FileEmailQueue a where
+    jfieldOf object = object.domDocumentQueueInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -67,7 +75,6 @@ newRecord_ = do
 
 initFields_ :: FileEmailQueue -> IO ()
 initFields_ this = do
-    jset this.domDocumentQueueInterface (javaNull)
     pure ()
 
 new_ :: IO FileEmailQueue

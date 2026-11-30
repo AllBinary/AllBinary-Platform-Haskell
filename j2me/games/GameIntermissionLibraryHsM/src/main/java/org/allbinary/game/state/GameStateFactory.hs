@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameStateFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified GameState -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data GameStateFactory = GameStateFactory
     { header_ :: JavaHeader
@@ -56,6 +60,22 @@ instance Eq GameStateFactory where
 instance JavaObjectClass GameStateFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.state.GameStateFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "index" GameStateFactory a where
+    jfieldOf object = object.index
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "nO_GAME_STATE" GameStateFactory a where
+    jfieldOf object = object.nO_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "pLAYING_GAME_STATE" GameStateFactory a where
+    jfieldOf object = object.pLAYING_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "sHOW_END_RESULT_GAME_STATE" GameStateFactory a where
+    jfieldOf object = object.sHOW_END_RESULT_GAME_STATE
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "sHOW_HIGH_SCORE_GAME_STATE" GameStateFactory a where
+    jfieldOf object = object.sHOW_HIGH_SCORE_GAME_STATE
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -94,7 +114,7 @@ getInstance = do
         when ((jget GameStateFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameStateFactory.instance_ (assignedValue)
-        pure ((javaCast (jget GameStateFactory.instance_) :: GameStateFactory))
+        jpure ((javaCast (jget GameStateFactory.instance_) :: GameStateFactory))
 
 new_ :: IO GameStateFactory
 new_ = do

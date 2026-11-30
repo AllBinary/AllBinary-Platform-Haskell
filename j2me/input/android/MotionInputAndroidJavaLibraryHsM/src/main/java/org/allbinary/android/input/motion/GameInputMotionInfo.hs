@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInputMotionInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameInputMotionInfo = GameInputMotionInfo
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq GameInputMotionInfo where
 instance JavaObjectClass GameInputMotionInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.GameInputMotionInfo"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_API" GameInputMotionInfo a where
+    jfieldOf object = object.mAX_API
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_POINTERS" GameInputMotionInfo a where
+    jfieldOf object = object.mAX_POINTERS
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -68,8 +79,6 @@ newRecord_ = do
 
 initFields_ :: GameInputMotionInfo -> IO ()
 initFields_ this = do
-    jset this.mAX_API (0)
-    jset this.mAX_POINTERS (0)
     pure ()
 
 new_2 :: Int -> Int -> IO GameInputMotionInfo

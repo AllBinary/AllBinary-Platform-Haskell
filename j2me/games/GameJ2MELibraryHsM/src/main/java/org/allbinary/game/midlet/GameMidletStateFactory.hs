@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.midlet
 module GameMidletStateFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -26,6 +28,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 
+default (Int, Int64, Double)
+
 data GameMidletStateFactory = GameMidletStateFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -44,6 +48,13 @@ instance Eq GameMidletStateFactory where
 instance JavaObjectClass GameMidletStateFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.GameMidletStateFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameMidletStateFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameState.GameState)) => JavaFieldOf.JFieldOf "currentGameState" GameMidletStateFactory a where
+    jfieldOf object = object.currentGameState
 
 iNSTANCE :: GameMidletStateFactory
 {-# NOINLINE iNSTANCE #-}
@@ -87,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (GameMidletStateFactory)
 getInstance = do
-        pure (GameMidletStateFactory.iNSTANCE)
+        jpure (GameMidletStateFactory.iNSTANCE)
 
 
 getCurrentGameState :: (JavaObjectClass this_) => this_ -> IO (GameState.GameState)
@@ -98,7 +109,7 @@ getCurrentGameState_super object_ = (getCurrentGameState_impl (javaCast object_ 
 
 getCurrentGameState_impl :: GameMidletStateFactory -> IO (GameState.GameState)
 getCurrentGameState_impl this = do
-        pure ((jget (this).currentGameState))
+        jpure ((jget (this).currentGameState))
 
 
 setCurrentGameState :: (JavaObjectClass this_) => this_ -> GameState.GameState -> IO (())

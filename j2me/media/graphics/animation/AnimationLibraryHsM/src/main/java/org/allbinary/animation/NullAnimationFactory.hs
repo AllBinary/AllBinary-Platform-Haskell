@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NullAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified AnimationInterfaceFactoryInterface
 import qualified ProceduralAnimationInterfaceFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements AnimationInterfaceFactoryInterface
 -- implements ProceduralAnimationInterfaceFactoryInterface
@@ -57,6 +61,13 @@ instance Eq NullAnimationFactory where
 instance JavaObjectClass NullAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.NullAnimationFactory"
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "nULL_ANIMATION" NullAnimationFactory a where
+    jfieldOf object = object.nULL_ANIMATION
+
+instance (a ~ (JavaArray (Animation.Animation))) => JavaFieldOf.JFieldOf "eMPTY_ARRAY" NullAnimationFactory a where
+    jfieldOf object = object.eMPTY_ARRAY
 
 nULL_NOT_FOR_USE_ANIMATION_FACTORY :: IORef (NullAnimationFactory)
 {-# NOINLINE nULL_NOT_FOR_USE_ANIMATION_FACTORY #-}
@@ -107,7 +118,7 @@ init_ this = do
 
 getFactoryInstance :: IO (NullAnimationFactory)
 getFactoryInstance = do
-        pure ((jget NullAnimationFactory.nULL_ANIMATION_FACTORY))
+        jpure ((jget NullAnimationFactory.nULL_ANIMATION_FACTORY))
 
 
 getInstance :: (JavaObjectClass this_) => this_ -> Int -> IO (Animation.Animation)
@@ -118,7 +129,7 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: NullAnimat
 
 getInstance_impl :: NullAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
-        pure ((jget (this).nULL_ANIMATION))
+        jpure ((jget (this).nULL_ANIMATION))
 
 
 -- throws Exception
@@ -130,7 +141,7 @@ getInstanceAnimation_super object_ a1 = (getInstanceAnimation_impl (javaCast obj
 
 getInstanceAnimation_impl :: NullAnimationFactory -> Animation.Animation -> IO (Animation.Animation)
 getInstanceAnimation_impl this animationInterface = do
-        pure ((jget (this).nULL_ANIMATION))
+        jpure ((jget (this).nULL_ANIMATION))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())

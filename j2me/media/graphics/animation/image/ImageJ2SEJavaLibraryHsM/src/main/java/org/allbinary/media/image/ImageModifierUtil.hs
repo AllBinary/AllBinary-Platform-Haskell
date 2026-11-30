@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ImageModifierUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ImageModifierUtil = ImageModifierUtil
     { header_ :: JavaHeader
     , imageUtil :: IORef (ImageUtil.ImageUtil)
@@ -62,6 +66,13 @@ instance Eq ImageModifierUtil where
 instance JavaObjectClass ImageModifierUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageModifierUtil"
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" ImageModifierUtil a where
+    jfieldOf object = object.imageUtil
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "colorArray" ImageModifierUtil a where
+    jfieldOf object = object.colorArray
 
 instance_ :: ImageModifierUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +103,7 @@ newRecord_ = do
 initFields_ :: ImageModifierUtil -> IO ()
 initFields_ this = do
     jset this.imageUtil =<< (ImageUtil.getInstance)
-    jset this.colorArray ((jnewArray (1) 0))
+    jset this.colorArray ((jnewArray (1) 0 :: JavaArray (Int)))
     pure ()
 
 new_ :: IO ImageModifierUtil
@@ -108,7 +119,7 @@ init_ this = do
 
 getInstanceOrCreate :: IO (ImageModifierUtil)
 getInstanceOrCreate = do
-        pure (ImageModifierUtil.instance_)
+        jpure (ImageModifierUtil.instance_)
 
 
 setBasicColorP :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -131,17 +142,17 @@ setColor_super object_ a1 a2 a3 a4 = (setColor_impl (javaCast object_ :: ImageMo
 setColor_impl :: ImageModifierUtil -> Image.Image -> Image.Image -> Int -> BasicColor.BasicColor -> IO (())
 setColor_impl this unusedOriginalImage image imageIndex basicColor = do
         newBufferedImage <- (ImageUtil.getBufferedImage ((jget (this).imageUtil)) image)
-        let r = (jget (basicColor).red)
-        let g = (jget (basicColor).green)
-        let b = (jget (basicColor).blue)
+        r <- jpure ((jget (basicColor).red))
+        g <- jpure ((jget (basicColor).green))
+        b <- jpure ((jget (basicColor).blue))
         width <- (Image.getWidth image)
         height <- (Image.getHeight image)
-        colorModel <- newIORef (javaNull)
-        dataElements <- newIORef (javaNull)
-        ax <- newIORef (0 :: Int)
-        rx <- newIORef (0 :: Int)
-        gx <- newIORef (0 :: Int)
-        bx <- newIORef (0 :: Int)
+        colorModel <- newIORef =<< jpure (javaNull)
+        dataElements <- newIORef =<< jpure (javaNull)
+        ax <- newIORef =<< jpure (0 :: Int)
+        rx <- newIORef =<< jpure (0 :: Int)
+        gx <- newIORef =<< jpure (0 :: Int)
+        bx <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. width - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0 .. height - 1] $ \index2 -> javaIteration (pure ()) $ do
                 assignedValue <- (BufferedImage.getColorModel newBufferedImage)
@@ -157,7 +168,7 @@ setColor_impl this unusedOriginalImage image imageIndex basicColor = do
                 assignedValue <- (ColorModel.getBlue ((jget colorModel)) (jget dataElements))
                 jset bx (assignedValue)
                 when ((((jget rx) /= 0) || ((jget gx) /= 0)) || ((jget bx) /= 0)) $ do
-                    Control.Monad.void (BufferedImage.setRGB newBufferedImage index index2 ((((((jget ax) `Data.Bits.shiftL` 24)) Data.Bits..|. ((r `Data.Bits.shiftL` 16))) Data.Bits..|. ((g `Data.Bits.shiftL` 8))) Data.Bits..|. (Prelude.fromIntegral (b))))
+                    Control.Monad.void (BufferedImage.setRGB newBufferedImage index index2 ((((((jget ax) `Data.Bits.shiftL` 24)) Data.Bits..|. (((Prelude.fromIntegral r :: Int) `Data.Bits.shiftL` 16))) Data.Bits..|. (((Prelude.fromIntegral g :: Int) `Data.Bits.shiftL` 8))) Data.Bits..|. (Prelude.fromIntegral (b) :: Int)))
         pure ()
 
 
@@ -170,18 +181,18 @@ changeColor_super object_ a1 a2 a3 a4 = (changeColor_impl (javaCast object_ :: I
 changeColor_impl :: ImageModifierUtil -> Image.Image -> Image.Image -> Int -> BasicColor.BasicColor -> IO (())
 changeColor_impl this unusedOriginalImage image imageIndex basicColor = do
         newBufferedImage <- (ImageUtil.getBufferedImage ((jget (this).imageUtil)) image)
-        let mAX = 255.0
-        let r = (((Prelude.fromIntegral (jget (basicColor).red))) / mAX)
-        let g = (((Prelude.fromIntegral (jget (basicColor).green))) / mAX)
-        let b = (((Prelude.fromIntegral (jget (basicColor).blue))) / mAX)
+        mAX <- jpure (255.0)
+        r <- jpure ((((Prelude.fromIntegral (jget (basicColor).red))) / mAX))
+        g <- jpure ((((Prelude.fromIntegral (jget (basicColor).green))) / mAX))
+        b <- jpure ((((Prelude.fromIntegral (jget (basicColor).blue))) / mAX))
         width <- (Image.getWidth image)
         height <- (Image.getHeight image)
-        colorModel <- newIORef (javaNull)
-        dataElements <- newIORef (javaNull)
-        ax <- newIORef (0 :: Int)
-        rx <- newIORef (0 :: Int)
-        gx <- newIORef (0 :: Int)
-        bx <- newIORef (0 :: Int)
+        colorModel <- newIORef =<< jpure (javaNull)
+        dataElements <- newIORef =<< jpure (javaNull)
+        ax <- newIORef =<< jpure (0 :: Int)
+        rx <- newIORef =<< jpure (0 :: Int)
+        gx <- newIORef =<< jpure (0 :: Int)
+        bx <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. width - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0 .. height - 1] $ \index2 -> javaIteration (pure ()) $ do
                 assignedValue <- (BufferedImage.getColorModel newBufferedImage)
@@ -196,9 +207,9 @@ changeColor_impl this unusedOriginalImage image imageIndex basicColor = do
                 jset gx (assignedValue)
                 assignedValue <- (ColorModel.getBlue ((jget colorModel)) (jget dataElements))
                 jset bx (assignedValue)
-                jset rx ((javaCast (Prelude.truncate ((jget rx) * r)) :: INT.INT))
-                jset gx ((javaCast (Prelude.truncate ((jget gx) * g)) :: INT.INT))
-                jset bx ((javaCast (Prelude.truncate ((jget bx) * b)) :: INT.INT))
+                jset rx ((Prelude.truncate ((Prelude.fromIntegral (jget rx)) * r)))
+                jset gx ((Prelude.truncate ((Prelude.fromIntegral (jget gx)) * g)))
+                jset bx ((Prelude.truncate ((Prelude.fromIntegral (jget bx)) * b)))
                 Control.Monad.void (BufferedImage.setRGB newBufferedImage index index2 ((((((jget ax) `Data.Bits.shiftL` 24)) Data.Bits..|. (((jget rx) `Data.Bits.shiftL` 16))) Data.Bits..|. (((jget gx) `Data.Bits.shiftL` 8))) Data.Bits..|. ((jget bx))))
         pure ()
 
@@ -211,7 +222,7 @@ setAlpha_super object_ a1 a2 a3 a4 = (setAlpha_impl (javaCast object_ :: ImageMo
 
 setAlpha_impl :: ImageModifierUtil -> Image.Image -> Image.Image -> Int -> Int -> IO (())
 setAlpha_impl this unusedOriginalImage image imageIndex alphaInt = do
-        let alpha = (Prelude.fromIntegral alphaInt)
+        alpha <- jpure ((Prelude.fromIntegral alphaInt))
         newBufferedImage <- (ImageUtil.getBufferedImage ((jget (this).imageUtil)) image)
         width <- (Image.getWidth image)
         height <- (Image.getHeight image)
@@ -219,7 +230,7 @@ setAlpha_impl this unusedOriginalImage image imageIndex alphaInt = do
         forM_ [0 .. width - 1] $ \index -> javaIteration (pure ()) $ do
             forM_ [0 .. height - 1] $ \index2 -> javaIteration (pure ()) $ do
                 Control.Monad.void (WritableRaster.getPixel raster index index2 (jget (this).colorArray))
-                jsetIndex ((jget (this).colorArray)) (0) (((Prelude.fromIntegral alpha) Data.Bits..&. (jindex ((jget (this).colorArray)) (0))))
+                jsetIndex ((jget (this).colorArray)) (0) (((Prelude.fromIntegral alpha :: Int) Data.Bits..&. (jindex ((jget (this).colorArray)) (0))))
                 Control.Monad.void (WritableRaster.setPixel raster index index2 (jget (this).colorArray))
         pure ()
 
@@ -232,20 +243,21 @@ getImageArray_super object_ a1 = (getImageArray_impl (javaCast object_ :: ImageM
 
 getImageArray_impl :: ImageModifierUtil -> JavaArray (Image.Image) -> IO (JavaArray (Image.Image))
 getImageArray_impl this originalImageArray = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this "getImageArray" e)
-            pure (originalImageArray)
+            javaReturn (originalImageArray)
             ) $ do
-            let newImageArray = (jnewArray ((jlength originalImageArray)) javaNull)
-            let size = (jlength newImageArray)
-            originalImage <- newIORef (javaNull)
+            newImageArray <- jpure ((jnewArray ((jlength originalImageArray)) javaNull))
+            size <- jpure ((jlength newImageArray))
+            originalImage <- newIORef =<< jpure (javaNull)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset originalImage ((jindex originalImageArray (index)))
                 image <- (ImageCreationUtil.createImageWH ((jio (ImageCreationUtil.getInstance))) (jio (Image.getWidth ((jget originalImage)))) (jio (Image.getHeight ((jget originalImage)))))
                 Control.Monad.void (Graphics.drawImage ((jio (Image.getGraphics image))) (jget originalImage) 0 0 (jget Anchor.tOP_LEFT))
                 jsetIndex newImageArray (index) (image)
-            pure (newImageArray)
+            javaReturn (newImageArray)
 
 
 handleImage :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> Int -> Image.Image -> IO (())

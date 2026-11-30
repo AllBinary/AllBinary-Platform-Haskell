@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OpenGLESImageDraw where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
+
+default (Int, Int64, Double)
 
 data OpenGLESImageDraw = OpenGLESImageDraw
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq OpenGLESImageDraw where
 instance JavaObjectClass OpenGLESImageDraw where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImageDraw"
 
 instance_ :: OpenGLESImageDraw
 {-# NOINLINE instance_ #-}
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLESImageDraw)
 getInstance = do
-        pure (OpenGLESImageDraw.instance_)
+        jpure (OpenGLESImageDraw.instance_)
 
 
 drawRegion :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> Int -> Float -> Float -> Float -> Float -> Int -> Int -> Int -> IO (())

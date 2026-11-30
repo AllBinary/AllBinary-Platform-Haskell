@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ImageModifierUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,7 +34,10 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageCopyUtil -- same package or java.lang
+import qualified EclipseImage -- same package or java.lang
+import qualified SwtOpenGLESImageBridge -- same package or java.lang
 import qualified OpenGLESImageProperties -- same package or java.lang
+import qualified GCData -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
@@ -45,6 +50,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified ImageData -- org.eclipse.swt.graphics.ImageData
 import qualified SwtImmutableImage -- org.microemu.device.swt.SwtImmutableImage
 import qualified SwtMutableImage -- org.microemu.device.swt.SwtMutableImage
+
+default (Int, Int64, Double)
 
 data ImageModifierUtil = ImageModifierUtil
     { header_ :: JavaHeader
@@ -65,6 +72,16 @@ instance Eq ImageModifierUtil where
 instance JavaObjectClass ImageModifierUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageModifierUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageModifierUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ImageCopyUtil.ImageCopyUtil)) => JavaFieldOf.JFieldOf "imageCopyUtil" ImageModifierUtil a where
+    jfieldOf object = object.imageCopyUtil
+
+instance (a ~ (Features.Features)) => JavaFieldOf.JFieldOf "features" ImageModifierUtil a where
+    jfieldOf object = object.features
 
 instance_ :: ImageModifierUtil
 {-# NOINLINE instance_ #-}
@@ -114,7 +131,7 @@ init_ this = do
 
 getInstanceOrCreate :: IO (ImageModifierUtil)
 getInstanceOrCreate = do
-        pure (ImageModifierUtil.instance_)
+        jpure (ImageModifierUtil.instance_)
 
 
 setBasicColorP :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -136,30 +153,30 @@ setColor_super object_ a1 a2 a3 a4 = (setColor_impl (javaCast object_ :: ImageMo
 
 setColor_impl :: ImageModifierUtil -> Image.Image -> Image.Image -> Int -> BasicColor.BasicColor -> IO (())
 setColor_impl this unusedOriginalImage image imageIndex basicColor = do
-        newBufferedImage <- newIORef (javaNull)
+        newBufferedImage <- newIORef =<< jpure (javaNull)
         if (jio (Image.isMutable image)) then do
-            let swtImage = (javaCast image :: SwtMutableImage.SwtMutableImage)
-            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: Image.Image))
+            swtImage <- jpure ((javaCast image :: SwtMutableImage.SwtMutableImage))
+            jset newBufferedImage ((javaCast (jio (SwtMutableImage.getImage swtImage)) :: EclipseImage.EclipseImage))
         else do
-            let swtImage = (javaCast image :: SwtImmutableImage.SwtImmutableImage)
-            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: Image.Image))
-        let r = (jget (basicColor).red)
-        let g = (jget (basicColor).green)
-        let b = (jget (basicColor).blue)
+            swtImage <- jpure ((javaCast image :: SwtImmutableImage.SwtImmutableImage))
+            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: EclipseImage.EclipseImage))
+        r <- jpure ((jget (basicColor).red))
+        g <- jpure ((jget (basicColor).green))
+        b <- jpure ((jget (basicColor).blue))
         width <- (Image.getWidth image)
         height <- (Image.getHeight image)
-        imageData <- (Image.getImageData ((jget newBufferedImage)))
+        imageData <- (EclipseImage.getImageData ((jget newBufferedImage)))
         when ((jget (imageData).depth) == 24) $ do
-            rx <- newIORef (0 :: Int)
-            gx <- newIORef (0 :: Int)
-            bx <- newIORef (0 :: Int)
-            index3 <- newIORef (0 :: Int)
+            rx <- newIORef =<< jpure (0 :: Int)
+            gx <- newIORef =<< jpure (0 :: Int)
+            bx <- newIORef =<< jpure (0 :: Int)
+            index3 <- newIORef =<< jpure (0 :: Int)
             forM_ [0 .. width - 1] $ \index -> javaIteration (pure ()) $ do
                 forM_ [0 .. height - 1] $ \index2 -> javaIteration (pure ()) $ do
                     jset index3 ((((index2 * (jget (imageData).bytesPerLine))) + ((index * 4))))
-                    jset rx (((((jindex ((jget (imageData).data_)) ((jget index3))) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 16))
-                    jset gx (((((jindex ((jget (imageData).data_)) (((jget index3) + 1))) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 8))
-                    jset bx ((((jindex ((jget (imageData).data_)) (((jget index3) + 2))) Data.Bits..&. 0xFF)))
+                    jset rx (((((Prelude.fromIntegral (jindex ((jget (imageData).data_)) ((jget index3))) :: Int) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 16))
+                    jset gx (((((Prelude.fromIntegral (jindex ((jget (imageData).data_)) (((jget index3) + 1))) :: Int) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 8))
+                    jset bx ((((Prelude.fromIntegral (jindex ((jget (imageData).data_)) (((jget index3) + 2))) :: Int) Data.Bits..&. 0xFF)))
                     when ((((jget rx) /= 0) || ((jget gx) /= 0)) || ((jget bx) /= 0)) $ do
                         jsetIndex ((jget (imageData).data_)) ((jget index3)) ((Prelude.fromIntegral r))
                         jsetIndex ((jget (imageData).data_)) (((jget index3) + 1)) ((Prelude.fromIntegral g))
@@ -178,8 +195,8 @@ changeColor_impl this unusedOriginalImage image imageIndex basicColor = do
     javaCatchReturn $ do
         when (jio (Features.isFeature ((jget (this).features)) (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))) $ do
             when ((jio (Image.getType image)) >= OpenGLESImage.tYPE) $ do
-                let openGLESImage = ((javaCast image :: OpenGLESImage.OpenGLESImage))
-                assignedValue <- (ModifierOpenGLESImageProcessor.getInstance)
+                openGLESImage <- (SwtOpenGLESImageBridge.getOpenGLESImage image)
+                assignedValue <- (fmap javaCast (ModifierOpenGLESImageProcessor.getInstance))
                 jset (openGLESImage).imageProcessor (assignedValue)
                 assignedValue <- (BasicColor.getRedComponent basicColor)
                 jset ((jget (openGLESImage).openGLESImageProperties)).redf (assignedValue)
@@ -188,30 +205,30 @@ changeColor_impl this unusedOriginalImage image imageIndex basicColor = do
                 assignedValue <- (BasicColor.getBlueComponent basicColor)
                 jset ((jget (openGLESImage).openGLESImageProperties)).bluef (assignedValue)
                 javaReturn (())
-        newBufferedImage <- newIORef (javaNull)
+        newBufferedImage <- newIORef =<< jpure (javaNull)
         if (jio (Image.isMutable image)) then do
-            let swtImage = (javaCast image :: SwtMutableImage.SwtMutableImage)
-            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: Image.Image))
+            swtImage <- jpure ((javaCast image :: SwtMutableImage.SwtMutableImage))
+            jset newBufferedImage ((javaCast (jio (SwtMutableImage.getImage swtImage)) :: EclipseImage.EclipseImage))
         else do
-            let swtImage = (javaCast image :: SwtImmutableImage.SwtImmutableImage)
-            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: Image.Image))
-        let mAX = 255.0
-        let r = (((Prelude.fromIntegral (jget (basicColor).red))) / mAX)
-        let g = (((Prelude.fromIntegral (jget (basicColor).green))) / mAX)
-        let b = (((Prelude.fromIntegral (jget (basicColor).blue))) / mAX)
-        rx <- newIORef (0 :: Int)
-        gx <- newIORef (0 :: Int)
-        bx <- newIORef (0 :: Int)
-        imageData <- (Image.getImageData ((jget newBufferedImage)))
+            swtImage <- jpure ((javaCast image :: SwtImmutableImage.SwtImmutableImage))
+            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: EclipseImage.EclipseImage))
+        mAX <- jpure (255.0)
+        r <- jpure ((((Prelude.fromIntegral (jget (basicColor).red))) / mAX))
+        g <- jpure ((((Prelude.fromIntegral (jget (basicColor).green))) / mAX))
+        b <- jpure ((((Prelude.fromIntegral (jget (basicColor).blue))) / mAX))
+        rx <- newIORef =<< jpure (0 :: Int)
+        gx <- newIORef =<< jpure (0 :: Int)
+        bx <- newIORef =<< jpure (0 :: Int)
+        imageData <- (EclipseImage.getImageData ((jget newBufferedImage)))
         when ((jget (imageData).depth) == 24) $ do
-            let size = (jlength (jget (imageData).data_))
+            size <- jpure ((jlength (jget (imageData).data_)))
             forM_ [0, 0 + (4) .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                jset rx (((((jindex ((jget (imageData).data_)) (index)) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 16))
-                jset gx (((((jindex ((jget (imageData).data_)) ((index + 1))) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 8))
-                jset bx ((((jindex ((jget (imageData).data_)) ((index + 2))) Data.Bits..&. 0xFF)))
-                jset rx ((javaCast (Prelude.truncate ((jget rx) * r)) :: INT.INT))
-                jset gx ((javaCast (Prelude.truncate ((jget gx) * g)) :: INT.INT))
-                jset bx ((javaCast (Prelude.truncate ((jget bx) * b)) :: INT.INT))
+                jset rx (((((Prelude.fromIntegral (jindex ((jget (imageData).data_)) (index)) :: Int) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 16))
+                jset gx (((((Prelude.fromIntegral (jindex ((jget (imageData).data_)) ((index + 1))) :: Int) Data.Bits..&. 0xFF)) `Data.Bits.shiftL` 8))
+                jset bx ((((Prelude.fromIntegral (jindex ((jget (imageData).data_)) ((index + 2))) :: Int) Data.Bits..&. 0xFF)))
+                jset rx ((Prelude.truncate ((Prelude.fromIntegral (jget rx)) * r)))
+                jset gx ((Prelude.truncate ((Prelude.fromIntegral (jget gx)) * g)))
+                jset bx ((Prelude.truncate ((Prelude.fromIntegral (jget bx)) * b)))
                 jsetIndex ((jget (imageData).data_)) (index) ((Prelude.fromIntegral (jget rx)))
                 jsetIndex ((jget (imageData).data_)) ((index + 1)) ((Prelude.fromIntegral (jget gx)))
                 jsetIndex ((jget (imageData).data_)) ((index + 2)) ((Prelude.fromIntegral (jget bx)))
@@ -229,8 +246,8 @@ setAlpha_impl this unusedOriginalImage image imageIndex alphaInt = do
     javaCatchReturn $ do
         when (jio (Features.isFeature ((jget (this).features)) (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL)))) $ do
             when ((jio (Image.getType image)) >= OpenGLESImage.tYPE) $ do
-                let openGLESImage = ((javaCast image :: OpenGLESImage.OpenGLESImage))
-                assignedValue <- (ModifierOpenGLESImageProcessor.getInstance)
+                openGLESImage <- (SwtOpenGLESImageBridge.getOpenGLESImage image)
+                assignedValue <- (fmap javaCast (ModifierOpenGLESImageProcessor.getInstance))
                 jset (openGLESImage).imageProcessor (assignedValue)
                 jset ((jget (openGLESImage).openGLESImageProperties)).alphaf ((((Prelude.fromIntegral alphaInt)) / 255.0))
                 javaReturn (())
@@ -246,15 +263,15 @@ setAlphaSWT_super object_ a1 a2 = (setAlphaSWT_impl (javaCast object_ :: ImageMo
 
 setAlphaSWT_impl :: ImageModifierUtil -> Image.Image -> Int -> IO (())
 setAlphaSWT_impl this image alphaInt = do
-        let alpha = (Prelude.fromIntegral alphaInt)
-        newBufferedImage <- newIORef (javaNull)
+        alpha <- jpure ((Prelude.fromIntegral alphaInt))
+        newBufferedImage <- newIORef =<< jpure (javaNull)
         if (jio (Image.isMutable image)) then do
-            let swtImage = (javaCast image :: SwtMutableImage.SwtMutableImage)
-            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: Image.Image))
+            swtImage <- jpure ((javaCast image :: SwtMutableImage.SwtMutableImage))
+            jset newBufferedImage ((javaCast (jio (SwtMutableImage.getImage swtImage)) :: EclipseImage.EclipseImage))
         else do
-            let swtImage = (javaCast image :: SwtImmutableImage.SwtImmutableImage)
-            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: Image.Image))
-        jset ((jio (Image.getImageData ((jget newBufferedImage))))).alpha (alpha)
+            swtImage <- jpure ((javaCast image :: SwtImmutableImage.SwtImmutableImage))
+            jset newBufferedImage ((javaCast (jio (SwtImmutableImage.getImage swtImage)) :: EclipseImage.EclipseImage))
+        jset ((jio (EclipseImage.getImageData ((jget newBufferedImage))))).alpha ((Prelude.fromIntegral alpha :: Int))
         pure ()
 
 
@@ -266,19 +283,20 @@ getImageArray_super object_ a1 = (getImageArray_impl (javaCast object_ :: ImageM
 
 getImageArray_impl :: ImageModifierUtil -> JavaArray (Image.Image) -> IO (JavaArray (Image.Image))
 getImageArray_impl this originalImageArray = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this "getImageArray" e)
-            pure (originalImageArray)
+            javaReturn (originalImageArray)
             ) $ do
-            let newImageArray = (jnewArray ((jlength originalImageArray)) javaNull)
-            let size = (jlength newImageArray)
-            originalImage <- newIORef (javaNull)
+            newImageArray <- jpure ((jnewArray ((jlength originalImageArray)) javaNull))
+            size <- jpure ((jlength newImageArray))
+            originalImage <- newIORef =<< jpure (javaNull)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset originalImage ((jindex originalImageArray (index)))
                 image <- (ImageCopyUtil.createImage ((jget (this).imageCopyUtil)) (jget originalImage))
                 jsetIndex newImageArray (index) (image)
-            pure (newImageArray)
+            javaReturn (newImageArray)
 
 
 handleImage :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> Int -> Image.Image -> IO (())

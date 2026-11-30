@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoDomNode where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified TransformInfoInterface -- same package or java.lang
 import qualified TransformInfoData -- same package or java.lang
 import qualified TransformInfo -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified DomNodeHelper -- org.allbinary.data.tree.dom.DomNodeHelper
 import qualified DomSearchHelper -- org.allbinary.data.tree.dom.DomSearchHelper
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -42,6 +45,10 @@ import qualified Attr -- org.w3c.dom.Attr
 import qualified NamedNodeMap -- org.w3c.dom.NamedNodeMap
 import qualified Node -- org.w3c.dom.Node
 import qualified NodeList -- org.w3c.dom.NodeList
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformInfoDomNode = TransformInfoDomNode
     { header_ :: JavaHeader
@@ -62,6 +69,16 @@ instance Eq TransformInfoDomNode where
 instance JavaObjectClass TransformInfoDomNode where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.TransformInfoDomNode"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoDomNode a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" TransformInfoDomNode a where
+    jfieldOf object = object.transformInfoInterface
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mappedName" TransformInfoDomNode a where
+    jfieldOf object = object.mappedName
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,8 +102,6 @@ newRecord_ = do
 initFields_ :: TransformInfoDomNode -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.transformInfoInterface (javaNull)
-    jset this.mappedName (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -112,15 +127,15 @@ new_1_overload1 node = do
 init_1_overload1 :: TransformInfoDomNode -> Node.Node -> IO ()
 init_1_overload1 this node = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Constructing TransformInfo From TransformInfoDomNode: " ++ javaToString (jio (Node.getNodeName node))) this "TransformInfoDomNode(Node node)")
         transformInfoData <- (TransformInfoData.getInstance)
         attributes <- (Node.getAttributes node)
-        let attrNode = (javaCast (jio (NamedNodeMap.getNamedItem attributes (jget (transformInfoData).nAME))) :: Attr.Attr)
+        attrNode <- jpure ((javaCast (jio (NamedNodeMap.getNamedItem attributes (jget (transformInfoData).nAME))) :: Attr.Attr))
         name <- (Attr.getValue attrNode)
         nodeList <- (Node.getChildNodes node)
         if ((jio (NodeList.getLength nodeList)) > 1) then do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Constructing Complete TransformInfo Node For: ")
                 Control.Monad.void (StringMaker.append stringBuffer name)
@@ -129,16 +144,16 @@ init_1_overload1 this node = do
                 Control.Monad.void (StringMaker.append stringBuffer " children")
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "TransformInfoObjectConfigComponent(Node node)")
             objectFileNameNode <- (DomSearchHelper.getNode (jget (transformInfoData).oBJECTFILENAME) nodeList)
-            objectFileName <- (DomNodeHelper.getTextNodeValue objectFileNameNode)
+            objectFileName <- (DomNodeHelper.getTextNodeValue_j1 objectFileNameNode)
             objectConfigFileNameNode <- (DomSearchHelper.getNode (jget (transformInfoData).oBJECTCONFIGFILENAME) nodeList)
-            objectConfigFileName <- (DomNodeHelper.getTextNodeValue objectConfigFileNameNode)
+            objectConfigFileName <- (DomNodeHelper.getTextNodeValue_j1 objectConfigFileNameNode)
             templateFileNameNode <- (DomSearchHelper.getNode (jget (transformInfoData).tEMPLATEFILENAME) nodeList)
-            templateFileName <- (DomNodeHelper.getTextNodeValue templateFileNameNode)
+            templateFileName <- (DomNodeHelper.getTextNodeValue_j1 templateFileNameNode)
             dataFileNameNode <- (DomSearchHelper.getNode (jget (transformInfoData).dATAFILENAME) nodeList)
-            dataFileName <- (DomNodeHelper.getTextNodeValue dataFileNameNode)
+            dataFileName <- (DomNodeHelper.getTextNodeValue_j1 dataFileNameNode)
             jset (this).transformInfoInterface ((javaCast (jio (TransformInfo.new_5 name objectFileName objectConfigFileName templateFileName dataFileName)) :: TransformInfoInterface.TransformInfoInterface))
         else do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer "Constructing Partial TransformInfo Node For: ")
                 Control.Monad.void (StringMaker.append stringBuffer name)
@@ -147,7 +162,7 @@ init_1_overload1 this node = do
                 Control.Monad.void (StringMaker.append stringBuffer " children")
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "TransformInfoObjectConfigComponent(Node node)")
             jset (this).transformInfoInterface ((javaCast (jio (TransformInfo.new_1 name)) :: TransformInfoInterface.TransformInfoInterface))
-        let templateAttrNode = (javaCast (jio (NamedNodeMap.getNamedItem attributes (jget (transformInfoData).mAPPED))) :: Attr.Attr)
+        templateAttrNode <- jpure ((javaCast (jio (NamedNodeMap.getNamedItem attributes (jget (transformInfoData).mAPPED))) :: Attr.Attr))
         if (templateAttrNode /= javaNull) then do
             assignedValue <- (Attr.getValue templateAttrNode)
             jset (this).mappedName (assignedValue)
@@ -220,7 +235,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: TransformInfoDomNode -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure ((jget (this).transformInfoInterface))
+        jpure ((jget (this).transformInfoInterface))
 
 
 getMappedName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -231,7 +246,7 @@ getMappedName_super object_ = (getMappedName_impl (javaCast object_ :: Transform
 
 getMappedName_impl :: TransformInfoDomNode -> IO (String)
 getMappedName_impl this = do
-        pure ((jget (this).mappedName))
+        jpure ((jget (this).mappedName))
 
 
 getReplaceKey :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -247,8 +262,8 @@ getReplaceKey_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer "body")
         Control.Monad.void (StringMaker.append stringBuffer "\"/>")
         key <- (StringMaker.toString stringBuffer)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Component Key: " ++ key) this "getReplaceKey()")
-        pure (key)
+        jpure (key)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RTSGameStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data RTSGameStrings = RTSGameStrings
     { header_ :: JavaHeader
@@ -64,6 +68,55 @@ instance Eq RTSGameStrings where
 instance JavaObjectClass RTSGameStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSGameStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dRAG_TO_SPOT" RTSGameStrings a where
+    jfieldOf object = object.dRAG_TO_SPOT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_YOURS" RTSGameStrings a where
+    jfieldOf object = object.nOT_YOURS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEW_UNIT" RTSGameStrings a where
+    jfieldOf object = object.nEW_UNIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEW_WAYPOINT" RTSGameStrings a where
+    jfieldOf object = object.nEW_WAYPOINT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bUILDING" RTSGameStrings a where
+    jfieldOf object = object.bUILDING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPGRADE" RTSGameStrings a where
+    jfieldOf object = object.uPGRADE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOWNGRADE" RTSGameStrings a where
+    jfieldOf object = object.dOWNGRADE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_MONEY" RTSGameStrings a where
+    jfieldOf object = object.nO_MONEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sPOT_TAKEN" RTSGameStrings a where
+    jfieldOf object = object.sPOT_TAKEN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bUILDING_COLLISION" RTSGameStrings a where
+    jfieldOf object = object.bUILDING_COLLISION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTRUCTURE_TO_CLOSE" RTSGameStrings a where
+    jfieldOf object = object.sTRUCTURE_TO_CLOSE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mAP_EDGE" RTSGameStrings a where
+    jfieldOf object = object.mAP_EDGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rOAD_COLLISION" RTSGameStrings a where
+    jfieldOf object = object.rOAD_COLLISION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sELECT_BUILD_SPOT" RTSGameStrings a where
+    jfieldOf object = object.sELECT_BUILD_SPOT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bUILD_ON_PATH" RTSGameStrings a where
+    jfieldOf object = object.bUILD_ON_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dRAGGABLE" RTSGameStrings a where
+    jfieldOf object = object.dRAGGABLE
 
 instance_ :: RTSGameStrings
 {-# NOINLINE instance_ #-}
@@ -131,6 +184,6 @@ init_ this = do
 
 getInstance :: IO (RTSGameStrings)
 getInstance = do
-        pure (RTSGameStrings.instance_)
+        jpure (RTSGameStrings.instance_)
 
 

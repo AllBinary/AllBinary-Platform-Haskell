@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.audio
 module AndroidMediaPlayerWrapper (module AndroidMediaPlayerWrapper, module BasicPlayer) where
 
-import BasicPlayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createPlayerWrapper, createPlayerWrapper_super, createPlayerWrapper_impl, setLoopCount, setLoopCount_super, setLoopCount_impl, addPlayerListener, addPlayerListener_super, addPlayerListener_impl, removePlayerListener, removePlayerListener_super, removePlayerListener_impl, getState, getState_super, getState_impl, close, close_super, close_impl, start, start_super, start_impl, stop, stop_super, stop_impl, update, update_super, update_impl, setVolume, setVolume_super, setVolume_impl, getDuration, getDuration_super, getDuration_impl, setMediaPlayer, setMediaPlayer_super, setMediaPlayer_impl, getMediaPlayer, getMediaPlayer_super, getMediaPlayer_impl, nULL_ANDROID_MEDIA_PLAYER_WRAPPER, logUtil, mediaPlayer)
+import BasicPlayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createPlayerWrapper, createPlayerWrapper_super, createPlayerWrapper_impl, setLoopCount, setLoopCount_super, setLoopCount_impl, addPlayerListener, addPlayerListener_super, addPlayerListener_impl, removePlayerListener, removePlayerListener_super, removePlayerListener_impl, getState, getState_super, getState_impl, close, close_super, close_impl, start, start_super, start_impl, stop, stop_super, stop_impl, update, update_super, update_impl, setVolume, setVolume_super, setVolume_impl, getDuration, getDuration_super, getDuration_impl, setMediaPlayer, setMediaPlayer_super, setMediaPlayer_impl, getMediaPlayer, getMediaPlayer_super, getMediaPlayer_impl, nULL_ANDROID_MEDIA_PLAYER_WRAPPER, logUtil, mediaPlayer)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicPlayer
 
+default (Int, Int64, Double)
+
 data AndroidMediaPlayerWrapper = AndroidMediaPlayerWrapper
     { header_ :: JavaHeader
     , base :: BasicPlayer.BasicPlayer
@@ -65,6 +69,16 @@ instance Eq AndroidMediaPlayerWrapper where
 instance JavaObjectClass AndroidMediaPlayerWrapper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.AndroidMediaPlayerWrapper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicPlayer.BasicPlayer) a => JavaFieldOf.JFieldOf n AndroidMediaPlayerWrapper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AndroidMediaPlayerWrapper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (MediaPlayer.MediaPlayer)) => JavaFieldOf.JFieldOf "mediaPlayer" AndroidMediaPlayerWrapper a where
+    jfieldOf object = object.mediaPlayer
 
 nULL_ANDROID_MEDIA_PLAYER_WRAPPER :: AndroidMediaPlayerWrapper
 {-# NOINLINE nULL_ANDROID_MEDIA_PLAYER_WRAPPER #-}
@@ -101,10 +115,11 @@ initFields_ this = do
 
 createPlayerWrapper :: IO (AndroidMediaPlayerWrapper)
 createPlayerWrapper = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow ((JavaException "RuntimeException" ""))
             ) $ do
-            (new_1 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            javaReturn =<< (new_1 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 new_1 :: String -> IO AndroidMediaPlayerWrapper
 new_1 resource = do
@@ -116,8 +131,8 @@ init_1 :: AndroidMediaPlayerWrapper -> String -> IO ()
 init_1 this resource = do
         BasicPlayer.init_ this.base
         initFields_ this
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget ((jget (this).base.commonStrings)).eXCEPTION_LABEL) ++ resource) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION_LABEL) ++ resource) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR) e)
             javaThrow (e)
             ) $ do
             if (resource == (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)) then do
@@ -183,9 +198,9 @@ getState_impl :: AndroidMediaPlayerWrapper -> IO (Int)
 getState_impl this = do
     javaCatchReturn $ do
         if (jio (MediaPlayer.isPlaying ((jget (this).mediaPlayer)))) then do
-            javaReturn (Player.sTARTED)
+            javaReturn (Player.sTARTED :: Int)
         else do
-            javaReturn (Player.pREFETCHED)
+            javaReturn (Player.pREFETCHED :: Int)
 
 
 close :: (JavaObjectClass this_) => this_ -> IO (())
@@ -196,8 +211,8 @@ close_super object_ = (close_impl (javaCast object_ :: AndroidMediaPlayerWrapper
 
 close_impl :: AndroidMediaPlayerWrapper -> IO (())
 close_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).cLOSE) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cLOSE) e)
             ) $ do
             Control.Monad.void (MediaPlayer.release ((jget (this).mediaPlayer)))
             jset (this).mediaPlayer (NullAndroidCanvas.nULL_MEDIA_PLAYER)
@@ -213,8 +228,8 @@ start_super object_ = (start_impl (javaCast object_ :: AndroidMediaPlayerWrapper
 
 start_impl :: AndroidMediaPlayerWrapper -> IO (())
 start_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).sTART_METHOD_NAME) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_METHOD_NAME) e)
             ) $ do
             when (jio (MediaPlayer.isPlaying ((jget (this).mediaPlayer)))) $ do
                 Control.Monad.void (MediaPlayer.pause ((jget (this).mediaPlayer)))
@@ -233,8 +248,8 @@ stop_super object_ = (stop_impl (javaCast object_ :: AndroidMediaPlayerWrapper))
 
 stop_impl :: AndroidMediaPlayerWrapper -> IO (())
 stop_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "stop" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "stop" e)
             ) $ do
             Control.Monad.void (MediaPlayer.stop ((jget (this).mediaPlayer)))
             Control.Monad.void (MediaPlayer.prepare ((jget (this).mediaPlayer)))
@@ -250,10 +265,10 @@ update_super object_ a1 = (update_impl (javaCast object_ :: AndroidMediaPlayerWr
 
 update_impl :: AndroidMediaPlayerWrapper -> String -> IO (())
 update_impl this event = do
-        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("LineEvent: " ++ event) this (jget ((jget (this).base.commonStrings)).uPDATE))
-        size <- (BasicArrayList.size ((jget (this).base.listenersList)))
+        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("LineEvent: " ++ event) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).uPDATE))
+        size <- (BasicArrayList.size ((jget (JavaFieldOf.jfieldOf @"listenersList" (this)))))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let listener = (javaCast (jindex ((jget ((jget (this).base.listenersList)).objectArray)) (index)) :: PlayerListener.PlayerListener)
+            listener <- jpure ((javaCast (jindex ((jget ((jget (JavaFieldOf.jfieldOf @"listenersList" (this)))).objectArray)) (index)) :: PlayerListener.PlayerListener))
             Control.Monad.void (PlayerListener.playerUpdate listener (javaCast this) event (jget ((jio (NullUtil.getInstance))).nULL_OBJECT))
         pure ()
 
@@ -278,7 +293,7 @@ getDuration_super object_ = (getDuration_impl (javaCast object_ :: AndroidMediaP
 
 getDuration_impl :: AndroidMediaPlayerWrapper -> IO (Int64)
 getDuration_impl this = do
-        pure ((Prelude.fromInteger (jnumericInteger (jio (MediaPlayer.getDuration ((jget (this).mediaPlayer)))))))
+        jpure ((Prelude.fromInteger (jnumericInteger (jio (MediaPlayer.getDuration ((jget (this).mediaPlayer)))))))
 
 
 setMediaPlayer :: (JavaObjectClass this_) => this_ -> MediaPlayer.MediaPlayer -> IO (())
@@ -301,6 +316,6 @@ getMediaPlayer_super object_ = (getMediaPlayer_impl (javaCast object_ :: Android
 
 getMediaPlayer_impl :: AndroidMediaPlayerWrapper -> IO (MediaPlayer.MediaPlayer)
 getMediaPlayer_impl this = do
-        pure ((jget (this).mediaPlayer))
+        jpure ((jget (this).mediaPlayer))
 
 

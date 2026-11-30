@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module OnDemandResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified BaseResourceAnimationInterfaceFactoryInterfaceFactory -- org.al
 import qualified ImageCache -- org.allbinary.image.ImageCache
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 data OnDemandResources = OnDemandResources
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -52,6 +56,10 @@ instance Eq OnDemandResources where
 instance JavaObjectClass OnDemandResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.resources.OnDemandResources"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OnDemandResources a where
+    jfieldOf object = object.logUtil
 
 nULL_ON_DEMAND_RESOURCES :: OnDemandResources
 {-# NOINLINE nULL_ON_DEMAND_RESOURCES #-}
@@ -125,6 +133,6 @@ initAt_super object_ a1 a2 a3 a4 a5 = (initAt_impl (javaCast object_ :: OnDemand
 
 initAt_impl :: OnDemandResources -> ImageCache.ImageCache -> BaseResourceAnimationInterfaceFactoryInterfaceFactory.BaseResourceAnimationInterfaceFactoryInterfaceFactory -> Int -> String -> Int -> IO (Int)
 initAt_impl this imageCache resourceAnimationInterfaceFactoryInterfaceFactory portion loadingString index = do
-        pure (0)
+        jpure (0)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GameAdStateFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GameAdStateBase -- same package or java.lang
 import qualified SoftwareInformation -- org.allbinary.logic.system.SoftwareInformation
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data GameAdStateFactoryInterface = GameAdStateFactoryInterface
@@ -51,6 +55,7 @@ instance Eq GameAdStateFactoryInterface where
 instance JavaObjectClass GameAdStateFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.GameAdStateFactoryInterface"
 
 fromHeader_ :: JavaHeader -> GameAdStateFactoryInterface
 fromHeader_ header = GameAdStateFactoryInterface header

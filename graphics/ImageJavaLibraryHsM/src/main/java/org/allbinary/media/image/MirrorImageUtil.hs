@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MirrorImageUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 data MirrorImageUtil = MirrorImageUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -57,6 +61,13 @@ instance Eq MirrorImageUtil where
 instance JavaObjectClass MirrorImageUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.MirrorImageUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MirrorImageUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (ImageUtil.ImageUtil)) => JavaFieldOf.JFieldOf "imageUtil" MirrorImageUtil a where
+    jfieldOf object = object.imageUtil
 
 instance_ :: MirrorImageUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (MirrorImageUtil)
 getInstance = do
-        pure (MirrorImageUtil.instance_)
+        jpure (MirrorImageUtil.instance_)
 
 new_ :: IO MirrorImageUtil
 new_ = do
@@ -129,7 +140,7 @@ getImage_impl this bufferedImage verticle horizontal = do
             jset bufferedImage (assignedValue)
         Control.Monad.void (Graphics2D.drawImage g (jget bufferedImage) 0 0 (jio (BufferedImage.getWidth ((jget bufferedImage)) javaNull)) (jio (BufferedImage.getHeight ((jget bufferedImage)) javaNull)) javaNull)
         Control.Monad.void (Graphics2D.dispose g)
-        pure (newBufferedImage)
+        jpure (newBufferedImage)
 
 
 getImages :: (JavaObjectClass this_) => this_ -> BufferedImage.BufferedImage -> Bool -> Bool -> IO (JavaArray (BufferedImage.BufferedImage))
@@ -142,24 +153,24 @@ getImages_impl :: MirrorImageUtil -> BufferedImage.BufferedImage -> Bool -> Bool
 getImages_impl this bufferedImage verticle horizontal = do
         width <- (BufferedImage.getWidth bufferedImage)
         height <- (BufferedImage.getHeight bufferedImage)
-        let cellHeight = height
-        let cellWidth = height
-        let numberOfFramesPerOrientation = (width `quot` cellWidth)
-        numberOfFrames <- newIORef (numberOfFramesPerOrientation :: Int)
+        cellHeight <- jpure (height)
+        cellWidth <- jpure (height)
+        numberOfFramesPerOrientation <- jpure ((width `quot` cellWidth))
+        numberOfFrames <- newIORef =<< jpure (numberOfFramesPerOrientation :: Int)
         when verticle $ do
             jset numberOfFrames (((jget numberOfFrames) * 2))
         when horizontal $ do
             jset numberOfFrames (((jget numberOfFrames) * 2))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("numberOfFramesPerOrientation: " ++ javaToString numberOfFramesPerOrientation) ++ " numberOfFrames: ") ++ javaToString (jget numberOfFrames)) this "getImages")
-        let bufferedImageArray = (jnewArray ((jget numberOfFrames)) javaNull)
-        let y = 0
+        bufferedImageArray <- jpure ((jnewArray ((jget numberOfFrames)) javaNull))
+        y <- jpure (0)
         forM_ [0 .. numberOfFramesPerOrientation - 1] $ \index -> javaIteration (pure ()) $ do
-            let x = (index * cellWidth)
+            x <- jpure ((index * cellWidth))
             assignedValue <- (BufferedImage.getSubimage bufferedImage x y cellWidth cellHeight)
             jsetIndex bufferedImageArray (index) (assignedValue)
         forM_ [0 .. numberOfFramesPerOrientation - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (MirrorImageUtil.getImage this (jindex bufferedImageArray (index)) verticle horizontal)
             jsetIndex bufferedImageArray ((index + numberOfFramesPerOrientation)) (assignedValue)
-        pure (bufferedImageArray)
+        jpure (bufferedImageArray)
 
 

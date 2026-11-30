@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module GameGlobalsFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GPoint -- org.allbinary.graphics.GPoint
 import qualified PointFactory -- org.allbinary.graphics.PointFactory
+
+default (Int, Int64, Double)
 
 data GameGlobalsFactory = GameGlobalsFactory
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq GameGlobalsFactory where
 instance JavaObjectClass GameGlobalsFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.canvas.GameGlobalsFactory"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "newCanvas" GameGlobalsFactory a where
+    jfieldOf object = object.newCanvas
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "newDisplaybleTime" GameGlobalsFactory a where
+    jfieldOf object = object.newDisplaybleTime
+
+instance (a ~ (GPoint.GPoint)) => JavaFieldOf.JFieldOf "point" GameGlobalsFactory a where
+    jfieldOf object = object.point
 
 instance_ :: GameGlobalsFactory
 {-# NOINLINE instance_ #-}
@@ -94,6 +108,6 @@ init_ this = do
 
 getInstance :: IO (GameGlobalsFactory)
 getInstance = do
-        pure (GameGlobalsFactory.instance_)
+        jpure (GameGlobalsFactory.instance_)
 
 

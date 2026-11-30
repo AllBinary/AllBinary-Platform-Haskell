@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlayerStateUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Player -- javax.microedition.media.Player
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data PlayerStateUtil = PlayerStateUtil
     { header_ :: JavaHeader
@@ -56,6 +60,25 @@ instance Eq PlayerStateUtil where
 instance JavaObjectClass PlayerStateUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.PlayerStateUtil"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PlayerStateUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNREALIZED" PlayerStateUtil a where
+    jfieldOf object = object.uNREALIZED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEALIZED" PlayerStateUtil a where
+    jfieldOf object = object.rEALIZED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pREFETCHED" PlayerStateUtil a where
+    jfieldOf object = object.pREFETCHED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTARTED" PlayerStateUtil a where
+    jfieldOf object = object.sTARTED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cLOSED" PlayerStateUtil a where
+    jfieldOf object = object.cLOSED
 
 instance_ :: PlayerStateUtil
 {-# NOINLINE instance_ #-}
@@ -104,7 +127,7 @@ init_ this = do
 
 getInstance :: IO (PlayerStateUtil)
 getInstance = do
-        pure (PlayerStateUtil.instance_)
+        jpure (PlayerStateUtil.instance_)
 
 
 convert :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -126,6 +149,6 @@ convert_impl this state = do
             javaReturn ((jget (this).sTARTED))
         else when (state == Player.cLOSED) $ do
             javaReturn ((jget (this).cLOSED))
-        pure ((jget ((jget (this).commonStrings)).uNKNOWN))
+        jpure ((jget ((jget (this).commonStrings)).uNKNOWN))
 
 

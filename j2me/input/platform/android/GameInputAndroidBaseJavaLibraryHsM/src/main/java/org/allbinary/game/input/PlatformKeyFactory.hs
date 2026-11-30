@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.input
 module PlatformKeyFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -26,6 +28,8 @@ import qualified AndroidGameKey -- same package or java.lang
 import qualified Input -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data PlatformKeyFactory = PlatformKeyFactory
     { header_ :: JavaHeader
     , androidKeyFactory :: IORef (AndroidKeyFactory.AndroidKeyFactory)
@@ -43,6 +47,10 @@ instance Eq PlatformKeyFactory where
 instance JavaObjectClass PlatformKeyFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.PlatformKeyFactory"
+
+instance (a ~ (AndroidKeyFactory.AndroidKeyFactory)) => JavaFieldOf.JFieldOf "androidKeyFactory" PlatformKeyFactory a where
+    jfieldOf object = object.androidKeyFactory
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -91,7 +99,7 @@ getInstance = do
         when ((jget PlatformKeyFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset PlatformKeyFactory.instance_ (assignedValue)
-        pure ((javaCast (jget PlatformKeyFactory.instance_) :: PlatformKeyFactory))
+        jpure ((javaCast (jget PlatformKeyFactory.instance_) :: PlatformKeyFactory))
 
 
 getString :: (JavaObjectClass this_) => this_ -> Int -> IO (String)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FormTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified FormType -- same package or java.lang
 import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.DisplayInfoSingleton
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data FormTypeFactory = FormTypeFactory
     { header_ :: JavaHeader
@@ -56,6 +60,22 @@ instance Eq FormTypeFactory where
 instance JavaObjectClass FormTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.FormTypeFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNK" FormTypeFactory a where
+    jfieldOf object = object.uNK
+
+instance (a ~ (FormType.FormType)) => JavaFieldOf.JFieldOf "nULL_FORM_TYPE" FormTypeFactory a where
+    jfieldOf object = object.nULL_FORM_TYPE
+
+instance (a ~ (FormType.FormType)) => JavaFieldOf.JFieldOf "tEMP_HORIZONTAL_FORM" FormTypeFactory a where
+    jfieldOf object = object.tEMP_HORIZONTAL_FORM
+
+instance (a ~ (FormType.FormType)) => JavaFieldOf.JFieldOf "hORIZONTAL_FORM" FormTypeFactory a where
+    jfieldOf object = object.hORIZONTAL_FORM
+
+instance (a ~ (FormType.FormType)) => JavaFieldOf.JFieldOf "vERTICAL_CENTER_FORM" FormTypeFactory a where
+    jfieldOf object = object.vERTICAL_CENTER_FORM
 
 instance_ :: FormTypeFactory
 {-# NOINLINE instance_ #-}
@@ -102,7 +122,7 @@ init_ this = do
 
 getInstance :: IO (FormTypeFactory)
 getInstance = do
-        pure (FormTypeFactory.instance_)
+        jpure (FormTypeFactory.instance_)
 
 
 getFormType :: (JavaObjectClass this_) => this_ -> IO (FormType.FormType)
@@ -114,11 +134,11 @@ getFormType_super object_ = (getFormType_impl (javaCast object_ :: FormTypeFacto
 getFormType_impl :: FormTypeFactory -> IO (FormType.FormType)
 getFormType_impl this = do
         displayInfo <- (DisplayInfoSingleton.getInstance)
-        formType <- newIORef (javaNull)
+        formType <- newIORef =<< jpure (javaNull)
         if (jio (DisplayInfoSingleton.isPortrait displayInfo)) then do
             jset formType ((jget (this).vERTICAL_CENTER_FORM))
         else do
             jset formType ((jget (this).hORIZONTAL_FORM))
-        pure ((jget formType))
+        jpure ((jget formType))
 
 

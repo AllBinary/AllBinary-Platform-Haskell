@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NullRotationAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified AnimationInterfaceFactoryInterface
 import qualified ProceduralAnimationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data NullRotationAnimationFactory = NullRotationAnimationFactory
@@ -58,6 +62,13 @@ instance Eq NullRotationAnimationFactory where
 instance JavaObjectClass NullRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.NullRotationAnimationFactory"
+
+instance (a ~ (JavaArray (RotationAnimation.RotationAnimation))) => JavaFieldOf.JFieldOf "nULL_ROTATION_ANIMATION_ARRAY" NullRotationAnimationFactory a where
+    jfieldOf object = object.nULL_ROTATION_ANIMATION_ARRAY
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "nULL_ANIMATION" NullRotationAnimationFactory a where
+    jfieldOf object = object.nULL_ANIMATION
 
 nULL_ROTATION_ANIMATION_FACTORY :: IORef (NullRotationAnimationFactory)
 {-# NOINLINE nULL_ROTATION_ANIMATION_FACTORY #-}
@@ -104,7 +115,7 @@ init_ this = do
 
 getFactoryInstance :: IO (NullRotationAnimationFactory)
 getFactoryInstance = do
-        pure ((jget NullRotationAnimationFactory.nULL_ROTATION_ANIMATION_FACTORY))
+        jpure ((jget NullRotationAnimationFactory.nULL_ROTATION_ANIMATION_FACTORY))
 
 
 getInstance :: (JavaObjectClass this_) => this_ -> Int -> IO (Animation.Animation)
@@ -115,7 +126,7 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: NullRotati
 
 getInstance_impl :: NullRotationAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
-        pure ((jget (this).nULL_ANIMATION))
+        jpure ((jget (this).nULL_ANIMATION))
 
 
 -- throws Exception
@@ -127,7 +138,7 @@ getInstanceAnimation_super object_ a1 = (getInstanceAnimation_impl (javaCast obj
 
 getInstanceAnimation_impl :: NullRotationAnimationFactory -> Animation.Animation -> IO (Animation.Animation)
 getInstanceAnimation_impl this animationInterface = do
-        pure ((jget (this).nULL_ANIMATION))
+        jpure ((jget (this).nULL_ANIMATION))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RandomRotationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified MyRandomFactory -- org.allbinary.game.rand.MyRandomFactory
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data RandomRotationFactory = RandomRotationFactory
     { header_ :: JavaHeader
     , myRandomFactory :: IORef (MyRandomFactory.MyRandomFactory)
@@ -54,6 +58,13 @@ instance Eq RandomRotationFactory where
 instance JavaObjectClass RandomRotationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.pipeline.RandomRotationFactory"
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "myRandomFactory" RandomRotationFactory a where
+    jfieldOf object = object.myRandomFactory
+
+instance (a ~ (AngleFactory.AngleFactory)) => JavaFieldOf.JFieldOf "angleFactory" RandomRotationFactory a where
+    jfieldOf object = object.angleFactory
 
 instance_ :: RandomRotationFactory
 {-# NOINLINE instance_ #-}
@@ -95,7 +106,7 @@ init_ this = do
 
 getInstance :: IO (RandomRotationFactory)
 getInstance = do
-        pure (RandomRotationFactory.instance_)
+        jpure (RandomRotationFactory.instance_)
 
 
 -- throws Exception

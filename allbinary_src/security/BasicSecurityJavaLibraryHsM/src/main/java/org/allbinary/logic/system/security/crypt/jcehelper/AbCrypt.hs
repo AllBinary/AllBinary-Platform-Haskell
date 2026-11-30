@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbCrypt where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BouncyCastleProvider -- org.bouncycastle.jce.provider.BouncyCastleProvider
 
+default (Int, Int64, Double)
+
 -- implements CryptInterface
 data AbCrypt = AbCrypt
     { header_ :: JavaHeader
@@ -66,6 +70,16 @@ instance Eq AbCrypt where
 instance JavaObjectClass AbCrypt where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.jcehelper.AbCrypt"
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" AbCrypt a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (BaseSecretComposite.BaseSecretComposite)) => JavaFieldOf.JFieldOf "secretComposite" AbCrypt a where
+    jfieldOf object = object.secretComposite
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "algorithm" AbCrypt a where
+    jfieldOf object = object.algorithm
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,7 +105,6 @@ initFields_ :: AbCrypt -> IO ()
 initFields_ this = do
     jset this.tsUtil =<< (TsUtil.getInstance)
     jset this.secretComposite (BaseSecretComposite.nULL_SECRET_COMPOSITE)
-    jset this.algorithm (javaNull)
     pure ()
 
 new_1 :: String -> IO AbCrypt
@@ -116,15 +129,15 @@ init_super object_ a1 = (init_impl (javaCast object_ :: AbCrypt)) a1
 init_impl :: AbCrypt -> String -> IO (())
 init_impl this keyAsString = do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "init Failed" this (jget (commonStrings).iNIT) e)
             ) $ do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (PreLogUtil.putOE (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iNIT) e)
                 ) $ do
                 Control.Monad.void (Security.addProvider (jio (BouncyCastleProvider.new_)))
             key <- (TsUtil.getByteArray ((jget (this).tsUtil)) keyAsString)
-            keySpec <- (fmap (\value_ -> javaCast value_ :: KeySpec.KeySpec) (KeySpecFactory.getInstance_2 ((jio (KeySpecFactory.getInstance))) (jget (this).algorithm) key))
+            keySpec <- (fmap (\value_ -> javaCast value_ :: KeySpec.KeySpec) (KeySpecFactory.getInstance_j2 ((jio (KeySpecFactory.getInstance_j0))) (jget (this).algorithm) key))
             keyFactory <- (SecretKeyFactory.getInstance (jget (this).algorithm))
             secretKey <- (SecretKeyFactory.generateSecret keyFactory keySpec)
             cipher <- (Cipher.getInstance (jget (this).algorithm))
@@ -141,11 +154,12 @@ encrypt_super object_ a1 = (encrypt_impl (javaCast object_ :: AbCrypt)) a1
 
 encrypt_impl :: AbCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 encrypt_impl this array = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "Encrypt Failed" this "encrypt" e)
-            pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+            javaReturn ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
             ) $ do
-            (BaseSecretComposite.encrypt ((jget (this).secretComposite)) array)
+            javaReturn =<< (BaseSecretComposite.encrypt ((jget (this).secretComposite)) array)
 
 
 decrypt :: (JavaObjectClass this_) => this_ -> JavaArray (Int8) -> IO (JavaArray (Int8))
@@ -156,10 +170,11 @@ decrypt_super object_ a1 = (decrypt_impl (javaCast object_ :: AbCrypt)) a1
 
 decrypt_impl :: AbCrypt -> JavaArray (Int8) -> IO (JavaArray (Int8))
 decrypt_impl this array = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE "decrypt Failed" this "decrypt" e)
-            pure ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
+            javaReturn ((jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))
             ) $ do
-            (BaseSecretComposite.decrypt ((jget (this).secretComposite)) array)
+            javaReturn =<< (BaseSecretComposite.decrypt ((jget (this).secretComposite)) array)
 
 

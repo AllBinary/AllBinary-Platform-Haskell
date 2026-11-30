@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DistanceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified MathUtil -- org.allbinary.logic.math.MathUtil
+
+default (Int, Int64, Double)
 
 data DistanceUtil = DistanceUtil
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq DistanceUtil where
 instance JavaObjectClass DistanceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.math.DistanceUtil"
+
+instance (a ~ (MathUtil.MathUtil)) => JavaFieldOf.JFieldOf "mathUtil" DistanceUtil a where
+    jfieldOf object = object.mathUtil
 
 instance_ :: DistanceUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +96,7 @@ init_ this = do
 
 getInstance :: IO (DistanceUtil)
 getInstance = do
-        pure (DistanceUtil.instance_)
+        jpure (DistanceUtil.instance_)
 
 
 getDistance :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> Int -> IO (Int)
@@ -99,8 +107,8 @@ getDistance_super object_ a1 a2 a3 a4 = (getDistance_impl (javaCast object_ :: D
 
 getDistance_impl :: DistanceUtil -> Int -> Int -> Int -> Int -> IO (Int)
 getDistance_impl this x1 y1 x2 y2 = do
-        let dx = (x1 - x2)
-        let dy = (y1 - y2)
-        pure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) (((dx * dx)) + ((dy * dy))))))
+        dx <- jpure ((x1 - x2))
+        dy <- jpure ((y1 - y2))
+        jpure ((jio (MathUtil.sqrt ((jget (this).mathUtil)) (((dx * dx)) + ((dy * dy))))))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module CommandFormInputProcessor (module CommandFormInputProcessor, module BasicMenuInputProcessor) where
 
-import BasicMenuInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processInput, processInput_super, processInput_impl, processCommand, processCommand_super, processCommand_impl, processInputList, processInputList_super, processInputList_impl, processMotionInputs, processMotionInputs_super, processMotionInputs_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, toString, toString_super, toString_impl, mOTION_GESTURE_SOURCE_ID, cLICK_DELAY, clickTimeHelper, dOUBLE_CLICK_DELAY, doubleClickTimeHelper, isSingleKeyProcessing, form, hasPressed, pROCESS_COMMAND, nAME_LABEL)
+import BasicMenuInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processInput, processInput_super, processInput_impl, processCommand, processCommand_super, processCommand_impl, processInputList, processInputList_super, processInputList_impl, processMotionInputs, processMotionInputs_super, processMotionInputs_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, toString, toString_super, toString_impl, mOTION_GESTURE_SOURCE_ID, cLICK_DELAY, clickTimeHelper, dOUBLE_CLICK_DELAY, doubleClickTimeHelper, isSingleKeyProcessing, form, hasPressed, pROCESS_COMMAND, nAME_LABEL)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,7 @@ import qualified PlayerQueue -- same package or java.lang
 import qualified ThreadPool -- same package or java.lang
 import qualified PlayerGameInput -- same package or java.lang
 import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified GameCommandsFactory -- org.allbinary.game.commands.GameCommandsFactory
@@ -63,6 +66,8 @@ import qualified PrimaryThreadPool -- org.allbinary.thread.PrimaryThreadPool
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicMenuInputProcessor
+
+default (Int, Int64, Double)
 
 data CommandFormInputProcessor = CommandFormInputProcessor
     { header_ :: JavaHeader
@@ -91,6 +96,40 @@ instance Eq CommandFormInputProcessor where
 instance JavaObjectClass CommandFormInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.CommandFormInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicMenuInputProcessor.BasicMenuInputProcessor) a => JavaFieldOf.JFieldOf n CommandFormInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mOTION_GESTURE_SOURCE_ID" CommandFormInputProcessor a where
+    jfieldOf object = object.mOTION_GESTURE_SOURCE_ID
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cLICK_DELAY" CommandFormInputProcessor a where
+    jfieldOf object = object.cLICK_DELAY
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "clickTimeHelper" CommandFormInputProcessor a where
+    jfieldOf object = object.clickTimeHelper
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dOUBLE_CLICK_DELAY" CommandFormInputProcessor a where
+    jfieldOf object = object.dOUBLE_CLICK_DELAY
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "doubleClickTimeHelper" CommandFormInputProcessor a where
+    jfieldOf object = object.doubleClickTimeHelper
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSingleKeyProcessing" CommandFormInputProcessor a where
+    jfieldOf object = object.isSingleKeyProcessing
+
+instance (a ~ (ScrollSelectionForm.ScrollSelectionForm)) => JavaFieldOf.JFieldOf "form" CommandFormInputProcessor a where
+    jfieldOf object = object.form
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasPressed" CommandFormInputProcessor a where
+    jfieldOf object = object.hasPressed
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_COMMAND" CommandFormInputProcessor a where
+    jfieldOf object = object.pROCESS_COMMAND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME_LABEL" CommandFormInputProcessor a where
+    jfieldOf object = object.nAME_LABEL
 
 newRecord_ :: IO CommandFormInputProcessor
 newRecord_ = do
@@ -124,7 +163,6 @@ initFields_ this = do
     jset this.dOUBLE_CLICK_DELAY (1200)
     jset this.doubleClickTimeHelper =<< (TimeDelayHelper.new_1 (jget (this).dOUBLE_CLICK_DELAY))
     jset this.isSingleKeyProcessing =<< (InputFeatureFactory.isSingleKeyProcessing ((jio (InputFeatureFactory.getInstance))))
-    jset this.form (javaNull)
     jset this.hasPressed (False)
     jset this.pROCESS_COMMAND ("processCommand")
     jset this.nAME_LABEL (" ScrollSelectionForm: ")
@@ -158,11 +196,11 @@ processInput_impl this key = do
         if ((((key == Canvas.lEFT) || (key == Canvas.rIGHT)) || (key == Canvas.uP)) || (key == Canvas.dOWN)) then do
             Control.Monad.void (PlayerQueue.add ((jio (PrimaryPlayerQueueFactory.getInstance))) (jio (SelectSound.getInstance)))
             Control.Monad.void (ScrollSelectionForm.processInputKey ((jget (this).form)) key)
-            javaReturn (1)
+            javaReturn (1 :: Int)
         else when (key == Canvas.fIRE) $ do
             Control.Monad.void (PlayerQueue.add ((jio (PrimaryPlayerQueueFactory.getInstance))) (jio (SelectSound.getInstance)))
             javaReturn =<< (CommandFormInputProcessor.processCommand this)
-        pure (0)
+        jpure (0)
 
 
 processCommand :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -174,9 +212,9 @@ processCommand_super object_ = (processCommand_impl (javaCast object_ :: Command
 processCommand_impl :: CommandFormInputProcessor -> IO (Int)
 processCommand_impl this = do
     javaCatchReturn $ do
-        let commandCurrentSelectionForm = (javaCast (jget (this).form) :: CommandCurrentSelectionForm.CommandCurrentSelectionForm)
+        commandCurrentSelectionForm <- jpure ((javaCast (jget (this).form) :: CommandCurrentSelectionForm.CommandCurrentSelectionForm))
         command <- (CommandCurrentSelectionForm.getSelectedCommand commandCurrentSelectionForm)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jio (Command.toString command)) this (jget (this).pROCESS_COMMAND))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (Command.toString command)) this (jget (this).pROCESS_COMMAND))
         features <- (Features.getInstance)
         openGLFeatureFactory <- (OpenGLFeatureFactory.getInstance)
         if (((jget SWTUtil.isSWT) && (jio (Features.isFeature features (javaCast (jget (openGLFeatureFactory).oPENGL))))) && (command /= (jget ((jio (GameCommandsFactory.getInstance))).eXIT_COMMAND))) then do
@@ -184,9 +222,9 @@ processCommand_impl this = do
         else do
             Control.Monad.void (ThreadPool.runTask ((jio (PrimaryThreadPool.getInstance))) (javaCast (jio (CommandRunnable.new_2 this command))))
         if (command == (jget ((jio (GameCommandsFactory.getInstance))).qUIT_COMMAND)) then do
-            javaReturn ((Prelude.negate 1))
+            javaReturn ((Prelude.negate 1) :: Int)
         else do
-            javaReturn (1)
+            javaReturn (1 :: Int)
 
 
 -- throws Exception
@@ -199,16 +237,16 @@ processInputList_super object_ = (processInputList_impl (javaCast object_ :: Com
 processInputList_impl :: CommandFormInputProcessor -> IO (Int)
 processInputList_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.gameInputStrings)).pROCESS_INPUT) e)
-            pure ((Prelude.negate 1))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).pROCESS_INPUT) e)
+            javaReturn ((Prelude.negate 1) :: Int)
             ) $ do
             motionInputsIndex <- (CommandFormInputProcessor.processMotionInputs this)
             list <- (BasicMenuInputProcessor.getGameKeyEventList this)
             size <- (BasicArrayList.size list)
-            key <- newIORef (0 :: Int)
-            gameKeyEvent <- newIORef (javaNull)
-            forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+            key <- newIORef =<< jpure (0 :: Int)
+            gameKeyEvent <- newIORef =<< jpure (javaNull)
+            Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset gameKeyEvent ((javaCast (jindex ((jget (list).objectArray)) (index)) :: GameKeyEvent.GameKeyEvent))
                 assignedValue <- (GameKeyEvent.getKey ((jget gameKeyEvent)))
                 jset key (assignedValue)
@@ -217,9 +255,9 @@ processInputList_impl this = do
                         throwIO JavaBreak
             Control.Monad.void (BasicMenuInputProcessor.clear this)
             if ((size > 0) || (motionInputsIndex >= 0)) then do
-                javaReturn (1)
+                javaReturn (1 :: Int)
             else do
-                javaReturn ((Prelude.negate 1))
+                javaReturn ((Prelude.negate 1) :: Int)
 
 
 -- throws Exception
@@ -231,12 +269,12 @@ processMotionInputs_super object_ = (processMotionInputs_impl (javaCast object_ 
 
 processMotionInputs_impl :: CommandFormInputProcessor -> IO (Int)
 processMotionInputs_impl this = do
-        let lastIndex = ((jio (BasicArrayList.size ((jget (this).base.motionGestureEventList)))) - 1)
+        lastIndex <- jpure (((jio (BasicArrayList.size ((jget (this).base.motionGestureEventList)))) - 1))
         when (lastIndex >= 0) $ do
-            let motionGestureEvent = (javaCast (jindex ((jget ((jget (this).base.motionGestureEventList)).objectArray)) (lastIndex)) :: MotionGestureEvent.MotionGestureEvent)
+            motionGestureEvent <- jpure ((javaCast (jindex ((jget ((jget (this).base.motionGestureEventList)).objectArray)) (lastIndex)) :: MotionGestureEvent.MotionGestureEvent))
             Control.Monad.void (CommandFormInputProcessor.processMotionInput this motionGestureEvent)
         Control.Monad.void (BasicArrayList.clear ((jget (this).base.motionGestureEventList)))
-        pure (lastIndex)
+        jpure (lastIndex)
 
 
 -- throws Exception
@@ -265,7 +303,7 @@ processMotionInput_impl this motionGestureEvent = do
                     pure ()
             when (jget (this).hasPressed) $ do
                 when (Prelude.not (jio (TimeDelayHelper.isTimeTNT ((jget (this).doubleClickTimeHelper))))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) "Double Press" this (jget ((jget (this).base.base.gameInputStrings)).pROCESS_MOTION_INPUT))
+                    Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Double Press" this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).pROCESS_MOTION_INPUT))
                     Control.Monad.void (CommandFormInputProcessor.processCommand this)
                 jset ((jget (this).doubleClickTimeHelper)).delay ((jget (this).dOUBLE_CLICK_DELAY))
                 Control.Monad.void (TimeDelayHelper.setStartTimeTNT ((jget (this).doubleClickTimeHelper)))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventorySearch where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InventorySearchUtil -- same package or java.lang
 import qualified InventorySearchProductUtil -- same package or java.lang
+import qualified AbContext -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -52,6 +56,10 @@ import qualified ServiceClientInformationInterfaceFactory -- org.allbinary.logic
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified InventoryViewSearchInterface -- views.admin.inventory.listings.InventoryViewSearchInterface
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements InventoryViewSearchInterface
 data InventorySearch = InventorySearch
@@ -74,6 +82,19 @@ instance Eq InventorySearch where
 instance JavaObjectClass InventorySearch where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.generic.inventory.InventorySearch"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventorySearch a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InventorySearch a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" InventorySearch a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (SearchRequest.SearchRequest)) => JavaFieldOf.JFieldOf "searchRequest" InventorySearch a where
+    jfieldOf object = object.searchRequest
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -102,7 +123,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.searchRequest (javaNull)
     pure ()
 
 new_1 :: SearchRequest.SearchRequest -> IO InventorySearch
@@ -129,17 +149,17 @@ searchSingleStaticPage_super object_ = (searchSingleStaticPage_impl (javaCast ob
 searchSingleStaticPage_impl :: InventorySearch -> IO (String)
 searchSingleStaticPage_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGING))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).fAILURE) this "searchSingleStaticPage" e)
             javaThrow ((JavaException "Exception" "Failed retrieve Single Product Page Static"))
             ) $ do
             storeFront <- (SearchRequest.getStoreFront ((jget (this).searchRequest)))
             searchParams <- (SearchRequest.getParams ((jget (this).searchRequest)))
-            columnValueHashMap <- (SearchParams.get searchParams)
+            columnValueHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (SearchParams.get searchParams))
             file <- (StaticPagesEntity.getFile ((jio (StaticPagesEntity.new_))) (jio (StoreFrontInterface.getName storeFront)) (jio (Replace.all ((jio (Replace.new_2 "-" (jget ((jio (CommonSeps.getInstance))).sPACE)))) (javaCast (jio (HashMap.get columnValueHashMap (jget ((jget this.basicItemData)).kEYWORDS))) :: String))))
             if (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) file)) then do
-                javaReturn (javaNull)
+                javaReturn ((javaNull :: String))
             else do
                 stringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append stringBuffer (jio (StoreFrontInterface.getCurrentHostName storeFront)))
@@ -162,13 +182,14 @@ searchSingleDynamicPage_super object_ = (searchSingleDynamicPage_impl (javaCast 
 
 searchSingleDynamicPage_impl :: InventorySearch -> IO (String)
 searchSingleDynamicPage_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRODUCTSEARCHLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRODUCTSEARCHLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).fAILURE) this "searchSingleDynamicPage" e)
             javaThrow ((JavaException "Exception" "Failed retrieve Single Product Page Dynamically"))
             ) $ do
             str <- (InventorySearch.search this)
-            pure ((jindex str ((jio (SearchParams.getStartPageInt ((jio (SearchRequest.getParams ((jget (this).searchRequest))))))))))
+            javaReturn ((jindex str ((jio (SearchParams.getStartPageInt ((jio (SearchRequest.getParams ((jget (this).searchRequest))))))))))
 
 
 -- throws Exception

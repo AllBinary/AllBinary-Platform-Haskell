@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RaceTrackGeographicMapCellTypes where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified RaceTrackGeographicMapCellType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data RaceTrackGeographicMapCellTypes = RaceTrackGeographicMapCellTypes
     { header_ :: JavaHeader
@@ -57,6 +61,31 @@ instance Eq RaceTrackGeographicMapCellTypes where
 instance JavaObjectClass RaceTrackGeographicMapCellTypes where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellTypes"
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "bOTTOM_LEFT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.bOTTOM_LEFT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "tOP_LEFT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.tOP_LEFT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "tOP_RIGHT_TURN_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.tOP_RIGHT_TURN_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "vERTICAL_STRAIGHT_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.vERTICAL_STRAIGHT_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "sTART_LINE_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.sTART_LINE_ROAD_CELL_TYPE
+
+instance (a ~ (RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)) => JavaFieldOf.JFieldOf "dEFAULT_FINISH_LINE_ROAD_CELL_TYPE" RaceTrackGeographicMapCellTypes a where
+    jfieldOf object = object.dEFAULT_FINISH_LINE_ROAD_CELL_TYPE
 
 instance_ :: RaceTrackGeographicMapCellTypes
 {-# NOINLINE instance_ #-}
@@ -85,20 +114,12 @@ newRecord_ = do
 
 initFields_ :: RaceTrackGeographicMapCellTypes -> IO ()
 initFields_ this = do
-    jset this.bOTTOM_LEFT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.bOTTOM_RIGHT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.tOP_LEFT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.tOP_RIGHT_TURN_ROAD_CELL_TYPE (javaNull)
-    jset this.hORIZONTAL_STRAIGHT_ROAD_CELL_TYPE (javaNull)
-    jset this.vERTICAL_STRAIGHT_ROAD_CELL_TYPE (javaNull)
-    jset this.sTART_LINE_ROAD_CELL_TYPE (javaNull)
-    jset this.dEFAULT_FINISH_LINE_ROAD_CELL_TYPE (javaNull)
     pure ()
 
 
 getInstance :: IO (RaceTrackGeographicMapCellTypes)
 getInstance = do
-        pure (RaceTrackGeographicMapCellTypes.instance_)
+        jpure (RaceTrackGeographicMapCellTypes.instance_)
 
 new_ :: IO RaceTrackGeographicMapCellTypes
 new_ = do

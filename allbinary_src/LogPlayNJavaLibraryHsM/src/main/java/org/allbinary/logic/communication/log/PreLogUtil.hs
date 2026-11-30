@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PreLogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified JavaNative
+import qualified Foreign.Ptr
 import qualified LogFormatUtil -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
@@ -38,6 +42,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified PlayN -- playn.core.PlayN
+
+default (Int, Int64, Double)
 
 data PreLogUtil = PreLogUtil
     { header_ :: JavaHeader
@@ -55,6 +61,7 @@ instance Eq PreLogUtil where
 instance JavaObjectClass PreLogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.PreLogUtil"
 
 lOG_SUCCESS :: String
 lOG_SUCCESS = "org.allbinary: "
@@ -132,6 +139,6 @@ putSE specialMessage className functionName exceptionObject_ = do
 
 
 getClassName :: (JavaObjectClass o1) => o1 -> IO (String)
-getClassName anyTypeObject_ = javaAbstractMethod "getClassName"
+getClassName _ = javaThrow (JavaException "UnsupportedOperationException" "native method getClassName")
 
 

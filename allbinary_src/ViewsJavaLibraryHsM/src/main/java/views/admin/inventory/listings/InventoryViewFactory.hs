@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventoryViewFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,17 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InventoryViewSearchInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbContext -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified SearchRequest -- org.allbinary.logic.control.search.SearchRequest
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified InventorySearch -- views.generic.inventory.InventorySearch
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InventoryViewFactory = InventoryViewFactory
     { header_ :: JavaHeader
@@ -54,6 +62,7 @@ instance Eq InventoryViewFactory where
 instance JavaObjectClass InventoryViewFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.admin.inventory.listings.InventoryViewFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,13 +97,14 @@ init_ this = do
 -- throws LicensingException
 getInstance :: SearchRequest.SearchRequest -> IO (InventoryViewSearchInterface.InventoryViewSearchInterface)
 getInstance searchRequest = do
+    javaCatchReturn $ do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERFACTORYERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERFACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) "InventoryViewFactory" "getInstance(SearchRequest)" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: InventoryViewSearchInterface.InventoryViewSearchInterface))
             ) $ do
-            (fmap (\value_ -> javaCast value_ :: InventoryViewSearchInterface.InventoryViewSearchInterface) (InventorySearch.new_1 searchRequest))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: InventoryViewSearchInterface.InventoryViewSearchInterface) (InventorySearch.new_1 searchRequest))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SystemHardwareFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified GenericOperatingSystem -- org.allbinary.logic.system.os.GenericOperatingSystem
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data SystemHardwareFactory = SystemHardwareFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,16 @@ instance Eq SystemHardwareFactory where
 instance JavaObjectClass SystemHardwareFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.SystemHardwareFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SystemHardwareFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SystemHardwareFactory a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (HardwareInterface.HardwareInterface)) => JavaFieldOf.JFieldOf "hardwareInterface" SystemHardwareFactory a where
+    jfieldOf object = object.hardwareInterface
 
 instance_ :: SystemHardwareFactory
 {-# NOINLINE instance_ #-}
@@ -78,7 +92,7 @@ newRecord_ = do
     hardwareInterface <- newIORef javaNull
     let this = SystemHardwareFactory header_ logUtil commonStrings hardwareInterface
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: SystemHardwareFactory -> IO ()
@@ -89,9 +103,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (SystemHardwareFactory)
-getInstance = do
-        pure (SystemHardwareFactory.instance_)
+getInstance_j0 :: IO (SystemHardwareFactory)
+getInstance_j0 = do
+        jpure (SystemHardwareFactory.instance_)
 
 new_ :: IO SystemHardwareFactory
 new_ = do
@@ -106,27 +120,35 @@ init_ this = do
         pure ()
 
 
-getInstance_1 :: (JavaObjectClass this_) => this_ -> GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: SystemHardwareFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: SystemHardwareFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: SystemHardwareFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: SystemHardwareFactory)) a1
 
-getInstance_1_impl :: SystemHardwareFactory -> GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
-getInstance_1_impl this operatingSystemInterface = do
-        handle (\(e :: JavaException) -> do
+getInstance_j1_impl :: SystemHardwareFactory -> GenericOperatingSystem.GenericOperatingSystem -> IO (HardwareInterface.HardwareInterface)
+getInstance_j1_impl this operatingSystemInterface = do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             ) $ do
             when ((jget (this).hardwareInterface) == (jio (NoHardware.getInstance))) $ do
-                assignedValue <- (fmap (\value_ -> javaCast value_ :: HardwareInterface.HardwareInterface) (HardwareFactory.getInstance_1 ((jio (HardwareFactory.getInstance))) (javaCast operatingSystemInterface)))
+                assignedValue <- (fmap (\value_ -> javaCast value_ :: HardwareInterface.HardwareInterface) (HardwareFactory.getInstance_j1 ((jio (HardwareFactory.getInstance_j0))) (javaCast operatingSystemInterface)))
                 jset (this).hardwareInterface (assignedValue)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Found Hardware" this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
-        pure ((jget (this).hardwareInterface))
+        jpure ((jget (this).hardwareInterface))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_SystemHardwareFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (SystemHardwareFactory)) => JArity_SystemHardwareFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (GenericOperatingSystem.GenericOperatingSystem), r_ ~ (HardwareInterface.HardwareInterface)) => JArity_SystemHardwareFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 
 static_toString :: IO (String)
 static_toString = do
-        systemHardwareFactory <- (SystemHardwareFactory.getInstance)
+        systemHardwareFactory <- (SystemHardwareFactory.getInstance_j0)
         osBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append osBuffer "Hardware Info: \n")
         if ((jget (systemHardwareFactory).hardwareInterface) /= javaNull) then do

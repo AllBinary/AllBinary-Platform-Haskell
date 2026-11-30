@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameFeatureItemCommandListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified CommandForm -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified LcduiItem -- javax.microedition.lcdui.LcduiItem
 import qualified ItemCommandListener -- javax.microedition.lcdui.ItemCommandListener
@@ -42,6 +45,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified MidletStrings -- org.allbinary.midlet.MidletStrings
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements ItemCommandListener
 data GameFeatureItemCommandListener = GameFeatureItemCommandListener
@@ -62,6 +67,13 @@ instance Eq GameFeatureItemCommandListener where
 instance JavaObjectClass GameFeatureItemCommandListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GameFeatureItemCommandListener"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameFeatureItemCommandListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GameOptionsForm.GameOptionsForm)) => JavaFieldOf.JFieldOf "gameOptionsForm" GameFeatureItemCommandListener a where
+    jfieldOf object = object.gameOptionsForm
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +95,6 @@ newRecord_ = do
 initFields_ :: GameFeatureItemCommandListener -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.gameOptionsForm (javaNull)
     pure ()
 
 new_1 :: GameOptionsForm.GameOptionsForm -> IO GameFeatureItemCommandListener
@@ -107,7 +118,7 @@ commandAction_super object_ a1 a2 = (commandAction_impl (javaCast object_ :: Gam
 
 commandAction_impl :: GameFeatureItemCommandListener -> Command.Command -> LcduiItem.LcduiItem -> IO (())
 commandAction_impl this command item = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget ((jio (MidletStrings.getInstance))).cOMMAND_ACTION) e)
             ) $ do

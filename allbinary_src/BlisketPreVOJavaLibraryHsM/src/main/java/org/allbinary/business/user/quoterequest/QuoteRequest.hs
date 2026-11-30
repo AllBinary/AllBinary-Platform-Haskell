@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module QuoteRequest where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified UniqueIdGenerator -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -46,6 +49,10 @@ import qualified AbSqlData -- org.allbinary.logic.communication.sql.AbSqlData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data QuoteRequest = QuoteRequest
     { header_ :: JavaHeader
@@ -72,6 +79,34 @@ instance Eq QuoteRequest where
 instance JavaObjectClass QuoteRequest where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.quoterequest.QuoteRequest"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" QuoteRequest a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" QuoteRequest a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" QuoteRequest a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userName" QuoteRequest a where
+    jfieldOf object = object.userName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "projectInfo" QuoteRequest a where
+    jfieldOf object = object.projectInfo
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "userComments" QuoteRequest a where
+    jfieldOf object = object.userComments
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "budget" QuoteRequest a where
+    jfieldOf object = object.budget
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "timeFrame" QuoteRequest a where
+    jfieldOf object = object.timeFrame
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "comments" QuoteRequest a where
+    jfieldOf object = object.comments
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -115,13 +150,6 @@ initFields_ :: QuoteRequest -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.id (javaNull)
-    jset this.userName ("")
-    jset this.projectInfo ("")
-    jset this.userComments ("")
-    jset this.budget ("")
-    jset this.timeFrame ("")
-    jset this.comments ("")
     pure ()
 
 new_2 :: String -> HttpServletRequest.HttpServletRequest -> IO QuoteRequest
@@ -142,7 +170,7 @@ init_2 this userName request = do
         Control.Monad.void (QuoteRequest.setBudget this (javaCast (jio (HttpServletRequest.getParameter request (jget (quoteRequestData).bUDGET))) :: String))
         Control.Monad.void (QuoteRequest.setTimeFrame this (javaCast (jio (HttpServletRequest.getParameter request (jget (quoteRequestData).tIMEFRAME))) :: String))
         Control.Monad.void (QuoteRequest.setComments this (javaCast (jio (HttpServletRequest.getParameter request (jget (quoteRequestData).cOMMENTS))) :: String))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Created with: " ++ jconcatObject HashMap.toString (jio (QuoteRequest.toHashMap this))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -163,7 +191,7 @@ init_1 this hashMap = do
         Control.Monad.void (QuoteRequest.setBudget this (javaCast (jio (HashMap.get hashMap (jget (quoteRequestData).bUDGET))) :: String))
         Control.Monad.void (QuoteRequest.setTimeFrame this (javaCast (jio (HashMap.get hashMap (jget (quoteRequestData).tIMEFRAME))) :: String))
         Control.Monad.void (QuoteRequest.setComments this (javaCast (jio (HashMap.get hashMap (jget (quoteRequestData).cOMMENTS))) :: String))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPER))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPER))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Created with: " ++ jconcatObject HashMap.toString (jio (QuoteRequest.toHashMap this))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -176,12 +204,13 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: QuoteRequest))
 
 isValid_impl :: QuoteRequest -> IO (Bool)
 isValid_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (this).commonStrings)).iS_VALID) e)
-            pure (False)
+            javaReturn (False)
             ) $ do
-            valid <- newIORef (True)
+            valid <- newIORef =<< jpure (True)
             when ((((jget (this).userName) == javaNull) || ((Prelude.length (jget (this).userName)) < 4)) || ((Prelude.length (jget (this).userName)) > 250)) $ do
                 jset valid (False)
             when ((((jget (this).projectInfo) == javaNull) || ((Prelude.length (jget (this).projectInfo)) < 0)) || ((Prelude.length (jget (this).projectInfo)) > AbSqlData.mAXBLOB)) $ do
@@ -194,7 +223,7 @@ isValid_impl this = do
                 jset valid (False)
             when ((((jget (this).comments) == javaNull) || ((Prelude.length (jget (this).comments)) < 0)) || ((Prelude.length (jget (this).comments)) > AbSqlData.mAXBLOB)) $ do
                 jset valid (False)
-            pure ((jget valid))
+            javaReturn ((jget valid))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -205,10 +234,11 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: QuoteRe
 
 validationInfo_impl :: QuoteRequest -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             when ((((jget (this).userName) == javaNull) || ((Prelude.length (jget (this).userName)) < 4)) || ((Prelude.length (jget (this).userName)) > 250)) $ do
@@ -223,7 +253,7 @@ validationInfo_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (("Please enter time frame with less than " ++ javaToString AbSqlData.mAXBLOB) ++ " characters.<br>"))
             when ((((jget (this).comments) == javaNull) || ((Prelude.length (jget (this).comments)) < 0)) || ((Prelude.length (jget (this).comments)) > AbSqlData.mAXBLOB)) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (("Please enter comments with less than " ++ javaToString AbSqlData.mAXBLOB) ++ " characters.<br>"))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -246,7 +276,7 @@ toVector_impl this = do
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (BasicArrayList.add values time)
         Control.Monad.void (BasicArrayList.add values time)
-        pure (values)
+        jpure (values)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -268,7 +298,7 @@ toHashMap_impl this = do
         calendar <- (Calendar.getInstance)
         time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
         Control.Monad.void (HashMap.put values (jget ((jio (EntryData.getInstance))).lASTMODIFIED) time)
-        pure (values)
+        jpure (values)
 
 
 setUserName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -354,7 +384,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: QuoteRequest)
 
 getUserName_impl :: QuoteRequest -> IO (String)
 getUserName_impl this = do
-        pure ((jget (this).userName))
+        jpure ((jget (this).userName))
 
 
 getProjectInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -365,7 +395,7 @@ getProjectInfo_super object_ = (getProjectInfo_impl (javaCast object_ :: QuoteRe
 
 getProjectInfo_impl :: QuoteRequest -> IO (String)
 getProjectInfo_impl this = do
-        pure ((jget (this).projectInfo))
+        jpure ((jget (this).projectInfo))
 
 
 getUserComments :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -376,7 +406,7 @@ getUserComments_super object_ = (getUserComments_impl (javaCast object_ :: Quote
 
 getUserComments_impl :: QuoteRequest -> IO (String)
 getUserComments_impl this = do
-        pure ((jget (this).userComments))
+        jpure ((jget (this).userComments))
 
 
 getBudget :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -387,7 +417,7 @@ getBudget_super object_ = (getBudget_impl (javaCast object_ :: QuoteRequest))
 
 getBudget_impl :: QuoteRequest -> IO (String)
 getBudget_impl this = do
-        pure ((jget (this).budget))
+        jpure ((jget (this).budget))
 
 
 getTimeFrame :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -398,7 +428,7 @@ getTimeFrame_super object_ = (getTimeFrame_impl (javaCast object_ :: QuoteReques
 
 getTimeFrame_impl :: QuoteRequest -> IO (String)
 getTimeFrame_impl this = do
-        pure ((jget (this).timeFrame))
+        jpure ((jget (this).timeFrame))
 
 
 getComments :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -409,6 +439,6 @@ getComments_super object_ = (getComments_impl (javaCast object_ :: QuoteRequest)
 
 getComments_impl :: QuoteRequest -> IO (String)
 getComments_impl this = do
-        pure ((jget (this).comments))
+        jpure ((jget (this).comments))
 
 

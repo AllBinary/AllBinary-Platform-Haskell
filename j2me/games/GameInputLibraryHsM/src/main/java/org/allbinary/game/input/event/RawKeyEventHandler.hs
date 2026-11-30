@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RawKeyEventHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data RawKeyEventHandler = RawKeyEventHandler
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -57,6 +61,13 @@ instance Eq RawKeyEventHandler where
 instance JavaObjectClass RawKeyEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.event.RawKeyEventHandler"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RawKeyEventHandler a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "eventListenerInterfaceList" RawKeyEventHandler a where
+    jfieldOf object = object.eventListenerInterfaceList
 
 instance_ :: RawKeyEventHandler
 {-# NOINLINE instance_ #-}
@@ -90,13 +101,12 @@ newRecord_ = do
 initFields_ :: RawKeyEventHandler -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.eventListenerInterfaceList (javaNull)
     pure ()
 
 
 getInstance :: IO (RawKeyEventHandler)
 getInstance = do
-        pure (RawKeyEventHandler.instance_)
+        jpure (RawKeyEventHandler.instance_)
 
 new_ :: IO RawKeyEventHandler
 new_ = do
@@ -133,7 +143,7 @@ addListeners_super object_ a1 = (addListeners_impl (javaCast object_ :: RawKeyEv
 
 addListeners_impl :: RawKeyEventHandler -> BasicArrayList.BasicArrayList -> IO (())
 addListeners_impl this vector = do
-        eventListenerInterface <- newIORef (javaNull)
+        eventListenerInterface <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset eventListenerInterface ((javaCast (jio (BasicArrayList.get vector index)) :: RawKeyEventListener.RawKeyEventListener))
@@ -200,10 +210,10 @@ fireEvent_super object_ a1 a2 a3 = (fireEvent_impl (javaCast object_ :: RawKeyEv
 
 fireEvent_impl :: RawKeyEventHandler -> Int -> Int -> Bool -> IO (())
 fireEvent_impl this keyCode deviceId repeated = do
-        eventListenerInterface <- newIORef (javaNull)
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
-            handle (\(e :: JavaException) -> do
+        eventListenerInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
                 ) $ do
@@ -234,7 +244,7 @@ getEventListenerInterfaceListP_super object_ = (getEventListenerInterfaceListP_i
 
 getEventListenerInterfaceListP_impl :: RawKeyEventHandler -> IO (BasicArrayList.BasicArrayList)
 getEventListenerInterfaceListP_impl this = do
-        pure ((jget (this).eventListenerInterfaceList))
+        jpure ((jget (this).eventListenerInterfaceList))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -248,10 +258,10 @@ toString_impl this = do
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer (RawKeyEventHandler.tOTAL_LISTENERS))
         Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList)))))
-        eventListenerInterface <- newIORef (javaNull)
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
-            handle (\(e :: JavaException) -> do
+        eventListenerInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).tOSTRING) e)
                 ) $ do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SolarisOperatingSystemFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified OperatingSystems -- org.allbinary.logic.system.os.OperatingSyst
 import qualified SystemProperties -- org.allbinary.logic.system.os.SystemProperties
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data SolarisOperatingSystemFactory = SolarisOperatingSystemFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,10 @@ instance Eq SolarisOperatingSystemFactory where
 instance JavaObjectClass SolarisOperatingSystemFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.solaris.SolarisOperatingSystemFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SolarisOperatingSystemFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: SolarisOperatingSystemFactory
 {-# NOINLINE instance_ #-}
@@ -87,7 +95,7 @@ initFields_ this = do
 
 getInstance :: IO (SolarisOperatingSystemFactory)
 getInstance = do
-        pure (SolarisOperatingSystemFactory.instance_)
+        jpure (SolarisOperatingSystemFactory.instance_)
 
 new_ :: IO SolarisOperatingSystemFactory
 new_ = do
@@ -110,15 +118,16 @@ getOperatingSystemInstance_super object_ = (getOperatingSystemInstance_impl (jav
 
 getOperatingSystemInstance_impl :: SolarisOperatingSystemFactory -> IO (GenericOperatingSystem.GenericOperatingSystem)
 getOperatingSystemInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).fACTORYERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
-            pure (NoOperatingSystem.nO_OPERATING_SYSTEM)
+            javaReturn (NoOperatingSystem.nO_OPERATING_SYSTEM)
             ) $ do
             operatingSystems <- (OperatingSystems.getInstance)
             osName <- (SystemProperties.getName ((jio (SystemProperties.getInstance))))
-            operatingSystemInterface <- newIORef (javaNull)
+            operatingSystemInterface <- newIORef =<< jpure (javaNull)
             if ((Prelude.fromEnum (Prelude.compare osName (jget (operatingSystems).sOLARIS)) - 1) == 0) then do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: GenericOperatingSystem.GenericOperatingSystem) (SolarisOS.new_))
                 jset operatingSystemInterface (assignedValue)
@@ -128,6 +137,6 @@ getOperatingSystemInstance_impl this = do
                     jset operatingSystemInterface (assignedValue)
                 else do
                     javaThrow ((JavaException "Exception" ("Specific Solaris OS Not Supported: " ++ osName)))
-            pure ((jget operatingSystemInterface))
+            javaReturn ((jget operatingSystemInterface))
 
 

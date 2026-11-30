@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserRoleFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified WizardWebStoreAdminUserFactory -- org.allbinary.business.user.m
 import qualified WorkflowEditorWebStoreAdminUserFactory -- org.allbinary.business.user.modules.admin.store.web.workflow.editor.WorkflowEditorWebStoreAdminUserFactory
 import qualified SubscriberUserFactory -- org.allbinary.business.user.modules.customer.subscriber.SubscriberUserFactory
 import qualified WholesaleUserFactory -- org.allbinary.business.user.modules.customer.wholesale.WholesaleUserFactory
+
+default (Int, Int64, Double)
 
 data UserRoleFactory = UserRoleFactory
     { header_ :: JavaHeader
@@ -85,6 +89,61 @@ instance Eq UserRoleFactory where
 instance JavaObjectClass UserRoleFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.UserRoleFactory"
+
+instance (a ~ (BasicUserRoleFactory.BasicUserRoleFactory)) => JavaFieldOf.JFieldOf "basicUserRoleFactory" UserRoleFactory a where
+    jfieldOf object = object.basicUserRoleFactory
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "iNSTALLER" UserRoleFactory a where
+    jfieldOf object = object.iNSTALLER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "aDMINISTRATOR" UserRoleFactory a where
+    jfieldOf object = object.aDMINISTRATOR
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "cUSTOMER" UserRoleFactory a where
+    jfieldOf object = object.cUSTOMER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "sUBSCRIBERCUSTOMER" UserRoleFactory a where
+    jfieldOf object = object.sUBSCRIBERCUSTOMER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "wHOLESALECUSTOMER" UserRoleFactory a where
+    jfieldOf object = object.wHOLESALECUSTOMER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "sTOREMANAGER" UserRoleFactory a where
+    jfieldOf object = object.sTOREMANAGER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "pRODUCTMANAGER" UserRoleFactory a where
+    jfieldOf object = object.pRODUCTMANAGER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "cUSTOMERMANAGER" UserRoleFactory a where
+    jfieldOf object = object.cUSTOMERMANAGER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "pAYMENTMANAGER" UserRoleFactory a where
+    jfieldOf object = object.pAYMENTMANAGER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "oRDERMANAGER" UserRoleFactory a where
+    jfieldOf object = object.oRDERMANAGER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "wEBMANAGER" UserRoleFactory a where
+    jfieldOf object = object.wEBMANAGER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "rEVIEWER" UserRoleFactory a where
+    jfieldOf object = object.rEVIEWER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "sHIPPING" UserRoleFactory a where
+    jfieldOf object = object.sHIPPING
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "aDJUSTER" UserRoleFactory a where
+    jfieldOf object = object.aDJUSTER
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "wORKFLOWEDITOR" UserRoleFactory a where
+    jfieldOf object = object.wORKFLOWEDITOR
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "wIZARD" UserRoleFactory a where
+    jfieldOf object = object.wIZARD
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "vIEWEDITOR" UserRoleFactory a where
+    jfieldOf object = object.vIEWEDITOR
 
 instance_ :: UserRoleFactory
 {-# NOINLINE instance_ #-}
@@ -156,6 +215,6 @@ init_ this = do
 
 getInstance :: IO (UserRoleFactory)
 getInstance = do
-        pure (UserRoleFactory.instance_)
+        jpure (UserRoleFactory.instance_)
 
 

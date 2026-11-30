@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThemeData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ThemeData = ThemeData
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq ThemeData where
 instance JavaObjectClass ThemeData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.theme.ThemeData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" ThemeData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pATH" ThemeData a where
+    jfieldOf object = object.pATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pREVIEW_IMAGE_NAME" ThemeData a where
+    jfieldOf object = object.pREVIEW_IMAGE_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pREVIEW_IMAGE_PATH" ThemeData a where
+    jfieldOf object = object.pREVIEW_IMAGE_PATH
 
 instance_ :: ThemeData
 {-# NOINLINE instance_ #-}
@@ -85,7 +102,7 @@ initFields_ this = do
 
 getInstance :: IO (ThemeData)
 getInstance = do
-        pure (ThemeData.instance_)
+        jpure (ThemeData.instance_)
 
 new_ :: IO ThemeData
 new_ = do

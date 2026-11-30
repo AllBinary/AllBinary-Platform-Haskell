@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TableSearchRequest where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified URLGLOBALS -- org.allbinary.globals.URLGLOBALS
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data TableSearchRequest = TableSearchRequest
     { header_ :: JavaHeader
     , xslFile :: IORef (String)
@@ -60,6 +64,22 @@ instance Eq TableSearchRequest where
 instance JavaObjectClass TableSearchRequest where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.search.TableSearchRequest"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "xslFile" TableSearchRequest a where
+    jfieldOf object = object.xslFile
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pageName" TableSearchRequest a where
+    jfieldOf object = object.pageName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "contentType" TableSearchRequest a where
+    jfieldOf object = object.contentType
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "keywords" TableSearchRequest a where
+    jfieldOf object = object.keywords
+
+instance (a ~ (SearchParams.SearchParams)) => JavaFieldOf.JFieldOf "searchParams" TableSearchRequest a where
+    jfieldOf object = object.searchParams
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,11 +112,6 @@ newRecord_ = do
 
 initFields_ :: TableSearchRequest -> IO ()
 initFields_ this = do
-    jset this.xslFile (javaNull)
-    jset this.pageName (javaNull)
-    jset this.contentType (javaNull)
-    jset this.keywords (javaNull)
-    jset this.searchParams (javaNull)
     pure ()
 
 new_4 :: String -> SearchParams.SearchParams -> String -> String -> IO TableSearchRequest
@@ -184,7 +199,7 @@ getKeywords_super object_ = (getKeywords_impl (javaCast object_ :: TableSearchRe
 
 getKeywords_impl :: TableSearchRequest -> IO (String)
 getKeywords_impl this = do
-        pure ((jget (this).keywords))
+        jpure ((jget (this).keywords))
 
 
 getParams :: (JavaObjectClass this_) => this_ -> IO (SearchParams.SearchParams)
@@ -195,7 +210,7 @@ getParams_super object_ = (getParams_impl (javaCast object_ :: TableSearchReques
 
 getParams_impl :: TableSearchRequest -> IO (SearchParams.SearchParams)
 getParams_impl this = do
-        pure ((jget (this).searchParams))
+        jpure ((jget (this).searchParams))
 
 
 -- throws Exception
@@ -207,8 +222,8 @@ getXslFile_super object_ = (getXslFile_impl (javaCast object_ :: TableSearchRequ
 
 getXslFile_impl :: TableSearchRequest -> IO (String)
 getXslFile_impl this = do
-        let path = (((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)) ++ (jget (this).xslFile))
-        pure (path)
+        path <- jpure ((((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (FREEBLISKET_PATH_GLOBALS.getInstance))).xSLPATH)) ++ (jget (this).xslFile)))
+        jpure (path)
 
 
 getFileBaseName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -219,7 +234,7 @@ getFileBaseName_super object_ = (getFileBaseName_impl (javaCast object_ :: Table
 
 getFileBaseName_impl :: TableSearchRequest -> IO (String)
 getFileBaseName_impl this = do
-        pure ((jget (this).pageName))
+        jpure ((jget (this).pageName))
 
 
 getContentType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -230,7 +245,7 @@ getContentType_super object_ = (getContentType_impl (javaCast object_ :: TableSe
 
 getContentType_impl :: TableSearchRequest -> IO (String)
 getContentType_impl this = do
-        pure ((jget (this).contentType))
+        jpure ((jget (this).contentType))
 
 
 -- throws Exception
@@ -242,6 +257,6 @@ getFileBaseNameNode_super object_ a1 = (getFileBaseNameNode_impl (javaCast objec
 
 getFileBaseNameNode_impl :: TableSearchRequest -> Document.Document -> IO (Node.Node)
 getFileBaseNameNode_impl this document = do
-        (ModDomHelper.createNameValueNodes_3 document (SearchData.fILENAME) (jio (TableSearchRequest.getFileBaseName this)))
+        (ModDomHelper.createNameValueNodes_j3 document (SearchData.fILENAME) (jio (TableSearchRequest.getFileBaseName this)))
 
 

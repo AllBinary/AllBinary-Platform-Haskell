@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module TouchButton (module TouchButton, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, paint, paint_super, paint_impl, updateRectangle, updateRectangle_super, updateRectangle_impl, getCellPositionP, getCellPositionP_super, getCellPositionP_impl, getRectangleP, getRectangleP_super, getRectangleP_impl, getTouchButtonInput, getTouchButtonInput_super, getTouchButtonInput_impl, toString, toString_super, toString_impl, logUtil, commonStrings, touchButtonInput, animationInterface, rawRectangle, xBorder, yBorder, rectangle, cellPosition, animationX, animationY)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, paint, paint_super, paint_impl, updateRectangle, updateRectangle_super, updateRectangle_impl, getCellPositionP, getCellPositionP_super, getCellPositionP_impl, getRectangleP, getRectangleP_super, getRectangleP_impl, getTouchButtonInput, getTouchButtonInput_super, getTouchButtonInput_impl, toString, toString_super, toString_impl, logUtil, commonStrings, touchButtonInput, animationInterface, rawRectangle, xBorder, yBorder, rectangle, cellPosition, animationX, animationY)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data TouchButton = TouchButton
     { header_ :: JavaHeader
     , base :: Paintable.Paintable
@@ -75,6 +79,43 @@ instance Eq TouchButton where
 instance JavaObjectClass TouchButton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButton"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n TouchButton a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TouchButton a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TouchButton a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (TouchButtonInput.TouchButtonInput)) => JavaFieldOf.JFieldOf "touchButtonInput" TouchButton a where
+    jfieldOf object = object.touchButtonInput
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" TouchButton a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rawRectangle" TouchButton a where
+    jfieldOf object = object.rawRectangle
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "xBorder" TouchButton a where
+    jfieldOf object = object.xBorder
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "yBorder" TouchButton a where
+    jfieldOf object = object.yBorder
+
+instance (a ~ (Rectangle.Rectangle)) => JavaFieldOf.JFieldOf "rectangle" TouchButton a where
+    jfieldOf object = object.rectangle
+
+instance (a ~ (CellPosition.CellPosition)) => JavaFieldOf.JFieldOf "cellPosition" TouchButton a where
+    jfieldOf object = object.cellPosition
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "animationX" TouchButton a where
+    jfieldOf object = object.animationX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "animationY" TouchButton a where
+    jfieldOf object = object.animationY
 
 newRecord_ :: IO TouchButton
 newRecord_ = do
@@ -105,15 +146,7 @@ initFields_ :: TouchButton -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.touchButtonInput (javaNull)
-    jset this.animationInterface (javaNull)
-    jset this.rawRectangle (javaNull)
-    jset this.xBorder (0)
-    jset this.yBorder (0)
     jset this.rectangle (RectangleFactory.sINGLETON)
-    jset this.cellPosition (javaNull)
-    jset this.animationX (0)
-    jset this.animationY (0)
     pure ()
 
 new_6 :: TouchButtonInput.TouchButtonInput -> AnimationInterface.AnimationInterface -> Rectangle.Rectangle -> CellPosition.CellPosition -> Int -> Int -> IO TouchButton
@@ -157,11 +190,11 @@ updateRectangle_super object_ = (updateRectangle_impl (javaCast object_ :: Touch
 
 updateRectangle_impl :: TouchButton -> IO (())
 updateRectangle_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "updateRectangle" e)
             ) $ do
-            let x = ((jio (Rectangle.getWidth ((jget (this).rawRectangle)))) * (jio (CellPosition.getColumn ((jget (this).cellPosition)))))
-            let y = ((jio (Rectangle.getHeight ((jget (this).rawRectangle)))) * (jio (CellPosition.getRow ((jget (this).cellPosition)))))
+            x <- jpure (((jio (Rectangle.getWidth ((jget (this).rawRectangle)))) * (jio (CellPosition.getColumn ((jget (this).cellPosition))))))
+            y <- jpure (((jio (Rectangle.getHeight ((jget (this).rawRectangle)))) * (jio (CellPosition.getRow ((jget (this).cellPosition))))))
             pointFactory <- (PointFactory.getInstance)
             assignedValue <- (Rectangle.new_3 (jio (PointFactory.createXY pointFactory (x + (jget (this).xBorder)) (y + (jget (this).yBorder)))) (jio (Rectangle.getWidth ((jget (this).rawRectangle)))) (jio (Rectangle.getHeight ((jget (this).rawRectangle)))))
             jset (this).rectangle (assignedValue)
@@ -181,7 +214,7 @@ getCellPositionP_super object_ = (getCellPositionP_impl (javaCast object_ :: Tou
 
 getCellPositionP_impl :: TouchButton -> IO (CellPosition.CellPosition)
 getCellPositionP_impl this = do
-        pure ((jget (this).cellPosition))
+        jpure ((jget (this).cellPosition))
 
 
 getRectangleP :: (JavaObjectClass this_) => this_ -> IO (Rectangle.Rectangle)
@@ -192,7 +225,7 @@ getRectangleP_super object_ = (getRectangleP_impl (javaCast object_ :: TouchButt
 
 getRectangleP_impl :: TouchButton -> IO (Rectangle.Rectangle)
 getRectangleP_impl this = do
-        pure ((jget (this).rectangle))
+        jpure ((jget (this).rectangle))
 
 
 getTouchButtonInput :: (JavaObjectClass this_) => this_ -> IO (TouchButtonInput.TouchButtonInput)
@@ -203,7 +236,7 @@ getTouchButtonInput_super object_ = (getTouchButtonInput_impl (javaCast object_ 
 
 getTouchButtonInput_impl :: TouchButton -> IO (TouchButtonInput.TouchButtonInput)
 getTouchButtonInput_impl this = do
-        pure ((jget (this).touchButtonInput))
+        jpure ((jget (this).touchButtonInput))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

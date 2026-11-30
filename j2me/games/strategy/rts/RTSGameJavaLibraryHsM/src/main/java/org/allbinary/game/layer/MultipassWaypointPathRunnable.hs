@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module MultipassWaypointPathRunnable (module MultipassWaypointPathRunnable, module WaypointPathRunnableBase) where
 
-import WaypointPathRunnableBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setRunning, setRunning_super, setRunning_impl, run, run_super, run_impl, reset2, reset2_super, reset2_impl, finish, finish_super, finish_impl, isDone, isDone_super, isDone_impl, reset, reset_super, reset_impl, processFirstRunnable, processFirstRunnable_super, processFirstRunnable_impl, processSecondRunnable, processSecondRunnable_super, processSecondRunnable_impl, processEndRunnable, processEndRunnable_super, processEndRunnable_impl, logUtil, basicArrayListUtil, multipassState, done, list, pathFindingInfo, fIRST_RUNNABLE, sECOND_RUNNABLE, eND_RUNNABLE, aLREADY_ENDED_RUNNABLE, currentPassRunnable)
+import WaypointPathRunnableBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setRunning, setRunning_super, setRunning_impl, run, run_super, run_impl, reset2, reset2_super, reset2_impl, finish, finish_super, finish_impl, isDone, isDone_super, isDone_impl, reset, reset_super, reset_impl, processFirstRunnable, processFirstRunnable_super, processFirstRunnable_impl, processSecondRunnable, processSecondRunnable_super, processSecondRunnable_impl, processEndRunnable, processEndRunnable_super, processEndRunnable_impl, logUtil, basicArrayListUtil, multipassState, done, list, pathFindingInfo, fIRST_RUNNABLE, sECOND_RUNNABLE, eND_RUNNABLE, aLREADY_ENDED_RUNNABLE, currentPassRunnable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,17 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified FirstRunnable -- same package or java.lang
 import qualified Runnable -- same package or java.lang
+import qualified SecondRunnable -- same package or java.lang
+import qualified EndRunnable -- same package or java.lang
 import qualified WaypointBehaviorBase -- same package or java.lang
 import qualified PathFindingLayerInterface -- same package or java.lang
 import qualified WaypointRunnableLogHelper -- same package or java.lang
 import qualified WaypointBase -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified ARunnable -- org.allbinary.thread.ARunnable
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -48,6 +56,8 @@ import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathf
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified WaypointPathRunnableBase
+
+default (Int, Int64, Double)
 
 data MultipassWaypointPathRunnable = MultipassWaypointPathRunnable
     { header_ :: JavaHeader
@@ -77,6 +87,43 @@ instance Eq MultipassWaypointPathRunnable where
 instance JavaObjectClass MultipassWaypointPathRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.MultipassWaypointPathRunnable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WaypointPathRunnableBase.WaypointPathRunnableBase) a => JavaFieldOf.JFieldOf n MultipassWaypointPathRunnable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.basicArrayListUtil
+
+instance (a ~ (MultipassState.MultipassState)) => JavaFieldOf.JFieldOf "multipassState" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.multipassState
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "done" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.done
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.list
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "pathFindingInfo" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.pathFindingInfo
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "fIRST_RUNNABLE" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.fIRST_RUNNABLE
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "sECOND_RUNNABLE" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.sECOND_RUNNABLE
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "eND_RUNNABLE" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.eND_RUNNABLE
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "aLREADY_ENDED_RUNNABLE" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.aLREADY_ENDED_RUNNABLE
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "currentPassRunnable" MultipassWaypointPathRunnable a where
+    jfieldOf object = object.currentPassRunnable
 
 newRecord_ :: IO MultipassWaypointPathRunnable
 newRecord_ = do
@@ -114,9 +161,9 @@ initFields_ this = do
     jset this.done (False)
     jset this.list =<< (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil)))
     jset this.pathFindingInfo ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT))
-    jset this.fIRST_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (FirstRunnable.new_1 this))
-    jset this.sECOND_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (SecondRunnable.new_1 this))
-    jset this.eND_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (EndRunnable.new_1 this))
+    jset this.fIRST_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (FirstRunnable.new_2 this this))
+    jset this.sECOND_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (SecondRunnable.new_2 this this))
+    jset this.eND_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (EndRunnable.new_2 this this))
     jset this.aLREADY_ENDED_RUNNABLE =<< (fmap (\value_ -> javaCast value_ :: Runnable.Runnable) (ARunnable.new_ >>= anonymousMultipassWaypointPathRunnable0_ this))
     jset this.currentPassRunnable ((jget (this).fIRST_RUNNABLE))
     pure ()
@@ -159,7 +206,7 @@ run_super object_ = (run_impl (javaCast object_ :: MultipassWaypointPathRunnable
 run_impl :: MultipassWaypointPathRunnable -> IO (())
 run_impl this = do
         logUtil <- (LogUtil.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             Control.Monad.void (MultipassWaypointPathRunnable.setRunning this False)
@@ -205,7 +252,7 @@ isDone_super object_ = (isDone_impl (javaCast object_ :: MultipassWaypointPathRu
 
 isDone_impl :: MultipassWaypointPathRunnable -> IO (Bool)
 isDone_impl this = do
-        pure ((jget (this).done))
+        jpure ((jget (this).done))
 
 
 reset :: (JavaObjectClass this_) => this_ -> IO (())
@@ -230,7 +277,7 @@ processFirstRunnable_super object_ = (processFirstRunnable_impl (javaCast object
 
 processFirstRunnable_impl :: MultipassWaypointPathRunnable -> IO (())
 processFirstRunnable_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             Control.Monad.void (MultipassWaypointPathRunnable.setRunning this False)
@@ -243,7 +290,7 @@ processFirstRunnable_impl this = do
                 javaThrow ((JavaException "Exception" "Should never be running here"))
             assignedValue <- (fmap jtoObject (WaypointBase.getPathFindingInfo ((jio (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior ((jget (this).base.targetPathFindingLayer)))))))) geographicMapCellPosition))
             jset (this).pathFindingInfo (assignedValue)
-            let localPathFindingInfo = (javaCast (jget (this).pathFindingInfo) :: PathFindingInfo.PathFindingInfo)
+            localPathFindingInfo <- jpure ((javaCast (jget (this).pathFindingInfo) :: PathFindingInfo.PathFindingInfo))
             assignedValue <- (WaypointBase.getPathsList ((jio (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior ((jget (this).base.targetPathFindingLayer)))))))) geographicMapCellPosition localPathFindingInfo (jget (this).multipassState))
             jset (this).list (assignedValue)
             if ((jget (this).list) /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) then do
@@ -261,14 +308,14 @@ processSecondRunnable_super object_ = (processSecondRunnable_impl (javaCast obje
 
 processSecondRunnable_impl :: MultipassWaypointPathRunnable -> IO (())
 processSecondRunnable_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             Control.Monad.void (MultipassWaypointPathRunnable.setRunning this False)
             Control.Monad.void (MultipassWaypointPathRunnable.finish this)
             ) $ do
             geographicMapCellPosition <- (PathFindingLayerInterface.getCurrentGeographicMapCellPosition ((jget (this).base.pathFindingLayer)))
-            let localPathFindingInfo = (javaCast (jget (this).pathFindingInfo) :: PathFindingInfo.PathFindingInfo)
+            localPathFindingInfo <- jpure ((javaCast (jget (this).pathFindingInfo) :: PathFindingInfo.PathFindingInfo))
             assignedValue <- (WaypointBase.getPathsList ((jio (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior ((jget (this).base.targetPathFindingLayer)))))))) geographicMapCellPosition localPathFindingInfo (jget (this).multipassState))
             jset (this).list (assignedValue)
             when ((jget (this).list) /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) $ do
@@ -284,7 +331,7 @@ processEndRunnable_super object_ = (processEndRunnable_impl (javaCast object_ ::
 
 processEndRunnable_impl :: MultipassWaypointPathRunnable -> IO (())
 processEndRunnable_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             Control.Monad.void (MultipassWaypointPathRunnable.setRunning this False)

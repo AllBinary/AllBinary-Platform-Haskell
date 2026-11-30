@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PickedUpLayerTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PickedUpLayerType -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data PickedUpLayerTypeFactory = PickedUpLayerTypeFactory
     { header_ :: JavaHeader
@@ -60,6 +64,37 @@ instance Eq PickedUpLayerTypeFactory where
 instance JavaObjectClass PickedUpLayerTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.pickup.PickedUpLayerTypeFactory"
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "nONE" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "bEAM" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.bEAM
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "mINE" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.mINE
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "pROJECTILE" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.pROJECTILE
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "eNHANCEMENT" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.eNHANCEMENT
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "mORPH" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.mORPH
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "pART" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.pART
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "hEAL" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.hEAL
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "lIFE" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.lIFE
+
+instance (a ~ (PickedUpLayerType.PickedUpLayerType)) => JavaFieldOf.JFieldOf "pOINTS" PickedUpLayerTypeFactory a where
+    jfieldOf object = object.pOINTS
 
 instance_ :: PickedUpLayerTypeFactory
 {-# NOINLINE instance_ #-}
@@ -115,6 +150,6 @@ init_ this = do
 
 getInstance :: IO (PickedUpLayerTypeFactory)
 getInstance = do
-        pure (PickedUpLayerTypeFactory.instance_)
+        jpure (PickedUpLayerTypeFactory.instance_)
 
 

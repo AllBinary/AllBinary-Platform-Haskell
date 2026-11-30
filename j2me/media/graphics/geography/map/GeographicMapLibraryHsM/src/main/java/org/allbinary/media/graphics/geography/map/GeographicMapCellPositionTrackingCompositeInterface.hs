@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.media.graphics.geography.map
 module GeographicMapCellPositionTrackingCompositeInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified GeographicMapCellPositionTracking -- same package or java.lang
+
+default (Int, Int64, Double)
 
 -- Java interface: the classes that implement it have these functions
 data GeographicMapCellPositionTrackingCompositeInterface = GeographicMapCellPositionTrackingCompositeInterface
@@ -38,6 +42,7 @@ instance Eq GeographicMapCellPositionTrackingCompositeInterface where
 instance JavaObjectClass GeographicMapCellPositionTrackingCompositeInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTrackingCompositeInterface"
 
 fromHeader_ :: JavaHeader -> GeographicMapCellPositionTrackingCompositeInterface
 fromHeader_ header = GeographicMapCellPositionTrackingCompositeInterface header

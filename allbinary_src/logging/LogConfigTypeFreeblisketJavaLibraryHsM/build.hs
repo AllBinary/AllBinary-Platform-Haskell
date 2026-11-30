@@ -52,7 +52,8 @@ build ghc outputDir failOnError sourceDir dependencyDirs = do
             allSources <- breakCycles outputDir nearestSources
             let responseFile = outputDir </> "ghc-sources.rsp"
             writeFile responseFile (escapeArgs allSources)
-            exitCode <- rawSystem ghc ["--make", "-no-link", "-fkeep-going", "-outputdir", outputDir, "@" ++ responseFile]
+            -- -j8: GHC compiles up to 8 independent modules at once (the dependency sources are compiled again in every build)
+            exitCode <- rawSystem ghc ["--make", "-j8", "-no-link", "-fkeep-going", "-outputdir", outputDir, "@" ++ responseFile]
             case exitCode of
                 ExitSuccess -> putStrLn ("Haskell modules compiled: " ++ show (length sources) ++ " and dependency modules: " ++ show (length allSources - length sources))
                 ExitFailure _ -> do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseCircularPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data BaseCircularPool = BaseCircularPool
     { header_ :: JavaHeader
     , circularIndexUtil :: IORef (CircularIndexUtil.CircularIndexUtil)
@@ -57,6 +61,13 @@ instance Eq BaseCircularPool where
 instance JavaObjectClass BaseCircularPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.BaseCircularPool"
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" BaseCircularPool a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (JavaArray (Any.Any))) => JavaFieldOf.JFieldOf "oBJECT_ARRAY" BaseCircularPool a where
+    jfieldOf object = object.oBJECT_ARRAY
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -102,9 +113,9 @@ getNextInstance_super object_ = (getNextInstance_impl (javaCast object_ :: BaseC
 
 getNextInstance_impl :: BaseCircularPool -> IO (Any.Any)
 getNextInstance_impl this = do
-        let anyType = (jindex ((jget (this).oBJECT_ARRAY)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil))))))
+        anyType <- jpure ((jindex ((jget (this).oBJECT_ARRAY)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))))
         Control.Monad.void (CircularIndexUtil.next ((jget (this).circularIndexUtil)))
-        pure ((jtoObject anyType))
+        jpure ((jtoObject anyType))
 
 
 init :: (JavaObjectClass this_) => this_ -> AllBinaryObjectFactoryInterface.AllBinaryObjectFactoryInterface -> IO (())
@@ -132,6 +143,6 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: BaseCircul
 
 getInstance_impl :: BaseCircularPool -> Int -> IO (Any.Any)
 getInstance_impl this index = do
-        pure ((jtoObject (jindex ((jget (this).oBJECT_ARRAY)) (index))))
+        jpure ((jtoObject (jindex ((jget (this).oBJECT_ARRAY)) (index))))
 
 

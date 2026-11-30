@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.data.tables.user.commerce.money.payment.gateway
 module PaymentGatewayEntity (module PaymentGatewayEntity, module AbSqlBean) where
 
-import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, add, add_super, add_impl, update, update_super, update_impl, getPaymentGatewayInterface, getPaymentGatewayInterface_super, getPaymentGatewayInterface_impl, findPaymentTypeVectorByStore, findPaymentTypeVectorByStore_super, findPaymentTypeVectorByStore_impl, remove, remove_super, remove_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName)
+import AbSqlBean hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, add, add_super, add_impl, update, update_super, update_impl, getPaymentGatewayInterface, getPaymentGatewayInterface_super, getPaymentGatewayInterface_impl, findPaymentTypeVectorByStore, findPaymentTypeVectorByStore_super, findPaymentTypeVectorByStore_impl, remove, remove_super, remove_impl, createTableStatement, createTableStatement_super, createTableStatement_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,7 @@ import qualified AbSqlRow -- same package or java.lang
 import qualified AbSqlColumn -- same package or java.lang
 import qualified AbSqlTable -- same package or java.lang
 import qualified AbSqlBasic -- same package or java.lang
+import qualified UniqueIdGenerator -- same package or java.lang
 import qualified Calendar -- java.util.Calendar
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
@@ -60,7 +63,11 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbSqlBean -- org.allbinary.logic.communication.sql.AbSqlBean
 import qualified SuperCrypt -- org.allbinary.logic.control.crypt.SuperCrypt
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified PaymentGatewayEntityInterface
+
+default (Int, Int64, Double)
 
 -- implements PaymentGatewayEntityInterface
 data PaymentGatewayEntity = PaymentGatewayEntity
@@ -82,6 +89,16 @@ instance Eq PaymentGatewayEntity where
 instance JavaObjectClass PaymentGatewayEntity where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tables.user.commerce.money.payment.gateway.PaymentGatewayEntity"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBean.AbSqlBean) a => JavaFieldOf.JFieldOf n PaymentGatewayEntity a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentGatewayEntity a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" PaymentGatewayEntity a where
+    jfieldOf object = object.tableName
 
 newRecord_ :: IO PaymentGatewayEntity
 newRecord_ = do
@@ -98,7 +115,7 @@ newRecord_ = do
     jregisterMethod header_ "findPaymentTypeVectorByStore" (\() -> findPaymentTypeVectorByStore_impl this)
     jregisterMethod header_ "remove" (\() -> remove_impl this)
     jregisterMethod header_ "createTableStatement" (\() -> createTableStatement_impl this)
-    jregisterMethod header_ "createTable" (\() -> createTable_impl this)
+    jregisterMethod header_ "createTable_0" (\() -> createTable_impl this)
     jregisterMethod header_ "dropTable" (\() -> dropTable_impl this)
     pure this
 
@@ -120,8 +137,8 @@ init_ this = do
         initFields_ this
         pure () -- super(...) is in the record above
         Control.Monad.void (AbSqlBean.setTableName this (jget (this).tableName))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).cONSTRUCTOR) this (jget ((jget (this).base.base.base.base.base.commonStrings)).cONSTRUCTOR))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+            Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR))
         pure ()
 
 
@@ -133,12 +150,12 @@ add_super object_ a1 = (add_impl (javaCast object_ :: PaymentGatewayEntity)) a1
 
 add_impl :: PaymentGatewayEntity -> PaymentGatewayInterface.PaymentGatewayInterface -> IO (())
 add_impl this paymentGatewayInterface = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "add" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "add" e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sTART) this "add")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "add")
             vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             Control.Monad.void (BasicArrayList.add vector (jio (PaymentGatewayIdGenerator.getNext ((jio (PaymentGatewayIdGenerator.new_))))))
             Control.Monad.void (BasicArrayList.addAllList vector (jio (PaymentGatewayEncryptedMapping.toVector ((jio (PaymentGatewayEncryptedMapping.new_1 paymentGatewayInterface))))))
@@ -147,8 +164,8 @@ add_impl this paymentGatewayInterface = do
             Control.Monad.void (BasicArrayList.add vector time)
             Control.Monad.void (BasicArrayList.add vector time)
             Control.Monad.void (AbSqlBean.insert_super this.base vector)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).eND) this "add")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND) this "add")
         pure ()
 
 
@@ -160,9 +177,9 @@ update_super object_ a1 = (update_impl (javaCast object_ :: PaymentGatewayEntity
 
 update_impl :: PaymentGatewayEntity -> PaymentGatewayInterface.PaymentGatewayInterface -> IO (())
 update_impl this paymentGatewayInterface = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "update" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "update" e)
             ) $ do
             calendar <- (Calendar.getInstance)
             time <- (jnewString (javaToString (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)))
@@ -173,9 +190,9 @@ update_impl this paymentGatewayInterface = do
             when ((jio (HashMap.get whereKeyValuePairs (jget ((jio (EntryData.getInstance))).tIMECREATED))) /= javaNull) $ do
                 javaThrow ((JavaException "Exception" "Don't update TimeCreated for update"))
             updateHashMap <- (PaymentGatewayEncryptedMapping.toHashMap ((jio (PaymentGatewayEncryptedMapping.new_1 paymentGatewayInterface))))
-            Control.Monad.void (AbSqlBean.updateWhere_2_super this.base whereKeyValuePairs updateHashMap)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "update")
+            Control.Monad.void (AbSqlBean.updateWhere_j2_super this.base whereKeyValuePairs updateHashMap)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "update")
         pure ()
 
 
@@ -188,10 +205,10 @@ getPaymentGatewayInterface_super object_ a1 a2 = (getPaymentGatewayInterface_imp
 getPaymentGatewayInterface_impl :: PaymentGatewayEntity -> String -> BasicPaymentType.BasicPaymentType -> IO (PaymentGatewayInterface.PaymentGatewayInterface)
 getPaymentGatewayInterface_impl this storeName paymentType = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Command Failed for paymentType: " ++ (jio (BasicPaymentType.getName paymentType))) this "getPaymentGatewayInterface" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: PaymentGatewayInterface.PaymentGatewayInterface))
             ) $ do
             paymentGatewayHashMap <- newIORef =<< (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             whereKeyAndValue <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
@@ -200,17 +217,17 @@ getPaymentGatewayInterface_impl this storeName paymentType = do
             assignedValue <- (AbSqlBean.getRow_super this.base whereKeyAndValue)
             jset paymentGatewayHashMap (assignedValue)
             if ((jget paymentGatewayHashMap) /= javaNull) then do
-                let userName = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (UserData.uSERNAME))) :: String)
-                let password = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (UserData.pASSWORD))) :: String)
-                let special1 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL1)))) :: String)
-                let special2 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL2)))) :: String)
-                let special3 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL3)))) :: String)
-                let special4 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL4)))) :: String)
-                let special5 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL5)))) :: String)
-                let special6 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL6)))) :: String)
-                let special7 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL7)))) :: String)
-                let special8 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL8)))) :: String)
-                let special9 = (javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL9)))) :: String)
+                userName <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (UserData.uSERNAME))) :: String))
+                password <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (UserData.pASSWORD))) :: String))
+                special1 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL1)))) :: String))
+                special2 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL2)))) :: String))
+                special3 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL3)))) :: String))
+                special4 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL4)))) :: String))
+                special5 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL5)))) :: String))
+                special6 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL6)))) :: String))
+                special7 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL7)))) :: String))
+                special8 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL8)))) :: String))
+                special9 <- jpure ((javaCast (jio (HashMap.get ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL9)))) :: String))
                 superCrypt <- (SuperCrypt.new_1 (PaymentGatewayData.cRYPTNUM))
                 Control.Monad.void (HashMap.put ((jget paymentGatewayHashMap)) (UserData.uSERNAME) (jio (SuperCrypt.decrypt superCrypt userName)))
                 Control.Monad.void (HashMap.put ((jget paymentGatewayHashMap)) (UserData.pASSWORD) (jio (SuperCrypt.decrypt superCrypt password)))
@@ -223,9 +240,9 @@ getPaymentGatewayInterface_impl this storeName paymentType = do
                 Control.Monad.void (HashMap.put ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL7)) (jio (SuperCrypt.decrypt superCrypt special7)))
                 Control.Monad.void (HashMap.put ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL8)) (jio (SuperCrypt.decrypt superCrypt special8)))
                 Control.Monad.void (HashMap.put ((jget paymentGatewayHashMap)) (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL9)) (jio (SuperCrypt.decrypt superCrypt special9)))
-                paymentGatewayInterface <- (PaymentGatewayInterfaceFactory.getInstance ((jio (PaymentGatewayInterfaceFactory.new_))) (jget paymentGatewayHashMap))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "getPaymentGatewayInterface()")
+                paymentGatewayInterface <- (fmap (\value_ -> javaCast value_ :: PaymentGatewayInterface.PaymentGatewayInterface) (PaymentGatewayInterfaceFactory.getInstance ((jio (PaymentGatewayInterfaceFactory.new_))) (jget paymentGatewayHashMap)))
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "getPaymentGatewayInterface()")
                 javaReturn (paymentGatewayInterface)
             else do
                 javaReturn =<< (PaymentGatewayInterfaceFactory.getInstance ((jio (PaymentGatewayInterfaceFactory.new_))) paymentType)
@@ -240,10 +257,10 @@ findPaymentTypeVectorByStore_super object_ a1 = (findPaymentTypeVectorByStore_im
 findPaymentTypeVectorByStore_impl :: PaymentGatewayEntity -> String -> IO (BasicArrayList.BasicArrayList)
 findPaymentTypeVectorByStore_impl this storeName = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "findPaymentTypeVectorByStore" e)
-            pure (javaNull)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "findPaymentTypeVectorByStore" e)
+            javaReturn ((javaNull :: BasicArrayList.BasicArrayList))
             ) $ do
             paymentGatewayNameVector <- newIORef =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             assignedValue <- (AbSqlBean.getColumnWhere_super this.base (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)) (jget ((jio (StoreFrontData.getInstance))).nAME) storeName)
@@ -252,11 +269,11 @@ findPaymentTypeVectorByStore_impl this storeName = do
                 paymentGatewayVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
                 size <- (BasicArrayList.size ((jget paymentGatewayNameVector)))
                 forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-                    let paymentTypeString = (javaCast (jio (BasicArrayList.get ((jget paymentGatewayNameVector)) i)) :: String)
-                    paymentType <- (BasicPaymentTypeUtil.get ((jio (BasicPaymentTypeUtil.getInstance))) paymentTypeString)
+                    paymentTypeString <- jpure ((javaCast (jio (BasicArrayList.get ((jget paymentGatewayNameVector)) i)) :: String))
+                    paymentType <- (fmap (\value_ -> javaCast value_ :: BasicPaymentType.BasicPaymentType) (BasicPaymentTypeUtil.get ((jio (BasicPaymentTypeUtil.getInstance))) paymentTypeString))
                     Control.Monad.void (BasicArrayList.add paymentGatewayVector paymentType)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "findPaymentTypeVectorByStore()")
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                    Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "findPaymentTypeVectorByStore()")
                 javaReturn (paymentGatewayVector)
             else do
                 javaReturn =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
@@ -270,16 +287,16 @@ remove_super object_ a1 a2 = (remove_impl (javaCast object_ :: PaymentGatewayEnt
 
 remove_impl :: PaymentGatewayEntity -> String -> BasicPaymentType.BasicPaymentType -> IO (())
 remove_impl this storeName paymentType = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).fAILURE) this "remove" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "remove" e)
             ) $ do
             whereHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
             Control.Monad.void (HashMap.put whereHashMap (jget ((jio (StoreFrontData.getInstance))).nAME) storeName)
             Control.Monad.void (HashMap.put whereHashMap (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)) (jio (BasicPaymentType.getName paymentType)))
-            Control.Monad.void (AbSqlBean.deleteWhere_1_super this.base whereHashMap)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).base.base.base.base.base.commonStrings)).sUCCESS) this "remove")
+            Control.Monad.void (AbSqlBean.deleteWhere_j1_super this.base whereHashMap)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sUCCESS) this "remove")
         pure ()
 
 
@@ -292,87 +309,87 @@ createTableStatement_super object_ = (createTableStatement_impl (javaCast object
 createTableStatement_impl :: PaymentGatewayEntity -> IO (String)
 createTableStatement_impl this = do
         stringBuffer <- (StringMaker.new_)
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).cREATE_TABLE))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).cREATE_TABLE))
         Control.Monad.void (StringMaker.append stringBuffer (jget (this).tableName))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).sTART))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).sTART))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.iD)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (EntryData.getInstance))).eNABLE))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (StoreFrontData.getInstance))).nAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (PaymentData.mETHOD))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.mODE)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.tESTPROTOCOL)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.tESTSERVER)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.tESTPORT)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.tESTPATH)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sERVERPROTOCOL)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sERVER)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sERVERPORT)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sERVERPATH)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (UserData.uSERNAME))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (UserData.pASSWORD))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.tIMEOUT)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYPROTOCOL)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYSERVER)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYPORT)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYPATH)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYUSERNAME)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYPASSWORD)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.pROXYTIMEOUT)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL1)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL2)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL3)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL4)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL5)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL6)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL7)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL8)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.sPECIAL9)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_CHAR_COLUMN_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_CHAR_COLUMN_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (EntryData.getInstance))).lASTMODIFIED))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
         Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (EntryData.getInstance))).tIMECREATED))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlTypeStrings)).mAX_BIG_INT_UNSIGNED_NOT_NULL))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).pRIMARY_KEY))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlTypeStrings" (this)))).mAX_BIG_INT_UNSIGNED_NOT_NULL))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).pRIMARY_KEY))
         Control.Monad.void (StringMaker.append stringBuffer (jio (PaymentGatewayData.toString PaymentGatewayData.iD)))
-        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.base.base.base.base.sqlStrings)).eND))
+        Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"sqlStrings" (this)))).eND))
         (StringMaker.toString stringBuffer)
 
 
 createTable :: (JavaObjectClass this_) => this_ -> IO (String)
-createTable object_ = jmethod object_ "createTable" (\() -> (createTable_impl (javaCast object_ :: PaymentGatewayEntity))) ()
+createTable object_ = jmethod object_ "createTable_0" (\() -> (createTable_impl (javaCast object_ :: PaymentGatewayEntity))) ()
 
 createTable_super :: (JavaObjectClass this_) => this_ -> IO (String)
 createTable_super object_ = (createTable_impl (javaCast object_ :: PaymentGatewayEntity))

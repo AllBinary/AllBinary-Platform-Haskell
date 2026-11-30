@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Sound where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified NoPlayer -- same package or java.lang
+import qualified BasicPlayer -- same package or java.lang
 import qualified Player -- javax.microedition.media.Player
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified SoundInterface
 import qualified Runnable
+
+default (Int, Int64, Double)
 
 -- implements SoundInterface
 -- implements Runnable
@@ -58,6 +63,13 @@ instance Eq Sound where
 instance JavaObjectClass Sound where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.Sound"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "resource" Sound a where
+    jfieldOf object = object.resource
+
+instance (a ~ (Player.Player)) => JavaFieldOf.JFieldOf "player" Sound a where
+    jfieldOf object = object.player
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,7 +96,6 @@ newRecord_ = do
 
 initFields_ :: Sound -> IO ()
 initFields_ this = do
-    jset this.resource (javaNull)
     jset this.player ((javaCast NoPlayer.nO_PLAYER :: Player.Player))
     pure ()
 
@@ -109,7 +120,7 @@ getResource_super object_ = (getResource_impl (javaCast object_ :: Sound))
 
 getResource_impl :: Sound -> IO (String)
 getResource_impl this = do
-        pure ((jget (this).resource))
+        jpure ((jget (this).resource))
 
 
 getPlayerP :: (JavaObjectClass this_) => this_ -> IO (Player.Player)
@@ -120,7 +131,7 @@ getPlayerP_super object_ = (getPlayerP_impl (javaCast object_ :: Sound))
 
 getPlayerP_impl :: Sound -> IO (Player.Player)
 getPlayerP_impl this = do
-        pure ((jget (this).player))
+        jpure ((jget (this).player))
 
 
 setPlayerP :: (JavaObjectClass this_) => this_ -> Player.Player -> IO (())
@@ -155,7 +166,7 @@ getDuration_super object_ = (getDuration_impl (javaCast object_ :: Sound))
 
 getDuration_impl :: Sound -> IO (Int)
 getDuration_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 run :: (JavaObjectClass this_) => this_ -> IO (())
@@ -166,7 +177,7 @@ run_super object_ = (run_impl (javaCast object_ :: Sound))
 
 run_impl :: Sound -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (PreLogUtil.put (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN))
             ) $ do

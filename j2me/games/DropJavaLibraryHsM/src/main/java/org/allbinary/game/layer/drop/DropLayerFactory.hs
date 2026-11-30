@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DropLayerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 
+default (Int, Int64, Double)
+
 data DropLayerFactory = DropLayerFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -54,6 +58,13 @@ instance Eq DropLayerFactory where
 instance JavaObjectClass DropLayerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.drop.DropLayerFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" DropLayerFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayListUtil.BasicArrayListUtil)) => JavaFieldOf.JFieldOf "basicArrayListUtil" DropLayerFactory a where
+    jfieldOf object = object.basicArrayListUtil
 
 dROP_LAYER_FACTORY :: DropLayerFactory
 {-# NOINLINE dROP_LAYER_FACTORY #-}
@@ -112,7 +123,7 @@ clear_impl this = do
 
 getInstance :: IO (DropLayerFactory)
 getInstance = do
-        pure (DropLayerFactory.dROP_LAYER_FACTORY)
+        jpure (DropLayerFactory.dROP_LAYER_FACTORY)
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -134,7 +145,7 @@ getRandomInstance_super object_ = (getRandomInstance_impl (javaCast object_ :: D
 
 getRandomInstance_impl :: DropLayerFactory -> IO (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)
 getRandomInstance_impl this = do
-        pure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).list))) :: PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface))
+        jpure ((javaCast (jio (BasicArrayListUtil.getRandom ((jget (this).basicArrayListUtil)) (jget (this).list))) :: PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface))
 
 
 add :: (JavaObjectClass this_) => this_ -> PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface -> IO (())
@@ -157,6 +168,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: DropLayerFactory))
 
 getList_impl :: DropLayerFactory -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

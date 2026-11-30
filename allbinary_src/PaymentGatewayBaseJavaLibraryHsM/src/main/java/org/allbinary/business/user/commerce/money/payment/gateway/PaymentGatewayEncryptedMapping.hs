@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGatewayEncryptedMapping where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TableMappingInterface -- org.allbinary.data.tables.TableMappingInterface
 
+default (Int, Int64, Double)
+
 -- implements TableMappingInterface
 data PaymentGatewayEncryptedMapping = PaymentGatewayEncryptedMapping
     { header_ :: JavaHeader
@@ -56,6 +60,10 @@ instance Eq PaymentGatewayEncryptedMapping where
 instance JavaObjectClass PaymentGatewayEncryptedMapping where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayEncryptedMapping"
+
+instance (a ~ (PaymentGatewayInterface.PaymentGatewayInterface)) => JavaFieldOf.JFieldOf "paymentGatewayInterface" PaymentGatewayEncryptedMapping a where
+    jfieldOf object = object.paymentGatewayInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,7 +85,6 @@ newRecord_ = do
 
 initFields_ :: PaymentGatewayEncryptedMapping -> IO ()
 initFields_ this = do
-    jset this.paymentGatewayInterface (javaNull)
     pure ()
 
 new_1 :: PaymentGatewayInterface.PaymentGatewayInterface -> IO PaymentGatewayEncryptedMapping
@@ -125,6 +132,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: PaymentGatewayEncrypted
 
 getKey_impl :: PaymentGatewayEncryptedMapping -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (PaymentGatewayInterface.getKey ((jget (this).paymentGatewayInterface)))) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (PaymentGatewayInterface.getKey ((jget (this).paymentGatewayInterface)))) :: Any.Any)))
 
 

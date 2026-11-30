@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicColorArrayIndexer where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 
+default (Int, Int64, Double)
+
 data BasicColorArrayIndexer = BasicColorArrayIndexer
     { header_ :: JavaHeader
     , basicColorArray :: IORef (JavaArray (BasicColor.BasicColor))
@@ -55,6 +59,13 @@ instance Eq BasicColorArrayIndexer where
 instance JavaObjectClass BasicColorArrayIndexer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.BasicColorArrayIndexer"
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "basicColorArray" BasicColorArrayIndexer a where
+    jfieldOf object = object.basicColorArray
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" BasicColorArrayIndexer a where
+    jfieldOf object = object.circularIndexUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -76,8 +87,6 @@ newRecord_ = do
 
 initFields_ :: BasicColorArrayIndexer -> IO ()
 initFields_ this = do
-    jset this.basicColorArray (javaNull)
-    jset this.circularIndexUtil (javaNull)
     pure ()
 
 new_1 :: JavaArray (BasicColor.BasicColor) -> IO BasicColorArrayIndexer
@@ -115,7 +124,7 @@ get_super object_ = (get_impl (javaCast object_ :: BasicColorArrayIndexer))
 
 get_impl :: BasicColorArrayIndexer -> IO (BasicColor.BasicColor)
 get_impl this = do
-        pure ((jindex ((jget (this).basicColorArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))))
+        jpure ((jindex ((jget (this).basicColorArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))))
 
 
 getBasicColorArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (BasicColor.BasicColor))
@@ -126,6 +135,6 @@ getBasicColorArray_super object_ = (getBasicColorArray_impl (javaCast object_ ::
 
 getBasicColorArray_impl :: BasicColorArrayIndexer -> IO (JavaArray (BasicColor.BasicColor))
 getBasicColorArray_impl this = do
-        pure ((jget (this).basicColorArray))
+        jpure ((jget (this).basicColorArray))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Features where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,7 @@ import qualified InputFeatureFactory -- same package or java.lang
 import qualified SensorFeatureFactory -- same package or java.lang
 import qualified TouchFeatureFactory -- same package or java.lang
 import qualified MainFeatureFactory -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified GameFeatureEvent -- org.allbinary.game.configuration.event.GameFeatureEvent
 import qualified GameFeatureEventHandler -- org.allbinary.game.configuration.event.GameFeatureEventHandler
 import qualified NullUtil -- org.allbinary.logic.NullUtil
@@ -50,6 +53,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data Features = Features
     { header_ :: JavaHeader
@@ -71,6 +76,19 @@ instance Eq Features where
 instance JavaObjectClass Features where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.Features"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Features a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" Features a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" Features a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "defaultList" Features a where
+    jfieldOf object = object.defaultList
 
 {-# NOINLINE sINGLETON #-}
 sINGLETON = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -104,8 +122,6 @@ initFields_ :: Features -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.list (javaNull)
-    jset this.defaultList (javaNull)
     pure ()
 
 
@@ -114,7 +130,7 @@ getInstance = do
         when ((jget Features.sINGLETON) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset Features.sINGLETON (assignedValue)
-        pure ((javaCast (jget Features.sINGLETON) :: Features))
+        jpure ((javaCast (jget Features.sINGLETON) :: Features))
 
 new_ :: IO Features
 new_ = do
@@ -203,7 +219,7 @@ init_super object_ = (init_impl (javaCast object_ :: Features))
 
 init_impl :: Features -> IO (())
 init_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e)
             ) $ do
             gameFeatureFactory <- (GameFeatureFactory.getInstance)

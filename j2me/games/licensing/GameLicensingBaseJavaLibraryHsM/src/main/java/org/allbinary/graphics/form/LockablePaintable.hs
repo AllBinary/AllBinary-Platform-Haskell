@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.form
 module LockablePaintable (module LockablePaintable, module ItemPaintable) where
 
-import ItemPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, paint, paint_super, paint_impl, getLockedIndex, getLockedIndex_super, getLockedIndex_impl, getAnimation, getAnimation_super, getAnimation_impl, animation, lockedIndex)
+import ItemPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, paint, paint_super, paint_impl, getLockedIndex, getLockedIndex_super, getLockedIndex_impl, getAnimation, getAnimation_super, getAnimation_impl, animation, lockedIndex)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified LockedResources -- org.allbinary.logic.system.security.licensin
 import qualified LockedUtil -- org.allbinary.logic.system.security.licensing.LockedUtil
 import qualified ItemPaintable
 
+default (Int, Int64, Double)
+
 data LockablePaintable = LockablePaintable
     { header_ :: JavaHeader
     , base :: ItemPaintable.ItemPaintable
@@ -59,6 +63,16 @@ instance Eq LockablePaintable where
 instance JavaObjectClass LockablePaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.LockablePaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ItemPaintable.ItemPaintable) a => JavaFieldOf.JFieldOf n LockablePaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animation" LockablePaintable a where
+    jfieldOf object = object.animation
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lockedIndex" LockablePaintable a where
+    jfieldOf object = object.lockedIndex
 
 newRecord_ :: IO LockablePaintable
 newRecord_ = do
@@ -76,7 +90,6 @@ newRecord_ = do
 initFields_ :: LockablePaintable -> IO ()
 initFields_ this = do
     jset this.animation =<< (AnimationInterfaceFactoryInterface.getInstance ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.get ((jio (FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance))) (jget ((jio (LockedResources.getInstance))).lOCKED_DEMO_GAME_FEATURE_RESOURCE)))) 0)
-    jset this.lockedIndex (0)
     pure ()
 
 new_1 :: Int -> IO LockablePaintable
@@ -114,7 +127,7 @@ getLockedIndex_super object_ = (getLockedIndex_impl (javaCast object_ :: Lockabl
 
 getLockedIndex_impl :: LockablePaintable -> IO (Int)
 getLockedIndex_impl this = do
-        pure ((jget (this).lockedIndex))
+        jpure ((jget (this).lockedIndex))
 
 
 getAnimation :: (JavaObjectClass this_) => this_ -> IO (Animation.Animation)
@@ -125,6 +138,6 @@ getAnimation_super object_ = (getAnimation_impl (javaCast object_ :: LockablePai
 
 getAnimation_impl :: LockablePaintable -> IO (Animation.Animation)
 getAnimation_impl this = do
-        pure ((jget (this).animation))
+        jpure ((jget (this).animation))
 
 

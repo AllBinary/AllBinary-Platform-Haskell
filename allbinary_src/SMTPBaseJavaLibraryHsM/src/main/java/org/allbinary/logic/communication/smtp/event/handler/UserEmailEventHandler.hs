@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailEventHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified UserEmailEventListenerInterface -- org.allbinary.logic.communic
 import qualified UserEmailEventNameData -- org.allbinary.logic.communication.smtp.event.UserEmailEventNameData
 import qualified EmailInfo -- org.allbinary.logic.communication.smtp.info.EmailInfo
 
+default (Int, Int64, Double)
+
 data UserEmailEventHandler = UserEmailEventHandler
     { header_ :: JavaHeader
     , emailVector :: IORef (BasicArrayList.BasicArrayList)
@@ -58,6 +62,16 @@ instance Eq UserEmailEventHandler where
 instance JavaObjectClass UserEmailEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.event.handler.UserEmailEventHandler"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "emailVector" UserEmailEventHandler a where
+    jfieldOf object = object.emailVector
+
+instance (a ~ (EmailInfo.EmailInfo)) => JavaFieldOf.JFieldOf "emailInfo" UserEmailEventHandler a where
+    jfieldOf object = object.emailInfo
+
+instance (a ~ (UserEmailEventNameData.UserEmailEventNameData)) => JavaFieldOf.JFieldOf "userEmailEventNameData" UserEmailEventHandler a where
+    jfieldOf object = object.userEmailEventNameData
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,9 +96,6 @@ newRecord_ = do
 
 initFields_ :: UserEmailEventHandler -> IO ()
 initFields_ this = do
-    jset this.emailVector (javaNull)
-    jset this.emailInfo (javaNull)
-    jset this.userEmailEventNameData (javaNull)
     pure ()
 
 new_ :: IO UserEmailEventHandler
@@ -133,7 +144,7 @@ addListener_overload1_impl :: UserEmailEventHandler -> BasicArrayList.BasicArray
 addListener_overload1_impl this vector = do
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let userEmailEventListenerInterface = (javaCast (jio (BasicArrayList.get vector index)) :: UserEmailEventListenerInterface.UserEmailEventListenerInterface)
+            userEmailEventListenerInterface <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: UserEmailEventListenerInterface.UserEmailEventListenerInterface))
             Control.Monad.void (UserEmailEventHandler.addListener this userEmailEventListenerInterface)
         pure ()
 
@@ -174,7 +185,7 @@ fireEmailEvent_impl this = do
         emailEvent <- (EmailEvent.new_4 this (jget (this).userEmailEventNameData) (jget (this).emailInfo) 0)
         size <- (BasicArrayList.size ((jget (this).emailVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let emailEventListenerInterface = (javaCast (jio (BasicArrayList.get ((jget (this).emailVector)) index)) :: UserEmailEventListenerInterface.UserEmailEventListenerInterface)
+            emailEventListenerInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).emailVector)) index)) :: UserEmailEventListenerInterface.UserEmailEventListenerInterface))
             Control.Monad.void (UserEmailEventListenerInterface.onEmailSendRequest emailEventListenerInterface emailEvent)
         pure ()
 

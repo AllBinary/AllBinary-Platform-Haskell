@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,15 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ImageCopyUtil -- same package or java.lang
+import qualified ImageCacheBase -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified Features -- org.allbinary.game.configuration.feature.Features
 import qualified GameFeatureFactory -- org.allbinary.game.configuration.feature.GameFeatureFactory
 import qualified ImageCache -- org.allbinary.image.ImageCache
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ImageScaleUtil = ImageScaleUtil
     { header_ :: JavaHeader
@@ -61,6 +66,25 @@ instance Eq ImageScaleUtil where
 instance JavaObjectClass ImageScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageScaleUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageScaleUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageScaleUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageCopyUtil.ImageCopyUtil)) => JavaFieldOf.JFieldOf "imageCopyUtil" ImageScaleUtil a where
+    jfieldOf object = object.imageCopyUtil
+
+instance (a ~ (GameFeatureFactory.GameFeatureFactory)) => JavaFieldOf.JFieldOf "gameFeatureFactory" ImageScaleUtil a where
+    jfieldOf object = object.gameFeatureFactory
+
+instance (a ~ (Features.Features)) => JavaFieldOf.JFieldOf "features" ImageScaleUtil a where
+    jfieldOf object = object.features
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_COPY" ImageScaleUtil a where
+    jfieldOf object = object.nO_COPY
 
 instance_ :: ImageScaleUtil
 {-# NOINLINE instance_ #-}
@@ -102,7 +126,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageScaleUtil)
 getInstance = do
-        pure (ImageScaleUtil.instance_)
+        jpure (ImageScaleUtil.instance_)
 
 new_ :: IO ImageScaleUtil
 new_ = do
@@ -126,7 +150,7 @@ createImage2_super object_ a1 a2 a3 a4 a5 a6 a7 = (createImage2_impl (javaCast o
 
 createImage2_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> IO (Image.Image)
 createImage2_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached = do
-        (ImageScaleUtil.createImage3 this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached True)
+        (ImageScaleUtil.createImage3 this imageCache originalImage (scaleNominatorX) (scaleDenominatorX) (scaleNominatorY) (scaleDenominatorY) cached True)
 
 
 -- throws Exception
@@ -144,10 +168,10 @@ createImage3_impl this imageCache originalImage scaleNominatorX scaleDenominator
             javaReturn (originalImage)
         width <- (Image.getWidth originalImage)
         height <- (Image.getHeight originalImage)
-        let scaleX = (scaleNominatorX / scaleDenominatorX)
-        let scaleY = (scaleNominatorY / scaleDenominatorY)
+        scaleX <- jpure ((scaleNominatorX / scaleDenominatorX))
+        scaleY <- jpure ((scaleNominatorY / scaleDenominatorY))
         scaledImage <- (ImageCopyUtil.createImageWH ((jget (this).imageCopyUtil)) originalImage (Prelude.truncate ((scaleX * (Prelude.fromIntegral width)))) (Prelude.truncate ((scaleY * (Prelude.fromIntegral height)))) mutable)
-        pure (scaledImage)
+        jpure (scaledImage)
 
 
 -- throws Exception
@@ -159,7 +183,7 @@ scale2_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (scale2_impl (javaCast object_ ::
 
 scale2_impl :: ImageScaleUtil -> Image.Image -> JavaArray (Image.Image) -> JavaArray (Image.Image) -> Int -> Float -> Float -> Float -> Float -> IO (())
 scale2_impl this originalImage originalImageArray ximageToShowArray unused scaleX scaleY maxScaleX maxScaleY = do
-        Control.Monad.void (ImageScaleUtil.scale this originalImage originalImageArray ximageToShowArray unused scaleX scaleY maxScaleX maxScaleY True)
+        Control.Monad.void (ImageScaleUtil.scale this originalImage originalImageArray ximageToShowArray unused (scaleX) (scaleY) (maxScaleX) (maxScaleY) True)
         pure ()
 
 

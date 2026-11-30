@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module EndGameProcessor (module EndGameProcessor, module Processor) where
 
-import Processor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, gameStateFactory, gameCanvas, wAIT)
+import Processor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, gameStateFactory, gameCanvas, wAIT)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,12 +37,15 @@ import qualified GHC.Float
 import qualified AllBinaryGameCanvas -- same package or java.lang
 import qualified TimeDelayHelper -- same package or java.lang
 import qualified HighScoresPaintable -- same package or java.lang
+import qualified GameRunnable -- same package or java.lang
 import qualified Processor -- org.allbinary.canvas.Processor
 import qualified HighScores -- org.allbinary.game.score.HighScores
 import qualified HighScoresHelperBase -- org.allbinary.game.score.HighScoresHelperBase
 import qualified NullHighScoresSingletonFactory -- org.allbinary.game.score.NullHighScoresSingletonFactory
 import qualified GameStateFactory -- org.allbinary.game.state.GameStateFactory
 import qualified NullPaintable -- org.allbinary.graphics.paint.NullPaintable
+
+default (Int, Int64, Double)
 
 data EndGameProcessor = EndGameProcessor
     { header_ :: JavaHeader
@@ -62,6 +67,19 @@ instance Eq EndGameProcessor where
 instance JavaObjectClass EndGameProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.EndGameProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Processor.Processor) a => JavaFieldOf.JFieldOf n EndGameProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (GameStateFactory.GameStateFactory)) => JavaFieldOf.JFieldOf "gameStateFactory" EndGameProcessor a where
+    jfieldOf object = object.gameStateFactory
+
+instance (a ~ (AllBinaryGameCanvas.AllBinaryGameCanvas)) => JavaFieldOf.JFieldOf "gameCanvas" EndGameProcessor a where
+    jfieldOf object = object.gameCanvas
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "wAIT" EndGameProcessor a where
+    jfieldOf object = object.wAIT
 
 newRecord_ :: IO EndGameProcessor
 newRecord_ = do
@@ -78,7 +96,6 @@ newRecord_ = do
 initFields_ :: EndGameProcessor -> IO ()
 initFields_ this = do
     jset this.gameStateFactory =<< (GameStateFactory.getInstance)
-    jset this.gameCanvas (javaNull)
     jset this.wAIT (5000)
     pure ()
 
@@ -108,7 +125,7 @@ process_impl this = do
         when (jio (AllBinaryGameCanvas.isHighScoreSubmitted ((jget (this).gameCanvas)))) $ do
             when (jio (TimeDelayHelper.isElapsedTNT ((jio (AllBinaryGameCanvas.getGameStateTimeHelper ((jget (this).gameCanvas))))) (jget (this).wAIT))) $ do
                 if ((jio (AllBinaryGameCanvas.getGameState ((jget (this).gameCanvas)))) == (jget ((jget (this).gameStateFactory)).sHOW_END_RESULT_GAME_STATE)) then do
-                    let highScoresBase = (javaCast (jget ((jget (this).gameCanvas)).highScoresHelper) :: HighScoresHelperBase.HighScoresHelperBase)
+                    highScoresBase <- jpure ((javaCast (jget ((jget (this).gameCanvas)).highScoresHelper) :: HighScoresHelperBase.HighScoresHelperBase))
                     highScores <- (HighScoresHelperBase.getSelectedHighScores highScoresBase)
                     when (highScores /= (jio (NullHighScoresSingletonFactory.getInstance))) $ do
                         Control.Monad.void (HighScoresHelperBase.selectHighScores highScoresBase)

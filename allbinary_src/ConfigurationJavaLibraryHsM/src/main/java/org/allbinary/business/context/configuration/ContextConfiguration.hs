@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ContextConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified EmailServerConfigurationInterface -- org.allbinary.logic.commun
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ContextConfigurationInterface
 
+default (Int, Int64, Double)
+
 -- implements ContextConfigurationInterface
 data ContextConfiguration = ContextConfiguration
     { header_ :: JavaHeader
@@ -58,6 +62,16 @@ instance Eq ContextConfiguration where
 instance JavaObjectClass ContextConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.configuration.ContextConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ContextConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ContextConfiguration a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (EmailServerConfigurationInterface.EmailServerConfigurationInterface)) => JavaFieldOf.JFieldOf "emailServerConfigurationInterface" ContextConfiguration a where
+    jfieldOf object = object.emailServerConfigurationInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,7 +96,6 @@ initFields_ :: ContextConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.emailServerConfigurationInterface (javaNull)
     pure ()
 
 new_ :: IO ContextConfiguration
@@ -120,7 +133,7 @@ getEmailServerConfigurationInterface_super object_ = (getEmailServerConfiguratio
 
 getEmailServerConfigurationInterface_impl :: ContextConfiguration -> IO (EmailServerConfigurationInterface.EmailServerConfigurationInterface)
 getEmailServerConfigurationInterface_impl this = do
-        pure ((jget (this).emailServerConfigurationInterface))
+        jpure ((jget (this).emailServerConfigurationInterface))
 
 
 setEmailServerConfigurationInterface :: (JavaObjectClass this_) => this_ -> EmailServerConfigurationInterface.EmailServerConfigurationInterface -> IO (())

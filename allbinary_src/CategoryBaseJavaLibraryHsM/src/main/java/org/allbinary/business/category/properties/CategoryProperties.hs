@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,7 +52,11 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified CategoryPropertiesInterface
+
+default (Int, Int64, Double)
 
 -- implements CategoryPropertiesInterface
 data CategoryProperties = CategoryProperties
@@ -71,6 +77,13 @@ instance Eq CategoryProperties where
 instance JavaObjectClass CategoryProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.properties.CategoryProperties"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CategoryProperties a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "category" CategoryProperties a where
+    jfieldOf object = object.category
 
 mAXDEPTH :: Int
 mAXDEPTH = 100
@@ -108,7 +121,6 @@ newRecord_ = do
 initFields_ :: CategoryProperties -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.category (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -174,7 +186,7 @@ isRealRoot_super object_ = (isRealRoot_impl (javaCast object_ :: CategoryPropert
 
 isRealRoot_impl :: CategoryProperties -> IO (Bool)
 isRealRoot_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isRoot :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -185,7 +197,7 @@ isRoot_super object_ = (isRoot_impl (javaCast object_ :: CategoryProperties))
 
 isRoot_impl :: CategoryProperties -> IO (Bool)
 isRoot_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -196,7 +208,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: CategoryProperties))
 
 getKey_impl :: CategoryProperties -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (javaCast (jio (CategoryProperties.getValue this)) :: Any.Any)))
+        jpure ((jtoObject (javaCast (jio (CategoryProperties.getValue this)) :: Any.Any)))
 
 
 getValue :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -207,7 +219,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: CategoryProperties)
 
 getValue_impl :: CategoryProperties -> IO (String)
 getValue_impl this = do
-        pure ((jget (this).category))
+        jpure ((jget (this).category))
 
 
 -- throws Exception
@@ -224,8 +236,8 @@ getPath_impl this categoryHierarchyInterface = do
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         nextParentCategoryInterface <- newIORef =<< (CategoryHierarchyInterface.getParent categoryHierarchyInterface)
         when ((jtoObject this) /= (jtoObject (jio (CategoryInterface.getProperties ((jget nextParentCategoryInterface)))))) $ do
-            depthIndex <- newIORef (0 :: Int)
-            fix $ \loop -> when ((jget nextParentCategoryInterface) /= javaNull) $ javaIteration (loop) $ do
+            depthIndex <- newIORef =<< jpure (0 :: Int)
+            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jget nextParentCategoryInterface) /= javaNull) $ javaIteration (loop) $ do
                 when (jio (CategoryPropertiesInterface.isRealRoot ((jio (CategoryInterface.getProperties ((jget nextParentCategoryInterface))))))) $ do
                     throwIO JavaBreak
                 if (jio (CategoryPropertiesInterface.isRoot ((jio (CategoryInterface.getProperties ((jget nextParentCategoryInterface))))))) then do
@@ -246,7 +258,7 @@ getPath_impl this categoryHierarchyInterface = do
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.append pathStringBuffer (javaCast (jio (BasicArrayList.get list index)) :: String))
         Control.Monad.void (StringMaker.append pathStringBuffer (jget (abPathData).sEPARATOR))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("path = " ++ (jio (StringMaker.toString pathStringBuffer))) this "getPath")
         (AbPath.new_2 (jio (StringMaker.toString pathStringBuffer)) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
@@ -259,7 +271,7 @@ getFileName_super object_ = (getFileName_impl (javaCast object_ :: CategoryPrope
 
 getFileName_impl :: CategoryProperties -> IO (String)
 getFileName_impl this = do
-        pure ((((jio (CategoryProperties.getValue this)) ++ (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP)) ++ (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION)))
+        jpure ((((jio (CategoryProperties.getValue this)) ++ (jget ((jio (AbPathData.getInstance))).eXTENSION_SEP)) ++ (jget ((jio (CategoryData.getInstance))).uNCRYPTED_EXTENSION)))
 
 
 -- throws Exception
@@ -294,10 +306,10 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: CategoryProperties))
 
 isValid_impl :: CategoryProperties -> IO (Bool)
 isValid_impl this = do
-        returnBoolean <- newIORef (False)
+        returnBoolean <- newIORef =<< jpure (False)
         when (jio (StringValidationUtil.isValidRequired ((jio (StringValidationUtil.getInstance))) (jget (this).category) 1 (AbSqlData.mAXSTRING))) $ do
             jset returnBoolean (True)
-        pure ((jget returnBoolean))
+        jpure ((jget returnBoolean))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -310,7 +322,7 @@ toHashMap_impl :: CategoryProperties -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         categoryHashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put categoryHashMap (jget ((jio (CategoryData.getInstance))).nAME) (jget (this).category))
-        pure (categoryHashMap)
+        jpure (categoryHashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -323,7 +335,7 @@ toVector_impl :: CategoryProperties -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
         categoryVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add categoryVector (jget (this).category))
-        pure (categoryVector)
+        jpure (categoryVector)
 
 
 -- throws Exception
@@ -335,7 +347,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: CategoryProperties -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -347,7 +359,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: CategoryProperties -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -359,6 +371,6 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: Categor
 
 validationInfo_impl :: CategoryProperties -> IO (String)
 validationInfo_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

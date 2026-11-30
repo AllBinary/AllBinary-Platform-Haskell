@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CustomUriTransformView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified BasicTransformer -- same package or java.lang
+import qualified AbTransformer -- same package or java.lang
 import qualified XmlDocumentHelper -- org.allbinary.data.tree.dom.document.XmlDocumentHelper
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
@@ -43,6 +48,10 @@ import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements TransformInterface
 data CustomUriTransformView = CustomUriTransformView
@@ -67,6 +76,25 @@ instance Eq CustomUriTransformView where
 instance JavaObjectClass CustomUriTransformView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.CustomUriTransformView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CustomUriTransformView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CustomUriTransformView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" CustomUriTransformView a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (TransformInfoInterface.TransformInfoInterface)) => JavaFieldOf.JFieldOf "transformInfoInterface" CustomUriTransformView a where
+    jfieldOf object = object.transformInfoInterface
+
+instance (a ~ (TransformDocumentInterface.TransformDocumentInterface)) => JavaFieldOf.JFieldOf "transformDocumentInterface" CustomUriTransformView a where
+    jfieldOf object = object.transformDocumentInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nO_TYPE" CustomUriTransformView a where
+    jfieldOf object = object.nO_TYPE
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -101,8 +129,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.transformInfoInterface (javaNull)
-    jset this.transformDocumentInterface (javaNull)
     jset this.nO_TYPE (0)
     pure ()
 
@@ -115,7 +141,7 @@ new_1 transformInfoInterface = do
 init_1 :: CustomUriTransformView -> TransformInfoInterface.TransformInfoInterface -> IO ()
 init_1 this transformInfoInterface = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("View Name: " ++ (jio (TransformInfoInterface.getName transformInfoInterface))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         Control.Monad.void (CustomUriTransformView.setTransformInfoInterface this transformInfoInterface)
         Control.Monad.void (CustomUriTransformView.setTransformDocumentInterface this (jio (TransformDocumentFactory.getInstance)))
@@ -130,7 +156,7 @@ getTypeId_super object_ = (getTypeId_impl (javaCast object_ :: CustomUriTransfor
 
 getTypeId_impl :: CustomUriTransformView -> IO (Int)
 getTypeId_impl this = do
-        pure ((jget (this).nO_TYPE))
+        jpure ((jget (this).nO_TYPE))
 
 
 getTransformInfoInterface :: (JavaObjectClass this_) => this_ -> IO (TransformInfoInterface.TransformInfoInterface)
@@ -141,7 +167,7 @@ getTransformInfoInterface_super object_ = (getTransformInfoInterface_impl (javaC
 
 getTransformInfoInterface_impl :: CustomUriTransformView -> IO (TransformInfoInterface.TransformInfoInterface)
 getTransformInfoInterface_impl this = do
-        pure ((jget (this).transformInfoInterface))
+        jpure ((jget (this).transformInfoInterface))
 
 
 setTransformInfoInterface :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (())
@@ -164,7 +190,7 @@ getTransformDocumentInterface_super object_ = (getTransformDocumentInterface_imp
 
 getTransformDocumentInterface_impl :: CustomUriTransformView -> IO (TransformDocumentInterface.TransformDocumentInterface)
 getTransformDocumentInterface_impl this = do
-        pure ((jget (this).transformDocumentInterface))
+        jpure ((jget (this).transformDocumentInterface))
 
 
 setTransformDocumentInterface :: (JavaObjectClass this_) => this_ -> TransformDocumentInterface.TransformDocumentInterface -> IO (())
@@ -215,13 +241,14 @@ view_super object_ = (view_impl (javaCast object_ :: CustomUriTransformView))
 
 view_impl :: CustomUriTransformView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
             success <- (XmlDocumentHelper.toString (jio (CustomUriTransformView.getDoc this)))
             result <- (TransformInfoCustomUriTransformer.translate ((jio (TransformInfoCustomUriTransformer.new_2 (jget (this).abeClientInformation) (jio (CustomUriTransformView.getTransformInfoInterface this))))) success)
-            pure (result)
+            javaReturn (result)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RemoteHighScoresSubmissionProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -51,6 +53,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 import qualified RemoteHighScoresSubmissionProcessorInterface
 
+default (Int, Int64, Double)
+
 -- implements RemoteHighScoresSubmissionProcessorInterface
 data RemoteHighScoresSubmissionProcessor = RemoteHighScoresSubmissionProcessor
     { header_ :: JavaHeader
@@ -71,6 +75,16 @@ instance Eq RemoteHighScoresSubmissionProcessor where
 instance JavaObjectClass RemoteHighScoresSubmissionProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.remote.RemoteHighScoresSubmissionProcessor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RemoteHighScoresSubmissionProcessor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" RemoteHighScoresSubmissionProcessor a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (NoCrypt.NoCrypt)) => JavaFieldOf.JFieldOf "noCrypt" RemoteHighScoresSubmissionProcessor a where
+    jfieldOf object = object.noCrypt
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -118,7 +132,7 @@ process_super object_ a1 a2 a3 = (process_impl (javaCast object_ :: RemoteHighSc
 
 process_impl :: RemoteHighScoresSubmissionProcessor -> RemoteHighScores.RemoteHighScores -> AbeClientInformationInterface.AbeClientInformationInterface -> HighScore.HighScore -> IO (())
 process_impl this remoteHighScores abeClientInformation highScore = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).pROCESS) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Begin Remote HighScores Submission" this (jget ((jget (this).commonStrings)).pROCESS))
@@ -134,7 +148,7 @@ process_impl this remoteHighScores abeClientInformation highScore = do
             Control.Monad.void (ABHashtable.put hashtable (jget ((jio (RemoteHighScoresData.getInstance))).gAME_CONFIGURATION) (jio (GameConfigurationCentral.toString ((jio (GameConfigurationCentral.getInstance))))))
             Control.Monad.void (ABHashtable.put hashtable (jget ((jio (RemoteHighScoresData.getInstance))).sCORE) (javaToString (jio (HighScore.getScore highScore))))
             when (jget XmlRpcAbeClient.isOnline) $ do
-                let resultHashtable = (javaCast (jio (XmlRpcRemoteHighScoresClient.get ((jio (XmlRpcRemoteHighScoresClient.new_3 abeClientInformation "highscoresubmissionservicessl.php" "HighScoreSubmissionService.process"))) hashtable (javaCast (jget (this).noCrypt)))) :: ABHashtable.ABHashtable)
+                resultHashtable <- jpure ((javaCast (jio (XmlRpcRemoteHighScoresClient.get ((jio (XmlRpcRemoteHighScoresClient.new_3 abeClientInformation "highscoresubmissionservicessl.php" "HighScoreSubmissionService.process"))) hashtable (javaCast (jget (this).noCrypt)))) :: ABHashtable.ABHashtable))
                 Control.Monad.void (RemoteHighScores.update remoteHighScores resultHashtable)
         pure ()
 

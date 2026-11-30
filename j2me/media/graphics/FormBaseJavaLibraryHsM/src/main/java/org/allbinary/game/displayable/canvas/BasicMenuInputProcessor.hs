@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module BasicMenuInputProcessor (module BasicMenuInputProcessor, module PlayerGameInput) where
 
-import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onMotionGestureEvent, onMotionGestureEvent_super, onMotionGestureEvent_impl, onScrolledMotionGestureEvent, onScrolledMotionGestureEvent_super, onScrolledMotionGestureEvent_impl, setCanvas, setCanvas_super, setCanvas_impl, getCanvas, getCanvas_super, getCanvas_impl, processInputList, processInputList_super, processInputList_impl, motionGestureEventList, canvas)
+import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onMotionGestureEvent, onMotionGestureEvent_super, onMotionGestureEvent_impl, onScrolledMotionGestureEvent, onScrolledMotionGestureEvent_super, onScrolledMotionGestureEvent_impl, setCanvas, setCanvas_super, setCanvas_impl, getCanvas, getCanvas_super, getCanvas_impl, processInputList, processInputList_super, processInputList_impl, motionGestureEventList, canvas)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified MotionGestureEvent -- org.allbinary.input.motion.gesture.observ
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 -- implements BaseMotionGestureEventListener
 data BasicMenuInputProcessor = BasicMenuInputProcessor
     { header_ :: JavaHeader
@@ -61,6 +65,16 @@ instance Eq BasicMenuInputProcessor where
 instance JavaObjectClass BasicMenuInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.BasicMenuInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlayerGameInput.PlayerGameInput) a => JavaFieldOf.JFieldOf n BasicMenuInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "motionGestureEventList" BasicMenuInputProcessor a where
+    jfieldOf object = object.motionGestureEventList
+
+instance (a ~ (Canvas.Canvas)) => JavaFieldOf.JFieldOf "canvas" BasicMenuInputProcessor a where
+    jfieldOf object = object.canvas
 
 newRecord_ :: IO BasicMenuInputProcessor
 newRecord_ = do
@@ -142,7 +156,7 @@ getCanvas_super object_ = (getCanvas_impl (javaCast object_ :: BasicMenuInputPro
 
 getCanvas_impl :: BasicMenuInputProcessor -> IO (MyCanvas.MyCanvas)
 getCanvas_impl this = do
-        pure ((javaCast (jget (this).canvas) :: MyCanvas.MyCanvas))
+        jpure ((javaCast (jget (this).canvas) :: MyCanvas.MyCanvas))
 
 
 -- throws Exception
@@ -154,6 +168,6 @@ processInputList_super object_ = (processInputList_impl (javaCast object_ :: Bas
 
 processInputList_impl :: BasicMenuInputProcessor -> IO (Int)
 processInputList_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

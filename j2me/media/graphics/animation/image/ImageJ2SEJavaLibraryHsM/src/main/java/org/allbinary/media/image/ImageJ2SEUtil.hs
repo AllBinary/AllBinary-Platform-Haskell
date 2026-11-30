@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ImageJ2SEUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Color -- java.awt.Color
+
+default (Int, Int64, Double)
 
 data ImageJ2SEUtil = ImageJ2SEUtil
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq ImageJ2SEUtil where
 instance JavaObjectClass ImageJ2SEUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageJ2SEUtil"
+
+instance (a ~ (Color.Color)) => JavaFieldOf.JFieldOf "tRANSPARENT_COLOR" ImageJ2SEUtil a where
+    jfieldOf object = object.tRANSPARENT_COLOR
 
 instance_ :: ImageJ2SEUtil
 {-# NOINLINE instance_ #-}
@@ -87,6 +95,6 @@ init_ this = do
 
 getInstance :: IO (ImageJ2SEUtil)
 getInstance = do
-        pure (ImageJ2SEUtil.instance_)
+        jpure (ImageJ2SEUtil.instance_)
 
 

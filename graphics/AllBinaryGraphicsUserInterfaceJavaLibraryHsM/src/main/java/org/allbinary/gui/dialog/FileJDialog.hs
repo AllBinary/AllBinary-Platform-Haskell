@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.gui.dialog
 module FileJDialog (module FileJDialog, module JDialog) where
 
-import JDialog hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, addFinishedListener, addFinishedListener_super, addFinishedListener_impl, initComponents, initComponents_super, initComponents_impl, jFileChooser1ActionPerformed, jFileChooser1ActionPerformed_super, jFileChooser1ActionPerformed_impl, main, main_super, main_impl, getJFileChooser1, getJFileChooser1_super, getJFileChooser1_impl, setJFileChooser1, setJFileChooser1_super, setJFileChooser1_impl, logUtil, finishedListenerInterface, jFileChooser1)
+import JDialog hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, addFinishedListener, addFinishedListener_super, addFinishedListener_impl, initComponents, initComponents_super, initComponents_impl, jFileChooser1ActionPerformed, jFileChooser1ActionPerformed_super, jFileChooser1ActionPerformed_impl, main, main_super, main_impl, getJFileChooser1, getJFileChooser1_super, getJFileChooser1_impl, setJFileChooser1, setJFileChooser1_super, setJFileChooser1_impl, logUtil, finishedListenerInterface, jFileChooser1)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,16 +35,20 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified FileJDialogListenerInterface -- same package or java.lang
-import qualified Frame -- same package or java.lang
-import qualified JFileChooser -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
 import qualified GroupLayout -- same package or java.lang
-import qualified JFrame -- same package or java.lang
 import qualified ARunnable -- org.allbinary.thread.ARunnable
 import qualified File -- java.io.File
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
-import qualified JDialog
+import qualified EventQueue -- java.awt.EventQueue
+import qualified Frame -- java.awt.Frame
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified JDialog -- javax.swing.JDialog
+import qualified JFileChooser -- javax.swing.JFileChooser
+import qualified JFrame -- javax.swing.JFrame
+import qualified WindowConstants -- javax.swing.WindowConstants
+
+default (Int, Int64, Double)
 
 data FileJDialog = FileJDialog
     { header_ :: JavaHeader
@@ -64,6 +70,19 @@ instance Eq FileJDialog where
 instance JavaObjectClass FileJDialog where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.gui.dialog.FileJDialog"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JDialog.JDialog) a => JavaFieldOf.JFieldOf n FileJDialog a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" FileJDialog a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (FileJDialogListenerInterface.FileJDialogListenerInterface)) => JavaFieldOf.JFieldOf "finishedListenerInterface" FileJDialog a where
+    jfieldOf object = object.finishedListenerInterface
+
+instance (a ~ (JFileChooser.JFileChooser)) => JavaFieldOf.JFieldOf "jFileChooser1" FileJDialog a where
+    jfieldOf object = object.jFileChooser1
 
 newRecord_ :: IO FileJDialog
 newRecord_ = do
@@ -84,8 +103,6 @@ newRecord_ = do
 initFields_ :: FileJDialog -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.finishedListenerInterface (javaNull)
-    jset this.jFileChooser1 (javaNull)
     pure ()
 
 new_ :: IO FileJDialog
@@ -141,12 +158,12 @@ initComponents_impl :: FileJDialog -> IO (())
 initComponents_impl this = do
         assignedValue <- (JFileChooser.new_)
         jset (this).jFileChooser1 (assignedValue)
-        Control.Monad.void (JDialog.setDefaultCloseOperation this (jget ((jget (javax.swing).windowConstants)).dISPOSE_ON_CLOSE))
+        Control.Monad.void (JDialog.setDefaultCloseOperation this (WindowConstants.dISPOSE_ON_CLOSE))
         Control.Monad.void (JFileChooser.addActionListener ((jget (this).jFileChooser1)) (jio (ActionListener.new_ >>= anonymousFileJDialog0_ this)))
         layout <- (GroupLayout.new_1 (jio (JDialog.getContentPane this)))
         Control.Monad.void (setLayout ((jio (JDialog.getContentPane this))) layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).tRAILING) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.jFileChooser1) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.jFileChooser1) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE) 357 (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (org.jdesktop).layout)).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (GroupLayout.lEADING)))) (GroupLayout.tRAILING) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.jFileChooser1) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.add ((jio (GroupLayout.createParallelGroup layout (GroupLayout.lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.add ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.jFileChooser1) (GroupLayout.pREFERRED_SIZE) 357 (GroupLayout.pREFERRED_SIZE)))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
         Control.Monad.void (JDialog.pack this)
         pure ()
 
@@ -171,7 +188,7 @@ jFileChooser1ActionPerformed_impl this evt = do
 
 main :: JavaArray (String) -> IO (())
 main args = do
-        Control.Monad.void (invokeLater ((jget (java.awt).eventQueue)) (jio (ARunnable.new_ >>= anonymousFileJDialog1_)))
+        Control.Monad.void (EventQueue.invokeLater (jio (ARunnable.new_ >>= anonymousFileJDialog1_)))
         pure ()
 
 
@@ -183,7 +200,7 @@ getJFileChooser1_super object_ = (getJFileChooser1_impl (javaCast object_ :: Fil
 
 getJFileChooser1_impl :: FileJDialog -> IO (JFileChooser.JFileChooser)
 getJFileChooser1_impl this = do
-        pure ((jget (this).jFileChooser1))
+        jpure ((jget (this).jFileChooser1))
 
 
 setJFileChooser1 :: (JavaObjectClass this_) => this_ -> JFileChooser.JFileChooser -> IO (())
@@ -214,7 +231,7 @@ anonymousFileJDialog1_ (anonymous_ :: ARunnable.ARunnable) = do
     pure anonymous_
 
 anonymousFileJDialog1_run (anonymous_ :: ARunnable.ARunnable) = ( do
-                Control.Monad.void (JDialog.setVisible ((jio (new_2 (jio (JFrame.new_)) True))) True)
+                Control.Monad.void (JDialog.setVisible ((jio (new_2 (javaCast (jio (JFrame.new_))) True))) True)
                 pure ()
  ) :: IO (())
 

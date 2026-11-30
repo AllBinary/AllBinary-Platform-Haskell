@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.j2me.workarea.tools
 module ToolJPanel (module ToolJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, initComponents, initComponents_super, initComponents_impl, dottedFillRountRectJButtonMousePressed, dottedFillRountRectJButtonMousePressed_super, dottedFillRountRectJButtonMousePressed_impl, dottedFillArcJButtonMousePressed, dottedFillArcJButtonMousePressed_super, dottedFillArcJButtonMousePressed_impl, dottedFillRectJButtonMousePressed, dottedFillRectJButtonMousePressed_super, dottedFillRectJButtonMousePressed_impl, dottedArcJButtonMousePressed, dottedArcJButtonMousePressed_super, dottedArcJButtonMousePressed_impl, dottedRectButtonMousePressed, dottedRectButtonMousePressed_super, dottedRectButtonMousePressed_impl, dottedLineJButtonMousePressed, dottedLineJButtonMousePressed_super, dottedLineJButtonMousePressed_impl, fillRoundRectJButtonMousePressed, fillRoundRectJButtonMousePressed_super, fillRoundRectJButtonMousePressed_impl, fillRectJButtonMousePressed, fillRectJButtonMousePressed_super, fillRectJButtonMousePressed_impl, fillArcJButtonMousePressed, fillArcJButtonMousePressed_super, fillArcJButtonMousePressed_impl, imageJButtonMousePressed, imageJButtonMousePressed_super, imageJButtonMousePressed_impl, roundRectJButtonMousePressed, roundRectJButtonMousePressed_super, roundRectJButtonMousePressed_impl, charJButtonMousePressed, charJButtonMousePressed_super, charJButtonMousePressed_impl, stringJButtonMousePressed, stringJButtonMousePressed_super, stringJButtonMousePressed_impl, arcJButtonMousePressed, arcJButtonMousePressed_super, arcJButtonMousePressed_impl, rectJButtonMouseClicked, rectJButtonMouseClicked_super, rectJButtonMouseClicked_impl, lineJButtonMouseClicked, lineJButtonMouseClicked_super, lineJButtonMouseClicked_impl, arcJButton, charJButton, colorJList, colorJPanel, dottedArcJButton, dottedFillArcJButton, dottedFillRectJButton, dottedFillRountRectJButton, dottedLineJButton, dottedRectButton, fillArcJButton, fillRectJButton, fillRoundRectJButton, imageJButton, lineJButton, rectJButton, roundRectJButton, stringJButton)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, initComponents, initComponents_super, initComponents_impl, dottedFillRountRectJButtonMousePressed, dottedFillRountRectJButtonMousePressed_super, dottedFillRountRectJButtonMousePressed_impl, dottedFillArcJButtonMousePressed, dottedFillArcJButtonMousePressed_super, dottedFillArcJButtonMousePressed_impl, dottedFillRectJButtonMousePressed, dottedFillRectJButtonMousePressed_super, dottedFillRectJButtonMousePressed_impl, dottedArcJButtonMousePressed, dottedArcJButtonMousePressed_super, dottedArcJButtonMousePressed_impl, dottedRectButtonMousePressed, dottedRectButtonMousePressed_super, dottedRectButtonMousePressed_impl, dottedLineJButtonMousePressed, dottedLineJButtonMousePressed_super, dottedLineJButtonMousePressed_impl, fillRoundRectJButtonMousePressed, fillRoundRectJButtonMousePressed_super, fillRoundRectJButtonMousePressed_impl, fillRectJButtonMousePressed, fillRectJButtonMousePressed_super, fillRectJButtonMousePressed_impl, fillArcJButtonMousePressed, fillArcJButtonMousePressed_super, fillArcJButtonMousePressed_impl, imageJButtonMousePressed, imageJButtonMousePressed_super, imageJButtonMousePressed_impl, roundRectJButtonMousePressed, roundRectJButtonMousePressed_super, roundRectJButtonMousePressed_impl, charJButtonMousePressed, charJButtonMousePressed_super, charJButtonMousePressed_impl, stringJButtonMousePressed, stringJButtonMousePressed_super, stringJButtonMousePressed_impl, arcJButtonMousePressed, arcJButtonMousePressed_super, arcJButtonMousePressed_impl, rectJButtonMouseClicked, rectJButtonMouseClicked_super, rectJButtonMouseClicked_impl, lineJButtonMouseClicked, lineJButtonMouseClicked_super, lineJButtonMouseClicked_impl, arcJButton, charJButton, colorJList, colorJPanel, dottedArcJButton, dottedFillArcJButton, dottedFillRectJButton, dottedFillRountRectJButton, dottedLineJButton, dottedRectButton, fillArcJButton, fillRectJButton, fillRoundRectJButton, imageJButton, lineJButton, rectJButton, roundRectJButton, stringJButton)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,15 +34,17 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified JButton -- same package or java.lang
-import qualified JList -- same package or java.lang
-import qualified GridLayout -- same package or java.lang
-import qualified Font -- same package or java.lang
 import qualified LinesGraphicItem -- same package or java.lang
-import qualified MouseAdapter -- same package or java.lang
-import qualified MouseEvent -- same package or java.lang
 import qualified ToolFactory -- same package or java.lang
-import qualified JPanel
+import qualified Font -- java.awt.Font
+import qualified GridLayout -- java.awt.GridLayout
+import qualified MouseAdapter -- java.awt.event.MouseAdapter
+import qualified MouseEvent -- java.awt.event.MouseEvent
+import qualified JButton -- javax.swing.JButton
+import qualified JList -- javax.swing.JList
+import qualified JPanel -- javax.swing.JPanel
+
+default (Int, Int64, Double)
 
 data ToolJPanel = ToolJPanel
     { header_ :: JavaHeader
@@ -77,6 +81,64 @@ instance Eq ToolJPanel where
 instance JavaObjectClass ToolJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.j2me.workarea.tools.ToolJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n ToolJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "arcJButton" ToolJPanel a where
+    jfieldOf object = object.arcJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "charJButton" ToolJPanel a where
+    jfieldOf object = object.charJButton
+
+instance (a ~ (JList.JList)) => JavaFieldOf.JFieldOf "colorJList" ToolJPanel a where
+    jfieldOf object = object.colorJList
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "colorJPanel" ToolJPanel a where
+    jfieldOf object = object.colorJPanel
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "dottedArcJButton" ToolJPanel a where
+    jfieldOf object = object.dottedArcJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "dottedFillArcJButton" ToolJPanel a where
+    jfieldOf object = object.dottedFillArcJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "dottedFillRectJButton" ToolJPanel a where
+    jfieldOf object = object.dottedFillRectJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "dottedFillRountRectJButton" ToolJPanel a where
+    jfieldOf object = object.dottedFillRountRectJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "dottedLineJButton" ToolJPanel a where
+    jfieldOf object = object.dottedLineJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "dottedRectButton" ToolJPanel a where
+    jfieldOf object = object.dottedRectButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "fillArcJButton" ToolJPanel a where
+    jfieldOf object = object.fillArcJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "fillRectJButton" ToolJPanel a where
+    jfieldOf object = object.fillRectJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "fillRoundRectJButton" ToolJPanel a where
+    jfieldOf object = object.fillRoundRectJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "imageJButton" ToolJPanel a where
+    jfieldOf object = object.imageJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "lineJButton" ToolJPanel a where
+    jfieldOf object = object.lineJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "rectJButton" ToolJPanel a where
+    jfieldOf object = object.rectJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "roundRectJButton" ToolJPanel a where
+    jfieldOf object = object.roundRectJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "stringJButton" ToolJPanel a where
+    jfieldOf object = object.stringJButton
 
 newRecord_ :: IO ToolJPanel
 newRecord_ = do
@@ -123,24 +185,6 @@ newRecord_ = do
 
 initFields_ :: ToolJPanel -> IO ()
 initFields_ this = do
-    jset this.arcJButton (javaNull)
-    jset this.charJButton (javaNull)
-    jset this.colorJList (javaNull)
-    jset this.colorJPanel (javaNull)
-    jset this.dottedArcJButton (javaNull)
-    jset this.dottedFillArcJButton (javaNull)
-    jset this.dottedFillRectJButton (javaNull)
-    jset this.dottedFillRountRectJButton (javaNull)
-    jset this.dottedLineJButton (javaNull)
-    jset this.dottedRectButton (javaNull)
-    jset this.fillArcJButton (javaNull)
-    jset this.fillRectJButton (javaNull)
-    jset this.fillRoundRectJButton (javaNull)
-    jset this.imageJButton (javaNull)
-    jset this.lineJButton (javaNull)
-    jset this.rectJButton (javaNull)
-    jset this.roundRectJButton (javaNull)
-    jset this.stringJButton (javaNull)
     pure ()
 
 new_ :: IO ToolJPanel

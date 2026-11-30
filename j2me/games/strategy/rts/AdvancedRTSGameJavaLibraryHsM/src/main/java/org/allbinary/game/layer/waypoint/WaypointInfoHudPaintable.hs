@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.waypoint
 module WaypointInfoHudPaintable (module WaypointInfoHudPaintable, module SelectionHudPaintable) where
 
-import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, getRtsLayer, getRtsLayer_super, getRtsLayer_impl, paint, paint_super, paint_impl, keyvalueDrawString, rtsLayerP, textLine2Y)
+import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, getRtsLayer, getRtsLayer_super, getRtsLayer_impl, paint, paint_super, paint_impl, keyvalueDrawString, rtsLayerP, textLine2Y)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Animation -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified NullPathFindingLayer -- org.allbinary.game.layer.NullPathFindingLayer
@@ -40,6 +44,8 @@ import qualified PathFindingLayerInterface -- org.allbinary.game.layer.PathFindi
 import qualified RTSLayer -- org.allbinary.game.layer.RTSLayer
 import qualified SelectionHudPaintable -- org.allbinary.game.layer.SelectionHudPaintable
 import qualified KeyValueDrawString -- org.allbinary.graphics.draw.KeyValueDrawString
+
+default (Int, Int64, Double)
 
 data WaypointInfoHudPaintable = WaypointInfoHudPaintable
     { header_ :: JavaHeader
@@ -61,6 +67,19 @@ instance Eq WaypointInfoHudPaintable where
 instance JavaObjectClass WaypointInfoHudPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.WaypointInfoHudPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SelectionHudPaintable.SelectionHudPaintable) a => JavaFieldOf.JFieldOf n WaypointInfoHudPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (KeyValueDrawString.KeyValueDrawString)) => JavaFieldOf.JFieldOf "keyvalueDrawString" WaypointInfoHudPaintable a where
+    jfieldOf object = object.keyvalueDrawString
+
+instance (a ~ (PathFindingLayerInterface.PathFindingLayerInterface)) => JavaFieldOf.JFieldOf "rtsLayerP" WaypointInfoHudPaintable a where
+    jfieldOf object = object.rtsLayerP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "textLine2Y" WaypointInfoHudPaintable a where
+    jfieldOf object = object.textLine2Y
 
 newRecord_ :: IO WaypointInfoHudPaintable
 newRecord_ = do
@@ -80,9 +99,7 @@ newRecord_ = do
 
 initFields_ :: WaypointInfoHudPaintable -> IO ()
 initFields_ this = do
-    jset this.keyvalueDrawString (javaNull)
     jset this.rtsLayerP ((javaCast NullPathFindingLayer.nULL_PATH_FINDING_LAYER :: PathFindingLayerInterface.PathFindingLayerInterface))
-    jset this.textLine2Y (0)
     pure ()
 
 new_ :: IO WaypointInfoHudPaintable
@@ -95,7 +112,7 @@ init_ :: WaypointInfoHudPaintable -> IO ()
 init_ this = do
         SelectionHudPaintable.init_ this.base
         initFields_ this
-        assignedValue <- (KeyValueDrawString.new_2 "Owner: " (jget (this).base.textX))
+        assignedValue <- (KeyValueDrawString.new_2 "Owner: " (jget (JavaFieldOf.jfieldOf @"textX" (this))))
         jset (this).keyvalueDrawString (assignedValue)
         pure ()
 
@@ -110,7 +127,7 @@ updateMeasurement_impl :: WaypointInfoHudPaintable -> Graphics.Graphics -> IO ((
 updateMeasurement_impl this graphics = do
         Control.Monad.void (SelectionHudPaintable.updateMeasurement_super this.base graphics)
         font <- (Graphics.getFont graphics)
-        jset (this).textLine2Y ((((jget (this).base.y) + (jio (Font.getHeight font)))))
+        jset (this).textLine2Y ((((jget (JavaFieldOf.jfieldOf @"y" (this))) + (jio (Font.getHeight font)))))
         pure ()
 
 
@@ -122,7 +139,7 @@ updateSelectionInfo_super object_ = (updateSelectionInfo_impl (javaCast object_ 
 
 updateSelectionInfo_impl :: WaypointInfoHudPaintable -> IO (())
 updateSelectionInfo_impl this = do
-        let rtsLayer = (javaCast (jget (this).rtsLayerP) :: RTSLayer.RTSLayer)
+        rtsLayer <- jpure ((javaCast (jget (this).rtsLayerP) :: RTSLayer.RTSLayer))
         Control.Monad.void (SelectionHudPaintable.setName this (jio (RTSLayer.getName rtsLayer)))
         Control.Monad.void (SelectionHudPaintable.setAnimationInterface this (jio (RTSLayer.getVerticleBuildAnimationInterface rtsLayer)))
         Control.Monad.void (KeyValueDrawString.update ((jget (this).keyvalueDrawString)) (jio (PathFindingLayerInterface.getName ((jio (RTSLayer.getParentLayer rtsLayer))))))
@@ -149,7 +166,7 @@ getRtsLayer_super object_ = (getRtsLayer_impl (javaCast object_ :: WaypointInfoH
 
 getRtsLayer_impl :: WaypointInfoHudPaintable -> IO (PathFindingLayerInterface.PathFindingLayerInterface)
 getRtsLayer_impl this = do
-        pure ((jget (this).rtsLayerP))
+        jpure ((jget (this).rtsLayerP))
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())
@@ -162,7 +179,7 @@ paint_impl :: WaypointInfoHudPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         Control.Monad.void (SelectionHudPaintable.paint_super this.base graphics)
         Control.Monad.void (KeyValueDrawString.paint ((jget (this).keyvalueDrawString)) graphics (jget (this).textLine2Y))
-        Control.Monad.void (Animation.paintXY ((jio (SelectionHudPaintable.getAnimationInterface this))) graphics (jget (this).base.imageX) (jget (this).base.y))
+        Control.Monad.void (Animation.paintXY ((jio (SelectionHudPaintable.getAnimationInterface this))) graphics (jget (JavaFieldOf.jfieldOf @"imageX" (this))) (jget (JavaFieldOf.jfieldOf @"y" (this))))
         pure ()
 
 

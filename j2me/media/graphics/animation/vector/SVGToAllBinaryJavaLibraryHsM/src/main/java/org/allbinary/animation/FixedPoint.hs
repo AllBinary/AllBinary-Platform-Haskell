@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.animation
 module FixedPoint where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,6 +21,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data FixedPoint = FixedPoint
     { header_ :: JavaHeader
@@ -37,6 +41,10 @@ instance Eq FixedPoint where
 instance JavaObjectClass FixedPoint where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.FixedPoint"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "oNE" FixedPoint a where
+    jfieldOf object = object.oNE
 
 instance_ :: FixedPoint
 {-# NOINLINE instance_ #-}
@@ -79,7 +87,7 @@ init_ this = do
 
 getInstance :: IO (FixedPoint)
 getInstance = do
-        pure (FixedPoint.instance_)
+        jpure (FixedPoint.instance_)
 
 
 -- Java overloads of toFixed: calls the overload for the types of the arguments
@@ -87,6 +95,8 @@ toFixed :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int
 toFixed this a1
     | jisInstanceOf a1 (javaNull :: Double) = toFixed_overload1 this (javaCast a1 :: Double)
     | jisInstanceOf a1 (javaNull :: Float) = toFixed_overload2 this (javaCast a1 :: Float)
+    | jisWidenedArgument a1 (javaNull :: Double) = toFixed_overload1 this (jwidenArgument a1 :: Double)
+    | jisWidenedArgument a1 (javaNull :: Float) = toFixed_overload2 this (jwidenArgument a1 :: Float)
     | otherwise = toFixed_overload2 this (javaCast a1 :: Float)
 
 toFixed_overload1 :: (JavaObjectClass this_) => this_ -> Double -> IO (Int)
@@ -97,7 +107,7 @@ toFixed_overload1_super object_ a1 = (toFixed_overload1_impl (javaCast object_ :
 
 toFixed_overload1_impl :: FixedPoint -> Double -> IO (Int)
 toFixed_overload1_impl this val = do
-        pure ((Prelude.truncate ((val * 65536.0))))
+        jpure ((Prelude.truncate ((val * 65536.0))))
 
 
 toFixed_overload2 :: (JavaObjectClass this_) => this_ -> Float -> IO (Int)
@@ -108,7 +118,7 @@ toFixed_overload2_super object_ a1 = (toFixed_overload2_impl (javaCast object_ :
 
 toFixed_overload2_impl :: FixedPoint -> Float -> IO (Int)
 toFixed_overload2_impl this val = do
-        pure ((Prelude.truncate ((val * 65536.0))))
+        jpure ((Prelude.truncate ((val * 65536.0))))
 
 
 mul :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -119,7 +129,7 @@ mul_super object_ a1 a2 = (mul_impl (javaCast object_ :: FixedPoint)) a1 a2
 
 mul_impl :: FixedPoint -> Int -> Int -> IO (Int)
 mul_impl this a b = do
-        pure ((Prelude.fromIntegral (((((Prelude.fromIntegral a) * (Prelude.fromIntegral b))) `Data.Bits.shiftR` 16))))
+        jpure ((Prelude.fromIntegral (((((Prelude.fromIntegral a) * (Prelude.fromIntegral b))) `Data.Bits.shiftR` 16))))
 
 
 div :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -130,7 +140,7 @@ div_super object_ a1 a2 = (div_impl (javaCast object_ :: FixedPoint)) a1 a2
 
 div_impl :: FixedPoint -> Int -> Int -> IO (Int)
 div_impl this a b = do
-        pure ((Prelude.fromIntegral ((((((Prelude.fromIntegral a)) `Data.Bits.shiftL` 16)) `quot` (Prelude.fromIntegral b)))))
+        jpure ((Prelude.fromIntegral ((((((Prelude.fromIntegral a)) `Data.Bits.shiftL` 16)) `quot` (Prelude.fromIntegral b)))))
 
 
 toInt :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -141,6 +151,6 @@ toInt_super object_ a1 = (toInt_impl (javaCast object_ :: FixedPoint)) a1
 
 toInt_impl :: FixedPoint -> Int -> IO (Int)
 toInt_impl this fixed = do
-        pure ((fixed `Data.Bits.shiftR` 16))
+        jpure ((fixed `Data.Bits.shiftR` 16))
 
 

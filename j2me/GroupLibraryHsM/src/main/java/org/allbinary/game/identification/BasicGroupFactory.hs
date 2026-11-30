@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicGroupFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Group -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
+
+default (Int, Int64, Double)
 
 data BasicGroupFactory = BasicGroupFactory
     { header_ :: JavaHeader
@@ -61,6 +65,37 @@ instance Eq BasicGroupFactory where
 instance JavaObjectClass BasicGroupFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.identification.BasicGroupFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" BasicGroupFactory a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_SUCH_GROUP" BasicGroupFactory a where
+    jfieldOf object = object.nO_SUCH_GROUP
+
+instance (a ~ (Group.Group)) => JavaFieldOf.JFieldOf "gOOD" BasicGroupFactory a where
+    jfieldOf object = object.gOOD
+
+instance (a ~ (Group.Group)) => JavaFieldOf.JFieldOf "eNEMY" BasicGroupFactory a where
+    jfieldOf object = object.eNEMY
+
+instance (a ~ (Group.Group)) => JavaFieldOf.JFieldOf "eNEMY_ON_LEVEL" BasicGroupFactory a where
+    jfieldOf object = object.eNEMY_ON_LEVEL
+
+instance (a ~ (Group.Group)) => JavaFieldOf.JFieldOf "nONE" BasicGroupFactory a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "gOOD_ARRAY" BasicGroupFactory a where
+    jfieldOf object = object.gOOD_ARRAY
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "eNEMY_ARRAY" BasicGroupFactory a where
+    jfieldOf object = object.eNEMY_ARRAY
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "eNEMY_ON_LEVEL_ARRAY" BasicGroupFactory a where
+    jfieldOf object = object.eNEMY_ON_LEVEL_ARRAY
+
+instance (a ~ (JavaArray (Group.Group))) => JavaFieldOf.JFieldOf "nONE_ARRAY" BasicGroupFactory a where
+    jfieldOf object = object.nONE_ARRAY
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -118,6 +153,6 @@ getInstance = do
         when ((jget BasicGroupFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset BasicGroupFactory.instance_ (assignedValue)
-        pure ((javaCast (jget BasicGroupFactory.instance_) :: BasicGroupFactory))
+        jpure ((javaCast (jget BasicGroupFactory.instance_) :: BasicGroupFactory))
 
 

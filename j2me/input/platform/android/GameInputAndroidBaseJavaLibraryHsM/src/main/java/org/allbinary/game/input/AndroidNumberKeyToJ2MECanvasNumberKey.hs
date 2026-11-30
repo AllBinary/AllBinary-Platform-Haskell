@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.game.input
 module AndroidNumberKeyToJ2MECanvasNumberKey where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified KeyEvent -- android.view.KeyEvent
 
+default (Int, Int64, Double)
+
 data AndroidNumberKeyToJ2MECanvasNumberKey = AndroidNumberKeyToJ2MECanvasNumberKey
     { header_ :: JavaHeader
     }
@@ -38,8 +42,10 @@ instance Eq AndroidNumberKeyToJ2MECanvasNumberKey where
 instance JavaObjectClass AndroidNumberKeyToJ2MECanvasNumberKey where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.AndroidNumberKeyToJ2MECanvasNumberKey"
 
-androidtoJavaMicroEditionKeyMap = (jnewArray (17) 0)
+androidtoJavaMicroEditionKeyMap :: JavaArray (Int)
+androidtoJavaMicroEditionKeyMap = (jnewArray (17) 0 :: JavaArray (Int))
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,9 +96,9 @@ getKey :: Int -> IO (Int)
 getKey key = do
     javaCatchReturn $ do
         when (key < (jlength AndroidNumberKeyToJ2MECanvasNumberKey.androidtoJavaMicroEditionKeyMap)) $ do
-            let value = (jindex AndroidNumberKeyToJ2MECanvasNumberKey.androidtoJavaMicroEditionKeyMap (key))
+            value <- jpure ((jindex AndroidNumberKeyToJ2MECanvasNumberKey.androidtoJavaMicroEditionKeyMap (key)))
             when (value /= 0) $ do
-                javaReturn (value)
-        pure (key)
+                javaReturn (value :: Int)
+        jpure (key)
 
 

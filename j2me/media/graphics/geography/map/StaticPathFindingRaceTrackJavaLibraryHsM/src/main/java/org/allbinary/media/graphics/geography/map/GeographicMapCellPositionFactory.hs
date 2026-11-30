@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map
 module GeographicMapCellPositionFactory (module GeographicMapCellPositionFactory, module GeographicMapCellPositionBaseFactory) where
 
-import GeographicMapCellPositionBaseFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getHashtable, getHashtable_super, getHashtable_impl, logUtil, hashtable)
+import GeographicMapCellPositionBaseFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getHashtable, getHashtable_super, getHashtable_impl, logUtil, hashtable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified BasicGeographicMapCellPositionFactory -- same package or java.lang
 import qualified BasicGeographicMap -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
 import qualified StdUtil -- org.allbinary.logic.StdUtil
@@ -42,6 +46,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified GeographicMapCellPositionBaseFactory
+
+default (Int, Int64, Double)
 
 data GeographicMapCellPositionFactory = GeographicMapCellPositionFactory
     { header_ :: JavaHeader
@@ -61,6 +67,13 @@ instance Eq GeographicMapCellPositionFactory where
 instance JavaObjectClass GeographicMapCellPositionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellPositionFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellPositionBaseFactory.GeographicMapCellPositionBaseFactory) a => JavaFieldOf.JFieldOf n GeographicMapCellPositionFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GeographicMapCellPositionFactory a where
+    jfieldOf object = object.logUtil
 
 hashtable :: ABHashtable.ABHashtable
 {-# NOINLINE hashtable #-}
@@ -119,6 +132,6 @@ getInstance_impl this geographicMapInterface = do
 
 getHashtable :: IO (ABHashtable.ABHashtable)
 getHashtable = do
-        pure (GeographicMapCellPositionFactory.hashtable)
+        jpure (GeographicMapCellPositionFactory.hashtable)
 
 

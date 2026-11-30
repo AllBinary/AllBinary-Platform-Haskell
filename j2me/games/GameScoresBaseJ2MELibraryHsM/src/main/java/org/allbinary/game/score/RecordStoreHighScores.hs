@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score
 module RecordStoreHighScores (module RecordStoreHighScores, module HighScores) where
 
-import HighScores hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, getRecordId, getRecordId_super, getRecordId_impl, addHighScore, addHighScore_super, addHighScore_impl, removeLowestHighScore, removeLowestHighScore_super, removeLowestHighScore_impl, load, load_super, load_impl, isTooManyHighScores, isTooManyHighScores_super, isTooManyHighScores_impl, isBestScore, isBestScore_super, isBestScore_impl, toString, toString_super, toString_impl, hashTable, logUtil, commonStrings, platformRecordIdUtil, tsUtil, rECORD_ID, mAXHIGHSCORES, gameInfo, abeClientInformation, recordComparatorInterface)
+import HighScores hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, getRecordId, getRecordId_super, getRecordId_impl, addHighScore, addHighScore_super, addHighScore_impl, removeLowestHighScore, removeLowestHighScore_super, removeLowestHighScore_impl, load, load_super, load_impl, isTooManyHighScores, isTooManyHighScores_super, isTooManyHighScores_impl, isBestScore, isBestScore_super, isBestScore_impl, toString, toString_super, toString_impl, hashTable, logUtil, commonStrings, platformRecordIdUtil, tsUtil, rECORD_ID, mAXHIGHSCORES, gameInfo, abeClientInformation, recordComparatorInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -62,6 +64,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified HighScores
 
+default (Int, Int64, Double)
+
 data RecordStoreHighScores = RecordStoreHighScores
     { header_ :: JavaHeader
     , base :: HighScores.HighScores
@@ -88,6 +92,37 @@ instance Eq RecordStoreHighScores where
 instance JavaObjectClass RecordStoreHighScores where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.RecordStoreHighScores"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HighScores.HighScores) a => JavaFieldOf.JFieldOf n RecordStoreHighScores a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RecordStoreHighScores a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" RecordStoreHighScores a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PlatformRecordIdUtil.PlatformRecordIdUtil)) => JavaFieldOf.JFieldOf "platformRecordIdUtil" RecordStoreHighScores a where
+    jfieldOf object = object.platformRecordIdUtil
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" RecordStoreHighScores a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rECORD_ID" RecordStoreHighScores a where
+    jfieldOf object = object.rECORD_ID
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXHIGHSCORES" RecordStoreHighScores a where
+    jfieldOf object = object.mAXHIGHSCORES
+
+instance (a ~ (GameInfo.GameInfo)) => JavaFieldOf.JFieldOf "gameInfo" RecordStoreHighScores a where
+    jfieldOf object = object.gameInfo
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" RecordStoreHighScores a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (RecordComparator.RecordComparator)) => JavaFieldOf.JFieldOf "recordComparatorInterface" RecordStoreHighScores a where
+    jfieldOf object = object.recordComparatorInterface
 
 hashTable :: ABHashtable.ABHashtable
 {-# NOINLINE hashTable #-}
@@ -125,9 +160,6 @@ initFields_ this = do
     jset this.tsUtil =<< (TsUtil.getInstance)
     jset this.rECORD_ID ("_HS")
     jset this.mAXHIGHSCORES (100)
-    jset this.gameInfo (javaNull)
-    jset this.abeClientInformation (javaNull)
-    jset this.recordComparatorInterface (javaNull)
     pure ()
 
 new_6 :: AbeClientInformationInterface.AbeClientInformationInterface -> GameInfo.GameInfo -> String -> String -> String -> RecordComparator.RecordComparator -> IO RecordStoreHighScores
@@ -156,7 +188,7 @@ getInstance abeClientInformation gameInfo highScoreName heading columnTwoHeading
             highScores <- (fmap (\value_ -> javaCast value_ :: HighScores.HighScores) (new_6 abeClientInformation gameInfo highScoreName heading columnTwoHeading recordComparatorInterface))
             Control.Monad.void (ABHashtable.put RecordStoreHighScores.hashTable (jio (HighScores.getName highScores)) highScores)
             javaReturn (highScores)
-        pure ((javaCast highScoresCanBeNull :: HighScores.HighScores))
+        jpure ((javaCast highScoresCanBeNull :: HighScores.HighScores))
 
 
 getRecordId :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (String)
@@ -178,15 +210,15 @@ addHighScore_super object_ a1 = (addHighScore_impl (javaCast object_ :: RecordSt
 
 addHighScore_impl :: RecordStoreHighScores -> HighScore.HighScore -> IO (())
 addHighScore_impl this newHighScore = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
-            handle (\(e :: JavaException) -> do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).aDD) e)
                 ) $ do
                 when ((jget recordStore) /= javaNull) $ do
                     Control.Monad.void (PreLogUtil.put "Closing RecordStore" this (jget ((jget (this).commonStrings)).aDD))
                     Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).aDD) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendlong ((jio (StringMaker.append ((jio (StringMaker.new_))) "Adding HighScore: "))) (jio (HighScore.getScore newHighScore))))))) this (jget ((jget (this).commonStrings)).aDD))
@@ -209,26 +241,26 @@ removeLowestHighScore_super object_ = (removeLowestHighScore_impl (javaCast obje
 
 removeLowestHighScore_impl :: RecordStoreHighScores -> IO (())
 removeLowestHighScore_impl this = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
-            handle (\(e :: JavaException) -> do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "removeLowestHighScore" e)
                 ) $ do
                 when ((jget recordStore) /= javaNull) $ do
                     Control.Monad.void (PreLogUtil.put "Closing RecordStore" this "removeLowestHighScore")
                     Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "removeLowestHighScore" e)
             ) $ do
             assignedValue <- (RecordStore.openRecordStore (jio (RecordStoreHighScores.getRecordId this (jget (this).abeClientInformation))) True)
             jset recordStore (assignedValue)
             recordEnum <- (RecordStore.enumerateRecords ((jget recordStore)) (javaCast (jget NullRecordFilter.nULL_RECORD_FILTER)) (javaCast NullRecordComparator.nULL_RECORD_COMPARATOR) True)
-            let scoreComparator = ((javaCast (jget (this).recordComparatorInterface) :: ScoreComparator.ScoreComparator))
+            scoreComparator <- jpure (((javaCast (jget (this).recordComparatorInterface) :: ScoreComparator.ScoreComparator)))
             bestHighScore <- newIORef =<< (HighScore.new_4 (Prelude.negate 1) "none" (GameInfo.nONE) (jio (ScoreComparator.getBestScore scoreComparator)))
-            recordAsBytes <- newIORef (javaNull)
-            byteArrayInputStream <- newIORef (javaNull)
-            inputStream <- newIORef (javaNull)
-            fix $ \loop -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
+            recordAsBytes <- newIORef =<< jpure (javaNull)
+            byteArrayInputStream <- newIORef =<< jpure (javaNull)
+            inputStream <- newIORef =<< jpure (javaNull)
+            fix $ \loop -> pure () >>= \() -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
                 id <- (RecordEnumeration.nextRecordId recordEnum)
                 assignedValue <- (TsUtil.getRecord ((jget (this).tsUtil)) (jget recordStore) id)
                 jset recordAsBytes (assignedValue)
@@ -239,7 +271,7 @@ removeLowestHighScore_impl this = do
                     jset inputStream (assignedValue)
                     name <- (DataInputStream.readUTF ((jget inputStream)))
                     nextScore <- (DataInputStream.readLong ((jget inputStream)))
-                    nextCurrentHighScore <- (HighScore.new_4 id name (GameInfo.nONE) nextScore)
+                    nextCurrentHighScore <- (HighScore.new_4 id name (GameInfo.nONE) (nextScore))
                     when ((jio (RecordComparator.compare ((jget (this).recordComparatorInterface)) (jio (HighScore.getAsBytes nextCurrentHighScore)) (jio (HighScore.getAsBytes ((jget bestHighScore)))))) == RecordComparator.fOLLOWS) $ do
                         jset bestHighScore (nextCurrentHighScore)
             when ((jio (HighScore.getId ((jget bestHighScore)))) /= (Prelude.negate 1)) $ do
@@ -256,25 +288,25 @@ load_super object_ = (load_impl (javaCast object_ :: RecordStoreHighScores))
 
 load_impl :: RecordStoreHighScores -> IO (())
 load_impl this = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
-            handle (\(e :: JavaException) -> do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).lOAD) e)
                 ) $ do
                 when ((jget recordStore) /= javaNull) $ do
                     Control.Monad.void (PreLogUtil.put "Closing RecordStore" this (jget ((jget (this).commonStrings)).lOAD))
                     Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "No High Scores" this (jget ((jget (this).commonStrings)).lOAD) e)
             ) $ do
             assignedValue <- (RecordStore.openRecordStore (jio (RecordStoreHighScores.getRecordId this (jget (this).abeClientInformation))) True)
             jset recordStore (assignedValue)
             Control.Monad.void (HighScores.setList this (javaCast (jio (BasicArrayListD.new_))))
             recordEnum <- (RecordStore.enumerateRecords ((jget recordStore)) (javaCast (jget NullRecordFilter.nULL_RECORD_FILTER)) (javaCast NullRecordComparator.nULL_RECORD_COMPARATOR) True)
-            recordAsBytes <- newIORef (javaNull)
-            byteArrayInputStream <- newIORef (javaNull)
-            inputStream <- newIORef (javaNull)
-            fix $ \loop -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
+            recordAsBytes <- newIORef =<< jpure (javaNull)
+            byteArrayInputStream <- newIORef =<< jpure (javaNull)
+            inputStream <- newIORef =<< jpure (javaNull)
+            fix $ \loop -> pure () >>= \() -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
                 id <- (RecordEnumeration.nextRecordId recordEnum)
                 assignedValue <- (TsUtil.getRecord ((jget (this).tsUtil)) (jget recordStore) id)
                 jset recordAsBytes (assignedValue)
@@ -283,18 +315,18 @@ load_impl this = do
                     jset byteArrayInputStream (assignedValue)
                     assignedValue <- (DataInputStream.new_1 (jget byteArrayInputStream))
                     jset inputStream (assignedValue)
-                    handle (\(e :: JavaException) -> do
+                    Control.Exception.handle (\(e :: JavaException) -> do
                         Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "EOF" this (jget ((jget (this).commonStrings)).lOAD) e)
                         javaThrow (e)
                         ) $ do
                         name <- (DataInputStream.readUTF ((jget inputStream)))
                         score <- (DataInputStream.readLong ((jget inputStream)))
-                        newHighScore <- (HighScore.new_4 id name (GameInfo.nONE) score)
+                        newHighScore <- (HighScore.new_4 id name (GameInfo.nONE) (score))
                         list <- (HighScores.getList this)
                         size <- (BasicArrayList.size list)
-                        lastIndex <- newIORef (size :: Int)
-                        forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                            let highScore = (javaCast (jindex ((jget (list).objectArray)) (index)) :: HighScore.HighScore)
+                        lastIndex <- newIORef =<< jpure (size :: Int)
+                        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+                            highScore <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: HighScore.HighScore))
                             when ((jio (RecordComparator.compare ((jget (this).recordComparatorInterface)) (jio (HighScore.getAsBytes newHighScore)) (jio (HighScore.getAsBytes highScore)))) == RecordComparator.pRECEDES) $ do
                                 jset lastIndex (index)
                                 throwIO JavaBreak
@@ -312,10 +344,10 @@ isTooManyHighScores_impl :: RecordStoreHighScores -> IO (Bool)
 isTooManyHighScores_impl this = do
     javaCatchReturn $ do
         if (((jio (HighScores.getList this)) /= javaNull) && ((jio (BasicArrayList.size ((jio (HighScores.getList this))))) < (jget (this).mAXHIGHSCORES))) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "HighScores RecordStore Max Reached: "))) (jget (this).mAXHIGHSCORES)))))) this "isTooManyHighScores")
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 -- throws Exception
@@ -328,23 +360,23 @@ isBestScore_super object_ a1 = (isBestScore_impl (javaCast object_ :: RecordStor
 isBestScore_impl :: RecordStoreHighScores -> HighScore.HighScore -> IO (Bool)
 isBestScore_impl this newHighScore = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).aDD) e)
             javaThrow (e)
             ) $ do
             if (Prelude.not (jio (RecordStoreHighScores.isTooManyHighScores this))) then do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Slot Available for a High Score" this "isBestScore")
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
                 list <- (HighScores.getList this)
                 size <- (BasicArrayList.size list)
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    let highScore = (javaCast (jindex ((jget (list).objectArray)) (index)) :: HighScore.HighScore)
+                    highScore <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: HighScore.HighScore))
                     when ((jio (RecordComparator.compare ((jget (this).recordComparatorInterface)) (jio (HighScore.getAsBytes newHighScore)) (jio (HighScore.getAsBytes highScore)))) == RecordComparator.fOLLOWS) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Obtained a High Score" this "isBestScore")
-                        javaReturn (True)
+                        javaReturn (True :: Bool)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Not a High Score" this "isBestScore")
-            pure (False)
+            javaReturn (False :: Bool)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -360,7 +392,7 @@ toString_impl this = do
         list <- (HighScores.getList this)
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let highScore = (javaCast (jindex ((jget (list).objectArray)) (index)) :: HighScore.HighScore)
+            highScore <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: HighScore.HighScore))
             Control.Monad.void (StringMaker.append stringBuffer (jio (HighScore.getScoreString highScore)))
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).cOMMA_SEP))
         (StringMaker.toString stringBuffer)

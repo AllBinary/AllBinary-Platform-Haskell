@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseLoadingTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LicenseLoadingType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data LicenseLoadingTypeFactory = LicenseLoadingTypeFactory
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq LicenseLoadingTypeFactory where
 instance JavaObjectClass LicenseLoadingTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.midlet.LicenseLoadingTypeFactory"
+
+instance (a ~ (LicenseLoadingType.LicenseLoadingType)) => JavaFieldOf.JFieldOf "iNITIAL_LOADING" LicenseLoadingTypeFactory a where
+    jfieldOf object = object.iNITIAL_LOADING
+
+instance (a ~ (LicenseLoadingType.LicenseLoadingType)) => JavaFieldOf.JFieldOf "gAME_START" LicenseLoadingTypeFactory a where
+    jfieldOf object = object.gAME_START
+
+instance (a ~ (LicenseLoadingType.LicenseLoadingType)) => JavaFieldOf.JFieldOf "lOGIN" LicenseLoadingTypeFactory a where
+    jfieldOf object = object.lOGIN
+
+instance (a ~ (LicenseLoadingType.LicenseLoadingType)) => JavaFieldOf.JFieldOf "oTHER" LicenseLoadingTypeFactory a where
+    jfieldOf object = object.oTHER
 
 instance_ :: LicenseLoadingTypeFactory
 {-# NOINLINE instance_ #-}
@@ -96,6 +113,6 @@ init_ this = do
 
 getIntance :: IO (LicenseLoadingTypeFactory)
 getIntance = do
-        pure (LicenseLoadingTypeFactory.instance_)
+        jpure (LicenseLoadingTypeFactory.instance_)
 
 

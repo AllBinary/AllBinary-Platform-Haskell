@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module ImageArrayRotationAnimationPool (module ImageArrayRotationAnimationPool, module BasicArrayListResetablePool) where
 
-import BasicArrayListResetablePool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, remove, remove_super, remove_impl, iMAGE_ROTATION_ANIMATION_POOL)
+import BasicArrayListResetablePool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, remove, remove_super, remove_impl, iMAGE_ROTATION_ANIMATION_POOL)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableI
 import qualified CacheableInterfaceFactoryInterface -- org.allbinary.logic.util.cache.CacheableInterfaceFactoryInterface
 import qualified PoolInterface -- org.allbinary.logic.util.cache.PoolInterface
 
+default (Int, Int64, Double)
+
 data ImageArrayRotationAnimationPool = ImageArrayRotationAnimationPool
     { header_ :: JavaHeader
     , base :: BasicArrayListResetablePool.BasicArrayListResetablePool
@@ -59,6 +63,10 @@ instance Eq ImageArrayRotationAnimationPool where
 instance JavaObjectClass ImageArrayRotationAnimationPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.ImageArrayRotationAnimationPool"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicArrayListResetablePool.BasicArrayListResetablePool) a => JavaFieldOf.JFieldOf n ImageArrayRotationAnimationPool a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 iMAGE_ROTATION_ANIMATION_POOL :: IORef (PoolInterface.PoolInterface)
 {-# NOINLINE iMAGE_ROTATION_ANIMATION_POOL #-}
@@ -93,7 +101,7 @@ init_1 this cacheableInterfaceFactoryInterface = do
 
 getInstance :: IO (PoolInterface.PoolInterface)
 getInstance = do
-        pure ((jget ImageArrayRotationAnimationPool.iMAGE_ROTATION_ANIMATION_POOL))
+        jpure ((jget ImageArrayRotationAnimationPool.iMAGE_ROTATION_ANIMATION_POOL))
 
 
 -- throws Exception
@@ -106,10 +114,10 @@ remove_super object_ a1 = (remove_impl (javaCast object_ :: ImageArrayRotationAn
 remove_impl :: ImageArrayRotationAnimationPool -> JavaObject -> IO (CacheableInterface.CacheableInterface)
 remove_impl this keyObject_ = do
         let key = jtoObject keyObject_
-        cacheableInterface <- (BasicArrayListResetablePool.remove_super this.base key)
-        let allBinaryImageRotationAnimationInfo = (javaCast key :: ImageArrayRotationAnimationInfo.ImageArrayRotationAnimationInfo)
-        let imageArrayRotationAnimationCacheable = ((javaCast cacheableInterface :: ImageArrayRotationAnimationCacheable.ImageArrayRotationAnimationCacheable))
+        cacheableInterface <- (fmap (\value_ -> javaCast value_ :: CacheableInterface.CacheableInterface) (BasicArrayListResetablePool.remove_super this.base key))
+        allBinaryImageRotationAnimationInfo <- jpure ((javaCast key :: ImageArrayRotationAnimationInfo.ImageArrayRotationAnimationInfo))
+        imageArrayRotationAnimationCacheable <- jpure (((javaCast cacheableInterface :: ImageArrayRotationAnimationCacheable.ImageArrayRotationAnimationCacheable)))
         Control.Monad.void (ImageArrayRotationAnimationCacheable.setImageArray imageArrayRotationAnimationCacheable (jio (ImageArrayRotationAnimationInfo.getImageArray allBinaryImageRotationAnimationInfo)))
-        pure (cacheableInterface)
+        jpure (cacheableInterface)
 
 

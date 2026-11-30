@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.android.input.motion.event
 module AnalogControllerConfigurationEventHandler (module AnalogControllerConfigurationEventHandler, module BasicEventHandler) where
 
-import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, addListener, addListener_super, addListener_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListener, removeListener_super, removeListener_impl, fireEvent, fireEvent_super, fireEvent_impl, process, process_super, process_impl, instance_, list)
+import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, addListener, addListener_super, addListener_impl, removeAllListeners, removeAllListeners_super, removeAllListeners_impl, removeListener, removeListener_super, removeListener_impl, fireEvent, fireEvent_super, fireEvent_impl, process, process_super, process_impl, instance_, list)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified BasicEventHandler -- org.allbinary.logic.util.event.handler.Bas
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data AnalogControllerConfigurationEventHandler = AnalogControllerConfigurationEventHandler
     { header_ :: JavaHeader
     , base :: BasicEventHandler.BasicEventHandler
@@ -61,6 +65,13 @@ instance Eq AnalogControllerConfigurationEventHandler where
 instance JavaObjectClass AnalogControllerConfigurationEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.motion.event.AnalogControllerConfigurationEventHandler"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEventHandler.BasicEventHandler) a => JavaFieldOf.JFieldOf n AnalogControllerConfigurationEventHandler a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" AnalogControllerConfigurationEventHandler a where
+    jfieldOf object = object.list
 
 instance_ :: AnalogControllerConfigurationEventHandler
 {-# NOINLINE instance_ #-}
@@ -88,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (AnalogControllerConfigurationEventHandler)
 getInstance = do
-        pure (AnalogControllerConfigurationEventHandler.instance_)
+        jpure (AnalogControllerConfigurationEventHandler.instance_)
 
 new_ :: IO AnalogControllerConfigurationEventHandler
 new_ = do
@@ -153,11 +164,11 @@ fireEvent_super object_ a1 = (fireEvent_impl (javaCast object_ :: AnalogControll
 fireEvent_impl :: AnalogControllerConfigurationEventHandler -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
 fireEvent_impl this eventObject = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).list)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            handle (\(e :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
                 ) $ do
-                let playerGameInput = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget index))) :: AnalogControllerConfigurationEventListenerInterface.AnalogControllerConfigurationEventListenerInterface)
+                playerGameInput <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget index))) :: AnalogControllerConfigurationEventListenerInterface.AnalogControllerConfigurationEventListenerInterface))
                 Control.Monad.void (AnalogControllerConfigurationEventListenerInterface.onAnalogControllerConfigurationEvent playerGameInput (javaCast eventObject :: AnalogControllerConfigurationEvent.AnalogControllerConfigurationEvent))
         Control.Monad.void (BasicEventHandler.fireEvent_super this.base eventObject)
         pure ()
@@ -172,7 +183,7 @@ process_super object_ a1 a2 = (process_impl (javaCast object_ :: AnalogControlle
 
 process_impl :: AnalogControllerConfigurationEventHandler -> AllBinaryEventObject.AllBinaryEventObject -> EventListenerInterface.EventListenerInterface -> IO (())
 process_impl this eventObject eventListenerInterface = do
-        let analogControllerConfigurationEventListenerInterface = ((javaCast eventListenerInterface :: AnalogControllerConfigurationEventListenerInterface.AnalogControllerConfigurationEventListenerInterface))
+        analogControllerConfigurationEventListenerInterface <- jpure (((javaCast eventListenerInterface :: AnalogControllerConfigurationEventListenerInterface.AnalogControllerConfigurationEventListenerInterface)))
         Control.Monad.void (AnalogControllerConfigurationEventListenerInterface.onAnalogControllerConfigurationEvent analogControllerConfigurationEventListenerInterface (javaCast eventObject :: AnalogControllerConfigurationEvent.AnalogControllerConfigurationEvent))
         pure ()
 

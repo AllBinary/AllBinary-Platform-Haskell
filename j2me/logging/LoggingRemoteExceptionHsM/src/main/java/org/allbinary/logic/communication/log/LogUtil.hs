@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Class
 import qualified Any -- same package or java.lang
 import qualified Log -- same package or java.lang
 import qualified LogFormatUtil -- same package or java.lang
@@ -45,6 +48,8 @@ import qualified SpecialMessageUtil -- org.allbinary.canvas.SpecialMessageUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data LogUtil = LogUtil
     { header_ :: JavaHeader
@@ -67,6 +72,22 @@ instance Eq LogUtil where
 instance JavaObjectClass LogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mESSAGE" LogUtil a where
+    jfieldOf object = object.mESSAGE
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isFirstException" LogUtil a where
+    jfieldOf object = object.isFirstException
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" LogUtil a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" LogUtil a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (StringMaker.StringMaker)) => JavaFieldOf.JFieldOf "stringBuffer" LogUtil a where
+    jfieldOf object = object.stringBuffer
 
 instance_ :: LogUtil
 {-# NOINLINE instance_ #-}
@@ -99,14 +120,13 @@ initFields_ this = do
     jset this.mESSAGE ("message")
     jset this.isFirstException (True)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 200000)
-    jset this.abeClientInformation (javaNull)
     jset this.stringBuffer =<< (StringMaker.new_)
     pure ()
 
 
 getInstance :: IO (LogUtil)
 getInstance = do
-        pure (LogUtil.instance_)
+        jpure (LogUtil.instance_)
 
 new_ :: IO LogUtil
 new_ = do
@@ -175,18 +195,18 @@ put_impl this specialMessage anyTypeObject_ functionName exceptionObject_ = do
     let exception = jtoObject exceptionObject_
     javaCatchReturn $ do
         when (exception /= javaNull) $ do
-            when ((Prelude.fromEnum (Prelude.compare (jio (Class.getName ((jio (jobjectGetClass exception))))) (jio (getName ((JavaClass "XmlRpcException"))))) - 1) == 0) $ do
+            when ((Prelude.fromEnum (Prelude.compare (jio (Class.getName ((jio (jobjectGetClass exception))))) (jio (Class.getName ((JavaClass "XmlRpcException"))))) - 1) == 0) $ do
                 javaReturn (())
-            when ((Prelude.fromEnum (Prelude.compare (jio (Class.getName ((jio (jobjectGetClass exception))))) (jio (getName ((JavaClass "IOException"))))) - 1) == 0) $ do
+            when ((Prelude.fromEnum (Prelude.compare (jio (Class.getName ((jio (jobjectGetClass exception))))) (jio (Class.getName ((JavaClass "IOException"))))) - 1) == 0) $ do
                 javaReturn (())
             when ((jget (this).isFirstException) || (jio (TimeDelayHelper.isTimeTNT ((jget (this).timeDelayHelper))))) $ do
-                className <- newIORef ((jget ((jio (CommonStrings.getInstance))).eMPTY))
+                className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
                 jset (this).isFirstException (False)
                 when ((anyType /= javaNull) && ((jio (Class.getName ((jio (jobjectGetClass anyType))))) /= javaNull)) $ do
                     assignedValue <- (jnewString (jio (Class.getName ((jio (jobjectGetClass anyType))))))
                     jset className (assignedValue)
                 message <- (LogFormatUtil.get ((jio (LogFormatUtil.getInstance))) (jget className) functionName specialMessage exception)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (putStrLn (javaToString "Exception"))
                     Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
                     ) $ do

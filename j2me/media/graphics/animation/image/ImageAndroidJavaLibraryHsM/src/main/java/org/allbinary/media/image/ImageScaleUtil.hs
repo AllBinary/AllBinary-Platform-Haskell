@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified AndroidImageInterface -- org.microemu.android.device.AndroidImageInterface
 
+default (Int, Int64, Double)
+
 data ImageScaleUtil = ImageScaleUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -69,6 +73,28 @@ instance Eq ImageScaleUtil where
 instance JavaObjectClass ImageScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageScaleUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageScaleUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageScaleUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageScaleUtil a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "imageBasicArrayList" ImageScaleUtil a where
+    jfieldOf object = object.imageBasicArrayList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "scaledImageBasicArrayList" ImageScaleUtil a where
+    jfieldOf object = object.scaledImageBasicArrayList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "scaleXBasicArrayList" ImageScaleUtil a where
+    jfieldOf object = object.scaleXBasicArrayList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "scaleYBasicArrayList" ImageScaleUtil a where
+    jfieldOf object = object.scaleYBasicArrayList
 
 instance_ :: ImageScaleUtil
 {-# NOINLINE instance_ #-}
@@ -113,7 +139,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageScaleUtil)
 getInstance = do
-        pure (ImageScaleUtil.instance_)
+        jpure (ImageScaleUtil.instance_)
 
 new_ :: IO ImageScaleUtil
 new_ = do
@@ -137,7 +163,7 @@ createImage2_super object_ a1 a2 a3 a4 a5 a6 a7 = (createImage2_impl (javaCast o
 
 createImage2_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> IO (Image.Image)
 createImage2_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached = do
-        (ImageScaleUtil.createImage3 this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached True)
+        (ImageScaleUtil.createImage3 this imageCache originalImage (scaleNominatorX) (scaleDenominatorX) (scaleNominatorY) (scaleDenominatorY) cached True)
 
 
 -- throws Exception
@@ -149,9 +175,9 @@ createImage3_super object_ a1 a2 a3 a4 a5 a6 a7 a8 = (createImage3_impl (javaCas
 
 createImage3_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Float -> Float -> Bool -> Bool -> IO (Image.Image)
 createImage3_impl this imageCache originalImage scaleNominatorX scaleDenominatorX scaleNominatorY scaleDenominatorY cached mutable = do
-        let scaleX = (scaleNominatorX / scaleDenominatorX)
-        let scaleY = (scaleNominatorY / scaleDenominatorY)
-        (ImageScaleUtil.createImage this imageCache originalImage scaleX scaleY cached)
+        scaleX <- jpure ((scaleNominatorX / scaleDenominatorX))
+        scaleY <- jpure ((scaleNominatorY / scaleDenominatorY))
+        (ImageScaleUtil.createImage this imageCache originalImage (scaleX) (scaleY) cached)
 
 
 -- throws Exception
@@ -164,23 +190,23 @@ createImage_super object_ a1 a2 a3 a4 a5 = (createImage_impl (javaCast object_ :
 createImage_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Bool -> IO (Image.Image)
 createImage_impl this imageCache originalImage scaleX scaleY cached = do
     javaCatchReturn $ do
-        let originalAndroidImage = (javaCast originalImage :: AndroidImageInterface.AndroidImageInterface)
+        originalAndroidImage <- jpure ((javaCast originalImage :: AndroidImageInterface.AndroidImageInterface))
         originalBitmap <- (AndroidImageInterface.getBitmap originalAndroidImage)
-        let width = (Prelude.fromInteger (jnumericInteger (((jio (Bitmap.getWidth originalBitmap)) * scaleX))))
-        let height = (Prelude.fromInteger (jnumericInteger (((jio (Bitmap.getHeight originalBitmap)) * scaleY))))
+        width <- jpure ((Prelude.fromInteger (jnumericInteger (((jio (Bitmap.getWidth originalBitmap)) * scaleX)))))
+        height <- jpure ((Prelude.fromInteger (jnumericInteger (((jio (Bitmap.getHeight originalBitmap)) * scaleY)))))
         index <- (BasicArrayList.indexOf ((jget (this).imageBasicArrayList)) originalImage)
-        alreadyAvailable <- newIORef (False :: Bool)
+        alreadyAvailable <- newIORef =<< jpure (False :: Bool)
         when (index >= 0) $ do
-            let scaleX2Float = (javaCast (jio (BasicArrayList.get ((jget (this).scaleXBasicArrayList)) index)) :: Float)
-            let scaleX2 = scaleX2Float
-            let scaleY2Float = (javaCast (jio (BasicArrayList.get ((jget (this).scaleYBasicArrayList)) index)) :: Float)
-            let scaleY2 = scaleY2Float
+            scaleX2Float <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).scaleXBasicArrayList)) index)) :: Float))
+            scaleX2 <- jpure (scaleX2Float)
+            scaleY2Float <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).scaleYBasicArrayList)) index)) :: Float))
+            scaleY2 <- jpure (scaleY2Float)
             when ((scaleX2 == scaleX) && (scaleY2 == scaleY)) $ do
                 jset alreadyAvailable (True)
         if (jget alreadyAvailable) then do
             javaReturn ((javaCast (jio (BasicArrayList.get ((jget (this).scaledImageBasicArrayList)) index)) :: Image.Image))
         else do
-            scaledImage <- (ImageScaleUtil.getScaledImage this imageCache originalImage scaleX scaleY width height cached)
+            scaledImage <- (ImageScaleUtil.getScaledImage this imageCache originalImage (scaleX) (scaleY) width height cached)
             Control.Monad.void (BasicArrayList.add ((jget (this).imageBasicArrayList)) originalImage)
             Control.Monad.void (BasicArrayList.add ((jget (this).scaledImageBasicArrayList)) scaledImage)
             Control.Monad.void (BasicArrayList.add ((jget (this).scaleXBasicArrayList)) scaleX)
@@ -198,7 +224,7 @@ getScaledImage_super object_ a1 a2 a3 a4 a5 a6 a7 = (getScaledImage_impl (javaCa
 getScaledImage_impl :: ImageScaleUtil -> ImageCache.ImageCache -> Image.Image -> Float -> Float -> Int -> Int -> Bool -> IO (Image.Image)
 getScaledImage_impl this imageCache originalImage scaleX scaleY width height cached = do
     javaCatchReturn $ do
-        image <- newIORef (NullImage.nULL_IMAGE)
+        image <- newIORef =<< jpure (NullImage.nULL_IMAGE)
         if cached then do
             assignedValue <- (ImageCache.get imageCache (jio (Class.getName ((jio (jobjectGetClass this))))) width height)
             jset image (assignedValue)
@@ -207,7 +233,7 @@ getScaledImage_impl this imageCache originalImage scaleX scaleY width height cac
             jset image (assignedValue)
         if (jio (Image.isMutable ((jget image)))) then do
             matrix <- (Matrix.new_)
-            Control.Monad.void (ImageScaleUtil.scale this (jget image) matrix scaleX scaleY)
+            Control.Monad.void (ImageScaleUtil.scale this (jget image) matrix (scaleX) (scaleY))
             Control.Monad.void (Graphics.drawImage ((jio (Image.getGraphics ((jget image))))) originalImage 0 0 (jget (this).anchor))
             javaReturn ((jget image))
         else do

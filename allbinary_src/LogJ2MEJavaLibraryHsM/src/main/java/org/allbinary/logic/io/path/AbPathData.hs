@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbPathData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified FilePathData -- org.allbinary.logic.io.file.FilePathData
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data AbPathData = AbPathData
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq AbPathData where
 instance JavaObjectClass AbPathData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.path.AbPathData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXTENSION_SEP" AbPathData a where
+    jfieldOf object = object.eXTENSION_SEP
+
+instance (a ~ (Char)) => JavaFieldOf.JFieldOf "sEPARATORCHAR" AbPathData a where
+    jfieldOf object = object.sEPARATORCHAR
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sEPARATOR" AbPathData a where
+    jfieldOf object = object.sEPARATOR
 
 instance_ :: AbPathData
 {-# NOINLINE instance_ #-}
@@ -85,7 +99,7 @@ initFields_ this = do
 
 getInstance :: IO (AbPathData)
 getInstance = do
-        pure (AbPathData.instance_)
+        jpure (AbPathData.instance_)
 
 new_ :: IO AbPathData
 new_ = do

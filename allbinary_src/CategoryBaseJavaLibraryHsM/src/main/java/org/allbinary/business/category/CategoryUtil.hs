@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified Attr -- org.w3c.dom.Attr
 import qualified NamedNodeMap -- org.w3c.dom.NamedNodeMap
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data CategoryUtil = CategoryUtil
     { header_ :: JavaHeader
     }
@@ -58,6 +62,7 @@ instance Eq CategoryUtil where
 instance JavaObjectClass CategoryUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.CategoryUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,20 +97,20 @@ init_ this = do
 getPathLevel :: AbPath.AbPath -> IO (Int)
 getPathLevel categoryPath = do
         count <- (StringUtils.countMatches (jio (AbPath.toString categoryPath)) (jget ((jio (AbPathData.getInstance))).sEPARATOR))
-        pure (count)
+        jpure (count)
 
 
 getNameFromNode :: Node.Node -> IO (String)
 getNameFromNode node = do
     javaCatchReturn $ do
         attributes <- (Node.getAttributes node)
-        let attrNode = (javaCast (jio (NamedNodeMap.getNamedItem attributes (jget ((jio (CategoryData.getInstance))).lABEL))) :: Attr.Attr)
+        attrNode <- jpure ((javaCast (jio (NamedNodeMap.getNamedItem attributes (jget ((jio (CategoryData.getInstance))).lABEL))) :: Attr.Attr))
         if (attrNode /= javaNull) then do
             javaReturn =<< (Attr.getValue attrNode)
         else do
             labelNode <- (DomSearchHelper.getNodeNoThrow (jget ((jio (CategoryData.getInstance))).lABEL) (jio (Node.getChildNodes node)))
             when (labelNode /= javaNull) $ do
-                javaReturn =<< (DomNodeHelper.getTextNodeValue labelNode)
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+                javaReturn =<< (DomNodeHelper.getTextNodeValue_j1 labelNode)
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.layer.hud.basic.level
 module LevelHudWidget (module LevelHudWidget, module BasicHud) where
 
-import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createHud, createHud_super, createHud_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, setLevel, setLevel_super, setLevel_impl, nextLevel, nextLevel_super, nextLevel_impl, previousLevel, previousLevel_super, previousLevel_impl, isComplete, isComplete_super, isComplete_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, level, maxlevel, levelString, levelNumberCharArray, levelNumberTotalDigits, offset, primitiveLongUtil)
+import BasicHud hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createHud, createHud_super, createHud_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, setLevel, setLevel_super, setLevel_impl, nextLevel, nextLevel_super, nextLevel_impl, previousLevel, previousLevel_super, previousLevel_impl, isComplete, isComplete_super, isComplete_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, level, maxlevel, levelString, levelNumberCharArray, levelNumberTotalDigits, offset, primitiveLongUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BasicColorFactory -- org.allbinary.graphics.color.BasicColorFac
 import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInterface
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified PrimitiveLongUtil -- org.allbinary.logic.math.PrimitiveLongUtil
+
+default (Int, Int64, Double)
 
 -- implements PaintableInterface
 data LevelHudWidget = LevelHudWidget
@@ -65,6 +69,31 @@ instance Eq LevelHudWidget where
 instance JavaObjectClass LevelHudWidget where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.layer.hud.basic.level.LevelHudWidget"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicHud.BasicHud) a => JavaFieldOf.JFieldOf n LevelHudWidget a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "level" LevelHudWidget a where
+    jfieldOf object = object.level
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxlevel" LevelHudWidget a where
+    jfieldOf object = object.maxlevel
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "levelString" LevelHudWidget a where
+    jfieldOf object = object.levelString
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "levelNumberCharArray" LevelHudWidget a where
+    jfieldOf object = object.levelNumberCharArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "levelNumberTotalDigits" LevelHudWidget a where
+    jfieldOf object = object.levelNumberTotalDigits
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offset" LevelHudWidget a where
+    jfieldOf object = object.offset
+
+instance (a ~ (PrimitiveLongUtil.PrimitiveLongUtil)) => JavaFieldOf.JFieldOf "primitiveLongUtil" LevelHudWidget a where
+    jfieldOf object = object.primitiveLongUtil
 
 newRecord_ :: IO LevelHudWidget
 newRecord_ = do
@@ -92,13 +121,7 @@ newRecord_ = do
 
 initFields_ :: LevelHudWidget -> IO ()
 initFields_ this = do
-    jset this.level (0)
-    jset this.maxlevel (0)
-    jset this.levelString (javaNull)
     jset this.levelNumberCharArray ((jget ((jio (NullUtil.getInstance))).nULL_CHAR_ARRAY))
-    jset this.levelNumberTotalDigits (0)
-    jset this.offset (0)
-    jset this.primitiveLongUtil (javaNull)
     pure ()
 
 
@@ -120,13 +143,13 @@ init_3 this maxlevel location direction = do
         pure () -- super(...) is in the record above
         assignedValue <- (PrimitiveLongUtil.createPowerOfTen 1000)
         jset (this).primitiveLongUtil (assignedValue)
-        let lEVEL = "Lv "
+        lEVEL <- jpure ("Lv ")
         assignedValue <- (jtoCharArray lEVEL)
         jset (this).levelString (assignedValue)
         jset (this).maxlevel (maxlevel)
         jset (this).level (maxlevel)
         Control.Monad.void (LevelHudWidget.update this)
-        jset (this).base.updateMaxHeight (14)
+        jset (JavaFieldOf.jfieldOf @"updateMaxHeight" (this)) (14)
         pure ()
 
 
@@ -139,7 +162,7 @@ updateMeasurement_super object_ a1 = (updateMeasurement_impl (javaCast object_ :
 updateMeasurement_impl :: LevelHudWidget -> Graphics.Graphics -> IO (())
 updateMeasurement_impl this graphics = do
         font <- (Graphics.getFont graphics)
-        jset (this).base.updateMaxWidth (((jio (Font.getSize font)) * 4))
+        jset (JavaFieldOf.jfieldOf @"updateMaxWidth" (this)) (((jio (Font.getSize font)) * 4))
         jset (this).offset (((jio (Font.charsWidth font (jget (this).levelString) 0 (jlength (jget (this).levelString)))) + (jio (Font.getSize font))))
         Control.Monad.void (BasicHud.updateMeasurement_super this.base graphics)
         pure ()
@@ -211,9 +234,9 @@ isComplete_impl :: LevelHudWidget -> IO (Bool)
 isComplete_impl this = do
     javaCatchReturn $ do
         if ((jget (this).level) <= (jget (this).maxlevel)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())

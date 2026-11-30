@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Category where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,7 +34,6 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
-import qualified CategoryInterface -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -49,7 +50,11 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified CategoryInterface
+
+default (Int, Int64, Double)
 
 -- implements CategoryInterface
 data Category = Category
@@ -76,6 +81,31 @@ instance Eq Category where
 instance JavaObjectClass Category where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.Category"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Category a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" Category a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CategoryHierarchyInterface.CategoryHierarchyInterface)) => JavaFieldOf.JFieldOf "categoryHierarchyInterface" Category a where
+    jfieldOf object = object.categoryHierarchyInterface
+
+instance (a ~ (CategoryPropertiesInterface.CategoryPropertiesInterface)) => JavaFieldOf.JFieldOf "categoryPropertiesInterface" Category a where
+    jfieldOf object = object.categoryPropertiesInterface
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "childCategoryVector" Category a where
+    jfieldOf object = object.childCategoryVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "typeVector" Category a where
+    jfieldOf object = object.typeVector
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "pROPERTIES" Category a where
+    jfieldOf object = object.pROPERTIES
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cATEGORY" Category a where
+    jfieldOf object = object.cATEGORY
 
 nOT_ROOT :: String
 nOT_ROOT = "This is not the root so it has no file path."
@@ -129,8 +159,6 @@ initFields_ :: Category -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.categoryHierarchyInterface (javaNull)
-    jset this.categoryPropertiesInterface (javaNull)
     jset this.childCategoryVector =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.typeVector =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.pROPERTIES ((Prelude.fromIntegral (1) :: Int))
@@ -146,7 +174,7 @@ new_1 categoryPropertiesFactoryInterface = do
 init_1 :: Category -> CategoryPropertiesFactoryInterface.CategoryPropertiesFactoryInterface -> IO ()
 init_1 this categoryPropertiesFactoryInterface = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).cONSTRUCTOR) this "Category(CategoryPropertiesFactoryInterface)")
         assignedValue <- (CategoryPropertiesFactoryInterface.getInstance categoryPropertiesFactoryInterface)
         jset (this).categoryPropertiesInterface (assignedValue)
@@ -165,7 +193,7 @@ init_2 this categoryPropertiesFactoryInterface level = do
         initFields_ this
         assignedValue <- (CategoryPropertiesFactoryInterface.getInstance categoryPropertiesFactoryInterface)
         jset (this).categoryPropertiesInterface (assignedValue)
-        jset (this).categoryHierarchyInterface ((javaCast (jio (CategoryHierarchy.new_3 this this level)) :: CategoryHierarchyInterface.CategoryHierarchyInterface))
+        jset (this).categoryHierarchyInterface ((javaCast (jio (CategoryHierarchy.new_3 (javaCast this) (javaCast this) level)) :: CategoryHierarchyInterface.CategoryHierarchyInterface))
         Control.Monad.void (Category.log this)
         pure ()
 
@@ -208,10 +236,10 @@ getRootFilePath_impl this = do
         rootAbPath <- newIORef =<< (AbPath.new_2 nOT_ROOT (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         categoryInterface <- (CategoryHierarchyInterface.getRoot ((jget (this).categoryHierarchyInterface)))
         when (jio (CategoryPropertiesInterface.isRoot ((jio (CategoryInterface.getProperties categoryInterface))))) $ do
-            let rootCategoryPropertiesInterface = (javaCast (jio (CategoryInterface.getProperties categoryInterface)) :: RootCategoryPropertiesInterface.RootCategoryPropertiesInterface)
+            rootCategoryPropertiesInterface <- jpure ((javaCast (jio (CategoryInterface.getProperties categoryInterface)) :: RootCategoryPropertiesInterface.RootCategoryPropertiesInterface))
             assignedValue <- (RootCategoryPropertiesInterface.getRootFilePath rootCategoryPropertiesInterface)
             jset rootAbPath (assignedValue)
-        pure ((jget rootAbPath))
+        jpure ((jget rootAbPath))
 
 
 -- throws Exception
@@ -272,7 +300,7 @@ addChild_super object_ a1 = (addChild_impl (javaCast object_ :: Category)) a1
 addChild_impl :: Category -> CategoryInterface.CategoryInterface -> IO (Bool)
 addChild_impl this categoryInterface = do
         Control.Monad.void (Category.removeDuplicateChild this categoryInterface)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "adding" this "addChild")
         childCategoryHierarchyInterface <- (CategoryInterface.getHierarchy categoryInterface)
         Control.Monad.void (CategoryHierarchyInterface.setParent childCategoryHierarchyInterface (javaCast this))
@@ -290,7 +318,7 @@ getChildNodes_super object_ = (getChildNodes_impl (javaCast object_ :: Category)
 
 getChildNodes_impl :: Category -> IO (BasicArrayList.BasicArrayList)
 getChildNodes_impl this = do
-        pure ((jget (this).childCategoryVector))
+        jpure ((jget (this).childCategoryVector))
 
 
 removeChild :: (JavaObjectClass this_) => this_ -> CategoryInterface.CategoryInterface -> IO (Bool)
@@ -302,17 +330,17 @@ removeChild_super object_ a1 = (removeChild_impl (javaCast object_ :: Category))
 removeChild_impl :: Category -> CategoryInterface.CategoryInterface -> IO (Bool)
 removeChild_impl this categoryInterface = do
         removalVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        bool_return <- newIORef (False :: Bool)
+        bool_return <- newIORef =<< jpure (False :: Bool)
         size <- (BasicArrayList.size ((jget (this).childCategoryVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            when ((jget (this).cATEGORY) == (jio (BasicArrayList.get ((jget (this).typeVector)) index))) $ do
+            when ((jtoObject (jget (this).cATEGORY)) == (jtoObject (jio (BasicArrayList.get ((jget (this).typeVector)) index)))) $ do
                 anyType <- (BasicArrayList.get ((jget (this).childCategoryVector)) index)
-                let currentCategoryInterface = (javaCast anyType :: CategoryInterface.CategoryInterface)
+                currentCategoryInterface <- jpure ((javaCast anyType :: CategoryInterface.CategoryInterface))
                 when ((Prelude.fromEnum (Prelude.compare (jio (CategoryPropertiesInterface.getValue ((jio (CategoryInterface.getProperties currentCategoryInterface))))) (jio (CategoryPropertiesInterface.getValue ((jio (CategoryInterface.getProperties categoryInterface)))))) - 1) == 0) $ do
                     Control.Monad.void (BasicArrayList.add removalVector currentCategoryInterface)
                     jset bool_return (True)
         Control.Monad.void (Category.removal this removalVector)
-        pure ((jget bool_return))
+        jpure ((jget bool_return))
 
 
 removal :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())
@@ -341,25 +369,25 @@ removeDuplicateChild_super object_ a1 = (removeDuplicateChild_impl (javaCast obj
 removeDuplicateChild_impl :: Category -> CategoryInterface.CategoryInterface -> IO (Bool)
 removeDuplicateChild_impl this categoryInterface = do
         removalVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-        bool_return <- newIORef (False :: Bool)
+        bool_return <- newIORef =<< jpure (False :: Bool)
         size <- (BasicArrayList.size ((jget (this).childCategoryVector)))
-        forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+        Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             anyType <- (BasicArrayList.get ((jget (this).childCategoryVector)) index)
-            if ((jget (this).pROPERTIES) == (jio (BasicArrayList.get ((jget (this).typeVector)) index))) then do
-                let categoryPropertiesInterface = (javaCast anyType :: CategoryPropertiesInterface.CategoryPropertiesInterface)
+            if ((jtoObject (jget (this).pROPERTIES)) == (jtoObject (jio (BasicArrayList.get ((jget (this).typeVector)) index)))) then do
+                categoryPropertiesInterface <- jpure ((javaCast anyType :: CategoryPropertiesInterface.CategoryPropertiesInterface))
                 when ((Prelude.fromEnum (Prelude.compare (jio (CategoryPropertiesInterface.getValue ((jio (CategoryInterface.getProperties categoryInterface))))) (jio (CategoryPropertiesInterface.getValue categoryPropertiesInterface))) - 1) == 0) $ do
                     Control.Monad.void (BasicArrayList.add removalVector categoryPropertiesInterface)
                     jset bool_return (True)
                     throwIO JavaBreak
-            else when ((jget (this).cATEGORY) == (jio (BasicArrayList.get ((jget (this).typeVector)) index))) $ do
-                let existingCategoryInterface = (javaCast anyType :: CategoryInterface.CategoryInterface)
+            else when ((jtoObject (jget (this).cATEGORY)) == (jtoObject (jio (BasicArrayList.get ((jget (this).typeVector)) index)))) $ do
+                existingCategoryInterface <- jpure ((javaCast anyType :: CategoryInterface.CategoryInterface))
                 categoryPropertiesInterface <- (CategoryInterface.getProperties existingCategoryInterface)
                 when ((Prelude.fromEnum (Prelude.compare (jio (CategoryPropertiesInterface.getValue ((jio (CategoryInterface.getProperties categoryInterface))))) (jio (CategoryPropertiesInterface.getValue categoryPropertiesInterface))) - 1) == 0) $ do
                     Control.Monad.void (BasicArrayList.add removalVector existingCategoryInterface)
                     jset bool_return (True)
                     throwIO JavaBreak
         Control.Monad.void (Category.removal this removalVector)
-        pure ((jget bool_return))
+        jpure ((jget bool_return))
 
 
 -- throws Exception
@@ -375,9 +403,9 @@ isLeaf_impl this = do
         when ((jget (this).childCategoryVector) == javaNull) $ do
             javaThrow ((JavaException "Exception" "Category Error"))
         if ((jio (BasicArrayList.size ((jget (this).childCategoryVector)))) == 0) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getProperties :: (JavaObjectClass this_) => this_ -> IO (CategoryPropertiesInterface.CategoryPropertiesInterface)
@@ -388,7 +416,7 @@ getProperties_super object_ = (getProperties_impl (javaCast object_ :: Category)
 
 getProperties_impl :: Category -> IO (CategoryPropertiesInterface.CategoryPropertiesInterface)
 getProperties_impl this = do
-        pure ((jget (this).categoryPropertiesInterface))
+        jpure ((jget (this).categoryPropertiesInterface))
 
 
 setProperties :: (JavaObjectClass this_) => this_ -> CategoryPropertiesInterface.CategoryPropertiesInterface -> IO (())
@@ -411,7 +439,7 @@ getHierarchy_super object_ = (getHierarchy_impl (javaCast object_ :: Category))
 
 getHierarchy_impl :: Category -> IO (CategoryHierarchyInterface.CategoryHierarchyInterface)
 getHierarchy_impl this = do
-        pure ((jget (this).categoryHierarchyInterface))
+        jpure ((jget (this).categoryHierarchyInterface))
 
 
 setHierarchy :: (JavaObjectClass this_) => this_ -> CategoryHierarchyInterface.CategoryHierarchyInterface -> IO (())
@@ -436,20 +464,20 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: Category))
 isValid_impl :: Category -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        when (Prelude.not (jio (CategoryPropertiesInterface.booleanValue ((jio (CategoryPropertiesInterface.isValid ((jget (this).categoryPropertiesInterface)))))))) $ do
+        when (Prelude.not (jio (CategoryPropertiesInterface.isValid ((jget (this).categoryPropertiesInterface))))) $ do
             javaReturn (False)
         size <- (BasicArrayList.size ((jget (this).childCategoryVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             anyType <- (BasicArrayList.get ((jget (this).childCategoryVector)) index)
-            if ((jget (this).pROPERTIES) == (jio (BasicArrayList.get ((jget (this).typeVector)) index))) then do
-                let categoryPropertiesInterface = (javaCast anyType :: CategoryPropertiesInterface.CategoryPropertiesInterface)
-                when (Prelude.not (jio (CategoryPropertiesInterface.booleanValue ((jio (CategoryPropertiesInterface.isValid categoryPropertiesInterface)))))) $ do
+            if ((jtoObject (jget (this).pROPERTIES)) == (jtoObject (jio (BasicArrayList.get ((jget (this).typeVector)) index)))) then do
+                categoryPropertiesInterface <- jpure ((javaCast anyType :: CategoryPropertiesInterface.CategoryPropertiesInterface))
+                when (Prelude.not (jio (CategoryPropertiesInterface.isValid categoryPropertiesInterface))) $ do
                     javaReturn (False)
-            else when ((jget (this).cATEGORY) == (jio (BasicArrayList.get ((jget (this).typeVector)) index))) $ do
-                let categoryInterface = (javaCast anyType :: CategoryInterface.CategoryInterface)
-                when (Prelude.not (jio (CategoryInterface.booleanValue ((jio (CategoryInterface.isValid categoryInterface)))))) $ do
+            else when ((jtoObject (jget (this).cATEGORY)) == (jtoObject (jio (BasicArrayList.get ((jget (this).typeVector)) index)))) $ do
+                categoryInterface <- jpure ((javaCast anyType :: CategoryInterface.CategoryInterface))
+                when (Prelude.not (jio (CategoryInterface.isValid categoryInterface))) $ do
                     javaReturn (False)
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -461,7 +489,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: Category -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -473,7 +501,7 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: Category -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -485,7 +513,7 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: Categor
 
 validationInfo_impl :: Category -> IO (String)
 validationInfo_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 -- throws Exception
@@ -498,7 +526,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: Category))
 toHashMap_impl :: Category -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         categoryHashMap <- (CategoryPropertiesInterface.toHashMap ((jget (this).categoryPropertiesInterface)))
-        pure (categoryHashMap)
+        jpure (categoryHashMap)
 
 
 -- throws Exception
@@ -512,7 +540,7 @@ toVector_impl :: Category -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
         categoryVector <- (CategoryPropertiesInterface.toVector ((jget (this).categoryPropertiesInterface)))
         Control.Monad.void (BasicArrayList.add categoryVector (jget (this).childCategoryVector))
-        pure (categoryVector)
+        jpure (categoryVector)
 
 
 -- throws Exception
@@ -524,7 +552,7 @@ log_super object_ = (log_impl (javaCast object_ :: Category))
 
 log_impl :: Category -> IO (())
 log_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).cATEGORY))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).cATEGORY))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Category Name: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (CategoryPropertiesInterface.getValue ((jget (this).categoryPropertiesInterface)))))

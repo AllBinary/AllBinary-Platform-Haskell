@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.audio
 module PCClipWavPlayer (module PCClipWavPlayer, module BasicPlayer) where
 
-import BasicPlayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, close, close_super, close_impl, close2, close2_super, close2_impl, getContentType, getContentType_super, getContentType_impl, start, start_super, start_impl, start2, start2_super, start2_impl, create, create_super, create_impl, stop, stop_super, stop_impl, stop2, stop2_super, stop2_impl, getControl, getControl_super, getControl_impl, getControls, getControls_super, getControls_impl, setVolume, setVolume_super, setVolume_impl, getVolume, getVolume_super, getVolume_impl, setVolumeF, setVolumeF_super, setVolumeF_impl, getDuration, getDuration_super, getDuration_impl, update, update_super, update_impl, logUtil, audioInputStream, clip)
+import BasicPlayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, close, close_super, close_impl, close2, close2_super, close2_impl, getContentType, getContentType_super, getContentType_impl, start, start_super, start_impl, start2, start2_super, start2_impl, create, create_super, create_impl, stop, stop_super, stop_impl, stop2, stop2_super, stop2_impl, getControl, getControl_super, getControl_impl, getControls, getControls_super, getControls_impl, setVolume, setVolume_super, setVolume_impl, getVolume, getVolume_super, getVolume_impl, setVolumeF, setVolumeF_super, setVolumeF_impl, getDuration, getDuration_super, getDuration_impl, update, update_super, update_impl, logUtil, audioInputStream, clip)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,6 +59,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified MusicThreadPool -- org.allbinary.thread.MusicThreadPool
 import qualified BasicPlayer
 
+default (Int, Int64, Double)
+
 -- implements LineListener
 data PCClipWavPlayer = PCClipWavPlayer
     { header_ :: JavaHeader
@@ -78,6 +82,19 @@ instance Eq PCClipWavPlayer where
 instance JavaObjectClass PCClipWavPlayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.PCClipWavPlayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicPlayer.BasicPlayer) a => JavaFieldOf.JFieldOf n PCClipWavPlayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PCClipWavPlayer a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AudioInputStream.AudioInputStream)) => JavaFieldOf.JFieldOf "audioInputStream" PCClipWavPlayer a where
+    jfieldOf object = object.audioInputStream
+
+instance (a ~ (Clip.Clip)) => JavaFieldOf.JFieldOf "clip" PCClipWavPlayer a where
+    jfieldOf object = object.clip
 
 newRecord_ :: IO PCClipWavPlayer
 newRecord_ = do
@@ -109,8 +126,6 @@ newRecord_ = do
 initFields_ :: PCClipWavPlayer -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.audioInputStream (javaNull)
-    jset this.clip (javaNull)
     pure ()
 
 new_1 :: InputStream.InputStream -> IO PCClipWavPlayer
@@ -125,15 +140,15 @@ init_1 this inputStream = do
         initFields_ this
         audioInputStream <- newIORef =<< (AudioInputStream.new_3 (jio (ByteArrayInputStream.new_1 (jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY))) (NullAudioFormat.nULL_AUDIO_FORMAT) 0)
         clip <- newIORef =<< (fmap (\value_ -> javaCast value_ :: Clip.Clip) (NullClip.new_))
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR) e)
             ) $ do
             assignedValue <- (AudioSystem.getAudioInputStream inputStream)
             jset audioInputStream (assignedValue)
             assignedValue <- (PCClipWavPlayer.create this (jget audioInputStream))
             jset clip (assignedValue)
             when ((jget clip) == javaNull) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Clip was null" this (jget ((jget (this).base.commonStrings)).cONSTRUCTOR) (JavaException "Exception" ""))
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Clip was null" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).cONSTRUCTOR) (JavaException "Exception" ""))
                 javaThrow ((JavaException "RuntimeException" ""))
         jset (this).audioInputStream ((jget audioInputStream))
         jset (this).clip ((jget clip))
@@ -175,7 +190,7 @@ getContentType_super object_ = (getContentType_impl (javaCast object_ :: PCClipW
 
 getContentType_impl :: PCClipWavPlayer -> IO (String)
 getContentType_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 -- throws MediaException
@@ -219,7 +234,7 @@ create_impl this audioInputStream = do
         clip <- (AudioSystem.getClip)
         Control.Monad.void (Clip.addLineListener clip this)
         Control.Monad.void (Clip.open clip audioInputStream)
-        pure (clip)
+        jpure (clip)
 
 
 -- throws MediaException
@@ -268,7 +283,7 @@ getControls_super object_ = (getControls_impl (javaCast object_ :: PCClipWavPlay
 
 getControls_impl :: PCClipWavPlayer -> IO (JavaArray (Control.Control))
 getControls_impl this = do
-        pure ((jnewArray (0) javaNull))
+        jpure ((jnewArray (0) javaNull :: JavaArray (Control.Control)))
 
 
 setVolume :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -291,8 +306,8 @@ getVolume_super object_ = (getVolume_impl (javaCast object_ :: PCClipWavPlayer))
 
 getVolume_impl :: PCClipWavPlayer -> IO (Float)
 getVolume_impl this = do
-        let masterGainFloatControl = (javaCast (jio (Clip.getControl ((jget this.clip)) (jget (FloatControl.type_).mASTER_GAIN))) :: FloatControl.FloatControl)
-        pure ((Prelude.realToFrac (jnumericDouble ((10.0) ** (((jio (FloatControl.getValue masterGainFloatControl)) / 20.0))))))
+        masterGainFloatControl <- jpure ((javaCast (jio (Clip.getControl ((jget this.clip)) (jget (FloatControl.type_).mASTER_GAIN))) :: FloatControl.FloatControl))
+        jpure ((Prelude.realToFrac ((10.0) ** (((jio (FloatControl.getValue masterGainFloatControl)) / 20.0)))))
 
 
 setVolumeF :: (JavaObjectClass this_) => this_ -> Float -> IO (())
@@ -305,8 +320,8 @@ setVolumeF_impl :: PCClipWavPlayer -> Float -> IO (())
 setVolumeF_impl this volume = do
         when ((volume < 0.0) || (volume > 1.0)) $ do
             javaThrow ((JavaException "IllegalArgumentException" ("Volume: " ++ javaToString volume)))
-        let masterGainFloatControl = (javaCast (jio (Clip.getControl ((jget (this).clip)) (jget (FloatControl.type_).mASTER_GAIN))) :: FloatControl.FloatControl)
-        Control.Monad.void (FloatControl.setValue masterGainFloatControl (20.0 * (Prelude.realToFrac (jnumericDouble (jio (Math.log10 volume))))))
+        masterGainFloatControl <- jpure ((javaCast (jio (Clip.getControl ((jget (this).clip)) (jget (FloatControl.type_).mASTER_GAIN))) :: FloatControl.FloatControl))
+        Control.Monad.void (FloatControl.setValue masterGainFloatControl (20.0 * (Prelude.realToFrac (Prelude.logBase 10 (Prelude.realToFrac volume :: Double)))))
         pure ()
 
 
@@ -318,7 +333,7 @@ getDuration_super object_ = (getDuration_impl (javaCast object_ :: PCClipWavPlay
 
 getDuration_impl :: PCClipWavPlayer -> IO (Int64)
 getDuration_impl this = do
-        pure (((jio (Clip.getMicrosecondLength ((jget (this).clip)))) / 1000))
+        jpure (((jio (Clip.getMicrosecondLength ((jget (this).clip)))) `quot` 1000))
 
 
 update :: (JavaObjectClass this_) => this_ -> LineEvent.LineEvent -> IO (())
@@ -330,10 +345,10 @@ update_super object_ a1 = (update_impl (javaCast object_ :: PCClipWavPlayer)) a1
 update_impl :: PCClipWavPlayer -> LineEvent.LineEvent -> IO (())
 update_impl this event = do
         when (jio (LineEvent.equals ((jio (LineEvent.getType event))) (jget (LineEvent.type_).sTOP))) $ do
-            size <- (BasicArrayList.size ((jget (this).base.listenersList)))
+            size <- (BasicArrayList.size ((jget (JavaFieldOf.jfieldOf @"listenersList" (this)))))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let listener = (javaCast (jio (BasicArrayList.get ((jget (this).base.listenersList)) size)) :: PlayerListener.PlayerListener)
-                Control.Monad.void (PlayerListener.playerUpdate listener (javaCast this) (PlayerListener.eND_OF_MEDIA) javaNull)
+                listener <- jpure ((javaCast (jio (BasicArrayList.get ((jget (JavaFieldOf.jfieldOf @"listenersList" (this)))) size)) :: PlayerListener.PlayerListener))
+                Control.Monad.void (PlayerListener.playerUpdate listener (javaCast this) (PlayerListener.eND_OF_MEDIA) (javaNull :: JavaObject))
         pure ()
 
 
@@ -343,8 +358,8 @@ anonymousPCClipWavPlayer0_ (this :: PCClipWavPlayer) (anonymous_ :: ARunnable.AR
     pure anonymous_
 
 anonymousPCClipWavPlayer0_run (this :: PCClipWavPlayer) (anonymous_ :: ARunnable.ARunnable) = ( do
-                handle (\(e :: JavaException) -> do
-                    Control.Monad.void (PreLogUtil.putOE (jget ((jget this.base.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.base.commonStrings)).pROCESS) e)
+                Control.Exception.handle (\(e :: JavaException) -> do
+                    Control.Monad.void (PreLogUtil.putOE (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).eXCEPTION) anonymous_ (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).pROCESS) e)
                     ) $ do
                     Control.Monad.void (PCClipWavPlayer.close2 this)
                 pure ()
@@ -356,8 +371,8 @@ anonymousPCClipWavPlayer1_ (this :: PCClipWavPlayer) (anonymous_ :: ARunnable.AR
     pure anonymous_
 
 anonymousPCClipWavPlayer1_run (this :: PCClipWavPlayer) (anonymous_ :: ARunnable.ARunnable) = ( do
-                handle (\(e :: JavaException) -> do
-                    Control.Monad.void (PreLogUtil.putOE (jget ((jget this.base.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.base.commonStrings)).pROCESS) e)
+                Control.Exception.handle (\(e :: JavaException) -> do
+                    Control.Monad.void (PreLogUtil.putOE (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).eXCEPTION) anonymous_ (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).pROCESS) e)
                     ) $ do
                     Control.Monad.void (PCClipWavPlayer.start2 this)
                 pure ()
@@ -369,8 +384,8 @@ anonymousPCClipWavPlayer2_ (this :: PCClipWavPlayer) (anonymous_ :: ARunnable.AR
     pure anonymous_
 
 anonymousPCClipWavPlayer2_run (this :: PCClipWavPlayer) (anonymous_ :: ARunnable.ARunnable) = ( do
-                handle (\(e :: JavaException) -> do
-                    Control.Monad.void (PreLogUtil.putOE (jget ((jget this.base.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.base.commonStrings)).pROCESS) e)
+                Control.Exception.handle (\(e :: JavaException) -> do
+                    Control.Monad.void (PreLogUtil.putOE (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).eXCEPTION) anonymous_ (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" this))).pROCESS) e)
                     ) $ do
                     Control.Monad.void (PCClipWavPlayer.stop2 this)
                 pure ()

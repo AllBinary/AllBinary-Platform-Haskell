@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CategoryData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonDataFileStrings -- org.allbinary.logic.io.file.CommonDataFileStrings
+
+default (Int, Int64, Double)
 
 data CategoryData = CategoryData
     { header_ :: JavaHeader
@@ -59,6 +63,37 @@ instance Eq CategoryData where
 instance JavaObjectClass CategoryData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.category.CategoryData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pARENT" CategoryData a where
+    jfieldOf object = object.pARENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" CategoryData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pATH" CategoryData a where
+    jfieldOf object = object.pATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lABEL" CategoryData a where
+    jfieldOf object = object.lABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vIEW" CategoryData a where
+    jfieldOf object = object.vIEW
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lEVEL" CategoryData a where
+    jfieldOf object = object.lEVEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEQUEST" CategoryData a where
+    jfieldOf object = object.rEQUEST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rOOTCATEGORY" CategoryData a where
+    jfieldOf object = object.rOOTCATEGORY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNCRYPTED_EXTENSION" CategoryData a where
+    jfieldOf object = object.uNCRYPTED_EXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNCRYPTED_EXTENSION" CategoryData a where
+    jfieldOf object = object.eNCRYPTED_EXTENSION
 
 instance_ :: CategoryData
 {-# NOINLINE instance_ #-}
@@ -104,7 +139,7 @@ initFields_ this = do
 
 getInstance :: IO (CategoryData)
 getInstance = do
-        pure (CategoryData.instance_)
+        jpure (CategoryData.instance_)
 
 new_ :: IO CategoryData
 new_ = do

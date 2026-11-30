@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Advertisement where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AdvertisementThumbnailInterface -- org.allbinary.business.adver
 import qualified Money -- org.allbinary.business.user.commerce.money.Money
 import qualified DisplayInBrowserContraintsInterface -- org.allbinary.logic.control.contraints.display.browser.DisplayInBrowserContraintsInterface
 import qualified AdvertisementInterface
+
+default (Int, Int64, Double)
 
 -- implements AdvertisementInterface
 data Advertisement = Advertisement
@@ -68,6 +72,46 @@ instance Eq Advertisement where
 instance JavaObjectClass Advertisement where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.Advertisement"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "artist" Advertisement a where
+    jfieldOf object = object.artist
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "artistLink" Advertisement a where
+    jfieldOf object = object.artistLink
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "title" Advertisement a where
+    jfieldOf object = object.title
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dateAdded" Advertisement a where
+    jfieldOf object = object.dateAdded
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "directory" Advertisement a where
+    jfieldOf object = object.directory
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "framedLink" Advertisement a where
+    jfieldOf object = object.framedLink
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rank" Advertisement a where
+    jfieldOf object = object.rank
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "listPrice" Advertisement a where
+    jfieldOf object = object.listPrice
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "ourPrice" Advertisement a where
+    jfieldOf object = object.ourPrice
+
+instance (a ~ (AdvertisementImageInterface.AdvertisementImageInterface)) => JavaFieldOf.JFieldOf "image" Advertisement a where
+    jfieldOf object = object.image
+
+instance (a ~ (AdvertisementProductInterface.AdvertisementProductInterface)) => JavaFieldOf.JFieldOf "product" Advertisement a where
+    jfieldOf object = object.product
+
+instance (a ~ (AdvertisementThumbnailInterface.AdvertisementThumbnailInterface)) => JavaFieldOf.JFieldOf "thumbnail" Advertisement a where
+    jfieldOf object = object.thumbnail
+
+instance (a ~ (DisplayInBrowserContraintsInterface.DisplayInBrowserContraintsInterface)) => JavaFieldOf.JFieldOf "displayInBrowserContraintsInterface" Advertisement a where
+    jfieldOf object = object.displayInBrowserContraintsInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -123,19 +167,6 @@ newRecord_ = do
 
 initFields_ :: Advertisement -> IO ()
 initFields_ this = do
-    jset this.artist ("")
-    jset this.artistLink ("")
-    jset this.title ("")
-    jset this.dateAdded ("")
-    jset this.directory ("")
-    jset this.framedLink ("")
-    jset this.rank (0)
-    jset this.listPrice (javaNull)
-    jset this.ourPrice (javaNull)
-    jset this.image (javaNull)
-    jset this.product (javaNull)
-    jset this.thumbnail (javaNull)
-    jset this.displayInBrowserContraintsInterface (javaNull)
     pure ()
 
 new_ :: IO Advertisement
@@ -159,7 +190,7 @@ getArtist_super object_ = (getArtist_impl (javaCast object_ :: Advertisement))
 
 getArtist_impl :: Advertisement -> IO (String)
 getArtist_impl this = do
-        pure ((jget (this).artist))
+        jpure ((jget (this).artist))
 
 
 setArtist :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -182,7 +213,7 @@ getArtistLink_super object_ = (getArtistLink_impl (javaCast object_ :: Advertise
 
 getArtistLink_impl :: Advertisement -> IO (String)
 getArtistLink_impl this = do
-        pure ((jget (this).artistLink))
+        jpure ((jget (this).artistLink))
 
 
 setArtistLink :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -205,7 +236,7 @@ getTitle_super object_ = (getTitle_impl (javaCast object_ :: Advertisement))
 
 getTitle_impl :: Advertisement -> IO (String)
 getTitle_impl this = do
-        pure ((jget (this).title))
+        jpure ((jget (this).title))
 
 
 setTitle :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -228,7 +259,7 @@ getDateAdded_super object_ = (getDateAdded_impl (javaCast object_ :: Advertiseme
 
 getDateAdded_impl :: Advertisement -> IO (String)
 getDateAdded_impl this = do
-        pure ((jget (this).dateAdded))
+        jpure ((jget (this).dateAdded))
 
 
 setDateAdded :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -251,7 +282,7 @@ getDirectory_super object_ = (getDirectory_impl (javaCast object_ :: Advertiseme
 
 getDirectory_impl :: Advertisement -> IO (String)
 getDirectory_impl this = do
-        pure ((jget (this).directory))
+        jpure ((jget (this).directory))
 
 
 setDirectory :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -274,7 +305,7 @@ getFramedLink_super object_ = (getFramedLink_impl (javaCast object_ :: Advertise
 
 getFramedLink_impl :: Advertisement -> IO (String)
 getFramedLink_impl this = do
-        pure ((jget (this).framedLink))
+        jpure ((jget (this).framedLink))
 
 
 setFramedLink :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -297,7 +328,7 @@ getListPrice_super object_ = (getListPrice_impl (javaCast object_ :: Advertiseme
 
 getListPrice_impl :: Advertisement -> IO (Money.Money)
 getListPrice_impl this = do
-        pure ((jget (this).listPrice))
+        jpure ((jget (this).listPrice))
 
 
 setListPrice :: (JavaObjectClass this_) => this_ -> Money.Money -> IO (())
@@ -320,7 +351,7 @@ getOurPrice_super object_ = (getOurPrice_impl (javaCast object_ :: Advertisement
 
 getOurPrice_impl :: Advertisement -> IO (Money.Money)
 getOurPrice_impl this = do
-        pure ((jget (this).ourPrice))
+        jpure ((jget (this).ourPrice))
 
 
 setOurPrice :: (JavaObjectClass this_) => this_ -> Money.Money -> IO (())
@@ -343,7 +374,7 @@ getRank_super object_ = (getRank_impl (javaCast object_ :: Advertisement))
 
 getRank_impl :: Advertisement -> IO (Int)
 getRank_impl this = do
-        pure ((jget (this).rank))
+        jpure ((jget (this).rank))
 
 
 setRank :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -366,7 +397,7 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: Advertisement))
 
 getImage_impl :: Advertisement -> IO (AdvertisementImageInterface.AdvertisementImageInterface)
 getImage_impl this = do
-        pure ((jget (this).image))
+        jpure ((jget (this).image))
 
 
 setImage :: (JavaObjectClass this_) => this_ -> AdvertisementImageInterface.AdvertisementImageInterface -> IO (())
@@ -389,7 +420,7 @@ getProduct_super object_ = (getProduct_impl (javaCast object_ :: Advertisement))
 
 getProduct_impl :: Advertisement -> IO (AdvertisementProductInterface.AdvertisementProductInterface)
 getProduct_impl this = do
-        pure ((jget (this).product))
+        jpure ((jget (this).product))
 
 
 setProduct :: (JavaObjectClass this_) => this_ -> AdvertisementProductInterface.AdvertisementProductInterface -> IO (())
@@ -412,7 +443,7 @@ getThumbnail_super object_ = (getThumbnail_impl (javaCast object_ :: Advertiseme
 
 getThumbnail_impl :: Advertisement -> IO (AdvertisementThumbnailInterface.AdvertisementThumbnailInterface)
 getThumbnail_impl this = do
-        pure ((jget (this).thumbnail))
+        jpure ((jget (this).thumbnail))
 
 
 setThumbnail :: (JavaObjectClass this_) => this_ -> AdvertisementThumbnailInterface.AdvertisementThumbnailInterface -> IO (())
@@ -435,6 +466,6 @@ getDisplayInBrowserContraintsInterface_super object_ = (getDisplayInBrowserContr
 
 getDisplayInBrowserContraintsInterface_impl :: Advertisement -> IO (DisplayInBrowserContraintsInterface.DisplayInBrowserContraintsInterface)
 getDisplayInBrowserContraintsInterface_impl this = do
-        pure ((jget (this).displayInBrowserContraintsInterface))
+        jpure ((jget (this).displayInBrowserContraintsInterface))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StreetAddress where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StreetAddressData -- same package or java.lang
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified Set -- java.util.Set
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
@@ -47,6 +50,10 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data StreetAddress = StreetAddress
     { header_ :: JavaHeader
@@ -58,7 +65,7 @@ data StreetAddress = StreetAddress
     , state :: IORef (String)
     , code :: IORef (String)
     , country :: IORef (String)
-    , isDefault :: IORef (Bool)
+    , isDefaultField :: IORef (Bool)
     }
 
 instance JavaNull StreetAddress where
@@ -73,6 +80,34 @@ instance Eq StreetAddress where
 instance JavaObjectClass StreetAddress where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.address.StreetAddress"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" StreetAddress a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" StreetAddress a where
+    jfieldOf object = object.id
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" StreetAddress a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "street" StreetAddress a where
+    jfieldOf object = object.street
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "city" StreetAddress a where
+    jfieldOf object = object.city
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "state" StreetAddress a where
+    jfieldOf object = object.state
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "code" StreetAddress a where
+    jfieldOf object = object.code
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "country" StreetAddress a where
+    jfieldOf object = object.country
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isDefaultField" StreetAddress a where
+    jfieldOf object = object.isDefaultField
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,8 +126,8 @@ newRecord_ = do
     state <- newIORef ""
     code <- newIORef ""
     country <- newIORef ""
-    isDefault <- newIORef False
-    let this = StreetAddress header_ logUtil id name street city state code country isDefault
+    isDefaultField <- newIORef False
+    let this = StreetAddress header_ logUtil id name street city state code country isDefaultField
     jregisterLevel header_ this
     jregisterMethod header_ "log" (\() -> log_impl this)
     jregisterMethod header_ "setId" (\() -> setId_impl this)
@@ -122,14 +157,7 @@ newRecord_ = do
 initFields_ :: StreetAddress -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.id (javaNull)
-    jset this.name (javaNull)
-    jset this.street (javaNull)
-    jset this.city (javaNull)
-    jset this.state (javaNull)
-    jset this.code (javaNull)
-    jset this.country (javaNull)
-    jset this.isDefault (False)
+    jset this.isDefaultField (False)
     pure ()
 
 new_ :: IO StreetAddress
@@ -172,22 +200,22 @@ init_1_overload1 :: StreetAddress -> Node.Node -> IO ()
 init_1_overload1 this node = do
         initFields_ this
         nameNode <- (DomSearchHelper.getNode (StreetAddressData.nAME) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue nameNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 nameNode)
         jset (this).name (assignedValue)
         streetNode <- (DomSearchHelper.getNode (StreetAddressData.sTREET) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue streetNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 streetNode)
         jset (this).street (assignedValue)
         cityNode <- (DomSearchHelper.getNode (StreetAddressData.cITY) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue cityNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 cityNode)
         jset (this).city (assignedValue)
         stateNode <- (DomSearchHelper.getNode (StreetAddressData.sTATE) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue stateNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 stateNode)
         jset (this).state (assignedValue)
         codeNode <- (DomSearchHelper.getNode (StreetAddressData.cODE) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue codeNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 codeNode)
         jset (this).code (assignedValue)
         countryNode <- (DomSearchHelper.getNode (StreetAddressData.cOUNTRY) (jio (Node.getChildNodes node)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue countryNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 countryNode)
         jset (this).country (assignedValue)
         Control.Monad.void (StreetAddress.log this)
         pure ()
@@ -216,7 +244,7 @@ init_1_overload2 this streetAddress = do
         assignedValue <- (StreetAddress.getCountry streetAddress)
         jset (this).country (assignedValue)
         assignedValue <- (StreetAddress.isDefault streetAddress)
-        jset (this).isDefault (assignedValue)
+        jset (this).isDefaultField (assignedValue)
         Control.Monad.void (StreetAddress.log this)
         pure ()
 
@@ -273,11 +301,11 @@ init_1_overload4 this address = do
         jset (this).state ((javaCast (jio (HashMap.get address (StreetAddressData.sTATE))) :: String))
         jset (this).code ((javaCast (jio (HashMap.get address (StreetAddressData.cODE))) :: String))
         jset (this).country ((javaCast (jio (HashMap.get address (StreetAddressData.cOUNTRY))) :: String))
-        let def = (javaCast (jio (HashMap.get address (StreetAddressData.dEFAULT))) :: String)
+        def <- jpure ((javaCast (jio (HashMap.get address (StreetAddressData.dEFAULT))) :: String))
         if ((def /= javaNull) && ((Prelude.fromEnum (Prelude.compare def (StreetAddressData.dEFAULT)) - 1) == 0)) then do
-            jset (this).isDefault (True)
+            jset (this).isDefaultField (True)
         else do
-            jset (this).isDefault (False)
+            jset (this).isDefaultField (False)
         Control.Monad.void (StreetAddress.log this)
         pure ()
 
@@ -290,7 +318,7 @@ log_super object_ = (log_impl (javaCast object_ :: StreetAddress))
 
 log_impl :: StreetAddress -> IO (())
 log_impl this = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Created Address: \n" ++ jconcatObject HashMap.toString (jio (StreetAddress.toHashMap this))) this "log")
         pure ()
 
@@ -387,7 +415,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: StreetAddress))
 
 getName_impl :: StreetAddress -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getStreet :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -398,7 +426,7 @@ getStreet_super object_ = (getStreet_impl (javaCast object_ :: StreetAddress))
 
 getStreet_impl :: StreetAddress -> IO (String)
 getStreet_impl this = do
-        pure ((jget (this).street))
+        jpure ((jget (this).street))
 
 
 getCity :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -409,7 +437,7 @@ getCity_super object_ = (getCity_impl (javaCast object_ :: StreetAddress))
 
 getCity_impl :: StreetAddress -> IO (String)
 getCity_impl this = do
-        pure ((jget (this).city))
+        jpure ((jget (this).city))
 
 
 getState :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -420,7 +448,7 @@ getState_super object_ = (getState_impl (javaCast object_ :: StreetAddress))
 
 getState_impl :: StreetAddress -> IO (String)
 getState_impl this = do
-        pure ((jget (this).state))
+        jpure ((jget (this).state))
 
 
 getCode :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -431,7 +459,7 @@ getCode_super object_ = (getCode_impl (javaCast object_ :: StreetAddress))
 
 getCode_impl :: StreetAddress -> IO (String)
 getCode_impl this = do
-        pure ((jget (this).code))
+        jpure ((jget (this).code))
 
 
 getCountry :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -442,7 +470,7 @@ getCountry_super object_ = (getCountry_impl (javaCast object_ :: StreetAddress))
 
 getCountry_impl :: StreetAddress -> IO (String)
 getCountry_impl this = do
-        pure ((jget (this).country))
+        jpure ((jget (this).country))
 
 
 getId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -453,7 +481,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: StreetAddress))
 
 getId_impl :: StreetAddress -> IO (String)
 getId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 isDefault :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -464,7 +492,7 @@ isDefault_super object_ = (isDefault_impl (javaCast object_ :: StreetAddress))
 
 isDefault_impl :: StreetAddress -> IO (Bool)
 isDefault_impl this = do
-        pure ((jget (this).isDefault))
+        jpure ((jget (this).isDefaultField))
 
 
 isEmpty :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -476,10 +504,10 @@ isEmpty_super object_ = (isEmpty_impl (javaCast object_ :: StreetAddress))
 isEmpty_impl :: StreetAddress -> IO (Bool)
 isEmpty_impl this = do
     javaCatchReturn $ do
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when (((((((((((((jio (StreetAddress.getName this)) == javaNull) && ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getName this)) eMPTY_STRING) - 1) == 0)) && ((jio (StreetAddress.getStreet this)) == javaNull)) && ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getStreet this)) eMPTY_STRING) - 1) == 0)) && ((jio (StreetAddress.getCity this)) == javaNull)) && ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getCity this)) eMPTY_STRING) - 1) == 0)) && ((jio (StreetAddress.getState this)) == javaNull)) && ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getState this)) eMPTY_STRING) - 1) == 0)) && ((jio (StreetAddress.getCode this)) == javaNull)) && ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getCode this)) eMPTY_STRING) - 1) == 0)) && ((jio (StreetAddress.getCountry this)) == javaNull)) && ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getCountry this)) eMPTY_STRING) - 1) == 0)) $ do
             javaReturn (True)
-        pure (False)
+        jpure (False)
 
 
 isValid :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -491,10 +519,10 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: StreetAddress))
 isValid_impl :: StreetAddress -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        let eMPTY_STRING = (jget ((jio (StringUtil.getInstance))).eMPTY_STRING)
+        eMPTY_STRING <- jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when (((((((((((((jio (StreetAddress.getName this)) == javaNull) || ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getName this)) eMPTY_STRING) - 1) == 0)) || ((jio (StreetAddress.getStreet this)) == javaNull)) || ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getStreet this)) eMPTY_STRING) - 1) == 0)) || ((jio (StreetAddress.getCity this)) == javaNull)) || ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getCity this)) eMPTY_STRING) - 1) == 0)) || ((jio (StreetAddress.getState this)) == javaNull)) || ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getState this)) eMPTY_STRING) - 1) == 0)) || ((jio (StreetAddress.getCode this)) == javaNull)) || ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getCode this)) eMPTY_STRING) - 1) == 0)) || ((jio (StreetAddress.getCountry this)) == javaNull)) || ((Prelude.fromEnum (Prelude.compare (jio (StreetAddress.getCountry this)) eMPTY_STRING) - 1) == 0)) $ do
             javaReturn (False)
-        pure (True)
+        jpure (True)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -537,7 +565,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: StreetAddress -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -548,15 +576,16 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: StreetAddress -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "toValidationInfoNode" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Node.Node))
             ) $ do
             node <- (Document.createElement document (StreetAddressData.fORM))
             Control.Monad.void (Node.appendChild node (jio (StreetAddress.toXmlNode this document)))
-            pure (node)
+            javaReturn (node)
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -575,7 +604,7 @@ toHashMap_impl this = do
         Control.Monad.void (HashMap.put hashMap (StreetAddressData.sTATE) (jget (this).state))
         Control.Monad.void (HashMap.put hashMap (StreetAddressData.cODE) (jget (this).code))
         Control.Monad.void (HashMap.put hashMap (StreetAddressData.cOUNTRY) (jget (this).country))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -591,12 +620,12 @@ toXmlNode_impl this document = do
         hashMap <- (StreetAddress.toHashMap this)
         keySet <- (HashMap.keySet hashMap)
         keyArray <- (Set.toArray keySet)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         node <- (Document.createElement document (StreetAddressData.aDDRESS))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex keyArray (i)) :: String)
+            name <- jpure ((javaCast (jindex keyArray (i)) :: String))
             value <- (StringUtil.getNonNull stringUtil (javaCast (jio (HashMap.get hashMap name)) :: String))
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name value)))
-        pure (node)
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name value)))
+        jpure (node)
 
 

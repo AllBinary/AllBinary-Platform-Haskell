@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module KeyCharDefaultComboBoxModelFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified KeyStrokeMap -- abbot.tester.KeyStrokeMap
 import qualified KeySingletonFactory -- org.allbinary.input.KeySingletonFactory
 -- import javax.swing.*
 
+default (Int, Int64, Double)
+
 data KeyCharDefaultComboBoxModelFactory = KeyCharDefaultComboBoxModelFactory
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq KeyCharDefaultComboBoxModelFactory where
 instance JavaObjectClass KeyCharDefaultComboBoxModelFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.KeyCharDefaultComboBoxModelFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,10 +94,10 @@ getInstance = do
         defaultComboBoxModel <- (DefaultComboBoxModel.new_)
         keyArray <- (KeySingletonFactory.getArray)
         forM_ [0 .. (jlength keyArray) - 1] $ \index -> javaIteration (pure ()) $ do
-            let nextKey = (jindex keyArray (index))
+            nextKey <- jpure ((jindex keyArray (index)))
             keyStroke <- (KeyStroke.getKeyStroke (nextKey) 0)
             keyChar <- (KeyStrokeMap.getChar keyStroke)
             Control.Monad.void (DefaultComboBoxModel.addElement defaultComboBoxModel (javaToString keyChar))
-        pure (defaultComboBoxModel)
+        jpure (defaultComboBoxModel)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NativeLibraryHelperWrapper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified Constructor -- java.lang.reflect.Constructor
 import qualified Method -- java.lang.reflect.Method
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data NativeLibraryHelperWrapper = NativeLibraryHelperWrapper
     { header_ :: JavaHeader
     , libraryName :: IORef (String)
@@ -58,6 +62,16 @@ instance Eq NativeLibraryHelperWrapper where
 instance JavaObjectClass NativeLibraryHelperWrapper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.loader.NativeLibraryHelperWrapper"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "libraryName" NativeLibraryHelperWrapper a where
+    jfieldOf object = object.libraryName
+
+instance (a ~ (ClassLoader.ClassLoader)) => JavaFieldOf.JFieldOf "loader" NativeLibraryHelperWrapper a where
+    jfieldOf object = object.loader
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "anyType" NativeLibraryHelperWrapper a where
+    jfieldOf object = object.anyType
 
 newRecord_ :: IO NativeLibraryHelperWrapper
 newRecord_ = do
@@ -76,9 +90,6 @@ newRecord_ = do
 
 initFields_ :: NativeLibraryHelperWrapper -> IO ()
 initFields_ this = do
-    jset this.libraryName ("")
-    jset this.loader (javaNull)
-    jset this.anyType (javaNull)
     pure ()
 
 new_1 :: String -> IO NativeLibraryHelperWrapper
@@ -103,10 +114,10 @@ load_super object_ = (load_impl (javaCast object_ :: NativeLibraryHelperWrapper)
 
 load_impl :: NativeLibraryHelperWrapper -> IO (())
 load_impl this = do
-        let params = (jnewArray (1) javaNull)
+        params <- jpure ((jnewArray (1) javaNull))
         assignedValue <- (fmap jtoObject (NativeLibraryHelperWrapper.getLibraryName this))
         jsetIndex params (0) (assignedValue)
-        let classes = (jnewArray (1) javaNull)
+        classes <- jpure ((jnewArray (1) javaNull))
         assignedValue <- (jobjectGetClass (jio (NativeLibraryHelperWrapper.getLibraryName this)))
         jsetIndex classes (0) (assignedValue)
         assignedValue <- (fmap (\value_ -> javaCast value_ :: ClassLoader.ClassLoader) (NativeLibraryClassLoader.new_1 (jio (Class.getClassLoader ((jio (jobjectGetClass this)))))))
@@ -117,7 +128,7 @@ load_impl this = do
         jset (this).anyType (assignedValue)
         commonStrings <- (CommonStrings.getInstance)
         method <- (Class.getMethod ((jio (jobjectGetClass (jget (this).anyType)))) (jget (commonStrings).lOAD) javaNull)
-        Control.Monad.void (Method.invoke method (jget (this).anyType) javaNull)
+        Control.Monad.void (Method.invoke method (jtoObject ((jget (this).anyType))) (javaNull))
         pure ()
 
 
@@ -144,7 +155,7 @@ toString_super object_ = (toString_impl (javaCast object_ :: NativeLibraryHelper
 
 toString_impl :: NativeLibraryHelperWrapper -> IO (String)
 toString_impl this = do
-        pure (("Library: " ++ (jio (NativeLibraryHelperWrapper.getLibraryName this))))
+        jpure (("Library: " ++ (jio (NativeLibraryHelperWrapper.getLibraryName this))))
 
 
 getLibraryName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -155,7 +166,7 @@ getLibraryName_super object_ = (getLibraryName_impl (javaCast object_ :: NativeL
 
 getLibraryName_impl :: NativeLibraryHelperWrapper -> IO (String)
 getLibraryName_impl this = do
-        pure ((jget (this).libraryName))
+        jpure ((jget (this).libraryName))
 
 
 setLibraryName :: (JavaObjectClass this_) => this_ -> String -> IO (())

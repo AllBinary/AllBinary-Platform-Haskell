@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image
 module ImageCache (module ImageCache, module ImageCacheBase) where
 
-import ImageCacheBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, firstProcess, firstProcess_super, firstProcess_impl, addListener, addListener_super, addListener_impl, waitForLoadNow, waitForLoadNow_super, waitForLoadNow_impl, loadImageForAnimation, loadImageForAnimation_super, loadImageForAnimation_impl, loadImages, loadImages_super, loadImages_impl, loadImageForAnimations, loadImageForAnimations_super, loadImageForAnimations_impl, loadRemainingAnimations, loadRemainingAnimations_super, loadRemainingAnimations_impl, loadImageForLazyAnimation, loadImageForLazyAnimation_super, loadImageForLazyAnimation_impl, loadNextImage, loadNextImage_super, loadNextImage_impl, loadImage, loadImage_super, loadImage_impl, init, init_super, init_impl, creatImage, creatImage_super, creatImage_impl, get, get_super, get_impl, getWithKey, getWithKey_super, getWithKey_impl, getIndex, getIndex_super, getIndex_impl, createImageFromInputStream, createImageFromInputStream_super, createImageFromInputStream_impl, createImageLater, createImageLater_super, createImageLater_impl, getAssociated, getAssociated_super, getAssociated_impl, add, add_super, add_impl, insertFirst, insertFirst_super, insertFirst_impl, progressEnded, progressEnded_super, progressEnded_impl, runTask, runTask_super, runTask_impl, initProgress, initProgress_super, initProgress_impl, isLazy, isLazy_super, isLazy_impl, nULL_IMAGE_CACHE, tsUtil, concurrentImageLoadingProcessor, commonStrings, commonSeps, resourceUtil, gameGlobalsFactory, gdResources, loadNowList, loadSoonList, loadList, loadAfterList, lock, firstTime, totalLoaded, progressEnded, hasAnyLazyAnimationFactories, processor, endProcessor, lOAD_IMAGE_FOR_ANIMATION)
+import ImageCacheBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, firstProcess, firstProcess_super, firstProcess_impl, addListener, addListener_super, addListener_impl, waitForLoadNow, waitForLoadNow_super, waitForLoadNow_impl, loadImageForAnimation, loadImageForAnimation_super, loadImageForAnimation_impl, loadImages, loadImages_super, loadImages_impl, loadImageForAnimations, loadImageForAnimations_super, loadImageForAnimations_impl, loadRemainingAnimations, loadRemainingAnimations_super, loadRemainingAnimations_impl, loadImageForLazyAnimation, loadImageForLazyAnimation_super, loadImageForLazyAnimation_impl, loadNextImage, loadNextImage_super, loadNextImage_impl, loadImage, loadImage_super, loadImage_impl, init, init_super, init_impl, creatImage, creatImage_super, creatImage_impl, get, get_super, get_impl, getWithKey, getWithKey_super, getWithKey_impl, getIndex, getIndex_super, getIndex_impl, createImageFromInputStream, createImageFromInputStream_super, createImageFromInputStream_impl, createImageLater, createImageLater_super, createImageLater_impl, getAssociated, getAssociated_super, getAssociated_impl, add, add_super, add_impl, insertFirst, insertFirst_super, insertFirst_impl, progressEnded_Method, progressEnded_Method_super, progressEnded_Method_impl, runTask, runTask_super, runTask_impl, initProgress, initProgress_super, initProgress_impl, isLazy, isLazy_super, isLazy_impl, nULL_IMAGE_CACHE, tsUtil, concurrentImageLoadingProcessor, commonStrings, commonSeps, resourceUtil, gameGlobalsFactory, gdResources, loadNowList, loadSoonList, loadList, loadAfterList, lock, firstTime, totalLoaded, progressEnded, hasAnyLazyAnimationFactories, processor, endProcessor, lOAD_IMAGE_FOR_ANIMATION)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,21 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified NotHTMLEndProcessor -- same package or java.lang
+import qualified FirstProcessor -- same package or java.lang
+import qualified NotHTMLProcessor -- same package or java.lang
+import qualified HTMLEndProcessor -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified Thread -- same package or java.lang
 import qualified ImageFactory -- same package or java.lang
 import qualified ABHashtable -- same package or java.lang
 import qualified BaseImageAnimationFactory -- same package or java.lang
+import qualified RunnableCanvas -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
 import qualified InputStream -- java.io.InputStream
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified NullImage -- javax.microedition.lcdui.NullImage
@@ -65,6 +77,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified ABSystemWrapper -- org.allbinary.logic.ABSystemWrapper
 import qualified ImageCacheBase
+
+default (Int, Int64, Double)
 
 data ImageCache = ImageCache
     { header_ :: JavaHeader
@@ -102,6 +116,67 @@ instance Eq ImageCache where
 instance JavaObjectClass ImageCache where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.ImageCache"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ImageCacheBase.ImageCacheBase) a => JavaFieldOf.JFieldOf n ImageCache a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" ImageCache a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (BaseImageLoadingProcessor.BaseImageLoadingProcessor)) => JavaFieldOf.JFieldOf "concurrentImageLoadingProcessor" ImageCache a where
+    jfieldOf object = object.concurrentImageLoadingProcessor
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageCache a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" ImageCache a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (ResourceUtil.ResourceUtil)) => JavaFieldOf.JFieldOf "resourceUtil" ImageCache a where
+    jfieldOf object = object.resourceUtil
+
+instance (a ~ (GameGlobalsFactory.GameGlobalsFactory)) => JavaFieldOf.JFieldOf "gameGlobalsFactory" ImageCache a where
+    jfieldOf object = object.gameGlobalsFactory
+
+instance (a ~ (GDResources.GDResources)) => JavaFieldOf.JFieldOf "gdResources" ImageCache a where
+    jfieldOf object = object.gdResources
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "loadNowList" ImageCache a where
+    jfieldOf object = object.loadNowList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "loadSoonList" ImageCache a where
+    jfieldOf object = object.loadSoonList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "loadList" ImageCache a where
+    jfieldOf object = object.loadList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "loadAfterList" ImageCache a where
+    jfieldOf object = object.loadAfterList
+
+instance (a ~ (SynchObject.SynchObject)) => JavaFieldOf.JFieldOf "lock" ImageCache a where
+    jfieldOf object = object.lock
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "firstTime" ImageCache a where
+    jfieldOf object = object.firstTime
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalLoaded" ImageCache a where
+    jfieldOf object = object.totalLoaded
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "progressEnded" ImageCache a where
+    jfieldOf object = object.progressEnded
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "hasAnyLazyAnimationFactories" ImageCache a where
+    jfieldOf object = object.hasAnyLazyAnimationFactories
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "processor" ImageCache a where
+    jfieldOf object = object.processor
+
+instance (a ~ (Processor.Processor)) => JavaFieldOf.JFieldOf "endProcessor" ImageCache a where
+    jfieldOf object = object.endProcessor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOAD_IMAGE_FOR_ANIMATION" ImageCache a where
+    jfieldOf object = object.lOAD_IMAGE_FOR_ANIMATION
 
 nULL_IMAGE_CACHE :: ImageCache
 {-# NOINLINE nULL_IMAGE_CACHE #-}
@@ -142,7 +217,7 @@ newRecord_ = do
     jregisterMethod header_ "loadImageForLazyAnimation" (\() -> loadImageForLazyAnimation_impl this)
     jregisterMethod header_ "loadNextImage" (\() -> loadNextImage_impl this)
     jregisterMethod header_ "loadImage" (\() -> loadImage_impl this)
-    jregisterMethod header_ "init" (\() -> init_impl this)
+    jregisterMethod header_ "init_2" (\() -> init_impl this)
     jregisterMethod header_ "creatImage" (\() -> creatImage_impl this)
     jregisterMethod header_ "get" (\() -> get_impl this)
     jregisterMethod header_ "getWithKey" (\() -> getWithKey_impl this)
@@ -152,7 +227,7 @@ newRecord_ = do
     jregisterMethod header_ "getAssociated" (\() -> getAssociated_impl this)
     jregisterMethod header_ "add" (\() -> add_impl this)
     jregisterMethod header_ "insertFirst" (\() -> insertFirst_impl this)
-    jregisterMethod header_ "progressEnded" (\() -> progressEnded_impl this)
+    jregisterMethod header_ "progressEnded_Method" (\() -> progressEnded_Method_impl this)
     jregisterMethod header_ "runTask" (\() -> runTask_impl this)
     jregisterMethod header_ "initProgress" (\() -> initProgress_impl this)
     jregisterMethod header_ "isLazy" (\() -> isLazy_impl this)
@@ -176,7 +251,7 @@ initFields_ this = do
     jset this.totalLoaded (0)
     jset this.progressEnded (False)
     jset this.hasAnyLazyAnimationFactories (False)
-    jset this.processor =<< (fmap (\value_ -> javaCast value_ :: Processor.Processor) (FirstProcessor.new_))
+    jset this.processor =<< (fmap (\value_ -> javaCast value_ :: Processor.Processor) (FirstProcessor.new_1 this))
     jset this.endProcessor =<< (Processor.getInstance)
     jset this.lOAD_IMAGE_FOR_ANIMATION ("Load Image Animation")
     pure ()
@@ -208,14 +283,14 @@ firstProcess_impl this = do
         if isHTML then do
             assignedValue <- (Processor.getInstance)
             jset (this).processor (assignedValue)
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (HTMLEndProcessor.new_))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (HTMLEndProcessor.new_1 this))
             jset (this).endProcessor (assignedValue)
         else do
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (NotHTMLProcessor.new_))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (NotHTMLProcessor.new_1 this))
             jset (this).processor (assignedValue)
-            assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (NotHTMLEndProcessor.new_))
+            assignedValue <- (fmap (\value_ -> javaCast value_ :: Processor.Processor) (NotHTMLEndProcessor.new_1 this))
             jset (this).endProcessor (assignedValue)
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 Control.Monad.void (LogUtil.putF logUtil (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).eND_METHOD_NAME))
                 ) $ do
                 Control.Monad.void (ImageCache.runTask this)
@@ -245,8 +320,8 @@ waitForLoadNow_impl :: ImageCache -> IO (())
 waitForLoadNow_impl this = do
         when (jget (this).firstTime) $ do
             abToGBUtil <- (ABToGBUtil.getInstance)
-            let abCanvas = (javaCast (jget (abToGBUtil).abCanvas) :: AllBinaryGameCanvas.AllBinaryGameCanvas)
-            fix $ \loop -> when (((jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))) && (((Prelude.not (jio (AllBinaryGameCanvas.isInitialized abCanvas))) || (((jio (AllBinaryGameCanvas.isInitialized abCanvas)) && (jget (this).hasAnyLazyAnimationFactories)))))) && (Prelude.not (jget (this).progressEnded))) $ javaIteration (loop) $ do
+            abCanvas <- jpure ((javaCast (jget (abToGBUtil).abCanvas) :: AllBinaryGameCanvas.AllBinaryGameCanvas))
+            fix $ \loop -> pure () >>= \() -> when (((jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))) && (((Prelude.not (jio (AllBinaryGameCanvas.isInitialized abCanvas))) || (((jio (AllBinaryGameCanvas.isInitialized abCanvas)) && (jget (this).hasAnyLazyAnimationFactories)))))) && (Prelude.not (jget (this).progressEnded))) $ javaIteration (loop) $ do
                 Control.Monad.void (threadDelay (Prelude.fromIntegral 120 * 1000))
             jset (this).firstTime (False)
         pure ()
@@ -262,7 +337,7 @@ loadImageForAnimation_super object_ = (loadImageForAnimation_impl (javaCast obje
 loadImageForAnimation_impl :: ImageCache -> IO (())
 loadImageForAnimation_impl this = do
     javaCatchReturn $ do
-        lazyImageRotationAnimation <- newIORef (javaNull)
+        lazyImageRotationAnimation <- newIORef =<< jpure (javaNull)
         do -- synchronized
             when (jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))) $ do
                 Control.Monad.void (Processor.process ((jget (this).endProcessor)))
@@ -313,7 +388,7 @@ loadImages_super object_ = (loadImages_impl (javaCast object_ :: ImageCache))
 
 loadImages_impl :: ImageCache -> IO (())
 loadImages_impl this = do
-        fix $ \loop -> when ((Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadList))))) || (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))))) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadList))))) || (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))))) $ javaIteration (loop) $ do
             Control.Monad.void (ImageCache.loadImageForAnimations this)
             Control.Monad.void (ImageCache.loadNextImage this)
         pure ()
@@ -328,7 +403,7 @@ loadImageForAnimations_super object_ = (loadImageForAnimations_impl (javaCast ob
 
 loadImageForAnimations_impl :: ImageCache -> IO (())
 loadImageForAnimations_impl this = do
-        fix $ \loop -> when (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList))))) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList))))) $ javaIteration (loop) $ do
             Control.Monad.void (ImageCache.loadImageForAnimation this)
         pure ()
 
@@ -342,10 +417,10 @@ loadRemainingAnimations_super object_ = (loadRemainingAnimations_impl (javaCast 
 
 loadRemainingAnimations_impl :: ImageCache -> IO (())
 loadRemainingAnimations_impl this = do
-        fix $ \loop -> when ((Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadAfterList))))) || (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))))) $ javaIteration (loop) $ do
-            fix $ \loop -> when (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList))))) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadAfterList))))) || (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList)))))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadNowList))))) $ javaIteration (loop) $ do
                 Control.Monad.void (ImageCache.loadImageForAnimation this)
-            lazyImageRotationAnimation <- newIORef (javaNull)
+            lazyImageRotationAnimation <- newIORef =<< jpure (javaNull)
             do -- synchronized
                 when (Prelude.not (jio (BasicArrayList.isEmpty ((jget (this).loadAfterList))))) $ do
                     jset lazyImageRotationAnimation ((javaCast (jio (BasicArrayList.removeAt ((jget (this).loadAfterList)) 0)) :: LazyImageRotationAnimation.LazyImageRotationAnimation))
@@ -367,8 +442,8 @@ loadImageForLazyAnimation_impl this lazyImageRotationAnimation = do
         image <- (BaseImageAnimationFactory.getImage ((jget (lazyImageRotationAnimation).animationInterfaceFactoryInterface)))
         when (jio (ImageCache.loadImage this image)) $ do
             Control.Monad.void (LazyImageRotationAnimation.setRealAnimation lazyImageRotationAnimation)
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -381,7 +456,7 @@ loadNextImage_super object_ = (loadNextImage_impl (javaCast object_ :: ImageCach
 loadNextImage_impl :: ImageCache -> IO (())
 loadNextImage_impl this = do
     javaCatchReturn $ do
-        image <- newIORef (javaNull)
+        image <- newIORef =<< jpure (javaNull)
         do -- synchronized
             when ((jio (BasicArrayList.size ((jget (this).loadList)))) == 0) $ do
                 javaReturn (())
@@ -401,27 +476,27 @@ loadImage_impl :: ImageCache -> Image.Image -> IO (Bool)
 loadImage_impl this image = do
     javaCatchReturn $ do
         if (jio (Image.isReady image)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             if ((jio (Image.getImage image)) /= javaNull) then do
                 when (jio (Image.setReady image)) $ do
                     when (jio (Image.isReady image)) $ do
                         jset (this).totalLoaded ((jget (this).totalLoaded) + 1)
-                        javaReturn (True)
+                        javaReturn (True :: Bool)
             else do
                 key <- (Image.getName image)
                 image2 <- (ImageCache.creatImage this key)
                 if (jio (Image.isReady image2)) then do
                     Control.Monad.void (ImageCache.init this image image2)
-                    javaReturn (True)
+                    javaReturn (True :: Bool)
                 else do
                     Control.Monad.void (Image.setImage image (jio (Image.getImage image2)))
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
 init :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> IO (())
-init object_ a1 a2 = jmethod object_ "init" (\() -> (init_impl (javaCast object_ :: ImageCache))) () a1 a2
+init object_ a1 a2 = jmethod object_ "init_2" (\() -> (init_impl (javaCast object_ :: ImageCache))) () a1 a2
 
 init_super :: (JavaObjectClass this_) => this_ -> Image.Image -> Image.Image -> IO (())
 init_super object_ a1 a2 = (init_impl (javaCast object_ :: ImageCache)) a1 a2
@@ -442,9 +517,9 @@ creatImage_super object_ a1 = (creatImage_impl (javaCast object_ :: ImageCache))
 creatImage_impl :: ImageCache -> String -> IO (Image.Image)
 creatImage_impl this key = do
         inputStream <- (ResourceUtil.getResourceAsStream ((jget (this).resourceUtil)) key)
-        image <- (ImageFactory.createImageFromInputStream_1 ((jio (ImageFactory.getInstance))) inputStream)
+        image <- (ImageFactory.createImageFromInputStream_j1 ((jio (ImageFactory.getInstance))) inputStream)
         Control.Monad.void (Image.setName image key)
-        pure (image)
+        jpure (image)
 
 
 -- throws Exception
@@ -459,20 +534,20 @@ get_impl this caller width height = do
         foundIndex <- newIORef =<< (ImageCacheBase.getIndexWH this width height)
         image <- newIORef =<< (ImageCacheBase.getFromAvailable this (jget foundIndex) width height)
         when ((jget image) == NullImage.nULL_IMAGE) $ do
-            jset (this).base.volume (((jget (this).base.volume) + (width * height)))
-            when ((jget (this).base.volume) > 32000) $ do
+            jset (JavaFieldOf.jfieldOf @"volume" (this)) (((jget (JavaFieldOf.jfieldOf @"volume" (this))) + (width * height)))
+            when ((jget (JavaFieldOf.jfieldOf @"volume" (this))) > 32000) $ do
                 Control.Monad.void (TsUtil.gc ((jget (this).tsUtil)))
-                jset (this).base.volume (0)
+                jset (JavaFieldOf.jfieldOf @"volume" (this)) (0)
             assignedValue <- (ImageCacheBase.createImage this caller width height)
             jset image (assignedValue)
-            when ((jget (this).base.nextIndex) > ((jlength (jget (this).base.widths)) - 1)) $ do
+            when ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this))) > ((jlength (jget (JavaFieldOf.jfieldOf @"widths" (this)))) - 1)) $ do
                 when ((jget foundIndex) == (Prelude.negate 1)) $ do
-                    jset foundIndex ((jget (this).base.nextIndex))
-                    jsetIndex ((jget (this).base.widths)) ((jget (this).base.nextIndex)) (width)
-                    jsetIndex ((jget (this).base.heights)) ((jget (this).base.nextIndex)) (height)
-                    jset (this).base.nextIndex ((jget (this).base.nextIndex) + 1)
-                Control.Monad.void (BasicArrayList.add ((jindex ((jget (this).base.listOfList)) ((jget foundIndex)))) (jget image))
-        pure ((jget image))
+                    jset foundIndex ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this))))
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"widths" (this)))) ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this)))) (width)
+                    jsetIndex ((jget (JavaFieldOf.jfieldOf @"heights" (this)))) ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this)))) (height)
+                    jset (JavaFieldOf.jfieldOf @"nextIndex" (this)) ((jget (JavaFieldOf.jfieldOf @"nextIndex" (this))) + 1)
+                Control.Monad.void (BasicArrayList.add ((jindex ((jget (JavaFieldOf.jfieldOf @"listOfList" (this)))) ((jget foundIndex)))) (jget image))
+        jpure ((jget image))
 
 
 -- throws Exception
@@ -487,21 +562,21 @@ getWithKey_impl this keyObject_ = do
         let key = jtoObject keyObject_
         image <- newIORef =<< (ImageCacheBase.getImage this key)
         when ((jget image) == NullImage.nULL_IMAGE) $ do
-            let inputStream = javaNull
-            handle (\(e :: JavaException) -> do
-                Control.Monad.void (LogUtil.put ((jget (this).base.logUtil)) "Exception: Trying Again After GC" this (jget ((jget (this).commonStrings)).gET) e)
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "InputStream: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) inputStream))))))) this (jget ((jget (this).commonStrings)).gET))
+            inputStream <- jpure (javaNull)
+            Control.Exception.handle (\(e :: JavaException) -> do
+                Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Exception: Trying Again After GC" this (jget ((jget (this).commonStrings)).gET) e)
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "InputStream: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) inputStream))))))) this (jget ((jget (this).commonStrings)).gET))
                 Control.Monad.void (TsUtil.gc ((jget (this).tsUtil)))
                 Control.Monad.void (TsUtil.gc ((jget (this).tsUtil)))
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (Memory.getInfo)) this (jget ((jget (this).commonStrings)).gET))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (Memory.getInfo)) this (jget ((jget (this).commonStrings)).gET))
                 Control.Monad.void (threadDelay (Prelude.fromIntegral 100 * 1000))
                 assignedValue <- (ImageCache.createImageFromInputStream this key inputStream)
                 jset image (assignedValue)
                 ) $ do
                 assignedValue <- (ImageCache.createImageFromInputStream this key inputStream)
                 jset image (assignedValue)
-            Control.Monad.void (ABHashtable.put ((jget (this).base.hashtable)) key (jget image))
-        pure ((jget image))
+            Control.Monad.void (ABHashtable.put ((jget (JavaFieldOf.jfieldOf @"hashtable" (this)))) key (jget image))
+        jpure ((jget image))
 
 
 getIndex :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (Int)
@@ -515,12 +590,12 @@ getIndex_impl this keyObject_ = do
     let key = jtoObject keyObject_
     javaCatchReturn $ do
         gdResources <- (GDResources.getInstance)
-        let resourceStringArray = (jget (gdResources).resourceStringArray)
-        let size = (jlength resourceStringArray)
+        resourceStringArray <- jpure ((jget (gdResources).resourceStringArray))
+        size <- jpure ((jlength resourceStringArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jtoObject (jindex resourceStringArray (index))) == (jtoObject key)) $ do
-                javaReturn (index)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "unable to find key: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) key))))))) this (jget ((jget (this).commonStrings)).rUN))
+                javaReturn (index :: Int)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "unable to find key: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) key))))))) this (jget ((jget (this).commonStrings)).rUN))
         javaThrow ((JavaException "RuntimeException" ""))
 
 
@@ -536,19 +611,19 @@ createImageFromInputStream_impl this keyObject_ inputStream = do
     let key = jtoObject keyObject_
     javaCatchReturn $ do
         gdLazyResources <- (GDLazyResources.getInstance)
-        let resourceStringArray = (jget (gdLazyResources).requiredResourcesBeforeLoadingArray)
-        let size = (jlength resourceStringArray)
+        resourceStringArray <- jpure ((jget (gdLazyResources).requiredResourcesBeforeLoadingArray))
+        size <- jpure ((jlength resourceStringArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jtoObject key) == (jtoObject (jindex resourceStringArray (index)))) $ do
                 javaReturn =<< (ImageCache.creatImage this (javaCast key :: String))
         Control.Monad.void (ImageCache.runTask this)
         index <- newIORef =<< (ImageCache.getIndex this key)
-        let width = (jindex ((jget (gdLazyResources).imageResourceWidthArray)) ((jget index)))
-        let height = (jindex ((jget (gdLazyResources).imageResourceHeightArray)) ((jget index)))
+        width <- jpure ((jindex ((jget (gdLazyResources).imageResourceWidthArray)) ((jget index))))
+        height <- jpure ((jindex ((jget (gdLazyResources).imageResourceHeightArray)) ((jget index))))
         image <- (ImageCache.createImageLater this (javaCast key :: String) width height)
         do -- synchronized
             Control.Monad.void (BasicArrayList.add ((jget (this).loadList)) image)
-        pure (image)
+        jpure (image)
 
 
 -- throws Exception
@@ -573,7 +648,7 @@ getAssociated_impl :: ImageCache -> LazyImageRotationAnimation.LazyImageRotation
 getAssociated_impl this lazyImageRotationAnimation = do
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         do -- synchronized
-            lazyImageRotationAnimation2 <- newIORef (javaNull)
+            lazyImageRotationAnimation2 <- newIORef =<< jpure (javaNull)
             size <- (BasicArrayList.size ((jget (this).loadAfterList)))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset lazyImageRotationAnimation2 ((javaCast (jio (BasicArrayList.get ((jget (this).loadAfterList)) index)) :: LazyImageRotationAnimation.LazyImageRotationAnimation))
@@ -582,7 +657,7 @@ getAssociated_impl this lazyImageRotationAnimation = do
             size2 <- (BasicArrayList.size list)
             forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (BasicArrayList.remove ((jget (this).loadAfterList)) (jio (BasicArrayList.get list index)))
-        pure (list)
+        jpure (list)
 
 
 add :: (JavaObjectClass this_) => this_ -> LazyImageRotationAnimation.LazyImageRotationAnimation -> IO (())
@@ -617,14 +692,14 @@ insertFirst_impl this lazyImageRotationAnimation = do
         pure ()
 
 
-progressEnded :: (JavaObjectClass this_) => this_ -> IO (())
-progressEnded object_ = jmethod object_ "progressEnded" (\() -> (progressEnded_impl (javaCast object_ :: ImageCache))) ()
+progressEnded_Method :: (JavaObjectClass this_) => this_ -> IO (())
+progressEnded_Method object_ = jmethod object_ "progressEnded_Method" (\() -> (progressEnded_Method_impl (javaCast object_ :: ImageCache))) ()
 
-progressEnded_super :: (JavaObjectClass this_) => this_ -> IO (())
-progressEnded_super object_ = (progressEnded_impl (javaCast object_ :: ImageCache))
+progressEnded_Method_super :: (JavaObjectClass this_) => this_ -> IO (())
+progressEnded_Method_super object_ = (progressEnded_Method_impl (javaCast object_ :: ImageCache))
 
-progressEnded_impl :: ImageCache -> IO (())
-progressEnded_impl this = do
+progressEnded_Method_impl :: ImageCache -> IO (())
+progressEnded_Method_impl this = do
         jset (this).progressEnded (True)
         pure ()
 
@@ -663,7 +738,7 @@ isLazy_super object_ = (isLazy_impl (javaCast object_ :: ImageCache))
 
 isLazy_impl :: ImageCache -> IO (Bool)
 isLazy_impl this = do
-        pure (True)
+        jpure (True)
 
 -- Java nested class NotHTMLProcessor: move it to its own module NotHTMLProcessor
 -- Java nested class NotHTMLEndProcessor: move it to its own module NotHTMLEndProcessor

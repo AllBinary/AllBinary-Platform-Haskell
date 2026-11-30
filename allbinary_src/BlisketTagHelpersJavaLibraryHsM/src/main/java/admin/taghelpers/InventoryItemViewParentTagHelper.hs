@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InventoryItemViewParentTagHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified HelperTag -- tags.HelperTag
 import qualified InventoryItemView -- views.admin.inventory.InventoryItemView
 import qualified DownloadableInventoryItemView -- views.admin.inventory.download.DownloadableInventoryItemView
 
+default (Int, Int64, Double)
+
 data InventoryItemViewParentTagHelper = InventoryItemViewParentTagHelper
     { header_ :: JavaHeader
     }
@@ -57,6 +61,7 @@ instance Eq InventoryItemViewParentTagHelper where
 instance JavaObjectClass InventoryItemViewParentTagHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.InventoryItemViewParentTagHelper"
 
 instance_ :: InventoryItemViewParentTagHelper
 {-# NOINLINE instance_ #-}
@@ -96,7 +101,7 @@ init_ this = do
 
 getInstance :: IO (InventoryItemViewParentTagHelper)
 getInstance = do
-        pure (InventoryItemViewParentTagHelper.instance_)
+        jpure (InventoryItemViewParentTagHelper.instance_)
 
 
 -- throws Exception
@@ -111,7 +116,7 @@ getInventoryItemView_impl this inventoryTag = do
     javaCatchReturn $ do
         if (inventoryTag /= javaNull) then do
             Control.Monad.void (InventoryItemViewParentTagHelper.checkForValidationViewHelper this (jio (HelperTag.getHelper inventoryTag)))
-            let validationViewHelper = (javaCast (jio (HelperTag.getHelper inventoryTag)) :: ValidationViewHelper.ValidationViewHelper)
+            validationViewHelper <- jpure ((javaCast (jio (HelperTag.getHelper inventoryTag)) :: ValidationViewHelper.ValidationViewHelper))
             viewObject <- (ValidationViewHelper.getViewObject validationViewHelper)
             when ((jio (TransformInterface.getTypeId viewObject)) /= (jget InventoryItemView.tYPE_ID)) $ do
                 stringBuffer <- (StringMaker.new_)
@@ -136,7 +141,7 @@ getDownloadableInventoryItemView_impl this inventoryTag = do
     javaCatchReturn $ do
         if (inventoryTag /= javaNull) then do
             Control.Monad.void (InventoryItemViewParentTagHelper.checkForValidationViewHelper this (jio (HelperTag.getHelper inventoryTag)))
-            let validationViewHelper = (javaCast (jio (HelperTag.getHelper inventoryTag)) :: ValidationViewHelper.ValidationViewHelper)
+            validationViewHelper <- jpure ((javaCast (jio (HelperTag.getHelper inventoryTag)) :: ValidationViewHelper.ValidationViewHelper))
             viewObject <- (ValidationViewHelper.getViewObject validationViewHelper)
             when ((jio (TransformInterface.getTypeId viewObject)) /= (jget DownloadableInventoryItemView.tYPE_ID)) $ do
                 stringBuffer <- (StringMaker.new_)
@@ -161,7 +166,7 @@ getRequestMapInterface_impl this inventoryTag = do
     javaCatchReturn $ do
         if (inventoryTag /= javaNull) then do
             Control.Monad.void (InventoryItemViewParentTagHelper.checkForValidationViewHelper this (jio (HelperTag.getHelper inventoryTag)))
-            let validationViewHelper = (javaCast (jio (HelperTag.getHelper inventoryTag)) :: ValidationViewHelper.ValidationViewHelper)
+            validationViewHelper <- jpure ((javaCast (jio (HelperTag.getHelper inventoryTag)) :: ValidationViewHelper.ValidationViewHelper))
             viewObject <- (ValidationViewHelper.getViewObject validationViewHelper)
             when (((jio (TransformInterface.getTypeId viewObject)) /= (jget InventoryItemView.tYPE_ID)) && ((jio (TransformInterface.getTypeId viewObject)) /= (jget DownloadableInventoryItemView.tYPE_ID))) $ do
                 stringBuffer <- (StringMaker.new_)

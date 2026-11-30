@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module NumberInSameGroupSequence where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
+
+default (Int, Int64, Double)
 
 data NumberInSameGroupSequence = NumberInSameGroupSequence
     { header_ :: JavaHeader
@@ -60,6 +64,40 @@ instance Eq NumberInSameGroupSequence where
 instance JavaObjectClass NumberInSameGroupSequence where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.NumberInSameGroupSequence"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_ZERO" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_ZERO
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_ONE" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_ONE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_TWO" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_TWO
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_THREE" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_THREE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_FOUR" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_FOUR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_FIVE" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_FIVE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_SIX" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_SIX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE_NINE" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE_NINE
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "nUMBER_ON_SAME_TEAM_SEQUENCE" NumberInSameGroupSequence a where
+    jfieldOf object = object.nUMBER_ON_SAME_TEAM_SEQUENCE
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,17 +125,6 @@ newRecord_ = do
 
 initFields_ :: NumberInSameGroupSequence -> IO ()
 initFields_ this = do
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_ZERO (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_ONE (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_TWO (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_THREE (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_FOUR (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_FIVE (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_SIX (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE_NINE (javaNull)
-    jset this.nUMBER_ON_SAME_TEAM_SEQUENCE (javaNull)
     pure ()
 
 

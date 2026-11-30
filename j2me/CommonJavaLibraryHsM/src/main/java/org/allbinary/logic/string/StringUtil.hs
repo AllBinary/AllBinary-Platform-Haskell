@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StringUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
+
+default (Int, Int64, Double)
 
 data StringUtil = StringUtil
     { header_ :: JavaHeader
@@ -59,6 +63,25 @@ instance Eq StringUtil where
 instance JavaObjectClass StringUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.string.StringUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNIT_STRING" StringUtil a where
+    jfieldOf object = object.iNIT_STRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nULL_STRING" StringUtil a where
+    jfieldOf object = object.nULL_STRING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" StringUtil a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "oNE_EMPTY_STRING_ARRAY" StringUtil a where
+    jfieldOf object = object.oNE_EMPTY_STRING_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (String)))) => JavaFieldOf.JFieldOf "oNE_EMPTY_STRING_ARRAY_OF_ARRAYS" StringUtil a where
+    jfieldOf object = object.oNE_EMPTY_STRING_ARRAY_OF_ARRAYS
+
+instance (a ~ (JavaArray (String))) => JavaFieldOf.JFieldOf "stringArray" StringUtil a where
+    jfieldOf object = object.stringArray
 
 instance_ :: StringUtil
 {-# NOINLINE instance_ #-}
@@ -94,7 +117,7 @@ initFields_ this = do
 
 getInstance :: IO (StringUtil)
 getInstance = do
-        pure (StringUtil.instance_)
+        jpure (StringUtil.instance_)
 
 new_ :: IO StringUtil
 new_ = do
@@ -117,7 +140,7 @@ getNonNull_super object_ a1 = (getNonNull_impl (javaCast object_ :: StringUtil))
 
 getNonNull_impl :: StringUtil -> String -> IO (String)
 getNonNull_impl this string = do
-        pure (string)
+        jpure (string)
 
 
 getArrayInstance :: (JavaObjectClass this_) => this_ -> IO (JavaArray (String))
@@ -128,7 +151,7 @@ getArrayInstance_super object_ = (getArrayInstance_impl (javaCast object_ :: Str
 
 getArrayInstance_impl :: StringUtil -> IO (JavaArray (String))
 getArrayInstance_impl this = do
-        pure ((jget (this).stringArray))
+        jpure ((jget (this).stringArray))
 
 
 count :: (JavaObjectClass this_) => this_ -> String -> Char -> IO (Int)
@@ -139,12 +162,12 @@ count_super object_ a1 a2 = (count_impl (javaCast object_ :: StringUtil)) a1 a2
 
 count_impl :: StringUtil -> String -> Char -> IO (Int)
 count_impl this string aChar = do
-        count <- newIORef (0 :: Int)
-        let size = (Prelude.length string)
+        count <- newIORef =<< jpure (0 :: Int)
+        size <- jpure ((Prelude.length string))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             when ((string Prelude.!! index) == aChar) $ do
                 jset count ((jget count) + 1)
-        pure ((jget count))
+        jpure ((jget count))
 
 
 toString :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (String)

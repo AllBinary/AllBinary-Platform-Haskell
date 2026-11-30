@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module LazyImageRotationAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified ImageCacheFactory -- org.allbinary.image.ImageCacheFactory
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data LazyImageRotationAnimationFactory = LazyImageRotationAnimationFactory
     { header_ :: JavaHeader
@@ -62,6 +66,16 @@ instance Eq LazyImageRotationAnimationFactory where
 instance JavaObjectClass LazyImageRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.LazyImageRotationAnimationFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "layoutIndex" LazyImageRotationAnimationFactory a where
+    jfieldOf object = object.layoutIndex
+
+instance (a ~ (BaseImageAnimationFactory.BaseImageAnimationFactory)) => JavaFieldOf.JFieldOf "animationInterfaceFactoryInterface" LazyImageRotationAnimationFactory a where
+    jfieldOf object = object.animationInterfaceFactoryInterface
+
+instance (a ~ (ScaleProperties.ScaleProperties)) => JavaFieldOf.JFieldOf "scaleProperties" LazyImageRotationAnimationFactory a where
+    jfieldOf object = object.scaleProperties
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -84,8 +98,6 @@ newRecord_ = do
 
 initFields_ :: LazyImageRotationAnimationFactory -> IO ()
 initFields_ this = do
-    jset this.layoutIndex (0)
-    jset this.animationInterfaceFactoryInterface (javaNull)
     jset this.scaleProperties (ScaleProperties.instance_)
     pure ()
 

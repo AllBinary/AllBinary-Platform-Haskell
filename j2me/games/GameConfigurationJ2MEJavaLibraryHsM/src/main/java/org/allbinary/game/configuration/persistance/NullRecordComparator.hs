@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullRecordComparator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified RecordComparator -- javax.microedition.rms.RecordComparator
+
+default (Int, Int64, Double)
 
 -- implements RecordComparator
 data NullRecordComparator = NullRecordComparator
@@ -50,6 +54,7 @@ instance Eq NullRecordComparator where
 instance JavaObjectClass NullRecordComparator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.NullRecordComparator"
 
 nULL_RECORD_COMPARATOR :: NullRecordComparator
 {-# NOINLINE nULL_RECORD_COMPARATOR #-}
@@ -93,6 +98,6 @@ compare_super object_ a1 a2 = (compare_impl (javaCast object_ :: NullRecordCompa
 
 compare_impl :: NullRecordComparator -> JavaArray (Int8) -> JavaArray (Int8) -> IO (Int)
 compare_impl this rec1 rec2 = do
-        pure (0)
+        jpure (0)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LevelLayersFinder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified EnumerationUtil -- org.allbinary.util.EnumerationUtil
 
+default (Int, Int64, Double)
+
 data LevelLayersFinder = LevelLayersFinder
     { header_ :: JavaHeader
     , enumerationUtil :: IORef (EnumerationUtil.EnumerationUtil)
@@ -57,6 +61,10 @@ instance Eq LevelLayersFinder where
 instance JavaObjectClass LevelLayersFinder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.LevelLayersFinder"
+
+instance (a ~ (EnumerationUtil.EnumerationUtil)) => JavaFieldOf.JFieldOf "enumerationUtil" LevelLayersFinder a where
+    jfieldOf object = object.enumerationUtil
 
 instance_ :: LevelLayersFinder
 {-# NOINLINE instance_ #-}
@@ -95,7 +103,7 @@ init_ this = do
 
 getInstance :: IO (LevelLayersFinder)
 getInstance = do
-        pure (LevelLayersFinder.instance_)
+        jpure (LevelLayersFinder.instance_)
 
 
 get :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> IO (BasicArrayList.BasicArrayList)
@@ -109,16 +117,16 @@ get_impl this hashtable = do
         smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         enumeration <- (ABHashtable.keys hashtable)
-        layerHashtableCanBeNull <- newIORef (javaNull)
-        integerCanBeNull <- newIORef (javaNull)
-        cachedIntegerCanBeNull <- newIORef (javaNull)
-        fix $ \loop -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        layerHashtableCanBeNull <- newIORef =<< jpure (javaNull)
+        integerCanBeNull <- newIORef =<< jpure (javaNull)
+        cachedIntegerCanBeNull <- newIORef =<< jpure (javaNull)
+        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
             jset layerHashtableCanBeNull ((javaCast (jio (ABHashtable.get hashtable (javaCast (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)) :: Any.Any))) :: ABHashtable.ABHashtable))
             jset integerCanBeNull ((javaCast (jio (ABHashtable.get ((jget layerHashtableCanBeNull)) (javaCast Layer.iD :: Any.Any))) :: Int))
             assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (jget integerCanBeNull))
             jset cachedIntegerCanBeNull (assignedValue)
             when (Prelude.not (jio (BasicArrayList.contains list (jget cachedIntegerCanBeNull)))) $ do
                 Control.Monad.void (BasicArrayList.add list (jget cachedIntegerCanBeNull))
-        pure (list)
+        jpure (list)
 
 

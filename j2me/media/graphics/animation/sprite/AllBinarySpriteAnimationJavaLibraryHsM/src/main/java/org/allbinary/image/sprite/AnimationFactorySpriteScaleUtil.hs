@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AnimationFactorySpriteScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified ImageScaleUtil -- org.allbinary.media.image.ImageScaleUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AnimationFactorySpriteScaleUtil = AnimationFactorySpriteScaleUtil
     { header_ :: JavaHeader
     , imageCache :: IORef (ImageCache.ImageCache)
@@ -66,6 +70,22 @@ instance Eq AnimationFactorySpriteScaleUtil where
 instance JavaObjectClass AnimationFactorySpriteScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.sprite.AnimationFactorySpriteScaleUtil"
+
+instance (a ~ (ImageCache.ImageCache)) => JavaFieldOf.JFieldOf "imageCache" AnimationFactorySpriteScaleUtil a where
+    jfieldOf object = object.imageCache
+
+instance (a ~ (ImageScaleUtil.ImageScaleUtil)) => JavaFieldOf.JFieldOf "imageScaleUtil" AnimationFactorySpriteScaleUtil a where
+    jfieldOf object = object.imageScaleUtil
+
+instance (a ~ (OpenGLUtil.OpenGLUtil)) => JavaFieldOf.JFieldOf "openGLUtil" AnimationFactorySpriteScaleUtil a where
+    jfieldOf object = object.openGLUtil
+
+instance (a ~ (J2SEMath.J2SEMath)) => JavaFieldOf.JFieldOf "j2seMath" AnimationFactorySpriteScaleUtil a where
+    jfieldOf object = object.j2seMath
+
+instance (a ~ (OpenGLESImageExclusionUtil.OpenGLESImageExclusionUtil)) => JavaFieldOf.JFieldOf "openGLESImageExclusionUtil" AnimationFactorySpriteScaleUtil a where
+    jfieldOf object = object.openGLESImageExclusionUtil
 
 instance_ :: AnimationFactorySpriteScaleUtil
 {-# NOINLINE instance_ #-}
@@ -112,7 +132,7 @@ init_ this = do
 
 getInstance :: IO (AnimationFactorySpriteScaleUtil)
 getInstance = do
-        pure (AnimationFactorySpriteScaleUtil.instance_)
+        jpure (AnimationFactorySpriteScaleUtil.instance_)
 
 
 -- throws Exception
@@ -125,11 +145,11 @@ createImage_super object_ a1 a2 a3 a4 a5 = (createImage_impl (javaCast object_ :
 createImage_impl :: AnimationFactorySpriteScaleUtil -> Image.Image -> Int -> Int -> Int -> Int -> IO (Sprite.Sprite)
 createImage_impl this image width height scaleWidth scaleHeight = do
         spriteFactory <- (SpriteFactory.getInstance)
-        sprite <- newIORef (javaNull)
-        scaledImage <- newIORef (javaNull)
+        sprite <- newIORef =<< jpure (javaNull)
+        scaledImage <- newIORef =<< jpure (javaNull)
         if ((scaleWidth /= 0) && (scaleHeight /= 0)) then do
-            scaleX <- newIORef ((((Prelude.fromIntegral scaleWidth)) / ((Prelude.fromIntegral width))) :: Float)
-            scaleY <- newIORef ((((Prelude.fromIntegral scaleHeight)) / ((Prelude.fromIntegral height))) :: Float)
+            scaleX <- newIORef =<< jpure ((((Prelude.fromIntegral scaleWidth)) / ((Prelude.fromIntegral width))) :: Float)
+            scaleY <- newIORef =<< jpure ((((Prelude.fromIntegral scaleHeight)) / ((Prelude.fromIntegral height))) :: Float)
             if (((((jget scaleX) == 1.0) && ((jget scaleY) == 1.0))) || ((((jget scaleX) == 0.0) || ((jget scaleY) == 0.0)))) then do
                 assignedValue <- (OpenGLUtil.addImage ((jget (this).openGLUtil)) image)
                 jset scaledImage (assignedValue)
@@ -139,11 +159,11 @@ createImage_impl this image width height scaleWidth scaleHeight = do
                 when (jio (OpenGLESImageExclusionUtil.isCustomScaling ((jget (this).openGLESImageExclusionUtil)) image)) $ do
                     width2 <- (J2SEMath.round ((jget (this).j2seMath)) ((Prelude.fromIntegral (scaleWidth)) - 0.5))
                     height2 <- (J2SEMath.round ((jget (this).j2seMath)) ((Prelude.fromIntegral (scaleHeight)) - 0.5))
-                    let multiplesOf16Width = (width2 `quot` 16)
-                    let by16Width = (multiplesOf16Width * 16)
+                    multiplesOf16Width <- jpure ((width2 `quot` 16))
+                    by16Width <- jpure ((multiplesOf16Width * 16))
                     jset scaleX ((((Prelude.fromIntegral by16Width)) / (Prelude.fromIntegral width)))
-                    let multiplesOf16Height = (height2 `quot` 16)
-                    let by16Height = (multiplesOf16Height * 16)
+                    multiplesOf16Height <- jpure ((height2 `quot` 16))
+                    by16Height <- jpure ((multiplesOf16Height * 16))
                     jset scaleY ((((Prelude.fromIntegral by16Height)) / (Prelude.fromIntegral height)))
                     when (scaleWidth < width) $ do
                         jset scaleX (((jget scaleX) * 2.35))
@@ -158,6 +178,6 @@ createImage_impl this image width height scaleWidth scaleHeight = do
             jset scaledImage (assignedValue)
             assignedValue <- (SpriteFactory.createSprite spriteFactory (jget scaledImage) width height)
             jset sprite (assignedValue)
-        pure ((jget sprite))
+        jpure ((jget sprite))
 
 

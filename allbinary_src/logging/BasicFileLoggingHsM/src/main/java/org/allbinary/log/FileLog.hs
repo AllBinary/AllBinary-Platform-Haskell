@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileLog where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified LogFormatUtil -- org.allbinary.logic.communication.log.LogFormatUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 
+default (Int, Int64, Double)
+
 data FileLog = FileLog
     { header_ :: JavaHeader
     }
@@ -60,6 +64,7 @@ instance Eq FileLog where
 instance JavaObjectClass FileLog where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.log.FileLog"
 
 stringUtil :: StringUtil.StringUtil
 {-# NOINLINE stringUtil #-}
@@ -137,9 +142,10 @@ init_ this = do
 
 createLogFile :: IO (Bool)
 createLogFile = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (putStrLn (javaToString ("Error Creating Log: " ++ javaToString e)))
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             assignedValue <- (File.new_2 logPath fileName)
             jset FileLog.logFile (assignedValue)
@@ -153,62 +159,65 @@ createLogFile = do
                 assignedValue <- (BufferedWriter.new_1 (jio (FileWriter.new_1 (jio (RandomAccessFile.getFD raFile)))))
                 jset FileLog.fileOut (assignedValue)
             canWrite <- (File.canWrite ((jget FileLog.logFile)))
-            pure (canWrite)
+            javaReturn (canWrite :: Bool)
 
 
 createLogFileBackup :: IO (Bool)
 createLogFileBackup = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (putStrLn (javaToString ("Error Creating Backup: " ++ javaToString e)))
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             stringMaker <- (StringMaker.new_)
             assignedValue <- (File.new_2 logPath (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append stringMaker backupFileName))) (jget ((jio (CommonSeps.getInstance))).pERIOD)))) (jget backupIndex)))))))
             jset FileLog.logFileBak (assignedValue)
-            fix $ \loop -> when (jio (File.isFile ((jget FileLog.logFileBak)))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (File.isFile ((jget FileLog.logFileBak)))) $ javaIteration (loop) $ do
                 jset FileLog.backupIndex ((jget FileLog.backupIndex) + 1)
                 Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                 assignedValue <- (File.new_2 logPath (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append stringMaker backupFileName))) (jget ((jio (CommonSeps.getInstance))).pERIOD)))) (jget backupIndex)))))))
                 jset FileLog.logFileBak (assignedValue)
-            line <- newIORef ("")
+            line <- newIORef =<< jpure ("")
             tmpOut <- (BufferedWriter.new_1 (jio (FileWriter.new_1 (jget logFileBak))))
             tmpIn <- (BufferedReader.new_1 (jio (FileReader.new_1 (jget logFile))))
-            fix $ \loop -> when (((jassign line ((jio (BufferedReader.readLine tmpIn))))) /= javaNull) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (BufferedReader.ready tmpIn)) $ javaIteration (loop) $ do
+                assignedValue <- (BufferedReader.readLine tmpIn)
+                jset line (assignedValue)
                 Control.Monad.void (BufferedWriter.write tmpOut (jget line) 0 (Prelude.length (jget line)))
                 Control.Monad.void (BufferedWriter.newLine tmpOut)
             Control.Monad.void (BufferedWriter.flush tmpOut)
             Control.Monad.void (BufferedWriter.close tmpOut)
             Control.Monad.void (BufferedReader.close tmpIn)
             Control.Monad.void (File.delete ((jget FileLog.logFile)))
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 -- Java overloads of put: calls the overload for the types of the arguments
-put :: (JavaObjectClass o2) => String -> o2 -> String -> IO (String)
-put a1 a2 a3
-    | jisInstanceOf a2 (javaNull :: String) = put_overload2 a1 (javaCast a2 :: String) a3
-    | otherwise = put_overload1 a1 a2 a3
+put_j3 :: (JavaObjectClass o2) => String -> o2 -> String -> IO (String)
+put_j3 a1 a2 a3
+    | jisInstanceOf a2 (javaNull :: String) = put_j3_overload2 a1 (javaCast a2 :: String) a3
+    | otherwise = put_j3_overload1 a1 a2 a3
 
-put_overload1 :: (JavaObjectClass o2) => String -> o2 -> String -> IO (String)
-put_overload1 specialMessage anyTypeObject_ functionName = do
+put_j3_overload1 :: (JavaObjectClass o2) => String -> o2 -> String -> IO (String)
+put_j3_overload1 specialMessage anyTypeObject_ functionName = do
         let anyType = jtoObject anyTypeObject_
-        (FileLog.put_4 specialMessage anyType functionName javaNull)
+        (FileLog.put_j4 specialMessage anyType functionName (javaNull :: JavaObject))
 
 
 -- Java overloads of put: calls the overload for the types of the arguments
-put_4 :: (JavaObjectClass o2) => String -> o2 -> String -> JavaException -> IO (String)
-put_4 a1 a2 a3 a4
-    | jisInstanceOf a2 (javaNull :: String) = put_4_overload2 a1 (javaCast a2 :: String) a3 a4
-    | otherwise = put_4_overload1 a1 a2 a3 a4
+put_j4 :: (JavaObjectClass o2) => String -> o2 -> String -> JavaException -> IO (String)
+put_j4 a1 a2 a3 a4
+    | jisInstanceOf a2 (javaNull :: String) = put_j4_overload2 a1 (javaCast a2 :: String) a3 a4
+    | otherwise = put_j4_overload1 a1 a2 a3 a4
 
-put_4_overload1 :: (JavaObjectClass o2) => String -> o2 -> String -> JavaException -> IO (String)
-put_4_overload1 specialMessage anyTypeObject_ functionName exception = do
+put_j4_overload1 :: (JavaObjectClass o2) => String -> o2 -> String -> JavaException -> IO (String)
+put_j4_overload1 specialMessage anyTypeObject_ functionName exception = do
     let anyType = jtoObject anyTypeObject_
     specialMessage <- newIORef specialMessage
     functionName <- newIORef functionName
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            (jnewString ("Error: " ++ javaToString e))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn =<< (jnewString ("Error: " ++ javaToString e))
             ) $ do
             when ((jget FileLog.firstTime) == True) $ do
                 Control.Monad.void (FileLog.createLogFileBackup)
@@ -232,21 +241,21 @@ put_4_overload1 specialMessage anyTypeObject_ functionName exception = do
             Control.Monad.void (BufferedWriter.write ((jget FileLog.fileOut)) message 0 (Prelude.length message))
             Control.Monad.void (BufferedWriter.newLine ((jget FileLog.fileOut)))
             Control.Monad.void (BufferedWriter.flush ((jget FileLog.fileOut)))
-            (jnewString (FileLog.oRG_ALLBINARY ++ message))
+            javaReturn =<< (jnewString (FileLog.oRG_ALLBINARY ++ message))
 
 
-put_overload2 :: String -> String -> String -> IO (String)
-put_overload2 specialMessage className functionName = do
-        (FileLog.put_4 specialMessage className functionName javaNull)
+put_j3_overload2 :: String -> String -> String -> IO (String)
+put_j3_overload2 specialMessage className functionName = do
+        (FileLog.put_j4 specialMessage className functionName (javaNull :: JavaObject))
 
 
-put_4_overload2 :: String -> String -> String -> JavaException -> IO (String)
-put_4_overload2 specialMessage className functionName exception = do
+put_j4_overload2 :: String -> String -> String -> JavaException -> IO (String)
+put_j4_overload2 specialMessage className functionName exception = do
     specialMessage <- newIORef specialMessage
     functionName <- newIORef functionName
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            (jnewString ("Error: " ++ javaToString e))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaReturn =<< (jnewString ("Error: " ++ javaToString e))
             ) $ do
             when ((jget FileLog.firstTime) == True) $ do
                 Control.Monad.void (FileLog.createLogFileBackup)
@@ -266,11 +275,19 @@ put_4_overload2 specialMessage className functionName exception = do
             Control.Monad.void (BufferedWriter.write ((jget FileLog.fileOut)) message 0 (Prelude.length message))
             Control.Monad.void (BufferedWriter.newLine ((jget FileLog.fileOut)))
             Control.Monad.void (BufferedWriter.flush ((jget FileLog.fileOut)))
-            (jnewString (FileLog.oRG_ALLBINARY ++ message))
+            javaReturn =<< (jnewString (FileLog.oRG_ALLBINARY ++ message))
+
+-- The Java overloads of put by their parameter count
+class JArity_FileLog_put f_ where
+    put :: f_
+instance (a1 ~ (String), JavaObjectClass o2, a3 ~ (String), r_ ~ (String)) => JArity_FileLog_put (a1 -> o2 -> a3 -> IO r_) where
+    put = put_j3
+instance (a1 ~ (String), JavaObjectClass o2, a3 ~ (String), a4 ~ (JavaException), r_ ~ (String)) => JArity_FileLog_put (a1 -> o2 -> a3 -> a4 -> IO r_) where
+    put = put_j4
 
 
 getFilePath :: IO (String)
 getFilePath = do
-        pure ((FileLog.logPath ++ FileLog.fileName))
+        jpure ((FileLog.logPath ++ FileLog.fileName))
 
 

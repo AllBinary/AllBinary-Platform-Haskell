@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.gui
 module CanvasImageJPanel (module CanvasImageJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, initComponents, initComponents_super, initComponents_impl, writeOverOriginalJCheckBoxActionPerformed, writeOverOriginalJCheckBoxActionPerformed_super, writeOverOriginalJCheckBoxActionPerformed_impl, generateJButtonActionPerformed, generateJButtonActionPerformed_super, generateJButtonActionPerformed_impl, widthReductionTextFieldActionPerformed, widthReductionTextFieldActionPerformed_super, widthReductionTextFieldActionPerformed_impl, widthReductionTextField1ActionPerformed, widthReductionTextField1ActionPerformed_super, widthReductionTextField1ActionPerformed_impl, getImageProcessorInput, getImageProcessorInput_super, getImageProcessorInput_impl, setImageProcessorInput, setImageProcessorInput_super, setImageProcessorInput_impl, visit, visit_super, visit_impl, logUtil, commonStrings, commonSeps, imageStrings, imageProcessorInput, result, generateJButton, heightReductionTextField, heightReductionTextField1, jLabel4, jLabel5, jLabel6, jLabel7, jLabel8, jPanel1, jPanel2, widthReductionTextField, widthReductionTextField1, writeOverOriginalJCheckBox)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, initComponents, initComponents_super, initComponents_impl, writeOverOriginalJCheckBoxActionPerformed, writeOverOriginalJCheckBoxActionPerformed_super, writeOverOriginalJCheckBoxActionPerformed_impl, generateJButtonActionPerformed, generateJButtonActionPerformed_super, generateJButtonActionPerformed_impl, widthReductionTextFieldActionPerformed, widthReductionTextFieldActionPerformed_super, widthReductionTextFieldActionPerformed_impl, widthReductionTextField1ActionPerformed, widthReductionTextField1ActionPerformed_super, widthReductionTextField1ActionPerformed_impl, getImageProcessorInput, getImageProcessorInput_super, getImageProcessorInput_impl, setImageProcessorInput, setImageProcessorInput_super, setImageProcessorInput_impl, visit, visit_super, visit_impl, logUtil, commonStrings, commonSeps, imageStrings, imageProcessorInput, result, generateJButton, heightReductionTextField, heightReductionTextField1, jLabel4, jLabel5, jLabel6, jLabel7, jLabel8, jPanel1, jPanel2, widthReductionTextField, widthReductionTextField1, writeOverOriginalJCheckBox)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,15 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Thread -- same package or java.lang
-import qualified JCheckBox -- same package or java.lang
 import qualified Graphics -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified JPanel -- same package or java.lang
 import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified RenderedImage -- java.awt.image.RenderedImage
 import qualified File -- java.io.File
@@ -58,8 +52,18 @@ import qualified ImageStrings -- org.allbinary.media.image.ImageStrings
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JCheckBox -- javax.swing.JCheckBox
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
 -- import java.awt.*
-import qualified JPanel
+
+default (Int, Int64, Double)
 
 -- implements ImageProcessedVisitor
 data CanvasImageJPanel = CanvasImageJPanel
@@ -98,6 +102,67 @@ instance Eq CanvasImageJPanel where
 instance JavaObjectClass CanvasImageJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.gui.CanvasImageJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n CanvasImageJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CanvasImageJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CanvasImageJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" CanvasImageJPanel a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (ImageStrings.ImageStrings)) => JavaFieldOf.JFieldOf "imageStrings" CanvasImageJPanel a where
+    jfieldOf object = object.imageStrings
+
+instance (a ~ (ImageProcessorInput.ImageProcessorInput)) => JavaFieldOf.JFieldOf "imageProcessorInput" CanvasImageJPanel a where
+    jfieldOf object = object.imageProcessorInput
+
+instance (a ~ (BufferedImage.BufferedImage)) => JavaFieldOf.JFieldOf "result" CanvasImageJPanel a where
+    jfieldOf object = object.result
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "generateJButton" CanvasImageJPanel a where
+    jfieldOf object = object.generateJButton
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "heightReductionTextField" CanvasImageJPanel a where
+    jfieldOf object = object.heightReductionTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "heightReductionTextField1" CanvasImageJPanel a where
+    jfieldOf object = object.heightReductionTextField1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel4" CanvasImageJPanel a where
+    jfieldOf object = object.jLabel4
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel5" CanvasImageJPanel a where
+    jfieldOf object = object.jLabel5
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel6" CanvasImageJPanel a where
+    jfieldOf object = object.jLabel6
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel7" CanvasImageJPanel a where
+    jfieldOf object = object.jLabel7
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel8" CanvasImageJPanel a where
+    jfieldOf object = object.jLabel8
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel1" CanvasImageJPanel a where
+    jfieldOf object = object.jPanel1
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "jPanel2" CanvasImageJPanel a where
+    jfieldOf object = object.jPanel2
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "widthReductionTextField" CanvasImageJPanel a where
+    jfieldOf object = object.widthReductionTextField
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "widthReductionTextField1" CanvasImageJPanel a where
+    jfieldOf object = object.widthReductionTextField1
+
+instance (a ~ (JCheckBox.JCheckBox)) => JavaFieldOf.JFieldOf "writeOverOriginalJCheckBox" CanvasImageJPanel a where
+    jfieldOf object = object.writeOverOriginalJCheckBox
 
 newRecord_ :: IO CanvasImageJPanel
 newRecord_ = do
@@ -142,21 +207,6 @@ initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.commonSeps =<< (CommonSeps.getInstance)
     jset this.imageStrings =<< (ImageStrings.getInstance)
-    jset this.imageProcessorInput (javaNull)
-    jset this.result (javaNull)
-    jset this.generateJButton (javaNull)
-    jset this.heightReductionTextField (javaNull)
-    jset this.heightReductionTextField1 (javaNull)
-    jset this.jLabel4 (javaNull)
-    jset this.jLabel5 (javaNull)
-    jset this.jLabel6 (javaNull)
-    jset this.jLabel7 (javaNull)
-    jset this.jLabel8 (javaNull)
-    jset this.jPanel1 (javaNull)
-    jset this.jPanel2 (javaNull)
-    jset this.widthReductionTextField (javaNull)
-    jset this.widthReductionTextField1 (javaNull)
-    jset this.writeOverOriginalJCheckBox (javaNull)
     pure ()
 
 new_1 :: ImageProcessorInput.ImageProcessorInput -> IO CanvasImageJPanel
@@ -226,8 +276,8 @@ initComponents_impl this = do
         Control.Monad.void (JCheckBox.addActionListener ((jget (this).writeOverOriginalJCheckBox)) (jio (ActionListener.new_ >>= anonymousCanvasImageJPanel2_ this)))
         jPanel1Layout <- (GroupLayout.new_1 (jget (this).jPanel1))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel1)) jPanel1Layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel1Layout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 0 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup jPanel1Layout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 196 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel1Layout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget (GroupLayout.alignment).lEADING)))) 0 0 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup jPanel1Layout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup jPanel1Layout (jget (GroupLayout.alignment).lEADING)))) 0 196 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JButton.setText ((jget (this).generateJButton)) "Generate")
         Control.Monad.void (JButton.addActionListener ((jget (this).generateJButton)) (jio (ActionListener.new_ >>= anonymousCanvasImageJPanel3_ this)))
         Control.Monad.void (JLabel.setText ((jget (this).jLabel4)) "Results:")
@@ -243,12 +293,12 @@ initComponents_impl this = do
         Control.Monad.void (JTextField.setText ((jget (this).heightReductionTextField1)) (jget ((jio (CommonPhoneStrings.getInstance))).zERO))
         jPanel2Layout <- (GroupLayout.new_1 (jget (this).jPanel2))
         Control.Monad.void (JPanel.setLayout ((jget (this).jPanel2)) jPanel2Layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel2Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup jPanel2Layout)))))) (jget this.jLabel8)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.widthReductionTextField1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 41 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel5)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.widthReductionTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 41 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel7)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.heightReductionTextField1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 46 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel6)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.heightReductionTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 46 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) 140 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup jPanel2Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup jPanel2Layout))) 0 16 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel6)))) (jget this.heightReductionTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel8)))) (jget this.widthReductionTextField1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 22 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.jLabel7)))) (jget this.heightReductionTextField1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel5)))) (jget this.widthReductionTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 22 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup jPanel2Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup jPanel2Layout)))))) (jget this.jLabel8)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.widthReductionTextField1) (GroupLayout.pREFERRED_SIZE) 41 (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel5)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.widthReductionTextField) (GroupLayout.pREFERRED_SIZE) 41 (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel7)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.heightReductionTextField1) (GroupLayout.pREFERRED_SIZE) 46 (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel6)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.heightReductionTextField) (GroupLayout.pREFERRED_SIZE) 46 (GroupLayout.pREFERRED_SIZE)))) 140 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup jPanel2Layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget (GroupLayout.alignment).lEADING)))) (jget (GroupLayout.alignment).tRAILING) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.createSequentialGroup jPanel2Layout))) 0 16 (Prelude.maxBound :: Int16)))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel6)))) (jget this.heightReductionTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel8)))) (jget this.widthReductionTextField1) (GroupLayout.pREFERRED_SIZE) 22 (GroupLayout.pREFERRED_SIZE)))) (jget this.jLabel7)))) (jget this.heightReductionTextField1) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup jPanel2Layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel5)))) (jget this.widthReductionTextField) (GroupLayout.pREFERRED_SIZE) 22 (GroupLayout.pREFERRED_SIZE))))))))))
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) 78 78 78))))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.jPanel1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.jLabel4)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.writeOverOriginalJCheckBox)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.generateJButton)))))))) 0 0 (Prelude.maxBound :: Int16)))))))))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.generateJButton)))) (jget this.writeOverOriginalJCheckBox)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jLabel4)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.jPanel1) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) 78 78 78))))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.createSequentialGroup layout))) (jio (GroupLayout.addGroup ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.jLabel4)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.writeOverOriginalJCheckBox)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.generateJButton)))))))) 0 0 (Prelude.maxBound :: Int16)))))))))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.jPanel2) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.generateJButton)))) (jget this.writeOverOriginalJCheckBox)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jLabel4)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.jPanel1) (GroupLayout.dEFAULT_SIZE) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
         pure ()
 
 
@@ -305,7 +355,7 @@ getImageProcessorInput_super object_ = (getImageProcessorInput_impl (javaCast ob
 
 getImageProcessorInput_impl :: CanvasImageJPanel -> IO (ImageProcessorInput.ImageProcessorInput)
 getImageProcessorInput_impl this = do
-        pure ((jget (this).imageProcessorInput))
+        jpure ((jget (this).imageProcessorInput))
 
 
 setImageProcessorInput :: (JavaObjectClass this_) => this_ -> ImageProcessorInput.ImageProcessorInput -> IO (())
@@ -332,10 +382,10 @@ visit_impl this generatedBufferedImage name index = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).vISIT) this (jget ((jget (this).commonStrings)).vISIT))
         jset (this).result (generatedBufferedImage)
         Control.Monad.void (JPanel.repaint ((jio (JPanel.getParent this))))
-        file <- newIORef ((jindex ((jio (ImageProcessorInput.getFiles ((jget (this).imageProcessorInput))))) (index)))
+        file <- newIORef =<< jpure ((jindex ((jio (ImageProcessorInput.getFiles ((jget (this).imageProcessorInput))))) (index)))
         when (Prelude.not (jio (JCheckBox.isSelected ((jget (this).writeOverOriginalJCheckBox))))) $ do
             filePath <- newIORef =<< (File.getAbsolutePath ((jget file)))
-            let extensionIndex = (jstringIndexOf (jget filePath) (jget ((jget (this).imageStrings)).pNG_EXTENSION) 0)
+            extensionIndex <- jpure ((jstringIndexOf (jget filePath) (jget ((jget (this).imageStrings)).pNG_EXTENSION) 0))
             assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (Prelude.take ((extensionIndex) - (0)) (Prelude.drop (0) (jget filePath)))))) (jget ((jget (this).commonSeps)).uNDERSCORE)))) name))) (jget ((jget (this).imageStrings)).pNG_EXTENSION)))))
             jset filePath (assignedValue)
             assignedValue <- (File.new_1 (jget filePath))
@@ -352,15 +402,15 @@ anonymousCanvasImageJPanel0_ (this :: CanvasImageJPanel) (anonymous_ :: Thread.T
 
 anonymousCanvasImageJPanel0_run (this :: CanvasImageJPanel) (anonymous_ :: Thread.Thread) = ( do
                 logUtil <- (LogUtil.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget ((jget this.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.commonStrings)).rUN) e)
                     ) $ do
                     canvasTrimUtil <- (CanvasTrimUtil.getInstance)
                     canvasExpandUtil <- (CanvasExpandUtil.getInstance)
-                    let leftReduction = ((jio (JTextField.getText ((jget this.widthReductionTextField1)))))
-                    let topReduction = ((jio (JTextField.getText ((jget this.heightReductionTextField1)))))
-                    let widthReduction = ((jio (JTextField.getText ((jget this.widthReductionTextField)))))
-                    let heightReduction = ((jio (JTextField.getText ((jget this.heightReductionTextField)))))
+                    leftReduction <- jpure (((jio (JTextField.getText ((jget this.widthReductionTextField1))))))
+                    topReduction <- jpure (((jio (JTextField.getText ((jget this.heightReductionTextField1))))))
+                    widthReduction <- jpure (((jio (JTextField.getText ((jget this.widthReductionTextField))))))
+                    heightReduction <- jpure (((jio (JTextField.getText ((jget this.heightReductionTextField))))))
                     if ((((leftReduction <= 0) || (topReduction <= 0)) || (widthReduction <= 0)) || (heightReduction <= 0)) then do
                         Control.Monad.void (CanvasTrimUtil.process canvasTrimUtil (jio (CanvasImageJPanel.getImageProcessorInput this)) (Prelude.negate leftReduction) (Prelude.negate topReduction) (Prelude.negate widthReduction) (Prelude.negate heightReduction) (javaCast this))
                     else do

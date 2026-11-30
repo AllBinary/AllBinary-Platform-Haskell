@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssPropertyValues where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,10 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data CssPropertyValues = CssPropertyValues
@@ -68,6 +74,13 @@ instance Eq CssPropertyValues where
 instance JavaObjectClass CssPropertyValues where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.property.CssPropertyValues"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CssPropertyValues a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "propertyValueVector" CssPropertyValues a where
+    jfieldOf object = object.propertyValueVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,7 +103,6 @@ newRecord_ = do
 initFields_ :: CssPropertyValues -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.propertyValueVector (javaNull)
     pure ()
 
 new_ :: IO CssPropertyValues
@@ -119,22 +131,22 @@ init_1 this node = do
         assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         jset (this).propertyValueVector (assignedValue)
         cssPropertyNodeVector <- (DomSearchHelper.getAllNodes (jget ((jio (CssPropertyValueData.getInstance))).nAME) (jio (Node.getChildNodes node)))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTYLE))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTYLE))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Number Of Properties: " ++ javaToString (jio (BasicArrayList.size cssPropertyNodeVector))) this "CssProperties()")
         size <- (BasicArrayList.size cssPropertyNodeVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let cssPropertyValueNode = (javaCast (jio (BasicArrayList.get cssPropertyNodeVector index)) :: Node.Node)
+            cssPropertyValueNode <- jpure ((javaCast (jio (BasicArrayList.get cssPropertyNodeVector index)) :: Node.Node))
             valueNode <- (DomSearchHelper.getNode (DomData.vALUE) (jio (Node.getChildNodes cssPropertyValueNode)))
-            propertyValue <- (DomNodeHelper.getTextNodeValue valueNode)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sTYLE))) $ do
+            propertyValue <- (DomNodeHelper.getTextNodeValue_j1 valueNode)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sTYLE))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Property Value: " ++ propertyValue) this "CssProperties()")
             indexNode <- (DomSearchHelper.getNode (DomData.iNDEX) (jio (Node.getChildNodes cssPropertyValueNode)))
-            indexValue <- (DomNodeHelper.getTextNodeValue indexNode)
+            indexValue <- (DomNodeHelper.getTextNodeValue_j1 indexNode)
             Control.Monad.void (HashMap.put indexPropertyValueHashMap indexValue propertyValue)
         size2 <- (Set.size ((jio (HashMap.keySet indexPropertyValueHashMap))))
         forM_ [0 .. size2 - 1] $ \index -> javaIteration (pure ()) $ do
-            let indexInt = (Prelude.fromIntegral (index) :: Int)
-            let propertyValue = (javaCast (jio (HashMap.get indexPropertyValueHashMap (javaToString indexInt))) :: String)
+            indexInt <- jpure ((Prelude.fromIntegral (index) :: Int))
+            propertyValue <- jpure ((javaCast (jio (HashMap.get indexPropertyValueHashMap (javaToString indexInt))) :: String))
             Control.Monad.void (BasicArrayList.add ((jget (this).propertyValueVector)) propertyValue)
         pure ()
 
@@ -152,9 +164,9 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         stringBuffer <- (StringMaker.new_)
         size <- (BasicArrayList.size ((jget (this).propertyValueVector)))
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < size) $ javaIteration (do { jset index ((jget index) + 1); loop }) $ do
-            let value = (javaCast (jio (BasicArrayList.get ((jget (this).propertyValueVector)) (jget index))) :: String)
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < size) $ javaIteration (do { jset index ((jget index) + 1); loop }) $ do
+            value <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).propertyValueVector)) (jget index))) :: String))
             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
             Control.Monad.void (StringMaker.append stringBuffer (jget (cssPropertyValueData).nAME))
             Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).bRACKET_OPEN))
@@ -162,7 +174,7 @@ toHashMap_impl this = do
             Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).bRACKET_CLOSE))
             Control.Monad.void (HashMap.put hashMap (jio (StringMaker.toString stringBuffer)) value)
             jset index ((jget index) + 1)
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -174,7 +186,7 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: CssPropertyVal
 
 toXmlNode_impl :: CssPropertyValues -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             hashMap <- (CssPropertyValues.toHashMap this)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("CssPropertyValues HashMap: " ++ (jio (HashMap.toString hashMap))) this "toXmlNode()")
         (ModDomHelper.createNameValueIndexNodes document (jget ((jio (CssPropertyData.getInstance))).vALUES) (jget ((jio (CssPropertyValueData.getInstance))).nAME) (jget (this).propertyValueVector))

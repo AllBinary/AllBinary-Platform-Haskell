@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerPlacementType where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data LayerPlacementType = LayerPlacementType
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq LayerPlacementType where
 instance JavaObjectClass LayerPlacementType where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.LayerPlacementType"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "type_" LayerPlacementType a where
+    jfieldOf object = object.type_
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -68,7 +76,6 @@ newRecord_ = do
 
 initFields_ :: LayerPlacementType -> IO ()
 initFields_ this = do
-    jset this.type_ (0)
     pure ()
 
 new_1 :: Int -> IO LayerPlacementType
@@ -92,7 +99,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: LayerPlacementType))
 
 getType_impl :: LayerPlacementType -> IO (Int)
 getType_impl this = do
-        pure ((jget (this).type_))
+        jpure ((jget (this).type_))
 
 
 setType :: (JavaObjectClass this_) => this_ -> Int -> IO (())

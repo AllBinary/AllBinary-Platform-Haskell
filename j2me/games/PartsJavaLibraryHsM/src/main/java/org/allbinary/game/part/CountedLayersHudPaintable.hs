@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CountedLayersHudPaintable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PartInterface -- same package or java.lang
 import qualified CountedLayerInterfaceFactoryPart -- same package or java.lang
+import qualified Layer -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified PickedUpLayerInterfaceFactoryInterface -- org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactoryInterface
@@ -42,6 +45,8 @@ import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFo
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
 import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInterface
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
+
+default (Int, Int64, Double)
 
 -- implements PaintableInterface
 -- implements UpdateMyFontInterface
@@ -69,6 +74,31 @@ instance Eq CountedLayersHudPaintable where
 instance JavaObjectClass CountedLayersHudPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.part.CountedLayersHudPaintable"
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" CountedLayersHudPaintable a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (JavaArray (PartInterface.PartInterface))) => JavaFieldOf.JFieldOf "partInterfaceArray" CountedLayersHudPaintable a where
+    jfieldOf object = object.partInterfaceArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "countedTotalStringColor" CountedLayersHudPaintable a where
+    jfieldOf object = object.countedTotalStringColor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "countedPartsBorder" CountedLayersHudPaintable a where
+    jfieldOf object = object.countedPartsBorder
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "startIndex" CountedLayersHudPaintable a where
+    jfieldOf object = object.startIndex
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dropSize" CountedLayersHudPaintable a where
+    jfieldOf object = object.dropSize
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" CountedLayersHudPaintable a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "height" CountedLayersHudPaintable a where
+    jfieldOf object = object.height
 
 xXStringWidth :: IORef (Int)
 {-# NOINLINE xXStringWidth #-}
@@ -103,13 +133,7 @@ newRecord_ = do
 initFields_ :: CountedLayersHudPaintable -> IO ()
 initFields_ this = do
     jset this.displayInfoSingleton =<< (DisplayInfoSingleton.getInstance)
-    jset this.partInterfaceArray (javaNull)
-    jset this.countedTotalStringColor (0)
-    jset this.countedPartsBorder (0)
-    jset this.startIndex (0)
-    jset this.dropSize (0)
     jset this.myFontProcessor =<< (fmap (\value_ -> javaCast value_ :: MyFontProcessor.MyFontProcessor) (UpdateMyFontProcessor.new_1 (javaCast this)))
-    jset this.height (0)
     pure ()
 
 new_5 :: JavaArray (PartInterface.PartInterface) -> Int -> Int -> Int -> Int -> IO CountedLayersHudPaintable
@@ -143,7 +167,7 @@ updateMeasurement_impl this graphics = do
         when ((jget (this).dropSize) > (jio (Font.getHeight font))) $ do
             jset (this).height ((jget (this).dropSize))
         when ((jget CountedLayersHudPaintable.xXStringWidth) == 0) $ do
-            let xXString = "XX"
+            xXString <- jpure ("XX")
             assignedValue <- (Font.stringWidth font xXString)
             jset CountedLayersHudPaintable.xXStringWidth (assignedValue)
         assignedValue <- (MyFontProcessor.getInstance)
@@ -161,14 +185,14 @@ paint_impl :: CountedLayersHudPaintable -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
         lastWidth <- (DisplayInfoSingleton.getLastWidth ((jget (this).displayInfoSingleton)))
-        let widthEdge = (lastWidth - (jget (this).dropSize))
-        let size = (jlength (jget (this).partInterfaceArray))
-        count <- newIORef (0 :: Int)
-        y <- newIORef (0 :: Int)
-        countedLayerInterfaceFactory <- newIORef (javaNull)
-        pickedUpLayerInterfaceFactoryInterface <- newIORef (javaNull)
-        layerInterface <- newIORef (javaNull)
-        charArray <- newIORef (javaNull)
+        widthEdge <- jpure ((lastWidth - (jget (this).dropSize)))
+        size <- jpure ((jlength (jget (this).partInterfaceArray)))
+        count <- newIORef =<< jpure (0 :: Int)
+        y <- newIORef =<< jpure (0 :: Int)
+        countedLayerInterfaceFactory <- newIORef =<< jpure (javaNull)
+        pickedUpLayerInterfaceFactoryInterface <- newIORef =<< jpure (javaNull)
+        layerInterface <- newIORef =<< jpure (javaNull)
+        charArray <- newIORef =<< jpure (javaNull)
         forM_ [(jget (this).startIndex) .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset countedLayerInterfaceFactory ((javaCast (jindex ((jget (this).partInterfaceArray)) (index)) :: CountedLayerInterfaceFactoryPart.CountedLayerInterfaceFactoryPart))
             when ((jio (CountedLayerInterfaceFactoryPart.getTotal ((jget countedLayerInterfaceFactory)))) > 0) $ do

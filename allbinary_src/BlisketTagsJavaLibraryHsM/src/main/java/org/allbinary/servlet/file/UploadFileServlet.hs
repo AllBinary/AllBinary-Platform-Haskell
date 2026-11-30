@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.servlet.file
 module UploadFileServlet (module UploadFileServlet, module HttpServlet) where
 
-import HttpServlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processRequest, processRequest_super, processRequest_impl, saveFile, saveFile_super, saveFile_impl, doGet, doGet_super, doGet_impl, doPost, doPost_super, doPost_impl, getServletInfo, getServletInfo_super, getServletInfo_impl, logUtil, commonStrings, requestHashMap, fileName)
+import HttpServlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processRequest, processRequest_super, processRequest_impl, saveFile, saveFile_super, saveFile_impl, doGet, doGet_super, doGet_impl, doPost, doPost_super, doPost_impl, getServletInfo, getServletInfo_super, getServletInfo_impl, logUtil, commonStrings, requestHashMap, fileName)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,10 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified TagHelper -- same package or java.lang
+import qualified TagHelperFactory -- same package or java.lang
+import qualified RequestParams -- same package or java.lang
 import qualified IOException -- java.io.IOException
 import qualified InputStream -- java.io.InputStream
 import qualified HashMap -- java.util.HashMap
@@ -56,6 +62,10 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified BlisketServletUtil -- org.allbinary.servlet.BlisketServletUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data UploadFileServlet = UploadFileServlet
     { header_ :: JavaHeader
@@ -78,6 +88,22 @@ instance Eq UploadFileServlet where
 instance JavaObjectClass UploadFileServlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.servlet.file.UploadFileServlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpServlet.HttpServlet) a => JavaFieldOf.JFieldOf n UploadFileServlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UploadFileServlet a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" UploadFileServlet a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "requestHashMap" UploadFileServlet a where
+    jfieldOf object = object.requestHashMap
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fileName" UploadFileServlet a where
+    jfieldOf object = object.fileName
 
 newRecord_ :: IO UploadFileServlet
 newRecord_ = do
@@ -100,8 +126,6 @@ initFields_ :: UploadFileServlet -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.requestHashMap (javaNull)
-    jset this.fileName ("")
     pure ()
 
 new_ :: IO UploadFileServlet
@@ -126,15 +150,15 @@ processRequest_super object_ a1 a2 = (processRequest_impl (javaCast object_ :: U
 processRequest_impl :: UploadFileServlet -> HttpServletRequest.HttpServletRequest -> HttpServletResponse.HttpServletResponse -> IO (())
 processRequest_impl this request response = do
     javaCatchReturn $ do
-        isError <- newIORef (False :: Bool)
-        let inputStream = javaNull
-        flip finally (do
+        isError <- newIORef =<< jpure (False :: Bool)
+        inputStream <- jpure (javaNull)
+        flip Control.Exception.finally (do
             when (Prelude.not (jget isError)) $ do
                 Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (jio (HttpServletResponse.getOutputStream response)))
             when (Prelude.not (jio (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast inputStream)))) $ do
                 pure ()
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "processRequest()" e)
             jset isError (True)
             Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_NOT_FOUND))
@@ -142,13 +166,13 @@ processRequest_impl this request response = do
             Control.Monad.void (BlisketServletUtil.init ((jio (BlisketServletUtil.getInstance))) request)
             assignedValue <- (MultipartRequestParams.toHashMap ((jio (MultipartRequestParams.new_1 request))))
             jset (this).requestHashMap (assignedValue)
-            let filePath = (javaCast (jio (HashMap.get ((jget (this).requestHashMap)) (jget ((jio (FileUploadData.getInstance))).uPLOAD_TO_FILE_PATH))) :: String)
+            filePath <- jpure ((javaCast (jio (HashMap.get ((jget (this).requestHashMap)) (jget ((jio (FileUploadData.getInstance))).uPLOAD_TO_FILE_PATH))) :: String))
             when (filePath == javaNull) $ do
                 jset isError (True)
                 Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_NOT_FOUND))
                 javaReturn (())
             hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-            let authenticationHelper = (javaCast (jio (AuthenticationHelperFactory.getInstance ((jio (AuthenticationHelperFactory.new_))) hashMap (javaCast request))) :: AuthenticationHelper.AuthenticationHelper)
+            authenticationHelper <- jpure ((javaCast (jio (AuthenticationHelperFactory.getInstance ((jio (AuthenticationHelperFactory.new_))) hashMap request)) :: AuthenticationHelper.AuthenticationHelper))
             if (jio (AuthenticationHelper.isAuthenticated authenticationHelper)) then do
                 if (jio (AuthenticationHelperUtil.isAuthorized ((jio (AuthenticationHelperUtil.getInstance))) authenticationHelper filePath)) then do
                     Control.Monad.void (UploadFileServlet.saveFile this filePath)
@@ -173,19 +197,19 @@ saveFile_super object_ a1 = (saveFile_impl (javaCast object_ :: UploadFileServle
 saveFile_impl :: UploadFileServlet -> String -> IO (())
 saveFile_impl this filePath = do
         filePath <- newIORef filePath
-        fileOutputStream <- newIORef (javaNull)
-        flip finally (do
+        fileOutputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             when ((jget fileOutputStream) /= javaNull) $ do
                 Control.Monad.void (AbFileOutputStream.close ((jget fileOutputStream)))
             ) $ do
-            let fileItem = (javaCast (jio (HashMap.get ((jget (this).requestHashMap)) (jget ((jio (FileUploadData.getInstance))).fILE_DATA))) :: FileItem.FileItem)
+            fileItem <- jpure ((javaCast (jio (HashMap.get ((jget (this).requestHashMap)) (jget ((jio (FileUploadData.getInstance))).fILE_DATA))) :: FileItem.FileItem))
             when ((fileItem /= javaNull) && ((jio (FileItem.getSize fileItem)) > 1)) $ do
                 assignedValue <- (HttpRequestUtil.generateFileName ((jio (HttpRequestUtil.getInstance))) (jio (FileItem.getName fileItem)))
                 jset (this).fileName (assignedValue)
                 when ((Data.List.isSuffixOf "/" (jget filePath)) || (Data.List.isSuffixOf "\\" (jget filePath))) $ do
                     jset filePath (((jget filePath) ++ (jget (this).fileName)))
                 file <- (AbFile.createAbFile ((jio (URLGLOBALS.getWebappPath)) ++ (jget filePath)))
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
                     stringBuffer <- (StringMaker.new_)
                     Control.Monad.void (StringMaker.append stringBuffer "Uploaded File: ")
                     Control.Monad.void (StringMaker.append stringBuffer (jget (this).fileName))
@@ -193,7 +217,7 @@ saveFile_impl this filePath = do
                     Control.Monad.void (StringMaker.append stringBuffer (jio (AbFile.getPath file)))
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "saveFile()")
                 Control.Monad.void (HttpFileUploadUtil.log fileItem)
-                byteArray <- (FileItem.get fileItem)
+                byteArray <- (fmap (\value_ -> javaCast value_ :: JavaArray (Int8)) (FileItem.get fileItem))
                 when (jio (AbFile.isFile file)) $ do
                     Control.Monad.void (AbFile.delete file)
                     Control.Monad.void (AbFile.createNewFile file)
@@ -237,6 +261,6 @@ getServletInfo_super object_ = (getServletInfo_impl (javaCast object_ :: UploadF
 
 getServletInfo_impl :: UploadFileServlet -> IO (String)
 getServletInfo_impl this = do
-        pure ("Upload Cloud Files")
+        jpure ("Upload Cloud Files")
 
 

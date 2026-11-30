@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailEventConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,10 +34,15 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified UserEmailEventConfigurationData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified UserEmailEventConfigurationInterface
+
+default (Int, Int64, Double)
 
 -- implements UserEmailEventConfigurationInterface
 data UserEmailEventConfiguration = UserEmailEventConfiguration
@@ -57,6 +64,16 @@ instance Eq UserEmailEventConfiguration where
 instance JavaObjectClass UserEmailEventConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UserEmailEventConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" UserEmailEventConfiguration a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eventListenerClassPath" UserEmailEventConfiguration a where
+    jfieldOf object = object.eventListenerClassPath
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,8 +100,6 @@ newRecord_ = do
 initFields_ :: UserEmailEventConfiguration -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.name ("")
-    jset this.eventListenerClassPath ("")
     pure ()
 
 new_ :: IO UserEmailEventConfiguration
@@ -98,7 +113,7 @@ init_ this = do
         initFields_ this
         Control.Monad.void (UserEmailEventConfiguration.setName this (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         Control.Monad.void (UserEmailEventConfiguration.setEventListenerClassPath this (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "New" this " Constructor")
         pure ()
 
@@ -113,7 +128,7 @@ init_1 this hashMap = do
         initFields_ this
         Control.Monad.void (UserEmailEventConfiguration.setName this (javaCast (jio (HashMap.get hashMap (UserEmailEventConfigurationData.nAME))) :: String))
         Control.Monad.void (UserEmailEventConfiguration.setEventListenerClassPath this (javaCast (jio (HashMap.get hashMap (UserEmailEventConfigurationData.lISTENER_CLASSPATH))) :: String))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Log: " ++ (jio (UserEmailEventConfiguration.log this))) this " Constructor")
         pure ()
 
@@ -126,7 +141,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: UserEmailEventConfigu
 
 getName_impl :: UserEmailEventConfiguration -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 setName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -149,7 +164,7 @@ getEventListenerClassPath_super object_ = (getEventListenerClassPath_impl (javaC
 
 getEventListenerClassPath_impl :: UserEmailEventConfiguration -> IO (String)
 getEventListenerClassPath_impl this = do
-        pure ((jget (this).eventListenerClassPath))
+        jpure ((jget (this).eventListenerClassPath))
 
 
 setEventListenerClassPath :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -172,6 +187,6 @@ log_super object_ = (log_impl (javaCast object_ :: UserEmailEventConfiguration))
 
 log_impl :: UserEmailEventConfiguration -> IO (String)
 log_impl this = do
-        pure ((((("\nUser Email Event Log Info:" ++ "\nName: ") ++ (jio (UserEmailEventConfiguration.getName this))) ++ "\nEventListenerClassPath: ") ++ (jio (UserEmailEventConfiguration.getEventListenerClassPath this))))
+        jpure ((((("\nUser Email Event Log Info:" ++ "\nName: ") ++ (jio (UserEmailEventConfiguration.getName this))) ++ "\nEventListenerClassPath: ") ++ (jio (UserEmailEventConfiguration.getEventListenerClassPath this))))
 
 

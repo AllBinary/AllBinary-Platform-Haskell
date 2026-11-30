@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoTemplateData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data TransformInfoTemplateData = TransformInfoTemplateData
     { header_ :: JavaHeader
@@ -50,6 +54,13 @@ instance Eq TransformInfoTemplateData where
 instance JavaObjectClass TransformInfoTemplateData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.template.TransformInfoTemplateData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uNCRYPTED_EXTENSION" TransformInfoTemplateData a where
+    jfieldOf object = object.uNCRYPTED_EXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNCRYPTED_EXTENSION" TransformInfoTemplateData a where
+    jfieldOf object = object.eNCRYPTED_EXTENSION
 
 instance_ :: TransformInfoTemplateData
 {-# NOINLINE instance_ #-}
@@ -79,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (TransformInfoTemplateData)
 getInstance = do
-        pure (TransformInfoTemplateData.instance_)
+        jpure (TransformInfoTemplateData.instance_)
 
 new_ :: IO TransformInfoTemplateData
 new_ = do

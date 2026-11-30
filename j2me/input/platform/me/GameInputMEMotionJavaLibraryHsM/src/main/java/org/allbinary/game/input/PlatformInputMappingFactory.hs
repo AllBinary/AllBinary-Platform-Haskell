@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PlatformInputMappingFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,9 +34,12 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified MotionJ2MEGameInputMapping -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
 import qualified PersistentInputMapping -- org.allbinary.game.input.mapping.PersistentInputMapping
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data PlatformInputMappingFactory = PlatformInputMappingFactory
     { header_ :: JavaHeader
@@ -54,6 +59,13 @@ instance Eq PlatformInputMappingFactory where
 instance JavaObjectClass PlatformInputMappingFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.PlatformInputMappingFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PlatformInputMappingFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (PersistentInputMapping.PersistentInputMapping)) => JavaFieldOf.JFieldOf "inputToGameKeyMapping" PlatformInputMappingFactory a where
+    jfieldOf object = object.inputToGameKeyMapping
 
 instance_ :: PlatformInputMappingFactory
 {-# NOINLINE instance_ #-}
@@ -94,7 +106,7 @@ init_ this = do
 
 getInstance :: IO (PlatformInputMappingFactory)
 getInstance = do
-        pure (PlatformInputMappingFactory.instance_)
+        jpure (PlatformInputMappingFactory.instance_)
 
 
 getPersistentInputMappingInstance :: (JavaObjectClass this_) => this_ -> IO (PersistentInputMapping.PersistentInputMapping)
@@ -105,13 +117,13 @@ getPersistentInputMappingInstance_super object_ = (getPersistentInputMappingInst
 
 getPersistentInputMappingInstance_impl :: PlatformInputMappingFactory -> IO (PersistentInputMapping.PersistentInputMapping)
 getPersistentInputMappingInstance_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
             ) $ do
             when ((jget (this).inputToGameKeyMapping) == (jio (PersistentInputMapping.getNullInstance))) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: PersistentInputMapping.PersistentInputMapping) (MotionJ2MEGameInputMapping.new_))
                 jset (this).inputToGameKeyMapping (assignedValue)
-        pure ((jget (this).inputToGameKeyMapping))
+        jpure ((jget (this).inputToGameKeyMapping))
 
 

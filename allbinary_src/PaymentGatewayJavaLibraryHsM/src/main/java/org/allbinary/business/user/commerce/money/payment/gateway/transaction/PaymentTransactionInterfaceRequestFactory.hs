@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PaymentTransactionInterfaceRequestFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,8 +35,11 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PaymentTransactionInterfaceFactory -- same package or java.lang
 import qualified PaymentTransactionInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified TenderType -- same package or java.lang
 import qualified TransactionType -- same package or java.lang
+import qualified UniqueIdGenerator -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified PageContext -- javax.servlet.jsp.PageContext
@@ -60,6 +65,11 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified TransformInfoHttpInterface -- org.allbinary.logic.visual.transform.info.TransformInfoHttpInterface
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified GLOBALS2 -- org.allbinary.globals.GLOBALS2
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data PaymentTransactionInterfaceRequestFactory = PaymentTransactionInterfaceRequestFactory
     { header_ :: JavaHeader
@@ -79,6 +89,13 @@ instance Eq PaymentTransactionInterfaceRequestFactory where
 instance JavaObjectClass PaymentTransactionInterfaceRequestFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterfaceRequestFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentTransactionInterfaceRequestFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PaymentTransactionInterfaceRequestFactory a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: PaymentTransactionInterfaceRequestFactory
 {-# NOINLINE instance_ #-}
@@ -97,7 +114,7 @@ newRecord_ = do
     commonStrings <- newIORef javaNull
     let this = PaymentTransactionInterfaceRequestFactory header_ logUtil commonStrings
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     jregisterMethod header_ "generateFromTestData" (\() -> generateFromTestData_impl this)
     pure this
 
@@ -108,9 +125,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (PaymentTransactionInterfaceRequestFactory)
-getInstance = do
-        pure (PaymentTransactionInterfaceRequestFactory.instance_)
+getInstance_j0 :: IO (PaymentTransactionInterfaceRequestFactory)
+getInstance_j0 = do
+        jpure (PaymentTransactionInterfaceRequestFactory.instance_)
 
 new_ :: IO PaymentTransactionInterfaceRequestFactory
 new_ = do
@@ -126,25 +143,25 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: PaymentTransactionInterfaceRequestFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: PaymentTransactionInterfaceRequestFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: PaymentTransactionInterfaceRequestFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: PaymentTransactionInterfaceRequestFactory)) a1
 
-getInstance_1_impl :: PaymentTransactionInterfaceRequestFactory -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
-getInstance_1_impl this transformInfoInterface = do
+getInstance_j1_impl :: PaymentTransactionInterfaceRequestFactory -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
+getInstance_j1_impl this transformInfoInterface = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENTERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENTERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getPaymentTransactionInterface()" e)
             javaThrow (e)
             ) $ do
-            let httpTransformInfoInterface = (javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+            httpTransformInfoInterface <- jpure ((javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
             pageContext <- (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)
-            let httpServletRequest = (javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest)
-            command <- (HttpServletRequest.getParameter httpServletRequest (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).aDMINCOMMAND))
-            if ((command /= javaNull) && ((Prelude.fromEnum (Prelude.compare command (jget ((jget ((jget (org.allbinary).globals)).gLOBALS2)).aUTHORIZEFORMEVALBODYONERROR)) - 1) == 0)) then do
+            httpServletRequest <- jpure ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
+            command <- (HttpServletRequest.getParameter httpServletRequest (GLOBALS2.aDMINCOMMAND))
+            if ((command /= javaNull) && ((Prelude.fromEnum (Prelude.compare command (GLOBALS2.aUTHORIZEFORMEVALBODYONERROR)) - 1) == 0)) then do
                 javaReturn =<< (PaymentTransactionInterfaceRequestFactory.generateFromTestData this transformInfoInterface)
             else do
                 propertiesHashMap <- (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)
@@ -158,10 +175,18 @@ getInstance_1_impl this transformInfoInterface = do
                 Control.Monad.void (Payment.setTransactionType orderPaymentInfo (jio (TransactionType.toString ((jget ((jio (TransactionTypeFactory.getInstance))).sALE)))))
                 Control.Monad.void (Payment.setTenderType orderPaymentInfo (jio (TenderType.toString ((jget ((jio (TenderTypeFactory.getInstance))).cREDITCARD)))))
                 Control.Monad.void (OrderHistory.setPaymentInfo orderReview orderPaymentInfo)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENT))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENT))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (OrderHistory.getId orderReview)) this "getPaymentTransactionInterface()")
-                paymentTransactionInterface <- (fmap (\value_ -> javaCast value_ :: PaymentTransactionInterface.PaymentTransactionInterface) (PaymentTransactionInterfaceFactory.getInstance_1 ((jio (PaymentTransactionInterfaceFactory.getInstance))) orderReview))
+                paymentTransactionInterface <- (fmap (\value_ -> javaCast value_ :: PaymentTransactionInterface.PaymentTransactionInterface) (PaymentTransactionInterfaceFactory.getInstance_j1 ((jio (PaymentTransactionInterfaceFactory.getInstance_j0))) orderReview))
                 javaReturn (paymentTransactionInterface)
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_PaymentTransactionInterfaceRequestFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (PaymentTransactionInterfaceRequestFactory)) => JArity_PaymentTransactionInterfaceRequestFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (TransformInfoInterface.TransformInfoInterface), r_ ~ (PaymentTransactionInterface.PaymentTransactionInterface)) => JArity_PaymentTransactionInterfaceRequestFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 
 -- throws Exception
@@ -173,18 +198,19 @@ generateFromTestData_super object_ a1 = (generateFromTestData_impl (javaCast obj
 
 generateFromTestData_impl :: PaymentTransactionInterfaceRequestFactory -> TransformInfoInterface.TransformInfoInterface -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
 generateFromTestData_impl this transformInfoInterface = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENTERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENTERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "generatePaymentTransactionInterfaceFromTestData()" e)
             javaThrow (e)
             ) $ do
-            let httpTransformInfoInterface = (javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+            httpTransformInfoInterface <- jpure ((javaCast transformInfoInterface :: TransformInfoHttpInterface.TransformInfoHttpInterface))
             propertiesHashMap <- (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface)
             pageContext <- (TransformInfoHttpInterface.getPageContext httpTransformInfoInterface)
             weblisketSession <- (WeblisketSession.new_2 propertiesHashMap pageContext)
             storeFrontInterface <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance (jio (WeblisketSession.getStoreName weblisketSession))))
-            let httpServletRequest = (javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest)
-            gatewayName <- newIORef ((javaCast (jio (WeblisketSession.getPaymentMethod weblisketSession)) :: String))
+            httpServletRequest <- jpure ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
+            gatewayName <- newIORef =<< jpure ((javaCast (jio (WeblisketSession.getPaymentMethod weblisketSession)) :: String))
             when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget gatewayName))) $ do
                 assignedValue <- (HttpServletRequest.getParameter httpServletRequest (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)))
                 jset gatewayName (assignedValue)
@@ -235,7 +261,7 @@ generateFromTestData_impl this transformInfoInterface = do
             else do
                 Control.Monad.void (OrderHistory.setId orderReview (jget orderId))
             Control.Monad.void (OrderHistory.setPaymentInfo orderReview payment)
-            paymentTransactionInterface <- (fmap (\value_ -> javaCast value_ :: PaymentTransactionInterface.PaymentTransactionInterface) (PaymentTransactionInterfaceFactory.getInstance_1 ((jio (PaymentTransactionInterfaceFactory.getInstance))) orderReview))
-            pure (paymentTransactionInterface)
+            paymentTransactionInterface <- (fmap (\value_ -> javaCast value_ :: PaymentTransactionInterface.PaymentTransactionInterface) (PaymentTransactionInterfaceFactory.getInstance_j1 ((jio (PaymentTransactionInterfaceFactory.getInstance_j0))) orderReview))
+            javaReturn (paymentTransactionInterface)
 
 

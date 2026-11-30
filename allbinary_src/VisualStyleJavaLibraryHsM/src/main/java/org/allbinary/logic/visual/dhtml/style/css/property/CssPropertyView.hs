@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CssPropertyView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data CssPropertyView = CssPropertyView
     { header_ :: JavaHeader
@@ -56,6 +60,13 @@ instance Eq CssPropertyView where
 instance JavaObjectClass CssPropertyView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.dhtml.style.css.property.CssPropertyView"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CssPropertyView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CssProperty.CssProperty)) => JavaFieldOf.JFieldOf "cssProperty" CssPropertyView a where
+    jfieldOf object = object.cssProperty
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -78,7 +89,6 @@ newRecord_ = do
 initFields_ :: CssPropertyView -> IO ()
 initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.cssProperty (javaNull)
     pure ()
 
 -- Java overloaded constructors with 1 parameters: call the overload for the types of the arguments
@@ -86,13 +96,15 @@ new_1 :: (JavaObjectClass o1) => o1 -> IO CssPropertyView
 new_1 a1
     | jisInstanceOf a1 (javaNull :: String) = new_1_overload1 (javaCast a1 :: String)
     | jisInstanceOf a1 (javaNull :: Node.Node) = new_1_overload2 (javaCast a1 :: Node.Node)
-    | otherwise = new_1_overload2 (javaCast a1 :: Node.Node)
+    | jisInstanceOf a1 (javaNull :: CssProperty.CssProperty) = new_1_overload3 (javaCast a1 :: CssProperty.CssProperty)
+    | otherwise = new_1_overload3 (javaCast a1 :: CssProperty.CssProperty)
 
 init_1 :: (JavaObjectClass o1) => CssPropertyView -> o1 -> IO ()
 init_1 this a1
     | jisInstanceOf a1 (javaNull :: String) = init_1_overload1 this (javaCast a1 :: String)
     | jisInstanceOf a1 (javaNull :: Node.Node) = init_1_overload2 this (javaCast a1 :: Node.Node)
-    | otherwise = init_1_overload2 this (javaCast a1 :: Node.Node)
+    | jisInstanceOf a1 (javaNull :: CssProperty.CssProperty) = init_1_overload3 this (javaCast a1 :: CssProperty.CssProperty)
+    | otherwise = init_1_overload3 this (javaCast a1 :: CssProperty.CssProperty)
 
 
 new_1_overload1 :: String -> IO CssPropertyView
@@ -121,6 +133,18 @@ init_1_overload2 this node = do
         jset (this).cssProperty (assignedValue)
         pure ()
 
+new_1_overload3 :: CssProperty.CssProperty -> IO CssPropertyView
+new_1_overload3 cssProperty = do
+    this <- newRecord_
+    init_1_overload3 this cssProperty
+    pure this
+
+init_1_overload3 :: CssPropertyView -> CssProperty.CssProperty -> IO ()
+init_1_overload3 this cssProperty = do
+        initFields_ this
+        jset (this).cssProperty (cssProperty)
+        pure ()
+
 
 getProperty :: (JavaObjectClass this_) => this_ -> IO (CssProperty.CssProperty)
 getProperty object_ = jmethod object_ "getProperty" (\() -> (getProperty_impl (javaCast object_ :: CssPropertyView))) ()
@@ -130,7 +154,7 @@ getProperty_super object_ = (getProperty_impl (javaCast object_ :: CssPropertyVi
 
 getProperty_impl :: CssPropertyView -> IO (CssProperty.CssProperty)
 getProperty_impl this = do
-        pure ((jget (this).cssProperty))
+        jpure ((jget (this).cssProperty))
 
 
 -- throws Exception

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation
 module RotationAnimation (module RotationAnimation, module IndexedAnimation) where
 
-import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, nextRotationX, nextRotationX_super, nextRotationX_impl, previousRotationX, previousRotationX_super, previousRotationX_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, nextRotationZ, nextRotationZ_super, nextRotationZ_impl, previousRotationZ, previousRotationZ_super, previousRotationZ_impl, setFrame, setFrame_super, setFrame_impl, setFrameByDirection, setFrameByDirection_super, setFrameByDirection_impl, setFrameToAngle, setFrameToAngle_super, setFrameToAngle_impl, adjustFrameToAngle, adjustFrameToAngle_super, adjustFrameToAngle_impl, adjustFrame, adjustFrame_super, adjustFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, getAngleInfoP, getAngleInfoP_super, getAngleInfoP_impl, toString, toString_super, toString_impl, frameUtil, directionUtil, angleInfo, circularIndexUtil)
+import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, nextRotationX, nextRotationX_super, nextRotationX_impl, previousRotationX, previousRotationX_super, previousRotationX_impl, nextRotation, nextRotation_super, nextRotation_impl, previousRotation, previousRotation_super, previousRotation_impl, nextRotationZ, nextRotationZ_super, nextRotationZ_impl, previousRotationZ, previousRotationZ_super, previousRotationZ_impl, setFrame, setFrame_super, setFrame_impl, setFrameByDirection, setFrameByDirection_super, setFrameByDirection_impl, setFrameToAngle, setFrameToAngle_super, setFrameToAngle_impl, adjustFrameToAngle, adjustFrameToAngle_super, adjustFrameToAngle_impl, adjustFrame, adjustFrame_super, adjustFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, getAngleInfoP, getAngleInfoP_super, getAngleInfoP_impl, toString, toString_super, toString_impl, frameUtil, directionUtil, angleInfo, circularIndexUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified IndexedAnimation
 import qualified RotationAnimationInterface
 
+default (Int, Int64, Double)
+
 -- implements RotationAnimationInterface
 data RotationAnimation = RotationAnimation
     { header_ :: JavaHeader
@@ -66,6 +70,22 @@ instance Eq RotationAnimation where
 instance JavaObjectClass RotationAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.RotationAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (IndexedAnimation.IndexedAnimation) a => JavaFieldOf.JFieldOf n RotationAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (FrameUtil.FrameUtil)) => JavaFieldOf.JFieldOf "frameUtil" RotationAnimation a where
+    jfieldOf object = object.frameUtil
+
+instance (a ~ (DirectionUtil.DirectionUtil)) => JavaFieldOf.JFieldOf "directionUtil" RotationAnimation a where
+    jfieldOf object = object.directionUtil
+
+instance (a ~ (AngleInfo.AngleInfo)) => JavaFieldOf.JFieldOf "angleInfo" RotationAnimation a where
+    jfieldOf object = object.angleInfo
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" RotationAnimation a where
+    jfieldOf object = object.circularIndexUtil
 
 newRecord_ :: IO RotationAnimation
 newRecord_ = do
@@ -99,8 +119,6 @@ initFields_ :: RotationAnimation -> IO ()
 initFields_ this = do
     jset this.frameUtil =<< (FrameUtil.getInstance)
     jset this.directionUtil =<< (DirectionUtil.getInstance)
-    jset this.angleInfo (javaNull)
-    jset this.circularIndexUtil (javaNull)
     pure ()
 
 new_3 :: AngleInfo.AngleInfo -> CircularIndexUtil.CircularIndexUtil -> AnimationBehavior.AnimationBehavior -> IO RotationAnimation
@@ -246,7 +264,7 @@ adjustFrame_super object_ a1 = (adjustFrame_impl (javaCast object_ :: RotationAn
 
 adjustFrame_impl :: RotationAnimation -> Int16 -> IO (())
 adjustFrame_impl this angle = do
-        Control.Monad.void (RotationAnimation.setFrame this (jio (FrameUtil.getFrameForAngle ((jget (this).frameUtil)) angle (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo)))))))))))
+        Control.Monad.void (RotationAnimation.setFrame this (jio (FrameUtil.getFrameForAngle ((jget (this).frameUtil)) angle (Prelude.fromIntegral (jio (AngleIncrementInfo.getAngleIncrement ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo))))))) :: Int))))
         pure ()
 
 
@@ -280,7 +298,7 @@ getAngleInfoP_super object_ = (getAngleInfoP_impl (javaCast object_ :: RotationA
 
 getAngleInfoP_impl :: RotationAnimation -> IO (AngleInfo.AngleInfo)
 getAngleInfoP_impl this = do
-        pure ((jget (this).angleInfo))
+        jpure ((jget (this).angleInfo))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

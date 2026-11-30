@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullGameCanvasRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified GameCanvasRunnableInterface
 
+default (Int, Int64, Double)
+
 -- implements GameCanvasRunnableInterface
 data NullGameCanvasRunnable = NullGameCanvasRunnable
     { header_ :: JavaHeader
@@ -61,6 +65,10 @@ instance Eq NullGameCanvasRunnable where
 instance JavaObjectClass NullGameCanvasRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.NullGameCanvasRunnable"
+
+instance (a ~ (GameStateFactory.GameStateFactory)) => JavaFieldOf.JFieldOf "gameStateFactory" NullGameCanvasRunnable a where
+    jfieldOf object = object.gameStateFactory
 
 nULL_GAME_CANVAS_RUNNABLE :: NullGameCanvasRunnable
 {-# NOINLINE nULL_GAME_CANVAS_RUNNABLE #-}
@@ -128,7 +136,7 @@ getTitle_super object_ = (getTitle_impl (javaCast object_ :: NullGameCanvasRunna
 
 getTitle_impl :: NullGameCanvasRunnable -> IO (String)
 getTitle_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 isInitialized :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -139,7 +147,7 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: NullGameC
 
 isInitialized_impl :: NullGameCanvasRunnable -> IO (Bool)
 isInitialized_impl this = do
-        pure (False)
+        jpure (False)
 
 
 isPaused :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -150,7 +158,7 @@ isPaused_super object_ = (isPaused_impl (javaCast object_ :: NullGameCanvasRunna
 
 isPaused_impl :: NullGameCanvasRunnable -> IO (Bool)
 isPaused_impl this = do
-        pure (False)
+        jpure (False)
 
 
 unPause :: (JavaObjectClass this_) => this_ -> IO (())
@@ -183,7 +191,7 @@ isHighScoreSubmitted_super object_ = (isHighScoreSubmitted_impl (javaCast object
 
 isHighScoreSubmitted_impl :: NullGameCanvasRunnable -> IO (Bool)
 isHighScoreSubmitted_impl this = do
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -218,7 +226,7 @@ isGameOver_super object_ = (isGameOver_impl (javaCast object_ :: NullGameCanvasR
 
 isGameOver_impl :: NullGameCanvasRunnable -> IO (Bool)
 isGameOver_impl this = do
-        pure (False)
+        jpure (False)
 
 
 initCommands :: (JavaObjectClass this_) => this_ -> CommandListener.CommandListener -> IO (())
@@ -241,7 +249,7 @@ getCurrentStateHashtable_super object_ = (getCurrentStateHashtable_impl (javaCas
 
 getCurrentStateHashtable_impl :: NullGameCanvasRunnable -> IO (ABHashtable.ABHashtable)
 getCurrentStateHashtable_impl this = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 
 -- throws Exception
@@ -253,7 +261,7 @@ getLoadStateHashtable_super object_ = (getLoadStateHashtable_impl (javaCast obje
 
 getLoadStateHashtable_impl :: NullGameCanvasRunnable -> IO (ABHashtable.ABHashtable)
 getLoadStateHashtable_impl this = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 
 -- throws Exception
@@ -276,7 +284,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: NullGameCanvasRunnabl
 
 getType_impl :: NullGameCanvasRunnable -> IO (Int)
 getType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 -- throws Exception
@@ -299,7 +307,7 @@ getGameState_super object_ = (getGameState_impl (javaCast object_ :: NullGameCan
 
 getGameState_impl :: NullGameCanvasRunnable -> IO (GameState.GameState)
 getGameState_impl this = do
-        pure ((jget ((jget (this).gameStateFactory)).nO_GAME_STATE))
+        jpure ((jget ((jget (this).gameStateFactory)).nO_GAME_STATE))
 
 
 itemStateChanged :: (JavaObjectClass this_) => this_ -> LcduiItem.LcduiItem -> IO (())
@@ -343,7 +351,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: NullGameCanvasRun
 
 isRunning_impl :: NullGameCanvasRunnable -> IO (Bool)
 isRunning_impl this = do
-        pure (False)
+        jpure (False)
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameFeatureFormUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 
+default (Int, Int64, Double)
+
 data GameFeatureFormUtil = GameFeatureFormUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -67,6 +71,13 @@ instance Eq GameFeatureFormUtil where
 instance JavaObjectClass GameFeatureFormUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.GameFeatureFormUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameFeatureFormUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (MIDPUtil.MIDPUtil)) => JavaFieldOf.JFieldOf "meUtil" GameFeatureFormUtil a where
+    jfieldOf object = object.meUtil
 
 instance_ :: GameFeatureFormUtil
 {-# NOINLINE instance_ #-}
@@ -109,7 +120,7 @@ init_ this = do
 
 getInstance :: IO (GameFeatureFormUtil)
 getInstance = do
-        pure (GameFeatureFormUtil.instance_)
+        jpure (GameFeatureFormUtil.instance_)
 
 
 getChoiceGroup :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> String -> Int -> IO (ChoiceGroup.ChoiceGroup)
@@ -122,19 +133,19 @@ getChoiceGroup_impl :: GameFeatureFormUtil -> ABHashtable.ABHashtable -> String 
 getChoiceGroup_impl this hashtable name option = do
         stringMaker <- (StringMaker.new_)
         choiceGroup <- (ChoiceGroup.new_4 name option (jio (StringUtil.getArrayInstance ((jio (StringUtil.getInstance))))) (NullImage.nULL_IMAGE_ARRAY))
-        let list = (javaCast (jio (ABHashtable.get hashtable (javaCast name :: Any.Any))) :: BasicArrayList.BasicArrayList)
+        list <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast name :: Any.Any))) :: BasicArrayList.BasicArrayList))
         features <- (Features.getInstance)
-        let aDD_CHOICE = ": Adding Choice: "
-        let gET_CHOICE_GROUP = "getChoiceGroup"
+        aDD_CHOICE <- jpure (": Adding Choice: ")
+        gET_CHOICE_GROUP <- jpure ("getChoiceGroup")
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let gameFeature = (javaCast (jindex ((jget (list).objectArray)) (index)) :: Feature.Feature)
+            gameFeature <- jpure ((javaCast (jindex ((jget (list).objectArray)) (index)) :: Feature.Feature))
             Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringMaker name))) aDD_CHOICE))) (jio (Feature.toString gameFeature))))))) this gET_CHOICE_GROUP)
             Control.Monad.void (ChoiceGroup.append choiceGroup (jio (Feature.toString gameFeature)) (NullImage.nULL_IMAGE))
             when (jio (Features.isFeature features gameFeature)) $ do
                 Control.Monad.void (ChoiceGroup.setSelectedIndex choiceGroup index True)
-        pure (choiceGroup)
+        jpure (choiceGroup)
 
 
 addChoiceGroup :: (JavaObjectClass this_) => this_ -> CommandForm.CommandForm -> ABHashtable.ABHashtable -> Int -> IO (())
@@ -146,11 +157,11 @@ addChoiceGroup_super object_ a1 a2 a3 = (addChoiceGroup_impl (javaCast object_ :
 addChoiceGroup_impl :: GameFeatureFormUtil -> CommandForm.CommandForm -> ABHashtable.ABHashtable -> Int -> IO (())
 addChoiceGroup_impl this form hashtable option = do
         stringMaker <- (StringMaker.new_)
-        let aDDING_CHOICE_GROUP = "Adding Choice Group: "
-        let aDD_CHOICE_GROUP = "addChoiceGroup"
+        aDDING_CHOICE_GROUP <- jpure ("Adding Choice Group: ")
+        aDD_CHOICE_GROUP <- jpure ("addChoiceGroup")
         size <- (ABHashtable.size hashtable)
         objectArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) hashtable)
-        name <- newIORef ("")
+        name <- newIORef =<< jpure ("")
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset name ((javaCast (jindex objectArray (index)) :: String))
             Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
@@ -170,7 +181,7 @@ setDefault_impl :: GameFeatureFormUtil -> CommandForm.CommandForm -> IO (())
 setDefault_impl this form = do
         size <- (CommandForm.size form)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            item <- (CommandForm.get form index)
+            item <- (fmap (\value_ -> javaCast value_ :: LcduiItem.LcduiItem) (CommandForm.get form index))
             if (javaInstanceOf item "GameConfigurationGauge") then do
                 Control.Monad.void (GameConfigurationUtil.setDefault ((jio (GameConfigurationUtil.getInstance))) (javaCast item :: GameConfigurationGauge.GameConfigurationGauge))
             else when (javaInstanceOf item "ChoiceGroup") $ do

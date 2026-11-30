@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoObjectConfigGeneratorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,12 +36,17 @@ import qualified GHC.Float
 import qualified StoreFileGenerator -- same package or java.lang
 import qualified BasicGenerator -- same package or java.lang
 import qualified TransformInfoObjectConfigGenerator -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified TransformInfoObjectConfigInterface -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified InputOutputTypeData -- org.allbinary.logic.io.InputOutputTypeData
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified TransformInfoObjectConfigGeneratorFactoryInterface
+
+default (Int, Int64, Double)
 
 -- implements TransformInfoObjectConfigGeneratorFactoryInterface
 data TransformInfoObjectConfigGeneratorFactory = TransformInfoObjectConfigGeneratorFactory
@@ -59,6 +66,10 @@ instance Eq TransformInfoObjectConfigGeneratorFactory where
 instance JavaObjectClass TransformInfoObjectConfigGeneratorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.objectConfig.generator.TransformInfoObjectConfigGeneratorFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoObjectConfigGeneratorFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformInfoObjectConfigGeneratorFactory
 {-# NOINLINE instance_ #-}
@@ -77,7 +88,7 @@ newRecord_ = do
     let this = TransformInfoObjectConfigGeneratorFactory header_ logUtil
     jregisterLevel header_ this
     TransformInfoObjectConfigGeneratorFactoryInterface.registerInterface_ header_
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: TransformInfoObjectConfigGeneratorFactory -> IO ()
@@ -86,9 +97,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TransformInfoObjectConfigGeneratorFactory)
-getInstance = do
-        pure (TransformInfoObjectConfigGeneratorFactory.instance_)
+getInstance_j0 :: IO (TransformInfoObjectConfigGeneratorFactory)
+getInstance_j0 = do
+        jpure (TransformInfoObjectConfigGeneratorFactory.instance_)
 
 new_ :: IO TransformInfoObjectConfigGeneratorFactory
 new_ = do
@@ -104,17 +115,17 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: TransformInfoObjectConfigGeneratorFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: TransformInfoObjectConfigGeneratorFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: TransformInfoObjectConfigGeneratorFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: TransformInfoObjectConfigGeneratorFactory)) a1
 
-getInstance_1_impl :: TransformInfoObjectConfigGeneratorFactory -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)
-getInstance_1_impl this transformInfoInterface = do
+getInstance_j1_impl :: TransformInfoObjectConfigGeneratorFactory -> TransformInfoInterface.TransformInfoInterface -> IO (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)
+getInstance_j1_impl this transformInfoInterface = do
     javaCatchReturn $ do
-        let type_ = (javaCast (jio (TransformInfoObjectConfigInterface.getOutputTypeName ((jio (TransformInfoInterface.getObjectConfigInterface transformInfoInterface))))) :: String)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        type_ <- jpure ((javaCast (jio (TransformInfoObjectConfigInterface.getOutputTypeName ((jio (TransformInfoInterface.getObjectConfigInterface transformInfoInterface))))) :: String))
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Generating Instance for type: " ++ type_) this (jget (commonStrings).gET_INSTANCE))
         if (((type_ == javaNull) || ((Prelude.fromEnum (Prelude.compare type_ (jget ((jio (InputOutputTypeData.getInstance))).rESPONSE)) - 1) == 0)) || (jio (TransformInfoInterface.isChild transformInfoInterface))) then do
@@ -123,5 +134,13 @@ getInstance_1_impl this transformInfoInterface = do
             javaReturn =<< (fmap (\value_ -> javaCast value_ :: TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator) (StoreFileGenerator.new_1 transformInfoInterface))
         else do
             javaThrow ((JavaException "Exception" "No Such TransformInfoObjectConfigGenerator Type"))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformInfoObjectConfigGeneratorFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TransformInfoObjectConfigGeneratorFactory)) => JArity_TransformInfoObjectConfigGeneratorFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (TransformInfoInterface.TransformInfoInterface), r_ ~ (TransformInfoObjectConfigGenerator.TransformInfoObjectConfigGenerator)) => JArity_TransformInfoObjectConfigGeneratorFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

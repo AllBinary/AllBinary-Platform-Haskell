@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PATH_GLOBALS where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data PATH_GLOBALS = PATH_GLOBALS
     { header_ :: JavaHeader
@@ -56,6 +60,22 @@ instance Eq PATH_GLOBALS where
 instance JavaObjectClass PATH_GLOBALS where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.globals.PATH_GLOBALS"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dATA_PATH" PATH_GLOBALS a where
+    jfieldOf object = object.dATA_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNIT_PATH" PATH_GLOBALS a where
+    jfieldOf object = object.iNIT_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "vIEWS_PATH" PATH_GLOBALS a where
+    jfieldOf object = object.vIEWS_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lOG_PATH" PATH_GLOBALS a where
+    jfieldOf object = object.lOG_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bACKUP_PATH" PATH_GLOBALS a where
+    jfieldOf object = object.bACKUP_PATH
 
 instance_ :: PATH_GLOBALS
 {-# NOINLINE instance_ #-}
@@ -81,17 +101,12 @@ newRecord_ = do
 
 initFields_ :: PATH_GLOBALS -> IO ()
 initFields_ this = do
-    jset this.dATA_PATH (javaNull)
-    jset this.iNIT_PATH (javaNull)
-    jset this.vIEWS_PATH (javaNull)
-    jset this.lOG_PATH (javaNull)
-    jset this.bACKUP_PATH (javaNull)
     pure ()
 
 
 getInstance :: IO (PATH_GLOBALS)
 getInstance = do
-        pure (PATH_GLOBALS.instance_)
+        jpure (PATH_GLOBALS.instance_)
 
 new_ :: IO PATH_GLOBALS
 new_ = do

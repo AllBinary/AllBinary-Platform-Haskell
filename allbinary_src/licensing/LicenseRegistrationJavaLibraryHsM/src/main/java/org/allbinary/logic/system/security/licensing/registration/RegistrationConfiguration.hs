@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RegistrationConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 
+default (Int, Int64, Double)
+
 data RegistrationConfiguration = RegistrationConfiguration
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -64,6 +68,19 @@ instance Eq RegistrationConfiguration where
 instance JavaObjectClass RegistrationConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RegistrationConfiguration a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "registrationCode" RegistrationConfiguration a where
+    jfieldOf object = object.registrationCode
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" RegistrationConfiguration a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE" RegistrationConfiguration a where
+    jfieldOf object = object.fILE
 
 sINGLETON :: RegistrationConfiguration
 {-# NOINLINE sINGLETON #-}
@@ -102,11 +119,11 @@ new_ = do
 init_ :: RegistrationConfiguration -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR) e)
             ) $ do
-            if (jio (FileFactory.isFile ((jio (FileFactory.getInstance))) (jget (this).fILE))) then do
+            if (jio (FileFactory.isFile ((jio (FileFactory.getInstance_j0))) (jget (this).fILE))) then do
                 Control.Monad.void (RegistrationConfiguration.read this)
             else do
                 Control.Monad.void (RegistrationConfiguration.write this)
@@ -115,7 +132,7 @@ init_ this = do
 
 getInstance :: IO (RegistrationConfiguration)
 getInstance = do
-        pure (RegistrationConfiguration.sINGLETON)
+        jpure (RegistrationConfiguration.sINGLETON)
 
 
 -- throws Exception
@@ -144,8 +161,8 @@ write_super object_ = (write_impl (javaCast object_ :: RegistrationConfiguration
 
 write_impl :: RegistrationConfiguration -> IO (())
 write_impl this = do
-        dataOutputStream <- newIORef (javaNull)
-        flip finally (do
+        dataOutputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget dataOutputStream)))
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Write Configuration: "))) (jio (RegistrationConfiguration.toString this))))))) this "write")
@@ -189,6 +206,6 @@ getRegistrationCode_super object_ = (getRegistrationCode_impl (javaCast object_ 
 
 getRegistrationCode_impl :: RegistrationConfiguration -> IO (String)
 getRegistrationCode_impl this = do
-        pure ((jget (this).registrationCode))
+        jpure ((jget (this).registrationCode))
 
 

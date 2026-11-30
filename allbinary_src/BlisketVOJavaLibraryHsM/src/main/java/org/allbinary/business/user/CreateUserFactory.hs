@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CreateUserFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified UserRoleB -- org.allbinary.business.user.role.UserRoleB
 import qualified UserRoleData -- org.allbinary.business.user.role.UserRoleData
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 
+default (Int, Int64, Double)
+
 data CreateUserFactory = CreateUserFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq CreateUserFactory where
 instance JavaObjectClass CreateUserFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.CreateUserFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -91,7 +96,7 @@ getInstance :: HashMap.HashMap -> IO (UserInterface.UserInterface)
 getInstance hashMap = do
     javaCatchReturn $ do
         if (hashMap /= javaNull) then do
-            let roleString = (javaCast (jio (HashMap.get hashMap (UserRoleData.nAME))) :: String)
+            roleString <- jpure ((javaCast (jio (HashMap.get hashMap (UserRoleData.nAME))) :: String))
             if (Prelude.not (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) roleString))) then do
                 role <- (UserRoleB.getRole roleString)
                 javaReturn =<< (UserFactoryInterface.getInstance ((jio (UserRole.getUserFactory role))) hashMap)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.score
 module HighScoresCanvasLevelChangeInputProcessor (module HighScoresCanvasLevelChangeInputProcessor, module HighScoresCanvasInputProcessor) where
 
-import HighScoresCanvasInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, paint, paint_super, paint_impl, displayInfoSingleton, iNSTRUCTIONS, myFontProcessor, anchor, fontHeight)
+import HighScoresCanvasInputProcessor hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, open, open_super, open_impl, close, close_super, close_impl, update, update_super, update_impl, paint, paint_super, paint_impl, displayInfoSingleton, iNSTRUCTIONS, myFontProcessor, anchor, fontHeight)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified GameInfo -- same package or java.lang
+import qualified GameCommandCanvas -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -47,6 +50,8 @@ import qualified UpdateMyFontInterface -- org.allbinary.graphics.font.UpdateMyFo
 import qualified UpdateMyFontProcessor -- org.allbinary.graphics.font.UpdateMyFontProcessor
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified HighScoresCanvasInputProcessor
+
+default (Int, Int64, Double)
 
 -- implements UpdateMyFontInterface
 data HighScoresCanvasLevelChangeInputProcessor = HighScoresCanvasLevelChangeInputProcessor
@@ -71,6 +76,25 @@ instance Eq HighScoresCanvasLevelChangeInputProcessor where
 instance JavaObjectClass HighScoresCanvasLevelChangeInputProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.score.HighScoresCanvasLevelChangeInputProcessor"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HighScoresCanvasInputProcessor.HighScoresCanvasInputProcessor) a => JavaFieldOf.JFieldOf n HighScoresCanvasLevelChangeInputProcessor a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfoSingleton" HighScoresCanvasLevelChangeInputProcessor a where
+    jfieldOf object = object.displayInfoSingleton
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNSTRUCTIONS" HighScoresCanvasLevelChangeInputProcessor a where
+    jfieldOf object = object.iNSTRUCTIONS
+
+instance (a ~ (MyFontProcessor.MyFontProcessor)) => JavaFieldOf.JFieldOf "myFontProcessor" HighScoresCanvasLevelChangeInputProcessor a where
+    jfieldOf object = object.myFontProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" HighScoresCanvasLevelChangeInputProcessor a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "fontHeight" HighScoresCanvasLevelChangeInputProcessor a where
+    jfieldOf object = object.fontHeight
 
 newRecord_ :: IO HighScoresCanvasLevelChangeInputProcessor
 newRecord_ = do
@@ -165,7 +189,7 @@ update_impl this = do
         list <- (HighScoresCanvasInputProcessor.getGameKeyEventList this)
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let anyType = (jindex ((jget (list).objectArray)) (index))
+            anyType <- jpure ((jindex ((jget (list).objectArray)) (index)))
             key <- (GameKeyEventUtil.getKey anyType)
             if (key == Canvas.rIGHT) then do
                 Control.Monad.void (GameInfo.nextGameLevel ((jio (HighScoresCanvas.getGameInfo ((jio (HighScoresCanvasInputProcessor.getHighScoresCanvas this)))))))
@@ -186,7 +210,7 @@ paint_impl :: HighScoresCanvasLevelChangeInputProcessor -> Graphics.Graphics -> 
 paint_impl this graphics = do
         Control.Monad.void (MyFontProcessor.process ((jget (this).myFontProcessor)) graphics)
         width <- (DisplayInfoSingleton.getLastWidth ((jget (this).displayInfoSingleton)))
-        let topScoresWidth = (((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).iNSTRUCTIONS))) `Data.Bits.shiftR` 1))
+        topScoresWidth <- jpure ((((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).iNSTRUCTIONS))) `Data.Bits.shiftR` 1)))
         Control.Monad.void (Graphics.drawString graphics (jget (this).iNSTRUCTIONS) (((width `Data.Bits.shiftR` 1)) - topScoresWidth) ((jget (this).fontHeight) * 2) (jget (this).anchor))
         pure ()
 

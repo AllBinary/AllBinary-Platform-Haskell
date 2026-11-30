@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCopyUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified GameFeatureFactory -- org.allbinary.game.configuration.feature.
 import qualified Anchor -- org.allbinary.graphics.Anchor
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data ImageCopyUtil = ImageCopyUtil
     { header_ :: JavaHeader
@@ -63,6 +67,28 @@ instance Eq ImageCopyUtil where
 instance JavaObjectClass ImageCopyUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageCopyUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageCopyUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ImageCopyUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageCreationUtil.ImageCreationUtil)) => JavaFieldOf.JFieldOf "imageCreationUtil" ImageCopyUtil a where
+    jfieldOf object = object.imageCreationUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" ImageCopyUtil a where
+    jfieldOf object = object.anchor
+
+instance (a ~ (GameFeatureFactory.GameFeatureFactory)) => JavaFieldOf.JFieldOf "gameFeatureFactory" ImageCopyUtil a where
+    jfieldOf object = object.gameFeatureFactory
+
+instance (a ~ (Features.Features)) => JavaFieldOf.JFieldOf "features" ImageCopyUtil a where
+    jfieldOf object = object.features
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_COPY" ImageCopyUtil a where
+    jfieldOf object = object.nO_COPY
 
 instance_ :: ImageCopyUtil
 {-# NOINLINE instance_ #-}
@@ -105,7 +131,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageCopyUtil)
 getInstance = do
-        pure (ImageCopyUtil.instance_)
+        jpure (ImageCopyUtil.instance_)
 
 new_ :: IO ImageCopyUtil
 new_ = do
@@ -166,8 +192,8 @@ createImageScale_impl this originalImage canvasScale resize = do
         when (Prelude.not (jio (Features.isFeature ((jget (this).features)) (jget ((jget (this).gameFeatureFactory)).pOST_IMAGE_LOADING_MODIFICATION)))) $ do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (this).nO_COPY) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) (JavaException "Exception" ""))
             javaReturn (originalImage)
-        newWidth <- newIORef ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getWidth originalImage))) * canvasScale))))
-        newHeight <- newIORef ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getHeight originalImage))) * canvasScale))))
+        newWidth <- newIORef =<< jpure ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getWidth originalImage))) * canvasScale))) :: Int)
+        newHeight <- newIORef =<< jpure ((Prelude.truncate (((Prelude.fromIntegral (jio (Image.getHeight originalImage))) * canvasScale))) :: Int)
         when resize $ do
             when ((jget newWidth) < (jget newHeight)) $ do
                 jset newWidth ((jget newHeight))
@@ -175,8 +201,8 @@ createImageScale_impl this originalImage canvasScale resize = do
                 jset newHeight ((jget newWidth))
         image <- (ImageCreationUtil.createImageWH ((jget (this).imageCreationUtil)) (jget newWidth) (jget newHeight))
         if (jio (Image.isMutable image)) then do
-            let halfWidthDelta = ((((jget newWidth) - (jio (Image.getWidth originalImage)))) `quot` 2)
-            let halfHeightDelta = ((((jget newHeight) - (jio (Image.getHeight originalImage)))) `quot` 2)
+            halfWidthDelta <- jpure (((((jget newWidth) - (jio (Image.getWidth originalImage)))) `quot` 2))
+            halfHeightDelta <- jpure (((((jget newHeight) - (jio (Image.getHeight originalImage)))) `quot` 2))
             graphics <- (Image.getGraphics image)
             Control.Monad.void (Graphics.drawImage graphics originalImage halfWidthDelta halfHeightDelta (jget (this).anchor))
             javaReturn (image)

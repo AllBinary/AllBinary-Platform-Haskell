@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageJ2MEScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified PlayN -- playn.core.PlayN
 import qualified HtmlGraphics -- playn.html.HtmlGraphics
 import qualified HtmlImage -- playn.html.HtmlImage
 
+default (Int, Int64, Double)
+
 data ImageJ2MEScaleUtil = ImageJ2MEScaleUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,10 @@ instance Eq ImageJ2MEScaleUtil where
 instance JavaObjectClass ImageJ2MEScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageJ2MEScaleUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ImageJ2MEScaleUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: ImageJ2MEScaleUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +96,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageJ2MEScaleUtil)
 getInstance = do
-        pure (ImageJ2MEScaleUtil.instance_)
+        jpure (ImageJ2MEScaleUtil.instance_)
 
 new_ :: IO ImageJ2MEScaleUtil
 new_ = do
@@ -112,12 +120,12 @@ scaleArray_super object_ a1 a2 a3 = (scaleArray_impl (javaCast object_ :: ImageJ
 
 scaleArray_impl :: ImageJ2MEScaleUtil -> JavaArray (Image.Image) -> Int -> Int -> IO (JavaArray (Image.Image))
 scaleArray_impl this images width height = do
-        let scaledImages = (jnewArray ((jlength images)) javaNull)
-        index <- newIORef ((jlength images) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        scaledImages <- jpure ((jnewArray ((jlength images)) javaNull))
+        index <- newIORef =<< jpure ((jlength images) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (ImageJ2MEScaleUtil.scale this (jindex images ((jget index))) width height)
             jsetIndex scaledImages ((jget index)) (assignedValue)
-        pure (scaledImages)
+        jpure (scaledImages)
 
 
 -- throws Exception
@@ -129,18 +137,18 @@ scale_super object_ a1 a2 a3 = (scale_impl (javaCast object_ :: ImageJ2MEScaleUt
 
 scale_impl :: ImageJ2MEScaleUtil -> Image.Image -> Int -> Int -> IO (Image.Image)
 scale_impl this image width height = do
-        originalPlayNImage <- newIORef (javaNull)
+        originalPlayNImage <- newIORef =<< jpure (javaNull)
         if (jio (Image.isMutable image)) then do
-            let originalHTMLImage = (javaCast image :: PlaynMutableImage.PlaynMutableImage)
-            jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: CoreImage.CoreImage))
+            originalHTMLImage <- jpure ((javaCast image :: PlaynMutableImage.PlaynMutableImage))
+            jset originalPlayNImage ((javaCast (jio (PlaynMutableImage.getImage originalHTMLImage)) :: CoreImage.CoreImage))
         else do
-            let originalHTMLImage = (javaCast image :: PlaynImmutableImage.PlaynImmutableImage)
+            originalHTMLImage <- jpure ((javaCast image :: PlaynImmutableImage.PlaynImmutableImage))
             jset originalPlayNImage ((javaCast (jio (PlaynImmutableImage.getImage originalHTMLImage)) :: CoreImage.CoreImage))
         scaledImage <- (Image.createImageWH width height)
-        let htmlImage = (javaCast scaledImage :: PlaynMutableImage.PlaynMutableImage)
-        let scaledPlayNImage = (javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: ImageImpl.ImageImpl)
-        canvas <- (HtmlGraphics.get (((javaCast (jio (PlayN.graphics ((jio (PlayN.getInstance))))) :: HtmlGraphics.HtmlGraphics))) (javaCast scaledPlayNImage :: HtmlImage.HtmlImage))
+        htmlImage <- jpure ((javaCast scaledImage :: PlaynMutableImage.PlaynMutableImage))
+        scaledPlayNImage <- jpure ((javaCast (jio (PlaynMutableImage.getImage htmlImage)) :: ImageImpl.ImageImpl))
+        canvas <- (fmap (\value_ -> javaCast value_ :: Canvas.Canvas) (HtmlGraphics.get (((javaCast (jio (PlayN.graphics ((jio (PlayN.getInstance))))) :: HtmlGraphics.HtmlGraphics))) (javaCast scaledPlayNImage :: HtmlImage.HtmlImage)))
         Control.Monad.void (Canvas.drawScale canvas (jget originalPlayNImage) 0 0 (jio (Image.getWidth scaledImage)) (jio (Image.getHeight scaledImage)) 0 0 (jio (Image.getWidth image)) (jio (Image.getHeight image)))
-        pure (scaledImage)
+        jpure (scaledImage)
 
 

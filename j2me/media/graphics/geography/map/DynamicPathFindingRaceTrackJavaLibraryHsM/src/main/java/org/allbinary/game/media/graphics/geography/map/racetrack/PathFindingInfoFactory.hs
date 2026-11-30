@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.media.graphics.geography.map.racetrack
 module PathFindingInfoFactory (module PathFindingInfoFactory, module BasePathFindingInfoFactory) where
 
-import BasePathFindingInfoFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, initMax, initMax_super, initMax_impl, getInstancePathFindingInfo, getInstancePathFindingInfo_super, getInstancePathFindingInfo_impl, init, init_super, init_impl, buildPathFindingNodesForCellPosition, buildPathFindingNodesForCellPosition_super, buildPathFindingNodesForCellPosition_impl, buildPathFindingNodes, buildPathFindingNodes_super, buildPathFindingNodes_impl, instance_, mAX_DIRECTIONS, pathFindingInfo, basicGeographicMapGraph, basicGeographicMapPathFinder, pathFinderGraphVisitorFactoryInterface)
+import BasePathFindingInfoFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, initMax, initMax_super, initMax_impl, getInstancePathFindingInfo, getInstancePathFindingInfo_super, getInstancePathFindingInfo_impl, init, init_super, init_impl, buildPathFindingNodesForCellPosition, buildPathFindingNodesForCellPosition_super, buildPathFindingNodesForCellPosition_impl, buildPathFindingNodes, buildPathFindingNodes_super, buildPathFindingNodes_impl, instance_, mAX_DIRECTIONS, pathFindingInfo, basicGeographicMapGraph, basicGeographicMapPathFinder, pathFinderGraphVisitorFactoryInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SimplePathFinderGraphVisitorFactory -- same package or java.lang
 import qualified GeographicMapCellHistory -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified GeographicPathFinderBase -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified AllBinaryTiledLayer -- org.allbinary.game.layer.AllBinaryTiledLayer
@@ -53,6 +57,8 @@ import qualified PathFinderGraphVisitorFactoryBase -- org.allbinary.media.graphi
 import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo
 import qualified PathFindingNodeCostInfoFactory -- org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactory
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
+
+default (Int, Int64, Double)
 
 data PathFindingInfoFactory = PathFindingInfoFactory
     { header_ :: JavaHeader
@@ -76,6 +82,25 @@ instance Eq PathFindingInfoFactory where
 instance JavaObjectClass PathFindingInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.media.graphics.geography.map.racetrack.PathFindingInfoFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasePathFindingInfoFactory.BasePathFindingInfoFactory) a => JavaFieldOf.JFieldOf n PathFindingInfoFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_DIRECTIONS" PathFindingInfoFactory a where
+    jfieldOf object = object.mAX_DIRECTIONS
+
+instance (a ~ (PathFindingInfo.PathFindingInfo)) => JavaFieldOf.JFieldOf "pathFindingInfo" PathFindingInfoFactory a where
+    jfieldOf object = object.pathFindingInfo
+
+instance (a ~ (BasicGeographicMapGraph.BasicGeographicMapGraph)) => JavaFieldOf.JFieldOf "basicGeographicMapGraph" PathFindingInfoFactory a where
+    jfieldOf object = object.basicGeographicMapGraph
+
+instance (a ~ (BasicGeographicMapPathFinder.BasicGeographicMapPathFinder)) => JavaFieldOf.JFieldOf "basicGeographicMapPathFinder" PathFindingInfoFactory a where
+    jfieldOf object = object.basicGeographicMapPathFinder
+
+instance (a ~ (PathFinderGraphVisitorFactoryBase.PathFinderGraphVisitorFactoryBase)) => JavaFieldOf.JFieldOf "pathFinderGraphVisitorFactoryInterface" PathFindingInfoFactory a where
+    jfieldOf object = object.pathFinderGraphVisitorFactoryInterface
 
 instance_ :: IORef (PathFindingInfoFactory)
 {-# NOINLINE instance_ #-}
@@ -101,16 +126,12 @@ newRecord_ = do
 initFields_ :: PathFindingInfoFactory -> IO ()
 initFields_ this = do
     jset this.mAX_DIRECTIONS (4)
-    jset this.pathFindingInfo (javaNull)
-    jset this.basicGeographicMapGraph (javaNull)
-    jset this.basicGeographicMapPathFinder (javaNull)
-    jset this.pathFinderGraphVisitorFactoryInterface (javaNull)
     pure ()
 
 
 getInstance :: IO (PathFindingInfoFactory)
 getInstance = do
-        pure ((jget PathFindingInfoFactory.instance_))
+        jpure ((jget PathFindingInfoFactory.instance_))
 
 
 initMax :: Int -> IO (())
@@ -155,7 +176,7 @@ getInstancePathFindingInfo_impl this geographicMapInterface mapArray = do
         Control.Monad.void (PathFindingInfoFactory.init this geographicMapInterface pathFindingInfo mapArray)
         Control.Monad.void (BasicGeographicMapPathFinder.init ((jget (this).basicGeographicMapPathFinder)) geographicMapInterface (jget (this).basicGeographicMapGraph) (jio (PathFinderGraphVisitorFactoryBase.getInstance ((jget (this).pathFinderGraphVisitorFactoryInterface)) geographicMapInterface)))
         Control.Monad.void (PathFindingInfo.setPathFinder pathFindingInfo (javaCast (jget (this).basicGeographicMapPathFinder)))
-        pure (pathFindingInfo)
+        jpure (pathFindingInfo)
 
 
 -- throws Exception
@@ -182,17 +203,17 @@ buildPathFindingNodesForCellPosition_super object_ a1 a2 a3 a4 = (buildPathFindi
 buildPathFindingNodesForCellPosition_impl :: PathFindingInfoFactory -> BasicGeographicMap.BasicGeographicMap -> PathFindingInfo.PathFindingInfo -> JavaArray (JavaArray (Int)) -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 buildPathFindingNodesForCellPosition_impl this geographicMapInterface pathFindingInfo mapArray cellPosition = do
         geographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface)
-        let cellTypeId = (jindex ((jindex mapArray ((jio (GeographicMapCellPosition.getRow cellPosition))))) ((jio (GeographicMapCellPosition.getColumn cellPosition))))
-        geographicMapCellType <- (GeographicMapCellTypeFactory.get ((jio (GeographicMapCellTypeFactory.getInstance))) (jio (BasicGeographicMap.getCellTypeFromMapCellTypeInt geographicMapInterface cellTypeId)))
-        let raceTrackGeographicMapCellType = (javaCast geographicMapCellType :: RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType)
+        cellTypeId <- jpure ((jindex ((jindex mapArray ((jio (GeographicMapCellPosition.getRow cellPosition))))) ((jio (GeographicMapCellPosition.getColumn cellPosition)))))
+        geographicMapCellType <- (fmap (\value_ -> javaCast value_ :: GeographicMapCellType.GeographicMapCellType) (GeographicMapCellTypeFactory.get ((jio (GeographicMapCellTypeFactory.getInstance))) (jio (BasicGeographicMap.getCellTypeFromMapCellTypeInt geographicMapInterface cellTypeId))))
+        raceTrackGeographicMapCellType <- jpure ((javaCast geographicMapCellType :: RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType))
         allBinaryTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
         pathFindingNodeCostInfoFactoryInterface <- (PathFindingInfo.getPathFindingNodeCostInfoFactoryInterface pathFindingInfo)
         basicGeographicMapUtil <- (BasicGeographicMapUtil.getInstance)
-        row <- newIORef (0 :: Int)
-        column <- newIORef (0 :: Int)
-        goingToGeographicMapCellPosition <- newIORef (javaNull)
-        costFromStart <- newIORef (0 :: Int)
-        costToEnd <- newIORef (0 :: Int)
+        row <- newIORef =<< jpure (0 :: Int)
+        column <- newIORef =<< jpure (0 :: Int)
+        goingToGeographicMapCellPosition <- newIORef =<< jpure (javaNull)
+        costFromStart <- newIORef =<< jpure (0 :: Int)
+        costToEnd <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (jget (this).mAX_DIRECTIONS) - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (BasicGeographicMapUtil.getBorderingRow basicGeographicMapUtil index cellPosition)
             jset row (assignedValue)
@@ -204,7 +225,7 @@ buildPathFindingNodesForCellPosition_impl this geographicMapInterface pathFindin
                 assignedValue <- (RaceTrackGeographicMapCellType.getTravelCost raceTrackGeographicMapCellType)
                 jset costFromStart (assignedValue)
                 jset costToEnd ((jget costFromStart))
-                Control.Monad.void (PathFindingNodeCostInfoFactoryBase.create pathFindingNodeCostInfoFactoryInterface geographicMapInterface (jget goingToGeographicMapCellPosition) cellPosition (jget costFromStart) (jget costToEnd))
+                Control.Monad.void (PathFindingNodeCostInfoFactoryBase.create pathFindingNodeCostInfoFactoryInterface geographicMapInterface (jget goingToGeographicMapCellPosition) cellPosition (Prelude.fromIntegral (jget costFromStart)) (Prelude.fromIntegral (jget costToEnd)))
         pure ()
 
 

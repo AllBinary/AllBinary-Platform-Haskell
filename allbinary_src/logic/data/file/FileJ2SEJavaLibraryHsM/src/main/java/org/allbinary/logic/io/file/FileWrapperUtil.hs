@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileWrapperUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Any -- same package or java.lang
 import qualified File -- java.io.File
 import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 
+default (Int, Int64, Double)
+
 data FileWrapperUtil = FileWrapperUtil
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq FileWrapperUtil where
 instance JavaObjectClass FileWrapperUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FileWrapperUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,23 +88,25 @@ init_ this = do
 
 wrapFiles :: JavaArray (Any.Any) -> IO (JavaArray (AbFile.AbFile))
 wrapFiles files = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putSE "Exception Wrapping Files" "FileWrapperUtil" "wrapFiles" e)
-            pure ((jnewArray (0) javaNull))
+            javaReturn ((jnewArray (0) javaNull :: JavaArray (AbFile.AbFile)))
             ) $ do
-            let abFileArray = (jnewArray ((jlength files)) javaNull)
+            abFileArray <- jpure ((jnewArray ((jlength files)) javaNull))
             forM_ [((jlength files) - 1), ((jlength files) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
                 assignedValue <- (AbFile.new_1 (javaCast (jindex files (index)) :: File.File))
                 jsetIndex abFileArray (index) (assignedValue)
-            pure (abFileArray)
+            javaReturn (abFileArray)
 
 
 wrapFile :: File.File -> IO (AbFile.AbFile)
 wrapFile file = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putSE "Exception Wrapping File" "FileWrapperUtil" "wrapFile" e)
-            pure (AbFile.nULL_FILE)
+            javaReturn (AbFile.nULL_FILE)
             ) $ do
-            (AbFile.new_1 file)
+            javaReturn =<< (AbFile.new_1 file)
 
 

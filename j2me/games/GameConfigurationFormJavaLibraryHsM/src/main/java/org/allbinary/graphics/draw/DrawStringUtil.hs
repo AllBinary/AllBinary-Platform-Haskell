@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DrawStringUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified PreLogUtil -- org.allbinary.logic.communication.log.PreLogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 
+default (Int, Int64, Double)
+
 data DrawStringUtil = DrawStringUtil
     { header_ :: JavaHeader
     , eMPTY_STRING :: IORef (String)
@@ -60,6 +64,13 @@ instance Eq DrawStringUtil where
 instance JavaObjectClass DrawStringUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.draw.DrawStringUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eMPTY_STRING" DrawStringUtil a where
+    jfieldOf object = object.eMPTY_STRING
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" DrawStringUtil a where
+    jfieldOf object = object.anchor
 
 instance_ :: DrawStringUtil
 {-# NOINLINE instance_ #-}
@@ -101,7 +112,7 @@ init_ this = do
 
 getInstance :: IO (DrawStringUtil)
 getInstance = do
-        pure (DrawStringUtil.instance_)
+        jpure (DrawStringUtil.instance_)
 
 
 drawCenterString :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> String -> Int -> Int -> Int -> Int -> IO (())
@@ -112,8 +123,8 @@ drawCenterString_super object_ a1 a2 a3 a4 a5 a6 = (drawCenterString_impl (javaC
 
 drawCenterString_impl :: DrawStringUtil -> Graphics.Graphics -> String -> Int -> Int -> Int -> Int -> IO (())
 drawCenterString_impl this graphics string offset length x y = do
-        let width = (((jio (Font.substringWidth ((jio (Graphics.getFont graphics))) string offset length)) `Data.Bits.shiftR` 1))
-        handle (\(e :: JavaException) -> do
+        width <- jpure ((((jio (Font.substringWidth ((jio (Graphics.getFont graphics))) string offset length)) `Data.Bits.shiftR` 1)))
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Exception: stringLength: "))) (Prelude.length string)))) " offset: "))) offset))) " currentLength: "))) length))))) this "drawCenterString")
             ) $ do
             Control.Monad.void (Graphics.drawSubstring graphics string offset length (x - width) y (jget (this).anchor))
@@ -128,23 +139,23 @@ drawCenterStrings_super object_ a1 a2 a3 a4 a5 a6 = (drawCenterStrings_impl (jav
 
 drawCenterStrings_impl :: DrawStringUtil -> Graphics.Graphics -> JavaArray (String) -> Int -> Int -> Int -> Int -> IO (())
 drawCenterStrings_impl this graphics stringArray maxWidth charHeight x y = do
-        extraLines <- newIORef (0 :: Int)
+        extraLines <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. (jlength stringArray) - 1] $ \index -> javaIteration (pure ()) $ do
-            let string = (jindex stringArray (index))
+            string <- jpure ((jindex stringArray (index)))
             when (string /= (jget (this).eMPTY_STRING)) $ do
                 width <- (Font.stringWidth ((jio (Graphics.getFont graphics))) string)
-                minTotalLines <- newIORef (1 :: Int)
+                minTotalLines <- newIORef =<< jpure (1 :: Int)
                 when (width > maxWidth) $ do
                     jset minTotalLines ((((width `quot` maxWidth)) + 1))
-                let linePortion = ((Prelude.length string) `quot` (jget minTotalLines))
-                offset <- newIORef (0 :: Int)
-                currentLength <- newIORef (linePortion :: Int)
-                let size = (Prelude.length string)
-                fix $ \loop -> when ((jget offset) < size) $ javaIteration (loop) $ do
+                linePortion <- jpure (((Prelude.length string) `quot` (jget minTotalLines)))
+                offset <- newIORef =<< jpure (0 :: Int)
+                currentLength <- newIORef =<< jpure (linePortion :: Int)
+                size <- jpure ((Prelude.length string))
+                fix $ \loop -> pure () >>= \() -> when ((jget offset) < size) $ javaIteration (loop) $ do
                     when (((jget offset) + (jget currentLength)) > size) $ do
                         jset currentLength ((size - (jget offset)))
                     when (((jget offset) + (jget currentLength)) /= size) $ do
-                        fix $ \loop -> when (((jget currentLength) > 0) && (((jindex stringArray (index)) Prelude.!! ((jget offset) + (jget currentLength))) /= ' ')) $ javaIteration (loop) $ do
+                        fix $ \loop -> pure () >>= \() -> when (((jget currentLength) > 0) && (((jindex stringArray (index)) Prelude.!! ((jget offset) + (jget currentLength))) /= ' ')) $ javaIteration (loop) $ do
                             jset currentLength ((jget currentLength) - 1)
                         when ((jget currentLength) <= 4) $ do
                             jset currentLength (linePortion)

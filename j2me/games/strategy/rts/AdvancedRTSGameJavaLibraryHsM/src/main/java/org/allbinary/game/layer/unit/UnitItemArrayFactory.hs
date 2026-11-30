@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module UnitItemArrayFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,8 @@ import qualified ItemArraySingletonFactoryInterface -- org.allbinary.graphics.fo
 import qualified ImageCache -- org.allbinary.image.ImageCache
 import qualified LayerInterfaceFactoryInterface -- org.allbinary.layer.LayerInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements ItemArraySingletonFactoryInterface
 data UnitItemArrayFactory = UnitItemArrayFactory
     { header_ :: JavaHeader
@@ -69,6 +73,16 @@ instance Eq UnitItemArrayFactory where
 instance JavaObjectClass UnitItemArrayFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.unit.UnitItemArrayFactory"
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" UnitItemArrayFactory a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" UnitItemArrayFactory a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (JavaArray (BasicGameResources.BasicGameResources))) => JavaFieldOf.JFieldOf "resources" UnitItemArrayFactory a where
+    jfieldOf object = object.resources
 
 iTEMS :: JavaArray (ABCustomItem.ABCustomItem)
 iTEMS = (jget ((jio (CustomItemUtil.getInstance))).cUSTOM_ITEM_ARRAY)
@@ -99,7 +113,6 @@ initFields_ :: UnitItemArrayFactory -> IO ()
 initFields_ this = do
     jset this.commonSeps =<< (CommonSeps.getInstance)
     jset this.basicColor ((jget ((jio (BasicColorFactory.getInstance))).wHITE))
-    jset this.resources (javaNull)
     pure ()
 
 new_1 :: JavaArray (BasicGameResources.BasicGameResources) -> IO UnitItemArrayFactory
@@ -124,8 +137,8 @@ createFlagItem_super object_ a1 a2 = (createFlagItem_impl (javaCast object_ :: U
 
 createFlagItem_impl :: UnitItemArrayFactory -> FlagGameResources.FlagGameResources -> LayerInterfaceFactoryInterface.LayerInterfaceFactoryInterface -> IO (ABCustomItem.ABCustomItem)
 createFlagItem_impl this flagResources layerInterfaceFactoryInterface = do
-        name <- newIORef ((jget (flagResources).nAME))
-        let index = (jstringIndexOf (jget name) (jget ((jget (this).commonSeps)).sPACE) 0)
+        name <- newIORef =<< jpure ((jget (flagResources).nAME))
+        index <- jpure ((jstringIndexOf (jget name) (jget ((jget (this).commonSeps)).sPACE) 0))
         when (index >= 0) $ do
             jset name ((Prelude.drop index (jget name)))
         (UnitItemArrayFactory.createNamedFlagItem this flagResources (jget name) layerInterfaceFactoryInterface)
@@ -143,7 +156,7 @@ createNamedFlagItem_impl this flagResources name layerInterfaceFactoryInterface 
         iMAGE_CACHE <- (GameFeatureImageCacheFactory.getInstance)
         image <- (ImageCache.getWithKey iMAGE_CACHE (jget (flagResources).rESOURCE_ICON))
         item <- (fmap (\value_ -> javaCast value_ :: ABCustomItem.ABCustomItem) (LayerInterfaceFactoryImageItem.new_7 name image (LcduiImageItem.lAYOUT_DEFAULT) (jget (flagResources).nAME) (jget (this).basicColor) (jarrayFromList [(javaCast (jio (RTSLayerTextAnimation.new_2 (jget ((jio (RTSGameStrings.getInstance))).dRAGGABLE) image)) :: Animation.Animation)]) layerInterfaceFactoryInterface))
-        pure (item)
+        jpure (item)
 
 
 -- throws Exception
@@ -155,7 +168,7 @@ getItems_super object_ = (getItems_impl (javaCast object_ :: UnitItemArrayFactor
 
 getItems_impl :: UnitItemArrayFactory -> IO (JavaArray (ABCustomItem.ABCustomItem))
 getItems_impl this = do
-        pure (UnitItemArrayFactory.iTEMS)
+        jpure (UnitItemArrayFactory.iTEMS)
 
 
 getResources :: (JavaObjectClass this_) => this_ -> IO (JavaArray (BasicGameResources.BasicGameResources))
@@ -166,7 +179,7 @@ getResources_super object_ = (getResources_impl (javaCast object_ :: UnitItemArr
 
 getResources_impl :: UnitItemArrayFactory -> IO (JavaArray (BasicGameResources.BasicGameResources))
 getResources_impl this = do
-        pure ((jget (this).resources))
+        jpure ((jget (this).resources))
 
 
 indexOf :: (JavaObjectClass this_) => this_ -> BasicGameResources.BasicGameResources -> IO (Int)
@@ -180,7 +193,7 @@ indexOf_impl this basicGameResources = do
     javaCatchReturn $ do
         forM_ [((jlength (jget (this).resources)) - 1), ((jlength (jget (this).resources)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).resources)) (index)) == basicGameResources) $ do
-                javaReturn (index)
-        pure ((Prelude.negate 1))
+                javaReturn (index :: Int)
+        jpure ((Prelude.negate 1))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map
 module GeographicMapCellHistoryProgress (module GeographicMapCellHistoryProgress, module GeographicMapCellHistoryProgressBase) where
 
-import GeographicMapCellHistoryProgressBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, isAnyProgress, isAnyProgress_super, isAnyProgress_impl, totalVisitedArray, geographicMapCellHistoryArray)
+import GeographicMapCellHistoryProgressBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, isAnyProgress, isAnyProgress_super, isAnyProgress_impl, totalVisitedArray, geographicMapCellHistoryArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified GHC.Float
 import qualified GeographicMapCellHistory -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified GeographicMapCellHistoryProgressBase
+
+default (Int, Int64, Double)
 
 data GeographicMapCellHistoryProgress = GeographicMapCellHistoryProgress
     { header_ :: JavaHeader
@@ -55,6 +59,16 @@ instance Eq GeographicMapCellHistoryProgress where
 instance JavaObjectClass GeographicMapCellHistoryProgress where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.GeographicMapCellHistoryProgress"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellHistoryProgressBase.GeographicMapCellHistoryProgressBase) a => JavaFieldOf.JFieldOf n GeographicMapCellHistoryProgress a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "totalVisitedArray" GeographicMapCellHistoryProgress a where
+    jfieldOf object = object.totalVisitedArray
+
+instance (a ~ (JavaArray (GeographicMapCellHistory.GeographicMapCellHistory))) => JavaFieldOf.JFieldOf "geographicMapCellHistoryArray" GeographicMapCellHistoryProgress a where
+    jfieldOf object = object.geographicMapCellHistoryArray
 
 newRecord_ :: IO GeographicMapCellHistoryProgress
 newRecord_ = do
@@ -97,7 +111,7 @@ init_super object_ = (init_impl (javaCast object_ :: GeographicMapCellHistoryPro
 
 init_impl :: GeographicMapCellHistoryProgress -> IO (())
 init_impl this = do
-        jset (this).totalVisitedArray ((jnewArray ((jlength (jget (this).geographicMapCellHistoryArray))) 0))
+        jset (this).totalVisitedArray ((jnewArray ((jlength (jget (this).geographicMapCellHistoryArray))) 0 :: JavaArray (Int)))
         pure ()
 
 
@@ -109,10 +123,10 @@ isAnyProgress_super object_ = (isAnyProgress_impl (javaCast object_ :: Geographi
 
 isAnyProgress_impl :: GeographicMapCellHistoryProgress -> IO (Bool)
 isAnyProgress_impl this = do
-        isProgressing <- newIORef (False :: Bool)
-        let size = (jlength (jget (this).geographicMapCellHistoryArray))
-        currentTotalVisited <- newIORef (0 :: Int)
-        totalVisited <- newIORef (0 :: Int)
+        isProgressing <- newIORef =<< jpure (False :: Bool)
+        size <- jpure ((jlength (jget (this).geographicMapCellHistoryArray)))
+        currentTotalVisited <- newIORef =<< jpure (0 :: Int)
+        totalVisited <- newIORef =<< jpure (0 :: Int)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (GeographicMapCellHistory.getTotalVisited ((jindex ((jget (this).geographicMapCellHistoryArray)) (index))))
             jset totalVisited (assignedValue)
@@ -120,6 +134,6 @@ isAnyProgress_impl this = do
             when ((jget currentTotalVisited) < (jget totalVisited)) $ do
                 jset isProgressing (True)
                 jsetIndex ((jget (this).totalVisitedArray)) (index) ((jget totalVisited))
-        pure ((jget isProgressing))
+        jpure ((jget isProgressing))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory (module TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory, module BaseResourceAnimationInterfaceFactoryInterfaceFactory) where
 
-import BaseResourceAnimationInterfaceFactoryInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createFactory, createFactory_super, createFactory_impl, init, init_super, init_impl, initImageCache, initImageCache_super, initImageCache_impl, isLoadingLevel, isLoadingLevel_super, isLoadingLevel_impl, isFeature, isFeature_super, isFeature_impl)
+import BaseResourceAnimationInterfaceFactoryInterfaceFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createFactory, createFactory_super, createFactory_impl, init, init_super, init_impl, initImageCache, initImageCache_super, initImageCache_impl, isLoadingLevel, isLoadingLevel_super, isLoadingLevel_impl, isFeature, isFeature_super, isFeature_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -61,6 +63,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified OperatingSystemFactory -- org.allbinary.logic.system.os.OperatingSystemFactory
 import qualified ImageCompleteUtil -- org.allbinary.media.image.ImageCompleteUtil
 
+default (Int, Int64, Double)
+
 data TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory
     { header_ :: JavaHeader
     , base :: BaseResourceAnimationInterfaceFactoryInterfaceFactory.BaseResourceAnimationInterfaceFactoryInterfaceFactory
@@ -78,6 +82,10 @@ instance Eq TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory where
 instance JavaObjectClass TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseResourceAnimationInterfaceFactoryInterfaceFactory.BaseResourceAnimationInterfaceFactoryInterfaceFactory) a => JavaFieldOf.JFieldOf n TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory
 newRecord_ = do
@@ -139,9 +147,9 @@ initImageCache_impl this imageCache level = do
     javaCatchReturn $ do
         when (jio (BaseResourceAnimationInterfaceFactoryInterfaceFactory.isInitialized this)) $ do
             javaReturn (())
-        let portion = 140
+        portion <- jpure (140)
         loadingString <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (BaseResourceAnimationInterfaceFactoryInterfaceFactory.toString this))))) " Loading: "))))
-        index <- newIORef (0 :: Int)
+        index <- newIORef =<< jpure (0 :: Int)
         progressCanvas <- (ProgressCanvasFactory.getInstance)
         Control.Monad.void (ProgressCanvas.addPortion progressCanvas portion loadingString (jpostIncrement index (+ 1)))
         touchButtonBlankResource <- (TouchButtonBlankResource.getInstance)
@@ -222,7 +230,7 @@ isLoadingLevel_impl this level = do
     javaCatchReturn $ do
         resourceLoadingLevelFactory <- (ResourceLoadingLevelFactory.getInstance)
         if (level == (jio (ResourceLoadingLevel.getLevel ((jget (resourceLoadingLevelFactory).lOAD_TOUCH))))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             javaReturn =<< (BaseResourceAnimationInterfaceFactoryInterfaceFactory.isLoadingLevel_super this.base level)
 
@@ -237,8 +245,8 @@ isFeature_impl :: TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory -
 isFeature_impl this = do
     javaCatchReturn $ do
         if (Prelude.not (jio (Features.isDefault ((jio (Features.getInstance))) (javaCast (jget ((jio (OpenGLFeatureFactory.getInstance))).oPENGL))))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 

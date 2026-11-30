@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementCampaign where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AdvertisementsInterface -- org.allbinary.business.advertisement
 import qualified AdvertisementSearchInterface -- org.allbinary.business.advertisement.search.AdvertisementSearchInterface
 import qualified AdvertisementCampaignInterface
 
+default (Int, Int64, Double)
+
 -- implements AdvertisementCampaignInterface
 data AdvertisementCampaign = AdvertisementCampaign
     { header_ :: JavaHeader
@@ -57,6 +61,10 @@ instance Eq AdvertisementCampaign where
 instance JavaObjectClass AdvertisementCampaign where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.campaign.AdvertisementCampaign"
+
+instance (a ~ (HashMap.HashMap)) => JavaFieldOf.JFieldOf "hashMap" AdvertisementCampaign a where
+    jfieldOf object = object.hashMap
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -80,7 +88,6 @@ newRecord_ = do
 
 initFields_ :: AdvertisementCampaign -> IO ()
 initFields_ this = do
-    jset this.hashMap (javaNull)
     pure ()
 
 new_1 :: HashMap.HashMap -> IO AdvertisementCampaign
@@ -104,7 +111,7 @@ getComponent_super object_ = (getComponent_impl (javaCast object_ :: Advertiseme
 
 getComponent_impl :: AdvertisementCampaign -> IO (Any.Any)
 getComponent_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -115,7 +122,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: AdvertisementCampaign
 
 getName_impl :: AdvertisementCampaign -> IO (String)
 getName_impl this = do
-        pure ((javaCast (jio (HashMap.get ((jget (this).hashMap)) (jget ((jio (AdvertisementCampaignData.getInstance))).nAME))) :: String))
+        jpure ((javaCast (jio (HashMap.get ((jget (this).hashMap)) (jget ((jio (AdvertisementCampaignData.getInstance))).nAME))) :: String))
 
 
 setComponentName :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -150,6 +157,6 @@ search_super object_ a1 = (search_impl (javaCast object_ :: AdvertisementCampaig
 
 search_impl :: AdvertisementCampaign -> AdvertisementSearchInterface.AdvertisementSearchInterface -> IO (AdvertisementsInterface.AdvertisementsInterface)
 search_impl this advertisementSearchInterface = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullInputMappingEventListener where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified InputMappingEvent -- same package or java.lang
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified InputMappingEventListenerInterface
 
+default (Int, Int64, Double)
+
 -- implements InputMappingEventListenerInterface
 data NullInputMappingEventListener = NullInputMappingEventListener
     { header_ :: JavaHeader
@@ -52,6 +56,7 @@ instance Eq NullInputMappingEventListener where
 instance JavaObjectClass NullInputMappingEventListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.mapping.event.NullInputMappingEventListener"
 
 nULL_INPUT_MAPPING_EVENT_LISTENER :: NullInputMappingEventListener
 {-# NOINLINE nULL_INPUT_MAPPING_EVENT_LISTENER #-}

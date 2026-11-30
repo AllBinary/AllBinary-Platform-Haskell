@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.compound
 module CompoundIndexedAnimation (module CompoundIndexedAnimation, module IndexedAnimation) where
 
-import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, getCurrentAnimation, getCurrentAnimation_super, getCurrentAnimation_impl, nextAnimation, nextAnimation_super, nextAnimation_impl, previousAnimation, previousAnimation_super, previousAnimation_impl, setAnimation, setAnimation_super, setAnimation_impl, getAnimationInterfaceArray, getAnimationInterfaceArray_super, getAnimationInterfaceArray_impl, setAnimationInterfaceArray, setAnimationInterfaceArray_super, setAnimationInterfaceArray_impl, set, set_super, set_impl, circularIndexUtil, animationInterfaceArray)
+import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, previousFrame, previousFrame_super, previousFrame_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, paintThreedXYZ, paintThreedXYZ_super, paintThreedXYZ_impl, getCurrentAnimation, getCurrentAnimation_super, getCurrentAnimation_impl, nextAnimation, nextAnimation_super, nextAnimation_impl, previousAnimation, previousAnimation_super, previousAnimation_impl, setAnimation, setAnimation_super, setAnimation_impl, getAnimationInterfaceArray, getAnimationInterfaceArray_super, getAnimationInterfaceArray_impl, setAnimationInterfaceArray, setAnimationInterfaceArray_super, setAnimationInterfaceArray_impl, set, set_super, set_impl, circularIndexUtil, animationInterfaceArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
 import qualified CompoundAnimationInterface
 
+default (Int, Int64, Double)
+
 -- implements CompoundAnimationInterface
 data CompoundIndexedAnimation = CompoundIndexedAnimation
     { header_ :: JavaHeader
@@ -61,6 +65,16 @@ instance Eq CompoundIndexedAnimation where
 instance JavaObjectClass CompoundIndexedAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.compound.CompoundIndexedAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (IndexedAnimation.IndexedAnimation) a => JavaFieldOf.JFieldOf n CompoundIndexedAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" CompoundIndexedAnimation a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (JavaArray (Animation.Animation))) => JavaFieldOf.JFieldOf "animationInterfaceArray" CompoundIndexedAnimation a where
+    jfieldOf object = object.animationInterfaceArray
 
 newRecord_ :: IO CompoundIndexedAnimation
 newRecord_ = do
@@ -91,8 +105,6 @@ newRecord_ = do
 
 initFields_ :: CompoundIndexedAnimation -> IO ()
 initFields_ this = do
-    jset this.circularIndexUtil (javaNull)
-    jset this.animationInterfaceArray (javaNull)
     pure ()
 
 new_2 :: JavaArray (Animation.Animation) -> AnimationBehavior.AnimationBehavior -> IO CompoundIndexedAnimation
@@ -120,7 +132,7 @@ setFrame_super object_ a1 = (setFrame_impl (javaCast object_ :: CompoundIndexedA
 
 setFrame_impl :: CompoundIndexedAnimation -> Int -> IO (())
 setFrame_impl this index = do
-        let indexedAnimation = (javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation)
+        indexedAnimation <- jpure ((javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation))
         Control.Monad.void (IndexedAnimation.setFrame indexedAnimation index)
         pure ()
 
@@ -133,7 +145,7 @@ getFrame_super object_ = (getFrame_impl (javaCast object_ :: CompoundIndexedAnim
 
 getFrame_impl :: CompoundIndexedAnimation -> IO (Int)
 getFrame_impl this = do
-        let indexedAnimation = (javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation)
+        indexedAnimation <- jpure ((javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation))
         (IndexedAnimation.getFrame indexedAnimation)
 
 
@@ -145,7 +157,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: CompoundIndexedAnimat
 
 getSize_impl :: CompoundIndexedAnimation -> IO (Int)
 getSize_impl this = do
-        let indexedAnimation = (javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation)
+        indexedAnimation <- jpure ((javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation))
         (IndexedAnimation.getSize indexedAnimation)
 
 
@@ -157,7 +169,7 @@ previousFrame_super object_ = (previousFrame_impl (javaCast object_ :: CompoundI
 
 previousFrame_impl :: CompoundIndexedAnimation -> IO (())
 previousFrame_impl this = do
-        let indexedAnimation = (javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation)
+        indexedAnimation <- jpure ((javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation))
         Control.Monad.void (IndexedAnimation.previousFrame indexedAnimation)
         pure ()
 
@@ -229,7 +241,7 @@ getCurrentAnimation_super object_ = (getCurrentAnimation_impl (javaCast object_ 
 
 getCurrentAnimation_impl :: CompoundIndexedAnimation -> IO (IndexedAnimation.IndexedAnimation)
 getCurrentAnimation_impl this = do
-        pure ((javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation))
+        jpure ((javaCast (jindex ((jget (this).animationInterfaceArray)) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))) :: IndexedAnimation.IndexedAnimation))
 
 
 nextAnimation :: (JavaObjectClass this_) => this_ -> IO (())
@@ -282,7 +294,7 @@ getAnimationInterfaceArray_super object_ = (getAnimationInterfaceArray_impl (jav
 
 getAnimationInterfaceArray_impl :: CompoundIndexedAnimation -> IO (JavaArray (Animation.Animation))
 getAnimationInterfaceArray_impl this = do
-        pure ((jget (this).animationInterfaceArray))
+        jpure ((jget (this).animationInterfaceArray))
 
 
 setAnimationInterfaceArray :: (JavaObjectClass this_) => this_ -> JavaArray (Animation.Animation) -> IO (())
@@ -306,8 +318,8 @@ set_super object_ a1 = (set_impl (javaCast object_ :: CompoundIndexedAnimation))
 
 set_impl :: CompoundIndexedAnimation -> GL.GL -> IO (())
 set_impl this gl = do
-        index <- newIORef ((jlength (jget (this).animationInterfaceArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget (this).animationInterfaceArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (Animation.set ((jindex ((jget (this).animationInterfaceArray)) ((jget index)))) gl)
         pure ()
 

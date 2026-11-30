@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TitleView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TitleData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DomData -- org.allbinary.data.tree.dom.DomData
 import qualified DomNodeHelper -- org.allbinary.data.tree.dom.DomNodeHelper
@@ -44,6 +47,10 @@ import qualified StringValidationUtil -- org.allbinary.logic.string.StringValida
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data TitleView = TitleView
@@ -65,6 +72,16 @@ instance Eq TitleView where
 instance JavaObjectClass TitleView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TitleView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TitleView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "title" TitleView a where
+    jfieldOf object = object.title
 
 nAME :: String
 nAME = "None"
@@ -94,7 +111,6 @@ initFields_ :: TitleView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.title (javaNull)
     pure ()
 
 new_ :: IO TitleView
@@ -134,11 +150,11 @@ init_1_overload1 this node = do
         initFields_ this
         titleTextNode <- (DomSearchHelper.getNode (jget ((jio (TitleData.getInstance))).tEXT) (jio (Node.getChildNodes node)))
         valueNode <- (DomSearchHelper.getNode (DomData.vALUE) (jio (Node.getChildNodes titleTextNode)))
-        assignedValue <- (DomNodeHelper.getTextNodeValue valueNode)
+        assignedValue <- (DomNodeHelper.getTextNodeValue_j1 valueNode)
         jset (this).title (assignedValue)
         when (jio (StringValidationUtil.isEmpty ((jio (StringValidationUtil.getInstance))) (jget (this).title))) $ do
             jset (this).title (TitleView.nAME)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Title: " ++ (jio (TitleView.getTitle this))) this "Consructor()")
         pure ()
 
@@ -151,7 +167,7 @@ new_1_overload2 hashMap = do
 init_1_overload2 :: TitleView -> HashMap.HashMap -> IO ()
 init_1_overload2 this hashMap = do
         initFields_ this
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("HashMap: " ++ (jio (HashMap.toString hashMap))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         Control.Monad.void (TitleView.getFormData this hashMap)
         pure ()
@@ -165,7 +181,7 @@ getTitle_super object_ = (getTitle_impl (javaCast object_ :: TitleView))
 
 getTitle_impl :: TitleView -> IO (String)
 getTitle_impl this = do
-        pure ((jget (this).title))
+        jpure ((jget (this).title))
 
 
 getFormData :: (JavaObjectClass this_) => this_ -> HashMap.HashMap -> IO (())
@@ -192,7 +208,7 @@ toHashMap_impl :: TitleView -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (TitleData.getInstance))).tEXT) (jio (TitleView.getTitle this)))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -205,8 +221,8 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: TitleView)) a1
 toXmlNode_impl :: TitleView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         hashMap <- (TitleView.toHashMap this)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("TitleView HashMap: " ++ (jio (HashMap.toString hashMap))) this "toXmlNode()")
-        (ModDomHelper.createNameValueNodes_3 document (jget ((jio (TitleData.getInstance))).nAME) hashMap)
+        (ModDomHelper.createNameValueNodes_j3 document (jget ((jio (TitleData.getInstance))).nAME) hashMap)
 
 

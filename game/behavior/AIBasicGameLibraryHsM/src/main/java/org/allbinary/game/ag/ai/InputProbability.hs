@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputProbability where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data InputProbability = InputProbability
     { header_ :: JavaHeader
@@ -57,6 +61,19 @@ instance Eq InputProbability where
 instance JavaObjectClass InputProbability where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.InputProbability"
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "likelyhoodIntegerArray" InputProbability a where
+    jfieldOf object = object.likelyhoodIntegerArray
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "repeatLikelyhoodIntegerArray" InputProbability a where
+    jfieldOf object = object.repeatLikelyhoodIntegerArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "max" InputProbability a where
+    jfieldOf object = object.max
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" InputProbability a where
+    jfieldOf object = object.timeDelayHelper
 
 {-# NOINLINE iNPUT_PROBABILITY #-}
 iNPUT_PROBABILITY = unsafePerformIO ((SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 0) >>= newIORef)
@@ -85,10 +102,6 @@ newRecord_ = do
 
 initFields_ :: InputProbability -> IO ()
 initFields_ this = do
-    jset this.likelyhoodIntegerArray (javaNull)
-    jset this.repeatLikelyhoodIntegerArray (javaNull)
-    jset this.max (0)
-    jset this.timeDelayHelper (javaNull)
     pure ()
 
 new_4 :: JavaArray (JavaArray (Int)) -> JavaArray (Int) -> Int -> TimeDelayHelper.TimeDelayHelper -> IO InputProbability
@@ -115,7 +128,7 @@ getLikelyhoodIntegerArray_super object_ = (getLikelyhoodIntegerArray_impl (javaC
 
 getLikelyhoodIntegerArray_impl :: InputProbability -> IO (JavaArray (JavaArray (Int)))
 getLikelyhoodIntegerArray_impl this = do
-        pure ((jget (this).likelyhoodIntegerArray))
+        jpure ((jget (this).likelyhoodIntegerArray))
 
 
 getRepeatLikelyhoodIntegerArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Int))
@@ -126,7 +139,7 @@ getRepeatLikelyhoodIntegerArray_super object_ = (getRepeatLikelyhoodIntegerArray
 
 getRepeatLikelyhoodIntegerArray_impl :: InputProbability -> IO (JavaArray (Int))
 getRepeatLikelyhoodIntegerArray_impl this = do
-        pure ((jget (this).repeatLikelyhoodIntegerArray))
+        jpure ((jget (this).repeatLikelyhoodIntegerArray))
 
 
 getMax :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -137,7 +150,7 @@ getMax_super object_ = (getMax_impl (javaCast object_ :: InputProbability))
 
 getMax_impl :: InputProbability -> IO (Int)
 getMax_impl this = do
-        pure ((jget (this).max))
+        jpure ((jget (this).max))
 
 
 getTimeDelayHelper :: (JavaObjectClass this_) => this_ -> IO (TimeDelayHelper.TimeDelayHelper)
@@ -148,7 +161,7 @@ getTimeDelayHelper_super object_ = (getTimeDelayHelper_impl (javaCast object_ ::
 
 getTimeDelayHelper_impl :: InputProbability -> IO (TimeDelayHelper.TimeDelayHelper)
 getTimeDelayHelper_impl this = do
-        pure ((jget (this).timeDelayHelper))
+        jpure ((jget (this).timeDelayHelper))
 
 
 toHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -161,6 +174,6 @@ toHashtable_impl :: InputProbability -> IO (ABHashtable.ABHashtable)
 toHashtable_impl this = do
         hashtable <- (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
         Control.Monad.void (ABHashtable.put hashtable (jget InputProbability.iNPUT_PROBABILITY) this)
-        pure (hashtable)
+        jpure (hashtable)
 
 

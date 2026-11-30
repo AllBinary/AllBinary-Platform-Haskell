@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AcceptableResponseUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified TsUtil -- org.allbinary.TsUtil
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 
+default (Int, Int64, Double)
+
 data AcceptableResponseUtil = AcceptableResponseUtil
     { header_ :: JavaHeader
     , candidateVector :: IORef (BasicArrayList.BasicArrayList)
@@ -55,6 +59,13 @@ instance Eq AcceptableResponseUtil where
 instance JavaObjectClass AcceptableResponseUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.AcceptableResponseUtil"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "candidateVector" AcceptableResponseUtil a where
+    jfieldOf object = object.candidateVector
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "tagNameVector" AcceptableResponseUtil a where
+    jfieldOf object = object.tagNameVector
 
 instance_ :: AcceptableResponseUtil
 {-# NOINLINE instance_ #-}
@@ -97,7 +108,7 @@ init_ this = do
 
 getInstance :: IO (AcceptableResponseUtil)
 getInstance = do
-        pure (AcceptableResponseUtil.instance_)
+        jpure (AcceptableResponseUtil.instance_)
 
 
 -- Java static initializer: call this before the class is used
@@ -115,7 +126,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: AcceptableResponseUtil)) a
 
 get_impl :: AcceptableResponseUtil -> Int -> IO (String)
 get_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).candidateVector)) index)) :: String))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).candidateVector)) index)) :: String))
 
 
 getTagName :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -126,7 +137,7 @@ getTagName_super object_ a1 = (getTagName_impl (javaCast object_ :: AcceptableRe
 
 getTagName_impl :: AcceptableResponseUtil -> Int -> IO (String)
 getTagName_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).tagNameVector)) index)) :: String))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).tagNameVector)) index)) :: String))
 
 
 size :: (JavaObjectClass this_) => this_ -> IO (Int)

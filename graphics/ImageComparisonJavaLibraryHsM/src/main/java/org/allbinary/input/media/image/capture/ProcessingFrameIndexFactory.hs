@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ProcessingFrameIndexFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ProcessingFrameIndexFactory = ProcessingFrameIndexFactory
     { header_ :: JavaHeader
@@ -48,6 +52,7 @@ instance Eq ProcessingFrameIndexFactory where
 instance JavaObjectClass ProcessingFrameIndexFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.media.image.capture.ProcessingFrameIndexFactory"
 
 currentFrame :: IORef (Int64)
 {-# NOINLINE currentFrame #-}
@@ -85,6 +90,6 @@ init_ this = do
 
 next :: IO (Int64)
 next = do
-        pure ((jpostIncrement ProcessingFrameIndexFactory.currentFrame (+ 1)))
+        jpure ((jpostIncrement ProcessingFrameIndexFactory.currentFrame (+ 1)))
 
 

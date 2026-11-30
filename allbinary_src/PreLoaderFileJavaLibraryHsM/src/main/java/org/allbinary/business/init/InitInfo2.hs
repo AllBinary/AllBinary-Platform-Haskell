@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module InitInfo2 where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Directory -- org.allbinary.logic.io.file.directory.Directory
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
+
+default (Int, Int64, Double)
 
 data InitInfo2 = InitInfo2
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq InitInfo2 where
 instance JavaObjectClass InitInfo2 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.InitInfo2"
+
+instance (a ~ (Directory.Directory)) => JavaFieldOf.JFieldOf "directory" InitInfo2 a where
+    jfieldOf object = object.directory
 
 instance_ :: InitInfo2
 {-# NOINLINE instance_ #-}
@@ -90,7 +98,7 @@ init_ this = do
 
 getInstance :: IO (InitInfo2)
 getInstance = do
-        pure (InitInfo2.instance_)
+        jpure (InitInfo2.instance_)
 
 
 isTestHtmlPathValid :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> IO (Bool)

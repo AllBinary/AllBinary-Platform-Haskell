@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationTypeDefaultComboBoxModelFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Set -- java.util.Set
 import qualified InputRobotFactory -- org.allbinary.input.automation.robot.InputRobotFactory
 -- import javax.swing.*
 
+default (Int, Int64, Double)
+
 data InputAutomationTypeDefaultComboBoxModelFactory = InputAutomationTypeDefaultComboBoxModelFactory
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq InputAutomationTypeDefaultComboBoxModelFactory where
 instance JavaObjectClass InputAutomationTypeDefaultComboBoxModelFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.InputAutomationTypeDefaultComboBoxModelFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,11 +94,11 @@ init_ this = do
 getInstance :: IO (DefaultComboBoxModel.DefaultComboBoxModel)
 getInstance = do
         defaultComboBoxModel <- (DefaultComboBoxModel.new_)
-        set <- (ABHashtable.keySet ((jio (InputRobotFactory.get ((jio (InputRobotFactory.getInstance)))))))
+        set <- (ABHashtable.keySet ((jio (InputRobotFactory.get_j0 ((jio (InputRobotFactory.getInstance)))))))
         nameArray <- (Set.toArray set)
-        let size = (jlength nameArray)
+        size <- jpure ((jlength nameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (DefaultComboBoxModel.addElement defaultComboBoxModel (javaCast (jindex nameArray (index)) :: String))
-        pure (defaultComboBoxModel)
+        jpure (defaultComboBoxModel)
 
 

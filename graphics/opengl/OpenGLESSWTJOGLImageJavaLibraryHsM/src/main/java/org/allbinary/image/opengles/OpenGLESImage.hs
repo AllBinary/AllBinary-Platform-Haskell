@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.opengles
 module OpenGLESImage (module OpenGLESImage, module Image) where
 
-import Image hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getHeight, getHeight_super, getHeight_impl, getWidth, getWidth_super, getWidth_impl, set, set_super, set_impl, initTexture, initTexture_super, initTexture_impl, drawRegion, drawRegion_super, drawRegion_impl, draw, draw_super, draw_impl, getType, getType_super, getType_impl, toString, toString_super, toString_impl, nULL_OPENGL_IMAGE, logUtil, texture2dList, commonStrings, textureFactory, openGLBitmap, imageProcessor, openGLESImageTranslate, openGLESImageProperties, tYPE)
+import Image hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getHeight, getHeight_super, getHeight_impl, getWidth, getWidth_super, getWidth_impl, set, set_super, set_impl, initTexture, initTexture_super, initTexture_impl, drawRegion, drawRegion_super, drawRegion_impl, draw, draw_super, draw_impl, getType, getType_super, getType_impl, toString, toString_super, toString_impl, nULL_OPENGL_IMAGE, logUtil, texture2dList, commonStrings, textureFactory, openGLBitmap, imageProcessor, openGLESImageTranslate, openGLESImageProperties, tYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,7 @@ import qualified OpenGLESImageTranslate -- same package or java.lang
 import qualified OpenGLESImageProperties -- same package or java.lang
 import qualified OpenGLImageCacheFactory -- same package or java.lang
 import qualified ImageCache -- same package or java.lang
+import qualified PlatformImage -- same package or java.lang
 import qualified GL -- javax.microedition.khronos.opengles.GL
 import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified Image -- javax.microedition.lcdui.Image
@@ -53,6 +56,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified OpenGLSurfaceChangedInterface
+
+default (Int, Int64, Double)
 
 -- implements OpenGLSurfaceChangedInterface
 data OpenGLESImage = OpenGLESImage
@@ -79,6 +84,31 @@ instance Eq OpenGLESImage where
 instance JavaObjectClass OpenGLESImage where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.opengles.OpenGLESImage"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Image.Image) a => JavaFieldOf.JFieldOf n OpenGLESImage a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" OpenGLESImage a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" OpenGLESImage a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PlatformTextureBaseFactory.PlatformTextureBaseFactory)) => JavaFieldOf.JFieldOf "textureFactory" OpenGLESImage a where
+    jfieldOf object = object.textureFactory
+
+instance (a ~ (PlatformBitmapBase.PlatformBitmapBase)) => JavaFieldOf.JFieldOf "openGLBitmap" OpenGLESImage a where
+    jfieldOf object = object.openGLBitmap
+
+instance (a ~ (OpenGLESImageProcessor.OpenGLESImageProcessor)) => JavaFieldOf.JFieldOf "imageProcessor" OpenGLESImage a where
+    jfieldOf object = object.imageProcessor
+
+instance (a ~ (OpenGLESImageTranslate.OpenGLESImageTranslate)) => JavaFieldOf.JFieldOf "openGLESImageTranslate" OpenGLESImage a where
+    jfieldOf object = object.openGLESImageTranslate
+
+instance (a ~ (OpenGLESImageProperties.OpenGLESImageProperties)) => JavaFieldOf.JFieldOf "openGLESImageProperties" OpenGLESImage a where
+    jfieldOf object = object.openGLESImageProperties
 
 nULL_OPENGL_IMAGE :: OpenGLESImage
 {-# NOINLINE nULL_OPENGL_IMAGE #-}
@@ -119,8 +149,6 @@ initFields_ :: OpenGLESImage -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.textureFactory (javaNull)
-    jset this.openGLBitmap (javaNull)
     jset this.imageProcessor =<< (OpenGLESImageProcessor.getInstance)
     jset this.openGLESImageTranslate =<< (OpenGLESImageTranslate.getInstance)
     jset this.openGLESImageProperties =<< (OpenGLESImageProperties.new_)
@@ -141,8 +169,8 @@ init_3 this image bitmapFactory textureFactory = do
         jset (this).openGLBitmap (assignedValue)
         jset (this).textureFactory (textureFactory)
         Control.Monad.void (ImageCache.init ((jio (OpenGLImageCacheFactory.getInstance))) (javaCast this))
-        assignedValue <- (OpenGLESPostLoadPlatformImage.getInstance)
-        jset (this).base.platformImage (assignedValue)
+        assignedValue <- (fmap (\value_ -> javaCast value_ :: PlatformImage.PlatformImage) (OpenGLESPostLoadPlatformImage.getInstance))
+        jset (JavaFieldOf.jfieldOf @"platformImage" (this)) (assignedValue)
         pure ()
 
 
@@ -154,7 +182,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: OpenGLESImage))
 
 getHeight_impl :: OpenGLESImage -> IO (Int)
 getHeight_impl this = do
-        pure ((Prelude.truncate (((Prelude.fromIntegral (jio (PlatformBitmapBase.getHeight ((jget (this).openGLBitmap))))) * (jget ((jget (this).openGLESImageProperties)).scaleY2)))))
+        jpure ((Prelude.truncate (((Prelude.fromIntegral (jio (PlatformBitmapBase.getHeight ((jget (this).openGLBitmap))))) * (jget ((jget (this).openGLESImageProperties)).scaleY2)))))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -165,7 +193,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: OpenGLESImage))
 
 getWidth_impl :: OpenGLESImage -> IO (Int)
 getWidth_impl this = do
-        pure ((Prelude.truncate (((Prelude.fromIntegral (jio (PlatformBitmapBase.getWidth ((jget (this).openGLBitmap))))) * (jget ((jget (this).openGLESImageProperties)).scaleX2)))))
+        jpure ((Prelude.truncate (((Prelude.fromIntegral (jio (PlatformBitmapBase.getWidth ((jget (this).openGLBitmap))))) * (jget ((jget (this).openGLESImageProperties)).scaleX2)))))
 
 
 -- throws Exception
@@ -192,19 +220,19 @@ initTexture_impl this gl = do
     javaCatchReturn $ do
         when (Prelude.not (jio (BasicArrayList.contains OpenGLESImage.texture2dList this))) $ do
             Control.Monad.void (BasicArrayList.add OpenGLESImage.texture2dList this)
-            let textures = (jnewArray (1) 0)
+            textures <- jpure ((jnewArray (1) 0 :: JavaArray (Int)))
             Control.Monad.void (GL10.glEnable gl (GL10.gL_TEXTURE_2D))
             when ((jget ((jget (this).openGLESImageProperties)).textureID) /= (Prelude.negate 1)) $ do
                 jsetIndex textures (0) ((jget ((jget (this).openGLESImageProperties)).textureID))
-                Control.Monad.void (GL10.glDeleteTextures gl 1 textures 0)
-            Control.Monad.void (GL10.glGenTextures gl 1 textures 0)
+                Control.Monad.void (GL10.glDeleteTextures_j3 gl 1 textures 0)
+            Control.Monad.void (GL10.glGenTextures_j3 gl 1 textures 0)
             jset ((jget (this).openGLESImageProperties)).textureID ((jindex textures (0)))
             Control.Monad.void (GL10.glBindTexture gl (GL10.gL_TEXTURE_2D) (jget ((jget (this).openGLESImageProperties)).textureID))
-            Control.Monad.void (GL10.glTexParameterf gl (GL10.gL_TEXTURE_2D) (GL10.gL_TEXTURE_MIN_FILTER) (GL10.gL_NEAREST))
-            Control.Monad.void (GL10.glTexParameterf gl (GL10.gL_TEXTURE_2D) (GL10.gL_TEXTURE_WRAP_S) (GL10.gL_CLAMP_TO_EDGE))
-            Control.Monad.void (GL10.glTexParameterf gl (GL10.gL_TEXTURE_2D) (GL10.gL_TEXTURE_WRAP_T) (GL10.gL_CLAMP_TO_EDGE))
-            javaReturn (True)
-        pure (False)
+            Control.Monad.void (GL10.glTexParameterf gl (GL10.gL_TEXTURE_2D) (GL10.gL_TEXTURE_MIN_FILTER) (Prelude.fromIntegral GL10.gL_NEAREST))
+            Control.Monad.void (GL10.glTexParameterf gl (GL10.gL_TEXTURE_2D) (GL10.gL_TEXTURE_WRAP_S) (Prelude.fromIntegral GL10.gL_CLAMP_TO_EDGE))
+            Control.Monad.void (GL10.glTexParameterf gl (GL10.gL_TEXTURE_2D) (GL10.gL_TEXTURE_WRAP_T) (Prelude.fromIntegral GL10.gL_CLAMP_TO_EDGE))
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 drawRegion :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> Int -> Float -> Float -> Float -> Float -> Int -> Int -> Int -> IO (())
@@ -237,7 +265,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: OpenGLESImage))
 
 getType_impl :: OpenGLESImage -> IO (Int)
 getType_impl this = do
-        pure (OpenGLESImage.tYPE)
+        jpure (OpenGLESImage.tYPE)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

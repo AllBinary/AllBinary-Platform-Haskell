@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CompositeGroup where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data CompositeGroup = CompositeGroup
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -59,6 +63,16 @@ instance Eq CompositeGroup where
 instance JavaObjectClass CompositeGroup where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.identification.CompositeGroup"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CompositeGroup a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Group.Group)) => JavaFieldOf.JFieldOf "groupInterface" CompositeGroup a where
+    jfieldOf object = object.groupInterface
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" CompositeGroup a where
+    jfieldOf object = object.list
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,7 +97,6 @@ newRecord_ = do
 initFields_ :: CompositeGroup -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.groupInterface (javaNull)
     jset this.list =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     pure ()
 
@@ -142,9 +155,9 @@ isInGroup_impl :: CompositeGroup -> Group.Group -> IO (Bool)
 isInGroup_impl this groupInterface = do
     javaCatchReturn $ do
         if (jio (BasicArrayList.contains ((jget (this).list)) groupInterface)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getGroup :: (JavaObjectClass this_) => this_ -> IO (Group.Group)
@@ -155,6 +168,6 @@ getGroup_super object_ = (getGroup_impl (javaCast object_ :: CompositeGroup))
 
 getGroup_impl :: CompositeGroup -> IO (Group.Group)
 getGroup_impl this = do
-        pure ((jget (this).groupInterface))
+        jpure ((jget (this).groupInterface))
 
 

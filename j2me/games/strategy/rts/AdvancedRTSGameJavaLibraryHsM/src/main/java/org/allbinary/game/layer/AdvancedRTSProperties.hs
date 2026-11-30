@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AdvancedRTSProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AllBinaryNoVibration -- org.allbinary.media.AllBinaryNoVibratio
 import qualified AllBinaryVibration -- org.allbinary.media.AllBinaryVibration
 import qualified AllBinaryVibrationME -- org.allbinary.media.AllBinaryVibrationME
 
+default (Int, Int64, Double)
+
 data AdvancedRTSProperties = AdvancedRTSProperties
     { header_ :: JavaHeader
     , shakeListener :: IORef (ShakeAnimationListener.ShakeAnimationListener)
@@ -62,6 +66,19 @@ instance Eq AdvancedRTSProperties where
 instance JavaObjectClass AdvancedRTSProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AdvancedRTSProperties"
+
+instance (a ~ (ShakeAnimationListener.ShakeAnimationListener)) => JavaFieldOf.JFieldOf "shakeListener" AdvancedRTSProperties a where
+    jfieldOf object = object.shakeListener
+
+instance (a ~ (AllBinaryVibrationME.AllBinaryVibrationME)) => JavaFieldOf.JFieldOf "vibration" AdvancedRTSProperties a where
+    jfieldOf object = object.vibration
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "duration" AdvancedRTSProperties a where
+    jfieldOf object = object.duration
+
+instance (a ~ (TickableInterface.TickableInterface)) => JavaFieldOf.JFieldOf "waypointBehaviorBase" AdvancedRTSProperties a where
+    jfieldOf object = object.waypointBehaviorBase
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -82,10 +99,6 @@ newRecord_ = do
 
 initFields_ :: AdvancedRTSProperties -> IO ()
 initFields_ this = do
-    jset this.shakeListener (javaNull)
-    jset this.vibration (javaNull)
-    jset this.duration (0)
-    jset this.waypointBehaviorBase (javaNull)
     pure ()
 
 

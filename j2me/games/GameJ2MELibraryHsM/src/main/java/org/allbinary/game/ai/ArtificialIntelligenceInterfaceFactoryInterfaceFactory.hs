@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ArtificialIntelligenceInterfaceFactoryInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 
+default (Int, Int64, Double)
+
 data ArtificialIntelligenceInterfaceFactoryInterfaceFactory = ArtificialIntelligenceInterfaceFactoryInterfaceFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -56,6 +60,10 @@ instance Eq ArtificialIntelligenceInterfaceFactoryInterfaceFactory where
 instance JavaObjectClass ArtificialIntelligenceInterfaceFactoryInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ai.ArtificialIntelligenceInterfaceFactoryInterfaceFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" ArtificialIntelligenceInterfaceFactoryInterfaceFactory a where
+    jfieldOf object = object.list
 
 sINGLETON :: IORef (ArtificialIntelligenceInterfaceFactoryInterfaceFactory)
 {-# NOINLINE sINGLETON #-}
@@ -109,7 +117,7 @@ clear_impl this = do
 
 getInstance :: IO (ArtificialIntelligenceInterfaceFactoryInterfaceFactory)
 getInstance = do
-        pure ((jget ArtificialIntelligenceInterfaceFactoryInterfaceFactory.sINGLETON))
+        jpure ((jget ArtificialIntelligenceInterfaceFactoryInterfaceFactory.sINGLETON))
 
 
 getInstanceFromCollection :: (JavaObjectClass this_) => this_ -> ABHashtable.ABHashtable -> IO (ArtificialIntelligenceInterfaceFactoryInterface.ArtificialIntelligenceInterfaceFactoryInterface)
@@ -120,10 +128,10 @@ getInstanceFromCollection_super object_ a1 = (getInstanceFromCollection_impl (ja
 
 getInstanceFromCollection_impl :: ArtificialIntelligenceInterfaceFactoryInterfaceFactory -> ABHashtable.ABHashtable -> IO (ArtificialIntelligenceInterfaceFactoryInterface.ArtificialIntelligenceInterfaceFactoryInterface)
 getInstanceFromCollection_impl this hashtable = do
-        let typeInteger = (javaCast (jio (ABHashtable.get hashtable (javaCast BasicAI.iD :: Any.Any))) :: Int)
-        let type_ = typeInteger
-        let artificialIntelligenceInterfaceFactoryInterface = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((type_ - 1))) :: ArtificialIntelligenceInterfaceFactoryInterface.ArtificialIntelligenceInterfaceFactoryInterface)
-        pure (artificialIntelligenceInterfaceFactoryInterface)
+        typeInteger <- jpure ((javaCast (jio (ABHashtable.get hashtable (javaCast BasicAI.iD :: Any.Any))) :: Int))
+        type_ <- jpure (typeInteger)
+        artificialIntelligenceInterfaceFactoryInterface <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((type_ - 1))) :: ArtificialIntelligenceInterfaceFactoryInterface.ArtificialIntelligenceInterfaceFactoryInterface))
+        jpure (artificialIntelligenceInterfaceFactoryInterface)
 
 
 add :: (JavaObjectClass this_) => this_ -> ArtificialIntelligenceInterfaceFactoryInterface.ArtificialIntelligenceInterfaceFactoryInterface -> IO (())

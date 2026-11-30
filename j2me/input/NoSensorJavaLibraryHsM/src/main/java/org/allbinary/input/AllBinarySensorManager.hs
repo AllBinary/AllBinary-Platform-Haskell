@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinarySensorManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified AllBinarySensor -- same package or java.lang
 import qualified AccelerometerSensorFactory -- org.allbinary.input.accelerometer.AccelerometerSensorFactory
 import qualified GyroSensorFactory -- org.allbinary.input.gyro.GyroSensorFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
@@ -39,6 +42,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data AllBinarySensorManager = AllBinarySensorManager
     { header_ :: JavaHeader
@@ -61,6 +66,22 @@ instance Eq AllBinarySensorManager where
 instance JavaObjectClass AllBinarySensorManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.AllBinarySensorManager"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AllBinarySensorManager a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AllBinarySensorManager a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION_SENSOR_INPUT" AllBinarySensorManager a where
+    jfieldOf object = object.oRIENTATION_SENSOR_INPUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION_TYPE" AllBinarySensorManager a where
+    jfieldOf object = object.oRIENTATION_TYPE
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" AllBinarySensorManager a where
+    jfieldOf object = object.list
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -101,7 +122,7 @@ getInstance = do
         when ((jget AllBinarySensorManager.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset AllBinarySensorManager.instance_ (assignedValue)
-        pure ((javaCast (jget AllBinarySensorManager.instance_) :: AllBinarySensorManager))
+        jpure ((javaCast (jget AllBinarySensorManager.instance_) :: AllBinarySensorManager))
 
 new_ :: IO AllBinarySensorManager
 new_ = do
@@ -112,7 +133,7 @@ new_ = do
 init_ :: AllBinarySensorManager -> IO ()
 init_ this = do
         initFields_ this
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).cONSTRUCTOR) e)
             ) $ do
             Control.Monad.void (GyroSensorFactory.init)
@@ -139,7 +160,7 @@ getSensorNamesList_super object_ = (getSensorNamesList_impl (javaCast object_ ::
 
 getSensorNamesList_impl :: AllBinarySensorManager -> IO (BasicArrayList.BasicArrayList)
 getSensorNamesList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 
 shutdown :: (JavaObjectClass this_) => this_ -> IO (())

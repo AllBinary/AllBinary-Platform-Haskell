@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data FileData = FileData
     { header_ :: JavaHeader
@@ -64,6 +68,55 @@ instance Eq FileData where
 instance JavaObjectClass FileData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.FileData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" FileData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iSFILE" FileData a where
+    jfieldOf object = object.iSFILE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iSDIRECTORY" FileData a where
+    jfieldOf object = object.iSDIRECTORY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iSHIDDEN" FileData a where
+    jfieldOf object = object.iSHIDDEN
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iSABSOLUTE" FileData a where
+    jfieldOf object = object.iSABSOLUTE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rOOT_NAME" FileData a where
+    jfieldOf object = object.rOOT_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pATH" FileData a where
+    jfieldOf object = object.pATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aBSOLUTE_PATH" FileData a where
+    jfieldOf object = object.aBSOLUTE_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cANONICAL_PATH" FileData a where
+    jfieldOf object = object.cANONICAL_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pARENT" FileData a where
+    jfieldOf object = object.pARENT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINLEN" FileData a where
+    jfieldOf object = object.mINLEN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXLEN" FileData a where
+    jfieldOf object = object.mAXLEN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXIMAGEFILESIZE" FileData a where
+    jfieldOf object = object.mAXIMAGEFILESIZE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINIMAGEFILESIZE" FileData a where
+    jfieldOf object = object.mINIMAGEFILESIZE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXDOWNLOADABLEFILESIZE" FileData a where
+    jfieldOf object = object.mAXDOWNLOADABLEFILESIZE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINDOWNLOADABLEFILESIZE" FileData a where
+    jfieldOf object = object.mINDOWNLOADABLEFILESIZE
 
 instance_ :: FileData
 {-# NOINLINE instance_ #-}
@@ -121,7 +174,7 @@ initFields_ this = do
 
 getInstance :: IO (FileData)
 getInstance = do
-        pure (FileData.instance_)
+        jpure (FileData.instance_)
 
 new_ :: IO FileData
 new_ = do

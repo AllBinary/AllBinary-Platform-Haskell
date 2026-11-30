@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidHardware where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 -- implements HardwareInterface
 data AndroidHardware = AndroidHardware
     { header_ :: JavaHeader
@@ -71,6 +75,25 @@ instance Eq AndroidHardware where
 instance JavaObjectClass AndroidHardware where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.hardware.android.AndroidHardware"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AndroidHardware a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AndroidHardware a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "componentInterfaceVector" AndroidHardware a where
+    jfieldOf object = object.componentInterfaceVector
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROC_BUS_INPUT_DIRECTORY" AndroidHardware a where
+    jfieldOf object = object.pROC_BUS_INPUT_DIRECTORY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dEVICES" AndroidHardware a where
+    jfieldOf object = object.dEVICES
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mINHARDWARE" AndroidHardware a where
+    jfieldOf object = object.mINHARDWARE
 
 newRecord_ :: IO AndroidHardware
 newRecord_ = do
@@ -127,11 +150,11 @@ init_super object_ a1 = (init_impl (javaCast object_ :: AndroidHardware)) a1
 
 init_impl :: AndroidHardware -> String -> IO (())
 init_impl this filePath = do
-        lineNumberReader <- newIORef ((javaCast NullCloseable.nULL_CLOSEABLE :: Closeable.Closeable))
-        flip finally (do
+        lineNumberReader <- newIORef =<< jpure ((javaCast NullCloseable.nULL_CLOSEABLE :: Closeable.Closeable))
+        flip Control.Exception.finally (do
             when ((jget lineNumberReader) /= javaNull) $ do
                 Control.Monad.void (Closeable.close ((jget lineNumberReader)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ("Hardware Data: " ++ (jio (AndroidHardware.toString this))) this (jget ((jget (this).commonStrings)).iNIT) e)
             javaThrow (e)
             ) $ do
@@ -155,11 +178,11 @@ get_impl this filePath = do
         lineNumberReader <- (LineNumberReader.new_1 pciFile)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "File Found" this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         nextLine <- newIORef =<< (LineNumberReader.readLine lineNumberReader)
-        fix $ \loop -> when ((jget nextLine) /= javaNull) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jget nextLine) /= javaNull) $ javaIteration (loop) $ do
             assignedValue <- (LineNumberReader.readLine lineNumberReader)
             jset nextLine (assignedValue)
             Control.Monad.void (BasicArrayList.add ((jget (this).componentInterfaceVector)) (jio (UnknownHardware.new_1 (jget nextLine))))
-        pure (lineNumberReader)
+        jpure (lineNumberReader)
 
 
 getComponent :: (JavaObjectClass this_) => this_ -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
@@ -170,7 +193,7 @@ getComponent_super object_ a1 = (getComponent_impl (javaCast object_ :: AndroidH
 
 getComponent_impl :: AndroidHardware -> Int -> IO (HardwareComponentInterface.HardwareComponentInterface)
 getComponent_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -184,7 +207,7 @@ toString_impl this = do
         stringBuilder <- (StringMaker.new_)
         size <- (BasicArrayList.size ((jget (this).componentInterfaceVector)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let componentInterface = (javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface)
+            componentInterface <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).componentInterfaceVector)) index)) :: HardwareComponentInterface.HardwareComponentInterface))
             Control.Monad.void (StringMaker.append stringBuilder (jio (HardwareComponentInterface.toString componentInterface)))
             Control.Monad.void (StringMaker.append stringBuilder (jget ((jio (CommonSeps.getInstance))).nEW_LINE))
         (StringMaker.toString stringBuilder)
@@ -198,7 +221,7 @@ compareTo_super object_ a1 = (compareTo_impl (javaCast object_ :: AndroidHardwar
 
 compareTo_impl :: AndroidHardware -> HardwareInterface.HardwareInterface -> IO (Bool)
 compareTo_impl this hardwareInterface = do
-        pure (True)
+        jpure (True)
 
 
 difference :: (JavaObjectClass this_) => this_ -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
@@ -209,6 +232,6 @@ difference_super object_ a1 = (difference_impl (javaCast object_ :: AndroidHardw
 
 difference_impl :: AndroidHardware -> HardwareInterface.HardwareInterface -> IO (ABHashtable.ABHashtable)
 difference_impl this hardwareInterface = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 

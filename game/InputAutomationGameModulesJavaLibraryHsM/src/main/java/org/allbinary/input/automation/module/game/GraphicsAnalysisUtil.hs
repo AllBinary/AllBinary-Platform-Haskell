@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GraphicsAnalysisUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified ColorCacheable -- org.allbinary.graphics.color.ColorCacheable
 import qualified AutomaticCacheInterface -- org.allbinary.logic.util.cache.AutomaticCacheInterface
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 data GraphicsAnalysisUtil = GraphicsAnalysisUtil
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq GraphicsAnalysisUtil where
 instance JavaObjectClass GraphicsAnalysisUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.game.GraphicsAnalysisUtil"
 
 mAX :: Int
 mAX = 122
@@ -93,14 +98,14 @@ getNominator :: BufferedImage.BufferedImage -> Int -> Int -> Int -> IO (Double)
 getNominator bufferedImage min_x max_x y = do
     javaCatchReturn $ do
         forM_ [max_x, max_x + (-1) .. min_x + 1] $ \index -> javaIteration (pure ()) $ do
-            let colorInteger = ((jio (BufferedImage.getRGB bufferedImage index (y))))
+            colorInteger <- jpure (((jio (BufferedImage.getRGB bufferedImage index (y)))))
             automaticCacheInterface <- (ColorCacheFactory.getInstance)
-            let colorCacheable = (javaCast (jio (AutomaticCacheInterface.get automaticCacheInterface colorInteger)) :: ColorCacheable.ColorCacheable)
+            colorCacheable <- jpure ((javaCast (jio (AutomaticCacheInterface.get automaticCacheInterface colorInteger)) :: ColorCacheable.ColorCacheable))
             color <- (ColorCacheable.getColor colorCacheable)
             if ((((jio (Color.getRed color)) < GraphicsAnalysisUtil.mAX) && ((jio (Color.getGreen color)) < GraphicsAnalysisUtil.mAX)) && ((jio (Color.getBlue color)) < GraphicsAnalysisUtil.mAX)) then do
                 pure ()
             else do
-                javaReturn ((Prelude.fromIntegral (index - min_x)))
-        pure (0.0)
+                javaReturn ((Prelude.fromIntegral (index - min_x)) :: Double)
+        jpure (0.0)
 
 

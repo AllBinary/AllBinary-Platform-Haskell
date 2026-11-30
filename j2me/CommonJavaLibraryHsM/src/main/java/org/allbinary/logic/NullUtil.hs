@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified JsType -- jsinterop.annotations.JsType
+
+default (Int, Int64, Double)
 
 data NullUtil = NullUtil
     { header_ :: JavaHeader
@@ -61,6 +65,37 @@ instance Eq NullUtil where
 instance JavaObjectClass NullUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.NullUtil"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "nULL_OBJECT" NullUtil a where
+    jfieldOf object = object.nULL_OBJECT
+
+instance (a ~ (Class.Class)) => JavaFieldOf.JFieldOf "nULL_CLASS" NullUtil a where
+    jfieldOf object = object.nULL_CLASS
+
+instance (a ~ (JavaArray (Any.Any))) => JavaFieldOf.JFieldOf "nULL_OBJECT_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_OBJECT_ARRAY
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "nULL_CHAR_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_CHAR_ARRAY
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "nULL_BYTE_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_BYTE_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (Int16)))) => JavaFieldOf.JFieldOf "nULL_SHORT_ARRAY_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_SHORT_ARRAY_ARRAY
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "nULL_INT_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_INT_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "nULL_INT_ARRAY_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_INT_ARRAY_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (JavaArray (Int))))) => JavaFieldOf.JFieldOf "nULL_INT_ARRAY_ARRAY_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_INT_ARRAY_ARRAY_ARRAY
+
+instance (a ~ (JavaArray (Float))) => JavaFieldOf.JFieldOf "nULL_FLOAT_ARRAY" NullUtil a where
+    jfieldOf object = object.nULL_FLOAT_ARRAY
 
 instance_ :: NullUtil
 {-# NOINLINE instance_ #-}
@@ -94,13 +129,13 @@ initFields_ this = do
     jset this.nULL_OBJECT =<< (Any.new_)
     jset this.nULL_CLASS =<< (jobjectGetClass (jget (this).nULL_OBJECT))
     jset this.nULL_OBJECT_ARRAY ((jnewArray (0) javaNull))
-    jset this.nULL_CHAR_ARRAY ((jnewArray (0) '\0'))
-    jset this.nULL_BYTE_ARRAY ((jnewArray (0) 0))
+    jset this.nULL_CHAR_ARRAY ((jnewArray (0) '\0' :: JavaArray (Char)))
+    jset this.nULL_BYTE_ARRAY ((jnewArray (0) 0 :: JavaArray (Int8)))
     jset this.nULL_SHORT_ARRAY_ARRAY ((jnewArray2 (0) (0) 0))
-    jset this.nULL_INT_ARRAY ((jnewArray (0) 0))
+    jset this.nULL_INT_ARRAY ((jnewArray (0) 0 :: JavaArray (Int)))
     jset this.nULL_INT_ARRAY_ARRAY ((jnewArray2 (0) (0) 0))
     jset this.nULL_INT_ARRAY_ARRAY_ARRAY ((jnewArray3 (0) (0) (0) 0))
-    jset this.nULL_FLOAT_ARRAY ((jnewArray (0) 0.0))
+    jset this.nULL_FLOAT_ARRAY ((jnewArray (0) 0.0 :: JavaArray (Float)))
     pure ()
 
 new_ :: IO NullUtil
@@ -116,6 +151,6 @@ init_ this = do
 
 getInstance :: IO (NullUtil)
 getInstance = do
-        pure (NullUtil.instance_)
+        jpure (NullUtil.instance_)
 
 

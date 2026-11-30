@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TagHelperFactoryInterface where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified HashMap -- java.util.HashMap
 import qualified PageContext -- javax.servlet.jsp.PageContext
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data TagHelperFactoryInterface = TagHelperFactoryInterface
     { header_ :: JavaHeader
@@ -53,6 +57,7 @@ instance Eq TagHelperFactoryInterface where
 instance JavaObjectClass TagHelperFactoryInterface where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.TagHelperFactoryInterface"
 
 fromHeader_ :: JavaHeader -> TagHelperFactoryInterface
 fromHeader_ header = TagHelperFactoryInterface header

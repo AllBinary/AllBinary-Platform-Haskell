@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input
 module InputPersistance (module InputPersistance, module BasicPersitance) where
 
-import BasicPersitance hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, loadAll, loadAll_super, loadAll_impl, save, save_super, save_impl, tsUtil, hashtableUtil)
+import BasicPersitance hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, loadAll, loadAll_super, loadAll_impl, save, save_super, save_impl, tsUtil, hashtableUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -61,6 +63,8 @@ import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 data InputPersistance = InputPersistance
     { header_ :: JavaHeader
     , base :: BasicPersitance.BasicPersitance
@@ -80,6 +84,16 @@ instance Eq InputPersistance where
 instance JavaObjectClass InputPersistance where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.InputPersistance"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicPersitance.BasicPersitance) a => JavaFieldOf.JFieldOf n InputPersistance a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" InputPersistance a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (HashtableUtil.HashtableUtil)) => JavaFieldOf.JFieldOf "hashtableUtil" InputPersistance a where
+    jfieldOf object = object.hashtableUtil
 
 newRecord_ :: IO InputPersistance
 newRecord_ = do
@@ -122,34 +136,34 @@ loadAll_super object_ a1 = (loadAll_impl (javaCast object_ :: InputPersistance))
 
 loadAll_impl :: InputPersistance -> AbeClientInformationInterface.AbeClientInformationInterface -> IO (())
 loadAll_impl this abeClientInformation = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
             when ((jget recordStore) /= javaNull) $ do
-                Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.persistanceStrings)).cLOSING_RECORDSTORE) this (jget ((jget (this).base.persistanceStrings)).lOAD_ALL))
+                Control.Monad.void (PreLogUtil.put (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).cLOSING_RECORDSTORE) this (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).lOAD_ALL))
                 Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             assignedValue <- (RecordStore.openRecordStore (jio (BasicPersitance.getRecordId this abeClientInformation)) True)
             jset recordStore (assignedValue)
             recordEnum <- (RecordStore.enumerateRecords ((jget recordStore)) (javaCast (jget NullRecordFilter.nULL_RECORD_FILTER)) (javaCast NullRecordComparator.nULL_RECORD_COMPARATOR) True)
-            gameActionInputId <- newIORef (0 :: Int64)
-            inputId <- newIORef (0 :: Int64)
-            gameActionInput <- newIORef (javaNull)
-            input <- newIORef (javaNull)
-            hashtable <- newIORef (javaNull)
+            gameActionInputId <- newIORef =<< jpure (0 :: Int64)
+            inputId <- newIORef =<< jpure (0 :: Int64)
+            gameActionInput <- newIORef =<< jpure (javaNull)
+            input <- newIORef =<< jpure (javaNull)
+            hashtable <- newIORef =<< jpure (javaNull)
             gameKeyFactory <- (GameKeyMappingFactory.getInstance)
             stringBuffer <- (StringMaker.new_)
             inputFactory <- (InputFactory.getInstance)
             smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
             stdUtil <- (StdUtil.getInstance)
-            recordAsBytes <- newIORef (javaNull)
-            byteArrayInputStream <- newIORef (javaNull)
-            inputStream <- newIORef (javaNull)
-            fix $ \loop -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
+            recordAsBytes <- newIORef =<< jpure (javaNull)
+            byteArrayInputStream <- newIORef =<< jpure (javaNull)
+            inputStream <- newIORef =<< jpure (javaNull)
+            fix $ \loop -> pure () >>= \() -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
                 id <- (RecordEnumeration.nextRecordId recordEnum)
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
-                Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).lOADING_ID)))) id))))) this (jget ((jget (this).base.persistanceStrings)).lOAD_ALL))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).lOADING_ID)))) id))))) this (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).lOAD_ALL))
                 assignedValue <- (TsUtil.getRecord ((jget (this).tsUtil)) (jget recordStore) id)
                 jset recordAsBytes (assignedValue)
                 if ((jget recordAsBytes) /= javaNull) then do
@@ -159,8 +173,8 @@ loadAll_impl this abeClientInformation = do
                     jset inputStream (assignedValue)
                     assignedValue <- (StdUtil.createHashtable stdUtil)
                     jset hashtable (assignedValue)
-                    value <- newIORef (0 :: Int)
-                    fix $ \loop -> when ((jio (DataInputStream.available ((jget inputStream)))) > 0) $ javaIteration (loop) $ do
+                    value <- newIORef =<< jpure (0 :: Int)
+                    fix $ \loop -> pure () >>= \() -> when ((jio (DataInputStream.available ((jget inputStream)))) > 0) $ javaIteration (loop) $ do
                         gameActionInputIdAsString <- (DataInputStream.readUTF ((jget inputStream)))
                         assignedValue <- (jparseInt gameActionInputIdAsString)
                         jset value (assignedValue)
@@ -176,23 +190,23 @@ loadAll_impl this abeClientInformation = do
                         if (((jget input) == (jget (inputFactory).nO_INPUT)) || ((jget gameActionInput) == javaNull)) then do
                             Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                             when ((jget input) == (jget (inputFactory).nO_INPUT)) $ do
-                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).eRROR_LOADING_ID))
+                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).eRROR_LOADING_ID))
                                 Control.Monad.void (StringMaker.appendlong stringBuffer (jget inputId))
-                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).gAME_ACTION_INPUT))
+                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).gAME_ACTION_INPUT))
                                 Control.Monad.void (StringMaker.appendlong stringBuffer (jget gameActionInputId))
-                                Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.persistanceStrings)).lOAD_ALL))
+                                Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).lOAD_ALL))
                             when ((jget gameActionInput) == javaNull) $ do
                                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
-                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).eRROR_LOADING))
+                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).eRROR_LOADING))
                                 Control.Monad.void (StringMaker.appendlong stringBuffer (jget gameActionInputId))
-                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).iD))
+                                Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).iD))
                                 Control.Monad.void (StringMaker.appendlong stringBuffer (jget inputId))
-                                Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this (jget ((jget (this).base.persistanceStrings)).lOAD_ALL))
+                                Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).lOAD_ALL))
                         else do
                             pure ()
                         Control.Monad.void (ABHashtable.put ((jget hashtable)) (jget input) (jget gameActionInput))
-                    Control.Monad.void (BasicArrayList.add ((jget (this).base.valueList)) (jget hashtable))
-                    Control.Monad.void (BasicArrayList.add ((jget (this).base.idList)) (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory id)))
+                    Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"valueList" (this)))) (jget hashtable))
+                    Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"idList" (this)))) (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory id)))
                 else do
                     pure ()
         pure ()
@@ -207,37 +221,37 @@ save_super object_ a1 a2 = (save_impl (javaCast object_ :: InputPersistance)) a1
 
 save_impl :: InputPersistance -> AbeClientInformationInterface.AbeClientInformationInterface -> ABHashtable.ABHashtable -> IO (())
 save_impl this abeClientInformation hashtable = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
             when ((jget recordStore) /= javaNull) $ do
-                Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.persistanceStrings)).cLOSING_RECORDSTORE) this (jget ((jget (this).base.commonStrings)).sAVE))
+                Control.Monad.void (PreLogUtil.put (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).cLOSING_RECORDSTORE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sAVE))
                 Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             stringBuffer <- (StringMaker.new_)
-            Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).sAVING)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) hashtable))))))) this (jget ((jget (this).base.commonStrings)).sAVE))
+            Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringBuffer (jget ((jget (JavaFieldOf.jfieldOf @"persistanceStrings" (this)))).sAVING)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) hashtable))))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sAVE))
             assignedValue <- (RecordStore.openRecordStore (jio (BasicPersitance.getRecordId this abeClientInformation)) True)
             jset recordStore (assignedValue)
             byteArrayOutputStream <- (ByteArrayOutputStream.new_)
             outputStream <- (DataOutputStream.new_1 byteArrayOutputStream)
-            gameActionInput <- newIORef (javaNull)
-            list <- newIORef (javaNull)
-            input <- newIORef (javaNull)
-            savedGameBytes <- newIORef (javaNull)
+            gameActionInput <- newIORef =<< jpure (javaNull)
+            list <- newIORef =<< jpure (javaNull)
+            input <- newIORef =<< jpure (javaNull)
+            savedGameBytes <- newIORef =<< jpure (javaNull)
             commonSeps <- (CommonSeps.getInstance)
             smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
             inputObjectArray <- (HashtableUtil.getKeysAsArray ((jget (this).hashtableUtil)) hashtable)
-            let size = (jlength inputObjectArray)
+            size <- jpure ((jlength inputObjectArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 jset gameActionInput ((javaCast (jindex inputObjectArray (index)) :: Input.Input))
                 jset list ((javaCast (jio (ABHashtable.get hashtable (javaCast (jindex inputObjectArray (index)) :: Any.Any))) :: BasicArrayList.BasicArrayList))
                 forM_ [0 .. (jio (BasicArrayList.size ((jget list)))) - 1] $ \index2 -> javaIteration (pure ()) $ do
-                    let gameActionInputIdAsString = (javaToString (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (jio (Input.getId ((jget gameActionInput)))))))
+                    gameActionInputIdAsString <- jpure ((javaToString (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (jio (Input.getId ((jget gameActionInput))))))))
                     Control.Monad.void (DataOutputStream.writeUTF outputStream gameActionInputIdAsString)
                     Control.Monad.void (DataOutputStream.writeUTF outputStream (jget (commonSeps).eQUALS))
                     jset input ((javaCast (jindex ((jget ((jget list)).objectArray)) (index2)) :: Input.Input))
-                    let inputIdAsString = (javaToString (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (jio (Input.getId ((jget input)))))))
+                    inputIdAsString <- jpure ((javaToString (jio (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory (jio (Input.getId ((jget input))))))))
                     Control.Monad.void (DataOutputStream.writeUTF outputStream inputIdAsString)
             assignedValue <- (ByteArrayOutputStream.toByteArray byteArrayOutputStream)
             jset savedGameBytes (assignedValue)

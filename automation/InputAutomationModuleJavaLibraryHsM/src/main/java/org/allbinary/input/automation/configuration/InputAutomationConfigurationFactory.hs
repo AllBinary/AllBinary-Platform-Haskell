@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationConfigurationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,7 +36,7 @@ import qualified GHC.Float
 import qualified InputAutomationConfiguration -- same package or java.lang
 import qualified File -- java.io.File
 import qualified FileInputStream -- java.io.FileInputStream
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified JAXBContext -- javax.xml.bind.JAXBContext
 import qualified JAXBElement -- javax.xml.bind.JAXBElement
 import qualified Unmarshaller -- javax.xml.bind.Unmarshaller
@@ -43,6 +45,8 @@ import qualified InputAutomationModuleConfiguration -- org.allbinary.input.autom
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data InputAutomationConfigurationFactory = InputAutomationConfigurationFactory
     { header_ :: JavaHeader
@@ -62,6 +66,13 @@ instance Eq InputAutomationConfigurationFactory where
 instance JavaObjectClass InputAutomationConfigurationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.configuration.InputAutomationConfigurationFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationConfigurationFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (InputAutomationConfiguration.InputAutomationConfiguration)) => JavaFieldOf.JFieldOf "inputAutomationConfiguration" InputAutomationConfigurationFactory a where
+    jfieldOf object = object.inputAutomationConfiguration
 
 instance_ :: InputAutomationConfigurationFactory
 {-# NOINLINE instance_ #-}
@@ -92,7 +103,7 @@ initFields_ this = do
 
 getInstance :: IO (InputAutomationConfigurationFactory)
 getInstance = do
-        pure (InputAutomationConfigurationFactory.instance_)
+        jpure (InputAutomationConfigurationFactory.instance_)
 
 new_ :: IO InputAutomationConfigurationFactory
 new_ = do
@@ -118,7 +129,7 @@ init_impl :: InputAutomationConfigurationFactory -> AbeClientInformationInterfac
 init_impl this abeClientInformation = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let iNPUT_AUTOMATION_CONFIGURATION = "InputAutomationConfiguration"
+        iNPUT_AUTOMATION_CONFIGURATION <- jpure ("InputAutomationConfiguration")
         file <- (InputAutomationConfiguration.getFile)
         if (jio (File.isFile file)) then do
             Control.Monad.void (LogUtil.putF logUtil "LoadingConfiguration" iNPUT_AUTOMATION_CONFIGURATION (jget (commonStrings).iNIT))
@@ -127,14 +138,14 @@ init_impl this abeClientInformation = do
             root <- (Unmarshaller.unmarshal unmarshaller (jio (StreamSource.new_1 (jio (FileInputStream.new_1 file)))) (JavaClass "InputAutomationConfiguration"))
             jset (this).inputAutomationConfiguration ((javaCast (jio (JAXBElement.getValue root)) :: InputAutomationConfiguration.InputAutomationConfiguration))
             inputAutomationModuleConfigurationList <- (InputAutomationConfiguration.getInputAutomationModuleConfigurationList ((jget (this).inputAutomationConfiguration)))
-            Control.Monad.void (LogUtil.putF logUtil ((("isInstalled: " ++ javaToString (jio (InputAutomationConfiguration.isInstalled ((jget (this).inputAutomationConfiguration))))) ++ " inputAutomationModuleConfigurationList: ") ++ jconcatObject List.toString inputAutomationModuleConfigurationList) iNPUT_AUTOMATION_CONFIGURATION (jget (commonStrings).iNIT))
+            Control.Monad.void (LogUtil.putF logUtil ((("isInstalled: " ++ javaToString (jio (InputAutomationConfiguration.isInstalled ((jget (this).inputAutomationConfiguration))))) ++ " inputAutomationModuleConfigurationList: ") ++ jconcatObject JavaList.toString inputAutomationModuleConfigurationList) iNPUT_AUTOMATION_CONFIGURATION (jget (commonStrings).iNIT))
             when (inputAutomationModuleConfigurationList /= javaNull) $ do
-                size <- (List.size inputAutomationModuleConfigurationList)
-                inputAutomationModuleConfiguration <- newIORef (javaNull)
+                size <- (JavaList.size inputAutomationModuleConfigurationList)
+                inputAutomationModuleConfiguration <- newIORef =<< jpure (javaNull)
                 forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    assignedValue <- (List.get inputAutomationModuleConfigurationList index)
+                    assignedValue <- (JavaList.get inputAutomationModuleConfigurationList index)
                     jset inputAutomationModuleConfiguration (assignedValue)
-                    Control.Monad.void (InputAutomationModuleConfiguration.init_1 ((jget inputAutomationModuleConfiguration)) abeClientInformation)
+                    Control.Monad.void (InputAutomationModuleConfiguration.init_Method_j1 ((jget inputAutomationModuleConfiguration)) abeClientInformation)
             Control.Monad.void (LogUtil.putF logUtil "LoadedConfiguration" iNPUT_AUTOMATION_CONFIGURATION (jget (commonStrings).iNIT))
         else do
             Control.Monad.void (LogUtil.putF logUtil "New Configuration" iNPUT_AUTOMATION_CONFIGURATION (jget (commonStrings).iNIT))

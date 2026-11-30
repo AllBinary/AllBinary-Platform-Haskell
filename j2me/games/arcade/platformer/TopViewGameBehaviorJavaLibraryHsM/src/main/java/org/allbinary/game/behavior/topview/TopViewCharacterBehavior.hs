@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TopViewCharacterBehavior where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified GeographicMapCellType -- org.allbinary.media.graphics.geography.map.GeographicMapCellType
 import qualified BasicTopViewGeographicMapCellTypeFactory -- org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapCellTypeFactory
 
+default (Int, Int64, Double)
+
 data TopViewCharacterBehavior = TopViewCharacterBehavior
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq TopViewCharacterBehavior where
 instance JavaObjectClass TopViewCharacterBehavior where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.behavior.topview.TopViewCharacterBehavior"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -119,12 +124,12 @@ hasSolidBlock_super object_ a1 a2 = (hasSolidBlock_impl (javaCast object_ :: Top
 hasSolidBlock_impl :: TopViewCharacterBehavior -> JavaArray (BasicGeographicMap.BasicGeographicMap) -> JavaArray (GeographicMapCellType.GeographicMapCellType) -> IO (Bool)
 hasSolidBlock_impl this geographicMapInterfaceArray geographicMapCellTypeArray = do
     javaCatchReturn $ do
-        let size = (jlength geographicMapInterfaceArray)
-        basicTopViewGeographicMapCellTypeFactory <- newIORef (javaNull)
+        size <- jpure ((jlength geographicMapInterfaceArray))
+        basicTopViewGeographicMapCellTypeFactory <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset basicTopViewGeographicMapCellTypeFactory ((javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory ((jindex geographicMapInterfaceArray (index))))) :: BasicTopViewGeographicMapCellTypeFactory.BasicTopViewGeographicMapCellTypeFactory))
             when (jio (BasicTopViewGeographicMapCellType.isType ((jget ((jget basicTopViewGeographicMapCellTypeFactory)).bLOCK_CELL_TYPE)) (jindex geographicMapCellTypeArray (index)))) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameOptionsFormFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CommandForm -- org.allbinary.graphics.displayable.screen.Comman
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data GameOptionsFormFactory = GameOptionsFormFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -55,6 +59,10 @@ instance Eq GameOptionsFormFactory where
 instance JavaObjectClass GameOptionsFormFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.GameOptionsFormFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameOptionsFormFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: GameOptionsFormFactory
 {-# NOINLINE instance_ #-}
@@ -95,7 +103,7 @@ init_ this = do
 
 getInstance :: IO (GameOptionsFormFactory)
 getInstance = do
-        pure (GameOptionsFormFactory.instance_)
+        jpure (GameOptionsFormFactory.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> CommandListener.CommandListener -> String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO (CommandForm.CommandForm)
@@ -106,11 +114,12 @@ init_super object_ a1 a2 a3 a4 = (init_impl (javaCast object_ :: GameOptionsForm
 
 init_impl :: GameOptionsFormFactory -> CommandListener.CommandListener -> String -> BasicColor.BasicColor -> BasicColor.BasicColor -> IO (CommandForm.CommandForm)
 init_impl this commandListener title backgrounBasicColor foregroundBasicColor = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iNIT) e)
-            (CommandForm.getNullCommandForm)
+            javaReturn =<< (CommandForm.getNullCommandForm)
             ) $ do
-            (fmap (\value_ -> javaCast value_ :: CommandForm.CommandForm) (GameOptionsForm.new_4 commandListener title backgrounBasicColor foregroundBasicColor))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: CommandForm.CommandForm) (GameOptionsForm.new_4 commandListener title backgrounBasicColor foregroundBasicColor))
 
 

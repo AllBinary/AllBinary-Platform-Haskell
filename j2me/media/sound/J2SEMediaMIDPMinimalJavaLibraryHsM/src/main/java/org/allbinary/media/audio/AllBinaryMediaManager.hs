@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryMediaManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,7 @@ import qualified NoPlayer -- same package or java.lang
 import qualified PCClipWavPlayer -- same package or java.lang
 import qualified AudioContentTypeData -- same package or java.lang
 import qualified ProgressCanvas -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified BufferedInputStream -- java.io.BufferedInputStream
 import qualified ByteArrayInputStream -- java.io.ByteArrayInputStream
 import qualified IOException -- java.io.IOException
@@ -54,6 +57,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AllBinaryMediaManager = AllBinaryMediaManager
     { header_ :: JavaHeader
     }
@@ -70,6 +75,7 @@ instance Eq AllBinaryMediaManager where
 instance JavaObjectClass AllBinaryMediaManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.AllBinaryMediaManager"
 
 tHIS :: String
 tHIS = "AllBinaryMediaManagerPC"
@@ -109,7 +115,7 @@ init_ this = do
 
 isMuted :: IO (Bool)
 isMuted = do
-        pure (False)
+        jpure (False)
 
 
 setMuted :: Bool -> IO (())
@@ -119,7 +125,7 @@ setMuted aMuted = do
 
 update :: IO (Bool)
 update = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -149,7 +155,7 @@ createPlayer resource = do
         if (Data.List.isPrefixOf (Manager.tONE_DEVICE_LOCATOR) resource) then do
             javaReturn =<< (AllBinaryMediaManager.createPlayerFromInputStream (javaCast (jio (ByteArrayInputStream.new_1 (jget ((jio (NullUtil.getInstance))).nULL_BYTE_ARRAY)))) (jio (AudioContentTypeData.getName ((jget ((jio (AudioContentTypeDataFactory.getInstance))).mIME_AUDIO_TONE)))))
         else if (jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (GameFeatureFactory.getInstance))).sOUND)))) then do
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 logUtil <- (LogUtil.getInstance)
                 commonString <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put logUtil (jget (commonString).eXCEPTION) (AllBinaryMediaManager.tHIS) cREATE_PLAYER e)
@@ -177,6 +183,6 @@ playTone frequency time volume = do
 
 isInitialized :: IO (Bool)
 isInitialized = do
-        pure (True)
+        jpure (True)
 
 

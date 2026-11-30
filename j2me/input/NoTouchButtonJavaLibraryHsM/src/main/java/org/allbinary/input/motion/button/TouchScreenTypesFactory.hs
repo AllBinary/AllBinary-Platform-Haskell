@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module TouchScreenTypesFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TouchScreenType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TouchScreenTypesFactory = TouchScreenTypesFactory
     { header_ :: JavaHeader
@@ -53,6 +57,19 @@ instance Eq TouchScreenTypesFactory where
 instance JavaObjectClass TouchScreenTypesFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchScreenTypesFactory"
+
+instance (a ~ (TouchScreenType.TouchScreenType)) => JavaFieldOf.JFieldOf "fINGER" TouchScreenTypesFactory a where
+    jfieldOf object = object.fINGER
+
+instance (a ~ (TouchScreenType.TouchScreenType)) => JavaFieldOf.JFieldOf "nOTOUCH" TouchScreenTypesFactory a where
+    jfieldOf object = object.nOTOUCH
+
+instance (a ~ (TouchScreenType.TouchScreenType)) => JavaFieldOf.JFieldOf "sTYLUS" TouchScreenTypesFactory a where
+    jfieldOf object = object.sTYLUS
+
+instance (a ~ (TouchScreenType.TouchScreenType)) => JavaFieldOf.JFieldOf "uNDEFINED" TouchScreenTypesFactory a where
+    jfieldOf object = object.uNDEFINED
 
 instance_ :: TouchScreenTypesFactory
 {-# NOINLINE instance_ #-}
@@ -96,6 +113,6 @@ init_ this = do
 
 getInstance :: IO (TouchScreenTypesFactory)
 getInstance = do
-        pure (TouchScreenTypesFactory.instance_)
+        jpure (TouchScreenTypesFactory.instance_)
 
 

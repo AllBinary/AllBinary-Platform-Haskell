@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HttpRequestUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
+
+default (Int, Int64, Double)
 
 data HttpRequestUtil = HttpRequestUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq HttpRequestUtil where
 instance JavaObjectClass HttpRequestUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.request.HttpRequestUtil"
 
 instance_ :: HttpRequestUtil
 {-# NOINLINE instance_ #-}
@@ -76,7 +81,7 @@ initFields_ this = do
 
 getInstance :: IO (HttpRequestUtil)
 getInstance = do
-        pure (HttpRequestUtil.instance_)
+        jpure (HttpRequestUtil.instance_)
 
 new_ :: IO HttpRequestUtil
 new_ = do
@@ -99,10 +104,10 @@ getLastSeparatorIndex_super object_ a1 = (getLastSeparatorIndex_impl (javaCast o
 
 getLastSeparatorIndex_impl :: HttpRequestUtil -> String -> IO (Int)
 getLastSeparatorIndex_impl this requestPath = do
-        beginIndex <- newIORef ((jstringLastIndexOf requestPath (jget ((jio (AbPathData.getInstance))).sEPARATOR)) :: Int)
+        beginIndex <- newIORef =<< jpure ((jstringLastIndexOf requestPath (jget ((jio (AbPathData.getInstance))).sEPARATOR)) :: Int)
         when ((jget beginIndex) < 0) $ do
             jset beginIndex ((jstringLastIndexOf requestPath "\\"))
-        pure ((jget beginIndex))
+        jpure ((jget beginIndex))
 
 
 -- throws Exception

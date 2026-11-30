@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.vector
 module RectangleFilledAdjustedAnimation (module RectangleFilledAdjustedAnimation, module RectangleFilledAnimation) where
 
-import RectangleFilledAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, setOffsetX, setOffsetX_super, setOffsetX_impl, setOffsetY, setOffsetY_super, setOffsetY_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, offsetX, offsetY)
+import RectangleFilledAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, nextFrame, nextFrame_super, nextFrame_impl, paintXY, paintXY_super, paintXY_impl, setOffsetX, setOffsetX_super, setOffsetX_impl, setOffsetY, setOffsetY_super, setOffsetY_impl, getBasicColorP, getBasicColorP_super, getBasicColorP_impl, setBasicColorP, setBasicColorP_super, setBasicColorP_impl, offsetX, offsetY)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified ColorCompositeInterface -- org.allbinary.graphics.color.ColorCompositeInterface
 import qualified RectangleFilledAnimation
 
+default (Int, Int64, Double)
+
 -- implements ColorCompositeInterface
 data RectangleFilledAdjustedAnimation = RectangleFilledAdjustedAnimation
     { header_ :: JavaHeader
@@ -59,6 +63,16 @@ instance Eq RectangleFilledAdjustedAnimation where
 instance JavaObjectClass RectangleFilledAdjustedAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.vector.RectangleFilledAdjustedAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RectangleFilledAnimation.RectangleFilledAnimation) a => JavaFieldOf.JFieldOf n RectangleFilledAdjustedAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offsetX" RectangleFilledAdjustedAnimation a where
+    jfieldOf object = object.offsetX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "offsetY" RectangleFilledAdjustedAnimation a where
+    jfieldOf object = object.offsetY
 
 newRecord_ :: IO RectangleFilledAdjustedAnimation
 newRecord_ = do
@@ -79,8 +93,6 @@ newRecord_ = do
 
 initFields_ :: RectangleFilledAdjustedAnimation -> IO ()
 initFields_ this = do
-    jset this.offsetX (0)
-    jset this.offsetY (0)
     pure ()
 
 new_5 :: Int -> Int -> Int -> Int -> BasicColor.BasicColor -> IO RectangleFilledAdjustedAnimation

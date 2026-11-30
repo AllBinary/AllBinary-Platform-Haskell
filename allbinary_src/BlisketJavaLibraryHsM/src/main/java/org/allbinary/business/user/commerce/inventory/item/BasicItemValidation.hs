@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.business.user.commerce.inventory.item
 module BasicItemValidation (module BasicItemValidation, module Validation) where
 
-import Validation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, logUtil, mAXWEIGHT, mAXPRICE, itemInterface)
+import Validation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, isValid, isValid_super, isValid_impl, validationInfo, validationInfo_super, validationInfo_impl, toValidationInfoDoc, toValidationInfoDoc_super, toValidationInfoDoc_impl, toValidationInfoNode, toValidationInfoNode_super, toValidationInfoNode_impl, logUtil, mAXWEIGHT, mAXPRICE, itemInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified ItemInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified Money -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -42,6 +45,10 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data BasicItemValidation = BasicItemValidation
     { header_ :: JavaHeader
@@ -64,6 +71,22 @@ instance Eq BasicItemValidation where
 instance JavaObjectClass BasicItemValidation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.BasicItemValidation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Validation.Validation) a => JavaFieldOf.JFieldOf n BasicItemValidation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicItemValidation a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXWEIGHT" BasicItemValidation a where
+    jfieldOf object = object.mAXWEIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAXPRICE" BasicItemValidation a where
+    jfieldOf object = object.mAXPRICE
+
+instance (a ~ (ItemInterface.ItemInterface)) => JavaFieldOf.JFieldOf "itemInterface" BasicItemValidation a where
+    jfieldOf object = object.itemInterface
 
 newRecord_ :: IO BasicItemValidation
 newRecord_ = do
@@ -86,7 +109,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.mAXWEIGHT (14)
     jset this.mAXPRICE (14)
-    jset this.itemInterface (javaNull)
     pure ()
 
 new_1 :: ItemInterface.ItemInterface -> IO BasicItemValidation
@@ -112,10 +134,10 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: BasicItemValidation))
 isValid_impl :: BasicItemValidation -> IO (Bool)
 isValid_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (this).base.commonStrings)).iS_VALID) e)
-            pure (False)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to validate form" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID) e)
+            javaReturn (False)
             ) $ do
             when ((((jio (ItemInterface.getId ((jget (this).itemInterface)))) == javaNull) || ((Prelude.length (jio (ItemInterface.getId ((jget (this).itemInterface))))) < 1)) || ((Prelude.length (jio (ItemInterface.getId ((jget (this).itemInterface))))) > AbSqlData.mAXNUM)) $ do
                 javaReturn (False)
@@ -162,7 +184,7 @@ isValid_impl this = do
                 javaReturn (False)
             when ((((jio (ItemInterface.getSpecials ((jget (this).itemInterface)))) == javaNull) || ((Prelude.length (jio (ItemInterface.getSpecials ((jget (this).itemInterface))))) < 1)) || ((Prelude.length (jio (ItemInterface.getSpecials ((jget (this).itemInterface))))) > AbSqlData.mAXNUM)) $ do
                 javaReturn (False)
-            pure (True)
+            javaReturn (True)
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -173,10 +195,11 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: BasicIt
 
 validationInfo_impl :: BasicItemValidation -> IO (String)
 validationInfo_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate validation error info" this "validationInfo()" e)
-            pure ("Error Validating Form")
+            javaReturn ("Error Validating Form")
             ) $ do
             stringBuffer <- (StringMaker.new_)
             when ((((jio (ItemInterface.getId ((jget (this).itemInterface)))) == javaNull) || ((Prelude.length (jio (ItemInterface.getId ((jget (this).itemInterface))))) < 1)) || ((Prelude.length (jio (ItemInterface.getId ((jget (this).itemInterface))))) > AbSqlData.mAXNUM)) $ do
@@ -224,7 +247,7 @@ validationInfo_impl this = do
                 Control.Monad.void (StringMaker.append stringBuffer (("Permission item value is invalid. Must be number < " ++ javaToString AbSqlData.mAXNUM) ++ " and > 0 digits.<br />"))
             when ((((jio (ItemInterface.getSpecials ((jget (this).itemInterface)))) == javaNull) || ((Prelude.length (jio (ItemInterface.getSpecials ((jget (this).itemInterface))))) < 1)) || ((Prelude.length (jio (ItemInterface.getSpecials ((jget (this).itemInterface))))) > AbSqlData.mAXNUM)) $ do
                 Control.Monad.void (StringMaker.append stringBuffer (("Special item value is invalid. Must be number < " ++ javaToString AbSqlData.mAXNUM) ++ " and > 0 digits.<br />"))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 
 toValidationInfoDoc :: (JavaObjectClass this_) => this_ -> IO (Document.Document)
@@ -235,7 +258,7 @@ toValidationInfoDoc_super object_ = (toValidationInfoDoc_impl (javaCast object_ 
 
 toValidationInfoDoc_impl :: BasicItemValidation -> IO (Document.Document)
 toValidationInfoDoc_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 toValidationInfoNode :: (JavaObjectClass this_) => this_ -> Document.Document -> IO (Node.Node)
@@ -246,6 +269,6 @@ toValidationInfoNode_super object_ a1 = (toValidationInfoNode_impl (javaCast obj
 
 toValidationInfoNode_impl :: BasicItemValidation -> Document.Document -> IO (Node.Node)
 toValidationInfoNode_impl this document = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

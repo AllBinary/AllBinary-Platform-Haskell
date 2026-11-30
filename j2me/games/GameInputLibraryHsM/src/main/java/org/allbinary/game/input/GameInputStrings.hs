@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameInputStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data GameInputStrings = GameInputStrings
     { header_ :: JavaHeader
@@ -64,6 +68,55 @@ instance Eq GameInputStrings where
 instance JavaObjectClass GameInputStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.GameInputStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_INPUT" GameInputStrings a where
+    jfieldOf object = object.pROCESS_INPUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_PRESSED" GameInputStrings a where
+    jfieldOf object = object.kEY_PRESSED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_RELEASED" GameInputStrings a where
+    jfieldOf object = object.kEY_RELEASED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_REPEATED" GameInputStrings a where
+    jfieldOf object = object.kEY_REPEATED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_PRESS_GAME_KEY" GameInputStrings a where
+    jfieldOf object = object.oN_PRESS_GAME_KEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_DOWN_GAME_KEY" GameInputStrings a where
+    jfieldOf object = object.oN_DOWN_GAME_KEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oN_UP_GAME_KEY" GameInputStrings a where
+    jfieldOf object = object.oN_UP_GAME_KEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nO_KEY" GameInputStrings a where
+    jfieldOf object = object.nO_KEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDD_KEY_EVENT" GameInputStrings a where
+    jfieldOf object = object.aDD_KEY_EVENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEMOVE_KEY_EVENT" GameInputStrings a where
+    jfieldOf object = object.rEMOVE_KEY_EVENT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTRAFE_LEFT" GameInputStrings a where
+    jfieldOf object = object.sTRAFE_LEFT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sTRAFE_RIGHT" GameInputStrings a where
+    jfieldOf object = object.sTRAFE_RIGHT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pROCESS_MOTION_INPUT" GameInputStrings a where
+    jfieldOf object = object.pROCESS_MOTION_INPUT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uDPATE_CURRENT_TOUCH_INPUT_FACTORY" GameInputStrings a where
+    jfieldOf object = object.uDPATE_CURRENT_TOUCH_INPUT_FACTORY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNABLE_PLAYER_GAME_INPUTS" GameInputStrings a where
+    jfieldOf object = object.eNABLE_PLAYER_GAME_INPUTS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eNABLE_PLAYER_GAME_INPUT" GameInputStrings a where
+    jfieldOf object = object.eNABLE_PLAYER_GAME_INPUT
 
 instance_ :: GameInputStrings
 {-# NOINLINE instance_ #-}
@@ -131,6 +184,6 @@ init_ this = do
 
 getInstance :: IO (GameInputStrings)
 getInstance = do
-        pure (GameInputStrings.instance_)
+        jpure (GameInputStrings.instance_)
 
 

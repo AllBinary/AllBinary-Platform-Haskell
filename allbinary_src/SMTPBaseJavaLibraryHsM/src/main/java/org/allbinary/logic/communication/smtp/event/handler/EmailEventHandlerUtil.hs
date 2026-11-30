@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module EmailEventHandlerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,10 @@ import qualified UserEmailEventNameData -- org.allbinary.logic.communication.smt
 import qualified LogUserEmailEventListenerModule -- org.allbinary.logic.communication.smtp.event.modules.log.LogUserEmailEventListenerModule
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data EmailEventHandlerUtil = EmailEventHandlerUtil
     { header_ :: JavaHeader
@@ -63,6 +69,10 @@ instance Eq EmailEventHandlerUtil where
 instance JavaObjectClass EmailEventHandlerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.event.handler.EmailEventHandlerUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" EmailEventHandlerUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: EmailEventHandlerUtil
 {-# NOINLINE instance_ #-}
@@ -91,7 +101,7 @@ initFields_ this = do
 
 getInstance :: IO (EmailEventHandlerUtil)
 getInstance = do
-        pure (EmailEventHandlerUtil.instance_)
+        jpure (EmailEventHandlerUtil.instance_)
 
 new_ :: IO EmailEventHandlerUtil
 new_ = do
@@ -115,7 +125,7 @@ getEventHandler_super object_ a1 a2 a3 = (getEventHandler_impl (javaCast object_
 
 getEventHandler_impl :: EmailEventHandlerUtil -> AbeClientInformationInterface.AbeClientInformationInterface -> UserEmailEventNameData.UserEmailEventNameData -> BasicArrayList.BasicArrayList -> IO (UserEmailEventHandler.UserEmailEventHandler)
 getEventHandler_impl this abeClientInformation userEmailEventNameData userVector = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Returning UserEmailEventHandler for ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size userVector)))
@@ -125,10 +135,10 @@ getEventHandler_impl this abeClientInformation userEmailEventNameData userVector
         Control.Monad.void (UserEmailEventHandler.addListener userEmailEventHandler (jio (LogUserEmailEventListenerModule.new_)))
         size <- (BasicArrayList.size userVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let userInterface = (javaCast (jio (BasicArrayList.get userVector index)) :: UserInterface.UserInterface)
+            userInterface <- jpure ((javaCast (jio (BasicArrayList.get userVector index)) :: UserInterface.UserInterface))
             vector <- (EmailEventHandlerUtil.getUserEmailEventListenerVector abeClientInformation userEmailEventNameData userInterface)
             Control.Monad.void (UserEmailEventHandler.addListener userEmailEventHandler vector)
-        pure (userEmailEventHandler)
+        jpure (userEmailEventHandler)
 
 
 -- throws Exception
@@ -140,6 +150,6 @@ getUserEmailEventListenerVector abeClientInformation userEmailEventNameData user
         userEmailEventListenerInterface <- (UserEmailEventsConfigurationInterface.getEventListener userEmailEventsConfigurationInterface abeClientInformation userEmailEventNameData userInterface)
         vector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         Control.Monad.void (BasicArrayList.add vector userEmailEventListenerInterface)
-        pure (vector)
+        jpure (vector)
 
 

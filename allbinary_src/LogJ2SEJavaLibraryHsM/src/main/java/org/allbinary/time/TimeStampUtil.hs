@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TimeStampUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified SimpleDateFormat -- java.text.SimpleDateFormat
 import qualified Calendar -- java.util.Calendar
 import qualified Date -- java.util.Date
 
+default (Int, Int64, Double)
+
 data TimeStampUtil = TimeStampUtil
     { header_ :: JavaHeader
     , simpleDataFormat :: IORef (SimpleDateFormat.SimpleDateFormat)
@@ -52,6 +56,10 @@ instance Eq TimeStampUtil where
 instance JavaObjectClass TimeStampUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.time.TimeStampUtil"
+
+instance (a ~ (SimpleDateFormat.SimpleDateFormat)) => JavaFieldOf.JFieldOf "simpleDataFormat" TimeStampUtil a where
+    jfieldOf object = object.simpleDataFormat
 
 instance_ :: TimeStampUtil
 {-# NOINLINE instance_ #-}
@@ -80,7 +88,7 @@ initFields_ this = do
 
 getInstance :: IO (TimeStampUtil)
 getInstance = do
-        pure (TimeStampUtil.instance_)
+        jpure (TimeStampUtil.instance_)
 
 new_ :: IO TimeStampUtil
 new_ = do

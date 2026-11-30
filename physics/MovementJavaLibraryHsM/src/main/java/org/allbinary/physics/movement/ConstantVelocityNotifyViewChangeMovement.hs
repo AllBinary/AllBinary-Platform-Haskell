@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.physics.movement
 module ConstantVelocityNotifyViewChangeMovement (module ConstantVelocityNotifyViewChangeMovement, module Movement) where
 
-import Movement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, moveOutsideRadius, moveOutsideRadius_super, moveOutsideRadius_impl, process, process_super, process_impl, stop, stop_super, stop_impl, basicVelocityProperties, speedBasicDecimal, axisMathVectorUtil)
+import Movement hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, moveOutsideRadius, moveOutsideRadius_super, moveOutsideRadius_impl, process, process_super, process_impl, stop, stop_super, stop_impl, basicVelocityProperties, speedBasicDecimal, axisMathVectorUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Layer -- same package or java.lang
 import qualified AllBinaryGameLayer -- org.allbinary.game.layer.AllBinaryGameLayer
 import qualified BasicVelocityProperties -- org.allbinary.game.physics.velocity.BasicVelocityProperties
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
@@ -39,6 +42,8 @@ import qualified BasicDecimal -- org.allbinary.logic.math.BasicDecimal
 import qualified AxisMathVectorUtil -- org.allbinary.logic.math.vector.AxisMathVectorUtil
 import qualified AngleFactory -- org.allbinary.math.AngleFactory
 import qualified Movement
+
+default (Int, Int64, Double)
 
 data ConstantVelocityNotifyViewChangeMovement = ConstantVelocityNotifyViewChangeMovement
     { header_ :: JavaHeader
@@ -60,6 +65,19 @@ instance Eq ConstantVelocityNotifyViewChangeMovement where
 instance JavaObjectClass ConstantVelocityNotifyViewChangeMovement where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.physics.movement.ConstantVelocityNotifyViewChangeMovement"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Movement.Movement) a => JavaFieldOf.JFieldOf n ConstantVelocityNotifyViewChangeMovement a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicVelocityProperties.BasicVelocityProperties)) => JavaFieldOf.JFieldOf "basicVelocityProperties" ConstantVelocityNotifyViewChangeMovement a where
+    jfieldOf object = object.basicVelocityProperties
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "speedBasicDecimal" ConstantVelocityNotifyViewChangeMovement a where
+    jfieldOf object = object.speedBasicDecimal
+
+instance (a ~ (AxisMathVectorUtil.AxisMathVectorUtil)) => JavaFieldOf.JFieldOf "axisMathVectorUtil" ConstantVelocityNotifyViewChangeMovement a where
+    jfieldOf object = object.axisMathVectorUtil
 
 newRecord_ :: IO ConstantVelocityNotifyViewChangeMovement
 newRecord_ = do
@@ -78,8 +96,6 @@ newRecord_ = do
 
 initFields_ :: ConstantVelocityNotifyViewChangeMovement -> IO ()
 initFields_ this = do
-    jset this.basicVelocityProperties (javaNull)
-    jset this.speedBasicDecimal (javaNull)
     jset this.axisMathVectorUtil =<< (AxisMathVectorUtil.getInstance)
     pure ()
 
@@ -122,9 +138,9 @@ moveOutsideRadius_super object_ a1 a2 a3 a4 = (moveOutsideRadius_impl (javaCast 
 moveOutsideRadius_impl :: ConstantVelocityNotifyViewChangeMovement -> AllBinaryLayer.AllBinaryLayer -> Int64 -> Int -> Int -> IO (())
 moveOutsideRadius_impl this layer radius angle otherAngle = do
         scaleFactorValue <- (BasicDecimal.getScaledFactorValue ((jget (this).speedBasicDecimal)))
-        let xVector = (Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) radius angle)) `quot` (Prelude.fromIntegral scaleFactorValue))))
-        let yVector = (Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) radius angle)) `quot` (Prelude.fromIntegral scaleFactorValue))))
-        let zVector = (Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) radius otherAngle)) `quot` (Prelude.fromIntegral scaleFactorValue))))
+        xVector <- jpure ((Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateX ((jget (this).axisMathVectorUtil)) (radius) angle)) `quot` (Prelude.fromIntegral scaleFactorValue)))))
+        yVector <- jpure ((Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateY ((jget (this).axisMathVectorUtil)) (radius) angle)) `quot` (Prelude.fromIntegral scaleFactorValue)))))
+        zVector <- jpure ((Prelude.fromIntegral (((jio (AxisMathVectorUtil.calculateZ ((jget (this).axisMathVectorUtil)) (radius) otherAngle)) `quot` (Prelude.fromIntegral scaleFactorValue)))))
         Control.Monad.void (AllBinaryLayer.moveDXYZ layer xVector yVector zVector)
         pure ()
 

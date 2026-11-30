@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RequestWorkFlowFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified WeblisketSession -- org.allbinary.logic.communication.http.requ
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 
+default (Int, Int64, Double)
+
 data RequestWorkFlowFactory = RequestWorkFlowFactory
     { header_ :: JavaHeader
     }
@@ -62,6 +66,7 @@ instance Eq RequestWorkFlowFactory where
 instance JavaObjectClass RequestWorkFlowFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.workflow.RequestWorkFlowFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,22 +99,30 @@ init_ this = do
 
 
 -- throws Exception, LicensingException
-getInstance :: ServletRequest.ServletRequest -> ServletResponse.ServletResponse -> ServletConfig.ServletConfig -> ServletContext.ServletContext -> IO (WorkFlowInterface.WorkFlowInterface)
-getInstance request response servletConfig servletContext = do
-        let httpRequest = (javaCast request :: HttpServletRequest.HttpServletRequest)
+getInstance_j4 :: ServletRequest.ServletRequest -> ServletResponse.ServletResponse -> ServletConfig.ServletConfig -> ServletContext.ServletContext -> IO (WorkFlowInterface.WorkFlowInterface)
+getInstance_j4 request response servletConfig servletContext = do
+        httpRequest <- jpure ((javaCast request :: HttpServletRequest.HttpServletRequest))
         requestCommand <- (HttpServletRequest.getPathInfo httpRequest)
-        let index = (jstringIndexOf requestCommand (jget ((jio (AbPathData.getInstance))).sEPARATOR) 0)
-        let storeName = (Prelude.take ((index) - (0)) (Prelude.drop (0) requestCommand))
-        let requestName = (Prelude.take (((Prelude.length requestCommand)) - (index)) (Prelude.drop (index) requestCommand))
-        (WorkFlowEntity.get ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) requestName storeName)
+        index <- jpure ((jstringIndexOf requestCommand (jget ((jio (AbPathData.getInstance))).sEPARATOR) 0))
+        storeName <- jpure ((Prelude.take ((index) - (0)) (Prelude.drop (0) requestCommand)))
+        requestName <- jpure ((Prelude.take (((Prelude.length requestCommand)) - (index)) (Prelude.drop (index) requestCommand)))
+        (WorkFlowEntity.get_j2 ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) requestName storeName)
 
 
 -- throws Exception, LicensingException
-getInstance_2 :: HashMap.HashMap -> PageContext.PageContext -> IO (WorkFlowInterface.WorkFlowInterface)
-getInstance_2 hashMap pageContext = do
-        let workFlowName = (javaCast (jio (PageContext.getParameter ((jio (PageContext.getRequest pageContext))) (jget ((jio (WorkFlowData.getInstance))).nAME))) :: String)
+getInstance_j2 :: HashMap.HashMap -> PageContext.PageContext -> IO (WorkFlowInterface.WorkFlowInterface)
+getInstance_j2 hashMap pageContext = do
+        workFlowName <- jpure ((javaCast (jio (PageContext.getParameter ((jio (PageContext.getRequest pageContext))) (jget ((jio (WorkFlowData.getInstance))).nAME))) :: String))
         weblisketSession <- (WeblisketSession.new_2 hashMap pageContext)
         storeName <- (WeblisketSession.getStoreName weblisketSession)
-        (WorkFlowEntity.get ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) workFlowName storeName)
+        (WorkFlowEntity.get_j2 ((jio (WorkFlowEntityFactory.create2 ((jio (WorkFlowEntityFactory.getInstance)))))) workFlowName storeName)
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_RequestWorkFlowFactory_getInstance f_ where
+    getInstance :: f_
+instance (a1 ~ (ServletRequest.ServletRequest), a2 ~ (ServletResponse.ServletResponse), a3 ~ (ServletConfig.ServletConfig), a4 ~ (ServletContext.ServletContext), r_ ~ (WorkFlowInterface.WorkFlowInterface)) => JArity_RequestWorkFlowFactory_getInstance (a1 -> a2 -> a3 -> a4 -> IO r_) where
+    getInstance = getInstance_j4
+instance (a1 ~ (HashMap.HashMap), a2 ~ (PageContext.PageContext), r_ ~ (WorkFlowInterface.WorkFlowInterface)) => JArity_RequestWorkFlowFactory_getInstance (a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.displayable
 module MyCanvas (module MyCanvas, module Canvas) where
 
-import Canvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, setFullScreenMode, setFullScreenMode_super, setFullScreenMode_impl, sizeChanged, sizeChanged_super, sizeChanged_impl, getCommandStack, getCommandStack_super, getCommandStack_impl, isCommand, isCommand_super, isCommand_impl, addCommand, addCommand_super, addCommand_impl, removeCommand, removeCommand_super, removeCommand_impl, removeAllCommands, removeAllCommands_super, removeAllCommands_impl, setCommandListener, setCommandListener_super, setCommandListener_impl, getCustomCommandListener, getCustomCommandListener_super, getCustomCommandListener_impl, isPaused, isPaused_super, isPaused_impl, removePauseCommand, removePauseCommand_super, removePauseCommand_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, process, process_super, process_impl, paint, paint_super, paint_impl, draw, draw_super, draw_impl, hasChild, hasChild_super, hasChild_impl, destroy, destroy_super, destroy_impl, setPaused, setPaused_super, setPaused_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyRepeatedByDevice, keyRepeatedByDevice_super, keyRepeatedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, pointerDragged, pointerDragged_super, pointerDragged_impl, pointerPressed, pointerPressed_super, pointerPressed_impl, pointerReleased, pointerReleased_super, pointerReleased_impl, nextSong, nextSong_super, nextSong_impl, logUtil, commonStrings, canvasStrings, stringUtil, displayInfo, name, childNameList, commandStack, commandListener, paused, touchME)
+import Canvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getWidth, getWidth_super, getWidth_impl, getHeight, getHeight_super, getHeight_impl, setFullScreenMode, setFullScreenMode_super, setFullScreenMode_impl, sizeChanged, sizeChanged_super, sizeChanged_impl, getCommandStack, getCommandStack_super, getCommandStack_impl, isCommand, isCommand_super, isCommand_impl, addCommand, addCommand_super, addCommand_impl, removeCommand, removeCommand_super, removeCommand_impl, removeAllCommands, removeAllCommands_super, removeAllCommands_impl, setCommandListener, setCommandListener_super, setCommandListener_impl, getCustomCommandListener, getCustomCommandListener_super, getCustomCommandListener_impl, isPaused, isPaused_super, isPaused_impl, removePauseCommand, removePauseCommand_super, removePauseCommand_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, process, process_super, process_impl, paint, paint_super, paint_impl, draw, draw_super, draw_impl, hasChild, hasChild_super, hasChild_impl, destroy, destroy_super, destroy_impl, setPaused, setPaused_super, setPaused_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyRepeatedByDevice, keyRepeatedByDevice_super, keyRepeatedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, pointerDragged, pointerDragged_super, pointerDragged_impl, pointerPressed, pointerPressed_super, pointerPressed_impl, pointerReleased, pointerReleased_super, pointerReleased_impl, nextSong, nextSong_super, nextSong_impl, logUtil, commonStrings, canvasStrings, stringUtil, displayInfo, name, childNameList, commandStack, commandListener, paused, touchME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -52,6 +54,8 @@ import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified ABStack -- org.allbinary.util.ABStack
 import qualified DisplayableInterface
 
+default (Int, Int64, Double)
+
 -- implements DisplayableInterface
 -- implements MyCommandInterface
 data MyCanvas = MyCanvas
@@ -82,6 +86,43 @@ instance Eq MyCanvas where
 instance JavaObjectClass MyCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.MyCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Canvas.Canvas) a => JavaFieldOf.JFieldOf n MyCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MyCanvas a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" MyCanvas a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CanvasStrings.CanvasStrings)) => JavaFieldOf.JFieldOf "canvasStrings" MyCanvas a where
+    jfieldOf object = object.canvasStrings
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" MyCanvas a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (DisplayInfoSingleton.DisplayInfoSingleton)) => JavaFieldOf.JFieldOf "displayInfo" MyCanvas a where
+    jfieldOf object = object.displayInfo
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" MyCanvas a where
+    jfieldOf object = object.name
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "childNameList" MyCanvas a where
+    jfieldOf object = object.childNameList
+
+instance (a ~ (ABStack.ABStack)) => JavaFieldOf.JFieldOf "commandStack" MyCanvas a where
+    jfieldOf object = object.commandStack
+
+instance (a ~ (CommandListener.CommandListener)) => JavaFieldOf.JFieldOf "commandListener" MyCanvas a where
+    jfieldOf object = object.commandListener
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "paused" MyCanvas a where
+    jfieldOf object = object.paused
+
+instance (a ~ (TouchJ2ME.TouchJ2ME)) => JavaFieldOf.JFieldOf "touchME" MyCanvas a where
+    jfieldOf object = object.touchME
 
 newRecord_ :: IO MyCanvas
 newRecord_ = do
@@ -139,11 +180,7 @@ initFields_ this = do
     jset this.canvasStrings =<< (CanvasStrings.getInstance)
     jset this.stringUtil =<< (StringUtil.getInstance)
     jset this.displayInfo =<< (DisplayInfoSingleton.getInstance)
-    jset this.name (javaNull)
-    jset this.childNameList (javaNull)
-    jset this.commandStack (javaNull)
     jset this.commandListener ((javaCast NullCommandListener.nULL_COMMAND_LISTENER :: CommandListener.CommandListener))
-    jset this.paused (False)
     jset this.touchME =<< (TouchJ2ME.new_)
     pure ()
 
@@ -221,7 +258,7 @@ getCommandStack_super object_ = (getCommandStack_impl (javaCast object_ :: MyCan
 
 getCommandStack_impl :: MyCanvas -> IO (ABStack.ABStack)
 getCommandStack_impl this = do
-        pure ((jget (this).commandStack))
+        jpure ((jget (this).commandStack))
 
 
 isCommand :: (JavaObjectClass this_) => this_ -> Command.Command -> IO (Bool)
@@ -297,7 +334,7 @@ getCustomCommandListener_super object_ = (getCustomCommandListener_impl (javaCas
 
 getCustomCommandListener_impl :: MyCanvas -> IO (CommandListener.CommandListener)
 getCustomCommandListener_impl this = do
-        pure ((jget (this).commandListener))
+        jpure ((jget (this).commandListener))
 
 
 isPaused :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -308,7 +345,7 @@ isPaused_super object_ = (isPaused_impl (javaCast object_ :: MyCanvas))
 
 isPaused_impl :: MyCanvas -> IO (Bool)
 isPaused_impl this = do
-        pure ((jget (this).paused))
+        jpure ((jget (this).paused))
 
 
 removePauseCommand :: (JavaObjectClass this_) => this_ -> IO (())

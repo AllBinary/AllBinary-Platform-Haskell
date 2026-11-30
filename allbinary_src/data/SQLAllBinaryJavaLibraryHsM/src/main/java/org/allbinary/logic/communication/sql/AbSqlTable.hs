@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.communication.sql
 module AbSqlTable (module AbSqlTable, module AbSqlBasic) where
 
-import AbSqlBasic hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setTableName, setTableName_super, setTableName_impl, getTableName, getTableName_super, getTableName_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName, mETHOD_CREATED_TABLE, mETHOD_DROP_TABLE, tABLE_CREATION_SUCCESS, dROPPED_SUCCESS)
+import AbSqlBasic hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setTableName, setTableName_super, setTableName_impl, getTableName, getTableName_super, getTableName_impl, createTable, createTable_super, createTable_impl, dropTable, dropTable_super, dropTable_impl, logUtil, tableName, mETHOD_CREATED_TABLE, mETHOD_DROP_TABLE, tABLE_CREATION_SUCCESS, dROPPED_SUCCESS)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,9 +35,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SqlStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified DbConnectionInfo -- org.allbinary.business.init.db.DbConnectionInfo
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified AbSqlBasic
+
+default (Int, Int64, Double)
 
 data AbSqlTable = AbSqlTable
     { header_ :: JavaHeader
@@ -60,6 +67,28 @@ instance Eq AbSqlTable where
 instance JavaObjectClass AbSqlTable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.AbSqlTable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbSqlBasic.AbSqlBasic) a => JavaFieldOf.JFieldOf n AbSqlTable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbSqlTable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tableName" AbSqlTable a where
+    jfieldOf object = object.tableName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_CREATED_TABLE" AbSqlTable a where
+    jfieldOf object = object.mETHOD_CREATED_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_DROP_TABLE" AbSqlTable a where
+    jfieldOf object = object.mETHOD_DROP_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tABLE_CREATION_SUCCESS" AbSqlTable a where
+    jfieldOf object = object.tABLE_CREATION_SUCCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dROPPED_SUCCESS" AbSqlTable a where
+    jfieldOf object = object.dROPPED_SUCCESS
 
 newRecord_ :: IO AbSqlTable
 newRecord_ = do
@@ -82,7 +111,6 @@ newRecord_ = do
 initFields_ :: AbSqlTable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.tableName ("")
     jset this.mETHOD_CREATED_TABLE ("createTable()")
     jset this.mETHOD_DROP_TABLE ("dropTable()")
     jset this.tABLE_CREATION_SUCCESS ("Table Creation Successful: ")
@@ -123,7 +151,7 @@ getTableName_super object_ = (getTableName_impl (javaCast object_ :: AbSqlTable)
 
 getTableName_impl :: AbSqlTable -> IO (String)
 getTableName_impl this = do
-        pure ((jget (this).tableName))
+        jpure ((jget (this).tableName))
 
 
 createTable :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -134,15 +162,16 @@ createTable_super object_ a1 = (createTable_impl (javaCast object_ :: AbSqlTable
 
 createTable_impl :: AbSqlTable -> String -> IO (String)
 createTable_impl this data_ = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((("Table Creation Failed: " ++ (jget (this).tableName)) ++ " with statement: ") ++ data_) this (jget (this).mETHOD_CREATED_TABLE) e)
-            pure ((("Failed to Create " ++ (jget (this).tableName)) ++ " table."))
+            javaReturn ((("Failed to Create " ++ (jget (this).tableName)) ++ " table."))
             ) $ do
             Control.Monad.void (AbSqlBasic.executeSQLStatement this data_)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((((jget (this).tABLE_CREATION_SUCCESS) ++ (jget (this).tableName)) ++ " with statement: ") ++ data_) this (jget (this).mETHOD_CREATED_TABLE))
-            pure (((jget (this).tableName) ++ (jget ((jget (this).base.sqlStrings)).cREATE_RETURN)))
+            javaReturn (((jget (this).tableName) ++ (jget ((jget (this).base.sqlStrings)).cREATE_RETURN)))
 
 
 dropTable :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -153,15 +182,16 @@ dropTable_super object_ = (dropTable_impl (javaCast object_ :: AbSqlTable))
 
 dropTable_impl :: AbSqlTable -> IO (String)
 dropTable_impl this = do
-        let sqlStatement = ((jget ((jget (this).base.sqlStrings)).dROP_TABLE) ++ (jget (this).tableName))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        sqlStatement <- jpure (((jget ((jget (this).base.sqlStrings)).dROP_TABLE) ++ (jget (this).tableName)))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) ((jget (this).base.fAILED_SQL_STATEMENT) ++ sqlStatement) this (jget (this).mETHOD_DROP_TABLE) e)
-            pure ((("Failed to Drop " ++ (jget this.tableName)) ++ " table."))
+            javaReturn ((("Failed to Drop " ++ (jget this.tableName)) ++ " table."))
             ) $ do
             Control.Monad.void (AbSqlBasic.executeSQLStatement this sqlStatement)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).base.sUCCESS_SQL_STATEMENT) ++ sqlStatement) this (jget (this).mETHOD_DROP_TABLE))
-            pure (((jget this.tableName) ++ (jget (this).dROPPED_SUCCESS)))
+            javaReturn (((jget this.tableName) ++ (jget (this).dROPPED_SUCCESS)))
 
 

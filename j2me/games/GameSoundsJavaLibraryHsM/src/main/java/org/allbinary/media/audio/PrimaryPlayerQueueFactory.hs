@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PrimaryPlayerQueueFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PlayerQueue -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data PrimaryPlayerQueueFactory = PrimaryPlayerQueueFactory
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq PrimaryPlayerQueueFactory where
 instance JavaObjectClass PrimaryPlayerQueueFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.PrimaryPlayerQueueFactory"
 
 sINGLETON :: PlayerQueue.PlayerQueue
 {-# NOINLINE sINGLETON #-}
@@ -84,6 +89,6 @@ init_ this = do
 
 getInstance :: IO (PlayerQueue.PlayerQueue)
 getInstance = do
-        pure (PrimaryPlayerQueueFactory.sINGLETON)
+        jpure (PrimaryPlayerQueueFactory.sINGLETON)
 
 

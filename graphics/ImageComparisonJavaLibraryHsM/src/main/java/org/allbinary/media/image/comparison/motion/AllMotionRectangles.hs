@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.image.comparison.motion
 module AllMotionRectangles (module AllMotionRectangles, module MotionRectangles) where
 
-import MotionRectangles hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createMotionRectangles, createMotionRectangles_super, createMotionRectangles_impl, addPixelDeltaToExistingMotionRectangle, addPixelDeltaToExistingMotionRectangle_super, addPixelDeltaToExistingMotionRectangle_impl, addPixelDeltaToAMotionRectangle, addPixelDeltaToAMotionRectangle_super, addPixelDeltaToAMotionRectangle_impl, shouldPixelDeltaPartOfMotionRectangle, shouldPixelDeltaPartOfMotionRectangle_super, shouldPixelDeltaPartOfMotionRectangle_impl, isPixelDeltaLikelyPartOfMotionRectangle, isPixelDeltaLikelyPartOfMotionRectangle_super, isPixelDeltaLikelyPartOfMotionRectangle_impl, nAME)
+import MotionRectangles hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createMotionRectangles, createMotionRectangles_super, createMotionRectangles_impl, addPixelDeltaToExistingMotionRectangle, addPixelDeltaToExistingMotionRectangle_super, addPixelDeltaToExistingMotionRectangle_impl, addPixelDeltaToAMotionRectangle, addPixelDeltaToAMotionRectangle_super, addPixelDeltaToAMotionRectangle_impl, shouldPixelDeltaPartOfMotionRectangle, shouldPixelDeltaPartOfMotionRectangle_super, shouldPixelDeltaPartOfMotionRectangle_impl, isPixelDeltaLikelyPartOfMotionRectangle, isPixelDeltaLikelyPartOfMotionRectangle_super, isPixelDeltaLikelyPartOfMotionRectangle_impl, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified PixelDelta -- org.allbinary.media.image.comparison.pixel.PixelD
 -- import java.awt.*
 import qualified MotionRectangles
 
+default (Int, Int64, Double)
+
 data AllMotionRectangles = AllMotionRectangles
     { header_ :: JavaHeader
     , base :: MotionRectangles.MotionRectangles
@@ -59,6 +63,10 @@ instance Eq AllMotionRectangles where
 instance JavaObjectClass AllMotionRectangles where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.AllMotionRectangles"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MotionRectangles.MotionRectangles) a => JavaFieldOf.JFieldOf n AllMotionRectangles a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 nAME :: String
 nAME = "allMotionRectangles_"
@@ -107,7 +115,7 @@ createMotionRectangles_impl this imageComparisonInfo = do
         vector <- (ImageComparisonResult.getNonMatchingPixelVector imageComparisonInfo)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let pixelDelta = (javaCast (jio (BasicArrayList.get vector index)) :: PixelDelta.PixelDelta)
+            pixelDelta <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: PixelDelta.PixelDelta))
             Control.Monad.void (AllMotionRectangles.addPixelDeltaToAMotionRectangle this pixelDelta)
         pure ()
 
@@ -125,17 +133,17 @@ addPixelDeltaToExistingMotionRectangle_impl this pixelDelta = do
         vector <- (MotionRectangles.getVector this)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let motionRectangle = (javaCast (jio (BasicArrayList.get vector index)) :: MotionRectangle.MotionRectangle)
+            motionRectangle <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: MotionRectangle.MotionRectangle))
             when (jio (AllMotionRectangles.shouldPixelDeltaPartOfMotionRectangle this motionRectangle pixelDelta)) $ do
-                newWidth <- newIORef (((jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta))))) - (jget ((jio (MotionRectangle.getRectangle motionRectangle))).x)) :: Int)
-                newHeight <- newIORef (((jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta))))) - (jget ((jio (MotionRectangle.getRectangle motionRectangle))).y)) :: Int)
+                newWidth <- newIORef =<< jpure (((jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta))))) - (jget ((jio (MotionRectangle.getRectangle motionRectangle))).x)) :: Int)
+                newHeight <- newIORef =<< jpure (((jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta))))) - (jget ((jio (MotionRectangle.getRectangle motionRectangle))).y)) :: Int)
                 when ((jget newWidth) < (jget ((jio (MotionRectangle.getRectangle motionRectangle))).width)) $ do
                     jset newWidth ((jget ((jio (MotionRectangle.getRectangle motionRectangle))).width))
                 when ((jget newHeight) < (jget ((jio (MotionRectangle.getRectangle motionRectangle))).height)) $ do
                     jset newHeight ((jget ((jio (MotionRectangle.getRectangle motionRectangle))).height))
                 Control.Monad.void (Rectangle.setSize ((jio (MotionRectangle.getRectangle motionRectangle))) (jget newWidth) (jget newHeight))
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -165,14 +173,14 @@ shouldPixelDeltaPartOfMotionRectangle_super object_ a1 a2 = (shouldPixelDeltaPar
 shouldPixelDeltaPartOfMotionRectangle_impl :: AllMotionRectangles -> MotionRectangle.MotionRectangle -> PixelDelta.PixelDelta -> IO (Bool)
 shouldPixelDeltaPartOfMotionRectangle_impl this motionRectangle pixelDelta = do
     javaCatchReturn $ do
-        isPixelLeftOfTheRectangle <- newIORef (False :: Bool)
+        isPixelLeftOfTheRectangle <- newIORef =<< jpure (False :: Bool)
         when ((jget ((jio (MotionRectangle.getRectangle motionRectangle))).y) > (jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta)))))) $ do
             javaThrow ((JavaException "Exception" "PixelAboveTheRectangle"))
         when ((jget ((jio (MotionRectangle.getRectangle motionRectangle))).x) > (jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta)))))) $ do
             jset isPixelLeftOfTheRectangle (True)
         when (Prelude.not (jget isPixelLeftOfTheRectangle)) $ do
             javaReturn =<< (AllMotionRectangles.isPixelDeltaLikelyPartOfMotionRectangle this motionRectangle pixelDelta)
-        pure (False)
+        jpure (False)
 
 
 -- throws Exception
@@ -185,12 +193,12 @@ isPixelDeltaLikelyPartOfMotionRectangle_super object_ a1 a2 = (isPixelDeltaLikel
 isPixelDeltaLikelyPartOfMotionRectangle_impl :: AllMotionRectangles -> MotionRectangle.MotionRectangle -> PixelDelta.PixelDelta -> IO (Bool)
 isPixelDeltaLikelyPartOfMotionRectangle_impl this motionRectangle pixelDelta = do
     javaCatchReturn $ do
-        let maxX = ((jget ((jio (MotionRectangle.getRectangle motionRectangle))).x) + (jget ((jio (MotionRectangle.getRectangle motionRectangle))).width))
-        let maxY = ((jget ((jio (MotionRectangle.getRectangle motionRectangle))).y) + (jget ((jio (MotionRectangle.getRectangle motionRectangle))).height))
-        let horizontalDistance = ((jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta))))) - maxX)
-        let verticalDistance = ((jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta))))) - maxY)
+        maxX <- jpure (((jget ((jio (MotionRectangle.getRectangle motionRectangle))).x) + (jget ((jio (MotionRectangle.getRectangle motionRectangle))).width)))
+        maxY <- jpure (((jget ((jio (MotionRectangle.getRectangle motionRectangle))).y) + (jget ((jio (MotionRectangle.getRectangle motionRectangle))).height)))
+        horizontalDistance <- jpure (((jio (GPoint.getX ((jio (PixelDelta.getPoint pixelDelta))))) - maxX))
+        verticalDistance <- jpure (((jio (GPoint.getY ((jio (PixelDelta.getPoint pixelDelta))))) - maxY))
         when ((horizontalDistance < (jget (this).base.mAX_PIXEL_DISTANCE_THRESHOLD)) && (verticalDistance < (jget (this).base.mAX_PIXEL_DISTANCE_THRESHOLD))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

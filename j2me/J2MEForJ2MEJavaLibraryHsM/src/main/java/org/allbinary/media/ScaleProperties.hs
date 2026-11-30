@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ScaleProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
+
+default (Int, Int64, Double)
 
 data ScaleProperties = ScaleProperties
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq ScaleProperties where
 instance JavaObjectClass ScaleProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.ScaleProperties"
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleX" ScaleProperties a where
+    jfieldOf object = object.scaleX
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleY" ScaleProperties a where
+    jfieldOf object = object.scaleY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "scaleWidth" ScaleProperties a where
+    jfieldOf object = object.scaleWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "scaleHeight" ScaleProperties a where
+    jfieldOf object = object.scaleHeight
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "shouldScale" ScaleProperties a where
+    jfieldOf object = object.shouldScale
 
 instance_ :: ScaleProperties
 {-# NOINLINE instance_ #-}
@@ -77,9 +97,6 @@ initFields_ :: ScaleProperties -> IO ()
 initFields_ this = do
     jset this.scaleX (1.0)
     jset this.scaleY (1.0)
-    jset this.scaleWidth (0)
-    jset this.scaleHeight (0)
-    jset this.shouldScale (False)
     pure ()
 
 new_ :: IO ScaleProperties

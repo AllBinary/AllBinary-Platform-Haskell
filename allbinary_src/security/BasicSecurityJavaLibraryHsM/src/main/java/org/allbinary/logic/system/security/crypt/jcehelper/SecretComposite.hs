@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.system.security.crypt.jcehelper
 module SecretComposite (module SecretComposite, module BaseSecretComposite) where
 
-import BaseSecretComposite hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, encrypt, encrypt_super, encrypt_impl, decrypt, decrypt_super, decrypt_impl, mutilate, mutilate_super, mutilate_impl, byteUtil, cipher, secretKey, key)
+import BaseSecretComposite hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, encrypt, encrypt_super, encrypt_impl, decrypt, decrypt_super, decrypt_impl, mutilate, mutilate_super, mutilate_impl, byteUtil, cipher, secretKey, key)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Cipher -- javax.crypto.Cipher
 import qualified SecretKey -- javax.crypto.SecretKey
 import qualified ByteUtil -- org.allbinary.logic.java.byteutil.ByteUtil
 import qualified BaseSecretComposite
+
+default (Int, Int64, Double)
 
 data SecretComposite = SecretComposite
     { header_ :: JavaHeader
@@ -58,6 +62,22 @@ instance Eq SecretComposite where
 instance JavaObjectClass SecretComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.crypt.jcehelper.SecretComposite"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseSecretComposite.BaseSecretComposite) a => JavaFieldOf.JFieldOf n SecretComposite a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ByteUtil.ByteUtil)) => JavaFieldOf.JFieldOf "byteUtil" SecretComposite a where
+    jfieldOf object = object.byteUtil
+
+instance (a ~ (Cipher.Cipher)) => JavaFieldOf.JFieldOf "cipher" SecretComposite a where
+    jfieldOf object = object.cipher
+
+instance (a ~ (SecretKey.SecretKey)) => JavaFieldOf.JFieldOf "secretKey" SecretComposite a where
+    jfieldOf object = object.secretKey
+
+instance (a ~ (JavaArray (Int8))) => JavaFieldOf.JFieldOf "key" SecretComposite a where
+    jfieldOf object = object.key
 
 newRecord_ :: IO SecretComposite
 newRecord_ = do
@@ -77,9 +97,6 @@ newRecord_ = do
 initFields_ :: SecretComposite -> IO ()
 initFields_ this = do
     jset this.byteUtil =<< (ByteUtil.getInstance)
-    jset this.cipher (javaNull)
-    jset this.secretKey (javaNull)
-    jset this.key (javaNull)
     pure ()
 
 new_3 :: SecretKey.SecretKey -> Cipher.Cipher -> JavaArray (Int8) -> IO SecretComposite
@@ -137,10 +154,10 @@ mutilate_impl :: SecretComposite -> JavaArray (Int8) -> IO (JavaArray (Int8))
 mutilate_impl this array = do
         array <- newIORef array
         forM_ [0 .. (jlength (jget (this).key)) - 1] $ \index -> javaIteration (pure ()) $ do
-            let value = (jindex ((jget (this).key)) (index))
-            when (((Prelude.fromIntegral value) < 8) && ((Prelude.fromIntegral value) > 0)) $ do
-                assignedValue <- (ByteUtil.xorByte ((jget (this).byteUtil)) (jget array) (Prelude.fromIntegral value))
+            value <- jpure ((jindex ((jget (this).key)) (index)))
+            when (((Prelude.fromIntegral value :: Int) < 8) && ((Prelude.fromIntegral value :: Int) > 0)) $ do
+                assignedValue <- (ByteUtil.xorByte ((jget (this).byteUtil)) (jget array) (Prelude.fromIntegral value :: Int))
                 jset array (assignedValue)
-        pure ((jget array))
+        jpure ((jget array))
 
 

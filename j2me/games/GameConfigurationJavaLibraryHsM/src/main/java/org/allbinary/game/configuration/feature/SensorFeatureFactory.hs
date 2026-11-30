@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SensorFeatureFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SensorFeature -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data SensorFeatureFactory = SensorFeatureFactory
     { header_ :: JavaHeader
@@ -57,6 +61,31 @@ instance Eq SensorFeatureFactory where
 instance JavaObjectClass SensorFeatureFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.feature.SensorFeatureFactory"
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "nO_ORIENTATION" SensorFeatureFactory a where
+    jfieldOf object = object.nO_ORIENTATION
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "oRIENTATION_SENSORS" SensorFeatureFactory a where
+    jfieldOf object = object.oRIENTATION_SENSORS
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "sIMULATED_ORIENTATION_SENSORS" SensorFeatureFactory a where
+    jfieldOf object = object.sIMULATED_ORIENTATION_SENSORS
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "yAW" SensorFeatureFactory a where
+    jfieldOf object = object.yAW
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "yAW_MINUS_RIGHT_PLUS_LEFT" SensorFeatureFactory a where
+    jfieldOf object = object.yAW_MINUS_RIGHT_PLUS_LEFT
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "yAW_MINUS_LEFT_PLUS_RIGHT" SensorFeatureFactory a where
+    jfieldOf object = object.yAW_MINUS_LEFT_PLUS_RIGHT
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "pITCH" SensorFeatureFactory a where
+    jfieldOf object = object.pITCH
+
+instance (a ~ (SensorFeature.SensorFeature)) => JavaFieldOf.JFieldOf "rOLL" SensorFeatureFactory a where
+    jfieldOf object = object.rOLL
 
 instance_ :: SensorFeatureFactory
 {-# NOINLINE instance_ #-}
@@ -98,7 +127,7 @@ initFields_ this = do
 
 getInstance :: IO (SensorFeatureFactory)
 getInstance = do
-        pure (SensorFeatureFactory.instance_)
+        jpure (SensorFeatureFactory.instance_)
 
 new_ :: IO SensorFeatureFactory
 new_ = do

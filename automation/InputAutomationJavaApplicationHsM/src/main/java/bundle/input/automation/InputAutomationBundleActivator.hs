@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationBundleActivator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,7 +33,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Class
 import qualified Thread -- same package or java.lang
+import qualified InputAutomationServiceConsumer -- same package or java.lang
 import qualified BundleActivator -- org.osgi.framework.BundleActivator
 import qualified BundleContext -- org.osgi.framework.BundleContext
 import qualified InputAutomationConfigurationModuleChangeListener -- bundle.input.automation.module.configuration.InputAutomationConfigurationModuleChangeListener
@@ -45,6 +49,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified OSGIActivatorUtil -- org.allbinary.osgi.OSGIActivatorUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified InputAutomationBundleActivatorListenerInterface
+
+default (Int, Int64, Double)
 
 -- implements BundleActivator
 -- implements InputAutomationBundleActivatorListenerInterface
@@ -66,6 +72,13 @@ instance Eq InputAutomationBundleActivator where
 instance JavaObjectClass InputAutomationBundleActivator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "bundle.input.automation.InputAutomationBundleActivator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationBundleActivator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationBundleActivator a where
+    jfieldOf object = object.commonStrings
 
 moduleManagementThread :: IORef (Thread.Thread)
 {-# NOINLINE moduleManagementThread #-}
@@ -115,7 +128,7 @@ init_ this = do
 
 getBundleContext :: IO (BundleContext.BundleContext)
 getBundleContext = do
-        pure ((jget InputAutomationBundleActivator.bundleContext))
+        jpure ((jget InputAutomationBundleActivator.bundleContext))
 
 
 -- throws Exception
@@ -127,12 +140,12 @@ start_super object_ a1 = (start_impl (javaCast object_ :: InputAutomationBundleA
 
 start_impl :: InputAutomationBundleActivator -> BundleContext.BundleContext -> IO (())
 start_impl this bundleContext = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sTART) e)
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).sTART))
-            bundleContext <- pure (bundleContext)
+            jset InputAutomationBundleActivator.bundleContext (bundleContext)
             assignedValue <- (Thread.new_1 (jio (InputAutomationNewBundleRunnable.new_1 this)))
             jset InputAutomationBundleActivator.moduleManagementThread (assignedValue)
             Control.Monad.void (Thread.start ((jget InputAutomationBundleActivator.moduleManagementThread)))
@@ -149,8 +162,8 @@ registerAsService_super object_ = (registerAsService_impl (javaCast object_ :: I
 
 registerAsService_impl :: InputAutomationBundleActivator -> IO (())
 registerAsService_impl this = do
-        Control.Monad.void (OSGIActivatorUtil.registerAsService (jio (InputAutomationBundleActivator.getBundleContext this)) (jio (InputAutomationServiceFactory.getInstance)) (jio (getName ((JavaClass "InputAutomationConfigurationModuleChangeListener")))))
-        Control.Monad.void (OSGIActivatorUtil.registerAsService (jio (InputAutomationBundleActivator.getBundleContext this)) (jio (InputAutomationServiceFactory.getInstance)) (jio (getName ((JavaClass "InputAutomationRobotChangeListener")))))
+        Control.Monad.void (OSGIActivatorUtil.registerAsService_j3 (jio (InputAutomationBundleActivator.getBundleContext this)) (jio (InputAutomationServiceFactory.getInstance)) (jio (Class.getName ((JavaClass "InputAutomationConfigurationModuleChangeListener")))))
+        Control.Monad.void (OSGIActivatorUtil.registerAsService_j3 (jio (InputAutomationBundleActivator.getBundleContext this)) (jio (InputAutomationServiceFactory.getInstance)) (jio (Class.getName ((JavaClass "InputAutomationRobotChangeListener")))))
         pure ()
 
 

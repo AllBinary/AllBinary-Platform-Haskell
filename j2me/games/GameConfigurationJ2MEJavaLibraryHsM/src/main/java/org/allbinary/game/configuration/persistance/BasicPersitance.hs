@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicPersitance where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data BasicPersitance = BasicPersitance
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -66,6 +70,28 @@ instance Eq BasicPersitance where
 instance JavaObjectClass BasicPersitance where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.BasicPersitance"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicPersitance a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicPersitance a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PersistanceStrings.PersistanceStrings)) => JavaFieldOf.JFieldOf "persistanceStrings" BasicPersitance a where
+    jfieldOf object = object.persistanceStrings
+
+instance (a ~ (PlatformRecordIdUtil.PlatformRecordIdUtil)) => JavaFieldOf.JFieldOf "platformRecordIdUtil" BasicPersitance a where
+    jfieldOf object = object.platformRecordIdUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "recordId" BasicPersitance a where
+    jfieldOf object = object.recordId
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "valueList" BasicPersitance a where
+    jfieldOf object = object.valueList
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "idList" BasicPersitance a where
+    jfieldOf object = object.idList
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -100,7 +126,6 @@ initFields_ this = do
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.persistanceStrings =<< (PersistanceStrings.getInstance)
     jset this.platformRecordIdUtil =<< (PlatformRecordIdUtil.getInstance)
-    jset this.recordId (javaNull)
     jset this.valueList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     jset this.idList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     pure ()
@@ -142,7 +167,7 @@ deleteAll_impl :: BasicPersitance -> AbeClientInformationInterface.AbeClientInfo
 deleteAll_impl this abeClientInformation = do
         size <- (BasicArrayList.size ((jget (this).idList)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let integer = (javaCast (jindex ((jget ((jget (this).idList)).objectArray)) (index)) :: Int)
+            integer <- jpure ((javaCast (jindex ((jget ((jget (this).idList)).objectArray)) (index)) :: Int))
             Control.Monad.void (BasicPersitance.delete this abeClientInformation (integer))
         Control.Monad.void (BasicPersitance.clear this)
         pure ()
@@ -157,12 +182,12 @@ delete_super object_ a1 a2 = (delete_impl (javaCast object_ :: BasicPersitance))
 
 delete_impl :: BasicPersitance -> AbeClientInformationInterface.AbeClientInformationInterface -> Int -> IO (())
 delete_impl this abeClientInformation deleteId = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
             when ((jget recordStore) /= javaNull) $ do
                 Control.Monad.void (PreLogUtil.put (jget ((jget (this).persistanceStrings)).cLOSING_RECORDSTORE) this (jget ((jget (this).commonStrings)).delete))
                 Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).persistanceStrings)).dELETING_WITH_ID)))) deleteId))))) this (jget ((jget (this).commonStrings)).delete))
@@ -191,7 +216,7 @@ getList_super object_ = (getList_impl (javaCast object_ :: BasicPersitance))
 
 getList_impl :: BasicPersitance -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).valueList))
+        jpure ((jget (this).valueList))
 
 
 getIds :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -202,7 +227,7 @@ getIds_super object_ = (getIds_impl (javaCast object_ :: BasicPersitance))
 
 getIds_impl :: BasicPersitance -> IO (BasicArrayList.BasicArrayList)
 getIds_impl this = do
-        pure ((jget (this).idList))
+        jpure ((jget (this).idList))
 
 
 clear :: (JavaObjectClass this_) => this_ -> IO (())

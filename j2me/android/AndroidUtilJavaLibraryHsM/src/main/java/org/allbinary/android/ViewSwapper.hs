@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.android
 module ViewSwapper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified Activity -- android.app.Activity
 import qualified View -- android.view.View
 import qualified ViewGroup -- android.view.ViewGroup
+
+default (Int, Int64, Double)
 
 data ViewSwapper = ViewSwapper
     { header_ :: JavaHeader
@@ -44,6 +48,22 @@ instance Eq ViewSwapper where
 instance JavaObjectClass ViewSwapper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.ViewSwapper"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "rootViewId" ViewSwapper a where
+    jfieldOf object = object.rootViewId
+
+instance (a ~ (Activity.Activity)) => JavaFieldOf.JFieldOf "activity" ViewSwapper a where
+    jfieldOf object = object.activity
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentMainViewId" ViewSwapper a where
+    jfieldOf object = object.currentMainViewId
+
+instance (a ~ (JavaArray (View.View))) => JavaFieldOf.JFieldOf "mainViewArray" ViewSwapper a where
+    jfieldOf object = object.mainViewArray
+
+instance (a ~ (JavaArray (View.View))) => JavaFieldOf.JFieldOf "topViewArray" ViewSwapper a where
+    jfieldOf object = object.topViewArray
 
 nULL_VIEW_ARRAY :: JavaArray (View.View)
 nULL_VIEW_ARRAY = (jnewArray (0) javaNull)
@@ -71,8 +91,6 @@ newRecord_ = do
 
 initFields_ :: ViewSwapper -> IO ()
 initFields_ this = do
-    jset this.rootViewId (0)
-    jset this.activity (javaNull)
     jset this.currentMainViewId ((Prelude.negate 1))
     jset this.mainViewArray (ViewSwapper.nULL_VIEW_ARRAY)
     jset this.topViewArray (ViewSwapper.nULL_VIEW_ARRAY)
@@ -124,7 +142,7 @@ setMainView_super object_ a1 = (setMainView_impl (javaCast object_ :: ViewSwappe
 
 setMainView_impl :: ViewSwapper -> Int -> IO (())
 setMainView_impl this id = do
-        let viewGroup = (javaCast (jio (Activity.findViewById ((jget (this).activity)) (jget (this).rootViewId))) :: ViewGroup.ViewGroup)
+        viewGroup <- jpure ((javaCast (jio (Activity.findViewById ((jget (this).activity)) (jget (this).rootViewId))) :: ViewGroup.ViewGroup))
         when (id /= (jget (this).currentMainViewId)) $ do
             forM_ [0 .. (jlength (jget (this).topViewArray)) - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (ViewGroup.removeView viewGroup (jindex ((jget (this).topViewArray)) (index)))

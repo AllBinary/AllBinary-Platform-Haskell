@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TouchButtonFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
+
+default (Int, Int64, Double)
 
 data TouchButtonFactory = TouchButtonFactory
     { header_ :: JavaHeader
@@ -54,6 +58,19 @@ instance Eq TouchButtonFactory where
 instance JavaObjectClass TouchButtonFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "lIST" TouchButtonFactory a where
+    jfieldOf object = object.lIST
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" TouchButtonFactory a where
+    jfieldOf object = object.list
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "savedList" TouchButtonFactory a where
+    jfieldOf object = object.savedList
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "saved" TouchButtonFactory a where
+    jfieldOf object = object.saved
 
 sINGLETON :: TouchButtonFactory
 {-# NOINLINE sINGLETON #-}
@@ -91,7 +108,7 @@ initFields_ this = do
 
 getInstance :: IO (TouchButtonFactory)
 getInstance = do
-        pure (TouchButtonFactory.sINGLETON)
+        jpure (TouchButtonFactory.sINGLETON)
 
 new_ :: IO TouchButtonFactory
 new_ = do
@@ -168,6 +185,6 @@ getList_super object_ = (getList_impl (javaCast object_ :: TouchButtonFactory))
 
 getList_impl :: TouchButtonFactory -> IO (BasicArrayList.BasicArrayList)
 getList_impl this = do
-        pure ((jget (this).list))
+        jpure ((jget (this).list))
 
 

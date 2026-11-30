@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module TouchButtonsMappingPaintable (module TouchButtonsMappingPaintable, module Paintable) where
 
-import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, createPaintableTable, createPaintableTable_super, createPaintableTable_impl, paint, paint_super, paint_impl, logUtil, foregroundColor, paintableTable, touchButtonLocationHelper)
+import Paintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, createPaintableTable, createPaintableTable_super, createPaintableTable_impl, paint, paint_super, paint_impl, logUtil, foregroundColor, paintableTable, touchButtonLocationHelper)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified Paintable -- org.allbinary.graphics.paint.Paintable
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data TouchButtonsMappingPaintable = TouchButtonsMappingPaintable
     { header_ :: JavaHeader
     , base :: Paintable.Paintable
@@ -65,6 +69,22 @@ instance Eq TouchButtonsMappingPaintable where
 instance JavaObjectClass TouchButtonsMappingPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonsMappingPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Paintable.Paintable) a => JavaFieldOf.JFieldOf n TouchButtonsMappingPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TouchButtonsMappingPaintable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "foregroundColor" TouchButtonsMappingPaintable a where
+    jfieldOf object = object.foregroundColor
+
+instance (a ~ (JavaArray (JavaArray (Paintable.Paintable)))) => JavaFieldOf.JFieldOf "paintableTable" TouchButtonsMappingPaintable a where
+    jfieldOf object = object.paintableTable
+
+instance (a ~ (TouchButtonLocationHelper.TouchButtonLocationHelper)) => JavaFieldOf.JFieldOf "touchButtonLocationHelper" TouchButtonsMappingPaintable a where
+    jfieldOf object = object.touchButtonLocationHelper
 
 newRecord_ :: IO TouchButtonsMappingPaintable
 newRecord_ = do
@@ -84,7 +104,6 @@ newRecord_ = do
 initFields_ :: TouchButtonsMappingPaintable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.foregroundColor (0)
     jset this.paintableTable ((jnewArray2 (0) (0) javaNull))
     jset this.touchButtonLocationHelper =<< (TouchButtonLocationHelper.new_)
     pure ()
@@ -113,7 +132,7 @@ init_super object_ = (init_impl (javaCast object_ :: TouchButtonsMappingPaintabl
 
 init_impl :: TouchButtonsMappingPaintable -> IO (())
 init_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "updateRectangle" e)
             ) $ do
@@ -133,14 +152,14 @@ createPaintableTable_impl :: TouchButtonsMappingPaintable -> IO (JavaArray (Java
 createPaintableTable_impl this = do
         totalColumns <- (TouchButtonLocationHelper.getTotalColumns ((jget (this).touchButtonLocationHelper)))
         totalRows <- (TouchButtonLocationHelper.getTotalRows ((jget (this).touchButtonLocationHelper)))
-        let paintableTable = (jnewArray2 (totalColumns) (totalRows) javaNull)
+        paintableTable <- jpure ((jnewArray2 (totalColumns) (totalRows) javaNull))
         cellPositionFactory <- (CellPositionFactory.getInstance)
         commonButtons <- (CommonButtons.getInstance)
         forM_ [(totalColumns - 1), (totalColumns - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             forM_ [(totalRows - 1), (totalRows - 1) + (-1) .. 0] $ \rowIndex -> javaIteration (pure ()) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: Paintable.Paintable) (TouchButton.createButton (jget ((jio (BasicTouchInputFactory.getInstance))).nONE) (jio (TouchButtonBlankResource.getInstance)) (jget (commonButtons).nORMAL_BUTTON) (jio (CellPositionFactory.getInstanceColRow cellPositionFactory index rowIndex)) (jio (TouchButtonLocationHelper.getColumnsRemainderHalf ((jget (this).touchButtonLocationHelper)))) (jio (TouchButtonLocationHelper.getRowsRemainderHalf ((jget (this).touchButtonLocationHelper))))))
                 jsetIndex ((jindex ((jget (this).paintableTable)) (index))) (rowIndex) (assignedValue)
-        pure (paintableTable)
+        jpure (paintableTable)
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())

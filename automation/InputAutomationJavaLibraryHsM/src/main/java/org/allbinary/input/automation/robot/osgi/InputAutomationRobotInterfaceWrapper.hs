@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationRobotInterfaceWrapper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified InputRobotInterface -- org.allbinary.input.automation.robot.InputRobotInterface
+
+default (Int, Int64, Double)
 
 data InputAutomationRobotInterfaceWrapper = InputAutomationRobotInterfaceWrapper
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq InputAutomationRobotInterfaceWrapper where
 instance JavaObjectClass InputAutomationRobotInterfaceWrapper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.robot.osgi.InputAutomationRobotInterfaceWrapper"
+
+instance (a ~ (InputRobotInterface.InputRobotInterface)) => JavaFieldOf.JFieldOf "inputRobotInterface" InputAutomationRobotInterfaceWrapper a where
+    jfieldOf object = object.inputRobotInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -69,7 +77,6 @@ newRecord_ = do
 
 initFields_ :: InputAutomationRobotInterfaceWrapper -> IO ()
 initFields_ this = do
-    jset this.inputRobotInterface (javaNull)
     pure ()
 
 new_1 :: InputRobotInterface.InputRobotInterface -> IO InputAutomationRobotInterfaceWrapper
@@ -93,7 +100,7 @@ getInputRobotInterface_super object_ = (getInputRobotInterface_impl (javaCast ob
 
 getInputRobotInterface_impl :: InputAutomationRobotInterfaceWrapper -> IO (InputRobotInterface.InputRobotInterface)
 getInputRobotInterface_impl this = do
-        pure ((jget (this).inputRobotInterface))
+        jpure ((jget (this).inputRobotInterface))
 
 
 setInputRobotInterface :: (JavaObjectClass this_) => this_ -> InputRobotInterface.InputRobotInterface -> IO (())

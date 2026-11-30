@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input
 module RTSPlayerGameInput (module RTSPlayerGameInput, module PlayerGameInput) where
 
-import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, left, left_super, left_impl, right, right_super, right_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInput, processInput_super, processInput_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, select, select_super, select_impl, setSelectedRTSLayer, setSelectedRTSLayer_super, setSelectedRTSLayer_impl, paint, paint_super, paint_impl, updatePaintable, updatePaintable_super, updatePaintable_impl, getSelectedBuildingPlayerGameInput, getSelectedBuildingPlayerGameInput_super, getSelectedBuildingPlayerGameInput_impl, getSelectedRtsFormInput, getSelectedRtsFormInput_super, getSelectedRtsFormInput_impl, setSelectedRtsFormInput, setSelectedRtsFormInput_super, setSelectedRtsFormInput_impl, getRtsPlayerLayerInterface, getRtsPlayerLayerInterface_super, getRtsPlayerLayerInterface_impl, getRTSLayerInfoPaintable, getRTSLayerInfoPaintable_super, getRTSLayerInfoPaintable_impl, getMotionGestureInputList, getMotionGestureInputList_super, getMotionGestureInputList_impl, getGameCanvas, getGameCanvas_super, getGameCanvas_impl, isIsSingleKeyProcessing, isIsSingleKeyProcessing_super, isIsSingleKeyProcessing_impl, getScrollPlayerGameInput, getScrollPlayerGameInput_super, getScrollPlayerGameInput_impl, inputProcessorArray, removeInputProcessorArray, inputList, isSingleKeyProcessing, gameCanvas, motionGestureInputList, scrollPlayerGameInput, selectedRTSLayerPlayerGameInput, towerInfoPaintable, rtsPlayerLayerInterface, layerPositionFinderInterface, selectedRtsFormInput)
+import PlayerGameInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, left, left_super, left_impl, right, right_super, right_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processInput, processInput_super, processInput_impl, processMotionInput, processMotionInput_super, processMotionInput_impl, select, select_super, select_impl, setSelectedRTSLayer, setSelectedRTSLayer_super, setSelectedRTSLayer_impl, paint, paint_super, paint_impl, updatePaintable, updatePaintable_super, updatePaintable_impl, getSelectedBuildingPlayerGameInput, getSelectedBuildingPlayerGameInput_super, getSelectedBuildingPlayerGameInput_impl, getSelectedRtsFormInput, getSelectedRtsFormInput_super, getSelectedRtsFormInput_impl, setSelectedRtsFormInput, setSelectedRtsFormInput_super, setSelectedRtsFormInput_impl, getRtsPlayerLayerInterface, getRtsPlayerLayerInterface_super, getRtsPlayerLayerInterface_impl, getRTSLayerInfoPaintable, getRTSLayerInfoPaintable_super, getRTSLayerInfoPaintable_impl, getMotionGestureInputList, getMotionGestureInputList_super, getMotionGestureInputList_impl, getGameCanvas, getGameCanvas_super, getGameCanvas_impl, isIsSingleKeyProcessing, isIsSingleKeyProcessing_super, isIsSingleKeyProcessing_impl, getScrollPlayerGameInput, getScrollPlayerGameInput_super, getScrollPlayerGameInput_impl, inputProcessorArray, removeInputProcessorArray, inputList, isSingleKeyProcessing, gameCanvas, motionGestureInputList, scrollPlayerGameInput, selectedRTSLayerPlayerGameInput, towerInfoPaintable, rtsPlayerLayerInterface, layerPositionFinderInterface, selectedRtsFormInput)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,8 +48,20 @@ import qualified GameInputStrings -- same package or java.lang
 import qualified LogUtil -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
 import qualified BasicColor -- same package or java.lang
+import qualified ScrollSelectionForm -- same package or java.lang
 import qualified PlayerQueue -- same package or java.lang
 import qualified GameInput -- same package or java.lang
+import qualified RunnableCanvas -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
 import qualified Canvas -- javax.microedition.lcdui.Canvas
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified RTSFormInput -- org.allbinary.game.input.form.RTSFormInput
@@ -82,6 +96,8 @@ import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.g
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified PlayerGameInput
 
+default (Int, Int64, Double)
+
 data RTSPlayerGameInput = RTSPlayerGameInput
     { header_ :: JavaHeader
     , base :: PlayerGameInput.PlayerGameInput
@@ -111,6 +127,46 @@ instance Eq RTSPlayerGameInput where
 instance JavaObjectClass RTSPlayerGameInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.RTSPlayerGameInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (PlayerGameInput.PlayerGameInput) a => JavaFieldOf.JFieldOf n RTSPlayerGameInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "inputProcessorArray" RTSPlayerGameInput a where
+    jfieldOf object = object.inputProcessorArray
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "removeInputProcessorArray" RTSPlayerGameInput a where
+    jfieldOf object = object.removeInputProcessorArray
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "inputList" RTSPlayerGameInput a where
+    jfieldOf object = object.inputList
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSingleKeyProcessing" RTSPlayerGameInput a where
+    jfieldOf object = object.isSingleKeyProcessing
+
+instance (a ~ (AllBinaryGameCanvas.AllBinaryGameCanvas)) => JavaFieldOf.JFieldOf "gameCanvas" RTSPlayerGameInput a where
+    jfieldOf object = object.gameCanvas
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "motionGestureInputList" RTSPlayerGameInput a where
+    jfieldOf object = object.motionGestureInputList
+
+instance (a ~ (ScrollMapPlayerGameInput.ScrollMapPlayerGameInput)) => JavaFieldOf.JFieldOf "scrollPlayerGameInput" RTSPlayerGameInput a where
+    jfieldOf object = object.scrollPlayerGameInput
+
+instance (a ~ (SelectedRTSLayersPlayerGameInput.SelectedRTSLayersPlayerGameInput)) => JavaFieldOf.JFieldOf "selectedRTSLayerPlayerGameInput" RTSPlayerGameInput a where
+    jfieldOf object = object.selectedRTSLayerPlayerGameInput
+
+instance (a ~ (RTSLayerInfoPaintable.RTSLayerInfoPaintable)) => JavaFieldOf.JFieldOf "towerInfoPaintable" RTSPlayerGameInput a where
+    jfieldOf object = object.towerInfoPaintable
+
+instance (a ~ (RTSPlayerLayerInterface.RTSPlayerLayerInterface)) => JavaFieldOf.JFieldOf "rtsPlayerLayerInterface" RTSPlayerGameInput a where
+    jfieldOf object = object.rtsPlayerLayerInterface
+
+instance (a ~ (LayerPositionFinderInterface.LayerPositionFinderInterface)) => JavaFieldOf.JFieldOf "layerPositionFinderInterface" RTSPlayerGameInput a where
+    jfieldOf object = object.layerPositionFinderInterface
+
+instance (a ~ (RTSFormInput.RTSFormInput)) => JavaFieldOf.JFieldOf "selectedRtsFormInput" RTSPlayerGameInput a where
+    jfieldOf object = object.selectedRtsFormInput
 
 newRecord_ :: IO RTSPlayerGameInput
 newRecord_ = do
@@ -156,15 +212,8 @@ initFields_ :: RTSPlayerGameInput -> IO ()
 initFields_ this = do
     jset this.inputProcessorArray ((jnewArray ((jget ((jio (InputFactory.getInstance))).mAX)) javaNull))
     jset this.removeInputProcessorArray ((jnewArray ((jget ((jio (InputFactory.getInstance))).mAX)) javaNull))
-    jset this.inputList (javaNull)
     jset this.isSingleKeyProcessing (((jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (InputFeatureFactory.getInstance))).sINGLE_KEY_REPEAT_PRESS)))) || (jio (Features.isFeature ((jio (Features.getInstance))) (javaCast (jget ((jio (InputFeatureFactory.getInstance))).sINGLE_KEY_PRESS))))))
-    jset this.gameCanvas (javaNull)
     jset this.motionGestureInputList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.scrollPlayerGameInput (javaNull)
-    jset this.selectedRTSLayerPlayerGameInput (javaNull)
-    jset this.towerInfoPaintable (javaNull)
-    jset this.rtsPlayerLayerInterface (javaNull)
-    jset this.layerPositionFinderInterface (javaNull)
     jset this.selectedRtsFormInput =<< (NullRTSFormInputFactory.getInstance)
     pure ()
 
@@ -188,8 +237,8 @@ init_7 this gameCanvas inputList playerInputId towerInfoPaintable rtsPlayerLayer
         jset (this).selectedRTSLayerPlayerGameInput (assignedValue)
         when ((jtoObject (jget (this).rtsPlayerLayerInterface)) /= (jtoObject NullRTSLayer.nULL_RTS_LAYER)) $ do
             Control.Monad.void (RTSPlayerGameInput.setSelectedRtsFormInput this (jio (RTSPlayerLayerInterface.getRTSFormInput ((jget (this).rtsPlayerLayerInterface)))))
-        let geographicMapCompositeInterface = (javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         assignedValue <- (ScrollMapPlayerGameInput.new_3 geographicMapInterface (jget (this).inputList) playerInputId)
         jset (this).scrollPlayerGameInput (assignedValue)
         jset (this).layerPositionFinderInterface (layerPositionFinderInterface)
@@ -219,10 +268,10 @@ onDisplayChangeEvent_super object_ a1 = (onDisplayChangeEvent_impl (javaCast obj
 
 onDisplayChangeEvent_impl :: RTSPlayerGameInput -> DisplayChangeEvent.DisplayChangeEvent -> IO (())
 onDisplayChangeEvent_impl this displayChangeEvent = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this "onDisplayChangeEvent" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "onDisplayChangeEvent" e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART) this "onDisplayChangeEvent")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "onDisplayChangeEvent")
             Control.Monad.void (RTSLayerInfoPaintable.update ((jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this))))
         pure ()
 
@@ -236,7 +285,7 @@ left_super object_ = (left_impl (javaCast object_ :: RTSPlayerGameInput))
 
 left_impl :: RTSPlayerGameInput -> IO (())
 left_impl this = do
-        Control.Monad.void (RTSPlayerLayerInterface.processInputKey ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jget (this).rtsPlayerLayerInterface))))) (Canvas.lEFT))
+        Control.Monad.void (ScrollSelectionForm.processInputKey ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jget (this).rtsPlayerLayerInterface))))) (Canvas.lEFT))
         pure ()
 
 
@@ -249,7 +298,7 @@ right_super object_ = (right_impl (javaCast object_ :: RTSPlayerGameInput))
 
 right_impl :: RTSPlayerGameInput -> IO (())
 right_impl this = do
-        Control.Monad.void (RTSPlayerLayerInterface.processInputKey ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jget (this).rtsPlayerLayerInterface))))) (Canvas.rIGHT))
+        Control.Monad.void (ScrollSelectionForm.processInputKey ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jget (this).rtsPlayerLayerInterface))))) (Canvas.rIGHT))
         pure ()
 
 
@@ -289,14 +338,14 @@ processInput_super object_ a1 = (processInput_impl (javaCast object_ :: RTSPlaye
 
 processInput_impl :: RTSPlayerGameInput -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processInput_impl this layerManager = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.gameInputStrings)).pROCESS_INPUT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"gameInputStrings" (this)))).pROCESS_INPUT) e)
             ) $ do
             Control.Monad.void (RTSPlayerGameInput.processMotionInput this layerManager)
             size <- (BasicArrayList.size ((jget (this).inputList)))
-            key <- newIORef (0 :: Int)
+            key <- newIORef =<< jpure (0 :: Int)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let gameKeyEvent = (javaCast (jio (BasicArrayList.get ((jget (this).inputList)) index)) :: GameKeyEvent.GameKeyEvent)
+                gameKeyEvent <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).inputList)) index)) :: GameKeyEvent.GameKeyEvent))
                 assignedValue <- (GameKeyEvent.getKey gameKeyEvent)
                 jset key (assignedValue)
                 Control.Monad.void (ScrollMapPlayerGameInput.processInputKey ((jio (RTSPlayerGameInput.getScrollPlayerGameInput this))) (jget key))
@@ -332,11 +381,11 @@ select_super object_ a1 = (select_impl (javaCast object_ :: RTSPlayerGameInput))
 select_impl :: RTSPlayerGameInput -> MotionGestureEvent.MotionGestureEvent -> IO (())
 select_impl this motionGestureEvent = do
         point <- (MotionGestureEvent.getCurrentPoint motionGestureEvent)
-        let geographicMapCompositeInterface = (javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         allBinaryTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
-        let x = ((jio (GPoint.getX point)) + (jio (AllBinaryTiledLayer.getXP allBinaryTiledLayer)))
-        let y = ((jio (GPoint.getY point)) + (jio (AllBinaryTiledLayer.getYP allBinaryTiledLayer)))
+        x <- jpure (((jio (GPoint.getX point)) + (jio (AllBinaryTiledLayer.getXP allBinaryTiledLayer))))
+        y <- jpure (((jio (GPoint.getY point)) + (jio (AllBinaryTiledLayer.getYP allBinaryTiledLayer))))
         geographicMapCellPosition <- newIORef =<< (BasicGeographicMap.getCellPositionAtXYNoThrow geographicMapInterface x y)
         if ((jget geographicMapCellPosition) /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
             Control.Monad.void (PlayerQueue.add ((jio (SecondaryPlayerQueueFactory.getInstance))) (jio (SelectSound.getInstance)))
@@ -347,11 +396,11 @@ select_impl this motionGestureEvent = do
             else do
                 assignedValue <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface (jio (AllBinaryLayer.getXP ((jget layer)))) (jio (AllBinaryLayer.getYP ((jget layer)))))
                 jset geographicMapCellPosition (assignedValue)
-            let foundRTSLayer = (javaCast (jget layer) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
+            foundRTSLayer <- jpure ((javaCast (jget layer) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
             Control.Monad.void (RTSPlayerGameInput.setSelectedRTSLayer this foundRTSLayer (jget geographicMapCellPosition))
         else do
             commonLabels <- (CommonLabels.getInstance)
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Off Of Map -"))) (jget (commonLabels).wIDTH_LABEL)))) (jio (AllBinaryTiledLayer.getWidth allBinaryTiledLayer))))) (jget (commonLabels).hEIGHT_LABEL)))) (jio (AllBinaryTiledLayer.getHeight allBinaryTiledLayer))))))) this "select")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Off Of Map -"))) (jget (commonLabels).wIDTH_LABEL)))) (jio (AllBinaryTiledLayer.getWidth allBinaryTiledLayer))))) (jget (commonLabels).hEIGHT_LABEL)))) (jio (AllBinaryTiledLayer.getHeight allBinaryTiledLayer))))))) this "select")
         pure ()
 
 
@@ -377,16 +426,16 @@ paint_super object_ a1 = (paint_impl (javaCast object_ :: RTSPlayerGameInput)) a
 paint_impl :: RTSPlayerGameInput -> Graphics.Graphics -> IO (())
 paint_impl this graphics = do
         geographicMapCellPosition <- (RTSFormInput.getSelectedGeographicCellPosition ((jio (RTSPlayerGameInput.getSelectedRtsFormInput this))))
-        let geographicMapCompositeInterface = (javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         allBinaryTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
         Control.Monad.void (Graphics.setColor graphics (jio (BasicColor.intValue ((jget ((jio (BasicColorFactory.getInstance))).gREEN)))))
         list <- (SelectedRTSLayersPlayerGameInput.getPaintSelectedRTSLayersList ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
-        width <- newIORef (0 :: Int)
-        height <- newIORef (0 :: Int)
+        width <- newIORef =<< jpure (0 :: Int)
+        height <- newIORef =<< jpure (0 :: Int)
         if ((jio (BasicArrayList.size list)) > 0) then do
             forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-                let rtsLayer = (javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer)
+                rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer))
                 assignedValue <- (RTSLayer.getWidth rtsLayer)
                 jset width (assignedValue)
                 assignedValue <- (RTSLayer.getHeight rtsLayer)
@@ -421,7 +470,7 @@ getSelectedBuildingPlayerGameInput_super object_ = (getSelectedBuildingPlayerGam
 
 getSelectedBuildingPlayerGameInput_impl :: RTSPlayerGameInput -> IO (SelectedRTSLayersPlayerGameInput.SelectedRTSLayersPlayerGameInput)
 getSelectedBuildingPlayerGameInput_impl this = do
-        pure ((jget (this).selectedRTSLayerPlayerGameInput))
+        jpure ((jget (this).selectedRTSLayerPlayerGameInput))
 
 
 getSelectedRtsFormInput :: (JavaObjectClass this_) => this_ -> IO (RTSFormInput.RTSFormInput)
@@ -432,7 +481,7 @@ getSelectedRtsFormInput_super object_ = (getSelectedRtsFormInput_impl (javaCast 
 
 getSelectedRtsFormInput_impl :: RTSPlayerGameInput -> IO (RTSFormInput.RTSFormInput)
 getSelectedRtsFormInput_impl this = do
-        pure ((jget (this).selectedRtsFormInput))
+        jpure ((jget (this).selectedRtsFormInput))
 
 
 setSelectedRtsFormInput :: (JavaObjectClass this_) => this_ -> RTSFormInput.RTSFormInput -> IO (())
@@ -443,7 +492,7 @@ setSelectedRtsFormInput_super object_ a1 = (setSelectedRtsFormInput_impl (javaCa
 
 setSelectedRtsFormInput_impl :: RTSPlayerGameInput -> RTSFormInput.RTSFormInput -> IO (())
 setSelectedRtsFormInput_impl this selectedRtsFormInput = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "RTSFormInput: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) selectedRtsFormInput))))))) this "setSelectedRtsFormInput")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "RTSFormInput: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) selectedRtsFormInput))))))) this "setSelectedRtsFormInput")
         jset (this).selectedRtsFormInput (selectedRtsFormInput)
         pure ()
 
@@ -456,7 +505,7 @@ getRtsPlayerLayerInterface_super object_ = (getRtsPlayerLayerInterface_impl (jav
 
 getRtsPlayerLayerInterface_impl :: RTSPlayerGameInput -> IO (RTSPlayerLayerInterface.RTSPlayerLayerInterface)
 getRtsPlayerLayerInterface_impl this = do
-        pure ((jget (this).rtsPlayerLayerInterface))
+        jpure ((jget (this).rtsPlayerLayerInterface))
 
 
 getRTSLayerInfoPaintable :: (JavaObjectClass this_) => this_ -> IO (RTSLayerInfoPaintable.RTSLayerInfoPaintable)
@@ -467,7 +516,7 @@ getRTSLayerInfoPaintable_super object_ = (getRTSLayerInfoPaintable_impl (javaCas
 
 getRTSLayerInfoPaintable_impl :: RTSPlayerGameInput -> IO (RTSLayerInfoPaintable.RTSLayerInfoPaintable)
 getRTSLayerInfoPaintable_impl this = do
-        pure ((jget (this).towerInfoPaintable))
+        jpure ((jget (this).towerInfoPaintable))
 
 
 getMotionGestureInputList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -478,7 +527,7 @@ getMotionGestureInputList_super object_ = (getMotionGestureInputList_impl (javaC
 
 getMotionGestureInputList_impl :: RTSPlayerGameInput -> IO (BasicArrayList.BasicArrayList)
 getMotionGestureInputList_impl this = do
-        pure ((jget (this).motionGestureInputList))
+        jpure ((jget (this).motionGestureInputList))
 
 
 getGameCanvas :: (JavaObjectClass this_) => this_ -> IO (AllBinaryGameCanvas.AllBinaryGameCanvas)
@@ -489,7 +538,7 @@ getGameCanvas_super object_ = (getGameCanvas_impl (javaCast object_ :: RTSPlayer
 
 getGameCanvas_impl :: RTSPlayerGameInput -> IO (AllBinaryGameCanvas.AllBinaryGameCanvas)
 getGameCanvas_impl this = do
-        pure ((jget (this).gameCanvas))
+        jpure ((jget (this).gameCanvas))
 
 
 isIsSingleKeyProcessing :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -500,7 +549,7 @@ isIsSingleKeyProcessing_super object_ = (isIsSingleKeyProcessing_impl (javaCast 
 
 isIsSingleKeyProcessing_impl :: RTSPlayerGameInput -> IO (Bool)
 isIsSingleKeyProcessing_impl this = do
-        pure ((jget (this).isSingleKeyProcessing))
+        jpure ((jget (this).isSingleKeyProcessing))
 
 
 getScrollPlayerGameInput :: (JavaObjectClass this_) => this_ -> IO (ScrollMapPlayerGameInput.ScrollMapPlayerGameInput)
@@ -511,6 +560,6 @@ getScrollPlayerGameInput_super object_ = (getScrollPlayerGameInput_impl (javaCas
 
 getScrollPlayerGameInput_impl :: RTSPlayerGameInput -> IO (ScrollMapPlayerGameInput.ScrollMapPlayerGameInput)
 getScrollPlayerGameInput_impl this = do
-        pure ((jget (this).scrollPlayerGameInput))
+        jpure ((jget (this).scrollPlayerGameInput))
 
 

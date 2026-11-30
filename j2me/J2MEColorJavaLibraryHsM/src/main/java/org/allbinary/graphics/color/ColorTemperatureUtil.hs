@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ColorTemperatureUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicColorFactory -- same package or java.lang
 import qualified BasicColor -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data ColorTemperatureUtil = ColorTemperatureUtil
     { header_ :: JavaHeader
@@ -51,6 +55,10 @@ instance Eq ColorTemperatureUtil where
 instance JavaObjectClass ColorTemperatureUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.ColorTemperatureUtil"
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" ColorTemperatureUtil a where
+    jfieldOf object = object.basicColorFactory
 
 instance_ :: ColorTemperatureUtil
 {-# NOINLINE instance_ #-}
@@ -89,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (ColorTemperatureUtil)
 getInstance = do
-        pure (ColorTemperatureUtil.instance_)
+        jpure (ColorTemperatureUtil.instance_)
 
 
 getBasicColor :: (JavaObjectClass this_) => this_ -> Int -> IO (BasicColor.BasicColor)
@@ -100,7 +108,7 @@ getBasicColor_super object_ a1 = (getBasicColor_impl (javaCast object_ :: ColorT
 
 getBasicColor_impl :: ColorTemperatureUtil -> Int -> IO (BasicColor.BasicColor)
 getBasicColor_impl this thirdTemp = do
-        basicColor <- newIORef ((jget ((jget (this).basicColorFactory)).rED))
+        basicColor <- newIORef =<< jpure ((jget ((jget (this).basicColorFactory)).rED))
         if (thirdTemp > 3700) then do
             jset basicColor ((jget ((jget (this).basicColorFactory)).pURPLE))
         else if (thirdTemp > 3200) then do
@@ -115,6 +123,6 @@ getBasicColor_impl this thirdTemp = do
             jset basicColor ((jget ((jget (this).basicColorFactory)).yELLOW))
         else when (thirdTemp > 700) $ do
             jset basicColor ((jget ((jget (this).basicColorFactory)).oRANGE))
-        pure ((jget basicColor))
+        jpure ((jget basicColor))
 
 

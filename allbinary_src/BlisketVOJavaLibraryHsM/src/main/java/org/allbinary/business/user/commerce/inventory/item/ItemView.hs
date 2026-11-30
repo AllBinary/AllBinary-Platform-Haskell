@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ItemView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -46,6 +48,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data ItemView = ItemView
     { header_ :: JavaHeader
     , itemInterface :: IORef (OrderItemInterface.OrderItemInterface)
@@ -64,6 +68,13 @@ instance Eq ItemView where
 instance JavaObjectClass ItemView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.item.ItemView"
+
+instance (a ~ (OrderItemInterface.OrderItemInterface)) => JavaFieldOf.JFieldOf "itemInterface" ItemView a where
+    jfieldOf object = object.itemInterface
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "vector" ItemView a where
+    jfieldOf object = object.vector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -83,8 +94,6 @@ newRecord_ = do
 
 initFields_ :: ItemView -> IO ()
 initFields_ this = do
-    jset this.itemInterface (javaNull)
-    jset this.vector (javaNull)
     pure ()
 
 new_2 :: OrderItemInterface.OrderItemInterface -> BasicArrayList.BasicArrayList -> IO ItemView
@@ -117,15 +126,15 @@ toXmlNode_impl this document = do
         Control.Monad.void (Node.appendChild node (jio (BasicItemView.toXmlNode basicItemView document)))
         stringUtil <- (StringUtil.getInstance)
         nameArray <- (Set.toArray keySet)
-        let size = (jlength nameArray)
+        size <- jpure ((jlength nameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex nameArray (index)) :: String)
-            value <- newIORef ((javaCast (jio (HashMap.get hashMap name)) :: String))
+            name <- jpure ((javaCast (jindex nameArray (index)) :: String))
+            value <- newIORef =<< jpure ((javaCast (jio (HashMap.get hashMap name)) :: String))
             assignedValue <- (StringUtil.getNonNull stringUtil (jget value))
             jset value (assignedValue)
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name (jget value))))
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name (jget value))))
         shippingAddressNode <- (Document.createElement document (StreetAddressData.nAME))
         Control.Monad.void (Node.appendChild shippingAddressNode (jio (StreetAddress.toXmlNode ((jio (OrderItemInterface.getShippingAddress ((jget (this).itemInterface))))) document)))
-        pure (node)
+        jpure (node)
 
 

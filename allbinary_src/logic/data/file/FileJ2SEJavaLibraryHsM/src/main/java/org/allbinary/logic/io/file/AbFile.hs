@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbFile where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified AbFileInterface
 
+default (Int, Int64, Double)
+
 -- implements AbFileInterface
 data AbFile = AbFile
     { header_ :: JavaHeader
@@ -60,6 +64,10 @@ instance Eq AbFile where
 instance JavaObjectClass AbFile where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.file.AbFile"
+
+instance (a ~ (File.File)) => JavaFieldOf.JFieldOf "file" AbFile a where
+    jfieldOf object = object.file
 
 nULL_FILE :: AbFile
 {-# NOINLINE nULL_FILE #-}
@@ -104,12 +112,12 @@ newRecord_ = do
     jregisterMethod header_ "renameTo" (\() -> renameTo_impl this)
     jregisterMethod header_ "setLastModified" (\() -> setLastModified_impl this)
     jregisterMethod header_ "setReadOnly" (\() -> setReadOnly_impl this)
-    jregisterMethod header_ "setWritable" (\() -> setWritable_impl this)
-    jregisterMethod header_ "setWritable_1" (\() -> setWritable_1_impl this)
-    jregisterMethod header_ "setReadable" (\() -> setReadable_impl this)
-    jregisterMethod header_ "setReadable_1" (\() -> setReadable_1_impl this)
-    jregisterMethod header_ "setExecutable" (\() -> setExecutable_impl this)
-    jregisterMethod header_ "setExecutable_1" (\() -> setExecutable_1_impl this)
+    jregisterMethod header_ "setWritable" (\() -> setWritable_j2_impl this)
+    jregisterMethod header_ "setWritable_1" (\() -> setWritable_j1_impl this)
+    jregisterMethod header_ "setReadable" (\() -> setReadable_j2_impl this)
+    jregisterMethod header_ "setReadable_1" (\() -> setReadable_j1_impl this)
+    jregisterMethod header_ "setExecutable" (\() -> setExecutable_j2_impl this)
+    jregisterMethod header_ "setExecutable_1" (\() -> setExecutable_j1_impl this)
     jregisterMethod header_ "canExecute" (\() -> canExecute_impl this)
     jregisterMethod header_ "getTotalSpace" (\() -> getTotalSpace_impl this)
     jregisterMethod header_ "getFreeSpace" (\() -> getFreeSpace_impl this)
@@ -122,7 +130,6 @@ newRecord_ = do
 
 initFields_ :: AbFile -> IO ()
 initFields_ this = do
-    jset this.file (javaNull)
     pure ()
 
 
@@ -174,7 +181,7 @@ getFile_super object_ = (getFile_impl (javaCast object_ :: AbFile))
 
 getFile_impl :: AbFile -> IO (File.File)
 getFile_impl this = do
-        pure ((jget (this).file))
+        jpure ((jget (this).file))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -363,7 +370,7 @@ lastModified_super object_ = (lastModified_impl (javaCast object_ :: AbFile))
 
 lastModified_impl :: AbFile -> IO (Int64)
 lastModified_impl this = do
-        (File.lastModified ((jget (this).file)))
+        (fmap Prelude.fromIntegral (File.lastModified ((jget (this).file))))
 
 
 length :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -443,7 +450,7 @@ listFiles_super object_ = (listFiles_impl (javaCast object_ :: AbFile))
 
 listFiles_impl :: AbFile -> IO (JavaArray (Any.Any))
 listFiles_impl this = do
-        pure ((javaCast (jio (File.listFiles ((jget (this).file)))) :: JavaArray (Any.Any)))
+        jpure ((javaCast (jio (File.listFiles ((jget (this).file)))) :: JavaArray (Any.Any)))
 
 
 listFilesFileNameFilter :: (JavaObjectClass this_) => this_ -> FilenameFilter.FilenameFilter -> IO (JavaArray (Any.Any))
@@ -454,7 +461,7 @@ listFilesFileNameFilter_super object_ a1 = (listFilesFileNameFilter_impl (javaCa
 
 listFilesFileNameFilter_impl :: AbFile -> FilenameFilter.FilenameFilter -> IO (JavaArray (Any.Any))
 listFilesFileNameFilter_impl this filter = do
-        pure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
+        jpure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
 
 
 listFilesFileFilter :: (JavaObjectClass this_) => this_ -> FileFilter.FileFilter -> IO (JavaArray (Any.Any))
@@ -465,7 +472,7 @@ listFilesFileFilter_super object_ a1 = (listFilesFileFilter_impl (javaCast objec
 
 listFilesFileFilter_impl :: AbFile -> FileFilter.FileFilter -> IO (JavaArray (Any.Any))
 listFilesFileFilter_impl this filter = do
-        pure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
+        jpure ((javaCast (jio (File.listFiles ((jget (this).file)) filter)) :: JavaArray (Any.Any)))
 
 
 mkdir :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -523,70 +530,94 @@ setReadOnly_impl this = do
         (File.setReadOnly ((jget (this).file)))
 
 
-setWritable :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
-setWritable object_ a1 a2 = jmethod object_ "setWritable" (\() -> (setWritable_impl (javaCast object_ :: AbFile))) () a1 a2
+setWritable_j2 :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
+setWritable_j2 object_ a1 a2 = jmethod object_ "setWritable" (\() -> (setWritable_j2_impl (javaCast object_ :: AbFile))) () a1 a2
 
-setWritable_super :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
-setWritable_super object_ a1 a2 = (setWritable_impl (javaCast object_ :: AbFile)) a1 a2
+setWritable_j2_super :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
+setWritable_j2_super object_ a1 a2 = (setWritable_j2_impl (javaCast object_ :: AbFile)) a1 a2
 
-setWritable_impl :: AbFile -> Bool -> Bool -> IO (Bool)
-setWritable_impl this writable ownerOnly = do
+setWritable_j2_impl :: AbFile -> Bool -> Bool -> IO (Bool)
+setWritable_j2_impl this writable ownerOnly = do
         (File.setExecutable ((jget (this).file)) writable ownerOnly)
 
 
-setWritable_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
-setWritable_1 object_ a1 = jmethod object_ "setWritable_1" (\() -> (setWritable_1_impl (javaCast object_ :: AbFile))) () a1
+setWritable_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
+setWritable_j1 object_ a1 = jmethod object_ "setWritable_1" (\() -> (setWritable_j1_impl (javaCast object_ :: AbFile))) () a1
 
-setWritable_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
-setWritable_1_super object_ a1 = (setWritable_1_impl (javaCast object_ :: AbFile)) a1
+setWritable_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
+setWritable_j1_super object_ a1 = (setWritable_j1_impl (javaCast object_ :: AbFile)) a1
 
-setWritable_1_impl :: AbFile -> Bool -> IO (Bool)
-setWritable_1_impl this writable = do
+setWritable_j1_impl :: AbFile -> Bool -> IO (Bool)
+setWritable_j1_impl this writable = do
         (File.setWritable ((jget (this).file)) writable)
 
+-- The Java overloads of setWritable by their parameter count
+class JArity_AbFile_setWritable f_ where
+    setWritable :: f_
+instance (JavaObjectClass this_, a1 ~ (Bool), a2 ~ (Bool), r_ ~ (Bool)) => JArity_AbFile_setWritable (this_ -> a1 -> a2 -> IO r_) where
+    setWritable = setWritable_j2
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (Bool)) => JArity_AbFile_setWritable (this_ -> a1 -> IO r_) where
+    setWritable = setWritable_j1
 
-setReadable :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
-setReadable object_ a1 a2 = jmethod object_ "setReadable" (\() -> (setReadable_impl (javaCast object_ :: AbFile))) () a1 a2
 
-setReadable_super :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
-setReadable_super object_ a1 a2 = (setReadable_impl (javaCast object_ :: AbFile)) a1 a2
+setReadable_j2 :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
+setReadable_j2 object_ a1 a2 = jmethod object_ "setReadable" (\() -> (setReadable_j2_impl (javaCast object_ :: AbFile))) () a1 a2
 
-setReadable_impl :: AbFile -> Bool -> Bool -> IO (Bool)
-setReadable_impl this readable ownerOnly = do
+setReadable_j2_super :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
+setReadable_j2_super object_ a1 a2 = (setReadable_j2_impl (javaCast object_ :: AbFile)) a1 a2
+
+setReadable_j2_impl :: AbFile -> Bool -> Bool -> IO (Bool)
+setReadable_j2_impl this readable ownerOnly = do
         (File.setReadable ((jget (this).file)) readable ownerOnly)
 
 
-setReadable_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
-setReadable_1 object_ a1 = jmethod object_ "setReadable_1" (\() -> (setReadable_1_impl (javaCast object_ :: AbFile))) () a1
+setReadable_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
+setReadable_j1 object_ a1 = jmethod object_ "setReadable_1" (\() -> (setReadable_j1_impl (javaCast object_ :: AbFile))) () a1
 
-setReadable_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
-setReadable_1_super object_ a1 = (setReadable_1_impl (javaCast object_ :: AbFile)) a1
+setReadable_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
+setReadable_j1_super object_ a1 = (setReadable_j1_impl (javaCast object_ :: AbFile)) a1
 
-setReadable_1_impl :: AbFile -> Bool -> IO (Bool)
-setReadable_1_impl this readable = do
+setReadable_j1_impl :: AbFile -> Bool -> IO (Bool)
+setReadable_j1_impl this readable = do
         (File.setReadable ((jget (this).file)) readable)
 
+-- The Java overloads of setReadable by their parameter count
+class JArity_AbFile_setReadable f_ where
+    setReadable :: f_
+instance (JavaObjectClass this_, a1 ~ (Bool), a2 ~ (Bool), r_ ~ (Bool)) => JArity_AbFile_setReadable (this_ -> a1 -> a2 -> IO r_) where
+    setReadable = setReadable_j2
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (Bool)) => JArity_AbFile_setReadable (this_ -> a1 -> IO r_) where
+    setReadable = setReadable_j1
 
-setExecutable :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
-setExecutable object_ a1 a2 = jmethod object_ "setExecutable" (\() -> (setExecutable_impl (javaCast object_ :: AbFile))) () a1 a2
 
-setExecutable_super :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
-setExecutable_super object_ a1 a2 = (setExecutable_impl (javaCast object_ :: AbFile)) a1 a2
+setExecutable_j2 :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
+setExecutable_j2 object_ a1 a2 = jmethod object_ "setExecutable" (\() -> (setExecutable_j2_impl (javaCast object_ :: AbFile))) () a1 a2
 
-setExecutable_impl :: AbFile -> Bool -> Bool -> IO (Bool)
-setExecutable_impl this executable ownerOnly = do
+setExecutable_j2_super :: (JavaObjectClass this_) => this_ -> Bool -> Bool -> IO (Bool)
+setExecutable_j2_super object_ a1 a2 = (setExecutable_j2_impl (javaCast object_ :: AbFile)) a1 a2
+
+setExecutable_j2_impl :: AbFile -> Bool -> Bool -> IO (Bool)
+setExecutable_j2_impl this executable ownerOnly = do
         (File.setExecutable ((jget (this).file)) executable ownerOnly)
 
 
-setExecutable_1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
-setExecutable_1 object_ a1 = jmethod object_ "setExecutable_1" (\() -> (setExecutable_1_impl (javaCast object_ :: AbFile))) () a1
+setExecutable_j1 :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
+setExecutable_j1 object_ a1 = jmethod object_ "setExecutable_1" (\() -> (setExecutable_j1_impl (javaCast object_ :: AbFile))) () a1
 
-setExecutable_1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
-setExecutable_1_super object_ a1 = (setExecutable_1_impl (javaCast object_ :: AbFile)) a1
+setExecutable_j1_super :: (JavaObjectClass this_) => this_ -> Bool -> IO (Bool)
+setExecutable_j1_super object_ a1 = (setExecutable_j1_impl (javaCast object_ :: AbFile)) a1
 
-setExecutable_1_impl :: AbFile -> Bool -> IO (Bool)
-setExecutable_1_impl this executable = do
+setExecutable_j1_impl :: AbFile -> Bool -> IO (Bool)
+setExecutable_j1_impl this executable = do
         (File.setExecutable ((jget (this).file)) executable)
+
+-- The Java overloads of setExecutable by their parameter count
+class JArity_AbFile_setExecutable f_ where
+    setExecutable :: f_
+instance (JavaObjectClass this_, a1 ~ (Bool), a2 ~ (Bool), r_ ~ (Bool)) => JArity_AbFile_setExecutable (this_ -> a1 -> a2 -> IO r_) where
+    setExecutable = setExecutable_j2
+instance (JavaObjectClass this_, a1 ~ (Bool), r_ ~ (Bool)) => JArity_AbFile_setExecutable (this_ -> a1 -> IO r_) where
+    setExecutable = setExecutable_j1
 
 
 canExecute :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -608,7 +639,7 @@ getTotalSpace_super object_ = (getTotalSpace_impl (javaCast object_ :: AbFile))
 
 getTotalSpace_impl :: AbFile -> IO (Int64)
 getTotalSpace_impl this = do
-        (File.getTotalSpace ((jget (this).file)))
+        (fmap Prelude.fromIntegral (File.getTotalSpace ((jget (this).file))))
 
 
 getFreeSpace :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -619,7 +650,7 @@ getFreeSpace_super object_ = (getFreeSpace_impl (javaCast object_ :: AbFile))
 
 getFreeSpace_impl :: AbFile -> IO (Int64)
 getFreeSpace_impl this = do
-        (File.getFreeSpace ((jget (this).file)))
+        (fmap Prelude.fromIntegral (File.getFreeSpace ((jget (this).file))))
 
 
 getUsableSpace :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -630,7 +661,7 @@ getUsableSpace_super object_ = (getUsableSpace_impl (javaCast object_ :: AbFile)
 
 getUsableSpace_impl :: AbFile -> IO (Int64)
 getUsableSpace_impl this = do
-        (File.getUsableSpace ((jget (this).file)))
+        (fmap Prelude.fromIntegral (File.getUsableSpace ((jget (this).file))))
 
 
 compareTo :: (JavaObjectClass this_) => this_ -> File.File -> IO (Int)

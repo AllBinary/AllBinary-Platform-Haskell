@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MathVector where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BasicDecimal -- org.allbinary.logic.math.BasicDecimal
 import qualified MathVectorInterface
+
+default (Int, Int64, Double)
 
 -- implements MathVectorInterface
 data MathVector = MathVector
@@ -54,6 +58,16 @@ instance Eq MathVector where
 instance JavaObjectClass MathVector where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.math.vector.MathVector"
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "magnitudeBasicDecimal" MathVector a where
+    jfieldOf object = object.magnitudeBasicDecimal
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "direction" MathVector a where
+    jfieldOf object = object.direction
+
+instance (a ~ (BasicDecimal.BasicDecimal)) => JavaFieldOf.JFieldOf "resultBasicDecimal" MathVector a where
+    jfieldOf object = object.resultBasicDecimal
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -77,9 +91,6 @@ newRecord_ = do
 
 initFields_ :: MathVector -> IO ()
 initFields_ this = do
-    jset this.magnitudeBasicDecimal (javaNull)
-    jset this.direction (0)
-    jset this.resultBasicDecimal (javaNull)
     pure ()
 
 new_2 :: BasicDecimal.BasicDecimal -> Int -> IO MathVector
@@ -104,7 +115,7 @@ getMagnitude_super object_ = (getMagnitude_impl (javaCast object_ :: MathVector)
 
 getMagnitude_impl :: MathVector -> IO (BasicDecimal.BasicDecimal)
 getMagnitude_impl this = do
-        pure ((jget (this).magnitudeBasicDecimal))
+        jpure ((jget (this).magnitudeBasicDecimal))
 
 
 getDirection :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -115,7 +126,7 @@ getDirection_super object_ = (getDirection_impl (javaCast object_ :: MathVector)
 
 getDirection_impl :: MathVector -> IO (Int)
 getDirection_impl this = do
-        pure ((jget (this).direction))
+        jpure ((jget (this).direction))
 
 
 getResult :: (JavaObjectClass this_) => this_ -> IO (BasicDecimal.BasicDecimal)
@@ -126,6 +137,6 @@ getResult_super object_ = (getResult_impl (javaCast object_ :: MathVector))
 
 getResult_impl :: MathVector -> IO (BasicDecimal.BasicDecimal)
 getResult_impl this = do
-        pure ((jget (this).resultBasicDecimal))
+        jpure ((jget (this).resultBasicDecimal))
 
 

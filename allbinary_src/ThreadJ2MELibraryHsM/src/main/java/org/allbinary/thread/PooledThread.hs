@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.thread
 module PooledThread (module PooledThread, module Thread) where
 
-import Thread hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, run, run_super, run_impl, logUtil, commonStrings, threadObjectUtil, threadPool, iNTERRUPT_EXCEPTION)
+import Thread hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, run, run_super, run_impl, logUtil, commonStrings, threadObjectUtil, threadPool, iNTERRUPT_EXCEPTION)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Thread
 
+default (Int, Int64, Double)
+
 data PooledThread = PooledThread
     { header_ :: JavaHeader
     , base :: Thread.Thread
@@ -63,6 +67,22 @@ instance Eq PooledThread where
 instance JavaObjectClass PooledThread where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.PooledThread"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PooledThread a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PooledThread a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ThreadObjectUtil.ThreadObjectUtil)) => JavaFieldOf.JFieldOf "threadObjectUtil" PooledThread a where
+    jfieldOf object = object.threadObjectUtil
+
+instance (a ~ (ThreadPool.ThreadPool)) => JavaFieldOf.JFieldOf "threadPool" PooledThread a where
+    jfieldOf object = object.threadPool
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iNTERRUPT_EXCEPTION" PooledThread a where
+    jfieldOf object = object.iNTERRUPT_EXCEPTION
 
 newRecord_ :: IO PooledThread
 newRecord_ = do
@@ -84,7 +104,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.threadObjectUtil =<< (ThreadObjectUtil.getInstance)
-    jset this.threadPool (javaNull)
     jset this.iNTERRUPT_EXCEPTION ("Exit InterruptedException")
     pure ()
 
@@ -113,9 +132,9 @@ run_super object_ = (run_impl (javaCast object_ :: PooledThread))
 run_impl :: PooledThread -> IO (())
 run_impl this = do
         Control.Monad.void (ThreadPool.threadStarted ((jget (this).threadPool)))
-        fix $ \loop -> when True $ javaIteration (loop) $ do
-            task2 <- newIORef ((javaCast (jget ((jget (this).threadObjectUtil)).nULL_PRIORITY_RUNNABLE) :: Runnable.Runnable))
-            handle (\(ex :: JavaException) -> do
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when True $ javaIteration (loop) $ do
+            task2 <- newIORef =<< jpure ((javaCast (jget ((jget (this).threadObjectUtil)).nULL_PRIORITY_RUNNABLE) :: Runnable.Runnable))
+            Control.Exception.handle (\(ex :: JavaException) -> do
                 logUtil <- (LogUtil.getInstance)
                 Control.Monad.void (LogUtil.putF logUtil (jget (this).iNTERRUPT_EXCEPTION) this (jget ((jget (this).commonStrings)).rUN))
                 throwIO JavaBreak
@@ -126,7 +145,7 @@ run_impl this = do
                 Control.Monad.void (ThreadPool.startTask ((jget (this).threadPool)) (jget task2))
             when ((jtoObject (jget task2)) == (jtoObject (jget ((jget (this).threadObjectUtil)).nULL_PRIORITY_RUNNABLE))) $ do
                 throwIO JavaBreak
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 logUtil <- (LogUtil.getInstance)
                 Control.Monad.void (LogUtil.put logUtil (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).commonStrings)).eXCEPTION_LABEL)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget task2)))))))) this (jget ((jget (this).commonStrings)).rUN) e)
                 ) $ do

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LicenseType -- same package or java.lang
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data LicenseTypeFactory = LicenseTypeFactory
     { header_ :: JavaHeader
@@ -53,6 +57,16 @@ instance Eq LicenseTypeFactory where
 instance JavaObjectClass LicenseTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LicenseTypeFactory"
+
+instance (a ~ (LicenseType.LicenseType)) => JavaFieldOf.JFieldOf "uNKNOWN" LicenseTypeFactory a where
+    jfieldOf object = object.uNKNOWN
+
+instance (a ~ (LicenseType.LicenseType)) => JavaFieldOf.JFieldOf "dEMO" LicenseTypeFactory a where
+    jfieldOf object = object.dEMO
+
+instance (a ~ (LicenseType.LicenseType)) => JavaFieldOf.JFieldOf "nORMAL" LicenseTypeFactory a where
+    jfieldOf object = object.nORMAL
 
 instance_ :: LicenseTypeFactory
 {-# NOINLINE instance_ #-}
@@ -72,7 +86,7 @@ newRecord_ = do
     nORMAL <- newIORef javaNull
     let this = LicenseTypeFactory header_ uNKNOWN dEMO nORMAL
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: LicenseTypeFactory -> IO ()
@@ -93,24 +107,32 @@ init_ this = do
     initFields_ this
 
 
-getInstance :: IO (LicenseTypeFactory)
-getInstance = do
-        pure (LicenseTypeFactory.instance_)
+getInstance_j0 :: IO (LicenseTypeFactory)
+getInstance_j0 = do
+        jpure (LicenseTypeFactory.instance_)
 
 
-getInstance_1 :: (JavaObjectClass this_) => this_ -> String -> IO (LicenseType.LicenseType)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: LicenseTypeFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> String -> IO (LicenseType.LicenseType)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: LicenseTypeFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> String -> IO (LicenseType.LicenseType)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: LicenseTypeFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> String -> IO (LicenseType.LicenseType)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: LicenseTypeFactory)) a1
 
-getInstance_1_impl :: LicenseTypeFactory -> String -> IO (LicenseType.LicenseType)
-getInstance_1_impl this name = do
+getInstance_j1_impl :: LicenseTypeFactory -> String -> IO (LicenseType.LicenseType)
+getInstance_j1_impl this name = do
     javaCatchReturn $ do
         if ((Prelude.fromEnum (Prelude.compare (jio (LicenseType.getName ((jget (this).dEMO)))) name) - 1) == 0) then do
             javaReturn ((jget (this).dEMO))
         else when ((Prelude.fromEnum (Prelude.compare (jio (LicenseType.getName ((jget (this).nORMAL)))) name) - 1) == 0) $ do
             javaReturn ((jget (this).nORMAL))
-        pure ((jget (this).uNKNOWN))
+        jpure ((jget (this).uNKNOWN))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_LicenseTypeFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (LicenseTypeFactory)) => JArity_LicenseTypeFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (String), r_ ~ (LicenseType.LicenseType)) => JArity_LicenseTypeFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

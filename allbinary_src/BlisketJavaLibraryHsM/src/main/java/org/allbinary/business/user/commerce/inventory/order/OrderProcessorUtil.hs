@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module OrderProcessorUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified OrderIdGenerator -- org.allbinary.data.generator.OrderIdGenerat
 import qualified OrderHistoryEntity -- org.allbinary.data.tables.user.commerce.inventory.order.OrderHistoryEntity
 import qualified OrderItemsEntity -- org.allbinary.data.tables.user.commerce.inventory.order.OrderItemsEntity
 
+default (Int, Int64, Double)
+
 data OrderProcessorUtil = OrderProcessorUtil
     { header_ :: JavaHeader
     , oRDER_PROCESSED :: IORef (String)
@@ -53,6 +57,10 @@ instance Eq OrderProcessorUtil where
 instance JavaObjectClass OrderProcessorUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.inventory.order.OrderProcessorUtil"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRDER_PROCESSED" OrderProcessorUtil a where
+    jfieldOf object = object.oRDER_PROCESSED
 
 instance_ :: OrderProcessorUtil
 {-# NOINLINE instance_ #-}
@@ -91,7 +99,7 @@ init_ this = do
 
 getInstance :: IO (OrderProcessorUtil)
 getInstance = do
-        pure (OrderProcessorUtil.instance_)
+        jpure (OrderProcessorUtil.instance_)
 
 
 -- throws Exception
@@ -106,8 +114,8 @@ process_impl this userName order = do
         orderItems <- (OrderItemsEntity.new_)
         orderHistory <- (OrderHistoryEntity.new_)
         Control.Monad.void (Order.setId order (jio (OrderIdGenerator.getNext ((jio (OrderIdGenerator.new_))))))
-        Control.Monad.void (OrderItemsEntity.insert orderItems userName (javaCast order))
-        Control.Monad.void (OrderHistoryEntity.insert orderHistory userName order)
-        pure ((jget (this).oRDER_PROCESSED))
+        Control.Monad.void (OrderItemsEntity.insert_j2 orderItems userName (javaCast order))
+        Control.Monad.void (OrderHistoryEntity.insert_j2 orderHistory userName order)
+        jpure ((jget (this).oRDER_PROCESSED))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageJ2MEScaleUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified ImageScaleUtil -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 import qualified GameFeatureImageCacheFactory -- org.allbinary.image.GameFeatureImageCacheFactory
 
+default (Int, Int64, Double)
+
 data ImageJ2MEScaleUtil = ImageJ2MEScaleUtil
     { header_ :: JavaHeader
     }
@@ -51,6 +55,7 @@ instance Eq ImageJ2MEScaleUtil where
 instance JavaObjectClass ImageJ2MEScaleUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.ImageJ2MEScaleUtil"
 
 instance_ :: ImageJ2MEScaleUtil
 {-# NOINLINE instance_ #-}
@@ -78,7 +83,7 @@ initFields_ this = do
 
 getInstance :: IO (ImageJ2MEScaleUtil)
 getInstance = do
-        pure (ImageJ2MEScaleUtil.instance_)
+        jpure (ImageJ2MEScaleUtil.instance_)
 
 new_ :: IO ImageJ2MEScaleUtil
 new_ = do
@@ -103,10 +108,10 @@ scaleArray_super object_ a1 a2 a3 = (scaleArray_impl (javaCast object_ :: ImageJ
 scaleArray_impl :: ImageJ2MEScaleUtil -> JavaArray (Image.Image) -> Int -> Int -> IO (JavaArray (Image.Image))
 scaleArray_impl this images width height = do
         forM_ [0 .. (jlength images) - 1] $ \index -> javaIteration (pure ()) $ do
-            let image = (jindex images (index))
+            image <- jpure ((jindex images (index)))
             assignedValue <- (ImageScaleUtil.createImage2 ((jio (ImageScaleUtil.getInstance))) (jio (GameFeatureImageCacheFactory.getInstance)) image ((Prelude.fromIntegral width) / 2.0) (Prelude.fromIntegral (jio (Image.getWidth image))) (Prelude.fromIntegral height) (Prelude.fromIntegral (jio (Image.getHeight image))) False)
             jsetIndex images (index) (assignedValue)
-        pure (images)
+        jpure (images)
 
 
 -- throws Exception

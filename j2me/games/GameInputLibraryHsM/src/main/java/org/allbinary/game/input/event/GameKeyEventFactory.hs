@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameKeyEventFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified InputFactory -- org.allbinary.game.input.InputFactory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 data GameKeyEventFactory = GameKeyEventFactory
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -60,6 +64,22 @@ instance Eq GameKeyEventFactory where
 instance JavaObjectClass GameKeyEventFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.event.GameKeyEventFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GameKeyEventFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tOUCH_BUTTON_SOURCE_ID" GameKeyEventFactory a where
+    jfieldOf object = object.tOUCH_BUTTON_SOURCE_ID
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mOTION_GESTURE_SOURCE_ID" GameKeyEventFactory a where
+    jfieldOf object = object.mOTION_GESTURE_SOURCE_ID
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX_SOURCES" GameKeyEventFactory a where
+    jfieldOf object = object.mAX_SOURCES
+
+instance (a ~ (JavaArray (JavaArray (GameKeyEvent.GameKeyEvent)))) => JavaFieldOf.JFieldOf "aRRAY" GameKeyEventFactory a where
+    jfieldOf object = object.aRRAY
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -100,7 +120,7 @@ getInstance = do
         when ((jget GameKeyEventFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameKeyEventFactory.instance_ (assignedValue)
-        pure ((javaCast (jget GameKeyEventFactory.instance_) :: GameKeyEventFactory))
+        jpure ((javaCast (jget GameKeyEventFactory.instance_) :: GameKeyEventFactory))
 
 new_ :: IO GameKeyEventFactory
 new_ = do
@@ -124,11 +144,11 @@ init_super object_ = (init_impl (javaCast object_ :: GameKeyEventFactory))
 init_impl :: GameKeyEventFactory -> IO (())
 init_impl this = do
         nullUtil <- (NullUtil.getInstance)
-        let size = (jget ((jio (InputFactory.getInstance))).mAX)
-        index <- newIORef ((jget (this).mAX_SOURCES) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            index2 <- newIORef (size :: Int)
-            fix $ \loop -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        size <- jpure ((jget ((jio (InputFactory.getInstance))).mAX))
+        index <- newIORef =<< jpure ((jget (this).mAX_SOURCES) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            index2 <- newIORef =<< jpure (size :: Int)
+            fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 assignedValue <- (GameKeyEvent.createEvent (jget (nullUtil).nULL_OBJECT) (jget index) (jget index2))
                 jsetIndex ((jindex ((jget (this).aRRAY)) ((jget index)))) ((jget index2)) (assignedValue)
         pure ()
@@ -143,8 +163,8 @@ getInstanceForKey_super object_ a1 a2 = (getInstanceForKey_impl (javaCast object
 
 getInstanceForKey_impl :: GameKeyEventFactory -> GameKeyEventSourceInterface.GameKeyEventSourceInterface -> Int -> IO (GameKeyEvent.GameKeyEvent)
 getInstanceForKey_impl this anyType key = do
-        let gameKeyEvent = (jindex ((jindex ((jget (this).aRRAY)) ((jio (GameKeyEventSourceInterface.getSourceId anyType))))) (key))
-        pure (gameKeyEvent)
+        gameKeyEvent <- jpure ((jindex ((jindex ((jget (this).aRRAY)) ((jio (GameKeyEventSourceInterface.getSourceId anyType))))) (key)))
+        jpure (gameKeyEvent)
 
 
 -- throws Exception
@@ -156,7 +176,7 @@ getInstanceForInput_super object_ a1 a2 = (getInstanceForInput_impl (javaCast ob
 
 getInstanceForInput_impl :: GameKeyEventFactory -> GameKeyEventSourceInterface.GameKeyEventSourceInterface -> Input.Input -> IO (GameKeyEvent.GameKeyEvent)
 getInstanceForInput_impl this anyType input = do
-        let gameKeyEvent = (jindex ((jindex ((jget (this).aRRAY)) ((jio (GameKeyEventSourceInterface.getSourceId anyType))))) ((jio (Input.getId input))))
-        pure (gameKeyEvent)
+        gameKeyEvent <- jpure ((jindex ((jindex ((jget (this).aRRAY)) ((jio (GameKeyEventSourceInterface.getSourceId anyType))))) ((jio (Input.getId input)))))
+        jpure (gameKeyEvent)
 
 

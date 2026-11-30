@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module DisplayInfoSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified BaseScalable -- same package or java.lang
 import qualified ScalableListener -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified Displayable -- javax.microedition.lcdui.Displayable
 import qualified AndroidUtil -- org.allbinary.AndroidUtil
 import qualified Features -- org.allbinary.game.configuration.feature.Features
@@ -51,6 +54,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data DisplayInfoSingleton = DisplayInfoSingleton
     { header_ :: JavaHeader
@@ -106,6 +111,121 @@ instance Eq DisplayInfoSingleton where
 instance JavaObjectClass DisplayInfoSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.DisplayInfoSingleton"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DisplayInfoSingleton a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonLabels.CommonLabels)) => JavaFieldOf.JFieldOf "commonLabels" DisplayInfoSingleton a where
+    jfieldOf object = object.commonLabels
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" DisplayInfoSingleton a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" DisplayInfoSingleton a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "oRIENTATION" DisplayInfoSingleton a where
+    jfieldOf object = object.oRIENTATION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDJUSTING_FOR_SCALING_IN_PORTRAIT" DisplayInfoSingleton a where
+    jfieldOf object = object.aDJUSTING_FOR_SCALING_IN_PORTRAIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aDJUSTING_FOR_SCALING_IN_LANDSCAPE" DisplayInfoSingleton a where
+    jfieldOf object = object.aDJUSTING_FOR_SCALING_IN_LANDSCAPE
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "last" DisplayInfoSingleton a where
+    jfieldOf object = object.last
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "lastHalf" DisplayInfoSingleton a where
+    jfieldOf object = object.lastHalf
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "full" DisplayInfoSingleton a where
+    jfieldOf object = object.full
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "top" DisplayInfoSingleton a where
+    jfieldOf object = object.top
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "left" DisplayInfoSingleton a where
+    jfieldOf object = object.left
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "xOffset" DisplayInfoSingleton a where
+    jfieldOf object = object.xOffset
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "yOffset" DisplayInfoSingleton a where
+    jfieldOf object = object.yOffset
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "scaleLargestTo" DisplayInfoSingleton a where
+    jfieldOf object = object.scaleLargestTo
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "wIDTH" DisplayInfoSingleton a where
+    jfieldOf object = object.wIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "hEIGHT" DisplayInfoSingleton a where
+    jfieldOf object = object.hEIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cUSTOM_WIDTH" DisplayInfoSingleton a where
+    jfieldOf object = object.cUSTOM_WIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cUSTOM_HEIGHT" DisplayInfoSingleton a where
+    jfieldOf object = object.cUSTOM_HEIGHT
+
+instance (a ~ (BaseScalable.BaseScalable)) => JavaFieldOf.JFieldOf "scalableListener" DisplayInfoSingleton a where
+    jfieldOf object = object.scalableListener
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "displayRatio" DisplayInfoSingleton a where
+    jfieldOf object = object.displayRatio
+
+instance (a ~ (Float)) => JavaFieldOf.JFieldOf "ratio" DisplayInfoSingleton a where
+    jfieldOf object = object.ratio
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_LAST_SIZE_METHOD_NAME" DisplayInfoSingleton a where
+    jfieldOf object = object.sET_LAST_SIZE_METHOD_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fULL_WIDTH" DisplayInfoSingleton a where
+    jfieldOf object = object.fULL_WIDTH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fULL_HEIGHT" DisplayInfoSingleton a where
+    jfieldOf object = object.fULL_HEIGHT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lAST_WIDTH" DisplayInfoSingleton a where
+    jfieldOf object = object.lAST_WIDTH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lAST_HEIGHT" DisplayInfoSingleton a where
+    jfieldOf object = object.lAST_HEIGHT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pORTRAIT" DisplayInfoSingleton a where
+    jfieldOf object = object.pORTRAIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lANDSCAPE" DisplayInfoSingleton a where
+    jfieldOf object = object.lANDSCAPE
+
+instance (a ~ (DisplayChangeEvent.DisplayChangeEvent)) => JavaFieldOf.JFieldOf "displayChangeEvent" DisplayInfoSingleton a where
+    jfieldOf object = object.displayChangeEvent
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fIRE_METHOD_NAME" DisplayInfoSingleton a where
+    jfieldOf object = object.fIRE_METHOD_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rEASON" DisplayInfoSingleton a where
+    jfieldOf object = object.rEASON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "uPDATE_FROM_ORIENTATION_CHANGE" DisplayInfoSingleton a where
+    jfieldOf object = object.uPDATE_FROM_ORIENTATION_CHANGE
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" DisplayInfoSingleton a where
+    jfieldOf object = object.list
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dISPLAY_INFO" DisplayInfoSingleton a where
+    jfieldOf object = object.dISPLAY_INFO
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fULL" DisplayInfoSingleton a where
+    jfieldOf object = object.fULL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lAST" DisplayInfoSingleton a where
+    jfieldOf object = object.lAST
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lAST_HALF" DisplayInfoSingleton a where
+    jfieldOf object = object.lAST_HALF
 
 sINGLETON :: DisplayInfoSingleton
 {-# NOINLINE sINGLETON #-}
@@ -198,20 +318,14 @@ initFields_ this = do
     jset this.oRIENTATION ("ORIENTATION")
     jset this.aDJUSTING_FOR_SCALING_IN_PORTRAIT ("Adjusting for Scaling in portrait display ratio: ")
     jset this.aDJUSTING_FOR_SCALING_IN_LANDSCAPE ("Adjusting for Scaling in landscape display ratio: ")
-    jset this.last ((jnewArray (4) 0))
-    jset this.lastHalf ((jnewArray (4) 0))
-    jset this.full ((jnewArray (4) 0))
-    jset this.top (0)
-    jset this.left (0)
-    jset this.xOffset (0)
-    jset this.yOffset (0)
-    jset this.scaleLargestTo (0.0)
+    jset this.last ((jnewArray (4) 0 :: JavaArray (Int)))
+    jset this.lastHalf ((jnewArray (4) 0 :: JavaArray (Int)))
+    jset this.full ((jnewArray (4) 0 :: JavaArray (Int)))
     jset this.wIDTH (0)
     jset this.hEIGHT (1)
     jset this.cUSTOM_WIDTH (2)
     jset this.cUSTOM_HEIGHT (3)
     jset this.scalableListener =<< (BaseScalable.new_)
-    jset this.displayRatio (0.0)
     jset this.ratio (1.0)
     jset this.sET_LAST_SIZE_METHOD_NAME ("setLastSize")
     jset this.fULL_WIDTH (" FullWidth: ")
@@ -234,7 +348,7 @@ initFields_ this = do
 
 getInstance :: IO (DisplayInfoSingleton)
 getInstance = do
-        pure (DisplayInfoSingleton.sINGLETON)
+        jpure (DisplayInfoSingleton.sINGLETON)
 
 new_ :: IO DisplayInfoSingleton
 new_ = do
@@ -245,15 +359,15 @@ new_ = do
 init_ :: DisplayInfoSingleton -> IO ()
 init_ this = do
         initFields_ this
-        let size = (jlength (jget (this).last))
+        size <- jpure ((jlength (jget (this).last)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).last)) (index) (0)
             jsetIndex ((jget (this).lastHalf)) (index) (0)
             jsetIndex ((jget (this).full)) (index) (0)
         if (jio (AndroidUtil.isAndroid)) then do
-            jset (this).scaleLargestTo (640.0)
+            jset (this).scaleLargestTo ((640 :: Float))
         else do
-            jset (this).scaleLargestTo (1080.0)
+            jset (this).scaleLargestTo ((1080 :: Float))
         pure ()
 
 
@@ -265,7 +379,7 @@ getLastHalf_super object_ = (getLastHalf_impl (javaCast object_ :: DisplayInfoSi
 
 getLastHalf_impl :: DisplayInfoSingleton -> IO (JavaArray (Int))
 getLastHalf_impl this = do
-        pure ((jget (this).lastHalf))
+        jpure ((jget (this).lastHalf))
 
 
 getLast :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Int))
@@ -276,7 +390,7 @@ getLast_super object_ = (getLast_impl (javaCast object_ :: DisplayInfoSingleton)
 
 getLast_impl :: DisplayInfoSingleton -> IO (JavaArray (Int))
 getLast_impl this = do
-        pure ((jget (this).last))
+        jpure ((jget (this).last))
 
 
 getFull :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Int))
@@ -287,7 +401,7 @@ getFull_super object_ = (getFull_impl (javaCast object_ :: DisplayInfoSingleton)
 
 getFull_impl :: DisplayInfoSingleton -> IO (JavaArray (Int))
 getFull_impl this = do
-        pure ((jget (this).full))
+        jpure ((jget (this).full))
 
 
 getScaleLargestTo :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -298,7 +412,7 @@ getScaleLargestTo_super object_ = (getScaleLargestTo_impl (javaCast object_ :: D
 
 getScaleLargestTo_impl :: DisplayInfoSingleton -> IO (Float)
 getScaleLargestTo_impl this = do
-        pure ((jget (this).scaleLargestTo))
+        jpure ((jget (this).scaleLargestTo))
 
 
 setScaleLargestTo :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -338,8 +452,8 @@ setLastSizeForce_impl this aLastWidth aLastHeight reason = do
         aLastHeight <- newIORef aLastHeight
         stringMaker <- (StringMaker.new_)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker (jget ((jio (CommonLabels.getInstance))).sTART_LABEL)))) reason))))) this (jget (this).sET_LAST_SIZE_METHOD_NAME))
-        let aFullWidth = (jget aLastWidth)
-        let aFullHeight = (jget aLastHeight)
+        aFullWidth <- jpure ((jget aLastWidth))
+        aFullHeight <- jpure ((jget aLastHeight))
         Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append stringMaker (jget (this).fULL_WIDTH)))) aFullWidth))) (jget (this).fULL_HEIGHT)))) aFullHeight))) (jio (DisplayInfoSingleton.toString this))))))) this (jget (this).sET_LAST_SIZE_METHOD_NAME))
         operatingSystemInterface <- (OperatingSystemFactory.getOperatingSystemInstance ((jio (OperatingSystemFactory.getInstance))))
@@ -400,9 +514,9 @@ isPortraitWH_impl :: DisplayInfoSingleton -> Int -> Int -> IO (Bool)
 isPortraitWH_impl this lastWidth lastHeight = do
     javaCatchReturn $ do
         if (lastHeight > lastWidth) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isPortrait :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -440,7 +554,7 @@ process_super object_ = (process_impl (javaCast object_ :: DisplayInfoSingleton)
 
 process_impl :: DisplayInfoSingleton -> IO (())
 process_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) this (jget (this).fIRE_METHOD_NAME) e)
             ) $ do
             when ((jio (BasicArrayList.size ((jget (this).list)))) > 0) $ do
@@ -457,7 +571,7 @@ processForced_super object_ = (processForced_impl (javaCast object_ :: DisplayIn
 
 processForced_impl :: DisplayInfoSingleton -> IO (())
 processForced_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (PreLogUtil.putOE (jget ((jget (this).commonStrings)).eXCEPTION) this (jget (this).fIRE_METHOD_NAME) e)
             ) $ do
             swtJOGLProcessor <- (SWTJOGLProcessor.getInstance)
@@ -478,8 +592,8 @@ update_impl :: DisplayInfoSingleton -> Displayable.Displayable -> String -> IO (
 update_impl this displayable reason = do
         aLastWidth <- newIORef =<< (Displayable.getWidth displayable)
         aLastHeight <- newIORef =<< (Displayable.getHeight displayable)
-        let aFullWidth = (jget aLastWidth)
-        let aFullHeight = (jget aLastHeight)
+        aFullWidth <- jpure ((jget aLastWidth))
+        aFullHeight <- jpure ((jget aLastHeight))
         stringMaker <- (StringMaker.new_)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringMaker (jget ((jio (CommonLabels.getInstance))).sTART_LABEL)))) reason))) (jget (this).lAST_WIDTH)))) (jget aLastWidth)))) (jget (this).lAST_HEIGHT)))) (jget aLastHeight)))) (jget ((jget (this).commonSeps)).sPACE)))) (jio (DisplayInfoSingleton.toString this))))))) this (jget ((jget (this).commonStrings)).uPDATE))
         when (((jget aLastWidth) > 0) && ((jget aLastHeight) > 0)) $ do
@@ -593,7 +707,7 @@ getTop_super object_ = (getTop_impl (javaCast object_ :: DisplayInfoSingleton))
 
 getTop_impl :: DisplayInfoSingleton -> IO (Int)
 getTop_impl this = do
-        pure ((jget (this).top))
+        jpure ((jget (this).top))
 
 
 getLeft :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -604,7 +718,7 @@ getLeft_super object_ = (getLeft_impl (javaCast object_ :: DisplayInfoSingleton)
 
 getLeft_impl :: DisplayInfoSingleton -> IO (Int)
 getLeft_impl this = do
-        pure ((jget (this).left))
+        jpure ((jget (this).left))
 
 
 getLastWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -615,7 +729,7 @@ getLastWidth_super object_ = (getLastWidth_impl (javaCast object_ :: DisplayInfo
 
 getLastWidth_impl :: DisplayInfoSingleton -> IO (Int)
 getLastWidth_impl this = do
-        pure ((jindex ((jget (this).last)) ((jget (this).wIDTH))))
+        jpure ((jindex ((jget (this).last)) ((jget (this).wIDTH))))
 
 
 getLastHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -626,7 +740,7 @@ getLastHeight_super object_ = (getLastHeight_impl (javaCast object_ :: DisplayIn
 
 getLastHeight_impl :: DisplayInfoSingleton -> IO (Int)
 getLastHeight_impl this = do
-        pure ((jindex ((jget (this).last)) ((jget (this).hEIGHT))))
+        jpure ((jindex ((jget (this).last)) ((jget (this).hEIGHT))))
 
 
 getLastHalfWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -637,7 +751,7 @@ getLastHalfWidth_super object_ = (getLastHalfWidth_impl (javaCast object_ :: Dis
 
 getLastHalfWidth_impl :: DisplayInfoSingleton -> IO (Int)
 getLastHalfWidth_impl this = do
-        pure ((jindex ((jget (this).lastHalf)) ((jget (this).wIDTH))))
+        jpure ((jindex ((jget (this).lastHalf)) ((jget (this).wIDTH))))
 
 
 getLastHalfHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -648,7 +762,7 @@ getLastHalfHeight_super object_ = (getLastHalfHeight_impl (javaCast object_ :: D
 
 getLastHalfHeight_impl :: DisplayInfoSingleton -> IO (Int)
 getLastHalfHeight_impl this = do
-        pure ((jindex ((jget (this).lastHalf)) ((jget (this).hEIGHT))))
+        jpure ((jindex ((jget (this).lastHalf)) ((jget (this).hEIGHT))))
 
 
 getCustomLastWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -659,7 +773,7 @@ getCustomLastWidth_super object_ = (getCustomLastWidth_impl (javaCast object_ ::
 
 getCustomLastWidth_impl :: DisplayInfoSingleton -> IO (Int)
 getCustomLastWidth_impl this = do
-        pure ((jindex ((jget (this).last)) ((jget (this).cUSTOM_WIDTH))))
+        jpure ((jindex ((jget (this).last)) ((jget (this).cUSTOM_WIDTH))))
 
 
 getCustomLastHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -670,7 +784,7 @@ getCustomLastHeight_super object_ = (getCustomLastHeight_impl (javaCast object_ 
 
 getCustomLastHeight_impl :: DisplayInfoSingleton -> IO (Int)
 getCustomLastHeight_impl this = do
-        pure ((jindex ((jget (this).last)) ((jget (this).cUSTOM_HEIGHT))))
+        jpure ((jindex ((jget (this).last)) ((jget (this).cUSTOM_HEIGHT))))
 
 
 getRawLastWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -681,7 +795,7 @@ getRawLastWidth_super object_ = (getRawLastWidth_impl (javaCast object_ :: Displ
 
 getRawLastWidth_impl :: DisplayInfoSingleton -> IO (Int)
 getRawLastWidth_impl this = do
-        pure ((jindex ((jget (this).last)) ((jget (this).wIDTH))))
+        jpure ((jindex ((jget (this).last)) ((jget (this).wIDTH))))
 
 
 getRawLastHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -692,7 +806,7 @@ getRawLastHeight_super object_ = (getRawLastHeight_impl (javaCast object_ :: Dis
 
 getRawLastHeight_impl :: DisplayInfoSingleton -> IO (Int)
 getRawLastHeight_impl this = do
-        pure ((jindex ((jget (this).last)) ((jget (this).hEIGHT))))
+        jpure ((jindex ((jget (this).last)) ((jget (this).hEIGHT))))
 
 
 setCustom :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -730,7 +844,7 @@ getScalableListener_super object_ = (getScalableListener_impl (javaCast object_ 
 
 getScalableListener_impl :: DisplayInfoSingleton -> IO (ScalableListener.ScalableListener)
 getScalableListener_impl this = do
-        pure ((javaCast (jget (this).scalableListener) :: ScalableListener.ScalableListener))
+        jpure ((javaCast (jget (this).scalableListener) :: ScalableListener.ScalableListener))
 
 
 getRatio :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -741,7 +855,7 @@ getRatio_super object_ = (getRatio_impl (javaCast object_ :: DisplayInfoSingleto
 
 getRatio_impl :: DisplayInfoSingleton -> IO (Float)
 getRatio_impl this = do
-        pure ((jget (this).ratio))
+        jpure ((jget (this).ratio))
 
 
 getDisplayRatio :: (JavaObjectClass this_) => this_ -> IO (Float)
@@ -752,7 +866,7 @@ getDisplayRatio_super object_ = (getDisplayRatio_impl (javaCast object_ :: Displ
 
 getDisplayRatio_impl :: DisplayInfoSingleton -> IO (Float)
 getDisplayRatio_impl this = do
-        pure ((jget (this).displayRatio))
+        jpure ((jget (this).displayRatio))
 
 
 setOffset :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -775,7 +889,7 @@ getxOffset_super object_ = (getxOffset_impl (javaCast object_ :: DisplayInfoSing
 
 getxOffset_impl :: DisplayInfoSingleton -> IO (Int)
 getxOffset_impl this = do
-        pure ((jget (this).xOffset))
+        jpure ((jget (this).xOffset))
 
 
 getyOffset :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -786,6 +900,6 @@ getyOffset_super object_ = (getyOffset_impl (javaCast object_ :: DisplayInfoSing
 
 getyOffset_impl :: DisplayInfoSingleton -> IO (Int)
 getyOffset_impl this = do
-        pure ((jget (this).yOffset))
+        jpure ((jget (this).yOffset))
 
 

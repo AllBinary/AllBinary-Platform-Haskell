@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidSystemProperties where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified ResourceUtil -- org.allbinary.data.resource.ResourceUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AndroidSystemProperties = AndroidSystemProperties
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -54,6 +58,10 @@ instance Eq AndroidSystemProperties where
 instance JavaObjectClass AndroidSystemProperties where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.android.AndroidSystemProperties"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AndroidSystemProperties a where
+    jfieldOf object = object.commonStrings
 
 sINGLETON :: AndroidSystemProperties
 {-# NOINLINE sINGLETON #-}
@@ -108,7 +116,7 @@ initFields_ this = do
 
 getInstance :: IO (AndroidSystemProperties)
 getInstance = do
-        pure (AndroidSystemProperties.sINGLETON)
+        jpure (AndroidSystemProperties.sINGLETON)
 
 new_1 :: Context.Context -> IO AndroidSystemProperties
 new_1 context = do
@@ -131,7 +139,7 @@ getDeviceId_super object_ = (getDeviceId_impl (javaCast object_ :: AndroidSystem
 
 getDeviceId_impl :: AndroidSystemProperties -> IO (String)
 getDeviceId_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 getDeviceSoftwareVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -142,7 +150,7 @@ getDeviceSoftwareVersion_super object_ = (getDeviceSoftwareVersion_impl (javaCas
 
 getDeviceSoftwareVersion_impl :: AndroidSystemProperties -> IO (String)
 getDeviceSoftwareVersion_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getLine1Number :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -153,7 +161,7 @@ getLine1Number_super object_ = (getLine1Number_impl (javaCast object_ :: Android
 
 getLine1Number_impl :: AndroidSystemProperties -> IO (String)
 getLine1Number_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getNetworkCountryIso :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -164,7 +172,7 @@ getNetworkCountryIso_super object_ = (getNetworkCountryIso_impl (javaCast object
 
 getNetworkCountryIso_impl :: AndroidSystemProperties -> IO (String)
 getNetworkCountryIso_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getNetworkOperator :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -175,7 +183,7 @@ getNetworkOperator_super object_ = (getNetworkOperator_impl (javaCast object_ ::
 
 getNetworkOperator_impl :: AndroidSystemProperties -> IO (String)
 getNetworkOperator_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getNetworkOperatorName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -186,7 +194,7 @@ getNetworkOperatorName_super object_ = (getNetworkOperatorName_impl (javaCast ob
 
 getNetworkOperatorName_impl :: AndroidSystemProperties -> IO (String)
 getNetworkOperatorName_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getSimCountryIso :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -197,7 +205,7 @@ getSimCountryIso_super object_ = (getSimCountryIso_impl (javaCast object_ :: And
 
 getSimCountryIso_impl :: AndroidSystemProperties -> IO (String)
 getSimCountryIso_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getSimOperator :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -208,7 +216,7 @@ getSimOperator_super object_ = (getSimOperator_impl (javaCast object_ :: Android
 
 getSimOperator_impl :: AndroidSystemProperties -> IO (String)
 getSimOperator_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getSimOperatorName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -219,7 +227,7 @@ getSimOperatorName_super object_ = (getSimOperatorName_impl (javaCast object_ ::
 
 getSimOperatorName_impl :: AndroidSystemProperties -> IO (String)
 getSimOperatorName_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getSimSerialNumber :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -230,7 +238,7 @@ getSimSerialNumber_super object_ = (getSimSerialNumber_impl (javaCast object_ ::
 
 getSimSerialNumber_impl :: AndroidSystemProperties -> IO (String)
 getSimSerialNumber_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getSubscriberId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -241,7 +249,7 @@ getSubscriberId_super object_ = (getSubscriberId_impl (javaCast object_ :: Andro
 
 getSubscriberId_impl :: AndroidSystemProperties -> IO (String)
 getSubscriberId_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getVoiceMailAlphaTag :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -252,7 +260,7 @@ getVoiceMailAlphaTag_super object_ = (getVoiceMailAlphaTag_impl (javaCast object
 
 getVoiceMailAlphaTag_impl :: AndroidSystemProperties -> IO (String)
 getVoiceMailAlphaTag_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getVoiceMailNumber :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -263,7 +271,7 @@ getVoiceMailNumber_super object_ = (getVoiceMailNumber_impl (javaCast object_ ::
 
 getVoiceMailNumber_impl :: AndroidSystemProperties -> IO (String)
 getVoiceMailNumber_impl this = do
-        pure ((jget ((jget (this).commonStrings)).dISABLE))
+        jpure ((jget ((jget (this).commonStrings)).dISABLE))
 
 
 getNetworkType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -274,7 +282,7 @@ getNetworkType_super object_ = (getNetworkType_impl (javaCast object_ :: Android
 
 getNetworkType_impl :: AndroidSystemProperties -> IO (Int)
 getNetworkType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getPhoneType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -285,7 +293,7 @@ getPhoneType_super object_ = (getPhoneType_impl (javaCast object_ :: AndroidSyst
 
 getPhoneType_impl :: AndroidSystemProperties -> IO (Int)
 getPhoneType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 
 getBoard :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -296,7 +304,7 @@ getBoard_super object_ = (getBoard_impl (javaCast object_ :: AndroidSystemProper
 
 getBoard_impl :: AndroidSystemProperties -> IO (String)
 getBoard_impl this = do
-        pure (Build.bOARD)
+        jpure (Build.bOARD)
 
 
 getBrand :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -307,7 +315,7 @@ getBrand_super object_ = (getBrand_impl (javaCast object_ :: AndroidSystemProper
 
 getBrand_impl :: AndroidSystemProperties -> IO (String)
 getBrand_impl this = do
-        pure (Build.bRAND)
+        jpure (Build.bRAND)
 
 
 getDevice :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -318,7 +326,7 @@ getDevice_super object_ = (getDevice_impl (javaCast object_ :: AndroidSystemProp
 
 getDevice_impl :: AndroidSystemProperties -> IO (String)
 getDevice_impl this = do
-        pure (Build.dEVICE)
+        jpure (Build.dEVICE)
 
 
 getFingerprint :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -329,7 +337,7 @@ getFingerprint_super object_ = (getFingerprint_impl (javaCast object_ :: Android
 
 getFingerprint_impl :: AndroidSystemProperties -> IO (String)
 getFingerprint_impl this = do
-        pure (Build.fINGERPRINT)
+        jpure (Build.fINGERPRINT)
 
 
 getHost :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -340,7 +348,7 @@ getHost_super object_ = (getHost_impl (javaCast object_ :: AndroidSystemProperti
 
 getHost_impl :: AndroidSystemProperties -> IO (String)
 getHost_impl this = do
-        pure (Build.hOST)
+        jpure (Build.hOST)
 
 
 getId :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -351,7 +359,7 @@ getId_super object_ = (getId_impl (javaCast object_ :: AndroidSystemProperties))
 
 getId_impl :: AndroidSystemProperties -> IO (String)
 getId_impl this = do
-        pure (Build.iD)
+        jpure (Build.iD)
 
 
 getModel :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -362,7 +370,7 @@ getModel_super object_ = (getModel_impl (javaCast object_ :: AndroidSystemProper
 
 getModel_impl :: AndroidSystemProperties -> IO (String)
 getModel_impl this = do
-        pure (Build.mODEL)
+        jpure (Build.mODEL)
 
 
 getProduct :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -373,7 +381,7 @@ getProduct_super object_ = (getProduct_impl (javaCast object_ :: AndroidSystemPr
 
 getProduct_impl :: AndroidSystemProperties -> IO (String)
 getProduct_impl this = do
-        pure (Build.pRODUCT)
+        jpure (Build.pRODUCT)
 
 
 getTags :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -384,7 +392,7 @@ getTags_super object_ = (getTags_impl (javaCast object_ :: AndroidSystemProperti
 
 getTags_impl :: AndroidSystemProperties -> IO (String)
 getTags_impl this = do
-        pure (Build.tAGS)
+        jpure (Build.tAGS)
 
 
 getTime :: (JavaObjectClass this_) => this_ -> IO (Int64)
@@ -395,7 +403,7 @@ getTime_super object_ = (getTime_impl (javaCast object_ :: AndroidSystemProperti
 
 getTime_impl :: AndroidSystemProperties -> IO (Int64)
 getTime_impl this = do
-        pure (Build.tIME)
+        jpure (Build.tIME)
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -406,7 +414,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: AndroidSystemProperti
 
 getType_impl :: AndroidSystemProperties -> IO (String)
 getType_impl this = do
-        pure (Build.tYPE)
+        jpure (Build.tYPE)
 
 
 getUser :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -417,6 +425,6 @@ getUser_super object_ = (getUser_impl (javaCast object_ :: AndroidSystemProperti
 
 getUser_impl :: AndroidSystemProperties -> IO (String)
 getUser_impl this = do
-        pure (Build.uSER)
+        jpure (Build.uSER)
 
 

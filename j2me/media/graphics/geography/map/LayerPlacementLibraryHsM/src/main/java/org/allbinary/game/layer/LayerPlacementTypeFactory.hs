@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LayerPlacementTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified LayerPlacementType -- same package or java.lang
 import qualified Direction -- same package or java.lang
 import qualified DirectionFactory -- org.allbinary.direction.DirectionFactory
+
+default (Int, Int64, Double)
 
 data LayerPlacementTypeFactory = LayerPlacementTypeFactory
     { header_ :: JavaHeader
@@ -56,6 +60,22 @@ instance Eq LayerPlacementTypeFactory where
 instance JavaObjectClass LayerPlacementTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.LayerPlacementTypeFactory"
+
+instance (a ~ (LayerPlacementType.LayerPlacementType)) => JavaFieldOf.JFieldOf "mAP" LayerPlacementTypeFactory a where
+    jfieldOf object = object.mAP
+
+instance (a ~ (LayerPlacementType.LayerPlacementType)) => JavaFieldOf.JFieldOf "lEFT" LayerPlacementTypeFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (LayerPlacementType.LayerPlacementType)) => JavaFieldOf.JFieldOf "dOWN" LayerPlacementTypeFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (LayerPlacementType.LayerPlacementType)) => JavaFieldOf.JFieldOf "uP" LayerPlacementTypeFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (LayerPlacementType.LayerPlacementType)) => JavaFieldOf.JFieldOf "rIGHT" LayerPlacementTypeFactory a where
+    jfieldOf object = object.rIGHT
 
 instance_ :: LayerPlacementTypeFactory
 {-# NOINLINE instance_ #-}
@@ -101,6 +121,6 @@ init_ this = do
 
 getInstance :: IO (LayerPlacementTypeFactory)
 getInstance = do
-        pure (LayerPlacementTypeFactory.instance_)
+        jpure (LayerPlacementTypeFactory.instance_)
 
 

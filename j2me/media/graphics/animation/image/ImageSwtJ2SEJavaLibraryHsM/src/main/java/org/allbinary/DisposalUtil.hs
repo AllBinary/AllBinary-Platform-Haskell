@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module DisposalUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Resource -- org.eclipse.swt.graphics.Resource
 import qualified SwtMutableImage -- org.microemu.device.swt.SwtMutableImage
 
+default (Int, Int64, Double)
+
 data DisposalUtil = DisposalUtil
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -53,6 +57,10 @@ instance Eq DisposalUtil where
 instance JavaObjectClass DisposalUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.DisposalUtil"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" DisposalUtil a where
+    jfieldOf object = object.commonStrings
 
 instance_ :: DisposalUtil
 {-# NOINLINE instance_ #-}
@@ -92,7 +100,7 @@ init_ this = do
 
 getInstance :: IO (DisposalUtil)
 getInstance = do
-        pure (DisposalUtil.instance_)
+        jpure (DisposalUtil.instance_)
 
 
 disposeImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (())
@@ -107,7 +115,7 @@ disposeImage_impl this image = do
         when (image == javaNull) $ do
             javaReturn (())
         if (jio (Image.isMutable image)) then do
-            let mutableImage = (javaCast image :: SwtMutableImage.SwtMutableImage)
+            mutableImage <- jpure ((javaCast image :: SwtMutableImage.SwtMutableImage))
             Control.Monad.void (DisposalUtil.disposeResource this (javaCast (jio (SwtMutableImage.getImage mutableImage)) :: Resource.Resource))
         else do
             pure ()

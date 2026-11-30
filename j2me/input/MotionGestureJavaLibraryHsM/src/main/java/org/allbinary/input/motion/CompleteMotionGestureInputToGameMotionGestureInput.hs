@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CompleteMotionGestureInputToGameMotionGestureInput where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified CompleteMotionGestureInputEvent -- same package or java.lang
 import qualified TouchMotionGestureFactory -- org.allbinary.input.motion.gesture.TouchMotionGestureFactory
 import qualified MotionGestureConfiguration -- org.allbinary.input.motion.gesture.configuration.MotionGestureConfiguration
 import qualified MotionGestureConfigurationFactory -- org.allbinary.input.motion.gesture.configuration.MotionGestureConfigurationFactory
@@ -49,6 +52,8 @@ import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data CompleteMotionGestureInputToGameMotionGestureInput = CompleteMotionGestureInputToGameMotionGestureInput
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -66,6 +71,10 @@ instance Eq CompleteMotionGestureInputToGameMotionGestureInput where
 instance JavaObjectClass CompleteMotionGestureInputToGameMotionGestureInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.CompleteMotionGestureInputToGameMotionGestureInput"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CompleteMotionGestureInputToGameMotionGestureInput a where
+    jfieldOf object = object.logUtil
 
 instance_ :: CompleteMotionGestureInputToGameMotionGestureInput
 {-# NOINLINE instance_ #-}
@@ -104,7 +113,7 @@ init_ this = do
 
 getInstance :: IO (CompleteMotionGestureInputToGameMotionGestureInput)
 getInstance = do
-        pure (CompleteMotionGestureInputToGameMotionGestureInput.instance_)
+        jpure (CompleteMotionGestureInputToGameMotionGestureInput.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -116,7 +125,7 @@ init_super object_ = (init_impl (javaCast object_ :: CompleteMotionGestureInputT
 init_impl :: CompleteMotionGestureInputToGameMotionGestureInput -> IO (())
 init_impl this = do
         commonStrings <- (CommonStrings.getInstance)
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iNIT) e)
             ) $ do
             Control.Monad.void (PreLogUtil.put "Compound Motion Gestures" this (jget (commonStrings).iNIT))

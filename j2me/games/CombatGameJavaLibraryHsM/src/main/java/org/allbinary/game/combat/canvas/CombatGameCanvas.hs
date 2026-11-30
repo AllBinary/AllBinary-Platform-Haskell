@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.combat.canvas
 module CombatGameCanvas (module CombatGameCanvas, module AllBinaryGameCanvas) where
 
-import AllBinaryGameCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, combatGameCanvas_init, combatGameCanvas_init_super, combatGameCanvas_init_impl, initApp, initApp_super, initApp_impl, initConfigurablePortion, initConfigurablePortion_super, initConfigurablePortion_impl, processPlayingGame, processPlayingGame_super, processPlayingGame_impl, cleanupGame, cleanupGame_super, cleanupGame_impl, cleanupManager, cleanupManager_super, cleanupManager_impl, basicLayerProcessor)
+import AllBinaryGameCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, combatGameCanvas_init, combatGameCanvas_init_super, combatGameCanvas_init_impl, initApp, initApp_super, initApp_impl, initConfigurablePortion, initConfigurablePortion_super, initConfigurablePortion_impl, processPlayingGame, processPlayingGame_super, processPlayingGame_impl, cleanupGame, cleanupGame_super, cleanupGame_impl, cleanupManager, cleanupManager_super, cleanupManager_impl, basicLayerProcessor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -50,6 +52,8 @@ import qualified ProgressCanvasFactory -- org.allbinary.graphics.canvas.transiti
 import qualified BasicLayerProcessor -- org.allbinary.layer.BasicLayerProcessor
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 
+default (Int, Int64, Double)
+
 data CombatGameCanvas = CombatGameCanvas
     { header_ :: JavaHeader
     , base :: AllBinaryGameCanvas.AllBinaryGameCanvas
@@ -67,6 +71,10 @@ instance Eq CombatGameCanvas where
 instance JavaObjectClass CombatGameCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.canvas.CombatGameCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryGameCanvas.AllBinaryGameCanvas) a => JavaFieldOf.JFieldOf n CombatGameCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 basicLayerProcessor :: IORef (JavaArray (BasicLayerProcessor.BasicLayerProcessor))
 {-# NOINLINE basicLayerProcessor #-}
@@ -166,9 +174,9 @@ processPlayingGame_super object_ = (processPlayingGame_impl (javaCast object_ ::
 processPlayingGame_impl :: CombatGameCanvas -> IO (())
 processPlayingGame_impl this = do
         Control.Monad.void (AllBinaryGameCanvas.processPlayingGame_super this.base)
-        index <- newIORef ((jlength (jget CombatGameCanvas.basicLayerProcessor)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            Control.Monad.void (BasicLayerProcessor.process ((jindex ((jget CombatGameCanvas.basicLayerProcessor)) ((jget index)))) (javaCast (jget (this).base.gameLayerManager)))
+        index <- newIORef =<< jpure ((jlength (jget CombatGameCanvas.basicLayerProcessor)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            Control.Monad.void (BasicLayerProcessor.process ((jindex ((jget CombatGameCanvas.basicLayerProcessor)) ((jget index)))) (javaCast (jget (JavaFieldOf.jfieldOf @"gameLayerManager" (this)))))
         pure ()
 
 
@@ -182,8 +190,8 @@ cleanupGame_super object_ = (cleanupGame_impl (javaCast object_ :: CombatGameCan
 cleanupGame_impl :: CombatGameCanvas -> IO (())
 cleanupGame_impl this = do
         Control.Monad.void (AllBinaryGameCanvas.cleanupGame_super this.base)
-        index <- newIORef ((jlength (jget CombatGameCanvas.basicLayerProcessor)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        index <- newIORef =<< jpure ((jlength (jget CombatGameCanvas.basicLayerProcessor)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             Control.Monad.void (BasicArrayList.clear ((jio (BasicLayerProcessor.getList ((jindex ((jget CombatGameCanvas.basicLayerProcessor)) ((jget index))))))))
         Control.Monad.void (GroupLayerManagerListener.clear ((jio (GroupLayerManagerListener.getInstance))))
         Control.Monad.void (GroupLayerManagerListener.log ((jio (GroupLayerManagerListener.getInstance))))
@@ -201,7 +209,7 @@ cleanupManager_super object_ = (cleanupManager_impl (javaCast object_ :: CombatG
 
 cleanupManager_impl :: CombatGameCanvas -> IO (())
 cleanupManager_impl this = do
-        Control.Monad.void (AllBinaryGameLayerManager.cleanup ((jget (this).base.gameLayerManager)))
+        Control.Monad.void (AllBinaryGameLayerManager.cleanup ((jget (JavaFieldOf.jfieldOf @"gameLayerManager" (this)))))
         pure ()
 
 

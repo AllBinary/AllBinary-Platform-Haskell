@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module AllBinaryGameLayerManager (module AllBinaryGameLayerManager, module AllBinaryLayerManager) where
 
-import AllBinaryLayerManager hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNullInstance, getNullInstance_super, getNullInstance_impl, getLayerManager, getLayerManager_super, getLayerManager_impl, init, init_super, init_impl, getBackgroundBasicColor, getBackgroundBasicColor_super, getBackgroundBasicColor_impl, setBackgroundBasicColor, setBackgroundBasicColor_super, setBackgroundBasicColor_impl, getForegroundBasicColor, getForegroundBasicColor_super, getForegroundBasicColor_impl, setForegroundBasicColor, setForegroundBasicColor_super, setForegroundBasicColor_impl, getGameInfo, getGameInfo_super, getGameInfo_impl, setGameInfo, setGameInfo_super, setGameInfo_impl, setLayerProcessorList, setLayerProcessorList_super, setLayerProcessorList_impl, setPlayerGameInputCompositeInterface, setPlayerGameInputCompositeInterface_super, setPlayerGameInputCompositeInterface_impl, getPlayerGameInputCompositeInterface, getPlayerGameInputCompositeInterface_super, getPlayerGameInputCompositeInterface_impl, nULL_ALLBINARY_LAYER_MANAGER, iD, backgroundBasicColor, foregroundBasicColor, gameInfo, playerGameInputCompositeInterface)
+import AllBinaryLayerManager hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNullInstance, getNullInstance_super, getNullInstance_impl, getLayerManager, getLayerManager_super, getLayerManager_impl, init, init_super, init_impl, getBackgroundBasicColor, getBackgroundBasicColor_super, getBackgroundBasicColor_impl, setBackgroundBasicColor, setBackgroundBasicColor_super, setBackgroundBasicColor_impl, getForegroundBasicColor, getForegroundBasicColor_super, getForegroundBasicColor_impl, setForegroundBasicColor, setForegroundBasicColor_super, setForegroundBasicColor_impl, getGameInfo, getGameInfo_super, getGameInfo_impl, setGameInfo, setGameInfo_super, setGameInfo_impl, setLayerProcessorList, setLayerProcessorList_super, setLayerProcessorList_impl, setPlayerGameInputCompositeInterface, setPlayerGameInputCompositeInterface_super, setPlayerGameInputCompositeInterface_impl, getPlayerGameInputCompositeInterface, getPlayerGameInputCompositeInterface_super, getPlayerGameInputCompositeInterface_impl, nULL_ALLBINARY_LAYER_MANAGER, iD, backgroundBasicColor, foregroundBasicColor, gameInfo, playerGameInputCompositeInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 
+default (Int, Int64, Double)
+
 data AllBinaryGameLayerManager = AllBinaryGameLayerManager
     { header_ :: JavaHeader
     , base :: AllBinaryLayerManager.AllBinaryLayerManager
@@ -66,6 +70,22 @@ instance Eq AllBinaryGameLayerManager where
 instance JavaObjectClass AllBinaryGameLayerManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.AllBinaryGameLayerManager"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryLayerManager.AllBinaryLayerManager) a => JavaFieldOf.JFieldOf n AllBinaryGameLayerManager a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "backgroundBasicColor" AllBinaryGameLayerManager a where
+    jfieldOf object = object.backgroundBasicColor
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "foregroundBasicColor" AllBinaryGameLayerManager a where
+    jfieldOf object = object.foregroundBasicColor
+
+instance (a ~ (GameInfo.GameInfo)) => JavaFieldOf.JFieldOf "gameInfo" AllBinaryGameLayerManager a where
+    jfieldOf object = object.gameInfo
+
+instance (a ~ (PlayerGameInputCompositeInterface.PlayerGameInputCompositeInterface)) => JavaFieldOf.JFieldOf "playerGameInputCompositeInterface" AllBinaryGameLayerManager a where
+    jfieldOf object = object.playerGameInputCompositeInterface
 
 {-# NOINLINE nULL_ALLBINARY_LAYER_MANAGER #-}
 nULL_ALLBINARY_LAYER_MANAGER = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -98,9 +118,6 @@ newRecord_ = do
 
 initFields_ :: AllBinaryGameLayerManager -> IO ()
 initFields_ this = do
-    jset this.backgroundBasicColor (javaNull)
-    jset this.foregroundBasicColor (javaNull)
-    jset this.gameInfo (javaNull)
     jset this.playerGameInputCompositeInterface ((javaCast NullPlayerGameInputComposite.nULL_PLAYER_GAME_INPUT_COMPOSITE :: PlayerGameInputCompositeInterface.PlayerGameInputCompositeInterface))
     pure ()
 
@@ -110,7 +127,7 @@ getNullInstance = do
         when ((jget AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_3 (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE) (GameInfo.nONE)))
             jset AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER (assignedValue)
-        pure ((javaCast (jget AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER) :: AllBinaryGameLayerManager))
+        jpure ((javaCast (jget AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER) :: AllBinaryGameLayerManager))
 
 new_3 :: BasicColor.BasicColor -> BasicColor.BasicColor -> GameInfo.GameInfo -> IO AllBinaryGameLayerManager
 new_3 backgroundBasicColor foregroundBasicColor gameInfo = do
@@ -141,7 +158,7 @@ getLayerManager_super object_ = (getLayerManager_impl (javaCast object_ :: AllBi
 
 getLayerManager_impl :: AllBinaryGameLayerManager -> IO (AllBinaryLayerManager.AllBinaryLayerManager)
 getLayerManager_impl this = do
-        pure ((javaCast this :: AllBinaryLayerManager.AllBinaryLayerManager))
+        jpure ((javaCast this :: AllBinaryLayerManager.AllBinaryLayerManager))
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -163,7 +180,7 @@ getBackgroundBasicColor_super object_ = (getBackgroundBasicColor_impl (javaCast 
 
 getBackgroundBasicColor_impl :: AllBinaryGameLayerManager -> IO (BasicColor.BasicColor)
 getBackgroundBasicColor_impl this = do
-        pure ((jget (this).backgroundBasicColor))
+        jpure ((jget (this).backgroundBasicColor))
 
 
 setBackgroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -188,7 +205,7 @@ getForegroundBasicColor_super object_ = (getForegroundBasicColor_impl (javaCast 
 
 getForegroundBasicColor_impl :: AllBinaryGameLayerManager -> IO (BasicColor.BasicColor)
 getForegroundBasicColor_impl this = do
-        pure ((jget (this).foregroundBasicColor))
+        jpure ((jget (this).foregroundBasicColor))
 
 
 setForegroundBasicColor :: (JavaObjectClass this_) => this_ -> BasicColor.BasicColor -> IO (())
@@ -213,7 +230,7 @@ getGameInfo_super object_ = (getGameInfo_impl (javaCast object_ :: AllBinaryGame
 
 getGameInfo_impl :: AllBinaryGameLayerManager -> IO (GameInfo.GameInfo)
 getGameInfo_impl this = do
-        pure ((jget (this).gameInfo))
+        jpure ((jget (this).gameInfo))
 
 
 setGameInfo :: (JavaObjectClass this_) => this_ -> GameInfo.GameInfo -> IO (())
@@ -236,8 +253,8 @@ setLayerProcessorList_super object_ a1 = (setLayerProcessorList_impl (javaCast o
 
 setLayerProcessorList_impl :: AllBinaryGameLayerManager -> BasicArrayList.BasicArrayList -> IO (())
 setLayerProcessorList_impl this list = do
-        let layerProcessorInterfaceArray = (jnewArray ((jio (BasicArrayList.size list))) javaNull)
-        let size = (jlength layerProcessorInterfaceArray)
+        layerProcessorInterfaceArray <- jpure ((jnewArray ((jio (BasicArrayList.size list))) javaNull))
+        size <- jpure ((jlength layerProcessorInterfaceArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex layerProcessorInterfaceArray (index) ((javaCast (jindex ((jget (list).objectArray)) (index)) :: LayerProcessor.LayerProcessor))
         Control.Monad.void (AllBinaryLayerManager.setLayerProcessorArray this layerProcessorInterfaceArray)
@@ -264,6 +281,6 @@ getPlayerGameInputCompositeInterface_super object_ = (getPlayerGameInputComposit
 
 getPlayerGameInputCompositeInterface_impl :: AllBinaryGameLayerManager -> IO (PlayerGameInputCompositeInterface.PlayerGameInputCompositeInterface)
 getPlayerGameInputCompositeInterface_impl this = do
-        pure ((jget (this).playerGameInputCompositeInterface))
+        jpure ((jget (this).playerGameInputCompositeInterface))
 
 

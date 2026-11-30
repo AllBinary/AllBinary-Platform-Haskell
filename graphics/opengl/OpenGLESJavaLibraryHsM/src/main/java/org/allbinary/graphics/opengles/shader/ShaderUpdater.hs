@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShaderUpdater where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified RendererStrings -- org.allbinary.graphics.opengles.renderer.RendererStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ShaderUpdater = ShaderUpdater
     { header_ :: JavaHeader
     , commonStrings :: IORef (CommonStrings.CommonStrings)
@@ -54,6 +58,13 @@ instance Eq ShaderUpdater where
 instance JavaObjectClass ShaderUpdater where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.ShaderUpdater"
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ShaderUpdater a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (RendererStrings.RendererStrings)) => JavaFieldOf.JFieldOf "rendererStrings" ShaderUpdater a where
+    jfieldOf object = object.rendererStrings
 
 instance_ :: ShaderUpdater
 {-# NOINLINE instance_ #-}
@@ -94,7 +105,7 @@ init_ this = do
 
 getInstance :: IO (ShaderUpdater)
 getInstance = do
-        pure (ShaderUpdater.instance_)
+        jpure (ShaderUpdater.instance_)
 
 
 onSurfaceCreated :: (JavaObjectClass this_) => this_ -> GL10.GL10 -> EGLConfig.EGLConfig -> IO (())

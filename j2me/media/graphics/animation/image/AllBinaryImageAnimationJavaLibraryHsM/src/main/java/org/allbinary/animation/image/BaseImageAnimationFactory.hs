@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseImageAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 
+default (Int, Int64, Double)
+
 -- implements AnimationInterfaceFactoryInterface
 data BaseImageAnimationFactory = BaseImageAnimationFactory
     { header_ :: JavaHeader
@@ -67,6 +71,25 @@ instance Eq BaseImageAnimationFactory where
 instance JavaObjectClass BaseImageAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.BaseImageAnimationFactory"
+
+instance (a ~ (AnimationFactoryImageScaleUtil.AnimationFactoryImageScaleUtil)) => JavaFieldOf.JFieldOf "animationFactoryImageScaleUtil" BaseImageAnimationFactory a where
+    jfieldOf object = object.animationFactoryImageScaleUtil
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" BaseImageAnimationFactory a where
+    jfieldOf object = object.image
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" BaseImageAnimationFactory a where
+    jfieldOf object = object.animationBehaviorFactory
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "sequenceArray" BaseImageAnimationFactory a where
+    jfieldOf object = object.sequenceArray
+
+instance (a ~ (AnimationFactoryInitializationVisitor.AnimationFactoryInitializationVisitor)) => JavaFieldOf.JFieldOf "animationFactoryInitializationVisitor" BaseImageAnimationFactory a where
+    jfieldOf object = object.animationFactoryInitializationVisitor
+
+instance (a ~ (ScaleProperties.ScaleProperties)) => JavaFieldOf.JFieldOf "scaleProperties" BaseImageAnimationFactory a where
+    jfieldOf object = object.scaleProperties
 
 newRecord_ :: IO BaseImageAnimationFactory
 newRecord_ = do
@@ -92,10 +115,6 @@ newRecord_ = do
 initFields_ :: BaseImageAnimationFactory -> IO ()
 initFields_ this = do
     jset this.animationFactoryImageScaleUtil =<< (AnimationFactoryImageScaleUtil.getInstance)
-    jset this.image (javaNull)
-    jset this.animationBehaviorFactory (javaNull)
-    jset this.sequenceArray (javaNull)
-    jset this.animationFactoryInitializationVisitor (javaNull)
     jset this.scaleProperties (ScaleProperties.instance_)
     pure ()
 
@@ -146,7 +165,7 @@ getImage_super object_ = (getImage_impl (javaCast object_ :: BaseImageAnimationF
 
 getImage_impl :: BaseImageAnimationFactory -> IO (Image.Image)
 getImage_impl this = do
-        pure ((jget (this).image))
+        jpure ((jget (this).image))
 
 
 getSequenceArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (Int))
@@ -157,7 +176,7 @@ getSequenceArray_super object_ = (getSequenceArray_impl (javaCast object_ :: Bas
 
 getSequenceArray_impl :: BaseImageAnimationFactory -> IO (JavaArray (Int))
 getSequenceArray_impl this = do
-        pure ((jget (this).sequenceArray))
+        jpure ((jget (this).sequenceArray))
 
 
 setInitialScale :: (JavaObjectClass this_) => this_ -> ScaleProperties.ScaleProperties -> IO (())
@@ -185,7 +204,7 @@ getAnimationFactoryInitializationVisitorP_super object_ = (getAnimationFactoryIn
 
 getAnimationFactoryInitializationVisitorP_impl :: BaseImageAnimationFactory -> IO (AnimationFactoryInitializationVisitor.AnimationFactoryInitializationVisitor)
 getAnimationFactoryInitializationVisitorP_impl this = do
-        pure ((jget (this).animationFactoryInitializationVisitor))
+        jpure ((jget (this).animationFactoryInitializationVisitor))
 
 
 getScalePropertiesP :: (JavaObjectClass this_) => this_ -> IO (ScaleProperties.ScaleProperties)
@@ -196,7 +215,7 @@ getScalePropertiesP_super object_ = (getScalePropertiesP_impl (javaCast object_ 
 
 getScalePropertiesP_impl :: BaseImageAnimationFactory -> IO (ScaleProperties.ScaleProperties)
 getScalePropertiesP_impl this = do
-        pure ((jget (this).scaleProperties))
+        jpure ((jget (this).scaleProperties))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

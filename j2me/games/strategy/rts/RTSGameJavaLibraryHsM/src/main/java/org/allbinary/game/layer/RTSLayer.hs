@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module RTSLayer (module RTSLayer, module MultiPlayerGameLayer) where
 
-import MultiPlayerGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createSimulatedInstance, createSimulatedInstance_super, createSimulatedInstance_impl, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, updateWaypointBehavior, updateWaypointBehavior_super, updateWaypointBehavior_impl, construct, construct_super, construct_impl, select, select_super, select_impl, deselect, deselect_super, deselect_impl, setSelected, setSelected_super, setSelected_impl, isSelected, isSelected_super, isSelected_impl, getPercentComplete, getPercentComplete_super, getPercentComplete_impl, getScrollSelectionForm, getScrollSelectionForm_super, getScrollSelectionForm_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processBuiltTick, processBuiltTick_super, processBuiltTick_impl, processTick, processTick_super, processTick_impl, processInput, processInput_super, processInput_impl, reload, reload_super, reload_impl, onMovement, onMovement_super, onMovement_impl, onMovementFound, onMovementFound_super, onMovementFound_impl, paint, paint_super, paint_impl, damage, damage_super, damage_impl, getSourceId, getSourceId_super, getSourceId_impl, downgrade, downgrade_super, downgrade_impl, upgrade, upgrade_super, upgrade_impl, isCompleted, isCompleted_super, isCompleted_impl, build, build_super, build_impl, isSelfUpgradeable, isSelfUpgradeable_super, isSelfUpgradeable_impl, getCost, getCost_super, getCost_impl, getDowngradeCost, getDowngradeCost_super, getDowngradeCost_impl, getUpgradeCost, getUpgradeCost_super, getUpgradeCost_impl, isUpgradeable, isUpgradeable_super, isUpgradeable_impl, isDowngradeable, isDowngradeable_super, isDowngradeable_impl, getLevel, getLevel_super, getLevel_impl, setLevel, setLevel_super, setLevel_impl, getVerticleBuildAnimationInterface, getVerticleBuildAnimationInterface_super, getVerticleBuildAnimationInterface_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, setAnimationInterface, setAnimationInterface_super, setAnimationInterface_impl, setTarget, setTarget_super, setTarget_impl, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl, getMaxLevel, getMaxLevel_super, getMaxLevel_impl, setMaxLevel, setMaxLevel_super, setMaxLevel_impl, getHealthInterface, getHealthInterface_super, getHealthInterface_impl, setHealthInterface, setHealthInterface_super, setHealthInterface_impl, getRTSFormInput, getRTSFormInput_super, getRTSFormInput_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, getEndGeographicMapCellPositionList, getEndGeographicMapCellPositionList_super, getEndGeographicMapCellPositionList_impl, getGeographicMapCellPositionArea, getGeographicMapCellPositionArea_super, getGeographicMapCellPositionArea_impl, shouldHandleStartSameAsEnd, shouldHandleStartSameAsEnd_super, shouldHandleStartSameAsEnd_impl, handleCost, handleCost_super, handleCost_impl, getWaypointBehavior, getWaypointBehavior_super, getWaypointBehavior_impl, getParentLayer, getParentLayer_super, getParentLayer_impl, getRTSLayer2LogHelper, getRTSLayer2LogHelper_super, getRTSLayer2LogHelper_impl, getWaypointLogHelper, getWaypointLogHelper_super, getWaypointLogHelper_impl, getWaypoint2LogHelper, getWaypoint2LogHelper_super, getWaypoint2LogHelper_impl, getWaypointRunnableLogHelper, getWaypointRunnableLogHelper_super, getWaypointRunnableLogHelper_impl, shouldAddWaypointFromBuilding, shouldAddWaypointFromBuilding_super, shouldAddWaypointFromBuilding_impl, getCaptionAnimationHelper, getCaptionAnimationHelper_super, getCaptionAnimationHelper_impl, isShowMoreCaptionStates, isShowMoreCaptionStates_super, isShowMoreCaptionStates_impl, init, init_super, init_impl, getCurrentGeographicMapCellPosition, getCurrentGeographicMapCellPosition_super, getCurrentGeographicMapCellPosition_impl, getTopLeftGeographicMapCellPosition, getTopLeftGeographicMapCellPosition_super, getTopLeftGeographicMapCellPosition_impl, getMoveOutOfBuildAreaPath, getMoveOutOfBuildAreaPath_super, getMoveOutOfBuildAreaPath_impl, setClosestGeographicMapCellHistory, setClosestGeographicMapCellHistory_super, setClosestGeographicMapCellHistory_impl, teleportTo, teleportTo_super, teleportTo_impl, setLoad, setLoad_super, setLoad_impl, getSurroundingGeographicMapCellPositionList, getSurroundingGeographicMapCellPositionList_super, getSurroundingGeographicMapCellPositionList_impl, trackTo, trackTo_super, trackTo_impl, trackToDXY, trackToDXY_super, trackToDXY_impl, isWaypointListEmptyOrOnlyTargets, isWaypointListEmptyOrOnlyTargets_super, isWaypointListEmptyOrOnlyTargets_impl, getTrackingEvent, getTrackingEvent_super, getTrackingEvent_impl, buildingChase, buildingChase_super, buildingChase_impl, allStop, allStop_super, allStop_impl, getMinStaticType, getMinStaticType_super, getMinStaticType_impl, getMaxStaticType, getMaxStaticType_super, getMaxStaticType_impl, isRTSLayer, isRTSLayer_super, isRTSLayer_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, implmentsGameInputInterface, implmentsGameInputInterface_super, implmentsGameInputInterface_impl, getRootName, getRootName_super, getRootName_impl, getRotationAnimationInterface, getRotationAnimationInterface_super, getRotationAnimationInterface_impl, setFrame, setFrame_super, setFrame_impl, setRotationAnimationInterface, setRotationAnimationInterface_super, setRotationAnimationInterface_impl, debug, showMoreCaptionStates, inputProcessorArray, rtsLayer2LogHelper, waypointLogHelperP, waypoint2LogHelperP, waypointRunnableLogHelperP, rtsFormInput, verticleBuildAnimationInterface, rangeAnimation, initRangeAnimation, sensorRangeAnimation, initSensorRangeAnimation, baseAnimationInterface, buildFrameTimeHelper, buildAnimationInterface, animationInterface, initAnimationInterface, indexedButShouldBeRotationAnimationInterface, emptyAnimationInterface, destroyAnimationInterface, fireTimeHelper, rootName, hashtable, bUILD_VALUE, geographicMapCellPositionAreaBase, healthInterface, id, level, maxLevel, hackVerticleBuild, slightAngle, mAIN_INDEX, sECONDARY_INDEX, percentCompleteP, destroyed, selected, rtsLayerUtil, layerDistanceUtil)
+import MultiPlayerGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createSimulatedInstance, createSimulatedInstance_super, createSimulatedInstance_impl, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, updateWaypointBehavior, updateWaypointBehavior_super, updateWaypointBehavior_impl, construct, construct_super, construct_impl, select, select_super, select_impl, deselect, deselect_super, deselect_impl, setSelected, setSelected_super, setSelected_impl, isSelected, isSelected_super, isSelected_impl, getPercentComplete, getPercentComplete_super, getPercentComplete_impl, getScrollSelectionForm, getScrollSelectionForm_super, getScrollSelectionForm_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, processBuiltTick, processBuiltTick_super, processBuiltTick_impl, processTick, processTick_super, processTick_impl, processInput, processInput_super, processInput_impl, reload, reload_super, reload_impl, onMovement, onMovement_super, onMovement_impl, onMovementFound, onMovementFound_super, onMovementFound_impl, paint, paint_super, paint_impl, damage, damage_super, damage_impl, getSourceId, getSourceId_super, getSourceId_impl, downgrade, downgrade_super, downgrade_impl, upgrade, upgrade_super, upgrade_impl, isCompleted, isCompleted_super, isCompleted_impl, build, build_super, build_impl, isSelfUpgradeable, isSelfUpgradeable_super, isSelfUpgradeable_impl, getCost, getCost_super, getCost_impl, getDowngradeCost, getDowngradeCost_super, getDowngradeCost_impl, getUpgradeCost, getUpgradeCost_super, getUpgradeCost_impl, isUpgradeable, isUpgradeable_super, isUpgradeable_impl, isDowngradeable, isDowngradeable_super, isDowngradeable_impl, getLevel, getLevel_super, getLevel_impl, setLevel, setLevel_super, setLevel_impl, getVerticleBuildAnimationInterface, getVerticleBuildAnimationInterface_super, getVerticleBuildAnimationInterface_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, setAnimationInterface, setAnimationInterface_super, setAnimationInterface_impl, setTarget, setTarget_super, setTarget_impl, createHudPaintable, createHudPaintable_super, createHudPaintable_impl, getHudPaintable, getHudPaintable_super, getHudPaintable_impl, getMaxLevel, getMaxLevel_super, getMaxLevel_impl, setMaxLevel, setMaxLevel_super, setMaxLevel_impl, getHealthInterface, getHealthInterface_super, getHealthInterface_impl, setHealthInterface, setHealthInterface_super, setHealthInterface_impl, getRTSFormInput, getRTSFormInput_super, getRTSFormInput_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, getEndGeographicMapCellPositionList, getEndGeographicMapCellPositionList_super, getEndGeographicMapCellPositionList_impl, getGeographicMapCellPositionArea, getGeographicMapCellPositionArea_super, getGeographicMapCellPositionArea_impl, shouldHandleStartSameAsEnd, shouldHandleStartSameAsEnd_super, shouldHandleStartSameAsEnd_impl, handleCost, handleCost_super, handleCost_impl, getWaypointBehavior, getWaypointBehavior_super, getWaypointBehavior_impl, getParentLayer, getParentLayer_super, getParentLayer_impl, getRTSLayer2LogHelper, getRTSLayer2LogHelper_super, getRTSLayer2LogHelper_impl, getWaypointLogHelper, getWaypointLogHelper_super, getWaypointLogHelper_impl, getWaypoint2LogHelper, getWaypoint2LogHelper_super, getWaypoint2LogHelper_impl, getWaypointRunnableLogHelper, getWaypointRunnableLogHelper_super, getWaypointRunnableLogHelper_impl, shouldAddWaypointFromBuilding, shouldAddWaypointFromBuilding_super, shouldAddWaypointFromBuilding_impl, getCaptionAnimationHelper, getCaptionAnimationHelper_super, getCaptionAnimationHelper_impl, isShowMoreCaptionStates, isShowMoreCaptionStates_super, isShowMoreCaptionStates_impl, init, init_super, init_impl, getCurrentGeographicMapCellPosition, getCurrentGeographicMapCellPosition_super, getCurrentGeographicMapCellPosition_impl, getTopLeftGeographicMapCellPosition, getTopLeftGeographicMapCellPosition_super, getTopLeftGeographicMapCellPosition_impl, getMoveOutOfBuildAreaPath, getMoveOutOfBuildAreaPath_super, getMoveOutOfBuildAreaPath_impl, setClosestGeographicMapCellHistory, setClosestGeographicMapCellHistory_super, setClosestGeographicMapCellHistory_impl, teleportTo, teleportTo_super, teleportTo_impl, setLoad, setLoad_super, setLoad_impl, getSurroundingGeographicMapCellPositionList, getSurroundingGeographicMapCellPositionList_super, getSurroundingGeographicMapCellPositionList_impl, trackTo, trackTo_super, trackTo_impl, trackToDXY, trackToDXY_super, trackToDXY_impl, isWaypointListEmptyOrOnlyTargets, isWaypointListEmptyOrOnlyTargets_super, isWaypointListEmptyOrOnlyTargets_impl, getTrackingEvent, getTrackingEvent_super, getTrackingEvent_impl, buildingChase, buildingChase_super, buildingChase_impl, allStop, allStop_super, allStop_impl, getMinStaticType, getMinStaticType_super, getMinStaticType_impl, getMaxStaticType, getMaxStaticType_super, getMaxStaticType_impl, isRTSLayer, isRTSLayer_super, isRTSLayer_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, implmentsGameInputInterface, implmentsGameInputInterface_super, implmentsGameInputInterface_impl, getRootName, getRootName_super, getRootName_impl, getRotationAnimationInterface, getRotationAnimationInterface_super, getRotationAnimationInterface_impl, setFrame, setFrame_super, setFrame_impl, setRotationAnimationInterface, setRotationAnimationInterface_super, setRotationAnimationInterface_impl, debug, showMoreCaptionStates, inputProcessorArray, rtsLayer2LogHelper, waypointLogHelperP, waypoint2LogHelperP, waypointRunnableLogHelperP, rtsFormInput, verticleBuildAnimationInterface, rangeAnimation, initRangeAnimation, sensorRangeAnimation, initSensorRangeAnimation, baseAnimationInterface, buildFrameTimeHelper, buildAnimationInterface, animationInterface, initAnimationInterface, indexedButShouldBeRotationAnimationInterface, emptyAnimationInterface, destroyAnimationInterface, fireTimeHelper, rootName, hashtable, bUILD_VALUE, geographicMapCellPositionAreaBase, healthInterface, id, level, maxLevel, hackVerticleBuild, slightAngle, mAIN_INDEX, sECONDARY_INDEX, percentCompleteP, destroyed, selected, rtsLayerUtil, layerDistanceUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,13 @@ import qualified CollidableDestroyableDamageableLayer -- same package or java.la
 import qualified CollidableCompositeLayer -- same package or java.lang
 import qualified AllBinaryGameLayer -- same package or java.lang
 import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified RTSFormInput -- org.allbinary.game.input.form.RTSFormInput
 import qualified MultiPlayerGameLayer -- org.allbinary.game.multiplayer.layer.MultiPlayerGameLayer
@@ -96,6 +105,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified RTSInterface
 import qualified PathFindingLayerInterface
+
+default (Int, Int64, Double)
 
 -- implements TickableInterface
 -- implements GameInputInterface
@@ -155,6 +166,118 @@ instance Eq RTSLayer where
 instance JavaObjectClass RTSLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MultiPlayerGameLayer.MultiPlayerGameLayer) a => JavaFieldOf.JFieldOf n RTSLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "debug" RTSLayer a where
+    jfieldOf object = object.debug
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "showMoreCaptionStates" RTSLayer a where
+    jfieldOf object = object.showMoreCaptionStates
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "inputProcessorArray" RTSLayer a where
+    jfieldOf object = object.inputProcessorArray
+
+instance (a ~ (RTSLayer2LogHelper.RTSLayer2LogHelper)) => JavaFieldOf.JFieldOf "rtsLayer2LogHelper" RTSLayer a where
+    jfieldOf object = object.rtsLayer2LogHelper
+
+instance (a ~ (WaypointLogHelper.WaypointLogHelper)) => JavaFieldOf.JFieldOf "waypointLogHelperP" RTSLayer a where
+    jfieldOf object = object.waypointLogHelperP
+
+instance (a ~ (Waypoint2LogHelper.Waypoint2LogHelper)) => JavaFieldOf.JFieldOf "waypoint2LogHelperP" RTSLayer a where
+    jfieldOf object = object.waypoint2LogHelperP
+
+instance (a ~ (WaypointRunnableLogHelper.WaypointRunnableLogHelper)) => JavaFieldOf.JFieldOf "waypointRunnableLogHelperP" RTSLayer a where
+    jfieldOf object = object.waypointRunnableLogHelperP
+
+instance (a ~ (RTSFormInput.RTSFormInput)) => JavaFieldOf.JFieldOf "rtsFormInput" RTSLayer a where
+    jfieldOf object = object.rtsFormInput
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "verticleBuildAnimationInterface" RTSLayer a where
+    jfieldOf object = object.verticleBuildAnimationInterface
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "rangeAnimation" RTSLayer a where
+    jfieldOf object = object.rangeAnimation
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "initRangeAnimation" RTSLayer a where
+    jfieldOf object = object.initRangeAnimation
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "sensorRangeAnimation" RTSLayer a where
+    jfieldOf object = object.sensorRangeAnimation
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "initSensorRangeAnimation" RTSLayer a where
+    jfieldOf object = object.initSensorRangeAnimation
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "baseAnimationInterface" RTSLayer a where
+    jfieldOf object = object.baseAnimationInterface
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "buildFrameTimeHelper" RTSLayer a where
+    jfieldOf object = object.buildFrameTimeHelper
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "buildAnimationInterface" RTSLayer a where
+    jfieldOf object = object.buildAnimationInterface
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" RTSLayer a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "initAnimationInterface" RTSLayer a where
+    jfieldOf object = object.initAnimationInterface
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "indexedButShouldBeRotationAnimationInterface" RTSLayer a where
+    jfieldOf object = object.indexedButShouldBeRotationAnimationInterface
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "emptyAnimationInterface" RTSLayer a where
+    jfieldOf object = object.emptyAnimationInterface
+
+instance (a ~ (IndexedAnimation.IndexedAnimation)) => JavaFieldOf.JFieldOf "destroyAnimationInterface" RTSLayer a where
+    jfieldOf object = object.destroyAnimationInterface
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "fireTimeHelper" RTSLayer a where
+    jfieldOf object = object.fireTimeHelper
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rootName" RTSLayer a where
+    jfieldOf object = object.rootName
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" RTSLayer a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bUILD_VALUE" RTSLayer a where
+    jfieldOf object = object.bUILD_VALUE
+
+instance (a ~ (GeographicMapCellPositionAreaBase.GeographicMapCellPositionAreaBase)) => JavaFieldOf.JFieldOf "geographicMapCellPositionAreaBase" RTSLayer a where
+    jfieldOf object = object.geographicMapCellPositionAreaBase
+
+instance (a ~ (Health.Health)) => JavaFieldOf.JFieldOf "healthInterface" RTSLayer a where
+    jfieldOf object = object.healthInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "level" RTSLayer a where
+    jfieldOf object = object.level
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxLevel" RTSLayer a where
+    jfieldOf object = object.maxLevel
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "hackVerticleBuild" RTSLayer a where
+    jfieldOf object = object.hackVerticleBuild
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "slightAngle" RTSLayer a where
+    jfieldOf object = object.slightAngle
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "percentCompleteP" RTSLayer a where
+    jfieldOf object = object.percentCompleteP
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "destroyed" RTSLayer a where
+    jfieldOf object = object.destroyed
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "selected" RTSLayer a where
+    jfieldOf object = object.selected
+
+instance (a ~ (RTSLayerUtil.RTSLayerUtil)) => JavaFieldOf.JFieldOf "rtsLayerUtil" RTSLayer a where
+    jfieldOf object = object.rtsLayerUtil
+
+instance (a ~ (LayerDistanceUtil.LayerDistanceUtil)) => JavaFieldOf.JFieldOf "layerDistanceUtil" RTSLayer a where
+    jfieldOf object = object.layerDistanceUtil
 
 id :: Int
 id = 0
@@ -300,31 +423,15 @@ initFields_ this = do
     jset this.waypointLogHelperP =<< (WaypointLogHelper.getInstance)
     jset this.waypoint2LogHelperP =<< (Waypoint2LogHelper.getInstance)
     jset this.waypointRunnableLogHelperP =<< (WaypointRunnableLogHelper.getInstance)
-    jset this.rtsFormInput (javaNull)
-    jset this.verticleBuildAnimationInterface (javaNull)
-    jset this.rangeAnimation (javaNull)
-    jset this.initRangeAnimation (javaNull)
-    jset this.sensorRangeAnimation (javaNull)
-    jset this.initSensorRangeAnimation (javaNull)
-    jset this.baseAnimationInterface (javaNull)
     jset this.buildFrameTimeHelper =<< (TimeDelayHelper.new_1 50)
-    jset this.buildAnimationInterface (javaNull)
-    jset this.animationInterface (javaNull)
-    jset this.initAnimationInterface (javaNull)
-    jset this.indexedButShouldBeRotationAnimationInterface (javaNull)
-    jset this.emptyAnimationInterface (javaNull)
-    jset this.destroyAnimationInterface (javaNull)
     jset this.fireTimeHelper =<< (TimeDelayHelper.new_1 700)
-    jset this.rootName (javaNull)
     jset this.hashtable =<< (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
     jset this.bUILD_VALUE (63)
-    jset this.geographicMapCellPositionAreaBase (javaNull)
     jset this.healthInterface (Health.nULL_HEALTH)
     jset this.level (1)
     jset this.maxLevel (1)
     jset this.hackVerticleBuild ((jget (this).bUILD_VALUE))
     jset this.slightAngle (0)
-    jset this.percentCompleteP (0)
     jset this.destroyed (False)
     jset this.selected (False)
     jset this.rtsLayerUtil =<< (RTSLayerUtil.getInstance)
@@ -354,7 +461,7 @@ init_16 this remoteInfo groupInterface rootName name healthInterface rtsFormInpu
         jset (this).rootName (rootName)
         jset (this).healthInterface (healthInterface)
         jset (this).rtsFormInput (rtsFormInput)
-        Control.Monad.void (MultiPlayerGameLayer.setPosition this x y (jget (this).base.base.base.base.base.base.z))
+        Control.Monad.void (MultiPlayerGameLayer.setPosition this x y (jget (JavaFieldOf.jfieldOf @"z" (this))))
         jset (this).verticleBuildAnimationInterface ((javaCast (jio (AnimationInterfaceFactoryInterface.getInstance verticleBuildAnimationInterfaceFactoryInterface 0)) :: IndexedAnimation.IndexedAnimation))
         assignedValue <- (AnimationInterfaceFactoryInterface.getInstance buildAnimationInterfaceFactoryInterface 0)
         jset (this).buildAnimationInterface (assignedValue)
@@ -385,10 +492,10 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: RTSLayer -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         Control.Monad.void (MultiPlayerGameLayer.setAllBinaryGameLayerManager_super this.base allBinaryGameLayerManager)
-        let geographicMapCompositeInterface = (javaCast (jget (this).base.base.allBinaryGameLayerManagerP) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast (jget (JavaFieldOf.jfieldOf @"allBinaryGameLayerManagerP" (this))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
-        let viewPosition2 = (javaCast (jio (MultiPlayerGameLayer.getViewPosition this)) :: TileLayerPositionIntoViewPosition.TileLayerPositionIntoViewPosition)
+        viewPosition2 <- jpure ((javaCast (jio (MultiPlayerGameLayer.getViewPosition this)) :: TileLayerPositionIntoViewPosition.TileLayerPositionIntoViewPosition))
         Control.Monad.void (TileLayerPositionIntoViewPosition.setTiledLayer viewPosition2 tiledLayer)
         Control.Monad.void (RTSLayer.updateWaypointBehavior this geographicMapInterface)
         pure ()
@@ -471,7 +578,7 @@ isSelected_super object_ = (isSelected_impl (javaCast object_ :: RTSLayer))
 
 isSelected_impl :: RTSLayer -> IO (Bool)
 isSelected_impl this = do
-        pure ((jget (this).selected))
+        jpure ((jget (this).selected))
 
 
 getPercentComplete :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -482,7 +589,7 @@ getPercentComplete_super object_ = (getPercentComplete_impl (javaCast object_ ::
 
 getPercentComplete_impl :: RTSLayer -> IO (Int)
 getPercentComplete_impl this = do
-        pure ((jget (this).percentCompleteP))
+        jpure ((jget (this).percentCompleteP))
 
 
 getScrollSelectionForm :: (JavaObjectClass this_) => this_ -> IO (ScrollSelectionForm.ScrollSelectionForm)
@@ -529,8 +636,8 @@ processTick_super object_ a1 = (processTick_impl (javaCast object_ :: RTSLayer))
 
 processTick_impl :: RTSLayer -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processTick_impl this allBinaryLayerManager = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.base.base.base.logUtil)) (jget ((jget (this).base.base.base.base.commonStrings)).eXCEPTION) this "processTick" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "processTick" e)
             ) $ do
             if (jio (RTSLayer.isCompleted this)) then do
                 Control.Monad.void (RTSLayer.processBuiltTick this allBinaryLayerManager)
@@ -621,7 +728,7 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: RTSLayer))
 
 getSourceId_impl :: RTSLayer -> IO (Int)
 getSourceId_impl this = do
-        pure (RTSLayer.id)
+        jpure (RTSLayer.id)
 
 
 downgrade :: (JavaObjectClass this_) => this_ -> IO (())
@@ -658,9 +765,9 @@ isCompleted_impl :: RTSLayer -> IO (Bool)
 isCompleted_impl this = do
     javaCatchReturn $ do
         if ((jget (this).hackVerticleBuild) < (jget (this).bUILD_VALUE)) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
-            javaReturn (True)
+            javaReturn (True :: Bool)
 
 
 -- throws Exception
@@ -689,7 +796,7 @@ isSelfUpgradeable_super object_ = (isSelfUpgradeable_impl (javaCast object_ :: R
 
 isSelfUpgradeable_impl :: RTSLayer -> IO (Bool)
 isSelfUpgradeable_impl this = do
-        pure (True)
+        jpure (True)
 
 
 getCost :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -735,9 +842,9 @@ isUpgradeable_impl :: RTSLayer -> IO (Bool)
 isUpgradeable_impl this = do
     javaCatchReturn $ do
         if ((jio (RTSLayer.getLevel this)) < (jio (RTSLayer.getMaxLevel this))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isDowngradeable :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -750,9 +857,9 @@ isDowngradeable_impl :: RTSLayer -> IO (Bool)
 isDowngradeable_impl this = do
     javaCatchReturn $ do
         if ((jio (RTSLayer.getLevel this)) > 1) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getLevel :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -763,7 +870,7 @@ getLevel_super object_ = (getLevel_impl (javaCast object_ :: RTSLayer))
 
 getLevel_impl :: RTSLayer -> IO (Int)
 getLevel_impl this = do
-        pure ((jget (this).level))
+        jpure ((jget (this).level))
 
 
 setLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -786,7 +893,7 @@ getVerticleBuildAnimationInterface_super object_ = (getVerticleBuildAnimationInt
 
 getVerticleBuildAnimationInterface_impl :: RTSLayer -> IO (Animation.Animation)
 getVerticleBuildAnimationInterface_impl this = do
-        pure ((javaCast (jget (this).verticleBuildAnimationInterface) :: Animation.Animation))
+        jpure ((javaCast (jget (this).verticleBuildAnimationInterface) :: Animation.Animation))
 
 
 getAnimationInterface :: (JavaObjectClass this_) => this_ -> IO (Animation.Animation)
@@ -797,7 +904,7 @@ getAnimationInterface_super object_ = (getAnimationInterface_impl (javaCast obje
 
 getAnimationInterface_impl :: RTSLayer -> IO (Animation.Animation)
 getAnimationInterface_impl this = do
-        pure ((jget (this).animationInterface))
+        jpure ((jget (this).animationInterface))
 
 
 setAnimationInterface :: (JavaObjectClass this_) => this_ -> Animation.Animation -> IO (())
@@ -857,7 +964,7 @@ getMaxLevel_super object_ = (getMaxLevel_impl (javaCast object_ :: RTSLayer))
 
 getMaxLevel_impl :: RTSLayer -> IO (Int)
 getMaxLevel_impl this = do
-        pure ((jget (this).maxLevel))
+        jpure ((jget (this).maxLevel))
 
 
 setMaxLevel :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -880,7 +987,7 @@ getHealthInterface_super object_ = (getHealthInterface_impl (javaCast object_ ::
 
 getHealthInterface_impl :: RTSLayer -> IO (Health.Health)
 getHealthInterface_impl this = do
-        pure ((jget (this).healthInterface))
+        jpure ((jget (this).healthInterface))
 
 
 setHealthInterface :: (JavaObjectClass this_) => this_ -> Health.Health -> IO (())
@@ -903,7 +1010,7 @@ getRTSFormInput_super object_ = (getRTSFormInput_impl (javaCast object_ :: RTSLa
 
 getRTSFormInput_impl :: RTSLayer -> IO (RTSFormInput.RTSFormInput)
 getRTSFormInput_impl this = do
-        pure ((jget (this).rtsFormInput))
+        jpure ((jget (this).rtsFormInput))
 
 
 -- throws Exception
@@ -915,7 +1022,7 @@ isDestroyed_super object_ = (isDestroyed_impl (javaCast object_ :: RTSLayer))
 
 isDestroyed_impl :: RTSLayer -> IO (Bool)
 isDestroyed_impl this = do
-        pure ((jget (this).destroyed))
+        jpure ((jget (this).destroyed))
 
 
 -- throws Exception
@@ -953,7 +1060,7 @@ getGeographicMapCellPositionArea_super object_ = (getGeographicMapCellPositionAr
 
 getGeographicMapCellPositionArea_impl :: RTSLayer -> IO (GeographicMapCellPositionAreaBase.GeographicMapCellPositionAreaBase)
 getGeographicMapCellPositionArea_impl this = do
-        pure ((jget (this).geographicMapCellPositionAreaBase))
+        jpure ((jget (this).geographicMapCellPositionAreaBase))
 
 
 shouldHandleStartSameAsEnd :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -964,7 +1071,7 @@ shouldHandleStartSameAsEnd_super object_ = (shouldHandleStartSameAsEnd_impl (jav
 
 shouldHandleStartSameAsEnd_impl :: RTSLayer -> IO (Bool)
 shouldHandleStartSameAsEnd_impl this = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -1009,7 +1116,7 @@ getRTSLayer2LogHelper_super object_ = (getRTSLayer2LogHelper_impl (javaCast obje
 
 getRTSLayer2LogHelper_impl :: RTSLayer -> IO (RTSLayer2LogHelper.RTSLayer2LogHelper)
 getRTSLayer2LogHelper_impl this = do
-        pure ((jget (this).rtsLayer2LogHelper))
+        jpure ((jget (this).rtsLayer2LogHelper))
 
 
 getWaypointLogHelper :: (JavaObjectClass this_) => this_ -> IO (WaypointLogHelper.WaypointLogHelper)
@@ -1020,7 +1127,7 @@ getWaypointLogHelper_super object_ = (getWaypointLogHelper_impl (javaCast object
 
 getWaypointLogHelper_impl :: RTSLayer -> IO (WaypointLogHelper.WaypointLogHelper)
 getWaypointLogHelper_impl this = do
-        pure ((jget (this).waypointLogHelperP))
+        jpure ((jget (this).waypointLogHelperP))
 
 
 getWaypoint2LogHelper :: (JavaObjectClass this_) => this_ -> IO (Waypoint2LogHelper.Waypoint2LogHelper)
@@ -1031,7 +1138,7 @@ getWaypoint2LogHelper_super object_ = (getWaypoint2LogHelper_impl (javaCast obje
 
 getWaypoint2LogHelper_impl :: RTSLayer -> IO (Waypoint2LogHelper.Waypoint2LogHelper)
 getWaypoint2LogHelper_impl this = do
-        pure ((jget (this).waypoint2LogHelperP))
+        jpure ((jget (this).waypoint2LogHelperP))
 
 
 getWaypointRunnableLogHelper :: (JavaObjectClass this_) => this_ -> IO (WaypointRunnableLogHelper.WaypointRunnableLogHelper)
@@ -1042,7 +1149,7 @@ getWaypointRunnableLogHelper_super object_ = (getWaypointRunnableLogHelper_impl 
 
 getWaypointRunnableLogHelper_impl :: RTSLayer -> IO (WaypointRunnableLogHelper.WaypointRunnableLogHelper)
 getWaypointRunnableLogHelper_impl this = do
-        pure ((jget (this).waypointRunnableLogHelperP))
+        jpure ((jget (this).waypointRunnableLogHelperP))
 
 
 shouldAddWaypointFromBuilding :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1053,7 +1160,7 @@ shouldAddWaypointFromBuilding_super object_ = (shouldAddWaypointFromBuilding_imp
 
 shouldAddWaypointFromBuilding_impl :: RTSLayer -> IO (Bool)
 shouldAddWaypointFromBuilding_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getCaptionAnimationHelper :: (JavaObjectClass this_) => this_ -> IO (CaptionAnimationHelperBase.CaptionAnimationHelperBase)
@@ -1075,7 +1182,7 @@ isShowMoreCaptionStates_super object_ = (isShowMoreCaptionStates_impl (javaCast 
 
 isShowMoreCaptionStates_impl :: RTSLayer -> IO (Bool)
 isShowMoreCaptionStates_impl this = do
-        pure ((jget (this).showMoreCaptionStates))
+        jpure ((jget (this).showMoreCaptionStates))
 
 
 -- throws Exception
@@ -1204,7 +1311,7 @@ isWaypointListEmptyOrOnlyTargets_super object_ = (isWaypointListEmptyOrOnlyTarge
 
 isWaypointListEmptyOrOnlyTargets_impl :: RTSLayer -> IO (Bool)
 isWaypointListEmptyOrOnlyTargets_impl this = do
-        pure (False)
+        jpure (False)
 
 
 getTrackingEvent :: (JavaObjectClass this_) => this_ -> IO (TrackingEvent.TrackingEvent)
@@ -1227,7 +1334,7 @@ buildingChase_super object_ a1 a2 = (buildingChase_impl (javaCast object_ :: RTS
 
 buildingChase_impl :: RTSLayer -> AllBinaryLayer.AllBinaryLayer -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Bool)
 buildingChase_impl this allbinaryLayer cellPosition = do
-        pure (False)
+        jpure (False)
 
 
 allStop :: (JavaObjectClass this_) => this_ -> IO (())
@@ -1243,20 +1350,20 @@ allStop_impl this = do
 
 getMinStaticType :: IO (Int)
 getMinStaticType = do
-        pure (1)
+        jpure (1)
 
 
 getMaxStaticType :: IO (Int)
 getMaxStaticType = do
-        pure (4)
+        jpure (4)
 
 
 isRTSLayer :: AllBinaryLayer.AllBinaryLayer -> IO (Bool)
 isRTSLayer layerInterface = do
     javaCatchReturn $ do
         when (((jio (AllBinaryLayer.getType layerInterface)) >= (jio (RTSLayer.getMinStaticType))) && ((jio (AllBinaryLayer.getType layerInterface)) <= (jio (RTSLayer.getMaxStaticType)))) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 implmentsTickableInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1267,7 +1374,7 @@ implmentsTickableInterface_super object_ = (implmentsTickableInterface_impl (jav
 
 implmentsTickableInterface_impl :: RTSLayer -> IO (Bool)
 implmentsTickableInterface_impl this = do
-        pure (True)
+        jpure (True)
 
 
 implmentsGameInputInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1278,7 +1385,7 @@ implmentsGameInputInterface_super object_ = (implmentsGameInputInterface_impl (j
 
 implmentsGameInputInterface_impl :: RTSLayer -> IO (Bool)
 implmentsGameInputInterface_impl this = do
-        pure (True)
+        jpure (True)
 
 
 getRootName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -1289,7 +1396,7 @@ getRootName_super object_ = (getRootName_impl (javaCast object_ :: RTSLayer))
 
 getRootName_impl :: RTSLayer -> IO (String)
 getRootName_impl this = do
-        pure ((jget (this).rootName))
+        jpure ((jget (this).rootName))
 
 
 getRotationAnimationInterface :: (JavaObjectClass this_) => this_ -> IO (RotationAnimation.RotationAnimation)
@@ -1300,7 +1407,7 @@ getRotationAnimationInterface_super object_ = (getRotationAnimationInterface_imp
 
 getRotationAnimationInterface_impl :: RTSLayer -> IO (RotationAnimation.RotationAnimation)
 getRotationAnimationInterface_impl this = do
-        pure ((javaCast (jget (this).indexedButShouldBeRotationAnimationInterface) :: RotationAnimation.RotationAnimation))
+        jpure ((javaCast (jget (this).indexedButShouldBeRotationAnimationInterface) :: RotationAnimation.RotationAnimation))
 
 
 setFrame :: (JavaObjectClass this_) => this_ -> Int -> IO (())

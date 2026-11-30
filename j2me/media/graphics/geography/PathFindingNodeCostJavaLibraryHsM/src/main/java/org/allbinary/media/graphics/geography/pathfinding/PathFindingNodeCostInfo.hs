@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PathFindingNodeCostInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Class -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified Comparable
+
+default (Int, Int64, Double)
 
 -- implements Comparable
 data PathFindingNodeCostInfo = PathFindingNodeCostInfo
@@ -58,6 +62,19 @@ instance Eq PathFindingNodeCostInfo where
 instance JavaObjectClass PathFindingNodeCostInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfo"
+
+instance (a ~ (PathFindingNodeCostInfoData.PathFindingNodeCostInfoData)) => JavaFieldOf.JFieldOf "pathFindingNodeCostInfoData" PathFindingNodeCostInfo a where
+    jfieldOf object = object.pathFindingNodeCostInfoData
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "costFromStartP" PathFindingNodeCostInfo a where
+    jfieldOf object = object.costFromStartP
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "costToEndP" PathFindingNodeCostInfo a where
+    jfieldOf object = object.costToEndP
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalCostP" PathFindingNodeCostInfo a where
+    jfieldOf object = object.totalCostP
 
 newRecord_ :: IO PathFindingNodeCostInfo
 newRecord_ = do
@@ -81,9 +98,6 @@ newRecord_ = do
 initFields_ :: PathFindingNodeCostInfo -> IO ()
 initFields_ this = do
     jset this.pathFindingNodeCostInfoData =<< (PathFindingNodeCostInfoData.getInstance)
-    jset this.costFromStartP (0)
-    jset this.costToEndP (0)
-    jset this.totalCostP (0)
     pure ()
 
 new_2 :: Int64 -> Int64 -> IO PathFindingNodeCostInfo
@@ -174,10 +188,10 @@ compareTo_impl :: PathFindingNodeCostInfo -> PathFindingNodeCostInfo -> IO (Int)
 compareTo_impl this pathFindingNodeCostInfo = do
     javaCatchReturn $ do
         if ((jget (this).totalCostP) < (jget (pathFindingNodeCostInfo).totalCostP)) then do
-            javaReturn ((Prelude.negate 1))
+            javaReturn ((Prelude.negate 1) :: Int)
         else when ((jget (this).totalCostP) > (jget (pathFindingNodeCostInfo).totalCostP)) $ do
-            javaReturn (1)
-        pure (0)
+            javaReturn (1 :: Int)
+        jpure (0)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

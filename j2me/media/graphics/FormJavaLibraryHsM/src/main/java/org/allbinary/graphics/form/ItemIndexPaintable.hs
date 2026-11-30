@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ItemIndexPaintable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified ABCustomItem -- org.allbinary.graphics.form.item.ABCustomItem
 
+default (Int, Int64, Double)
+
 data ItemIndexPaintable = ItemIndexPaintable
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq ItemIndexPaintable where
 instance JavaObjectClass ItemIndexPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.form.ItemIndexPaintable"
 
 instance_ :: ItemIndexPaintable
 {-# NOINLINE instance_ #-}
@@ -86,7 +91,7 @@ init_ this = do
 
 getInstance :: IO (ItemIndexPaintable)
 getInstance = do
-        pure (ItemIndexPaintable.instance_)
+        jpure (ItemIndexPaintable.instance_)
 
 
 -- throws Exception
@@ -98,6 +103,6 @@ paint_super object_ a1 a2 a3 a4 a5 = (paint_impl (javaCast object_ :: ItemIndexP
 
 paint_impl :: ItemIndexPaintable -> Graphics.Graphics -> Int -> ABCustomItem.ABCustomItem -> Int -> Int -> IO (Int)
 paint_impl this graphics index item dx dy = do
-        pure (0)
+        jpure (0)
 
 

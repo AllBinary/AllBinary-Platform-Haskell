@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameLevelDisplayChangeEventListenersFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified BasicEventHandler -- org.allbinary.logic.util.event.handler.Bas
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data GameLevelDisplayChangeEventListenersFactory = GameLevelDisplayChangeEventListenersFactory
     { header_ :: JavaHeader
     , list :: IORef (BasicArrayList.BasicArrayList)
@@ -54,6 +58,10 @@ instance Eq GameLevelDisplayChangeEventListenersFactory where
 instance JavaObjectClass GameLevelDisplayChangeEventListenersFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.GameLevelDisplayChangeEventListenersFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" GameLevelDisplayChangeEventListenersFactory a where
+    jfieldOf object = object.list
 
 instance_ :: GameLevelDisplayChangeEventListenersFactory
 {-# NOINLINE instance_ #-}
@@ -93,7 +101,7 @@ init_ this = do
 
 getInstance :: IO (GameLevelDisplayChangeEventListenersFactory)
 getInstance = do
-        pure (GameLevelDisplayChangeEventListenersFactory.instance_)
+        jpure (GameLevelDisplayChangeEventListenersFactory.instance_)
 
 
 add :: (JavaObjectClass this_) => this_ -> DisplayChangeEventListener.DisplayChangeEventListener -> IO (())
@@ -118,9 +126,9 @@ clear_super object_ = (clear_impl (javaCast object_ :: GameLevelDisplayChangeEve
 clear_impl :: GameLevelDisplayChangeEventListenersFactory -> IO (())
 clear_impl this = do
         displayChangeEventHandler <- (fmap (\value_ -> javaCast value_ :: BasicEventHandler.BasicEventHandler) (DisplayChangeEventHandler.getInstance))
-        displayChangeEventListener <- newIORef (javaNull)
+        displayChangeEventListener <- newIORef =<< jpure (javaNull)
         index <- newIORef =<< (BasicArrayList.size ((jget (this).list)))
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset displayChangeEventListener ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget index))) :: DisplayChangeEventListener.DisplayChangeEventListener))
             Control.Monad.void (BasicEventHandler.removeListener displayChangeEventHandler (javaCast (jget displayChangeEventListener)))
         Control.Monad.void (BasicArrayList.clear ((jget (this).list)))

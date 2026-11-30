@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.vector
 module AdjustedCircleAnimation (module AdjustedCircleAnimation, module CircleAnimation) where
 
-import CircleAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createAnimation, createAnimation_super, createAnimation_impl, createW, createW_super, createW_impl, initXY, initXY_super, initXY_impl, init, init_super, init_impl, paintXY, paintXY_super, paintXY_impl, xAdjustment, yAdjustment)
+import CircleAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createAnimation, createAnimation_super, createAnimation_impl, createW, createW_super, createW_impl, initXY, initXY_super, initXY_impl, init, init_super, init_impl, paintXY, paintXY_super, paintXY_impl, xAdjustment, yAdjustment)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified AndroidUtil -- org.allbinary.AndroidUtil
 import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified CircleAnimation
 
+default (Int, Int64, Double)
+
 data AdjustedCircleAnimation = AdjustedCircleAnimation
     { header_ :: JavaHeader
     , base :: CircleAnimation.CircleAnimation
@@ -58,6 +62,16 @@ instance Eq AdjustedCircleAnimation where
 instance JavaObjectClass AdjustedCircleAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.vector.AdjustedCircleAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (CircleAnimation.CircleAnimation) a => JavaFieldOf.JFieldOf n AdjustedCircleAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "xAdjustment" AdjustedCircleAnimation a where
+    jfieldOf object = object.xAdjustment
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "yAdjustment" AdjustedCircleAnimation a where
+    jfieldOf object = object.yAdjustment
 
 newRecord_ :: IO AdjustedCircleAnimation
 newRecord_ = do
@@ -74,8 +88,6 @@ newRecord_ = do
 
 initFields_ :: AdjustedCircleAnimation -> IO ()
 initFields_ this = do
-    jset this.xAdjustment (0)
-    jset this.yAdjustment (0)
     pure ()
 
 
@@ -83,14 +95,14 @@ createAnimation :: Int -> Int -> Int -> Int -> BasicColor.BasicColor -> IO (Adju
 createAnimation width height xAdjustment yAdjustment basicColor = do
         adjustedCircleAnimation <- (new_3 width height basicColor)
         Control.Monad.void (AdjustedCircleAnimation.initXY adjustedCircleAnimation xAdjustment yAdjustment)
-        pure (adjustedCircleAnimation)
+        jpure (adjustedCircleAnimation)
 
 
 createW :: Int -> Int -> Int -> BasicColor.BasicColor -> IO (AdjustedCircleAnimation)
 createW width height innerWidth basicColor = do
         adjustedCircleAnimation <- (new_3 width height basicColor)
         Control.Monad.void (AdjustedCircleAnimation.init adjustedCircleAnimation innerWidth)
-        pure (adjustedCircleAnimation)
+        jpure (adjustedCircleAnimation)
 
 new_3 :: Int -> Int -> BasicColor.BasicColor -> IO AdjustedCircleAnimation
 new_3 width height basicColor = do
@@ -128,7 +140,7 @@ init_super object_ a1 = (init_impl (javaCast object_ :: AdjustedCircleAnimation)
 init_impl :: AdjustedCircleAnimation -> Int -> IO (())
 init_impl this innerWidth = do
         if (jio (AndroidUtil.isAndroid)) then do
-            let widthPortion = ((((((innerWidth `quot` 3)) * 10)) `quot` 7))
+            widthPortion <- jpure (((((((innerWidth `quot` 3)) * 10)) `quot` 7)))
             jset (this).xAdjustment ((Prelude.negate (((((jget (this).base.width) `Data.Bits.shiftR` 1)) - widthPortion))))
             jset (this).yAdjustment ((jget (this).xAdjustment))
         else do

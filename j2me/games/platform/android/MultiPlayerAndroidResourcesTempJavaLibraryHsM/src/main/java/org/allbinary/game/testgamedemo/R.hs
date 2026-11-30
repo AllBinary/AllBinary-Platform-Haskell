@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- AUTO-GENERATED FILE.  DO NOT MODIFY. 
 -- 
@@ -10,6 +11,7 @@
 module R where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data R = R
     { header_ :: JavaHeader
@@ -41,6 +45,7 @@ instance Eq R where
 instance JavaObjectClass R where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.testgamedemo.R"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -69,10 +74,10 @@ init_ :: R -> IO ()
 init_ this = do
     initFields_ this
 
--- Java nested class attr: move it to its own module attr
--- Java nested class drawable: move it to its own module drawable
--- Java nested class id: move it to its own module id
--- Java nested class layout: move it to its own module layout
--- Java nested class raw: move it to its own module raw
--- Java nested class string: move it to its own module string
+-- Java nested class Jattr: move it to its own module Jattr
+-- Java nested class Jdrawable: move it to its own module Jdrawable
+-- Java nested class Jid: move it to its own module Jid
+-- Java nested class Jlayout: move it to its own module Jlayout
+-- Java nested class Jraw: move it to its own module Jraw
+-- Java nested class Jstring: move it to its own module Jstring
 

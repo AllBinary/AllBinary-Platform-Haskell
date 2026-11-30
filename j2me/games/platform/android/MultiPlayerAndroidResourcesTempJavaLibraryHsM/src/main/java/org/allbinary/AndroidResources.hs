@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary
 module AndroidResources where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -19,15 +21,22 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Jdrawable -- same package or java.lang
+import qualified Jid -- same package or java.lang
+import qualified Jlayout -- same package or java.lang
+import qualified Jraw -- same package or java.lang
+import qualified Jstring -- same package or java.lang
 import qualified R -- org.allbinary.game.testgamedemo.R
+
+default (Int, Int64, Double)
 
 data AndroidResources = AndroidResources
     { header_ :: JavaHeader
-    , drawable :: IORef (drawable.drawable)
-    , id :: IORef (id.id)
-    , layout :: IORef (layout.layout)
-    , raw :: IORef (raw.raw)
-    , string :: IORef (string.string)
+    , jdrawable :: IORef (Jdrawable.Jdrawable)
+    , jid :: IORef (Jid.Jid)
+    , jlayout :: IORef (Jlayout.Jlayout)
+    , jraw :: IORef (Jraw.Jraw)
+    , jstring :: IORef (Jstring.Jstring)
     }
 
 instance JavaNull AndroidResources where
@@ -42,6 +51,22 @@ instance Eq AndroidResources where
 instance JavaObjectClass AndroidResources where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.AndroidResources"
+
+instance (a ~ (Jdrawable.Jdrawable)) => JavaFieldOf.JFieldOf "jdrawable" AndroidResources a where
+    jfieldOf object = object.jdrawable
+
+instance (a ~ (Jid.Jid)) => JavaFieldOf.JFieldOf "jid" AndroidResources a where
+    jfieldOf object = object.jid
+
+instance (a ~ (Jlayout.Jlayout)) => JavaFieldOf.JFieldOf "jlayout" AndroidResources a where
+    jfieldOf object = object.jlayout
+
+instance (a ~ (Jraw.Jraw)) => JavaFieldOf.JFieldOf "jraw" AndroidResources a where
+    jfieldOf object = object.jraw
+
+instance (a ~ (Jstring.Jstring)) => JavaFieldOf.JFieldOf "jstring" AndroidResources a where
+    jfieldOf object = object.jstring
 
 instance_ :: AndroidResources
 {-# NOINLINE instance_ #-}
@@ -56,22 +81,22 @@ toString_super object_ = jobjectToString object_
 newRecord_ :: IO AndroidResources
 newRecord_ = do
     header_ <- newJavaHeader
-    drawable <- newIORef javaNull
-    id <- newIORef javaNull
-    layout <- newIORef javaNull
-    raw <- newIORef javaNull
-    string <- newIORef javaNull
-    let this = AndroidResources header_ drawable id layout raw string
+    jdrawable <- newIORef javaNull
+    jid <- newIORef javaNull
+    jlayout <- newIORef javaNull
+    jraw <- newIORef javaNull
+    jstring <- newIORef javaNull
+    let this = AndroidResources header_ jdrawable jid jlayout jraw jstring
     jregisterLevel header_ this
     pure this
 
 initFields_ :: AndroidResources -> IO ()
 initFields_ this = do
-    jset this.drawable =<< (drawable.new_)
-    jset this.id =<< (id.new_)
-    jset this.layout =<< (layout.new_)
-    jset this.raw =<< (raw.new_)
-    jset this.string =<< (string.new_)
+    jset this.jdrawable =<< (Jdrawable.new_)
+    jset this.jid =<< (Jid.new_)
+    jset this.jlayout =<< (Jlayout.new_)
+    jset this.jraw =<< (Jraw.new_)
+    jset this.jstring =<< (Jstring.new_)
     pure ()
 
 new_ :: IO AndroidResources
@@ -87,6 +112,6 @@ init_ this = do
 
 getInstance :: IO (AndroidResources)
 getInstance = do
-        pure (AndroidResources.instance_)
+        jpure (AndroidResources.instance_)
 
 

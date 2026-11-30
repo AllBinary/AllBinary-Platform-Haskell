@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.logic.util.cache
 module BasicArrayListPool (module BasicArrayListPool, module AbstractArrayListPool) where
 
-import AbstractArrayListPool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, clear, clear_super, clear_impl, remove, remove_super, remove_impl, addAll, addAll_super, addAll_impl, releaseUsedBackToPool, releaseUsedBackToPool_super, releaseUsedBackToPool_impl)
+import AbstractArrayListPool hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, clear, clear_super, clear_impl, remove, remove_super, remove_impl, addAll, addAll_super, addAll_impl, releaseUsedBackToPool, releaseUsedBackToPool_super, releaseUsedBackToPool_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified BasicArrayListCacheable -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified AbstractArrayListPool
 
+default (Int, Int64, Double)
+
 data BasicArrayListPool = BasicArrayListPool
     { header_ :: JavaHeader
     , base :: AbstractArrayListPool.AbstractArrayListPool
@@ -56,6 +60,10 @@ instance Eq BasicArrayListPool where
 instance JavaObjectClass BasicArrayListPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.cache.BasicArrayListPool"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AbstractArrayListPool.AbstractArrayListPool) a => JavaFieldOf.JFieldOf n BasicArrayListPool a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO BasicArrayListPool
 newRecord_ = do
@@ -127,8 +135,8 @@ addAll_super object_ a1 = (addAll_impl (javaCast object_ :: BasicArrayListPool))
 addAll_impl :: BasicArrayListPool -> BasicArrayList.BasicArrayList -> IO (())
 addAll_impl this usedList = do
         index <- newIORef =<< (BasicArrayList.size usedList)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let anyType = (javaCast (jindex ((jget (usedList).objectArray)) ((jget index))) :: CacheableInterface.CacheableInterface)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            anyType <- jpure ((javaCast (jindex ((jget (usedList).objectArray)) ((jget index))) :: CacheableInterface.CacheableInterface))
             Control.Monad.void (AbstractArrayListPool.add this anyType)
         Control.Monad.void (BasicArrayList.clear usedList)
         pure ()
@@ -144,8 +152,8 @@ releaseUsedBackToPool_super object_ a1 = (releaseUsedBackToPool_impl (javaCast o
 releaseUsedBackToPool_impl :: BasicArrayListPool -> BasicArrayList.BasicArrayList -> IO (())
 releaseUsedBackToPool_impl this usedList = do
         index <- newIORef =<< (BasicArrayList.size usedList)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-            let list = (javaCast (jindex ((jget (usedList).objectArray)) ((jget index))) :: BasicArrayListCacheable.BasicArrayListCacheable)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+            list <- jpure ((javaCast (jindex ((jget (usedList).objectArray)) ((jget index))) :: BasicArrayListCacheable.BasicArrayListCacheable))
             when ((jio (BasicArrayListCacheable.size list)) == 0) $ do
                 Control.Monad.void (BasicArrayList.removeAt usedList (jget index))
                 Control.Monad.void (AbstractArrayListPool.add this (javaCast list))

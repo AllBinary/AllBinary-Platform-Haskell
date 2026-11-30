@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BooleanUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified TsUtil -- org.allbinary.TsUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified StringValidationUtil -- org.allbinary.logic.string.StringValidationUtil
 
+default (Int, Int64, Double)
+
 data BooleanUtil = BooleanUtil
     { header_ :: JavaHeader
     , tsUtil :: IORef (TsUtil.TsUtil)
@@ -53,6 +57,10 @@ instance Eq BooleanUtil where
 instance JavaObjectClass BooleanUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.bool.BooleanUtil"
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" BooleanUtil a where
+    jfieldOf object = object.tsUtil
 
 instance_ :: BooleanUtil
 {-# NOINLINE instance_ #-}
@@ -83,7 +91,7 @@ initFields_ this = do
 
 getInstance :: IO (BooleanUtil)
 getInstance = do
-        pure (BooleanUtil.instance_)
+        jpure (BooleanUtil.instance_)
 
 new_ :: IO BooleanUtil
 new_ = do
@@ -111,12 +119,12 @@ getFromString_impl this booleanString = do
         stringValidationUtil <- (StringValidationUtil.getInstance)
         booleanFactory <- (BooleanFactory.getInstance)
         when (jio (StringValidationUtil.isEmpty stringValidationUtil booleanString)) $ do
-            javaReturn (False)
-        let booleanStringLowerCase = (Prelude.map Data.Char.toLower booleanString)
+            javaReturn (False :: Bool)
+        booleanStringLowerCase <- jpure ((Prelude.map Data.Char.toLower booleanString))
         if ((jio (TsUtil.compareTo ((jget (this).tsUtil)) booleanStringLowerCase (jget (booleanFactory).tRUE_STRING))) == 0) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else if ((jio (TsUtil.compareTo ((jget (this).tsUtil)) booleanStringLowerCase (jget (booleanFactory).fALSE_STRING))) == 0) then do
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
             javaThrow ((JavaException "Exception" "Invalid booleanString - Must be true or false"))
 
@@ -132,10 +140,10 @@ isStringBoolean_impl :: BooleanUtil -> String -> IO (Bool)
 isStringBoolean_impl this booleanString = do
     javaCatchReturn $ do
         booleanFactory <- (BooleanFactory.getInstance)
-        let booleanStringLowerCase = (Prelude.map Data.Char.toLower booleanString)
+        booleanStringLowerCase <- jpure ((Prelude.map Data.Char.toLower booleanString))
         when (((Prelude.fromEnum (Prelude.compare booleanStringLowerCase (jget (booleanFactory).tRUE_STRING)) - 1) == 0) || ((Prelude.fromEnum (Prelude.compare booleanStringLowerCase (jget (booleanFactory).fALSE_STRING)) - 1) == 0)) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toStringFromBooleanArray :: (JavaObjectClass this_) => this_ -> JavaArray (Bool) -> IO (String)
@@ -147,7 +155,7 @@ toStringFromBooleanArray_super object_ a1 = (toStringFromBooleanArray_impl (java
 toStringFromBooleanArray_impl :: BooleanUtil -> JavaArray (Bool) -> IO (String)
 toStringFromBooleanArray_impl this booleanArray = do
         stringMaker <- (StringMaker.new_)
-        let size = (jlength booleanArray)
+        size <- jpure ((jlength booleanArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (StringMaker.appendboolean stringMaker (jindex booleanArray (index)))
         (StringMaker.toString stringMaker)

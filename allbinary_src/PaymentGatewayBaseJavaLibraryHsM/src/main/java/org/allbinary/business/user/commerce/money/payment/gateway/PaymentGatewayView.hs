@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentGatewayView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified PaymentGatewayInterface -- same package or java.lang
 import qualified PaymentGatewayMapping -- same package or java.lang
 import qualified PaymentGatewayData -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterface
 import qualified ModDomHelper -- org.allbinary.data.tree.dom.ModDomHelper
@@ -42,6 +45,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements DomNodeInterface
 data PaymentGatewayView = PaymentGatewayView
@@ -63,6 +70,16 @@ instance Eq PaymentGatewayView where
 instance JavaObjectClass PaymentGatewayView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayView"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentGatewayView a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PaymentGatewayView a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (PaymentGatewayInterface.PaymentGatewayInterface)) => JavaFieldOf.JFieldOf "paymentGatewayInterface" PaymentGatewayView a where
+    jfieldOf object = object.paymentGatewayInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,7 +105,6 @@ initFields_ :: PaymentGatewayView -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.paymentGatewayInterface (javaNull)
     pure ()
 
 new_1 :: PaymentGatewayInterface.PaymentGatewayInterface -> IO PaymentGatewayView
@@ -112,7 +128,7 @@ getPaymentGatewayInterface_super object_ = (getPaymentGatewayInterface_impl (jav
 
 getPaymentGatewayInterface_impl :: PaymentGatewayView -> IO (PaymentGatewayInterface.PaymentGatewayInterface)
 getPaymentGatewayInterface_impl this = do
-        pure ((jget (this).paymentGatewayInterface))
+        jpure ((jget (this).paymentGatewayInterface))
 
 
 -- throws Exception
@@ -125,7 +141,7 @@ toHashMap_super object_ = (toHashMap_impl (javaCast object_ :: PaymentGatewayVie
 toHashMap_impl :: PaymentGatewayView -> IO (HashMap.HashMap)
 toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 -- throws Exception
@@ -137,16 +153,17 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: PaymentGateway
 
 toXmlNode_impl :: PaymentGatewayView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).xSLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).xSLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "toXmlNode" e)
             javaThrow (e)
             ) $ do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "toXmlNode")
             hashMap <- (PaymentGatewayMapping.toHashMap ((jio (PaymentGatewayMapping.new_1 (jget (this).paymentGatewayInterface)))))
             Control.Monad.void (HashMap.putAll hashMap (jio (PaymentGatewayView.toHashMap this)))
-            paymentGatewayNode <- (ModDomHelper.createNodeWithValueNodes document (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)) hashMap)
-            pure (paymentGatewayNode)
+            paymentGatewayNode <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNodeWithValueNodes document (jio (PaymentGatewayData.toString PaymentGatewayData.nAME)) hashMap))
+            javaReturn (paymentGatewayNode)
 
 

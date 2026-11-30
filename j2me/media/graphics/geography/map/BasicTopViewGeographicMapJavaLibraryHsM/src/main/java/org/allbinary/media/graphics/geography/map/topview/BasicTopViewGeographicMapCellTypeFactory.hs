@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.topview
 module BasicTopViewGeographicMapCellTypeFactory (module BasicTopViewGeographicMapCellTypeFactory, module GeographicMapCellTypeFactory) where
 
-import GeographicMapCellTypeFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getStartType, getStartType_super, getStartType_impl, getEndType, getEndType_super, getEndType_impl, getEmptyType, getEmptyType_super, getEmptyType_impl, isPath, isPath_super, isPath_impl, toString, toString_super, toString_impl, bLOCK_CELL_TYPE, oFF_MAP_CELL_TYPE, fLOOR_CELL_TYPE, dOOR_CELL_TYPE, sTAIRS_UP_CELL_TYPE, sTAIRS_DOWN_CELL_TYPE, oTHER_CELL_TYPE, maxTileId)
+import GeographicMapCellTypeFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getStartType, getStartType_super, getStartType_impl, getEndType, getEndType_super, getEndType_impl, getEmptyType, getEmptyType_super, getEmptyType_impl, isPath, isPath_super, isPath_impl, toString, toString_super, toString_impl, bLOCK_CELL_TYPE, oFF_MAP_CELL_TYPE, fLOOR_CELL_TYPE, dOOR_CELL_TYPE, sTAIRS_UP_CELL_TYPE, sTAIRS_DOWN_CELL_TYPE, oTHER_CELL_TYPE, maxTileId)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 
+default (Int, Int64, Double)
+
 data BasicTopViewGeographicMapCellTypeFactory = BasicTopViewGeographicMapCellTypeFactory
     { header_ :: JavaHeader
     , base :: GeographicMapCellTypeFactory.GeographicMapCellTypeFactory
@@ -70,6 +74,34 @@ instance Eq BasicTopViewGeographicMapCellTypeFactory where
 instance JavaObjectClass BasicTopViewGeographicMapCellTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapCellTypeFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeographicMapCellTypeFactory.GeographicMapCellTypeFactory) a => JavaFieldOf.JFieldOf n BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "bLOCK_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.bLOCK_CELL_TYPE
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "oFF_MAP_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.oFF_MAP_CELL_TYPE
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "fLOOR_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.fLOOR_CELL_TYPE
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "dOOR_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.dOOR_CELL_TYPE
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "sTAIRS_UP_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.sTAIRS_UP_CELL_TYPE
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "sTAIRS_DOWN_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.sTAIRS_DOWN_CELL_TYPE
+
+instance (a ~ (BasicTopViewGeographicMapCellType.BasicTopViewGeographicMapCellType)) => JavaFieldOf.JFieldOf "oTHER_CELL_TYPE" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.oTHER_CELL_TYPE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxTileId" BasicTopViewGeographicMapCellTypeFactory a where
+    jfieldOf object = object.maxTileId
 
 newRecord_ :: IO BasicTopViewGeographicMapCellTypeFactory
 newRecord_ = do
@@ -94,14 +126,6 @@ newRecord_ = do
 
 initFields_ :: BasicTopViewGeographicMapCellTypeFactory -> IO ()
 initFields_ this = do
-    jset this.bLOCK_CELL_TYPE (javaNull)
-    jset this.oFF_MAP_CELL_TYPE (javaNull)
-    jset this.fLOOR_CELL_TYPE (javaNull)
-    jset this.dOOR_CELL_TYPE (javaNull)
-    jset this.sTAIRS_UP_CELL_TYPE (javaNull)
-    jset this.sTAIRS_DOWN_CELL_TYPE (javaNull)
-    jset this.oTHER_CELL_TYPE (javaNull)
-    jset this.maxTileId (0)
     pure ()
 
 new_2 :: ABHashtable.ABHashtable -> Int -> IO BasicTopViewGeographicMapCellTypeFactory
@@ -115,28 +139,28 @@ init_2 this tileTypeToTileIdsMap maxTileId = do
         GeographicMapCellTypeFactory.init_ this.base
         initFields_ this
         commonStrings <- (CommonStrings.getInstance)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget (commonStrings).sTART) this (jget (commonStrings).cONSTRUCTOR))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget (commonStrings).sTART) this (jget (commonStrings).cONSTRUCTOR))
         jset (this).maxTileId (maxTileId)
         basicTopViewGeographicMapStrings <- (BasicTopViewGeographicMapStrings.getInstance)
         geographicMapCellTypeFactory <- (GeographicMapCellTypeFactory.getInstance)
         geographicMapCellTypeArray <- (GeographicMapCellTypeFactory.getGeographicMapCellTypeArray geographicMapCellTypeFactory)
-        type_ <- newIORef (0 :: Int)
+        type_ <- newIORef =<< jpure (0 :: Int)
         if ((jindex geographicMapCellTypeArray ((jget type_))) == javaNull) then do
             Control.Monad.void (RaceTrackGeographicMapCellType.new_4 (jget ((jio (CommonStrings.getInstance))).uNKNOWN) (jget type_) 999 0)
         else do
             pure ()
         bLOCK_CELL_TYPE <- newIORef =<< (BasicTopViewGeographicMapCellType.createType (jget (basicTopViewGeographicMapStrings).dEFAULT) 1 1)
-        oFF_MAP_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        fLOOR_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        dOOR_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        sTAIRS_UP_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        sTAIRS_DOWN_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
-        oTHER_CELL_TYPE <- newIORef ((jget bLOCK_CELL_TYPE))
+        oFF_MAP_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        fLOOR_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        dOOR_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        sTAIRS_UP_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        sTAIRS_DOWN_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
+        oTHER_CELL_TYPE <- newIORef =<< jpure ((jget bLOCK_CELL_TYPE))
         keyArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) tileTypeToTileIdsMap)
-        let size = (jlength keyArray)
-        idsWithTypeList <- newIORef (javaNull)
-        key <- newIORef ("")
-        basicPlatormGeographicMapCellType <- newIORef (javaNull)
+        size <- jpure ((jlength keyArray))
+        idsWithTypeList <- newIORef =<< jpure (javaNull)
+        key <- newIORef =<< jpure ("")
+        basicPlatormGeographicMapCellType <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset key ((javaCast (jindex keyArray (index)) :: String))
             jset idsWithTypeList ((javaCast (jio (ABHashtable.get tileTypeToTileIdsMap (jget key))) :: BasicArrayList.BasicArrayList))
@@ -196,7 +220,7 @@ getStartType_super object_ = (getStartType_impl (javaCast object_ :: BasicTopVie
 
 getStartType_impl :: BasicTopViewGeographicMapCellTypeFactory -> IO (Int)
 getStartType_impl this = do
-        pure (((jget (this).maxTileId) - 1))
+        jpure (((jget (this).maxTileId) - 1))
 
 
 getEndType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -207,7 +231,7 @@ getEndType_super object_ = (getEndType_impl (javaCast object_ :: BasicTopViewGeo
 
 getEndType_impl :: BasicTopViewGeographicMapCellTypeFactory -> IO (Int)
 getEndType_impl this = do
-        pure (((jget (this).maxTileId) - 2))
+        jpure (((jget (this).maxTileId) - 2))
 
 
 getEmptyType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -218,7 +242,7 @@ getEmptyType_super object_ = (getEmptyType_impl (javaCast object_ :: BasicTopVie
 
 getEmptyType_impl :: BasicTopViewGeographicMapCellTypeFactory -> IO (Int)
 getEmptyType_impl this = do
-        pure ((jindex ((jio (BasicTopViewGeographicMapCellType.getTypes ((jget (this).fLOOR_CELL_TYPE))))) (0)))
+        jpure ((jindex ((jio (BasicTopViewGeographicMapCellType.getTypes ((jget (this).fLOOR_CELL_TYPE))))) (0)))
 
 
 isPath :: (JavaObjectClass this_) => this_ -> GeographicMapCellType.GeographicMapCellType -> IO (Bool)
@@ -231,8 +255,8 @@ isPath_impl :: BasicTopViewGeographicMapCellTypeFactory -> GeographicMapCellType
 isPath_impl this cellType = do
     javaCatchReturn $ do
         when (jio (BasicTopViewGeographicMapCellType.isType ((jget (this).fLOOR_CELL_TYPE)) cellType)) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

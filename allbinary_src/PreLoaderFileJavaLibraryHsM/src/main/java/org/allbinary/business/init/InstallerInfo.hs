@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InstallerInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified PATH_GLOBALS -- org.allbinary.globals.PATH_GLOBALS
 import qualified URLGLOBALS -- org.allbinary.globals.URLGLOBALS
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -43,6 +46,10 @@ import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified DatabaseEncoder -- org.allbinary.logic.system.security.crypt.DatabaseEncoder
 import qualified WeakCrypt -- org.allbinary.logic.system.security.crypt.WeakCrypt
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InstallerInfo = InstallerInfo
     { header_ :: JavaHeader
@@ -61,6 +68,10 @@ instance Eq InstallerInfo where
 instance JavaObjectClass InstallerInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.InstallerInfo"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InstallerInfo a where
+    jfieldOf object = object.logUtil
 
 instance_ :: InstallerInfo
 {-# NOINLINE instance_ #-}
@@ -134,16 +145,16 @@ write_super object_ = (write_impl (javaCast object_ :: InstallerInfo))
 write_impl :: InstallerInfo -> IO (())
 write_impl this = do
         fILEABPATH <- (AbPath.new_2 ((jio (URLGLOBALS.getMainPath)) ++ InstallerInfo.pACKAGE) (InstallerInfo.iNITFILENAME))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADERERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Failed" this "write")
             javaThrow (e)
             ) $ do
             newFile <- (AbFile.createAbFileFromAbPath fILEABPATH)
             Control.Monad.void (AbFile.createNewFile newFile)
-            dataOutputStream <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) newFile)
-            let cryptedUserName = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 1))) (jio (InstallerInfo.getUserName this)))))
-            let cryptedPassword = (jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 2))) (jio (InstallerInfo.getPassword this)))))
+            dataOutputStream <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) newFile)
+            cryptedUserName <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 1))) (jio (InstallerInfo.getUserName this))))))
+            cryptedPassword <- jpure ((jgetBytes (jio (WeakCrypt.encrypt ((jio (WeakCrypt.new_1 2))) (jio (InstallerInfo.getPassword this))))))
             Control.Monad.void (AbDataOutputStream.writeUTF dataOutputStream (jio (DatabaseEncoder.encode cryptedUserName)))
             Control.Monad.void (AbDataOutputStream.writeUTF dataOutputStream (jio (DatabaseEncoder.encode cryptedPassword)))
             jset InstallerInfo.hasRead (False)
@@ -160,8 +171,8 @@ read_super object_ = (read_impl (javaCast object_ :: InstallerInfo))
 read_impl :: InstallerInfo -> IO (())
 read_impl this = do
         fILEABPATH <- (AbPath.new_2 ((jio (URLGLOBALS.getMainPath)) ++ InstallerInfo.pACKAGE) (InstallerInfo.iNITFILENAME))
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADERERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADERERROR))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Failed" this "read")
             ) $ do
             file <- (AbFile.createAbFileFromAbPath fILEABPATH)
@@ -173,7 +184,7 @@ read_impl this = do
                 Control.Monad.void (InstallerInfo.setUserName this (jio (WeakCrypt.decrypt ((jio (WeakCrypt.new_1 1))) decryptedUserName)))
                 Control.Monad.void (InstallerInfo.setPassword this (jio (WeakCrypt.decrypt ((jio (WeakCrypt.new_1 2))) decryptedPassword)))
             else do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Not a File - Failed Loading: " ++ (jio (AbPath.toString fILEABPATH))) this "read")
         pure ()
 
@@ -221,7 +232,7 @@ updateIfNeeded_impl this = do
             jset InstallerInfo.hasRead (True)
             Control.Monad.void (InstallerInfo.read this)
             when (((jget InstallerInfo.userName) == javaNull) || ((jget InstallerInfo.password) == javaNull)) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pRELOADER))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pRELOADER))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Failed" this "updateIfNeeded")
         pure ()
 
@@ -236,7 +247,7 @@ getUserName_super object_ = (getUserName_impl (javaCast object_ :: InstallerInfo
 getUserName_impl :: InstallerInfo -> IO (String)
 getUserName_impl this = do
         Control.Monad.void (InstallerInfo.updateIfNeeded this)
-        pure ((jget InstallerInfo.userName))
+        jpure ((jget InstallerInfo.userName))
 
 
 -- throws Exception
@@ -249,7 +260,7 @@ getPassword_super object_ = (getPassword_impl (javaCast object_ :: InstallerInfo
 getPassword_impl :: InstallerInfo -> IO (String)
 getPassword_impl this = do
         Control.Monad.void (InstallerInfo.updateIfNeeded this)
-        pure ((jget InstallerInfo.password))
+        jpure ((jget InstallerInfo.password))
 
 
 -- throws Exception
@@ -263,8 +274,8 @@ isValid_impl :: InstallerInfo -> String -> String -> IO (Bool)
 isValid_impl this userName password = do
     javaCatchReturn $ do
         Control.Monad.void (InstallerInfo.updateIfNeeded this)
-        when ((((userName /= javaNull) && ((Prelude.fromEnum (Prelude.compare userName userName) - 1) == 0)) && (password /= javaNull)) && ((Prelude.fromEnum (Prelude.compare password password) - 1) == 0)) $ do
-            javaReturn (True)
-        pure (False)
+        when (((((jget InstallerInfo.userName) /= javaNull) && ((Prelude.fromEnum (Prelude.compare (jget InstallerInfo.userName) userName) - 1) == 0)) && ((jget InstallerInfo.password) /= javaNull)) && ((Prelude.fromEnum (Prelude.compare (jget InstallerInfo.password) password) - 1) == 0)) $ do
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

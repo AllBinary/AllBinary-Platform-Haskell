@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.configuration
 module InGameFeatures (module InGameFeatures, module Init) where
 
-import Init hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, addToInGameMenu, addToInGameMenu_super, addToInGameMenu_impl, isAny, isAny_super, isAny_impl)
+import Init hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, addToInGameMenu, addToInGameMenu_super, addToInGameMenu_impl, isAny, isAny_super, isAny_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified OrientationData -- org.allbinary.input.gyro.OrientationData
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data InGameFeatures = InGameFeatures
     { header_ :: JavaHeader
     , base :: Init.Init
@@ -61,6 +65,10 @@ instance Eq InGameFeatures where
 instance JavaObjectClass InGameFeatures where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.InGameFeatures"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (Init.Init) a => JavaFieldOf.JFieldOf n InGameFeatures a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
 
 newRecord_ :: IO InGameFeatures
 newRecord_ = do
@@ -97,16 +105,16 @@ init_super object_ = (init_impl (javaCast object_ :: InGameFeatures))
 
 init_impl :: InGameFeatures -> IO (())
 init_impl this = do
-        let lABEL = "Screen Buttons"
+        lABEL <- jpure ("Screen Buttons")
         orientationData <- (OrientationData.getInstance)
-        let exclusiveOrientationSensorVector = (javaCast (jio (ABHashtable.get ((jio (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance)))))) (javaCast (jget (orientationData).oRIENTATION_SENSOR_INPUT) :: Any.Any))) :: BasicArrayList.BasicArrayList)
+        exclusiveOrientationSensorVector <- jpure ((javaCast (jio (ABHashtable.get ((jio (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance)))))) (javaCast (jget (orientationData).oRIENTATION_SENSOR_INPUT) :: Any.Any))) :: BasicArrayList.BasicArrayList))
         inGameFeatureChoiceGroups <- (InGameFeatureChoiceGroups.getExclusiveInstance)
         when (exclusiveOrientationSensorVector /= javaNull) $ do
             inGameExclusiveOrientationSensorVectorCanBeNull <- (ABHashtable.get ((jio (InGameFeatureChoiceGroups.get inGameFeatureChoiceGroups))) (javaCast (jget (orientationData).oRIENTATION_SENSOR_INPUT) :: Any.Any))
             if (inGameExclusiveOrientationSensorVectorCanBeNull == javaNull) then do
                 Control.Monad.void (InGameFeatures.addToInGameMenu this)
             else do
-                let inGameExclusiveOrientationSensorVector = (javaCast inGameExclusiveOrientationSensorVectorCanBeNull :: BasicArrayList.BasicArrayList)
+                inGameExclusiveOrientationSensorVector <- jpure ((javaCast inGameExclusiveOrientationSensorVectorCanBeNull :: BasicArrayList.BasicArrayList))
                 when ((jio (BasicArrayList.size inGameExclusiveOrientationSensorVector)) == 0) $ do
                     Control.Monad.void (InGameFeatures.addToInGameMenu this)
         features <- (Features.getInstance)
@@ -148,10 +156,10 @@ isAny_impl this = do
         features <- (Features.getInstance)
         touchFeatureFactory <- (TouchFeatureFactory.getInstance)
         when (((jio (Features.isFeature features (javaCast (jget (touchFeatureFactory).sHOW_SCREEN_BUTTONS)))) || (jio (Features.isFeature features (javaCast (jget (touchFeatureFactory).aUTO_HIDE_SHOW_SCREEN_BUTTONS))))) || (jio (Features.isFeature features (javaCast (jget (touchFeatureFactory).hIDE_SCREEN_BUTTONS))))) $ do
-            javaReturn (True)
-        let exclusiveOrientationSensorVector = (javaCast (jio (ABHashtable.get ((jio (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance)))))) (javaCast (jget ((jio (OrientationData.getInstance))).oRIENTATION_SENSOR_INPUT) :: Any.Any))) :: BasicArrayList.BasicArrayList)
+            javaReturn (True :: Bool)
+        exclusiveOrientationSensorVector <- jpure ((javaCast (jio (ABHashtable.get ((jio (GameFeatureChoiceGroups.get ((jio (GameFeatureChoiceGroups.getExclusiveInstance)))))) (javaCast (jget ((jio (OrientationData.getInstance))).oRIENTATION_SENSOR_INPUT) :: Any.Any))) :: BasicArrayList.BasicArrayList))
         when (exclusiveOrientationSensorVector /= javaNull) $ do
-            javaReturn (True)
-        pure (False)
+            javaReturn (True :: Bool)
+        jpure (False)
 
 

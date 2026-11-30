@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NotificationBuilder where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified PendingIntent -- android.app.PendingIntent
 import qualified Context -- android.content.Context
 import qualified Parcelable -- android.os.Parcelable
 
+default (Int, Int64, Double)
+
 data NotificationBuilder = NotificationBuilder
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq NotificationBuilder where
 instance JavaObjectClass NotificationBuilder where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.content.NotificationBuilder"
 
 nULL_NOTIFICATION_BUILDER :: NotificationBuilder
 {-# NOINLINE nULL_NOTIFICATION_BUILDER #-}
@@ -95,6 +100,6 @@ build_super object_ a1 a2 a3 a4 a5 = (build_impl (javaCast object_ :: Notificati
 
 build_impl :: NotificationBuilder -> Context.Context -> Command.Command -> String -> Int -> PendingIntent.PendingIntent -> IO (Parcelable.Parcelable)
 build_impl this context command message integer pendingIntent = do
-        pure ((javaCast NullParcelable.nULL_PARCELABLE :: Parcelable.Parcelable))
+        jpure ((javaCast NullParcelable.nULL_PARCELABLE :: Parcelable.Parcelable))
 
 

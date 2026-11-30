@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package admin.taghelpers
 module QuoteHelper (module QuoteHelper, module BasicTable) where
 
-import BasicTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, emailUser, emailUser_super, emailUser_impl, emailAdmins, emailAdmins_super, emailAdmins_impl, email, email_super, email_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, logUtil, abeClientInformation, weblisketSession, storeFrontInterface, portion)
+import BasicTable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, emailUser, emailUser_super, emailUser_impl, emailAdmins, emailAdmins_super, emailAdmins_impl, email, email_super, email_impl, drop, drop_super, drop_impl, create, create_super, create_impl, restore, restore_super, restore_impl, backup, backup_super, backup_impl, logUtil, abeClientInformation, weblisketSession, storeFrontInterface, portion)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
 import qualified UserEntity -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -62,7 +65,11 @@ import qualified AbSqlTableUtil -- org.allbinary.logic.communication.sql.AbSqlTa
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 import qualified ServiceClientInformationInterfaceFactory -- org.allbinary.logic.system.security.licensing.ServiceClientInformationInterfaceFactory
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified BasicTable
+
+default (Int, Int64, Double)
 
 data QuoteHelper = QuoteHelper
     { header_ :: JavaHeader
@@ -86,6 +93,25 @@ instance Eq QuoteHelper where
 instance JavaObjectClass QuoteHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "admin.taghelpers.QuoteHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicTable.BasicTable) a => JavaFieldOf.JFieldOf n QuoteHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" QuoteHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" QuoteHelper a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" QuoteHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (StoreFrontInterface.StoreFrontInterface)) => JavaFieldOf.JFieldOf "storeFrontInterface" QuoteHelper a where
+    jfieldOf object = object.storeFrontInterface
+
+instance (a ~ (Portion.Portion)) => JavaFieldOf.JFieldOf "portion" QuoteHelper a where
+    jfieldOf object = object.portion
 
 newRecord_ :: IO QuoteHelper
 newRecord_ = do
@@ -111,9 +137,6 @@ initFields_ :: QuoteHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.abeClientInformation =<< (ServiceClientInformationInterfaceFactory.getInstance)
-    jset this.weblisketSession (javaNull)
-    jset this.storeFrontInterface (javaNull)
-    jset this.portion (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO QuoteHelper
@@ -126,7 +149,7 @@ init_2 :: QuoteHelper -> HashMap.HashMap -> PageContext.PageContext -> IO ()
 init_2 this hashMap pageContext = do
         BasicTable.init_ this.base
         initFields_ this
-        let storeName = (javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String)
+        storeName <- jpure ((javaCast (jio (HashMap.get hashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
         if (storeName /= javaNull) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance storeName))
             jset (this).storeFrontInterface (assignedValue)
@@ -150,15 +173,15 @@ emailUser_super object_ a1 = (emailUser_impl (javaCast object_ :: QuoteHelper)) 
 emailUser_impl :: QuoteHelper -> QuoteRequest.QuoteRequest -> IO (())
 emailUser_impl this quoteRequest = do
         user <- (UserEntity.getUser ((jio (UserEntityFactory.getInstance))) (jio (QuoteRequest.getUserName quoteRequest)))
-        let userEmailSubject = "Quote Request Receipt"
+        userEmailSubject <- jpure ("Quote Request Receipt")
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "This is just a verification email. ")
         Control.Monad.void (StringMaker.append stringBuffer "We usually respond to quote request within 24 hours.")
         Control.Monad.void (StringMaker.append stringBuffer "\n\nThank You For Your Business.")
         userEmailTextBody <- (StringMaker.toString stringBuffer)
-        let basicEmailInfo = (javaCast (jio (StoreEmailInfo.new_3 (jget (this).storeFrontInterface) userEmailSubject userEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo)
+        basicEmailInfo <- jpure ((javaCast (jio (StoreEmailInfo.new_3 (jget (this).storeFrontInterface) userEmailSubject userEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo))
         emailInfo <- (EmailInfo.new_1 basicEmailInfo)
-        userEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (UserEmailEventHandlerSingletons.getInstance_3 ((jio (UserEmailEventHandlerSingletons.getInstance))) (jget (this).abeClientInformation) (UserEmailEventNameData.qUOTEREQUEST) user))
+        userEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (UserEmailEventHandlerSingletons.getInstance_j3 ((jio (UserEmailEventHandlerSingletons.getInstance_j0))) (jget (this).abeClientInformation) (UserEmailEventNameData.qUOTEREQUEST) user))
         Control.Monad.void (UserEmailEventHandler.receiveEmailInfo userEmailEventHandler (UserEmailEventNameData.qUOTEREQUEST) emailInfo)
         pure ()
 
@@ -172,7 +195,7 @@ emailAdmins_super object_ a1 = (emailAdmins_impl (javaCast object_ :: QuoteHelpe
 
 emailAdmins_impl :: QuoteHelper -> QuoteRequest.QuoteRequest -> IO (())
 emailAdmins_impl this quoteRequest = do
-        let adminEmailSubject = "Quote Request"
+        adminEmailSubject <- jpure ("Quote Request")
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer "\nUserName: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (QuoteRequest.getUserName quoteRequest)))
@@ -187,10 +210,10 @@ emailAdmins_impl this quoteRequest = do
         Control.Monad.void (StringMaker.append stringBuffer "\nComments: \n")
         Control.Monad.void (StringMaker.append stringBuffer (jio (QuoteRequest.getComments quoteRequest)))
         adminEmailTextBody <- (StringMaker.toString stringBuffer)
-        let basicEmailInfo = (javaCast (jio (StoreEmailInfo.new_3 (jget (this).storeFrontInterface) adminEmailSubject adminEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo)
+        basicEmailInfo <- jpure ((javaCast (jio (StoreEmailInfo.new_3 (jget (this).storeFrontInterface) adminEmailSubject adminEmailTextBody)) :: BasicEmailInfo.BasicEmailInfo))
         emailInfo <- (EmailInfo.new_1 basicEmailInfo)
-        storeAdminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (AdminUserEmailEventHandlerSingletons.getInstance_2 ((jio (AdminUserEmailEventHandlerSingletons.getInstance))) (jget (this).abeClientInformation) (UserEmailEventNameData.qUOTEREQUEST)))
-        adminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (StoreAdminUserEmailEventHandlerSingletons.getInstance_3 ((jio (StoreAdminUserEmailEventHandlerSingletons.getInstance))) (UserEmailEventNameData.qUOTEREQUEST) (jget (this).abeClientInformation) (jget (this).storeFrontInterface)))
+        storeAdminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (AdminUserEmailEventHandlerSingletons.getInstance_j2 ((jio (AdminUserEmailEventHandlerSingletons.getInstance_j0))) (jget (this).abeClientInformation) (UserEmailEventNameData.qUOTEREQUEST)))
+        adminUserEmailEventHandler <- (fmap (\value_ -> javaCast value_ :: UserEmailEventHandler.UserEmailEventHandler) (StoreAdminUserEmailEventHandlerSingletons.getInstance_j3 ((jio (StoreAdminUserEmailEventHandlerSingletons.getInstance_j0))) (UserEmailEventNameData.qUOTEREQUEST) (jget (this).abeClientInformation) (jget (this).storeFrontInterface)))
         Control.Monad.void (UserEmailEventHandler.receiveEmailInfo storeAdminUserEmailEventHandler (UserEmailEventNameData.qUOTEREQUEST) emailInfo)
         Control.Monad.void (UserEmailEventHandler.receiveEmailInfo adminUserEmailEventHandler (UserEmailEventNameData.qUOTEREQUEST) emailInfo)
         pure ()
@@ -206,21 +229,21 @@ email_super object_ = (email_impl (javaCast object_ :: QuoteHelper))
 email_impl :: QuoteHelper -> IO (String)
 email_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).fAILURE) this "email" e)
-            pure ("Thank You For Your Business.<p>")
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).fAILURE) this "email" e)
+            javaReturn ("Thank You For Your Business.<p>")
             ) $ do
             quoteRequestEntity <- (QuoteRequestEntityFactory.getQuoteRequestEntityInstance ((jio (QuoteRequestEntityFactory.getInstance))))
             userName <- (WeblisketSession.getUserName ((jget (this).weblisketSession)))
             vector <- (QuoteRequestEntity.getIds quoteRequestEntity userName)
-            id <- newIORef (0 :: Int)
+            id <- newIORef =<< jpure (0 :: Int)
             size <- (BasicArrayList.size vector)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let nextId = ((javaCast (jio (BasicArrayList.get vector index)) :: Int))
+                nextId <- jpure (((javaCast (jio (BasicArrayList.get vector index)) :: Int)))
                 when ((jget id) < nextId) $ do
                     jset id (nextId)
-            quoteRequest <- (QuoteRequestEntity.get quoteRequestEntity userName (jget id))
+            quoteRequest <- (fmap (\value_ -> javaCast value_ :: QuoteRequest.QuoteRequest) (QuoteRequestEntity.get quoteRequestEntity userName (jget id)))
             if (quoteRequest /= javaNull) then do
                 Control.Monad.void (QuoteHelper.emailUser this quoteRequest)
                 Control.Monad.void (QuoteHelper.emailAdmins this quoteRequest)
@@ -237,16 +260,17 @@ drop_super object_ = (drop_impl (javaCast object_ :: QuoteHelper))
 
 drop_impl :: QuoteHelper -> IO (String)
 drop_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to drop QuoteRequest table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.commonStrings)).dROP) e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to drop QuoteRequest table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).dROP) e)
+            javaReturn (error)
             ) $ do
             success <- (QuoteRequestEntity.dropTable ((jio (QuoteRequestEntityFactory.getQuoteRequestEntityInstance ((jio (QuoteRequestEntityFactory.getInstance)))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
-                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this (jget ((jget (this).base.commonStrings)).dROP))
-            pure (success)
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
+                Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).dROP))
+            javaReturn (success)
 
 
 create :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -257,16 +281,17 @@ create_super object_ = (create_impl (javaCast object_ :: QuoteHelper))
 
 create_impl :: QuoteHelper -> IO (String)
 create_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to create new QuoteRequest table"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "create()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to create new QuoteRequest table")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "create()" e)
+            javaReturn (error)
             ) $ do
             success <- (QuoteRequestEntity.createTable ((jio (QuoteRequestEntityFactory.getQuoteRequestEntityInstance ((jio (QuoteRequestEntityFactory.getInstance)))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "create()")
-            pure (success)
+            javaReturn (success)
 
 
 restore :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -277,17 +302,18 @@ restore_super object_ = (restore_impl (javaCast object_ :: QuoteHelper))
 
 restore_impl :: QuoteHelper -> IO (String)
 restore_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to restore backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "restore()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to restore backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "restore()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Restore Successful"
+            success <- jpure ("Restore Successful")
             result <- (AbSqlTableUtil.restoreTable ((jio (AbSqlTableUtil.getInstance))) (javaCast (jio (QuoteRequestEntityFactory.getQuoteRequestEntityInstance ((jio (QuoteRequestEntityFactory.getInstance)))))) (jget this.portion))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "restore()")
-            pure (result)
+            javaReturn (result)
 
 
 backup :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -298,16 +324,17 @@ backup_super object_ = (backup_impl (javaCast object_ :: QuoteHelper))
 
 backup_impl :: QuoteHelper -> IO (String)
 backup_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to make backup"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "backup()" e)
-            pure (error)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to make backup")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "backup()" e)
+            javaReturn (error)
             ) $ do
-            let success = "Restore Successful"
+            success <- jpure ("Restore Successful")
             result <- (AbSqlTableUtil.backupTable ((jio (AbSqlTableUtil.getInstance))) (javaCast (jio (QuoteRequestEntityFactory.getQuoteRequestEntityInstance ((jio (QuoteRequestEntityFactory.getInstance)))))))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) success this "backup()")
-            pure (result)
+            javaReturn (result)
 
 

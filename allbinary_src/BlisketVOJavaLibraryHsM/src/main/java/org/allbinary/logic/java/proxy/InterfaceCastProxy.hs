@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InterfaceCastProxy where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,7 +37,9 @@ import qualified Any -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified Method -- java.lang.reflect.Method
 import qualified Proxy -- java.lang.reflect.Proxy
-import qualified InvocationHandler
+import qualified InvocationHandler -- java.lang.reflect.InvocationHandler
+
+default (Int, Int64, Double)
 
 -- implements InvocationHandler
 data InterfaceCastProxy = InterfaceCastProxy
@@ -55,6 +59,10 @@ instance Eq InterfaceCastProxy where
 instance JavaObjectClass InterfaceCastProxy where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.java.proxy.InterfaceCastProxy"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "anyType" InterfaceCastProxy a where
+    jfieldOf object = object.anyType
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -74,7 +82,6 @@ newRecord_ = do
 
 initFields_ :: InterfaceCastProxy -> IO ()
 initFields_ this = do
-    jset this.anyType (javaNull)
     pure ()
 
 new_1 :: (JavaObjectClass o1) => o1 -> IO InterfaceCastProxy
@@ -111,6 +118,6 @@ invoke_impl this proxyObjectObject_ proxyMethod proxyArgs = do
         realMethod <- (Class.getMethod ((jio (jobjectGetClass (jget (this).anyType)))) methodName (jio (Method.getParameterTypes proxyMethod)))
         when (Prelude.not (jio (Method.isAccessible realMethod))) $ do
             Control.Monad.void (Method.setAccessible realMethod True)
-        (fmap jtoObject (Method.invoke proxyMethod (jget (this).anyType) proxyArgs))
+        (fmap jtoObject (Method.invoke proxyMethod (jtoObject ((jget (this).anyType))) (proxyArgs)))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ItemColorFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ItemColorFactory = ItemColorFactory
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq ItemColorFactory where
 instance JavaObjectClass ItemColorFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.ItemColorFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "iNVERT_PAINT" ItemColorFactory a where
+    jfieldOf object = object.iNVERT_PAINT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "pAINT" ItemColorFactory a where
+    jfieldOf object = object.pAINT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tEXT_FIELD_NO_FOCUS" ItemColorFactory a where
+    jfieldOf object = object.tEXT_FIELD_NO_FOCUS
 
 instance_ :: ItemColorFactory
 {-# NOINLINE instance_ #-}
@@ -92,6 +106,6 @@ init_ this = do
 
 getInstance :: IO (ItemColorFactory)
 getInstance = do
-        pure (ItemColorFactory.instance_)
+        jpure (ItemColorFactory.instance_)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module AllBinaryArrayImageRotationAnimationFactory (module AllBinaryArrayImageRotationAnimationFactory, module BaseImageAnimationFactory) where
 
-import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, createFactory, createFactory_super, createFactory_impl, createFactoryA, createFactoryA_super, createFactoryA_impl, init, init_super, init_impl, initDXY, initDXY_super, initDXY_impl, getInstance, getInstance_super, getInstance_impl, setImageArray, setImageArray_super, setImageArray_impl, getAngleIncrement, getAngleIncrement_super, getAngleIncrement_impl, imageArray, angleIncrement)
+import BaseImageAnimationFactory hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, createFactory, createFactory_super, createFactory_impl, createFactoryA, createFactoryA_super, createFactoryA_impl, init, init_super, init_impl, initDXY, initDXY_super, initDXY_impl, getInstance, getInstance_super, getInstance_impl, setImageArray, setImageArray_super, setImageArray_impl, getAngleIncrement, getAngleIncrement_super, getAngleIncrement_impl, imageArray, angleIncrement)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified AngleInfo -- org.allbinary.math.AngleInfo
 import qualified ImageToRotationImageArrayUtil -- org.allbinary.media.image.ImageToRotationImageArrayUtil
 import qualified BaseImageAnimationFactory
 
+default (Int, Int64, Double)
+
 data AllBinaryArrayImageRotationAnimationFactory = AllBinaryArrayImageRotationAnimationFactory
     { header_ :: JavaHeader
     , base :: BaseImageAnimationFactory.BaseImageAnimationFactory
@@ -67,6 +71,16 @@ instance Eq AllBinaryArrayImageRotationAnimationFactory where
 instance JavaObjectClass AllBinaryArrayImageRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.AllBinaryArrayImageRotationAnimationFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseImageAnimationFactory.BaseImageAnimationFactory) a => JavaFieldOf.JFieldOf n AllBinaryArrayImageRotationAnimationFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (Image.Image))) => JavaFieldOf.JFieldOf "imageArray" AllBinaryArrayImageRotationAnimationFactory a where
+    jfieldOf object = object.imageArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "angleIncrement" AllBinaryArrayImageRotationAnimationFactory a where
+    jfieldOf object = object.angleIncrement
 
 newRecord_ :: IO AllBinaryArrayImageRotationAnimationFactory
 newRecord_ = do
@@ -86,16 +100,15 @@ newRecord_ = do
 initFields_ :: AllBinaryArrayImageRotationAnimationFactory -> IO ()
 initFields_ this = do
     jset this.imageArray (NullImage.nULL_IMAGE_ARRAY)
-    jset this.angleIncrement (0)
     pure ()
 
 
 -- throws Exception
 createFactory :: Image.Image -> Int -> Int -> IO (AllBinaryArrayImageRotationAnimationFactory)
 createFactory image dx dy = do
-        arrayImageRotationAnimationFactory <- (new_5 image (jio (Image.getWidth image)) (jio (Image.getHeight image)) ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)) `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance)))))) (jio (AnimationBehaviorFactory.getInstance)))
+        arrayImageRotationAnimationFactory <- (new_5 image (jio (Image.getWidth image)) (jio (Image.getHeight image)) ((Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int) `quot` (jio (GameConfigurationCentral.getGameControlFidelity ((jio (GameConfigurationCentral.getInstance)))))) (jio (AnimationBehaviorFactory.getInstance)))
         Control.Monad.void (AllBinaryArrayImageRotationAnimationFactory.initDXY arrayImageRotationAnimationFactory dx dy)
-        pure (arrayImageRotationAnimationFactory)
+        jpure (arrayImageRotationAnimationFactory)
 
 
 -- throws Exception
@@ -103,7 +116,7 @@ createFactoryA :: Image.Image -> Int -> Int -> Int -> IO (AllBinaryArrayImageRot
 createFactoryA image dx dy angleIncrement = do
         arrayImageRotationAnimationFactory <- (new_5 image (jio (Image.getWidth image)) (jio (Image.getHeight image)) angleIncrement (jio (AnimationBehaviorFactory.getInstance)))
         Control.Monad.void (AllBinaryArrayImageRotationAnimationFactory.initDXY arrayImageRotationAnimationFactory dx dy)
-        pure (arrayImageRotationAnimationFactory)
+        jpure (arrayImageRotationAnimationFactory)
 
 new_5 :: Image.Image -> Int -> Int -> Int -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO AllBinaryArrayImageRotationAnimationFactory
 new_5 image width height angleIncrement animationBehaviorFactory = do
@@ -130,7 +143,7 @@ init_super object_ = (init_impl (javaCast object_ :: AllBinaryArrayImageRotation
 
 init_impl :: AllBinaryArrayImageRotationAnimationFactory -> IO (())
 init_impl this = do
-        Control.Monad.void (AllBinaryArrayImageRotationAnimationFactory.setImageArray this (jio (ImageToRotationImageArrayUtil.generate ((jio (ImageToRotationImageArrayUtil.getInstance))) (jio (BaseImageAnimationFactory.getImage this)) (jio (AllBinaryArrayImageRotationAnimationFactory.getAngleIncrement this)) (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)))))
+        Control.Monad.void (AllBinaryArrayImageRotationAnimationFactory.setImageArray this (jio (ImageToRotationImageArrayUtil.generate ((jio (ImageToRotationImageArrayUtil.getInstance))) (jio (BaseImageAnimationFactory.getImage this)) (jio (AllBinaryArrayImageRotationAnimationFactory.getAngleIncrement this)) (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int))))
         pure ()
 
 
@@ -142,10 +155,10 @@ initDXY_super object_ a1 a2 = (initDXY_impl (javaCast object_ :: AllBinaryArrayI
 
 initDXY_impl :: AllBinaryArrayImageRotationAnimationFactory -> Int -> Int -> IO (())
 initDXY_impl this dx dy = do
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).dx (dx)
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).dy (dy)
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).originalDx (dx)
-        jset ((jget (this).base.animationFactoryInitializationVisitor)).originalDy (dy)
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx (dx)
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy (dy)
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).originalDx (dx)
+        jset ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).originalDy (dy)
         pure ()
 
 
@@ -159,17 +172,17 @@ getInstance_super object_ a1 = (getInstance_impl (javaCast object_ :: AllBinaryA
 getInstance_impl :: AllBinaryArrayImageRotationAnimationFactory -> Int -> IO (Animation.Animation)
 getInstance_impl this instanceId = do
     javaCatchReturn $ do
-        let scaledImageArray = (jnewArray ((jlength (jget (this).imageArray))) javaNull)
-        let size = (jlength scaledImageArray)
+        scaledImageArray <- jpure ((jnewArray ((jlength (jget (this).imageArray))) javaNull))
+        size <- jpure ((jlength scaledImageArray))
         image <- (BaseImageAnimationFactory.getImage this)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            assignedValue <- (AnimationFactoryImageScaleUtil.createImage ((jget (this).base.animationFactoryImageScaleUtil)) image (jio (Image.getWidth image)) (jio (Image.getHeight image)) (jget ((jget (this).base.scaleProperties)).scaleWidth) (jget ((jget (this).base.scaleProperties)).scaleHeight))
+            assignedValue <- (AnimationFactoryImageScaleUtil.createImage ((jget (JavaFieldOf.jfieldOf @"animationFactoryImageScaleUtil" (this)))) image (jio (Image.getWidth image)) (jio (Image.getHeight image)) (jget ((jget (JavaFieldOf.jfieldOf @"scaleProperties" (this)))).scaleWidth) (jget ((jget (JavaFieldOf.jfieldOf @"scaleProperties" (this)))).scaleHeight))
             jsetIndex scaledImageArray (index) (assignedValue)
-        if (((jget ((jget (this).base.animationFactoryInitializationVisitor)).dx) /= 0) || ((jget ((jget (this).base.animationFactoryInitializationVisitor)).dy) /= 0)) then do
-            Control.Monad.void (AnimationFactoryImageScaleUtil.processAdjust ((jget (this).base.animationFactoryImageScaleUtil)) (javaCast this))
-            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AdjustedImageArrayRotationAnimation.new_6 scaledImageArray (jio (AngleInfo.getInstance (Prelude.fromIntegral (jio (AllBinaryArrayImageRotationAnimationFactory.getAngleIncrement this))))) (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)) (jget ((jget (this).base.animationFactoryInitializationVisitor)).dx) (jget ((jget (this).base.animationFactoryInitializationVisitor)).dy) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).base.animationBehaviorFactory))))))
+        if (((jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx) /= 0) || ((jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy) /= 0)) then do
+            Control.Monad.void (AnimationFactoryImageScaleUtil.processAdjust ((jget (JavaFieldOf.jfieldOf @"animationFactoryImageScaleUtil" (this)))) (javaCast this))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (AdjustedImageArrayRotationAnimation.new_6 scaledImageArray (jio (AngleInfo.getInstance (Prelude.fromIntegral (jio (AllBinaryArrayImageRotationAnimationFactory.getAngleIncrement this))))) (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dx) (jget ((jget (JavaFieldOf.jfieldOf @"animationFactoryInitializationVisitor" (this)))).dy) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (JavaFieldOf.jfieldOf @"animationBehaviorFactory" (this))))))))
         else do
-            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (ImageArrayRotationAnimation.new_4 scaledImageArray (jio (AngleInfo.getInstance (Prelude.fromIntegral (jio (AllBinaryArrayImageRotationAnimationFactory.getAngleIncrement this))))) (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE)) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (this).base.animationBehaviorFactory))))))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: Animation.Animation) (ImageArrayRotationAnimation.new_4 scaledImageArray (jio (AngleInfo.getInstance (Prelude.fromIntegral (jio (AllBinaryArrayImageRotationAnimationFactory.getAngleIncrement this))))) (Prelude.fromIntegral (jget ((jio (AngleFactory.getInstance))).tOTAL_ANGLE) :: Int) (jio (AnimationBehaviorFactory.getOrCreateInstance ((jget (JavaFieldOf.jfieldOf @"animationBehaviorFactory" (this))))))))
 
 
 setImageArray :: (JavaObjectClass this_) => this_ -> JavaArray (Image.Image) -> IO (())
@@ -192,6 +205,6 @@ getAngleIncrement_super object_ = (getAngleIncrement_impl (javaCast object_ :: A
 
 getAngleIncrement_impl :: AllBinaryArrayImageRotationAnimationFactory -> IO (Int)
 getAngleIncrement_impl this = do
-        pure ((jget (this).angleIncrement))
+        jpure ((jget (this).angleIncrement))
 
 

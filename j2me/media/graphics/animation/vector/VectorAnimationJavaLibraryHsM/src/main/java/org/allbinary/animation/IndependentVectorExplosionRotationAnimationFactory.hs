@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module IndependentVectorExplosionRotationAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified VectorInfo -- org.allbinary.vector.VectorInfo
 import qualified ProceduralAnimationInterfaceFactoryInterface
 
+default (Int, Int64, Double)
+
 -- implements ProceduralAnimationInterfaceFactoryInterface
 data IndependentVectorExplosionRotationAnimationFactory = IndependentVectorExplosionRotationAnimationFactory
     { header_ :: JavaHeader
@@ -63,6 +67,22 @@ instance Eq IndependentVectorExplosionRotationAnimationFactory where
 instance JavaObjectClass IndependentVectorExplosionRotationAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.IndependentVectorExplosionRotationAnimationFactory"
+
+instance (a ~ (JavaArray (JavaArray (JavaArray (Int))))) => JavaFieldOf.JFieldOf "framePoints" IndependentVectorExplosionRotationAnimationFactory a where
+    jfieldOf object = object.framePoints
+
+instance (a ~ (VectorInfo.VectorInfo)) => JavaFieldOf.JFieldOf "vectorInfo" IndependentVectorExplosionRotationAnimationFactory a where
+    jfieldOf object = object.vectorInfo
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" IndependentVectorExplosionRotationAnimationFactory a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (VectorAnimationFactoryInterface.VectorAnimationFactoryInterface)) => JavaFieldOf.JFieldOf "vectorAnimationFactoryInterface" IndependentVectorExplosionRotationAnimationFactory a where
+    jfieldOf object = object.vectorAnimationFactoryInterface
+
+instance (a ~ (VectorExplosionGenerator.VectorExplosionGenerator)) => JavaFieldOf.JFieldOf "vectorExplosionGenerator" IndependentVectorExplosionRotationAnimationFactory a where
+    jfieldOf object = object.vectorExplosionGenerator
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -88,10 +108,7 @@ newRecord_ = do
 initFields_ :: IndependentVectorExplosionRotationAnimationFactory -> IO ()
 initFields_ this = do
     jset this.framePoints ((jget ((jio (NullUtil.getInstance))).nULL_INT_ARRAY_ARRAY_ARRAY))
-    jset this.vectorInfo (javaNull)
-    jset this.basicColor (javaNull)
-    jset this.vectorAnimationFactoryInterface (javaNull)
-    jset this.vectorExplosionGenerator =<< (VectorExplosionGenerator.getInstance)
+    jset this.vectorExplosionGenerator =<< (VectorExplosionGenerator.getInstance_j0)
     pure ()
 
 new_3 :: VectorInfo.VectorInfo -> BasicColor.BasicColor -> VectorAnimationFactoryInterface.VectorAnimationFactoryInterface -> IO IndependentVectorExplosionRotationAnimationFactory
@@ -119,7 +136,7 @@ init_super object_ = (init_impl (javaCast object_ :: IndependentVectorExplosionR
 
 init_impl :: IndependentVectorExplosionRotationAnimationFactory -> IO (())
 init_impl this = do
-        assignedValue <- (VectorRotationGenerator.getInstance_1 ((jio (VectorRotationGenerator.getInstance))) (jget (this).vectorInfo))
+        assignedValue <- (VectorRotationGenerator.getInstance_j1 ((jio (VectorRotationGenerator.getInstance_j0))) (jget (this).vectorInfo))
         jset (this).framePoints (assignedValue)
         pure ()
 
@@ -133,12 +150,12 @@ getInstanceAnimation_super object_ a1 = (getInstanceAnimation_impl (javaCast obj
 
 getInstanceAnimation_impl :: IndependentVectorExplosionRotationAnimationFactory -> Animation.Animation -> IO (Animation.Animation)
 getInstanceAnimation_impl this animationInterface = do
-        frame <- newIORef (0 :: Int)
+        frame <- newIORef =<< jpure (0 :: Int)
         when (animationInterface /= javaNull) $ do
-            let rotationAnimationInterface = (javaCast animationInterface :: IndexedAnimation.IndexedAnimation)
+            rotationAnimationInterface <- jpure ((javaCast animationInterface :: IndexedAnimation.IndexedAnimation))
             assignedValue <- (IndexedAnimation.getFrame rotationAnimationInterface)
             jset frame (assignedValue)
-        points <- (VectorExplosionGenerator.getInstance_3 ((jget (this).vectorExplosionGenerator)) (jindex ((jget (this).framePoints)) ((jget frame))) 6 (jget ((jget (this).vectorExplosionGenerator)).rOTATION))
+        points <- (VectorExplosionGenerator.getInstance_j3 ((jget (this).vectorExplosionGenerator)) (jindex ((jget (this).framePoints)) ((jget frame))) 6 (jget ((jget (this).vectorExplosionGenerator)).rOTATION))
         (fmap (\value_ -> javaCast value_ :: Animation.Animation) (VectorAnimationFactoryInterface.getInstance ((jget (this).vectorAnimationFactoryInterface)) points (jget (this).basicColor)))
 
 

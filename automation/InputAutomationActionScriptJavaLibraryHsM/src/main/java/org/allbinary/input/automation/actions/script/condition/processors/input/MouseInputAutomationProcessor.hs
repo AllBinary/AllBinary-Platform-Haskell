@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module MouseInputAutomationProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data MouseInputAutomationProcessor = MouseInputAutomationProcessor
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq MouseInputAutomationProcessor where
 instance JavaObjectClass MouseInputAutomationProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.condition.processors.input.MouseInputAutomationProcessor"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -94,7 +99,7 @@ process mouseActionScriptInputInterface = do
         Control.Monad.void (LogUtil.putF logUtil (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Start - Processing Mouse Input at: "))) (jio (Point.toString ((jio (MouseActionScriptInputInterface.getPoint mouseActionScriptInputInterface)))))))) " clicks: "))) (jio (MouseActionScriptInputInterface.getButtonClicks mouseActionScriptInputInterface))))))) "MouseInputAutomationProcessor" (jget (commonStrings).pROCESS))
         inputRobotInterface <- (MouseActionScriptInputInterface.getInputRobotInterface mouseActionScriptInputInterface)
         when (((jget ((jio (MouseActionScriptInputInterface.getPoint mouseActionScriptInputInterface))).x) /= (Prelude.negate 1)) && ((jget ((jio (MouseActionScriptInputInterface.getPoint mouseActionScriptInputInterface))).y) /= (Prelude.negate 1))) $ do
-            Control.Monad.void (InputRobotInterface.mouseMove_1 inputRobotInterface (jio (MouseActionScriptInputInterface.getPoint mouseActionScriptInputInterface)))
+            Control.Monad.void (InputRobotInterface.mouseMove_j1 inputRobotInterface (jio (MouseActionScriptInputInterface.getPoint mouseActionScriptInputInterface)))
         Control.Monad.void (threadDelay (Prelude.fromIntegral (jio (MouseActionScriptInputInterface.getTime mouseActionScriptInputInterface)) * 1000))
         when ((jio (MouseActionScriptInputInterface.getButtonClicks mouseActionScriptInputInterface)) /= 0) $ do
             Control.Monad.void (InputRobotInterface.mousePress inputRobotInterface (jio (MouseActionScriptInputInterface.getButtonClicks mouseActionScriptInputInterface)))

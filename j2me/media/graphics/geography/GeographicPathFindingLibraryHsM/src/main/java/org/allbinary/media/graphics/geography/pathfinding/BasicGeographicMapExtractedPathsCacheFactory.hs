@@ -1,11 +1,13 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.media.graphics.geography.pathfinding
 module BasicGeographicMapExtractedPathsCacheFactory (module BasicGeographicMapExtractedPathsCacheFactory, module BaseBasicArrayListCache) where
 
-import BaseBasicArrayListCache hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, init, init_super, init_impl, getPaths, getPaths_super, getPaths_impl, release, release_super, release_impl, instance_, maxConcurrentPaths, maxPaths)
+import BaseBasicArrayListCache hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, init, init_super, init_impl, getPaths, getPaths_super, getPaths_impl, release, release_super, release_impl, instance_, maxConcurrentPaths, maxPaths)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import qualified BasicGeographicMapExtractedPathCacheFactory -- same package or 
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BaseBasicArrayListCache -- org.allbinary.logic.util.cache.BaseBasicArrayListCache
 import qualified BasicArrayListS -- org.allbinary.util.BasicArrayListS
+
+default (Int, Int64, Double)
 
 data BasicGeographicMapExtractedPathsCacheFactory = BasicGeographicMapExtractedPathsCacheFactory
     { header_ :: JavaHeader
@@ -44,6 +48,16 @@ instance Eq BasicGeographicMapExtractedPathsCacheFactory where
 instance JavaObjectClass BasicGeographicMapExtractedPathsCacheFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.BasicGeographicMapExtractedPathsCacheFactory"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseBasicArrayListCache.BaseBasicArrayListCache) a => JavaFieldOf.JFieldOf n BasicGeographicMapExtractedPathsCacheFactory a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxConcurrentPaths" BasicGeographicMapExtractedPathsCacheFactory a where
+    jfieldOf object = object.maxConcurrentPaths
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "maxPaths" BasicGeographicMapExtractedPathsCacheFactory a where
+    jfieldOf object = object.maxPaths
 
 instance_ :: BasicGeographicMapExtractedPathsCacheFactory
 {-# NOINLINE instance_ #-}
@@ -64,14 +78,12 @@ newRecord_ = do
 
 initFields_ :: BasicGeographicMapExtractedPathsCacheFactory -> IO ()
 initFields_ this = do
-    jset this.maxConcurrentPaths (0)
-    jset this.maxPaths (0)
     pure ()
 
 
 getInstance :: IO (BasicGeographicMapExtractedPathsCacheFactory)
 getInstance = do
-        pure (BasicGeographicMapExtractedPathsCacheFactory.instance_)
+        jpure (BasicGeographicMapExtractedPathsCacheFactory.instance_)
 
 new_ :: IO BasicGeographicMapExtractedPathsCacheFactory
 new_ = do
@@ -97,7 +109,7 @@ init_impl :: BasicGeographicMapExtractedPathsCacheFactory -> Int -> Int -> IO ((
 init_impl this maxConcurrentPaths maxPaths = do
         when (maxConcurrentPaths /= (jget (this).maxConcurrentPaths)) $ do
             forM_ [maxConcurrentPaths, maxConcurrentPaths + (-1) .. (jget (this).maxConcurrentPaths)] $ \index -> javaIteration (pure ()) $ do
-                Control.Monad.void (BasicArrayList.add ((jget (this).base.list)) (jio (BasicArrayListS.new_1 maxPaths)))
+                Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"list" (this)))) (jio (BasicArrayListS.new_1 maxPaths)))
             jset (this).maxConcurrentPaths (maxConcurrentPaths)
         jset (this).maxPaths (maxPaths)
         pure ()
@@ -112,8 +124,8 @@ getPaths_super object_ = (getPaths_impl (javaCast object_ :: BasicGeographicMapE
 getPaths_impl :: BasicGeographicMapExtractedPathsCacheFactory -> IO (BasicArrayList.BasicArrayList)
 getPaths_impl this = do
     javaCatchReturn $ do
-        if ((jio (BasicArrayList.size ((jget (this).base.list)))) > 0) then do
-            javaReturn ((javaCast (jio (BasicArrayList.removeAt ((jget (this).base.list)) 0)) :: BasicArrayList.BasicArrayList))
+        if ((jio (BasicArrayList.size ((jget (JavaFieldOf.jfieldOf @"list" (this)))))) > 0) then do
+            javaReturn ((javaCast (jio (BasicArrayList.removeAt ((jget (JavaFieldOf.jfieldOf @"list" (this)))) 0)) :: BasicArrayList.BasicArrayList))
         else do
             javaReturn =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListS.new_1 (jget (this).maxPaths)))
 
@@ -129,7 +141,7 @@ release_impl this list = do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (BasicGeographicMapExtractedPathCacheFactory.release ((jio (BasicGeographicMapExtractedPathCacheFactory.getInstance))) (javaCast (jio (BasicArrayList.get list index)) :: BasicArrayList.BasicArrayList))
         Control.Monad.void (BasicArrayList.clear list)
-        Control.Monad.void (BasicArrayList.add ((jget (this).base.list)) list)
+        Control.Monad.void (BasicArrayList.add ((jget (JavaFieldOf.jfieldOf @"list" (this)))) list)
         pure ()
 
 

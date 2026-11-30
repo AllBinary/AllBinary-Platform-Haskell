@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input.form
 module BuildingRTSFormInput (module BuildingRTSFormInput, module RTSFormInput) where
 
-import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processGameSpecific, processGameSpecific_super, processGameSpecific_impl, isPositionBlocked, isPositionBlocked_super, isPositionBlocked_impl, isDemoLocked, isDemoLocked_super, isDemoLocked_impl, buildFromMotionInput, buildFromMotionInput_super, buildFromMotionInput_impl, attemptBuild, attemptBuild_super, attemptBuild_impl, isBuildAttemptValid, isBuildAttemptValid_super, isBuildAttemptValid_impl, add, add_super, add_impl, isSurroundingCellsOffMap, isSurroundingCellsOffMap_super, isSurroundingCellsOffMap_impl, isUnitProducer, buildOnPathGameNotificationEvent, spotTakenGameNotificationEvent, selectBuildSpotGameNotificationEvent, roadCollisionGameNotificationEvent, noMoneyGameNotificationEvent, buildingCollisionGameNotificationEvent, structureToCloseCollisionGameNotificationEvent, buildingGameNotificationEvent, mapEdgeGameNotificationEvent, dropCellPositionHistory)
+import RTSFormInput hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setAllBinaryGameLayerManager, setAllBinaryGameLayerManager_super, setAllBinaryGameLayerManager_impl, processGameSpecific, processGameSpecific_super, processGameSpecific_impl, isPositionBlocked, isPositionBlocked_super, isPositionBlocked_impl, isDemoLocked, isDemoLocked_super, isDemoLocked_impl, buildFromMotionInput, buildFromMotionInput_super, buildFromMotionInput_impl, attemptBuild, attemptBuild_super, attemptBuild_impl, isBuildAttemptValid, isBuildAttemptValid_super, isBuildAttemptValid_impl, add, add_super, add_impl, isSurroundingCellsOffMap, isSurroundingCellsOffMap_super, isSurroundingCellsOffMap_impl, isUnitProducer, buildOnPathGameNotificationEvent, spotTakenGameNotificationEvent, selectBuildSpotGameNotificationEvent, roadCollisionGameNotificationEvent, noMoneyGameNotificationEvent, buildingCollisionGameNotificationEvent, structureToCloseCollisionGameNotificationEvent, buildingGameNotificationEvent, mapEdgeGameNotificationEvent, dropCellPositionHistory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,17 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified LogUtil -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified SimpleGeographicMap -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified GeographicMapCellTypeFactory -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
+import qualified BasicHud -- same package or java.lang
 import qualified RTSPlayerGameInput -- org.allbinary.game.input.RTSPlayerGameInput
 import qualified DemoLockedWithCostLayerInterfaceFactoryInterface -- org.allbinary.game.layer.DemoLockedWithCostLayerInterfaceFactoryInterface
 import qualified GeographicMapCellPositionAreaBase -- org.allbinary.game.layer.GeographicMapCellPositionAreaBase
@@ -69,6 +82,8 @@ import qualified DropCellPositionHistory -- org.allbinary.media.graphics.geograp
 import qualified RaceTrackGeographicMapCellTypeFactory -- org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellTypeFactory
 import qualified RTSFormInput
 
+default (Int, Int64, Double)
+
 data BuildingRTSFormInput = BuildingRTSFormInput
     { header_ :: JavaHeader
     , base :: RTSFormInput.RTSFormInput
@@ -97,6 +112,43 @@ instance Eq BuildingRTSFormInput where
 instance JavaObjectClass BuildingRTSFormInput where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.form.BuildingRTSFormInput"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RTSFormInput.RTSFormInput) a => JavaFieldOf.JFieldOf n BuildingRTSFormInput a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isUnitProducer" BuildingRTSFormInput a where
+    jfieldOf object = object.isUnitProducer
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "buildOnPathGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.buildOnPathGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "spotTakenGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.spotTakenGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "selectBuildSpotGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.selectBuildSpotGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "roadCollisionGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.roadCollisionGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "noMoneyGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.noMoneyGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "buildingCollisionGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.buildingCollisionGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "structureToCloseCollisionGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.structureToCloseCollisionGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "buildingGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.buildingGameNotificationEvent
+
+instance (a ~ (GameNotificationEvent.GameNotificationEvent)) => JavaFieldOf.JFieldOf "mapEdgeGameNotificationEvent" BuildingRTSFormInput a where
+    jfieldOf object = object.mapEdgeGameNotificationEvent
+
+instance (a ~ (DropCellPositionHistory.DropCellPositionHistory)) => JavaFieldOf.JFieldOf "dropCellPositionHistory" BuildingRTSFormInput a where
+    jfieldOf object = object.dropCellPositionHistory
 
 newRecord_ :: IO BuildingRTSFormInput
 newRecord_ = do
@@ -128,16 +180,6 @@ newRecord_ = do
 
 initFields_ :: BuildingRTSFormInput -> IO ()
 initFields_ this = do
-    jset this.isUnitProducer (False)
-    jset this.buildOnPathGameNotificationEvent (javaNull)
-    jset this.spotTakenGameNotificationEvent (javaNull)
-    jset this.selectBuildSpotGameNotificationEvent (javaNull)
-    jset this.roadCollisionGameNotificationEvent (javaNull)
-    jset this.noMoneyGameNotificationEvent (javaNull)
-    jset this.buildingCollisionGameNotificationEvent (javaNull)
-    jset this.structureToCloseCollisionGameNotificationEvent (javaNull)
-    jset this.buildingGameNotificationEvent (javaNull)
-    jset this.mapEdgeGameNotificationEvent (javaNull)
     jset this.dropCellPositionHistory =<< (DropCellPositionHistory.getInstance)
     pure ()
 
@@ -186,8 +228,8 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: BuildingRTSFormInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         Control.Monad.void (RTSFormInput.setAllBinaryGameLayerManager_super this.base allBinaryGameLayerManager)
-        let geographicMapCompositeInterface = (javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast allBinaryGameLayerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).buildOnPathGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).spotTakenGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
         Control.Monad.void (GameNotificationEvent.setBasicColorP ((jget (this).selectBuildSpotGameNotificationEvent)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
@@ -234,12 +276,12 @@ isDemoLocked_super object_ a1 = (isDemoLocked_impl (javaCast object_ :: Building
 isDemoLocked_impl :: BuildingRTSFormInput -> ABCustomItem.ABCustomItem -> IO (Bool)
 isDemoLocked_impl this item = do
     javaCatchReturn $ do
-        let factoryItem = (javaCast item :: LayerInterfaceFactoryImageItem.LayerInterfaceFactoryImageItem)
-        let layerInterfaceFactoryInterface = (javaCast (jio (LayerInterfaceFactoryImageItem.getLayerInterfaceFactoryInterface factoryItem)) :: DemoLockedWithCostLayerInterfaceFactoryInterface.DemoLockedWithCostLayerInterfaceFactoryInterface)
+        factoryItem <- jpure ((javaCast item :: LayerInterfaceFactoryImageItem.LayerInterfaceFactoryImageItem))
+        layerInterfaceFactoryInterface <- jpure ((javaCast (jio (LayerInterfaceFactoryImageItem.getLayerInterfaceFactoryInterface factoryItem)) :: DemoLockedWithCostLayerInterfaceFactoryInterface.DemoLockedWithCostLayerInterfaceFactoryInterface))
         if ((jio (LockedUtil.isLocked ((jio (LockedUtil.getInstance))))) && (jio (DemoLockedWithCostLayerInterfaceFactoryInterface.isDemoLocked layerInterfaceFactoryInterface))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -256,8 +298,8 @@ buildFromMotionInput_impl this rtsPlayerLayerInterface layerManager item itemInd
         Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jget (commonStrings).sTART) this "buildFromMotionInput")
         when (layerManager == javaNull) $ do
             javaThrow ((JavaException "RuntimeException" ""))
-        let geographicMapCompositeInterface = (javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-        let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+        geographicMapCompositeInterface <- jpure ((javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+        geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
         when (jio (BuildingRTSFormInput.isDemoLocked this item)) $ do
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
             Control.Monad.void (LockedFeatureNotificationUtil.fireWithColor ((jio (LockedFeatureNotificationUtil.getInstance))) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
@@ -266,17 +308,17 @@ buildFromMotionInput_impl this rtsPlayerLayerInterface layerManager item itemInd
         if (geographicMapCellPosition /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
             if (Prelude.not (jio (BuildingRTSFormInput.isPositionBlocked this))) then do
                 geographicMapCellType <- (BasicGeographicMap.getCellTypeAt geographicMapInterface geographicMapCellPosition)
-                let raceTrackGeographicMapCellTypeFactory = (javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory geographicMapInterface)) :: RaceTrackGeographicMapCellTypeFactory.RaceTrackGeographicMapCellTypeFactory)
+                raceTrackGeographicMapCellTypeFactory <- jpure ((javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory geographicMapInterface)) :: RaceTrackGeographicMapCellTypeFactory.RaceTrackGeographicMapCellTypeFactory))
                 if (Prelude.not (jio (RaceTrackGeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory geographicMapCellType))) then do
                     if ((jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) == (jio (CollidableDestroyableDamageableLayer.getNullInstance))) then do
                         assignedValue <- (RTSFormInput.getInstance this layerManager item geographicMapCellPosition)
                         jsetIndex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex) (assignedValue)
                     else do
-                        let rtsLayer = (javaCast (jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) :: RTSLayer.RTSLayer)
+                        positionedLayer <- jpure ((javaCast (jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) :: RTSLayer.RTSLayer))
                         cellPoint <- (GeographicMapCellPosition.getPoint geographicMapCellPosition)
-                        Control.Monad.void (RTSLayer.setPosition rtsLayer (jio (GPoint.getX cellPoint)) (jio (GPoint.getY cellPoint)) (jio (GPoint.getZ cellPoint)))
-                        Control.Monad.void (GeographicMapCellPositionAreaBase.update ((jget (rtsLayer).geographicMapCellPositionAreaBase)) geographicMapInterface)
-                    let rtsLayer = (javaCast (jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) :: RTSLayer.RTSLayer)
+                        Control.Monad.void (RTSLayer.setPosition positionedLayer (jio (GPoint.getX cellPoint)) (jio (GPoint.getY cellPoint)) (jio (GPoint.getZ cellPoint)))
+                        Control.Monad.void (GeographicMapCellPositionAreaBase.update ((jget (positionedLayer).geographicMapCellPositionAreaBase)) geographicMapInterface)
+                    rtsLayer <- jpure ((javaCast (jindex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex)) :: RTSLayer.RTSLayer))
                     Control.Monad.void (BuildingRTSFormInput.attemptBuild this rtsPlayerLayerInterface layerManager rtsLayer itemIndex)
                 else do
                     Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
@@ -304,22 +346,22 @@ attemptBuild_impl :: BuildingRTSFormInput -> RTSPlayerLayerInterface.RTSPlayerLa
 attemptBuild_impl this rtsPlayerLayerInterface layerManager layerInterface itemIndex = do
     javaCatchReturn $ do
         Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Layer: "))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) layerInterface))))))) this "attemptBuild")
-        let geographicMapCellPositionArea = (jget (layerInterface).geographicMapCellPositionAreaBase)
+        geographicMapCellPositionArea <- jpure ((jget (layerInterface).geographicMapCellPositionAreaBase))
         occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList geographicMapCellPositionArea)
         when (Prelude.not (jio (BuildingRTSFormInput.isBuildAttemptValid this rtsPlayerLayerInterface layerInterface))) $ do
-            javaReturn (False)
-        geographicMapCellType <- newIORef (javaNull)
+            javaReturn (False :: Bool)
+        geographicMapCellType <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size occupyList)) - 1), ((jio (BasicArrayList.size occupyList)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let geographicMapCompositeInterface = (javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface)
-            let geographicMapInterface = (jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0))
+            geographicMapCompositeInterface <- jpure ((javaCast layerManager :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
+            geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             assignedValue <- (BasicGeographicMap.getCellTypeAt geographicMapInterface (javaCast (jio (BasicArrayList.get occupyList index)) :: GeographicMapCellPosition.GeographicMapCellPosition))
             jset geographicMapCellType (assignedValue)
-            let raceTrackGeographicMapCellTypeFactory = (javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory geographicMapInterface)) :: RaceTrackGeographicMapCellTypeFactory.RaceTrackGeographicMapCellTypeFactory)
+            raceTrackGeographicMapCellTypeFactory <- jpure ((javaCast (jio (BasicGeographicMap.getGeographicMapCellTypeFactory geographicMapInterface)) :: RaceTrackGeographicMapCellTypeFactory.RaceTrackGeographicMapCellTypeFactory))
             when (jio (RaceTrackGeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory (jget geographicMapCellType))) $ do
                 Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
                 when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                     Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).roadCollisionGameNotificationEvent)))
-                javaReturn (False)
+                javaReturn (False :: Bool)
         cost <- (RTSLayer.getCost layerInterface)
         capital <- (RTSPlayerLayerInterface.getCapital rtsPlayerLayerInterface)
         stringBuffer <- (StringMaker.new_)
@@ -336,12 +378,12 @@ attemptBuild_impl this rtsPlayerLayerInterface layerManager layerInterface itemI
             jsetIndex ((jget (this).base.newUnconstructedRTSLayerInterfaceArray)) (itemIndex) (assignedValue)
             Control.Monad.void (Capital.removeMoney capital cost)
             Control.Monad.void (BuildingRTSFormInput.add this rtsPlayerLayerInterface layerManager layerInterface)
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
             when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                 Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).noMoneyGameNotificationEvent)))
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 -- throws Exception
@@ -354,25 +396,25 @@ isBuildAttemptValid_super object_ a1 a2 = (isBuildAttemptValid_impl (javaCast ob
 isBuildAttemptValid_impl :: BuildingRTSFormInput -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> RTSLayer.RTSLayer -> IO (Bool)
 isBuildAttemptValid_impl this rtsPlayerLayerInterface layerInterface = do
     javaCatchReturn $ do
-        let geographicMapCellPositionArea = (jget (layerInterface).geographicMapCellPositionAreaBase)
+        geographicMapCellPositionArea <- jpure ((jget (layerInterface).geographicMapCellPositionAreaBase))
         occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList geographicMapCellPositionArea)
         when (jio (DropCellPositionHistory.anyCellPositionWithDrop ((jget (this).dropCellPositionHistory)) occupyList)) $ do
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
             when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                 Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).buildingCollisionGameNotificationEvent)))
-            javaReturn (False)
+            javaReturn (False :: Bool)
         if ((jget (this).isUnitProducer) && (jio (DropCellPositionHistory.anyCellPositionWithDrop ((jget (this).dropCellPositionHistory)) (jio (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList geographicMapCellPositionArea))))) then do
             Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
             when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                 Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).structureToCloseCollisionGameNotificationEvent)))
-            javaReturn (False)
+            javaReturn (False :: Bool)
         else do
             when (jio (BuildingRTSFormInput.isSurroundingCellsOffMap this layerInterface)) $ do
                 Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (ErrorSound.getInstance)))
                 when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface rtsPlayerLayerInterface))) $ do
                     Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).mapEdgeGameNotificationEvent)))
-                javaReturn (False)
-        pure (True)
+                javaReturn (False :: Bool)
+        jpure (True)
 
 
 -- throws Exception
@@ -384,10 +426,10 @@ add_super object_ a1 a2 a3 = (add_impl (javaCast object_ :: BuildingRTSFormInput
 
 add_impl :: BuildingRTSFormInput -> RTSPlayerLayerInterface.RTSPlayerLayerInterface -> AllBinaryLayerManager.AllBinaryLayerManager -> RTSLayer.RTSLayer -> IO (())
 add_impl this rtsPlayerLayerInterface layerManager layerInterface = do
-        let geographicMapCellPositionArea = (jget (layerInterface).geographicMapCellPositionAreaBase)
+        geographicMapCellPositionArea <- jpure ((jget (layerInterface).geographicMapCellPositionAreaBase))
         occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList geographicMapCellPositionArea)
         Control.Monad.void (DropCellPositionHistory.addAll ((jget (this).dropCellPositionHistory)) occupyList (javaCast layerInterface))
-        let rtsPlayerGameInput = (javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput rtsPlayerLayerInterface)) :: RTSPlayerGameInput.RTSPlayerGameInput)
+        rtsPlayerGameInput <- jpure ((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput rtsPlayerLayerInterface)) :: RTSPlayerGameInput.RTSPlayerGameInput))
         Control.Monad.void (RTSPlayerGameInput.setSelectedRTSLayer rtsPlayerGameInput (javaCast layerInterface) (jio (RTSFormInput.getSelectedGeographicCellPosition this)))
         Control.Monad.void (AllBinaryLayerManager.append layerManager (javaCast layerInterface))
         Control.Monad.void (RTSPlayerLayerInterface.add rtsPlayerLayerInterface (jio (BuildingSound.getInstance)))
@@ -405,7 +447,7 @@ isSurroundingCellsOffMap_super object_ a1 = (isSurroundingCellsOffMap_impl (java
 isSurroundingCellsOffMap_impl :: BuildingRTSFormInput -> RTSLayer.RTSLayer -> IO (Bool)
 isSurroundingCellsOffMap_impl this layerInterface = do
     javaCatchReturn $ do
-        let geographicMapCellPositionArea = (jget (layerInterface).geographicMapCellPositionAreaBase)
+        geographicMapCellPositionArea <- jpure ((jget (layerInterface).geographicMapCellPositionAreaBase))
         occupyList <- (GeographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList geographicMapCellPositionArea)
         surroundList <- (GeographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList geographicMapCellPositionArea)
         occupySize <- (BasicArrayList.size occupyList)
@@ -418,14 +460,14 @@ isSurroundingCellsOffMap_impl this layerInterface = do
         Control.Monad.void (StringMaker.append stringBuffer " surroundList: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (StringUtil.toString ((jio (StringUtil.getInstance))) surroundList)))
         Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this "isSurroundingCellsOffMap")
-        isSurroundOffMap <- newIORef (False :: Bool)
+        isSurroundOffMap <- newIORef =<< jpure (False :: Bool)
         if ((occupySize == 1) && (surroundSize /= 8)) then do
             jset isSurroundOffMap (True)
         else when ((occupySize == 4) && (surroundSize /= 12)) $ do
             jset isSurroundOffMap (True)
         if ((occupySize == 0) || (jget isSurroundOffMap)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 

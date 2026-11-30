@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationServiceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified InputAutomationJFrame -- org.allbinary.input.automation.InputAu
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 -- implements ServiceFactory
 data InputAutomationServiceFactory = InputAutomationServiceFactory
     { header_ :: JavaHeader
@@ -58,6 +62,13 @@ instance Eq InputAutomationServiceFactory where
 instance JavaObjectClass InputAutomationServiceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.osgi.InputAutomationServiceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationServiceFactory a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationServiceFactory a where
+    jfieldOf object = object.commonStrings
 
 inputAutomationServiceFactory :: InputAutomationServiceFactory
 {-# NOINLINE inputAutomationServiceFactory #-}
@@ -102,7 +113,7 @@ init_ this = do
 
 getInstance :: IO (InputAutomationServiceFactory)
 getInstance = do
-        pure (InputAutomationServiceFactory.inputAutomationServiceFactory)
+        jpure (InputAutomationServiceFactory.inputAutomationServiceFactory)
 
 
 getService :: (JavaObjectClass this_) => this_ -> Bundle.Bundle -> ServiceRegistration.ServiceRegistration -> IO (Any.Any)

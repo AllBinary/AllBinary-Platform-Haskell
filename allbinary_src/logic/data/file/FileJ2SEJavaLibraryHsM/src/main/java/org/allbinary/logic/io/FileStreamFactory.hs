@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module FileStreamFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 
+default (Int, Int64, Double)
+
 data FileStreamFactory = FileStreamFactory
     { header_ :: JavaHeader
     }
@@ -54,6 +58,7 @@ instance Eq FileStreamFactory where
 instance JavaObjectClass FileStreamFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.FileStreamFactory"
 
 {-# NOINLINE sINGLETON #-}
 sINGLETON = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -84,7 +89,7 @@ getInstance = do
         when ((jget FileStreamFactory.sINGLETON) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset FileStreamFactory.sINGLETON (assignedValue)
-        pure ((javaCast (jget FileStreamFactory.sINGLETON) :: FileStreamFactory))
+        jpure ((javaCast (jget FileStreamFactory.sINGLETON) :: FileStreamFactory))
 
 new_ :: IO FileStreamFactory
 new_ = do

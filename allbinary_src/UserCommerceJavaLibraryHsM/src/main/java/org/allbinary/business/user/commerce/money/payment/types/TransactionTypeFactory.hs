@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransactionTypeFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TransactionType -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data TransactionTypeFactory = TransactionTypeFactory
     { header_ :: JavaHeader
@@ -55,6 +59,25 @@ instance Eq TransactionTypeFactory where
 instance JavaObjectClass TransactionTypeFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.types.TransactionTypeFactory"
+
+instance (a ~ (TransactionType.TransactionType)) => JavaFieldOf.JFieldOf "sALE" TransactionTypeFactory a where
+    jfieldOf object = object.sALE
+
+instance (a ~ (TransactionType.TransactionType)) => JavaFieldOf.JFieldOf "cREDIT" TransactionTypeFactory a where
+    jfieldOf object = object.cREDIT
+
+instance (a ~ (TransactionType.TransactionType)) => JavaFieldOf.JFieldOf "aUTHORIZATION" TransactionTypeFactory a where
+    jfieldOf object = object.aUTHORIZATION
+
+instance (a ~ (TransactionType.TransactionType)) => JavaFieldOf.JFieldOf "dELAYEDCAPTURE" TransactionTypeFactory a where
+    jfieldOf object = object.dELAYEDCAPTURE
+
+instance (a ~ (TransactionType.TransactionType)) => JavaFieldOf.JFieldOf "vOID" TransactionTypeFactory a where
+    jfieldOf object = object.vOID
+
+instance (a ~ (TransactionType.TransactionType)) => JavaFieldOf.JFieldOf "iNQUIRY" TransactionTypeFactory a where
+    jfieldOf object = object.iNQUIRY
 
 instance_ :: TransactionTypeFactory
 {-# NOINLINE instance_ #-}
@@ -102,6 +125,6 @@ init_ this = do
 
 getInstance :: IO (TransactionTypeFactory)
 getInstance = do
-        pure (TransactionTypeFactory.instance_)
+        jpure (TransactionTypeFactory.instance_)
 
 

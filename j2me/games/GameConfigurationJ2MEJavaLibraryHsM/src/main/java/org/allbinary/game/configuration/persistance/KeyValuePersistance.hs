@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.configuration.persistance
 module KeyValuePersistance (module KeyValuePersistance, module BasicPersitance) where
 
-import BasicPersitance hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, loadAll, loadAll_super, loadAll_impl, loadAllSize, loadAllSize_super, loadAllSize_impl, save, save_super, save_impl, get, get_super, get_impl, tsUtil)
+import BasicPersitance hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, loadAll, loadAll_super, loadAll_impl, loadAllSize, loadAllSize_super, loadAllSize_impl, save, save_super, save_impl, get, get_super, get_impl, tsUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,6 +59,8 @@ import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified HashtableUtil -- org.allbinary.util.HashtableUtil
 import qualified BasicPersitance
 
+default (Int, Int64, Double)
+
 data KeyValuePersistance = KeyValuePersistance
     { header_ :: JavaHeader
     , base :: BasicPersitance.BasicPersitance
@@ -75,6 +79,13 @@ instance Eq KeyValuePersistance where
 instance JavaObjectClass KeyValuePersistance where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.configuration.persistance.KeyValuePersistance"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicPersitance.BasicPersitance) a => JavaFieldOf.JFieldOf n KeyValuePersistance a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" KeyValuePersistance a where
+    jfieldOf object = object.tsUtil
 
 newRecord_ :: IO KeyValuePersistance
 newRecord_ = do
@@ -130,26 +141,26 @@ loadAllSize_super object_ a1 a2 = (loadAllSize_impl (javaCast object_ :: KeyValu
 
 loadAllSize_impl :: KeyValuePersistance -> AbeClientInformationInterface.AbeClientInformationInterface -> Int -> IO (())
 loadAllSize_impl this abeClientInformation size = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
             when ((jget recordStore) /= javaNull) $ do
                 Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.persistanceStrings)).cLOSING_RECORDSTORE) this (jget ((jget (this).base.persistanceStrings)).lOAD_ALL))
                 Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             assignedValue <- (RecordStore.openRecordStore (jio (BasicPersitance.getRecordId this abeClientInformation)) True)
             jset recordStore (assignedValue)
             recordEnum <- (RecordStore.enumerateRecords ((jget recordStore)) (javaCast (jget NullRecordFilter.nULL_RECORD_FILTER)) (javaCast NullRecordComparator.nULL_RECORD_COMPARATOR) True)
-            hashtable <- newIORef (javaNull)
-            name <- newIORef ("")
-            value <- newIORef ("")
+            hashtable <- newIORef =<< jpure (javaNull)
+            name <- newIORef =<< jpure ("")
+            value <- newIORef =<< jpure ("")
             smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
             stringBuffer <- (StringMaker.new_)
-            recordAsBytes <- newIORef (javaNull)
-            byteArrayInputStream <- newIORef (javaNull)
-            inputStream <- newIORef (javaNull)
-            fix $ \loop -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
+            recordAsBytes <- newIORef =<< jpure (javaNull)
+            byteArrayInputStream <- newIORef =<< jpure (javaNull)
+            inputStream <- newIORef =<< jpure (javaNull)
+            fix $ \loop -> pure () >>= \() -> when (jio (RecordEnumeration.hasNextElement recordEnum)) $ javaIteration (loop) $ do
                 id <- (RecordEnumeration.nextRecordId recordEnum)
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append stringBuffer (jget ((jget (this).base.persistanceStrings)).lOADING_ID)))) id))))) this (jget ((jget (this).base.persistanceStrings)).lOAD_ALL))
@@ -183,12 +194,12 @@ save_super object_ a1 a2 = (save_impl (javaCast object_ :: KeyValuePersistance))
 
 save_impl :: KeyValuePersistance -> AbeClientInformationInterface.AbeClientInformationInterface -> ABHashtable.ABHashtable -> IO (())
 save_impl this abeClientInformation hashtable = do
-        recordStore <- newIORef ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
-        flip finally (do
+        recordStore <- newIORef =<< jpure ((javaCast (jget NullRecordStore.nULL_RECORD_STORE) :: RecordStore.RecordStore))
+        flip Control.Exception.finally (do
             when ((jget recordStore) /= javaNull) $ do
                 Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.persistanceStrings)).cLOSING_RECORDSTORE) this (jget ((jget (this).base.commonStrings)).sAVE))
                 Control.Monad.void (RecordStore.closeRecordStore ((jget recordStore)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.persistanceStrings)).sAVING)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) hashtable))))))) this (jget ((jget (this).base.commonStrings)).sAVE))
@@ -196,11 +207,11 @@ save_impl this abeClientInformation hashtable = do
             jset recordStore (assignedValue)
             byteArrayOutputStream <- (ByteArrayOutputStream.new_)
             outputStream <- (DataOutputStream.new_1 byteArrayOutputStream)
-            value <- newIORef ("")
+            value <- newIORef =<< jpure ("")
             commonSeps <- (CommonSeps.getInstance)
             objectArray <- (HashtableUtil.getKeysAsArray ((jio (HashtableUtil.getInstance))) hashtable)
-            anyType <- newIORef (javaNull)
-            let size = (jlength objectArray)
+            anyType <- newIORef =<< jpure (javaNull)
+            size <- jpure ((jlength objectArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (DataOutputStream.writeUTF outputStream (javaCast (jindex objectArray (index)) :: String))
                 Control.Monad.void (DataOutputStream.writeUTF outputStream (jget (commonSeps).eQUALS))
@@ -221,7 +232,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: KeyValuePersistance)) a1
 
 get_impl :: KeyValuePersistance -> Int -> IO (ABHashtable.ABHashtable)
 get_impl this index = do
-        let hashtable = (javaCast (jindex ((jget ((jget (this).base.valueList)).objectArray)) (index)) :: ABHashtable.ABHashtable)
-        pure (hashtable)
+        hashtable <- jpure ((javaCast (jindex ((jget ((jget (this).base.valueList)).objectArray)) (index)) :: ABHashtable.ABHashtable))
+        jpure (hashtable)
 
 

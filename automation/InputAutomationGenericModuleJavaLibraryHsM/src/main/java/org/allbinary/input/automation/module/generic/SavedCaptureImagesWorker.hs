@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation.module.generic
 module SavedCaptureImagesWorker (module SavedCaptureImagesWorker, module BasicEventHandler) where
 
-import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setThread, setThread_super, setThread_impl, isRunning, isRunning_super, isRunning_impl, setRunning, setRunning_super, setRunning_impl, run, run_super, run_impl, logUtil, commonStrings, index, running, screenScavangerRobot, savedCaptureGenericProfileDataWorkerType)
+import BasicEventHandler hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setThread, setThread_super, setThread_impl, isRunning, isRunning_super, isRunning_impl, setRunning, setRunning_super, setRunning_impl, run, run_super, run_impl, logUtil, commonStrings, index, running, screenScavangerRobot, savedCaptureGenericProfileDataWorkerType)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -54,6 +56,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 
+default (Int, Int64, Double)
+
 -- implements CaptureWorkerInterface
 data SavedCaptureImagesWorker = SavedCaptureImagesWorker
     { header_ :: JavaHeader
@@ -77,6 +81,25 @@ instance Eq SavedCaptureImagesWorker where
 instance JavaObjectClass SavedCaptureImagesWorker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.generic.SavedCaptureImagesWorker"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicEventHandler.BasicEventHandler) a => JavaFieldOf.JFieldOf n SavedCaptureImagesWorker a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" SavedCaptureImagesWorker a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" SavedCaptureImagesWorker a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" SavedCaptureImagesWorker a where
+    jfieldOf object = object.running
+
+instance (a ~ (ScreenScavangerRobot.ScreenScavangerRobot)) => JavaFieldOf.JFieldOf "screenScavangerRobot" SavedCaptureImagesWorker a where
+    jfieldOf object = object.screenScavangerRobot
+
+instance (a ~ (SavedCaptureGenericProfileDataWorkerType.SavedCaptureGenericProfileDataWorkerType)) => JavaFieldOf.JFieldOf "savedCaptureGenericProfileDataWorkerType" SavedCaptureImagesWorker a where
+    jfieldOf object = object.savedCaptureGenericProfileDataWorkerType
 
 index :: IORef (Int64)
 {-# NOINLINE index #-}
@@ -104,9 +127,6 @@ initFields_ :: SavedCaptureImagesWorker -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.running (False)
-    jset this.screenScavangerRobot (javaNull)
-    jset this.savedCaptureGenericProfileDataWorkerType (javaNull)
     pure ()
 
 new_1 :: SavedCaptureGenericProfileDataWorkerType.SavedCaptureGenericProfileDataWorkerType -> IO SavedCaptureImagesWorker
@@ -147,7 +167,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: SavedCaptureImage
 
 isRunning_impl :: SavedCaptureImagesWorker -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -170,15 +190,15 @@ run_super object_ = (run_impl (javaCast object_ :: SavedCaptureImagesWorker))
 
 run_impl :: SavedCaptureImagesWorker -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (SavedCaptureImagesWorker.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
-            fix $ \loop -> when (jio (SavedCaptureImagesWorker.isRunning this)) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (SavedCaptureImagesWorker.isRunning this)) $ javaIteration (loop) $ do
                 Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
-                let frame = (Prelude.fromIntegral ((jget index)) :: Int64)
+                frame <- jpure ((Prelude.fromIntegral ((jget index)) :: Int64))
                 filePathStringBuffer <- (StringMaker.new_)
                 Control.Monad.void (StringMaker.append filePathStringBuffer (jio (SavedCaptureGenericProfileDataWorkerType.getPath ((jget (this).savedCaptureGenericProfileDataWorkerType)))))
                 Control.Monad.void (StringMaker.append filePathStringBuffer (jio (LongUtil.fillIn (javaToString frame))))

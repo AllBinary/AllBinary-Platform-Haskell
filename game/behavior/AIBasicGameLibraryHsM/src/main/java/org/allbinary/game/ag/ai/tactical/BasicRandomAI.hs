@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ag.ai.tactical
 module BasicRandomAI (module BasicRandomAI, module BasicAI) where
 
-import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, i_random, inputProbability, visitor, keyArray, myRandomFactory)
+import BasicAI hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, i_random, inputProbability, visitor, keyArray, myRandomFactory)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerMana
 import qualified Visitor -- org.allbinary.logic.util.visitor.Visitor
 import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTimeDelayHelperFactory
 
+default (Int, Int64, Double)
+
 data BasicRandomAI = BasicRandomAI
     { header_ :: JavaHeader
     , base :: BasicAI.BasicAI
@@ -66,6 +70,25 @@ instance Eq BasicRandomAI where
 instance JavaObjectClass BasicRandomAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.tactical.BasicRandomAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BasicAI.BasicAI) a => JavaFieldOf.JFieldOf n BasicRandomAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "i_random" BasicRandomAI a where
+    jfieldOf object = object.i_random
+
+instance (a ~ (InputProbability.InputProbability)) => JavaFieldOf.JFieldOf "inputProbability" BasicRandomAI a where
+    jfieldOf object = object.inputProbability
+
+instance (a ~ (Visitor.Visitor)) => JavaFieldOf.JFieldOf "visitor" BasicRandomAI a where
+    jfieldOf object = object.visitor
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "keyArray" BasicRandomAI a where
+    jfieldOf object = object.keyArray
+
+instance (a ~ (MyRandomFactory.MyRandomFactory)) => JavaFieldOf.JFieldOf "myRandomFactory" BasicRandomAI a where
+    jfieldOf object = object.myRandomFactory
 
 newRecord_ :: IO BasicRandomAI
 newRecord_ = do
@@ -84,8 +107,6 @@ newRecord_ = do
 initFields_ :: BasicRandomAI -> IO ()
 initFields_ this = do
     jset this.i_random (0)
-    jset this.inputProbability (javaNull)
-    jset this.visitor (javaNull)
     jset this.keyArray ((jarrayFromList [Canvas.uP, Canvas.dOWN, Canvas.lEFT, Canvas.rIGHT, Canvas.kEY_NUM1, Canvas.kEY_NUM7, Canvas.kEY_NUM9] :: JavaArray Int))
     jset this.myRandomFactory =<< (MyRandomFactory.getInstance)
     pure ()
@@ -118,7 +139,7 @@ processAI_impl this allBinaryLayerManager = do
         when (jio (TimeDelayHelper.isTime ((jio (InputProbability.getTimeDelayHelper ((jget (this).inputProbability))))) (jget ((jio (GameTickTimeDelayHelperFactory.getInstance))).startTime))) $ do
             assignedValue <- (MyRandomFactory.getAbsoluteNextInt ((jget (this).myRandomFactory)) (jio (InputProbability.getMax ((jget (this).inputProbability)))))
             jset (this).i_random (assignedValue)
-            repeat <- newIORef (False :: Bool)
+            repeat <- newIORef =<< jpure (False :: Bool)
             repeatLikelyhoodIntegerArray <- (InputProbability.getRepeatLikelyhoodIntegerArray ((jget (this).inputProbability)))
             when (((jio (BasicAI.getLastKey this)) /= (Prelude.negate 1)) && ((jindex repeatLikelyhoodIntegerArray ((jio (BasicAI.getLastKey this)))) >= (jget (this).i_random))) $ do
                 jset repeat (True)
@@ -126,10 +147,10 @@ processAI_impl this allBinaryLayerManager = do
                 likelyhoodIntegerArray <- (InputProbability.getLikelyhoodIntegerArray ((jget (this).inputProbability)))
                 assignedValue <- (MyRandomFactory.getAbsoluteNextInt ((jget (this).myRandomFactory)) (jio (InputProbability.getMax ((jget (this).inputProbability)))))
                 jset (this).i_random (assignedValue)
-                let size = (jlength (jget (this).keyArray))
-                likelyhoodIntegerKeyArray <- newIORef (javaNull)
-                forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                    let key = (jindex ((jget (this).keyArray)) (index))
+                size <- jpure ((jlength (jget (this).keyArray)))
+                likelyhoodIntegerKeyArray <- newIORef =<< jpure (javaNull)
+                Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
+                    key <- jpure ((jindex ((jget (this).keyArray)) (index)))
                     jset likelyhoodIntegerKeyArray ((jindex likelyhoodIntegerArray (key)))
                     when (((jlength likelyhoodIntegerArray) >= key) && ((jindex ((jget likelyhoodIntegerKeyArray)) (0)) /= javaNull)) $ do
                         when (((jget (this).i_random) >= (jindex ((jget likelyhoodIntegerKeyArray)) (0))) && ((jget (this).i_random) < (jindex ((jget likelyhoodIntegerKeyArray)) (1)))) $ do

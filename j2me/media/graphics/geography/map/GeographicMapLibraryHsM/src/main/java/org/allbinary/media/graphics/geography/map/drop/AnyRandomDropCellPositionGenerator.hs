@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.graphics.geography.map.drop
 module AnyRandomDropCellPositionGenerator (module AnyRandomDropCellPositionGenerator, module BaseDropCellPositionGenerator) where
 
-import BaseDropCellPositionGenerator hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, update, update_super, update_impl, processTick, processTick_super, processTick_impl, list, geographicMapInterface)
+import BaseDropCellPositionGenerator hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, update, update_super, update_impl, processTick, processTick_super, processTick_impl, list, geographicMapInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified BaseDropCellPositionGenerator
 
+default (Int, Int64, Double)
+
 data AnyRandomDropCellPositionGenerator = AnyRandomDropCellPositionGenerator
     { header_ :: JavaHeader
     , base :: BaseDropCellPositionGenerator.BaseDropCellPositionGenerator
@@ -64,6 +68,16 @@ instance Eq AnyRandomDropCellPositionGenerator where
 instance JavaObjectClass AnyRandomDropCellPositionGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.drop.AnyRandomDropCellPositionGenerator"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (BaseDropCellPositionGenerator.BaseDropCellPositionGenerator) a => JavaFieldOf.JFieldOf n AnyRandomDropCellPositionGenerator a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" AnyRandomDropCellPositionGenerator a where
+    jfieldOf object = object.list
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "geographicMapInterface" AnyRandomDropCellPositionGenerator a where
+    jfieldOf object = object.geographicMapInterface
 
 newRecord_ :: IO AnyRandomDropCellPositionGenerator
 newRecord_ = do
@@ -108,12 +122,12 @@ update_impl this allBinaryGameLayerManager geographicMapInterface = do
         basicGeographicMapCellPositionFactory <- (BasicGeographicMap.getGeographicMapCellPositionFactory geographicMapInterface)
         randomFactory <- (MyRandomFactory.getInstance)
         tiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
-        let total = ((jio (AllBinaryTiledLayer.getColumns tiledLayer)) * (jio (AllBinaryTiledLayer.getRows tiledLayer)))
-        randomColumn <- newIORef (0 :: Int)
-        randomRow <- newIORef (0 :: Int)
-        geographicMapCellPosition <- newIORef (javaNull)
-        index <- newIORef (total :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        total <- jpure (((jio (AllBinaryTiledLayer.getColumns tiledLayer)) * (jio (AllBinaryTiledLayer.getRows tiledLayer))))
+        randomColumn <- newIORef =<< jpure (0 :: Int)
+        randomRow <- newIORef =<< jpure (0 :: Int)
+        geographicMapCellPosition <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (total :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (MyRandomFactory.getAbsoluteNextInt randomFactory (jio (AllBinaryTiledLayer.getColumns tiledLayer)))
             jset randomColumn (assignedValue)
             assignedValue <- (MyRandomFactory.getAbsoluteNextInt randomFactory (jio (AllBinaryTiledLayer.getRows tiledLayer)))

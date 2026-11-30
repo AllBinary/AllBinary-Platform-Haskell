@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DomDocumentFileHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified StreamUtil -- org.allbinary.logic.io.StreamUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified Document -- org.w3c.dom.Document
 
+default (Int, Int64, Double)
+
 data DomDocumentFileHelper = DomDocumentFileHelper
     { header_ :: JavaHeader
     }
@@ -59,6 +63,7 @@ instance Eq DomDocumentFileHelper where
 instance JavaObjectClass DomDocumentFileHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.document.DomDocumentFileHelper"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,19 +98,20 @@ init_ this = do
 -- throws Exception
 createDocument :: AbFile.AbFile -> IO (Document.Document)
 createDocument xmlFile = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
-            (DomDocumentHelper.create_1 (jio (AbFileInputStream.new_1 xmlFile)))
+            javaReturn =<< (DomDocumentHelper.create_j1 (jio (AbFileInputStream.createFromAbFile xmlFile)))
 
 
 -- throws Exception
 save :: AbFile.AbFile -> Document.Document -> IO (())
 save file document = do
-        dataOutputStream <- newIORef (javaNull)
-        flip finally (do
+        dataOutputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget dataOutputStream)))
-            ) $ handle (\(e :: JavaException) -> do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
             javaThrow (e)
             ) $ do
             copyTransformerFactory <- (TransformerFactory.newInstance)
@@ -114,7 +120,7 @@ save file document = do
             when (jio (AbFile.isFile file)) $ do
                 Control.Monad.void (AbFile.delete file)
             Control.Monad.void (AbFile.createNewFile file)
-            assignedValue <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance))) file)
+            assignedValue <- (DataOutputStreamFactory.getInstanceForAbFile ((jio (DataOutputStreamFactory.getInstance_j0))) file)
             jset dataOutputStream (assignedValue)
             streamResult <- (StreamResult.new_1 (jget dataOutputStream))
             Control.Monad.void (Transformer.transform copyTransformer domSource streamResult)

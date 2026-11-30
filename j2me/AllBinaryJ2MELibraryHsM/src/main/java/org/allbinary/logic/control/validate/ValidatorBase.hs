@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ValidatorBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified BasicArrayListUtil -- org.allbinary.util.BasicArrayListUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 import qualified ValidatorBaseInterface
 
+default (Int, Int64, Double)
+
 -- implements ValidatorBaseInterface
 data ValidatorBase = ValidatorBase
     { header_ :: JavaHeader
@@ -57,6 +61,7 @@ instance Eq ValidatorBase where
 instance JavaObjectClass ValidatorBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.control.validate.ValidatorBase"
 
 instance_ :: ValidatorBase
 {-# NOINLINE instance_ #-}
@@ -87,7 +92,7 @@ initFields_ this = do
 
 getInstance :: IO (ValidatorBase)
 getInstance = do
-        pure (ValidatorBase.instance_)
+        jpure (ValidatorBase.instance_)
 
 new_ :: IO ValidatorBase
 new_ = do
@@ -110,7 +115,7 @@ isValid_super object_ = (isValid_impl (javaCast object_ :: ValidatorBase))
 
 isValid_impl :: ValidatorBase -> IO (Bool)
 isValid_impl this = do
-        pure ((jget ((jio (BooleanFactory.getInstance))).tRUE))
+        jpure ((jget ((jio (BooleanFactory.getInstance))).tRUE))
 
 
 validationInfo :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -121,7 +126,7 @@ validationInfo_super object_ = (validationInfo_impl (javaCast object_ :: Validat
 
 validationInfo_impl :: ValidatorBase -> IO (String)
 validationInfo_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 toHashtable :: (JavaObjectClass this_) => this_ -> IO (ABHashtable.ABHashtable)
@@ -132,7 +137,7 @@ toHashtable_super object_ = (toHashtable_impl (javaCast object_ :: ValidatorBase
 
 toHashtable_impl :: ValidatorBase -> IO (ABHashtable.ABHashtable)
 toHashtable_impl this = do
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 
 toList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)

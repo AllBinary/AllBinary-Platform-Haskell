@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.displayable.canvas
 module DemoCanvas (module DemoCanvas, module RunnableCanvas) where
 
-import RunnableCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onEvent, onEvent_super, onEvent_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, getCustomCommands, getCustomCommands_super, getCustomCommands_impl, initCommands, initCommands_super, initCommands_impl, initPostPaint, initPostPaint_super, initPostPaint_impl, mediaInit, mediaInit_super, mediaInit_impl, itemStateChanged, itemStateChanged_super, itemStateChanged_impl, initMenu, initMenu_super, initMenu_impl, open, open_super, open_impl, close, close_super, close_impl, getSourceId, getSourceId_super, getSourceId_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, keyRepeatedByDevice, keyRepeatedByDevice_super, keyRepeatedByDevice_impl, addGameKeyEvent, addGameKeyEvent_super, addGameKeyEvent_impl, removeGameKeyEvent, removeGameKeyEvent_super, removeGameKeyEvent_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, isPausable, isPausable_super, isPausable_impl, isGameOver, isGameOver_super, isGameOver_impl, setLoadStateHashtable, setLoadStateHashtable_super, setLoadStateHashtable_impl, getLoadStateHashtable, getLoadStateHashtable_super, getLoadStateHashtable_impl, getCurrentStateHashtable, getCurrentStateHashtable_super, getCurrentStateHashtable_impl, setHighScoreSubmitted, setHighScoreSubmitted_super, setHighScoreSubmitted_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, processGameOver, processGameOver_super, processGameOver_impl, demoStateChange, demoStateChange_super, demoStateChange_impl, updateDemoState, updateDemoState_super, updateDemoState_impl, getNextRandom, getNextRandom_super, getNextRandom_impl, createGameLayerManager, createGameLayerManager_super, createGameLayerManager_impl, createRunnable, createRunnable_super, createRunnable_impl, create, create_super, create_impl, start, start_super, start_impl, preDemoProcess, preDemoProcess_super, preDemoProcess_impl, process, process_super, process_impl, startDemoGame, startDemoGame_super, startDemoGame_impl, stopGameDemo, stopGameDemo_super, stopGameDemo_impl, showGamePaintable, showGamePaintable_super, showGamePaintable_impl, isReadyForStateChange, isReadyForStateChange_super, isReadyForStateChange_impl, processGame, processGame_super, processGame_impl, run, run_super, run_impl, run3, run3_super, run3_impl, setRunning, setRunning_super, setRunning_impl, end, end_super, end_impl, setGameState, setGameState_super, setGameState_impl, getGameState, getGameState_super, getGameState_impl, getGameCanvasRunnableInterface, getGameCanvasRunnableInterface_super, getGameCanvasRunnableInterface_impl, isDemoLoading, isDemoLoading_super, isDemoLoading_impl, getState, getState_super, getState_impl, setState, setState_super, setState_impl, isHighScoreSubmitted, isHighScoreSubmitted_super, isHighScoreSubmitted_impl, getRealHighScoresPaintable, getRealHighScoresPaintable_super, getRealHighScoresPaintable_impl, setSpecialAnimationInterface, setSpecialAnimationInterface_super, setSpecialAnimationInterface_impl, getSpecialAnimationInterface, getSpecialAnimationInterface_super, getSpecialAnimationInterface_impl, setPaintableInterface, setPaintableInterface_super, setPaintableInterface_impl, getPaintableInterface, getPaintableInterface_super, getPaintableInterface_impl, setDefaultPaintableInterface, setDefaultPaintableInterface_super, setDefaultPaintableInterface_impl, getDefaultPaintableInterface, getDefaultPaintableInterface_super, getDefaultPaintableInterface_impl, getHighScoresFactoryInterface, getHighScoresFactoryInterface_super, getHighScoresFactoryInterface_impl, setMenuInputProcessor, setMenuInputProcessor_super, setMenuInputProcessor_impl, getMenuInputProcessor, getMenuInputProcessor_super, getMenuInputProcessor_impl, getMenuForm, getMenuForm_super, getMenuForm_impl, setMenuForm, setMenuForm_super, setMenuForm_impl, isInitialized, isInitialized_super, isInitialized_impl, getOverlayPaintable, getOverlayPaintable_super, getOverlayPaintable_impl, setBasicGameDemoPaintable, setBasicGameDemoPaintable_super, setBasicGameDemoPaintable_impl, getBasicGameDemoPaintable, getBasicGameDemoPaintable_super, getBasicGameDemoPaintable_impl, setTempWait, setTempWait_super, setTempWait_impl, getTempWait, getTempWait_super, getTempWait_impl, isSingleThread, isSingleThread_super, isSingleThread_impl, isRunningInAnotherThread, isRunningInAnotherThread_super, isRunningInAnotherThread_impl, getGameInitializationInterfaceFactoryInterface, getGameInitializationInterfaceFactoryInterface_super, getGameInitializationInterfaceFactoryInterface_impl, getType, getType_super, getType_impl, getTitle, getTitle_super, getTitle_impl, isPaused, isPaused_super, isPaused_impl, basicColorFactory, myCommandsFactory, gameAdStateFactory, gameInputStrings, gameStateFactory, threadFactoryUtil, formUtil, fullscreenPaintable, basicGameDemoPaintable, specialAnimationInterface, paintedSpecialAnimationInterface, fullScreenUtil, gameCanvas, highScoresHelper, realHighScoresPaintable, highScoresPaintable, state, canvasThread, timeDelayHelper, basicColor, abeClientInformation, highScoresFactoryInterface, menuInputProcessor, menuForm, gameInitializationInterfaceFactoryInterface, initialized, demoGameRunnable, defaultPaintableInterface, paintableInterface, overlayPaintable, progressPaintable, tempWait, inputToGameKeyMapping, gameRunnable, id, isSingleKeyRepeatableProcessing, nONE, gameKeyEventFactory, lastKeyNotMapped, sET_STATE, bOT_GAME_STATS, baseGameStatistics, tYPE)
+import RunnableCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onEvent, onEvent_super, onEvent_impl, onDisplayChangeEvent, onDisplayChangeEvent_super, onDisplayChangeEvent_impl, getCustomCommands, getCustomCommands_super, getCustomCommands_impl, initCommands, initCommands_super, initCommands_impl, initPostPaint, initPostPaint_super, initPostPaint_impl, mediaInit, mediaInit_super, mediaInit_impl, itemStateChanged, itemStateChanged_super, itemStateChanged_impl, initMenu, initMenu_super, initMenu_impl, open, open_super, open_impl, close, close_super, close_impl, getSourceId, getSourceId_super, getSourceId_impl, keyPressed, keyPressed_super, keyPressed_impl, keyReleased, keyReleased_super, keyReleased_impl, keyRepeated, keyRepeated_super, keyRepeated_impl, keyPressedByDevice, keyPressedByDevice_super, keyPressedByDevice_impl, keyReleasedByDevice, keyReleasedByDevice_super, keyReleasedByDevice_impl, keyRepeatedByDevice, keyRepeatedByDevice_super, keyRepeatedByDevice_impl, addGameKeyEvent, addGameKeyEvent_super, addGameKeyEvent_impl, removeGameKeyEvent, removeGameKeyEvent_super, removeGameKeyEvent_impl, pause, pause_super, pause_impl, unPause, unPause_super, unPause_impl, isPausable, isPausable_super, isPausable_impl, isGameOver, isGameOver_super, isGameOver_impl, setLoadStateHashtable, setLoadStateHashtable_super, setLoadStateHashtable_impl, getLoadStateHashtable, getLoadStateHashtable_super, getLoadStateHashtable_impl, getCurrentStateHashtable, getCurrentStateHashtable_super, getCurrentStateHashtable_impl, setHighScoreSubmitted, setHighScoreSubmitted_super, setHighScoreSubmitted_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, processGameOver, processGameOver_super, processGameOver_impl, demoStateChange, demoStateChange_super, demoStateChange_impl, updateDemoState, updateDemoState_super, updateDemoState_impl, getNextRandom, getNextRandom_super, getNextRandom_impl, createGameLayerManager, createGameLayerManager_super, createGameLayerManager_impl, createRunnable, createRunnable_super, createRunnable_impl, create, create_super, create_impl, start, start_super, start_impl, preDemoProcess, preDemoProcess_super, preDemoProcess_impl, process, process_super, process_impl, startDemoGame, startDemoGame_super, startDemoGame_impl, stopGameDemo, stopGameDemo_super, stopGameDemo_impl, showGamePaintable, showGamePaintable_super, showGamePaintable_impl, isReadyForStateChange, isReadyForStateChange_super, isReadyForStateChange_impl, processGame, processGame_super, processGame_impl, run, run_super, run_impl, run3, run3_super, run3_impl, setRunning, setRunning_super, setRunning_impl, end, end_super, end_impl, setGameState, setGameState_super, setGameState_impl, getGameState, getGameState_super, getGameState_impl, getGameCanvasRunnableInterface, getGameCanvasRunnableInterface_super, getGameCanvasRunnableInterface_impl, isDemoLoading, isDemoLoading_super, isDemoLoading_impl, getState, getState_super, getState_impl, setState, setState_super, setState_impl, isHighScoreSubmitted, isHighScoreSubmitted_super, isHighScoreSubmitted_impl, getRealHighScoresPaintable, getRealHighScoresPaintable_super, getRealHighScoresPaintable_impl, setSpecialAnimationInterface, setSpecialAnimationInterface_super, setSpecialAnimationInterface_impl, getSpecialAnimationInterface, getSpecialAnimationInterface_super, getSpecialAnimationInterface_impl, setPaintableInterface, setPaintableInterface_super, setPaintableInterface_impl, getPaintableInterface, getPaintableInterface_super, getPaintableInterface_impl, setDefaultPaintableInterface, setDefaultPaintableInterface_super, setDefaultPaintableInterface_impl, getDefaultPaintableInterface, getDefaultPaintableInterface_super, getDefaultPaintableInterface_impl, getHighScoresFactoryInterface, getHighScoresFactoryInterface_super, getHighScoresFactoryInterface_impl, setMenuInputProcessor, setMenuInputProcessor_super, setMenuInputProcessor_impl, getMenuInputProcessor, getMenuInputProcessor_super, getMenuInputProcessor_impl, getMenuForm, getMenuForm_super, getMenuForm_impl, setMenuForm, setMenuForm_super, setMenuForm_impl, isInitialized, isInitialized_super, isInitialized_impl, getOverlayPaintable, getOverlayPaintable_super, getOverlayPaintable_impl, setBasicGameDemoPaintable, setBasicGameDemoPaintable_super, setBasicGameDemoPaintable_impl, getBasicGameDemoPaintable, getBasicGameDemoPaintable_super, getBasicGameDemoPaintable_impl, setTempWait, setTempWait_super, setTempWait_impl, getTempWait, getTempWait_super, getTempWait_impl, isSingleThread, isSingleThread_super, isSingleThread_impl, isRunningInAnotherThread, isRunningInAnotherThread_super, isRunningInAnotherThread_impl, getGameInitializationInterfaceFactoryInterface, getGameInitializationInterfaceFactoryInterface_super, getGameInitializationInterfaceFactoryInterface_impl, getType, getType_super, getType_impl, getTitle, getTitle_super, getTitle_impl, isPaused, isPaused_super, isPaused_impl, basicColorFactory, myCommandsFactory, gameAdStateFactory, gameInputStrings, gameStateFactory, threadFactoryUtil, formUtil, fullscreenPaintable, basicGameDemoPaintable, specialAnimationInterface, paintedSpecialAnimationInterface, fullScreenUtil, gameCanvas, highScoresHelper, realHighScoresPaintable, highScoresPaintable, state, canvasThread, timeDelayHelper, basicColor, abeClientInformation, highScoresFactoryInterface, menuInputProcessor, menuForm, gameInitializationInterfaceFactoryInterface, initialized, demoGameRunnable, defaultPaintableInterface, paintableInterface, overlayPaintable, progressPaintable, tempWait, inputToGameKeyMapping, gameRunnable, id, isSingleKeyRepeatableProcessing, nONE, gameKeyEventFactory, lastKeyNotMapped, sET_STATE, bOT_GAME_STATS, baseGameStatistics, tYPE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -59,6 +61,20 @@ import qualified PersistentInputMapping -- same package or java.lang
 import qualified GenericOperatingSystem -- same package or java.lang
 import qualified PlayerQueue -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified PlayerGameInput -- same package or java.lang
+import qualified GameInput -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
+import qualified BaseChangedGameFeatureListener -- same package or java.lang
+import qualified GameMidlet -- same package or java.lang
+import qualified ProgressMidlet -- same package or java.lang
+import qualified AllBinaryMidlet -- same package or java.lang
+import qualified GameCommandCanvas -- same package or java.lang
+import qualified InputMapping -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified Form -- same package or java.lang
 import qualified Command -- javax.microedition.lcdui.Command
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -162,6 +178,8 @@ import qualified GameCanvasRunnableInterface
 import qualified MenuListener
 import qualified DemoPaintableInterface
 
+default (Int, Int64, Double)
+
 -- implements GameCanvasRunnableInterface
 -- implements MenuListener
 -- implements DisplayChangeEventListener
@@ -223,6 +241,130 @@ instance Eq DemoCanvas where
 instance JavaObjectClass DemoCanvas where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.DemoCanvas"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (RunnableCanvas.RunnableCanvas) a => JavaFieldOf.JFieldOf n DemoCanvas a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (BasicColorFactory.BasicColorFactory)) => JavaFieldOf.JFieldOf "basicColorFactory" DemoCanvas a where
+    jfieldOf object = object.basicColorFactory
+
+instance (a ~ (MyCommandsFactory.MyCommandsFactory)) => JavaFieldOf.JFieldOf "myCommandsFactory" DemoCanvas a where
+    jfieldOf object = object.myCommandsFactory
+
+instance (a ~ (GameAdStateFactory.GameAdStateFactory)) => JavaFieldOf.JFieldOf "gameAdStateFactory" DemoCanvas a where
+    jfieldOf object = object.gameAdStateFactory
+
+instance (a ~ (GameInputStrings.GameInputStrings)) => JavaFieldOf.JFieldOf "gameInputStrings" DemoCanvas a where
+    jfieldOf object = object.gameInputStrings
+
+instance (a ~ (GameStateFactory.GameStateFactory)) => JavaFieldOf.JFieldOf "gameStateFactory" DemoCanvas a where
+    jfieldOf object = object.gameStateFactory
+
+instance (a ~ (ThreadFactoryUtil.ThreadFactoryUtil)) => JavaFieldOf.JFieldOf "threadFactoryUtil" DemoCanvas a where
+    jfieldOf object = object.threadFactoryUtil
+
+instance (a ~ (FormUtil.FormUtil)) => JavaFieldOf.JFieldOf "formUtil" DemoCanvas a where
+    jfieldOf object = object.formUtil
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "fullscreenPaintable" DemoCanvas a where
+    jfieldOf object = object.fullscreenPaintable
+
+instance (a ~ (StatePaintable.StatePaintable)) => JavaFieldOf.JFieldOf "basicGameDemoPaintable" DemoCanvas a where
+    jfieldOf object = object.basicGameDemoPaintable
+
+instance (a ~ (SpecialAnimation.SpecialAnimation)) => JavaFieldOf.JFieldOf "specialAnimationInterface" DemoCanvas a where
+    jfieldOf object = object.specialAnimationInterface
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "paintedSpecialAnimationInterface" DemoCanvas a where
+    jfieldOf object = object.paintedSpecialAnimationInterface
+
+instance (a ~ (FullScreenUtil.FullScreenUtil)) => JavaFieldOf.JFieldOf "fullScreenUtil" DemoCanvas a where
+    jfieldOf object = object.fullScreenUtil
+
+instance (a ~ (AllBinaryGameCanvas.AllBinaryGameCanvas)) => JavaFieldOf.JFieldOf "gameCanvas" DemoCanvas a where
+    jfieldOf object = object.gameCanvas
+
+instance (a ~ (HighScoresHelperBase.HighScoresHelperBase)) => JavaFieldOf.JFieldOf "highScoresHelper" DemoCanvas a where
+    jfieldOf object = object.highScoresHelper
+
+instance (a ~ (HighScoresPaintable.HighScoresPaintable)) => JavaFieldOf.JFieldOf "realHighScoresPaintable" DemoCanvas a where
+    jfieldOf object = object.realHighScoresPaintable
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "highScoresPaintable" DemoCanvas a where
+    jfieldOf object = object.highScoresPaintable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "state" DemoCanvas a where
+    jfieldOf object = object.state
+
+instance (a ~ (Thread.Thread)) => JavaFieldOf.JFieldOf "canvasThread" DemoCanvas a where
+    jfieldOf object = object.canvasThread
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeDelayHelper" DemoCanvas a where
+    jfieldOf object = object.timeDelayHelper
+
+instance (a ~ (BasicColor.BasicColor)) => JavaFieldOf.JFieldOf "basicColor" DemoCanvas a where
+    jfieldOf object = object.basicColor
+
+instance (a ~ (AbeClientInformationInterface.AbeClientInformationInterface)) => JavaFieldOf.JFieldOf "abeClientInformation" DemoCanvas a where
+    jfieldOf object = object.abeClientInformation
+
+instance (a ~ (HighScoresFactoryInterface.HighScoresFactoryInterface)) => JavaFieldOf.JFieldOf "highScoresFactoryInterface" DemoCanvas a where
+    jfieldOf object = object.highScoresFactoryInterface
+
+instance (a ~ (BasicMenuInputProcessor.BasicMenuInputProcessor)) => JavaFieldOf.JFieldOf "menuInputProcessor" DemoCanvas a where
+    jfieldOf object = object.menuInputProcessor
+
+instance (a ~ (ScrollSelectionForm.ScrollSelectionForm)) => JavaFieldOf.JFieldOf "menuForm" DemoCanvas a where
+    jfieldOf object = object.menuForm
+
+instance (a ~ (BasicBuildGameInitializerFactory.BasicBuildGameInitializerFactory)) => JavaFieldOf.JFieldOf "gameInitializationInterfaceFactoryInterface" DemoCanvas a where
+    jfieldOf object = object.gameInitializationInterfaceFactoryInterface
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "initialized" DemoCanvas a where
+    jfieldOf object = object.initialized
+
+instance (a ~ (DemoGameStartupRunnable.DemoGameStartupRunnable)) => JavaFieldOf.JFieldOf "demoGameRunnable" DemoCanvas a where
+    jfieldOf object = object.demoGameRunnable
+
+instance (a ~ (Paintable.Paintable)) => JavaFieldOf.JFieldOf "defaultPaintableInterface" DemoCanvas a where
+    jfieldOf object = object.defaultPaintableInterface
+
+instance (a ~ (PaintableInterface.PaintableInterface)) => JavaFieldOf.JFieldOf "paintableInterface" DemoCanvas a where
+    jfieldOf object = object.paintableInterface
+
+instance (a ~ (InitUpdatePaintable.InitUpdatePaintable)) => JavaFieldOf.JFieldOf "overlayPaintable" DemoCanvas a where
+    jfieldOf object = object.overlayPaintable
+
+instance (a ~ (PaintableInterface.PaintableInterface)) => JavaFieldOf.JFieldOf "progressPaintable" DemoCanvas a where
+    jfieldOf object = object.progressPaintable
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "tempWait" DemoCanvas a where
+    jfieldOf object = object.tempWait
+
+instance (a ~ (InputToGameKeyMapping.InputToGameKeyMapping)) => JavaFieldOf.JFieldOf "inputToGameKeyMapping" DemoCanvas a where
+    jfieldOf object = object.inputToGameKeyMapping
+
+instance (a ~ (GameRunnable.GameRunnable)) => JavaFieldOf.JFieldOf "gameRunnable" DemoCanvas a where
+    jfieldOf object = object.gameRunnable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "isSingleKeyRepeatableProcessing" DemoCanvas a where
+    jfieldOf object = object.isSingleKeyRepeatableProcessing
+
+instance (a ~ (GameKey.GameKey)) => JavaFieldOf.JFieldOf "nONE" DemoCanvas a where
+    jfieldOf object = object.nONE
+
+instance (a ~ (GameKeyEventFactory.GameKeyEventFactory)) => JavaFieldOf.JFieldOf "gameKeyEventFactory" DemoCanvas a where
+    jfieldOf object = object.gameKeyEventFactory
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastKeyNotMapped" DemoCanvas a where
+    jfieldOf object = object.lastKeyNotMapped
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_STATE" DemoCanvas a where
+    jfieldOf object = object.sET_STATE
+
+instance (a ~ (BaseGameStatistics.BaseGameStatistics)) => JavaFieldOf.JFieldOf "baseGameStatistics" DemoCanvas a where
+    jfieldOf object = object.baseGameStatistics
 
 id :: Int
 id = 0
@@ -386,16 +528,10 @@ initFields_ this = do
     jset this.canvasThread (NullThread.nULL_THREAD)
     jset this.timeDelayHelper =<< (TimeDelayHelper.new_1 6000)
     jset this.basicColor ((jget ((jget (this).basicColorFactory)).rED))
-    jset this.abeClientInformation (javaNull)
-    jset this.highScoresFactoryInterface (javaNull)
     jset this.menuInputProcessor =<< (fmap (\value_ -> javaCast value_ :: BasicMenuInputProcessor.BasicMenuInputProcessor) (NoMenuInputProcessor.getInstance))
     jset this.menuForm =<< (ScrollSelectionForm.getNullScrollSelectionForm)
-    jset this.gameInitializationInterfaceFactoryInterface (javaNull)
-    jset this.initialized (False)
-    jset this.demoGameRunnable (javaNull)
     jset this.defaultPaintableInterface =<< (NullPaintable.getInstance)
     jset this.paintableInterface =<< (fmap (\value_ -> javaCast value_ :: PaintableInterface.PaintableInterface) (NullPaintable.getInstance))
-    jset this.overlayPaintable (javaNull)
     jset this.progressPaintable =<< (ProgressCanvasFactory.getLazyInstance)
     jset this.tempWait ((jget ((jio (NullWaitGameRunnable.getInstance))).wAIT))
     jset this.inputToGameKeyMapping =<< (PersistentInputMapping.getInputMapping ((jio (PlatformInputMappingFactory.getPersistentInputMappingInstance ((jio (PlatformInputMappingFactory.getInstance)))))))
@@ -458,10 +594,10 @@ onDisplayChangeEvent_super object_ a1 = (onDisplayChangeEvent_impl (javaCast obj
 
 onDisplayChangeEvent_impl :: DemoCanvas -> DisplayChangeEvent.DisplayChangeEvent -> IO (())
 onDisplayChangeEvent_impl this displayChangeEvent = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.canvasStrings)).oN_DISPLAY_CHANGE_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).oN_DISPLAY_CHANGE_EVENT) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.commonLabels)).sTART_LABEL)))) (jio (DisplayInfoSingleton.toString ((jget (this).base.base.displayInfo))))))))) this (jget ((jget (this).base.base.canvasStrings)).oN_DISPLAY_CHANGE_EVENT))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonLabels" (this)))).sTART_LABEL)))) (jio (DisplayInfoSingleton.toString ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this))))))))))) this (jget ((jget (JavaFieldOf.jfieldOf @"canvasStrings" (this)))).oN_DISPLAY_CHANGE_EVENT))
             scrollSelectionForm <- (DemoCanvas.getMenuForm this)
             when (scrollSelectionForm /= javaNull) $ do
                 formType <- (FormTypeFactory.getFormType ((jio (FormTypeFactory.getInstance))))
@@ -482,7 +618,7 @@ getCustomCommands_impl this = do
     javaCatchReturn $ do
         gameCommandsFactory <- (GameCommandsFactory.getInstance)
         if (jio (J2MEUtil.isHTML)) then do
-            let commandArray = (jarrayFromList [(jtoObject (jget (gameCommandsFactory).sTART_COMMAND)), (jtoObject (jget ((jio (HighScoreCommands.getInstance))).dISPLAY)), (jtoObject GameInputMappingCanvas.dISPLAY), (jtoObject (jget (gameCommandsFactory).dISPLAY_ABOUT))])
+            commandArray <- jpure ((jarrayFromList [(jtoObject (jget (gameCommandsFactory).sTART_COMMAND)), (jtoObject (jget ((jio (HighScoreCommands.getInstance))).dISPLAY)), (jtoObject GameInputMappingCanvas.dISPLAY), (jtoObject (jget (gameCommandsFactory).dISPLAY_ABOUT))]))
             javaReturn (commandArray)
         else do
             commandList <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
@@ -493,7 +629,7 @@ getCustomCommands_impl this = do
                 when (((jio (BasicArrayList.size list)) > 0) && (Prelude.not (jio (InApplicationPurchaseFactory.isPurchased inApplicationPurchaseFactory (javaCast (jio (BasicArrayList.get list 0)) :: LockableFeature.LockableFeature))))) $ do
                     Control.Monad.void (BasicArrayList.add commandList (jget (gameCommandsFactory).bUY_COMMAND))
             Control.Monad.void (BasicArrayList.add commandList (jget ((jio (HighScoreCommands.getInstance))).dISPLAY))
-            handle (\(e :: JavaException) -> do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 pure ()
                 ) $ do
                 isOverScan <- (GenericOperatingSystem.isOverScan ((jio (OperatingSystemFactory.getOperatingSystemInstance ((jio (OperatingSystemFactory.getInstance)))))))
@@ -518,7 +654,7 @@ initCommands_impl :: DemoCanvas -> CommandListener.CommandListener -> IO (())
 initCommands_impl this cmdListener = do
         Control.Monad.void (RunnableCanvas.removeAllCommands this)
         commandArray <- (DemoCanvas.getCustomCommands this)
-        let size = (jlength commandArray)
+        size <- jpure ((jlength commandArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (RunnableCanvas.addCommand this (javaCast (jindex commandArray (index)) :: Command.Command))
         Control.Monad.void (CustomGameMenuUtil.add (javaCast this))
@@ -559,7 +695,7 @@ itemStateChanged_super object_ a1 = (itemStateChanged_impl (javaCast object_ :: 
 
 itemStateChanged_impl :: DemoCanvas -> LcduiItem.LcduiItem -> IO (())
 itemStateChanged_impl this item = do
-        Control.Monad.void (ForcedLogUtil.log (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED) this)
+        Control.Monad.void (ForcedLogUtil.log (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED) this)
         pure ()
 
 
@@ -577,7 +713,7 @@ initMenu_impl this = do
         items <- (CommandTextItemArrayFactory.getInstance commandTextItemArrayFactory (jio (RunnableCanvas.getCommandStack this)) (jget ((jget (this).basicColorFactory)).bLACK) (jget ((jget (this).basicColorFactory)).wHITE))
         formType <- (FormTypeFactory.getFormType ((jio (FormTypeFactory.getInstance))))
         rectangle <- (FormUtil.createFormRectangle ((jget (this).formUtil)))
-        Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.commonLabels)).sTART_LABEL)))) (jio (DisplayInfoSingleton.toString ((jget (this).base.base.displayInfo))))))))) this "initMenu")
+        Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonLabels" (this)))).sTART_LABEL)))) (jio (DisplayInfoSingleton.toString ((jget (JavaFieldOf.jfieldOf @"displayInfo" (this))))))))))) this "initMenu")
         scrollSelectionForm <- (CommandCurrentSelectionFormFactory.getInstance (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) items rectangle formType 15 True (jget ((jget (this).basicColorFactory)).bLACK) (jget ((jget (this).basicColorFactory)).wHITE))
         Control.Monad.void (DemoCanvas.setMenuForm this scrollSelectionForm)
         formType2 <- (FormTypeFactory.getFormType ((jio (FormTypeFactory.getInstance))))
@@ -623,7 +759,7 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: DemoCanvas))
 
 getSourceId_impl :: DemoCanvas -> IO (Int)
 getSourceId_impl this = do
-        pure (DemoCanvas.id)
+        jpure (DemoCanvas.id)
 
 
 keyPressed :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -707,8 +843,8 @@ addGameKeyEvent_super object_ a1 a2 = (addGameKeyEvent_impl (javaCast object_ ::
 
 addGameKeyEvent_impl :: DemoCanvas -> Int -> Bool -> IO (())
 addGameKeyEvent_impl this keyCode repeated = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) "Key Event Error" this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Key Event Error" this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT) e)
             ) $ do
             gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).inputToGameKeyMapping)) (javaCast this) keyCode)
             if (gameKey /= (jget (this).nONE)) then do
@@ -717,7 +853,7 @@ addGameKeyEvent_impl this keyCode repeated = do
             else do
                 when ((jget (this).lastKeyNotMapped) /= keyCode) $ do
                     jset (this).lastKeyNotMapped (keyCode)
-                    Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT))
+                    Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).aDD_KEY_EVENT))
         pure ()
 
 
@@ -729,15 +865,15 @@ removeGameKeyEvent_super object_ a1 a2 = (removeGameKeyEvent_impl (javaCast obje
 
 removeGameKeyEvent_impl :: DemoCanvas -> Int -> Bool -> IO (())
 removeGameKeyEvent_impl this keyCode repeated = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) "Key Event Error" this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Key Event Error" this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT) e)
             ) $ do
             gameKey <- (InputToGameKeyMapping.getInstanceForCanvas ((jget (this).inputToGameKeyMapping)) (javaCast this) keyCode)
             if (gameKey /= (jget (this).nONE)) then do
                 gameKeyEvent <- (GameKeyEventFactory.getInstanceForInput ((jget (this).gameKeyEventFactory)) (javaCast this) (javaCast gameKey))
                 Control.Monad.void (UpGameKeyEventHandler.fireEvent ((jio (UpGameKeyEventHandler.getInstance))) (javaCast gameKeyEvent))
             else do
-                Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT))
+                Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).gameInputStrings)).nO_KEY)))) keyCode))))) this (jget ((jget (this).gameInputStrings)).rEMOVE_KEY_EVENT))
         pure ()
 
 
@@ -782,9 +918,9 @@ isPausable_impl :: DemoCanvas -> IO (Bool)
 isPausable_impl this = do
     javaCatchReturn $ do
         if ((jio (CurrentDisplayableFactory.getUsedRunnable ((jio (CurrentDisplayableFactory.getInstance))))) == (jio (NullWaitGameRunnable.getInstance))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 isGameOver :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -795,8 +931,8 @@ isGameOver_super object_ = (isGameOver_impl (javaCast object_ :: DemoCanvas))
 
 isGameOver_impl :: DemoCanvas -> IO (Bool)
 isGameOver_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))) " since not a game"))))) this "isGameOver")
-        pure (False)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))) " since not a game"))))) this "isGameOver")
+        jpure (False)
 
 
 -- throws Exception
@@ -808,7 +944,7 @@ setLoadStateHashtable_super object_ a1 = (setLoadStateHashtable_impl (javaCast o
 
 setLoadStateHashtable_impl :: DemoCanvas -> ABHashtable.ABHashtable -> IO (())
 setLoadStateHashtable_impl this hashtable = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Trying to continue a demo lol - only continue a game canvas not the demo" this "setLoadStateHashtable")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Trying to continue a demo lol - only continue a game canvas not the demo" this "setLoadStateHashtable")
         pure ()
 
 
@@ -821,8 +957,8 @@ getLoadStateHashtable_super object_ = (getLoadStateHashtable_impl (javaCast obje
 
 getLoadStateHashtable_impl :: DemoCanvas -> IO (ABHashtable.ABHashtable)
 getLoadStateHashtable_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Trying to continue a demo lol - only continue a game canvas not the demo" this "getLoadStateHashtable")
-        pure ((jget ((jget (this).base.stdUtil)).nULL_TABLE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Trying to continue a demo lol - only continue a game canvas not the demo" this "getLoadStateHashtable")
+        jpure ((jget ((jget (JavaFieldOf.jfieldOf @"stdUtil" (this)))).nULL_TABLE))
 
 
 -- throws Exception
@@ -834,8 +970,8 @@ getCurrentStateHashtable_super object_ = (getCurrentStateHashtable_impl (javaCas
 
 getCurrentStateHashtable_impl :: DemoCanvas -> IO (ABHashtable.ABHashtable)
 getCurrentStateHashtable_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Trying to save the AI lol" this "getCurrentStateHashtable")
-        pure ((jget ((jget (this).base.stdUtil)).nULL_TABLE))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Trying to save the AI lol" this "getCurrentStateHashtable")
+        jpure ((jget ((jget (JavaFieldOf.jfieldOf @"stdUtil" (this)))).nULL_TABLE))
 
 
 setHighScoreSubmitted :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -888,7 +1024,7 @@ processGameOver_super object_ = (processGameOver_impl (javaCast object_ :: DemoC
 
 processGameOver_impl :: DemoCanvas -> IO (())
 processGameOver_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Not Implemented since not a game" this "setGameOver")
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Not Implemented since not a game" this "setGameOver")
         pure ()
 
 
@@ -900,7 +1036,7 @@ demoStateChange_super object_ = (demoStateChange_impl (javaCast object_ :: DemoC
 
 demoStateChange_impl :: DemoCanvas -> IO (())
 demoStateChange_impl this = do
-        newState <- newIORef (((jget (this).state) + 1) :: Int)
+        newState <- newIORef =<< jpure (((jget (this).state) + 1) :: Int)
         if ((jget newState) > 2) then do
             jset newState (0)
         else when ((jget newState) == 2) $ do
@@ -954,7 +1090,7 @@ getNextRandom_super object_ = (getNextRandom_impl (javaCast object_ :: DemoCanva
 
 getNextRandom_impl :: DemoCanvas -> IO (Int)
 getNextRandom_impl this = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -966,7 +1102,7 @@ createGameLayerManager_super object_ a1 = (createGameLayerManager_impl (javaCast
 
 createGameLayerManager_impl :: DemoCanvas -> Int -> IO (AllBinaryGameLayerManager.AllBinaryGameLayerManager)
 createGameLayerManager_impl this randomValue = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -978,7 +1114,7 @@ createRunnable_super object_ a1 = (createRunnable_impl (javaCast object_ :: Demo
 
 createRunnable_impl :: DemoCanvas -> Int -> IO (GameCanvasRunnableInterface.GameCanvasRunnableInterface)
 createRunnable_impl this randomLevel = do
-        javaThrow ((JavaException "Exception" (jget ((jget (this).base.base.commonStrings)).nOT_IMPLEMENTED)))
+        javaThrow ((JavaException "Exception" (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).nOT_IMPLEMENTED)))
 
 
 -- throws Exception
@@ -990,7 +1126,7 @@ create_super object_ = (create_impl (javaCast object_ :: DemoCanvas))
 
 create_impl :: DemoCanvas -> IO (())
 create_impl this = do
-        Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.base.commonStrings)).sTART) this "create")
+        Control.Monad.void (PreLogUtil.put (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this "create")
         assignedValue <- (NullPaintable.getInstance)
         jset (this).highScoresPaintable (assignedValue)
         randomLevel <- (DemoCanvas.getNextRandom this)
@@ -1013,8 +1149,8 @@ start_super object_ = (start_impl (javaCast object_ :: DemoCanvas))
 
 start_impl :: DemoCanvas -> IO (())
 start_impl this = do
-        let gameCanvas = (jget (this).gameCanvas)
-        Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Game Thread in DemoCanvas: "))) (jio (StringUtil.toString ((jget (this).base.base.stringUtil)) gameCanvas))))))) this (jget ((jget (this).base.base.commonStrings)).sTART))
+        gameCanvas <- jpure ((jget (this).gameCanvas))
+        Control.Monad.void (PreLogUtil.put (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) "Game Thread in DemoCanvas: "))) (jio (StringUtil.toString ((jget (JavaFieldOf.jfieldOf @"stringUtil" (this)))) gameCanvas))))))) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART))
         assignedValue <- (ThreadFactoryUtil.getInstanceGameCanvasRunnable ((jget (this).threadFactoryUtil)) (javaCast gameCanvas))
         jset (this).canvasThread (assignedValue)
         Control.Monad.void (AllBinaryGameCanvas.setThread ((jget (this).gameCanvas)) (jget (this).canvasThread))
@@ -1053,10 +1189,10 @@ process_impl this = do
         Control.Monad.void (BasicMenuInputProcessor.processInputList ((jio (DemoCanvas.getMenuInputProcessor this))))
         Control.Monad.void (DemoCanvas.preDemoProcess this)
         when ((jget (this).state) == 0) $ do
-            let indexedAnimationBehavior = ((javaCast (jio (SpecialAnimation.getAnimationBehavior ((jio (DemoCanvas.getSpecialAnimationInterface this))))) :: IndexedAnimationBehavior.IndexedAnimationBehavior))
+            indexedAnimationBehavior <- jpure (((javaCast (jio (SpecialAnimation.getAnimationBehavior ((jio (DemoCanvas.getSpecialAnimationInterface this))))) :: IndexedAnimationBehavior.IndexedAnimationBehavior)))
             when ((jget (indexedAnimationBehavior).loopIndex) < 1) $ do
                 Control.Monad.void (TimeDelayHelper.setStartTimeTNT ((jget (this).timeDelayHelper)))
-            let demoGameMidlet = (javaCast (jio (RunnableCanvas.getCustomCommandListener this)) :: DemoGameMidlet.DemoGameMidlet)
+            demoGameMidlet <- jpure ((javaCast (jio (RunnableCanvas.getCustomCommandListener this)) :: DemoGameMidlet.DemoGameMidlet))
             if (((jtoObject (jget (this).gameCanvas)) /= (jtoObject (jio (NullGameCanvas.getInstance)))) && (jio (AllBinaryGameCanvas.isGameOver ((jget (this).gameCanvas))))) then do
                 Control.Monad.void (DemoCanvas.stopGameDemo this)
                 randomLevel <- (DemoCanvas.getNextRandom this)
@@ -1097,7 +1233,7 @@ stopGameDemo_super object_ = (stopGameDemo_impl (javaCast object_ :: DemoCanvas)
 stopGameDemo_impl :: DemoCanvas -> IO (())
 stopGameDemo_impl this = do
         when ((jtoObject (jget (this).gameCanvas)) /= (jtoObject (jio (NullGameCanvas.getInstance)))) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Set Running False" this "stopGameDemo")
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Set Running False" this "stopGameDemo")
             Control.Monad.void (AllBinaryGameCanvas.setRunning ((jget (this).gameCanvas)) False)
         Control.Monad.void (ThreadUtil.join ((jio (ThreadUtil.getInstance))) (jget (this).canvasThread))
         pure ()
@@ -1111,8 +1247,8 @@ showGamePaintable_super object_ = (showGamePaintable_impl (javaCast object_ :: D
 
 showGamePaintable_impl :: DemoCanvas -> IO (())
 showGamePaintable_impl this = do
-        let mETHOD_NAME = "showGamePaintable"
-        Control.Monad.void (PreLogUtil.put (jget ((jget (this).base.base.commonStrings)).sTART) this mETHOD_NAME)
+        mETHOD_NAME <- jpure ("showGamePaintable")
+        Control.Monad.void (PreLogUtil.put (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this mETHOD_NAME)
         isDefault <- (J2MEUtil.isHTML)
         if ((((jtoObject (jget (this).gameCanvas)) /= (jtoObject (jio (NullGameCanvas.getInstance)))) && ((((jio (AllBinaryGameCanvas.isRunning ((jget (this).gameCanvas)))) || isDefault) || (jget SWTUtil.isSWT)))) && (Prelude.not (((jio (AllBinaryGameCanvas.getType ((jget (this).gameCanvas)))) == NullGameCanvas.tYPE)))) then do
             jset (this).gameRunnable ((javaCast (jget ((jget (this).gameCanvas)).gameRunnable) :: GameRunnable.GameRunnable))
@@ -1134,7 +1270,7 @@ isReadyForStateChange_super object_ = (isReadyForStateChange_impl (javaCast obje
 
 isReadyForStateChange_impl :: DemoCanvas -> IO (Bool)
 isReadyForStateChange_impl this = do
-        pure (((Prelude.not (jio (DemoGameStartupRunnable.isRunning ((jget (this).demoGameRunnable))))) && (jio (AllBinaryGameCanvas.isInitialized ((jget (this).gameCanvas))))))
+        jpure (((Prelude.not (jio (DemoGameStartupRunnable.isRunning ((jget (this).demoGameRunnable))))) && (jio (AllBinaryGameCanvas.isInitialized ((jget (this).gameCanvas))))))
 
 
 -- throws Exception
@@ -1164,9 +1300,9 @@ run_super object_ = (run_impl (javaCast object_ :: DemoCanvas))
 
 run_impl :: DemoCanvas -> IO (())
 run_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).sTART_RUNNABLE) this (jget ((jget (this).base.base.commonStrings)).rUN))
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.commonStrings)).rUN) e)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_RUNNABLE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN) e)
             ) $ do
             progressCanvas <- (ProgressCanvasFactory.getInstance)
             features <- (Features.getInstance)
@@ -1183,8 +1319,8 @@ run_impl this = do
             Control.Monad.void (DemoCanvas.initPostPaint this)
             Control.Monad.void (DemoCanvas.updateDemoState this)
             when (jio (Features.isDefault features (javaCast (jget (openGLFeatureFactory).oPENGL_AS_GAME_THREAD)))) $ do
-                fix $ \loop -> when (((jtoObject (jget (this).gameCanvas)) == (jtoObject (jio (NullGameCanvas.getInstance)))) || (Prelude.not (jio (AllBinaryGameCanvas.isInitialized ((jget (this).gameCanvas)))))) $ javaIteration (loop) $ do
-                    Control.Monad.void (TimeDelayHelper.setStartTimeTNT ((jget (this).base.loopTimeHelper)))
+                fix $ \loop -> pure () >>= \() -> when (((jtoObject (jget (this).gameCanvas)) == (jtoObject (jio (NullGameCanvas.getInstance)))) || (Prelude.not (jio (AllBinaryGameCanvas.isInitialized ((jget (this).gameCanvas)))))) $ javaIteration (loop) $ do
+                    Control.Monad.void (TimeDelayHelper.setStartTimeTNT ((jget (JavaFieldOf.jfieldOf @"loopTimeHelper" (this)))))
                     Control.Monad.void (DemoCanvas.processGame this)
                     Control.Monad.void (RunnableCanvas.processLoopSleep this)
                 demoGameRunnable <- (DemoGameRunnable.new_1 this)
@@ -1198,10 +1334,10 @@ run_impl this = do
                 Control.Monad.void (CurrentDisplayableFactory.setRunnable currentDisplayableFactory (javaCast demoGameRunnable))
                 Control.Monad.void (CurrentDisplayableFactory.setMyCanvas currentDisplayableFactory (javaCast this))
             else do
-                fix $ \loop -> when (jio (RunnableCanvas.isRunning this)) $ javaIteration (loop) $ do
+                fix $ \loop -> pure () >>= \() -> when (jio (RunnableCanvas.isRunning this)) $ javaIteration (loop) $ do
                     Control.Monad.void (DemoCanvas.run3 this)
                 Control.Monad.void (DemoCanvas.end this)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eND_RUNNABLE) this (jget ((jget (this).base.base.commonStrings)).rUN))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_RUNNABLE) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
         pure ()
 
 
@@ -1214,7 +1350,7 @@ run3_super object_ = (run3_impl (javaCast object_ :: DemoCanvas))
 
 run3_impl :: DemoCanvas -> IO (())
 run3_impl this = do
-        Control.Monad.void (TimeDelayHelper.setStartTimeTNT ((jget (this).base.loopTimeHelper)))
+        Control.Monad.void (TimeDelayHelper.setStartTimeTNT ((jget (JavaFieldOf.jfieldOf @"loopTimeHelper" (this)))))
         Control.Monad.void (DemoCanvas.processGame this)
         Control.Monad.void (RunnableCanvas.processLoopSleep this)
         pure ()
@@ -1229,8 +1365,8 @@ setRunning_super object_ a1 = (setRunning_impl (javaCast object_ :: DemoCanvas))
 setRunning_impl :: DemoCanvas -> Bool -> IO (())
 setRunning_impl this running = do
         Control.Monad.void (RunnableCanvas.setRunning_super this.base running)
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this (jget (this).base.sET_RUNNING) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"sET_RUNNING" (this))) e)
             ) $ do
             features <- (Features.getInstance)
             openGLFeatureFactory <- (OpenGLFeatureFactory.getInstance)
@@ -1259,7 +1395,7 @@ end_impl this = do
         Control.Monad.void (BaseGameStatistics.init ((jget (this).baseGameStatistics)))
         when (jio (Features.isFeature features (jget ((jio (MainFeatureFactory.getInstance))).lOAD_ONDEMAND))) $ do
             Control.Monad.void (ProgressCanvas.start progressCanvas)
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Demo End" this (jget ((jget (this).base.base.commonStrings)).rUN))
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Demo End" this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).rUN))
         Control.Monad.void (DemoCanvas.close this)
         Control.Monad.void (DisplayChangeEventHandler.removeListener ((jio (DisplayChangeEventHandler.getInstance))) (javaCast this))
         Control.Monad.void (DemoCanvas.stopGameDemo this)
@@ -1285,7 +1421,7 @@ getGameState_super object_ = (getGameState_impl (javaCast object_ :: DemoCanvas)
 
 getGameState_impl :: DemoCanvas -> IO (GameState.GameState)
 getGameState_impl this = do
-        pure ((jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE))
+        jpure ((jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE))
 
 
 getGameCanvasRunnableInterface :: (JavaObjectClass this_) => this_ -> IO (AllBinaryGameCanvas.AllBinaryGameCanvas)
@@ -1296,7 +1432,7 @@ getGameCanvasRunnableInterface_super object_ = (getGameCanvasRunnableInterface_i
 
 getGameCanvasRunnableInterface_impl :: DemoCanvas -> IO (AllBinaryGameCanvas.AllBinaryGameCanvas)
 getGameCanvasRunnableInterface_impl this = do
-        pure ((jget (this).gameCanvas))
+        jpure ((jget (this).gameCanvas))
 
 
 isDemoLoading :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1308,12 +1444,12 @@ isDemoLoading_super object_ = (isDemoLoading_impl (javaCast object_ :: DemoCanva
 isDemoLoading_impl :: DemoCanvas -> IO (Bool)
 isDemoLoading_impl this = do
     javaCatchReturn $ do
-        let gameCanvas = (jget (this).gameCanvas)
+        gameCanvas <- jpure ((jget (this).gameCanvas))
         if ((jtoObject gameCanvas) == (jtoObject (jio (NullGameCanvas.getInstance)))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else when (jio (AllBinaryGameCanvas.isInitialized gameCanvas)) $ do
-            javaReturn (False)
-        pure (True)
+            javaReturn (False :: Bool)
+        jpure (True)
 
 
 getState :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -1324,7 +1460,7 @@ getState_super object_ = (getState_impl (javaCast object_ :: DemoCanvas))
 
 getState_impl :: DemoCanvas -> IO (Int)
 getState_impl this = do
-        pure ((jget (this).state))
+        jpure ((jget (this).state))
 
 
 setState :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -1347,8 +1483,8 @@ isHighScoreSubmitted_super object_ = (isHighScoreSubmitted_impl (javaCast object
 
 isHighScoreSubmitted_impl :: DemoCanvas -> IO (Bool)
 isHighScoreSubmitted_impl this = do
-        Control.Monad.void (LogUtil.putF ((jget (this).base.base.logUtil)) "Wow the AI got a high score!" this "isHighScoreSubmitted")
-        pure (False)
+        Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Wow the AI got a high score!" this "isHighScoreSubmitted")
+        jpure (False)
 
 
 getRealHighScoresPaintable :: (JavaObjectClass this_) => this_ -> IO (HighScoresPaintable.HighScoresPaintable)
@@ -1359,7 +1495,7 @@ getRealHighScoresPaintable_super object_ = (getRealHighScoresPaintable_impl (jav
 
 getRealHighScoresPaintable_impl :: DemoCanvas -> IO (HighScoresPaintable.HighScoresPaintable)
 getRealHighScoresPaintable_impl this = do
-        pure ((jget (this).realHighScoresPaintable))
+        jpure ((jget (this).realHighScoresPaintable))
 
 
 setSpecialAnimationInterface :: (JavaObjectClass this_) => this_ -> SpecialAnimation.SpecialAnimation -> IO (())
@@ -1383,7 +1519,7 @@ getSpecialAnimationInterface_super object_ = (getSpecialAnimationInterface_impl 
 
 getSpecialAnimationInterface_impl :: DemoCanvas -> IO (SpecialAnimation.SpecialAnimation)
 getSpecialAnimationInterface_impl this = do
-        pure ((jget (this).specialAnimationInterface))
+        jpure ((jget (this).specialAnimationInterface))
 
 
 setPaintableInterface :: (JavaObjectClass this_) => this_ -> PaintableInterface.PaintableInterface -> IO (())
@@ -1406,7 +1542,7 @@ getPaintableInterface_super object_ = (getPaintableInterface_impl (javaCast obje
 
 getPaintableInterface_impl :: DemoCanvas -> IO (PaintableInterface.PaintableInterface)
 getPaintableInterface_impl this = do
-        pure ((jget (this).paintableInterface))
+        jpure ((jget (this).paintableInterface))
 
 
 setDefaultPaintableInterface :: (JavaObjectClass this_) => this_ -> Paintable.Paintable -> IO (())
@@ -1429,7 +1565,7 @@ getDefaultPaintableInterface_super object_ = (getDefaultPaintableInterface_impl 
 
 getDefaultPaintableInterface_impl :: DemoCanvas -> IO (Paintable.Paintable)
 getDefaultPaintableInterface_impl this = do
-        pure ((jget (this).defaultPaintableInterface))
+        jpure ((jget (this).defaultPaintableInterface))
 
 
 getHighScoresFactoryInterface :: (JavaObjectClass this_) => this_ -> IO (HighScoresFactoryInterface.HighScoresFactoryInterface)
@@ -1440,7 +1576,7 @@ getHighScoresFactoryInterface_super object_ = (getHighScoresFactoryInterface_imp
 
 getHighScoresFactoryInterface_impl :: DemoCanvas -> IO (HighScoresFactoryInterface.HighScoresFactoryInterface)
 getHighScoresFactoryInterface_impl this = do
-        pure ((jget (this).highScoresFactoryInterface))
+        jpure ((jget (this).highScoresFactoryInterface))
 
 
 setMenuInputProcessor :: (JavaObjectClass this_) => this_ -> BasicMenuInputProcessor.BasicMenuInputProcessor -> IO (())
@@ -1463,7 +1599,7 @@ getMenuInputProcessor_super object_ = (getMenuInputProcessor_impl (javaCast obje
 
 getMenuInputProcessor_impl :: DemoCanvas -> IO (BasicMenuInputProcessor.BasicMenuInputProcessor)
 getMenuInputProcessor_impl this = do
-        pure ((jget (this).menuInputProcessor))
+        jpure ((jget (this).menuInputProcessor))
 
 
 getMenuForm :: (JavaObjectClass this_) => this_ -> IO (ScrollSelectionForm.ScrollSelectionForm)
@@ -1474,7 +1610,7 @@ getMenuForm_super object_ = (getMenuForm_impl (javaCast object_ :: DemoCanvas))
 
 getMenuForm_impl :: DemoCanvas -> IO (ScrollSelectionForm.ScrollSelectionForm)
 getMenuForm_impl this = do
-        pure ((jget (this).menuForm))
+        jpure ((jget (this).menuForm))
 
 
 setMenuForm :: (JavaObjectClass this_) => this_ -> ScrollSelectionForm.ScrollSelectionForm -> IO (())
@@ -1497,7 +1633,7 @@ isInitialized_super object_ = (isInitialized_impl (javaCast object_ :: DemoCanva
 
 isInitialized_impl :: DemoCanvas -> IO (Bool)
 isInitialized_impl this = do
-        pure ((jget (this).initialized))
+        jpure ((jget (this).initialized))
 
 
 getOverlayPaintable :: (JavaObjectClass this_) => this_ -> IO (Paintable.Paintable)
@@ -1508,7 +1644,7 @@ getOverlayPaintable_super object_ = (getOverlayPaintable_impl (javaCast object_ 
 
 getOverlayPaintable_impl :: DemoCanvas -> IO (Paintable.Paintable)
 getOverlayPaintable_impl this = do
-        pure ((javaCast (jget (this).overlayPaintable) :: Paintable.Paintable))
+        jpure ((javaCast (jget (this).overlayPaintable) :: Paintable.Paintable))
 
 
 setBasicGameDemoPaintable :: (JavaObjectClass this_) => this_ -> StatePaintable.StatePaintable -> IO (())
@@ -1531,7 +1667,7 @@ getBasicGameDemoPaintable_super object_ = (getBasicGameDemoPaintable_impl (javaC
 
 getBasicGameDemoPaintable_impl :: DemoCanvas -> IO (StatePaintable.StatePaintable)
 getBasicGameDemoPaintable_impl this = do
-        pure ((jget (this).basicGameDemoPaintable))
+        jpure ((jget (this).basicGameDemoPaintable))
 
 
 setTempWait :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -1554,7 +1690,7 @@ getTempWait_super object_ = (getTempWait_impl (javaCast object_ :: DemoCanvas))
 
 getTempWait_impl :: DemoCanvas -> IO (Int)
 getTempWait_impl this = do
-        pure ((jget (this).tempWait))
+        jpure ((jget (this).tempWait))
 
 
 isSingleThread :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1565,7 +1701,7 @@ isSingleThread_super object_ = (isSingleThread_impl (javaCast object_ :: DemoCan
 
 isSingleThread_impl :: DemoCanvas -> IO (Bool)
 isSingleThread_impl this = do
-        pure (((jio (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance))))) || (jget SWTUtil.isSWT)))
+        jpure (((jio (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance))))) || (jget SWTUtil.isSWT)))
 
 
 isRunningInAnotherThread :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -1580,7 +1716,7 @@ isRunningInAnotherThread_impl this = do
         features <- (Features.getInstance)
         openGLFeatureFactory <- (OpenGLFeatureFactory.getInstance)
         if (jio (Features.isDefault features (javaCast (jget (openGLFeatureFactory).oPENGL_AS_GAME_THREAD)))) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
             javaReturn =<< (RunnableCanvas.isRunning this)
 
@@ -1593,7 +1729,7 @@ getGameInitializationInterfaceFactoryInterface_super object_ = (getGameInitializ
 
 getGameInitializationInterfaceFactoryInterface_impl :: DemoCanvas -> IO (BasicBuildGameInitializerFactory.BasicBuildGameInitializerFactory)
 getGameInitializationInterfaceFactoryInterface_impl this = do
-        pure ((jget (this).gameInitializationInterfaceFactoryInterface))
+        jpure ((jget (this).gameInitializationInterfaceFactoryInterface))
 
 
 getType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -1604,7 +1740,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: DemoCanvas))
 
 getType_impl :: DemoCanvas -> IO (Int)
 getType_impl this = do
-        pure (DemoCanvas.tYPE)
+        jpure (DemoCanvas.tYPE)
 
 
 getTitle :: (JavaObjectClass this_) => this_ -> IO (String)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailEventNameData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified HashMap -- java.util.HashMap
 import qualified OrderHistoryData -- org.allbinary.business.user.commerce.inventory.order.OrderHistoryData
 import qualified StdUtil -- org.allbinary.logic.StdUtil
+
+default (Int, Int64, Double)
 
 data UserEmailEventNameData = UserEmailEventNameData
     { header_ :: JavaHeader
@@ -53,6 +57,13 @@ instance Eq UserEmailEventNameData where
 instance JavaObjectClass UserEmailEventNameData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.event.UserEmailEventNameData"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "eventNameId" UserEmailEventNameData a where
+    jfieldOf object = object.eventNameId
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eventHandlerName" UserEmailEventNameData a where
+    jfieldOf object = object.eventHandlerName
 
 userNameEvenNameHashMap :: IORef (HashMap.HashMap)
 {-# NOINLINE userNameEvenNameHashMap #-}
@@ -172,8 +183,6 @@ newRecord_ = do
 
 initFields_ :: UserEmailEventNameData -> IO ()
 initFields_ this = do
-    jset this.eventNameId (0)
-    jset this.eventHandlerName (javaNull)
     pure ()
 
 new_1 :: String -> IO UserEmailEventNameData
@@ -219,7 +228,7 @@ isEvent_impl this userEmailEventNameString = do
 getInstance :: String -> IO (UserEmailEventNameData)
 getInstance userEmailEventNameString = do
     javaCatchReturn $ do
-        let userEmailEventNameData = (javaCast (jio (HashMap.get ((jget UserEmailEventNameData.userNameEvenNameHashMap)) userEmailEventNameString)) :: UserEmailEventNameData)
+        userEmailEventNameData <- jpure ((javaCast (jio (HashMap.get ((jget UserEmailEventNameData.userNameEvenNameHashMap)) userEmailEventNameString)) :: UserEmailEventNameData))
         if (userEmailEventNameData == javaNull) then do
             javaThrow ((JavaException "Exception" ""))
         else do
@@ -234,6 +243,6 @@ toString_super object_ = (toString_impl (javaCast object_ :: UserEmailEventNameD
 
 toString_impl :: UserEmailEventNameData -> IO (String)
 toString_impl this = do
-        pure ((jget (this).eventHandlerName))
+        jpure ((jget (this).eventHandlerName))
 
 

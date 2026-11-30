@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HttpFileUploadUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,12 +34,17 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified ClassUtil -- org.allbinary.logic.java.anyType.clazz.ClassUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified FileItem -- org.apache.commons.fileupload.FileItem
 import qualified FileItemStream -- org.apache.commons.fileupload.FileItemStream
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data HttpFileUploadUtil = HttpFileUploadUtil
     { header_ :: JavaHeader
@@ -56,6 +63,10 @@ instance Eq HttpFileUploadUtil where
 instance JavaObjectClass HttpFileUploadUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.file.upload.HttpFileUploadUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HttpFileUploadUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: HttpFileUploadUtil
 {-# NOINLINE instance_ #-}
@@ -84,7 +95,7 @@ initFields_ this = do
 
 getInstance :: IO (HttpFileUploadUtil)
 getInstance = do
-        pure (HttpFileUploadUtil.instance_)
+        jpure (HttpFileUploadUtil.instance_)
 
 new_ :: IO HttpFileUploadUtil
 new_ = do
@@ -112,10 +123,10 @@ isValid_impl this anyTypeObject_ = do
     javaCatchReturn $ do
         when ((anyType /= javaNull) && (Prelude.not ((javaInstanceOf anyType "String")))) $ do
             if (javaInstanceOf anyType "FileItem") then do
-                javaReturn (True)
+                javaReturn (True :: Bool)
             else do
                 javaThrow ((JavaException "Exception" ("Object Not Instance Of FileItem but is: " ++ javaToString (jio (ClassUtil.viewAll anyType (jget ((jio (CommonSeps.getInstance))).nEW_LINE))))))
-        pure (False)
+        jpure (False)
 
 
 -- Java overloads of log: calls the overload for the types of the arguments
@@ -144,7 +155,7 @@ log_overload1 fileItem = do
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
         Control.Monad.void (StringMaker.append stringBuffer "Size:")
         Control.Monad.void (StringMaker.append stringBuffer " Not Calculated Yet")
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTP))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTP))) $ do
             Control.Monad.void (LogUtil.putF logUtil (jio (StringMaker.toString stringBuffer)) (jio (HttpFileUploadUtil.getInstance)) "log()")
         pure ()
 
@@ -167,7 +178,7 @@ log_overload2 fileItem = do
         Control.Monad.void (StringMaker.append stringBuffer (jget (commonSeps).nEW_LINE))
         Control.Monad.void (StringMaker.append stringBuffer "Size:")
         Control.Monad.void (StringMaker.appendlong stringBuffer (Prelude.fromInteger (jnumericInteger (jio (FileItem.getSize fileItem)))))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).hTTPREQUEST))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).hTTPREQUEST))) $ do
             Control.Monad.void (LogUtil.putF logUtil (jio (StringMaker.toString stringBuffer)) (jio (HttpFileUploadUtil.getInstance)) "log()")
         pure ()
 

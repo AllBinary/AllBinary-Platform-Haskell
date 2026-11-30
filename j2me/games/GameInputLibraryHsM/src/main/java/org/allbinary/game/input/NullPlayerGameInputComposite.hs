@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module NullPlayerGameInputComposite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryLayerManager -- org.allbinary.layer.AllBinaryLayerMana
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified PlayerGameInputCompositeInterface
 
+default (Int, Int64, Double)
+
 -- implements PlayerGameInputCompositeInterface
 data NullPlayerGameInputComposite = NullPlayerGameInputComposite
     { header_ :: JavaHeader
@@ -54,6 +58,7 @@ instance Eq NullPlayerGameInputComposite where
 instance JavaObjectClass NullPlayerGameInputComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.NullPlayerGameInputComposite"
 
 nULL_PLAYER_GAME_INPUT_COMPOSITE :: NullPlayerGameInputComposite
 {-# NOINLINE nULL_PLAYER_GAME_INPUT_COMPOSITE #-}
@@ -100,7 +105,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: NullPlayerGameInputCo
 
 getName_impl :: NullPlayerGameInputComposite -> IO (String)
 getName_impl this = do
-        pure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
 
 
 -- throws Exception

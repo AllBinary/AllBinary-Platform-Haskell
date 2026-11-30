@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.pickup
 module PickupLayer (module PickupLayer, module MultiPlayerGameLayer) where
 
-import MultiPlayerGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, initXYZ, initXYZ_super, initXYZ_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getPickedUpLayerInterfaceFactoryInterface, getPickedUpLayerInterfaceFactoryInterface_super, getPickedUpLayerInterfaceFactoryInterface_impl, setPickedUp, setPickedUp_super, setPickedUp_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, set, set_super, set_impl, pickedUpLayerInterfaceFactoryInterface, destroyed, animationInterface)
+import MultiPlayerGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, initXYZ, initXYZ_super, initXYZ_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getPickedUpLayerInterfaceFactoryInterface, getPickedUpLayerInterfaceFactoryInterface_super, getPickedUpLayerInterfaceFactoryInterface_impl, setPickedUp, setPickedUp_super, setPickedUp_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, damage, damage_super, damage_impl, getDamage, getDamage_super, getDamage_impl, set, set_super, set_impl, pickedUpLayerInterfaceFactoryInterface, destroyed, animationInterface)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -55,6 +57,8 @@ import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 import qualified PickedUpLayerInterface
 import qualified PickupableInterface
 
+default (Int, Int64, Double)
+
 -- implements PickedUpLayerInterface
 -- implements PickupableInterface
 data PickupLayer = PickupLayer
@@ -77,6 +81,19 @@ instance Eq PickupLayer where
 instance JavaObjectClass PickupLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.pickup.PickupLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MultiPlayerGameLayer.MultiPlayerGameLayer) a => JavaFieldOf.JFieldOf n PickupLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)) => JavaFieldOf.JFieldOf "pickedUpLayerInterfaceFactoryInterface" PickupLayer a where
+    jfieldOf object = object.pickedUpLayerInterfaceFactoryInterface
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "destroyed" PickupLayer a where
+    jfieldOf object = object.destroyed
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" PickupLayer a where
+    jfieldOf object = object.animationInterface
 
 newRecord_ :: IO PickupLayer
 newRecord_ = do
@@ -105,7 +122,6 @@ newRecord_ = do
 initFields_ :: PickupLayer -> IO ()
 initFields_ this = do
     jset this.pickedUpLayerInterfaceFactoryInterface ((javaCast CountedPickedUpLayerInterfaceFactory.nULL_COUNTED_PICKUP_LAYER_FACTORY :: PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface))
-    jset this.destroyed (False)
     jset this.animationInterface =<< (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
     pure ()
 
@@ -191,7 +207,7 @@ getPickedUpLayerInterfaceFactoryInterface_super object_ = (getPickedUpLayerInter
 
 getPickedUpLayerInterfaceFactoryInterface_impl :: PickupLayer -> IO (PickedUpLayerInterfaceFactoryInterface.PickedUpLayerInterfaceFactoryInterface)
 getPickedUpLayerInterfaceFactoryInterface_impl this = do
-        pure ((jget (this).pickedUpLayerInterfaceFactoryInterface))
+        jpure ((jget (this).pickedUpLayerInterfaceFactoryInterface))
 
 
 setPickedUp :: (JavaObjectClass this_) => this_ -> IO (())
@@ -214,7 +230,7 @@ isDestroyed_super object_ = (isDestroyed_impl (javaCast object_ :: PickupLayer))
 
 isDestroyed_impl :: PickupLayer -> IO (Bool)
 isDestroyed_impl this = do
-        pure ((jget (this).destroyed))
+        jpure ((jget (this).destroyed))
 
 
 setDestroyed :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -250,7 +266,7 @@ getDamage_super object_ a1 = (getDamage_impl (javaCast object_ :: PickupLayer)) 
 
 getDamage_impl :: PickupLayer -> Int -> IO (Int)
 getDamage_impl this damageType = do
-        pure (0)
+        jpure (0)
 
 
 -- throws Exception
@@ -262,7 +278,7 @@ set_super object_ a1 = (set_impl (javaCast object_ :: PickupLayer)) a1
 
 set_impl :: PickupLayer -> GL.GL -> IO (())
 set_impl this gl = do
-        let openGLSurfaceChangedInterface = (javaCast (jget (this).animationInterface) :: OpenGLSurfaceChangedInterface.OpenGLSurfaceChangedInterface)
+        openGLSurfaceChangedInterface <- jpure ((javaCast (jget (this).animationInterface) :: OpenGLSurfaceChangedInterface.OpenGLSurfaceChangedInterface))
         Control.Monad.void (OpenGLSurfaceChangedInterface.set openGLSurfaceChangedInterface gl)
         pure ()
 

@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.displayable
 module ScreenRelationalUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified DisplayInfoSingleton -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 
+default (Int, Int64, Double)
+
 data ScreenRelationalUtil = ScreenRelationalUtil
     { header_ :: JavaHeader
     }
@@ -38,6 +42,7 @@ instance Eq ScreenRelationalUtil where
 instance JavaObjectClass ScreenRelationalUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.displayable.ScreenRelationalUtil"
 
 instance_ :: ScreenRelationalUtil
 {-# NOINLINE instance_ #-}
@@ -78,7 +83,7 @@ init_ this = do
 
 getInstance :: IO (ScreenRelationalUtil)
 getInstance = do
-        pure (ScreenRelationalUtil.instance_)
+        jpure (ScreenRelationalUtil.instance_)
 
 
 getScaleImage :: (JavaObjectClass this_) => this_ -> Image.Image -> IO (Float)
@@ -113,13 +118,13 @@ getScaleWHA_impl :: ScreenRelationalUtil -> Int -> Int -> Int -> IO (Float)
 getScaleWHA_impl this aWidth aHeight add = do
         displayInfoSingleton <- (DisplayInfoSingleton.getInstance)
         last <- (DisplayInfoSingleton.getLast displayInfoSingleton)
-        let width = (Prelude.fromIntegral (jindex last ((jget (displayInfoSingleton).wIDTH))))
-        let height = (Prelude.fromIntegral (jindex last ((jget (displayInfoSingleton).hEIGHT))))
-        largestSize <- newIORef (width :: Float)
+        width <- jpure ((Prelude.fromIntegral (jindex last ((jget (displayInfoSingleton).wIDTH)))))
+        height <- jpure ((Prelude.fromIntegral (jindex last ((jget (displayInfoSingleton).hEIGHT)))))
+        largestSize <- newIORef =<< jpure (width :: Float)
         when ((jget largestSize) < height) $ do
             jset largestSize (height)
-        let scale = (((jget largestSize)) / (Prelude.fromIntegral aWidth))
-        pure (scale)
+        scale <- jpure ((((jget largestSize)) / (Prelude.fromIntegral aWidth)))
+        jpure (scale)
 
 
 getScaledHeight :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -130,7 +135,7 @@ getScaledHeight_super object_ a1 a2 = (getScaledHeight_impl (javaCast object_ ::
 
 getScaledHeight_impl :: ScreenRelationalUtil -> Int -> Int -> IO (Int)
 getScaledHeight_impl this aWidth aHeight = do
-        pure ((Prelude.truncate (((jio (ScreenRelationalUtil.getScaleWH this aWidth aHeight)) * (Prelude.fromIntegral aHeight)))))
+        jpure ((Prelude.truncate (((jio (ScreenRelationalUtil.getScaleWH this aWidth aHeight)) * (Prelude.fromIntegral aHeight)))))
 
 
 getScaledHeightAdd :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (Int)
@@ -141,6 +146,6 @@ getScaledHeightAdd_super object_ a1 a2 a3 = (getScaledHeightAdd_impl (javaCast o
 
 getScaledHeightAdd_impl :: ScreenRelationalUtil -> Int -> Int -> Int -> IO (Int)
 getScaledHeightAdd_impl this aWidth aHeight add = do
-        pure ((Prelude.truncate (((jio (ScreenRelationalUtil.getScaleWHA this aWidth aHeight add)) * (Prelude.fromIntegral aHeight)))))
+        jpure ((Prelude.truncate (((jio (ScreenRelationalUtil.getScaleWHA this aWidth aHeight add)) * (Prelude.fromIntegral aHeight)))))
 
 

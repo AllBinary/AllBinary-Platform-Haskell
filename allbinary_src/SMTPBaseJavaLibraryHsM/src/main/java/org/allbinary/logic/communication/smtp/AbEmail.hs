@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbEmail where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,11 +34,16 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Email -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified MimeMessage -- javax.mail.internet.MimeMessage
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified EmailInterface
+
+default (Int, Int64, Double)
 
 -- implements EmailInterface
 data AbEmail = AbEmail
@@ -56,6 +63,10 @@ instance Eq AbEmail where
 instance JavaObjectClass AbEmail where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.AbEmail"
+
+instance (a ~ (Email.Email)) => JavaFieldOf.JFieldOf "email" AbEmail a where
+    jfieldOf object = object.email
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +92,6 @@ newRecord_ = do
 
 initFields_ :: AbEmail -> IO ()
 initFields_ this = do
-    jset this.email (javaNull)
     pure ()
 
 new_7 :: String -> String -> String -> String -> String -> String -> String -> IO AbEmail
@@ -93,7 +103,7 @@ new_7 server from to subject textBody htmlAttachment contentBase = do
 init_7 :: AbEmail -> String -> String -> String -> String -> String -> String -> String -> IO ()
 init_7 this server from to subject textBody htmlAttachment contentBase = do
         initFields_ this
-        if (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGINGERROR))) then do
+        if (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGINGERROR))) then do
             assignedValue <- (Email.new_8 from to subject server textBody htmlAttachment contentBase True)
             jset (this).email (assignedValue)
         else do
@@ -168,7 +178,7 @@ getEmail_super object_ = (getEmail_impl (javaCast object_ :: AbEmail))
 
 getEmail_impl :: AbEmail -> IO (Email.Email)
 getEmail_impl this = do
-        pure ((javaCast (jget (this).email) :: Email.Email))
+        jpure ((javaCast (jget (this).email) :: Email.Email))
 
 
 -- throws Exception

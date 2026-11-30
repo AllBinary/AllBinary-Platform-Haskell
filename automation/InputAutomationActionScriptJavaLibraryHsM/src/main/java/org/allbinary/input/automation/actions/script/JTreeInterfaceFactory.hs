@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- To change this license header, choose License Headers in Project Properties. 
@@ -9,6 +10,7 @@
 module JTreeInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified JTreeInterface -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data JTreeInterfaceFactory = JTreeInterfaceFactory
     { header_ :: JavaHeader
@@ -42,6 +46,10 @@ instance Eq JTreeInterfaceFactory where
 instance JavaObjectClass JTreeInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.actions.script.JTreeInterfaceFactory"
+
+instance (a ~ (JTreeInterface.JTreeInterface)) => JavaFieldOf.JFieldOf "jTreeInterface" JTreeInterfaceFactory a where
+    jfieldOf object = object.jTreeInterface
 
 instance_ :: JTreeInterfaceFactory
 {-# NOINLINE instance_ #-}
@@ -65,7 +73,6 @@ newRecord_ = do
 
 initFields_ :: JTreeInterfaceFactory -> IO ()
 initFields_ this = do
-    jset this.jTreeInterface (javaNull)
     pure ()
 
 new_ :: IO JTreeInterfaceFactory
@@ -81,7 +88,7 @@ init_ this = do
 
 getInstance :: IO (JTreeInterfaceFactory)
 getInstance = do
-        pure (JTreeInterfaceFactory.instance_)
+        jpure (JTreeInterfaceFactory.instance_)
 
 
 set :: (JavaObjectClass this_) => this_ -> JTreeInterface.JTreeInterface -> IO (())
@@ -104,6 +111,6 @@ getJTreeInterface_super object_ = (getJTreeInterface_impl (javaCast object_ :: J
 
 getJTreeInterface_impl :: JTreeInterfaceFactory -> IO (JTreeInterface.JTreeInterface)
 getJTreeInterface_impl this = do
-        pure ((jget (this).jTreeInterface))
+        jpure ((jget (this).jTreeInterface))
 
 

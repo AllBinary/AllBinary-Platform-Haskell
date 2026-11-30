@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicEventHandler where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified BasicEventHandlerInterface
 
+default (Int, Int64, Double)
+
 -- implements BasicEventHandlerInterface
 data BasicEventHandler = BasicEventHandler
     { header_ :: JavaHeader
@@ -61,6 +65,13 @@ instance Eq BasicEventHandler where
 instance JavaObjectClass BasicEventHandler where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.event.handler.BasicEventHandler"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicEventHandler a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "eventListenerInterfaceList" BasicEventHandler a where
+    jfieldOf object = object.eventListenerInterfaceList
 
 pERFORMANCE_MESSAGE :: String
 pERFORMANCE_MESSAGE = "Use Custom onEvent Methods for needed optimization"
@@ -87,7 +98,6 @@ newRecord_ = do
 initFields_ :: BasicEventHandler -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.eventListenerInterfaceList (javaNull)
     pure ()
 
 new_ :: IO BasicEventHandler
@@ -113,13 +123,13 @@ toString_super object_ = (toString_impl (javaCast object_ :: BasicEventHandler))
 toString_impl :: BasicEventHandler -> IO (String)
 toString_impl this = do
         stringBuffer <- (StringMaker.new_)
-        let lISTENER = " Listener: "
+        lISTENER <- jpure (" Listener: ")
         Control.Monad.void (StringMaker.append stringBuffer "Total Listeners: ")
         Control.Monad.void (StringMaker.appendint stringBuffer (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList)))))
-        eventListenerInterface <- newIORef (javaNull)
-        index <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
-            handle (\(e :: JavaException) -> do
+        eventListenerInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (0 :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).tOSTRING) e)
                 ) $ do
@@ -202,10 +212,10 @@ fireEvent_super object_ a1 = (fireEvent_impl (javaCast object_ :: BasicEventHand
 
 fireEvent_impl :: BasicEventHandler -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
 fireEvent_impl this eventObject = do
-        index <- newIORef (0 :: Int)
-        eventListenerInterface <- newIORef (javaNull)
-        fix $ \loop -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
-            handle (\(e :: JavaException) -> do
+        index <- newIORef =<< jpure (0 :: Int)
+        eventListenerInterface <- newIORef =<< jpure (javaNull)
+        fix $ \loop -> pure () >>= \() -> when ((jget index) < (jio (BasicArrayList.size ((jget (this).eventListenerInterfaceList))))) $ javaIteration (loop) $ do
+            Control.Exception.handle (\(e :: JavaException) -> do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget ((jio (EventStrings.getInstance))).fIRE_EVENT) e)
                 ) $ do
@@ -236,6 +246,6 @@ getEventListenerInterfaceListP_super object_ = (getEventListenerInterfaceListP_i
 
 getEventListenerInterfaceListP_impl :: BasicEventHandler -> IO (BasicArrayList.BasicArrayList)
 getEventListenerInterfaceListP_impl this = do
-        pure ((jget (this).eventListenerInterfaceList))
+        jpure ((jget (this).eventListenerInterfaceList))
 
 

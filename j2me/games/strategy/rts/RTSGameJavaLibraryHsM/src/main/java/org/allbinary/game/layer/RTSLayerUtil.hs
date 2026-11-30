@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RTSLayerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,11 @@ import qualified Any -- same package or java.lang
 import qualified FakeLayerManager -- same package or java.lang
 import qualified AllBinaryGameLayerManager -- same package or java.lang
 import qualified BasicDecimal -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified IndexedAnimation -- same package or java.lang
+import qualified ABCustomForm -- same package or java.lang
+import qualified GameInput -- same package or java.lang
 import qualified GroupCommonFactory -- org.allbinary.game.identification.GroupCommonFactory
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -50,6 +57,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified BaseRaceTrackGeographicMap -- org.allbinary.media.graphics.geography.map.racetrack.BaseRaceTrackGeographicMap
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
+
+default (Int, Int64, Double)
 
 data RTSLayerUtil = RTSLayerUtil
     { header_ :: JavaHeader
@@ -70,6 +79,16 @@ instance Eq RTSLayerUtil where
 instance JavaObjectClass RTSLayerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSLayerUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RTSLayerUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (GroupCommonFactory.GroupCommonFactory)) => JavaFieldOf.JFieldOf "groupCommonFactory" RTSLayerUtil a where
+    jfieldOf object = object.groupCommonFactory
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "mAX_RELOAD_TIME" RTSLayerUtil a where
+    jfieldOf object = object.mAX_RELOAD_TIME
 
 instance_ :: RTSLayerUtil
 {-# NOINLINE instance_ #-}
@@ -121,7 +140,7 @@ init_ this = do
 
 getInstance :: IO (RTSLayerUtil)
 getInstance = do
-        pure (RTSLayerUtil.instance_)
+        jpure (RTSLayerUtil.instance_)
 
 
 createWeaponProperties :: (JavaObjectClass this_) => this_ -> WeaponProperties.WeaponProperties -> Int -> Int -> IO (WeaponProperties.WeaponProperties)
@@ -138,7 +157,7 @@ createWeaponProperties_impl this weaponProperties currentLevel lastLevel = do
         else when (lastLevel < currentLevel) $ do
             jset reloadTime (((jget reloadTime) - 50))
         newWeaponProperties <- (WeaponProperties.new_5 (jget reloadTime) (jio (WeaponProperties.getTargetingTime weaponProperties)) (jio (BasicDecimal.getUnscaled ((jio (WeaponProperties.getSpeed weaponProperties))))) (((jio (WeaponProperties.getDamage weaponProperties)) `quot` lastLevel) * currentLevel) (jio (WeaponProperties.getDissipation weaponProperties)))
-        pure (newWeaponProperties)
+        jpure (newWeaponProperties)
 
 
 downgrade :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (())
@@ -151,10 +170,10 @@ downgrade_impl :: RTSLayerUtil -> RTSLayer.RTSLayer -> IO (())
 downgrade_impl this rtsLayer = do
         Control.Monad.void (RTSLayer.setLevel rtsLayer ((jio (RTSLayer.getLevel rtsLayer)) - 1))
         partInterfaceArray <- (RTSLayer.getPartInterfaceArray rtsLayer)
-        let size = (jlength partInterfaceArray)
-        partInterface <- newIORef (javaNull)
-        index <- newIORef (size :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        size <- jpure ((jlength partInterfaceArray))
+        partInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (size :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset partInterface ((javaCast (jindex partInterfaceArray ((jget index))) :: BasicWeaponPart.BasicWeaponPart))
             Control.Monad.void (BasicWeaponPart.setWeaponProperties ((jget partInterface)) (jio (RTSLayerUtil.createWeaponProperties this (jio (BasicWeaponPart.getWeaponProperties ((jget partInterface)))) (jio (RTSLayer.getLevel rtsLayer)) ((jio (RTSLayer.getLevel rtsLayer)) + 1))))
         Control.Monad.void (RTSLayer.select rtsLayer)
@@ -171,10 +190,10 @@ upgrade_impl :: RTSLayerUtil -> RTSLayer.RTSLayer -> IO (())
 upgrade_impl this rtsLayer = do
         Control.Monad.void (RTSLayer.setLevel rtsLayer ((jio (RTSLayer.getLevel rtsLayer)) + 1))
         partInterfaceArray <- (RTSLayer.getPartInterfaceArray rtsLayer)
-        let size = (jlength partInterfaceArray)
-        partInterface <- newIORef (javaNull)
-        index <- newIORef (size :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        size <- jpure ((jlength partInterfaceArray))
+        partInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure (size :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset partInterface ((javaCast (jindex partInterfaceArray ((jget index))) :: BasicWeaponPart.BasicWeaponPart))
             Control.Monad.void (BasicWeaponPart.setWeaponProperties ((jget partInterface)) (jio (RTSLayerUtil.createWeaponProperties this (jio (BasicWeaponPart.getWeaponProperties ((jget partInterface)))) (jio (RTSLayer.getLevel rtsLayer)) ((jio (RTSLayer.getLevel rtsLayer)) - 1))))
         Control.Monad.void (RTSLayer.select rtsLayer)
@@ -189,7 +208,7 @@ getCostExponential_super object_ a1 = (getCostExponential_impl (javaCast object_
 
 getCostExponential_impl :: RTSLayerUtil -> Int64 -> IO (Int64)
 getCostExponential_impl this cost = do
-        pure ((((((cost * cost) * cost)) `quot` ((cost * 1000)))))
+        jpure ((((((cost * cost) * cost)) `quot` ((cost * 1000)))))
 
 
 getWeaponPropertiesCost :: (JavaObjectClass this_) => this_ -> WeaponProperties.WeaponProperties -> IO (Int)
@@ -200,10 +219,10 @@ getWeaponPropertiesCost_super object_ a1 = (getWeaponPropertiesCost_impl (javaCa
 
 getWeaponPropertiesCost_impl :: RTSLayerUtil -> WeaponProperties.WeaponProperties -> IO (Int)
 getWeaponPropertiesCost_impl this weaponProperties = do
-        cost <- newIORef ((((Prelude.fromIntegral ((jio (WeaponProperties.getDamage weaponProperties)) + (jio (WeaponProperties.getRange weaponProperties)))) + (((((jget (this).mAX_RELOAD_TIME) `quot` (jio (WeaponProperties.getReloadTime weaponProperties)))) `Data.Bits.shiftR` 1)))) :: Int64)
+        cost <- newIORef =<< jpure ((((Prelude.fromIntegral ((jio (WeaponProperties.getDamage weaponProperties)) + (jio (WeaponProperties.getRange weaponProperties)))) + (((((jget (this).mAX_RELOAD_TIME) `quot` (jio (WeaponProperties.getReloadTime weaponProperties)))) `Data.Bits.shiftR` 1)))) :: Int64)
         assignedValue <- (RTSLayerUtil.getCostExponential this (jget cost))
         jset cost (assignedValue)
-        pure ((Prelude.fromIntegral (jget cost)))
+        jpure ((Prelude.fromIntegral (jget cost)))
 
 
 getCost :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (Int)
@@ -214,18 +233,18 @@ getCost_super object_ a1 = (getCost_impl (javaCast object_ :: RTSLayerUtil)) a1
 
 getCost_impl :: RTSLayerUtil -> RTSLayer.RTSLayer -> IO (Int)
 getCost_impl this rtsLayer = do
-        total <- newIORef (0 :: Int)
+        total <- newIORef =<< jpure (0 :: Int)
         partInterfaceArray <- (RTSLayer.getPartInterfaceArray rtsLayer)
-        let size = (jlength partInterfaceArray)
-        partInterface <- newIORef (javaNull)
-        weaponProperties <- newIORef (javaNull)
+        size <- jpure ((jlength partInterfaceArray))
+        partInterface <- newIORef =<< jpure (javaNull)
+        weaponProperties <- newIORef =<< jpure (javaNull)
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset partInterface ((javaCast (jindex partInterfaceArray (index)) :: BasicWeaponPart.BasicWeaponPart))
             assignedValue <- (BasicWeaponPart.getWeaponProperties ((jget partInterface)))
             jset weaponProperties (assignedValue)
             assignedValue <- (RTSLayerUtil.getWeaponPropertiesCost this (jget weaponProperties))
             jset total (((jget total) + assignedValue))
-        pure ((jget total))
+        jpure ((jget total))
 
 
 getDowngradeCost :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (Int)
@@ -237,12 +256,12 @@ getDowngradeCost_super object_ a1 = (getDowngradeCost_impl (javaCast object_ :: 
 getDowngradeCost_impl :: RTSLayerUtil -> RTSLayer.RTSLayer -> IO (Int)
 getDowngradeCost_impl this rtsLayer = do
         partInterfaceArray <- (RTSLayer.getPartInterfaceArray rtsLayer)
-        let size = (jlength partInterfaceArray)
-        downgradeCost <- newIORef (0 :: Int)
-        partInterface <- newIORef (javaNull)
-        weaponProperties <- newIORef (javaNull)
-        downgradeWeaponCost <- newIORef (0 :: Int)
-        currentWeaponCost <- newIORef (0 :: Int)
+        size <- jpure ((jlength partInterfaceArray))
+        downgradeCost <- newIORef =<< jpure (0 :: Int)
+        partInterface <- newIORef =<< jpure (javaNull)
+        weaponProperties <- newIORef =<< jpure (javaNull)
+        downgradeWeaponCost <- newIORef =<< jpure (0 :: Int)
+        currentWeaponCost <- newIORef =<< jpure (0 :: Int)
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset partInterface ((javaCast (jindex partInterfaceArray (index)) :: BasicWeaponPart.BasicWeaponPart))
             assignedValue <- (BasicWeaponPart.getWeaponProperties ((jget partInterface)))
@@ -254,7 +273,7 @@ getDowngradeCost_impl this rtsLayer = do
             jset downgradeCost (((jget downgradeCost) + (((jget currentWeaponCost) - (jget downgradeWeaponCost)))))
         jset downgradeCost ((((jget downgradeCost) * 9) `quot` 10))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Total Cost: "))) (jget downgradeCost)))))) this "getDowngradeCost")
-        pure ((jget downgradeCost))
+        jpure ((jget downgradeCost))
 
 
 getUpgradeCost :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (Int)
@@ -265,13 +284,13 @@ getUpgradeCost_super object_ a1 = (getUpgradeCost_impl (javaCast object_ :: RTSL
 
 getUpgradeCost_impl :: RTSLayerUtil -> RTSLayer.RTSLayer -> IO (Int)
 getUpgradeCost_impl this rtsLayer = do
-        upgradeCost <- newIORef (0 :: Int)
+        upgradeCost <- newIORef =<< jpure (0 :: Int)
         partInterfaceArray <- (RTSLayer.getPartInterfaceArray rtsLayer)
-        let size = (jlength partInterfaceArray)
-        partInterface <- newIORef (javaNull)
-        weaponProperties <- newIORef (javaNull)
-        upgradedWeaponCost <- newIORef (0 :: Int)
-        currentWeaponCost <- newIORef (0 :: Int)
+        size <- jpure ((jlength partInterfaceArray))
+        partInterface <- newIORef =<< jpure (javaNull)
+        weaponProperties <- newIORef =<< jpure (javaNull)
+        upgradedWeaponCost <- newIORef =<< jpure (0 :: Int)
+        currentWeaponCost <- newIORef =<< jpure (0 :: Int)
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset partInterface ((javaCast (jindex partInterfaceArray (index)) :: BasicWeaponPart.BasicWeaponPart))
             assignedValue <- (BasicWeaponPart.getWeaponProperties ((jget partInterface)))
@@ -282,7 +301,7 @@ getUpgradeCost_impl this rtsLayer = do
             jset currentWeaponCost (assignedValue)
             jset upgradeCost (((jget upgradeCost) + (((jget upgradedWeaponCost) - (jget currentWeaponCost)))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Total Cost: "))) (jget upgradeCost)))))) this "getUpgradeCost")
-        pure ((jget upgradeCost))
+        jpure ((jget upgradeCost))
 
 
 -- throws Exception
@@ -294,7 +313,7 @@ destroyAndClear_super object_ a1 = (destroyAndClear_impl (javaCast object_ :: RT
 
 destroyAndClear_impl :: RTSLayerUtil -> BasicArrayList.BasicArrayList -> IO (())
 destroyAndClear_impl this list = do
-        rtsLayer <- newIORef (javaNull)
+        rtsLayer <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset rtsLayer ((javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.setDestroyed ((jget rtsLayer)) True)
@@ -316,6 +335,6 @@ createFakeRTSLayerHashtable_impl this baseRaceTrackGeographicMap = do
         Control.Monad.void (ABHashtable.put hashtable (AllBinaryGameLayerManager.iD) layerManager)
         Control.Monad.void (ABHashtable.put hashtable (jget ((jio (DirectionFactory.getInstance))).nAME) (jget ((jio (DirectionFactory.getInstance))).lEFT))
         Control.Monad.void (ABHashtable.put hashtable (jget ((jget (this).groupCommonFactory)).iD) (jget ((jio (BasicGroupFactory.getInstance))).nONE_ARRAY))
-        pure (hashtable)
+        jpure (hashtable)
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module Sounds where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified SoundStrings -- same package or java.lang
 import qualified SoundsFactoryInterface -- same package or java.lang
 import qualified Sound -- same package or java.lang
 import qualified Class -- same package or java.lang
+import qualified RunnableCanvas -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified Player -- javax.microedition.media.Player
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
@@ -43,6 +47,8 @@ import qualified ProgressCanvas -- org.allbinary.graphics.canvas.transition.prog
 import qualified ProgressCanvasFactory -- org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallIntegerSingletonFactory
+
+default (Int, Int64, Double)
 
 data Sounds = Sounds
     { header_ :: JavaHeader
@@ -64,6 +70,19 @@ instance Eq Sounds where
 instance JavaObjectClass Sounds where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.Sounds"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" Sounds a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" Sounds a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (SoundStrings.SoundStrings)) => JavaFieldOf.JFieldOf "soundStrings" Sounds a where
+    jfieldOf object = object.soundStrings
+
+instance (a ~ (SoundsFactoryInterface.SoundsFactoryInterface)) => JavaFieldOf.JFieldOf "soundsFactoryInterface" Sounds a where
+    jfieldOf object = object.soundsFactoryInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -90,7 +109,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.soundStrings =<< (SoundStrings.getInstance)
-    jset this.soundsFactoryInterface (javaNull)
     pure ()
 
 new_1 :: SoundsFactoryInterface.SoundsFactoryInterface -> IO Sounds
@@ -121,11 +139,11 @@ init_impl this = do
         Control.Monad.void (SoundsFactoryInterface.init ((jget (this).soundsFactoryInterface)))
         soundInterfaceArray <- (SoundsFactoryInterface.getSoundInterfaceArray ((jget (this).soundsFactoryInterface)))
         smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)
-        indexInteger <- newIORef (javaNull)
-        indexString <- newIORef ("")
+        indexInteger <- newIORef =<< jpure (javaNull)
+        indexString <- newIORef =<< jpure ("")
         stringBuffer <- (StringMaker.new_)
         forM_ [0 .. (jlength soundInterfaceArray) - 1] $ \i -> javaIteration (pure ()) $ do
-            let soundInterfaceCanBeNull = (jindex soundInterfaceArray (i))
+            soundInterfaceCanBeNull <- jpure ((jindex soundInterfaceArray (i)))
             when (soundInterfaceCanBeNull /= javaNull) $ do
                 assignedValue <- (SmallIntegerSingletonFactory.getAt smallIntegerSingletonFactory i)
                 jset indexInteger (assignedValue)
@@ -155,7 +173,7 @@ stopAll_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).soundStrings)).sTOP_ALL))
         soundInterfaceArray <- (SoundsFactoryInterface.getSoundInterfaceArray ((jget (this).soundsFactoryInterface)))
         progressCanvas <- (ProgressCanvasFactory.getInstance)
-        player <- newIORef (javaNull)
+        player <- newIORef =<< jpure (javaNull)
         forM_ [0 .. (jlength soundInterfaceArray) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex soundInterfaceArray (index)) /= javaNull) $ do
                 assignedValue <- (Sound.getPlayerP ((jindex soundInterfaceArray (index))))
@@ -178,7 +196,7 @@ closeAll_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).soundStrings)).cLOSE_ALL))
         soundInterfaceArray <- (SoundsFactoryInterface.getSoundInterfaceArray ((jget (this).soundsFactoryInterface)))
         progressCanvas <- (ProgressCanvasFactory.getInstance)
-        player <- newIORef (javaNull)
+        player <- newIORef =<< jpure (javaNull)
         forM_ [0 .. (jlength soundInterfaceArray) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex soundInterfaceArray (index)) /= javaNull) $ do
                 assignedValue <- (Sound.getPlayerP ((jindex soundInterfaceArray (index))))

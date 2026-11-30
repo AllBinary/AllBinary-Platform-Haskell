@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontUsersStatisticsView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified ModDomHelper -- org.allbinary.data.tree.dom.ModDomHelper
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data StoreFrontUsersStatisticsView = StoreFrontUsersStatisticsView
     { header_ :: JavaHeader
@@ -57,6 +61,10 @@ instance Eq StoreFrontUsersStatisticsView where
 instance JavaObjectClass StoreFrontUsersStatisticsView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.users.StoreFrontUsersStatisticsView"
+
+instance (a ~ (StoreFrontUsersStatisticsInterface.StoreFrontUsersStatisticsInterface)) => JavaFieldOf.JFieldOf "storeFrontUsersStatisticsInterface" StoreFrontUsersStatisticsView a where
+    jfieldOf object = object.storeFrontUsersStatisticsInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -76,7 +84,6 @@ newRecord_ = do
 
 initFields_ :: StoreFrontUsersStatisticsView -> IO ()
 initFields_ this = do
-    jset this.storeFrontUsersStatisticsInterface (javaNull)
     pure ()
 
 new_1 :: StoreFrontUsersStatisticsInterface.StoreFrontUsersStatisticsInterface -> IO StoreFrontUsersStatisticsView
@@ -102,7 +109,7 @@ toXmlNode_super object_ a1 = (toXmlNode_impl (javaCast object_ :: StoreFrontUser
 toXmlNode_impl :: StoreFrontUsersStatisticsView -> Document.Document -> IO (Node.Node)
 toXmlNode_impl this document = do
         hashMap <- (StoreFrontUsersStatisticsInterface.toHashMap ((jget (this).storeFrontUsersStatisticsInterface)))
-        node <- (ModDomHelper.createNameValueNodes_3 document (jget ((jio (StoreFrontUsersStatisticsData.getInstance))).nAME) hashMap)
-        pure (node)
+        node <- (fmap (\value_ -> javaCast value_ :: Node.Node) (ModDomHelper.createNameValueNodes_j3 document (jget ((jio (StoreFrontUsersStatisticsData.getInstance))).nAME) hashMap))
+        jpure (node)
 
 

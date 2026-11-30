@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.media.image.comparison.motion
 module ConsolidateMotionRectangles (module ConsolidateMotionRectangles, module MotionRectangles) where
 
-import MotionRectangles hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, consolidateMotionRectangles, consolidateMotionRectangles_super, consolidateMotionRectangles_impl, remove, remove_super, remove_impl, logUtil, nAME)
+import MotionRectangles hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, consolidateMotionRectangles, consolidateMotionRectangles_super, consolidateMotionRectangles_impl, remove, remove_super, remove_impl, logUtil, nAME)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 -- import java.awt.*
 import qualified MotionRectangles
 
+default (Int, Int64, Double)
+
 data ConsolidateMotionRectangles = ConsolidateMotionRectangles
     { header_ :: JavaHeader
     , base :: MotionRectangles.MotionRectangles
@@ -59,6 +63,13 @@ instance Eq ConsolidateMotionRectangles where
 instance JavaObjectClass ConsolidateMotionRectangles where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.ConsolidateMotionRectangles"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MotionRectangles.MotionRectangles) a => JavaFieldOf.JFieldOf n ConsolidateMotionRectangles a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ConsolidateMotionRectangles a where
+    jfieldOf object = object.logUtil
 
 nAME :: String
 nAME = "consolidatedMotionRectangles_"
@@ -93,7 +104,7 @@ init_1 this motionRectangles = do
         vector <- (MotionRectangles.getVector motionRectangles)
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let motionRectangle = (javaCast (jio (BasicArrayList.get vector index)) :: MotionRectangle.MotionRectangle)
+            motionRectangle <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: MotionRectangle.MotionRectangle))
             Control.Monad.void (BasicArrayList.add vector (jio (MotionRectangle.clone motionRectangle)))
         Control.Monad.void (ConsolidateMotionRectangles.consolidateMotionRectangles this)
         pure ()
@@ -112,15 +123,15 @@ consolidateMotionRectangles_impl this = do
         removeVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         size <- (BasicArrayList.size vector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let motionRectangle = (javaCast (jio (BasicArrayList.get vector index)) :: MotionRectangle.MotionRectangle)
+            motionRectangle <- jpure ((javaCast (jio (BasicArrayList.get vector index)) :: MotionRectangle.MotionRectangle))
             forM_ [(index + 1) .. (jio (BasicArrayList.size vector)) - 1] $ \i -> javaIteration (pure ()) $ do
-                let motionRectangle2 = (javaCast (jio (BasicArrayList.get vector i)) :: MotionRectangle.MotionRectangle)
+                motionRectangle2 <- jpure ((javaCast (jio (BasicArrayList.get vector i)) :: MotionRectangle.MotionRectangle))
                 rectangle <- (MotionRectangle.getRectangle motionRectangle)
                 rectangle2 <- (MotionRectangle.getRectangle motionRectangle2)
-                let x2 = ((jget (rectangle).x) + (jget (rectangle).width))
-                let y2 = ((jget (rectangle).y) + (jget (rectangle).height))
-                let rightX = ((jget (rectangle2).x) + (jget (rectangle2).width))
-                let bottomY = ((jget (rectangle2).y) + (jget (rectangle2).height))
+                x2 <- jpure (((jget (rectangle).x) + (jget (rectangle).width)))
+                y2 <- jpure (((jget (rectangle).y) + (jget (rectangle).height)))
+                rightX <- jpure (((jget (rectangle2).x) + (jget (rectangle2).width)))
+                bottomY <- jpure (((jget (rectangle2).y) + (jget (rectangle2).height)))
                 when (((((jget (rectangle).x) <= (jget (rectangle2).x)) && ((jget (rectangle).y) <= (jget (rectangle2).y))) && (x2 >= rightX)) && (y2 >= bottomY)) $ do
                     Control.Monad.void (BasicArrayList.add removeVector motionRectangle2)
         Control.Monad.void (ConsolidateMotionRectangles.remove this removeVector)

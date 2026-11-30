@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AdvertisementCampaigns where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified AdvertisementsInterface -- org.allbinary.business.advertisement
 import qualified AdvertisementSearchInterface -- org.allbinary.business.advertisement.search.AdvertisementSearchInterface
 import qualified AdvertisementCampaignsInterface
 
+default (Int, Int64, Double)
+
 -- implements AdvertisementCampaignsInterface
 data AdvertisementCampaigns = AdvertisementCampaigns
     { header_ :: JavaHeader
@@ -56,6 +60,10 @@ instance Eq AdvertisementCampaigns where
 instance JavaObjectClass AdvertisementCampaigns where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.advertisement.campaign.AdvertisementCampaigns"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "advertisementsVector" AdvertisementCampaigns a where
+    jfieldOf object = object.advertisementsVector
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -79,7 +87,6 @@ newRecord_ = do
 
 initFields_ :: AdvertisementCampaigns -> IO ()
 initFields_ this = do
-    jset this.advertisementsVector (javaNull)
     pure ()
 
 new_1 :: BasicArrayList.BasicArrayList -> IO AdvertisementCampaigns
@@ -115,7 +122,7 @@ get_super object_ a1 = (get_impl (javaCast object_ :: AdvertisementCampaigns)) a
 
 get_impl :: AdvertisementCampaigns -> Int -> IO (AdvertisementInterface.AdvertisementInterface)
 get_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).advertisementsVector)) index)) :: AdvertisementInterface.AdvertisementInterface))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).advertisementsVector)) index)) :: AdvertisementInterface.AdvertisementInterface))
 
 
 size :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -137,7 +144,7 @@ isEnabled_super object_ = (isEnabled_impl (javaCast object_ :: AdvertisementCamp
 
 isEnabled_impl :: AdvertisementCampaigns -> IO (Bool)
 isEnabled_impl this = do
-        pure (True)
+        jpure (True)
 
 
 search :: (JavaObjectClass this_) => this_ -> AdvertisementSearchInterface.AdvertisementSearchInterface -> IO (AdvertisementsInterface.AdvertisementsInterface)
@@ -148,6 +155,6 @@ search_super object_ a1 = (search_impl (javaCast object_ :: AdvertisementCampaig
 
 search_impl :: AdvertisementCampaigns -> AdvertisementSearchInterface.AdvertisementSearchInterface -> IO (AdvertisementsInterface.AdvertisementsInterface)
 search_impl this advertisementSearchInterface = do
-        pure (javaNull)
+        jpure (javaNull)
 
 

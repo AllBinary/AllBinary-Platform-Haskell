@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ModDomHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -43,6 +45,8 @@ import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 data ModDomHelper = ModDomHelper
     { header_ :: JavaHeader
     }
@@ -59,6 +63,7 @@ instance Eq ModDomHelper where
 instance JavaObjectClass ModDomHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.tree.dom.ModDomHelper"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -96,7 +101,7 @@ createTextNode document name text = do
         newValueNode <- (Document.createElement document name)
         newValueTextNode <- (Document.createTextNode document text)
         Control.Monad.void (Node.appendChild newValueNode newValueTextNode)
-        pure (newValueNode)
+        jpure (newValueNode)
 
 
 -- throws Exception
@@ -118,34 +123,34 @@ createIndexNode document index = do
 
 
 -- Java overloads of createNameValueNodes: calls the overload for the types of the arguments
-createNameValueNodes :: (JavaObjectClass o4) => Document.Document -> String -> String -> o4 -> IO (Node.Node)
-createNameValueNodes a1 a2 a3 a4
-    | jisInstanceOf a4 (javaNull :: String) = createNameValueNodes_overload1 a1 a2 a3 (javaCast a4 :: String)
-    | jisInstanceOf a4 (javaNull :: BasicArrayList.BasicArrayList) = createNameValueNodes_overload2 a1 a2 a3 (javaCast a4 :: BasicArrayList.BasicArrayList)
-    | otherwise = createNameValueNodes_overload2 a1 a2 a3 (javaCast a4 :: BasicArrayList.BasicArrayList)
+createNameValueNodes_j4 :: (JavaObjectClass o4) => Document.Document -> String -> String -> o4 -> IO (Node.Node)
+createNameValueNodes_j4 a1 a2 a3 a4
+    | jisInstanceOf a4 (javaNull :: String) = createNameValueNodes_j4_overload1 a1 a2 a3 (javaCast a4 :: String)
+    | jisInstanceOf a4 (javaNull :: BasicArrayList.BasicArrayList) = createNameValueNodes_j4_overload2 a1 a2 a3 (javaCast a4 :: BasicArrayList.BasicArrayList)
+    | otherwise = createNameValueNodes_j4_overload2 a1 a2 a3 (javaCast a4 :: BasicArrayList.BasicArrayList)
 
 -- throws Exception
-createNameValueNodes_overload1 :: Document.Document -> String -> String -> String -> IO (Node.Node)
-createNameValueNodes_overload1 document elementName nameText valueText = do
+createNameValueNodes_j4_overload1 :: Document.Document -> String -> String -> String -> IO (Node.Node)
+createNameValueNodes_j4_overload1 document elementName nameText valueText = do
         newNode <- (Document.createElement document elementName)
         Control.Monad.void (Node.appendChild newNode (jio (ModDomHelper.createNameNode document nameText)))
         Control.Monad.void (Node.appendChild newNode (jio (ModDomHelper.createValueNode document valueText)))
-        pure (newNode)
+        jpure (newNode)
 
 
 -- Java overloads of createNameValueNodes: calls the overload for the types of the arguments
-createNameValueNodes_3 :: (JavaObjectClass o2, JavaObjectClass o3) => Document.Document -> o2 -> o3 -> IO (Node.Node)
-createNameValueNodes_3 a1 a2 a3
-    | jisInstanceOf a2 (javaNull :: String) && jisInstanceOf a3 (javaNull :: String) = createNameValueNodes_3_overload1 a1 (javaCast a2 :: String) (javaCast a3 :: String)
-    | jisInstanceOf a2 (javaNull :: String) && jisInstanceOf a3 (javaNull :: HashMap.HashMap) = createNameValueNodes_3_overload2 a1 (javaCast a2 :: String) (javaCast a3 :: HashMap.HashMap)
-    | jisInstanceOf a2 (javaNull :: Node.Node) && jisInstanceOf a3 (javaNull :: HashMap.HashMap) = createNameValueNodes_3_overload3 a1 (javaCast a2 :: Node.Node) (javaCast a3 :: HashMap.HashMap)
-    | otherwise = createNameValueNodes_3_overload3 a1 (javaCast a2 :: Node.Node) (javaCast a3 :: HashMap.HashMap)
+createNameValueNodes_j3 :: (JavaObjectClass o2, JavaObjectClass o3) => Document.Document -> o2 -> o3 -> IO (Node.Node)
+createNameValueNodes_j3 a1 a2 a3
+    | jisInstanceOf a2 (javaNull :: String) && jisInstanceOf a3 (javaNull :: String) = createNameValueNodes_j3_overload1 a1 (javaCast a2 :: String) (javaCast a3 :: String)
+    | jisInstanceOf a2 (javaNull :: String) && jisInstanceOf a3 (javaNull :: HashMap.HashMap) = createNameValueNodes_j3_overload2 a1 (javaCast a2 :: String) (javaCast a3 :: HashMap.HashMap)
+    | jisInstanceOf a2 (javaNull :: Node.Node) && jisInstanceOf a3 (javaNull :: HashMap.HashMap) = createNameValueNodes_j3_overload3 a1 (javaCast a2 :: Node.Node) (javaCast a3 :: HashMap.HashMap)
+    | otherwise = createNameValueNodes_j3_overload3 a1 (javaCast a2 :: Node.Node) (javaCast a3 :: HashMap.HashMap)
 
 -- throws Exception
-createNameValueNodes_3_overload1 :: Document.Document -> String -> String -> IO (Node.Node)
-createNameValueNodes_3_overload1 document elementNameAndNameText valueText = do
-        newNode <- (ModDomHelper.createNameValueNodes document elementNameAndNameText elementNameAndNameText valueText)
-        pure (newNode)
+createNameValueNodes_j3_overload1 :: Document.Document -> String -> String -> IO (Node.Node)
+createNameValueNodes_j3_overload1 document elementNameAndNameText valueText = do
+        newNode <- (ModDomHelper.createNameValueNodes_j4 document elementNameAndNameText elementNameAndNameText valueText)
+        jpure (newNode)
 
 
 -- Java overloads of createNameValueIndexNodes: calls the overload for the types of the arguments
@@ -158,52 +163,60 @@ createNameValueIndexNodes a1 a2 a3 a4
 -- throws Exception
 createNameValueIndexNodes_overload1 :: Document.Document -> String -> Int -> String -> IO (Node.Node)
 createNameValueIndexNodes_overload1 document elementNameAndNameText index valueText = do
-        newNode <- (ModDomHelper.createNameValueNodes_3 document elementNameAndNameText valueText)
+        newNode <- (ModDomHelper.createNameValueNodes_j3 document elementNameAndNameText valueText)
         Control.Monad.void (Node.appendChild newNode (jio (ModDomHelper.createIndexNode document index)))
-        pure (newNode)
+        jpure (newNode)
 
 
 -- throws Exception
-createNameValueNodes_3_overload2 :: Document.Document -> String -> HashMap.HashMap -> IO (Node.Node)
-createNameValueNodes_3_overload2 document rootNode hashMap = do
+createNameValueNodes_j3_overload2 :: Document.Document -> String -> HashMap.HashMap -> IO (Node.Node)
+createNameValueNodes_j3_overload2 document rootNode hashMap = do
         node <- (Document.createElement document rootNode)
-        (ModDomHelper.createNameValueNodes_3 document node hashMap)
+        (ModDomHelper.createNameValueNodes_j3 document node hashMap)
 
 
 -- throws Exception
-createNameValueNodes_3_overload3 :: Document.Document -> Node.Node -> HashMap.HashMap -> IO (Node.Node)
-createNameValueNodes_3_overload3 document node hashMap = do
+createNameValueNodes_j3_overload3 :: Document.Document -> Node.Node -> HashMap.HashMap -> IO (Node.Node)
+createNameValueNodes_j3_overload3 document node hashMap = do
         stringUtil <- (StringUtil.getInstance)
         keySet <- (HashMap.keySet hashMap)
         keyArray <- (Set.toArray keySet)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let objectKey = (jindex keyArray (i))
-            let name = (javaCast objectKey :: String)
-            let anyType = (javaCast (jio (HashMap.get hashMap objectKey)) :: Any.Any)
+            objectKey <- jpure ((jindex keyArray (i)))
+            name <- jpure ((javaCast objectKey :: String))
+            anyType <- jpure ((javaCast (jio (HashMap.get hashMap objectKey)) :: Any.Any))
             if (anyType == javaNull) then do
-                let value = (jget (stringUtil).eMPTY_STRING)
-                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name value)))
+                value <- jpure ((jget (stringUtil).eMPTY_STRING))
+                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name value)))
             else if (javaInstanceOf anyType "String") then do
                 value <- (StringUtil.getNonNull stringUtil (javaCast anyType :: String))
-                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name value)))
+                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name value)))
             else if (javaInstanceOf anyType "HashMap") then do
-                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document name hashMap)))
+                Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document name hashMap)))
             else do
                 javaThrow ((JavaException "Exception" ("HashMap value is the wrong instance and is: " ++ javaToString (jio (ClassUtil.viewAll anyType (jget ((jio (CommonSeps.getInstance))).nEW_LINE))))))
-        pure (node)
+        jpure (node)
 
 
 -- throws Exception
-createNameValueNodes_overload2 :: Document.Document -> String -> String -> BasicArrayList.BasicArrayList -> IO (Node.Node)
-createNameValueNodes_overload2 document rootNodeName duplicateNodeName valueVector = do
+createNameValueNodes_j4_overload2 :: Document.Document -> String -> String -> BasicArrayList.BasicArrayList -> IO (Node.Node)
+createNameValueNodes_j4_overload2 document rootNodeName duplicateNodeName valueVector = do
         stringUtil <- (StringUtil.getInstance)
         node <- (Document.createElement document rootNodeName)
         size <- (BasicArrayList.size valueVector)
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
             value <- (StringUtil.getNonNull stringUtil (javaCast (jio (BasicArrayList.get valueVector i)) :: String))
-            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_3 document duplicateNodeName value)))
-        pure (node)
+            Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueNodes_j3 document duplicateNodeName value)))
+        jpure (node)
+
+-- The Java overloads of createNameValueNodes by their parameter count
+class JArity_ModDomHelper_createNameValueNodes f_ where
+    createNameValueNodes :: f_
+instance (a1 ~ (Document.Document), a2 ~ (String), a3 ~ (String), JavaObjectClass o4, r_ ~ (Node.Node)) => JArity_ModDomHelper_createNameValueNodes (a1 -> a2 -> a3 -> o4 -> IO r_) where
+    createNameValueNodes = createNameValueNodes_j4
+instance (a1 ~ (Document.Document), JavaObjectClass o2, JavaObjectClass o3, r_ ~ (Node.Node)) => JArity_ModDomHelper_createNameValueNodes (a1 -> o2 -> o3 -> IO r_) where
+    createNameValueNodes = createNameValueNodes_j3
 
 
 -- throws Exception
@@ -215,7 +228,7 @@ createNameValueIndexNodes_overload2 document rootNodeName duplicateNodeName valu
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             value <- (StringUtil.getNonNull stringUtil (javaCast (jio (BasicArrayList.get valueVector index)) :: String))
             Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createNameValueIndexNodes document duplicateNodeName index value)))
-        pure (node)
+        jpure (node)
 
 
 -- Java overloads of createNodeWithValueNodes: calls the overload for the types of the arguments
@@ -238,12 +251,12 @@ createNodeWithValueNodes_overload2 document node hashMap = do
         stringUtil <- (StringUtil.getInstance)
         keySet <- (HashMap.keySet hashMap)
         keyArray <- (Set.toArray keySet)
-        let size = (jlength keyArray)
+        size <- jpure ((jlength keyArray))
         forM_ [0 .. size - 1] $ \i -> javaIteration (pure ()) $ do
-            let name = (javaCast (jindex keyArray (i)) :: String)
-            let anyType = (javaCast (jio (HashMap.get hashMap name)) :: Any.Any)
+            name <- jpure ((javaCast (jindex keyArray (i)) :: String))
+            anyType <- jpure ((javaCast (jio (HashMap.get hashMap name)) :: Any.Any))
             value <- (StringUtil.getNonNull stringUtil (javaCast anyType :: String))
             Control.Monad.void (Node.appendChild node (jio (ModDomHelper.createTextNode document name value)))
-        pure (node)
+        jpure (node)
 
 

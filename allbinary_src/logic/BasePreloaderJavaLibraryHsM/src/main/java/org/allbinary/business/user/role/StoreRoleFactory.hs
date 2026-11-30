@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreRoleFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicUserRoleFactory -- same package or java.lang
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data StoreRoleFactory = StoreRoleFactory
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq StoreRoleFactory where
 instance JavaObjectClass StoreRoleFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.role.StoreRoleFactory"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "roles" StoreRoleFactory a where
+    jfieldOf object = object.roles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "subscriberRoles" StoreRoleFactory a where
+    jfieldOf object = object.subscriberRoles
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "wholesaleRoles" StoreRoleFactory a where
+    jfieldOf object = object.wholesaleRoles
 
 instance_ :: StoreRoleFactory
 {-# NOINLINE instance_ #-}
@@ -88,7 +102,7 @@ initFields_ this = do
 
 getInstance :: IO (StoreRoleFactory)
 getInstance = do
-        pure (StoreRoleFactory.instance_)
+        jpure (StoreRoleFactory.instance_)
 
 new_ :: IO StoreRoleFactory
 new_ = do
@@ -116,7 +130,7 @@ getRoles_super object_ = (getRoles_impl (javaCast object_ :: StoreRoleFactory))
 
 getRoles_impl :: StoreRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getRoles_impl this = do
-        pure ((jget (this).roles))
+        jpure ((jget (this).roles))
 
 
 getSubscriberRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -127,7 +141,7 @@ getSubscriberRoles_super object_ = (getSubscriberRoles_impl (javaCast object_ ::
 
 getSubscriberRoles_impl :: StoreRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getSubscriberRoles_impl this = do
-        pure ((jget (this).subscriberRoles))
+        jpure ((jget (this).subscriberRoles))
 
 
 getWholesaleRoles :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -138,6 +152,6 @@ getWholesaleRoles_super object_ = (getWholesaleRoles_impl (javaCast object_ :: S
 
 getWholesaleRoles_impl :: StoreRoleFactory -> IO (BasicArrayList.BasicArrayList)
 getWholesaleRoles_impl this = do
-        pure ((jget (this).wholesaleRoles))
+        jpure ((jget (this).wholesaleRoles))
 
 

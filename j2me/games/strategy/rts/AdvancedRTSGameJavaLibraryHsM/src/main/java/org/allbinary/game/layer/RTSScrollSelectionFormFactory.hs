@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module RTSScrollSelectionFormFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified ScrollSelectionForm -- org.allbinary.graphics.form.ScrollSelect
 import qualified CommonButtons -- org.allbinary.input.motion.button.CommonButtons
 import qualified TouchButtonLocationHelper -- org.allbinary.input.motion.button.TouchButtonLocationHelper
 
+default (Int, Int64, Double)
+
 data RTSScrollSelectionFormFactory = RTSScrollSelectionFormFactory
     { header_ :: JavaHeader
     }
@@ -58,6 +62,7 @@ instance Eq RTSScrollSelectionFormFactory where
 instance JavaObjectClass RTSScrollSelectionFormFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.RTSScrollSelectionFormFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -93,8 +98,8 @@ getInstance formLabel items = do
         basicColorFactory <- (BasicColorFactory.getInstance)
         touchButtonLocationHelper <- (TouchButtonLocationHelper.new_)
         displayInfo <- (DisplayInfoSingleton.getInstance)
-        let menuX = ((jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE) + (jio (TouchButtonLocationHelper.getColumnsRemainderHalf touchButtonLocationHelper)))
-        let width = ((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - ((menuX * 2)))
+        menuX <- jpure (((jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE) + (jio (TouchButtonLocationHelper.getColumnsRemainderHalf touchButtonLocationHelper))))
+        width <- jpure (((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - ((menuX * 2))))
         menuRectangle <- (Rectangle.new_3 (jio (PointFactory.createXY ((jio (PointFactory.getInstance))) menuX 16)) width (jget ((jio (CommonButtons.getInstance))).sTANDARD_BUTTON_SIZE))
         (MultipleScrollSelectionHorizontalForm.createForm formLabel items menuRectangle (jget ((jio (FormTypeFactory.getInstance))).hORIZONTAL_FORM) 0 (jget (basicColorFactory).bLACK) (jget (basicColorFactory).wHITE))
 

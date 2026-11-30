@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PageData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data PageData = PageData
     { header_ :: JavaHeader
@@ -49,6 +53,10 @@ instance Eq PageData where
 instance JavaObjectClass PageData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.page.PageData"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" PageData a where
+    jfieldOf object = object.nAME
 
 instance_ :: PageData
 {-# NOINLINE instance_ #-}
@@ -76,7 +84,7 @@ initFields_ this = do
 
 getInstance :: IO (PageData)
 getInstance = do
-        pure (PageData.instance_)
+        jpure (PageData.instance_)
 
 new_ :: IO PageData
 new_ = do

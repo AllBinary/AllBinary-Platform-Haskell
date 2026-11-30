@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.thread
 module ThreadObjectUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -24,6 +26,8 @@ import qualified PriorityRunnable -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified Runnable -- same package or java.lang
 
+default (Int, Int64, Double)
+
 data ThreadObjectUtil = ThreadObjectUtil
     { header_ :: JavaHeader
     , nULL_PRIORITY_RUNNABLE :: IORef (PriorityRunnable.PriorityRunnable)
@@ -41,6 +45,10 @@ instance Eq ThreadObjectUtil where
 instance JavaObjectClass ThreadObjectUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.ThreadObjectUtil"
+
+instance (a ~ (PriorityRunnable.PriorityRunnable)) => JavaFieldOf.JFieldOf "nULL_PRIORITY_RUNNABLE" ThreadObjectUtil a where
+    jfieldOf object = object.nULL_PRIORITY_RUNNABLE
 
 instance_ :: ThreadObjectUtil
 {-# NOINLINE instance_ #-}
@@ -82,7 +90,7 @@ init_ this = do
 
 getInstance :: IO (ThreadObjectUtil)
 getInstance = do
-        pure (ThreadObjectUtil.instance_)
+        jpure (ThreadObjectUtil.instance_)
 
 
 notifyObject :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())

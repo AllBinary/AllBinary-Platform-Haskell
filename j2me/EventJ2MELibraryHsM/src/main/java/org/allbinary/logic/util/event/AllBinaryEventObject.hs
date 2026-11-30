@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryEventObject where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
 import qualified JsProperty -- jsinterop.annotations.JsProperty
 
+default (Int, Int64, Double)
+
 data AllBinaryEventObject = AllBinaryEventObject
     { header_ :: JavaHeader
     , source :: IORef (Any.Any)
@@ -55,6 +59,10 @@ instance Eq AllBinaryEventObject where
 instance JavaObjectClass AllBinaryEventObject where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.event.AllBinaryEventObject"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "source" AllBinaryEventObject a where
+    jfieldOf object = object.source
 
 nULL_EVENT :: AllBinaryEventObject
 {-# NOINLINE nULL_EVENT #-}
@@ -78,7 +86,6 @@ newRecord_ = do
 
 initFields_ :: AllBinaryEventObject -> IO ()
 initFields_ this = do
-    jset this.source (javaNull)
     pure ()
 
 new_1 :: (JavaObjectClass o1) => o1 -> IO AllBinaryEventObject
@@ -103,7 +110,7 @@ getSource_super object_ = (getSource_impl (javaCast object_ :: AllBinaryEventObj
 
 getSource_impl :: AllBinaryEventObject -> IO (Any.Any)
 getSource_impl this = do
-        pure ((jtoObject (jget (this).source)))
+        jpure ((jtoObject (jget (this).source)))
 
 
 setSource :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())

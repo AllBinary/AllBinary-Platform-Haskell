@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PreLogUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,9 +34,12 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+import qualified Log -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified LogFormatUtil -- org.allbinary.logic.communication.log.LogFormatUtil
+
+default (Int, Int64, Double)
 
 data PreLogUtil = PreLogUtil
     { header_ :: JavaHeader
@@ -52,6 +57,7 @@ instance Eq PreLogUtil where
 instance JavaObjectClass PreLogUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.PreLogUtil"
 
 lABEL :: String
 lABEL = "org.allbinary"
@@ -97,12 +103,12 @@ putOE :: (JavaObjectClass o2, JavaObjectClass o4) => String -> o2 -> String -> o
 putOE specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
-        className <- newIORef (PreLogUtil.lABEL)
+        className <- newIORef =<< jpure (PreLogUtil.lABEL)
         actualClassName <- (Class.getName ((jio (jobjectGetClass anyType))))
         when (actualClassName /= javaNull) $ do
             jset className (actualClassName)
         message <- (LogFormatUtil.get ((jio (LogFormatUtil.getInstance))) (jget className) functionName specialMessage exception)
-        Control.Monad.void (i ((jget (android.util).log)) (PreLogUtil.lABEL) message)
+        Control.Monad.void (Log.i (PreLogUtil.lABEL) message)
         pure ()
 
 
@@ -116,7 +122,7 @@ putSE :: (JavaObjectClass o4) => String -> String -> String -> o4 -> IO (())
 putSE specialMessage className functionName exceptionObject_ = do
         let exception = jtoObject exceptionObject_
         message <- (LogFormatUtil.get ((jio (LogFormatUtil.getInstance))) className functionName specialMessage exception)
-        Control.Monad.void (i ((jget (android.util).log)) className message)
+        Control.Monad.void (Log.i className message)
         pure ()
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllMotionRectanglesResultsCacheSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CachePolicyFactory -- org.allbinary.logic.util.cache.CachePolic
 import qualified CacheTypeFactory -- org.allbinary.logic.util.cache.CacheTypeFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data AllMotionRectanglesResultsCacheSingleton = AllMotionRectanglesResultsCacheSingleton
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -55,6 +59,10 @@ instance Eq AllMotionRectanglesResultsCacheSingleton where
 instance JavaObjectClass AllMotionRectanglesResultsCacheSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.comparison.motion.AllMotionRectanglesResultsCacheSingleton"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AllMotionRectanglesResultsCacheSingleton a where
+    jfieldOf object = object.logUtil
 
 cacheInterface :: IORef (CacheInterface.CacheInterface)
 {-# NOINLINE cacheInterface #-}
@@ -85,9 +93,9 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        let instance_ = "MotionRectanglesResultsCacheSingleton"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        instance_ <- jpure ("MotionRectanglesResultsCacheSingleton")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) instance_ sTATIC_BLOCK e)
             ) $ do
             Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) instance_ sTATIC_BLOCK)
@@ -111,6 +119,6 @@ init_ this = do
 
 getInstance :: IO (CacheInterface.CacheInterface)
 getInstance = do
-        pure ((jget AllMotionRectanglesResultsCacheSingleton.cacheInterface))
+        jpure ((jget AllMotionRectanglesResultsCacheSingleton.cacheInterface))
 
 

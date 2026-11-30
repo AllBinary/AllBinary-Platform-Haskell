@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailEventListenerFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified UserEmailEventListenerInterface -- org.allbinary.logic.communic
 import qualified AbeFactory -- org.allbinary.logic.system.loader.AbeFactory
 import qualified AbeClientInformationInterface -- org.allbinary.logic.system.security.licensing.AbeClientInformationInterface
 
+default (Int, Int64, Double)
+
 data UserEmailEventListenerFactory = UserEmailEventListenerFactory
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq UserEmailEventListenerFactory where
 instance JavaObjectClass UserEmailEventListenerFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.configuration.user.event.UserEmailEventListenerFactory"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -89,10 +94,10 @@ init_ this = do
 -- throws Exception
 getInstance :: AbeClientInformationInterface.AbeClientInformationInterface -> UserEmailEventConfigurationInterface.UserEmailEventConfigurationInterface -> UserInterface.UserInterface -> IO (UserEmailEventListenerInterface.UserEmailEventListenerInterface)
 getInstance abeClientInformation userEmailEventConfigurationInterface userInterface = do
-        let params = (jnewArray (1) javaNull)
-        let classes = (jnewArray (1) javaNull)
+        params <- jpure ((jnewArray (1) javaNull))
+        classes <- jpure ((jnewArray (1) javaNull))
         jsetIndex classes (0) ((JavaClass "UserInterface"))
         jsetIndex params (0) ((jtoObject (javaCast userInterface :: Any.Any)))
-        pure ((javaCast (jio (AbeFactory.getInstance_4 ((jio (AbeFactory.getInstance))) abeClientInformation (jio (UserEmailEventConfigurationInterface.getEventListenerClassPath userEmailEventConfigurationInterface)) classes params)) :: UserEmailEventListenerInterface.UserEmailEventListenerInterface))
+        jpure ((javaCast (jio (AbeFactory.getInstance_j4 ((jio (AbeFactory.getInstance_j0))) abeClientInformation (jio (UserEmailEventConfigurationInterface.getEventListenerClassPath userEmailEventConfigurationInterface)) classes params)) :: UserEmailEventListenerInterface.UserEmailEventListenerInterface))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.layer
 module AllBinaryLayerManager (module AllBinaryLayerManager, module LayerManager) where
 
-import LayerManager hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getLayerProcessorArray, getLayerProcessorArray_super, getLayerProcessorArray_impl, setLayerProcessorArray, setLayerProcessorArray_super, setLayerProcessorArray_impl, log, log_super, log_impl, append, append_super, append_impl, appendAt, appendAt_super, appendAt_impl, appendProcessors, appendProcessors_super, appendProcessors_impl, remove, remove_super, remove_impl, process, process_super, process_impl, cleanup, cleanup_super, cleanup_impl, layerManagerEventHandler, createLayerManagerEvent, deleteLayerManagerEvent, basicLayerProcessorArray)
+import LayerManager hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getLayerProcessorArray, getLayerProcessorArray_super, getLayerProcessorArray_impl, setLayerProcessorArray, setLayerProcessorArray_super, setLayerProcessorArray_impl, log, log_super, log_impl, append, append_super, append_impl, appendAt, appendAt_super, appendAt_impl, appendProcessors, appendProcessors_super, appendProcessors_impl, remove, remove_super, remove_impl, process, process_super, process_impl, cleanup, cleanup_super, cleanup_impl, layerManagerEventHandler, createLayerManagerEvent, deleteLayerManagerEvent, basicLayerProcessorArray)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified LayerManagerEvent -- org.allbinary.layer.event.LayerManagerEven
 import qualified LayerManagerEventHandler -- org.allbinary.layer.event.LayerManagerEventHandler
 import qualified LayerManager
 
+default (Int, Int64, Double)
+
 data AllBinaryLayerManager = AllBinaryLayerManager
     { header_ :: JavaHeader
     , base :: LayerManager.LayerManager
@@ -61,6 +65,22 @@ instance Eq AllBinaryLayerManager where
 instance JavaObjectClass AllBinaryLayerManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.layer.AllBinaryLayerManager"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (LayerManager.LayerManager) a => JavaFieldOf.JFieldOf n AllBinaryLayerManager a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LayerManagerEventHandler.LayerManagerEventHandler)) => JavaFieldOf.JFieldOf "layerManagerEventHandler" AllBinaryLayerManager a where
+    jfieldOf object = object.layerManagerEventHandler
+
+instance (a ~ (LayerManagerEvent.LayerManagerEvent)) => JavaFieldOf.JFieldOf "createLayerManagerEvent" AllBinaryLayerManager a where
+    jfieldOf object = object.createLayerManagerEvent
+
+instance (a ~ (LayerManagerEvent.LayerManagerEvent)) => JavaFieldOf.JFieldOf "deleteLayerManagerEvent" AllBinaryLayerManager a where
+    jfieldOf object = object.deleteLayerManagerEvent
+
+instance (a ~ (JavaArray (LayerProcessor.LayerProcessor))) => JavaFieldOf.JFieldOf "basicLayerProcessorArray" AllBinaryLayerManager a where
+    jfieldOf object = object.basicLayerProcessorArray
 
 newRecord_ :: IO AllBinaryLayerManager
 newRecord_ = do
@@ -113,7 +133,7 @@ getLayerProcessorArray_super object_ = (getLayerProcessorArray_impl (javaCast ob
 
 getLayerProcessorArray_impl :: AllBinaryLayerManager -> IO (JavaArray (LayerProcessor.LayerProcessor))
 getLayerProcessorArray_impl this = do
-        pure ((jget (this).basicLayerProcessorArray))
+        jpure ((jget (this).basicLayerProcessorArray))
 
 
 setLayerProcessorArray :: (JavaObjectClass this_) => this_ -> JavaArray (LayerProcessor.LayerProcessor) -> IO (())
@@ -136,9 +156,9 @@ log_super object_ = (log_impl (javaCast object_ :: AllBinaryLayerManager))
 
 log_impl :: AllBinaryLayerManager -> IO (())
 log_impl this = do
-        let size = (jlength (jget (this).basicLayerProcessorArray))
+        size <- jpure ((jlength (jget (this).basicLayerProcessorArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let layerProcessorInterface = (jindex ((jget (this).basicLayerProcessorArray)) (index))
+            layerProcessorInterface <- jpure ((jindex ((jget (this).basicLayerProcessorArray)) (index)))
             pure ()
         pure ()
 
@@ -184,9 +204,9 @@ appendProcessors_impl :: AllBinaryLayerManager -> AllBinaryLayer.AllBinaryLayer 
 appendProcessors_impl this layerInterface = do
         Control.Monad.void (LayerManagerEvent.setLayerInterface ((jget (this).createLayerManagerEvent)) layerInterface)
         Control.Monad.void (LayerManagerEventHandler.fireEvent ((jget (this).layerManagerEventHandler)) (javaCast (jget (this).createLayerManagerEvent)))
-        layerProcessorInterface <- newIORef (javaNull)
-        index <- newIORef ((jlength (jget (this).basicLayerProcessorArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        layerProcessorInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure ((jlength (jget (this).basicLayerProcessorArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset layerProcessorInterface ((jindex ((jget (this).basicLayerProcessorArray)) ((jget index))))
             when (jio (LayerProcessor.isProcessorLayer ((jget layerProcessorInterface)) layerInterface)) $ do
                 Control.Monad.void (LayerManager.append ((jio (LayerProcessor.getLayerManager ((jget layerProcessorInterface))))) layerInterface)
@@ -204,9 +224,9 @@ remove_impl :: AllBinaryLayerManager -> AllBinaryLayer.AllBinaryLayer -> IO (())
 remove_impl this layerInterface = do
         Control.Monad.void (LayerManagerEvent.setLayerInterface ((jget (this).deleteLayerManagerEvent)) layerInterface)
         Control.Monad.void (LayerManagerEventHandler.fireDeleteEvent ((jget (this).layerManagerEventHandler)) (javaCast (jget (this).deleteLayerManagerEvent)))
-        layerProcessorInterface <- newIORef (javaNull)
-        index <- newIORef ((jlength (jget (this).basicLayerProcessorArray)) :: Int)
-        fix $ \loop -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
+        layerProcessorInterface <- newIORef =<< jpure (javaNull)
+        index <- newIORef =<< jpure ((jlength (jget (this).basicLayerProcessorArray)) :: Int)
+        fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset layerProcessorInterface ((jindex ((jget (this).basicLayerProcessorArray)) ((jget index))))
             Control.Monad.void (LayerManager.remove ((jio (LayerProcessor.getLayerManager ((jget layerProcessorInterface))))) layerInterface)
         Control.Monad.void (LayerManager.remove_super this.base layerInterface)
@@ -222,8 +242,8 @@ process_super object_ = (process_impl (javaCast object_ :: AllBinaryLayerManager
 
 process_impl :: AllBinaryLayerManager -> IO (())
 process_impl this = do
-        layerProcessorInterface <- newIORef (javaNull)
-        let size = (jlength (jget (this).basicLayerProcessorArray))
+        layerProcessorInterface <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength (jget (this).basicLayerProcessorArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset layerProcessorInterface ((jindex ((jget (this).basicLayerProcessorArray)) (index)))
             Control.Monad.void (LayerProcessor.process ((jget layerProcessorInterface)) this)
@@ -239,8 +259,8 @@ cleanup_super object_ = (cleanup_impl (javaCast object_ :: AllBinaryLayerManager
 
 cleanup_impl :: AllBinaryLayerManager -> IO (())
 cleanup_impl this = do
-        layerProcessorInterface <- newIORef (javaNull)
-        let size = (jlength (jget (this).basicLayerProcessorArray))
+        layerProcessorInterface <- newIORef =<< jpure (javaNull)
+        size <- jpure ((jlength (jget (this).basicLayerProcessorArray)))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset layerProcessorInterface ((jindex ((jget (this).basicLayerProcessorArray)) (index)))
             Control.Monad.void (LayerManager.cleanup ((jio (LayerProcessor.getLayerManager ((jget layerProcessorInterface))))))

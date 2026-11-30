@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module InputAutomationNewBundleRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -57,6 +59,8 @@ import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 -- implements RunnableInterface
 data InputAutomationNewBundleRunnable = InputAutomationNewBundleRunnable
     { header_ :: JavaHeader
@@ -79,6 +83,22 @@ instance Eq InputAutomationNewBundleRunnable where
 instance JavaObjectClass InputAutomationNewBundleRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.module.osgi.InputAutomationNewBundleRunnable"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationNewBundleRunnable a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationNewBundleRunnable a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (InputAutomationBundleActivator.InputAutomationBundleActivator)) => JavaFieldOf.JFieldOf "inputAutomationBundleActivator" InputAutomationNewBundleRunnable a where
+    jfieldOf object = object.inputAutomationBundleActivator
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" InputAutomationNewBundleRunnable a where
+    jfieldOf object = object.running
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "fileBasicArrayList" InputAutomationNewBundleRunnable a where
+    jfieldOf object = object.fileBasicArrayList
 
 fILE :: String
 fILE = "file:"
@@ -126,9 +146,6 @@ initFields_ :: InputAutomationNewBundleRunnable -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.inputAutomationBundleActivator (javaNull)
-    jset this.running (False)
-    jset this.fileBasicArrayList (javaNull)
     pure ()
 
 new_1 :: InputAutomationBundleActivator.InputAutomationBundleActivator -> IO InputAutomationNewBundleRunnable
@@ -166,7 +183,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: InputAutomationNe
 
 isRunning_impl :: InputAutomationNewBundleRunnable -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -193,12 +210,12 @@ updateModules_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "updateModules")
         list <- (InputAutomationNewBundleRunnable.findNewModules this)
         size <- (BasicArrayList.size list)
-        bundle <- newIORef (javaNull)
+        bundle <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (InputAutomationNewBundleRunnable.install this (javaCast (jio (BasicArrayList.get list index)) :: URL.URL))
             jset bundle (assignedValue)
             when ((jget bundle) /= javaNull) $ do
-                Control.Monad.void (Bundle.start_1 ((jget bundle)) (InputAutomationNewBundleRunnable.mODULES_START_LEVEL))
+                Control.Monad.void (Bundle.start_j1 ((jget bundle)) (InputAutomationNewBundleRunnable.mODULES_START_LEVEL))
         pure ()
 
 
@@ -216,7 +233,7 @@ getAllJarSymbolicNameHashMap_impl this = do
         jarFileBasicArrayList <- (InputAutomationNewBundleRunnable.getJarModuleFileBasicArrayList this)
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Jar Module Files: " ++ jconcatObject BasicArrayList.toString jarFileBasicArrayList) this "getAllJarSymbolicNameHashMap")
         size <- (BasicArrayList.size jarFileBasicArrayList)
-        file <- newIORef (javaNull)
+        file <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset file ((javaCast (jio (BasicArrayList.get jarFileBasicArrayList index)) :: File.File))
             when (Prelude.not (jio (File.isDirectory ((jget file))))) $ do
@@ -228,8 +245,8 @@ getAllJarSymbolicNameHashMap_impl this = do
                 else do
                     symbolicName <- (Manifest.getValue ((jio (Manifest.getMainAttributes manifest))) (Constants.bUNDLE_SYMBOLICNAME))
                     when (symbolicName /= javaNull) $ do
-                        Control.Monad.void (HashMap.put hashMap symbolicName (jio (URL.new_1 (InputAutomationNewBundleRunnable.fILE ++ javaToString (jio (File.getAbsolutePath ((jget file))))))))
-        pure (hashMap)
+                        Control.Monad.void (HashMap.put hashMap symbolicName (jio (URL.new_1 (InputAutomationNewBundleRunnable.fILE ++ (jio (File.getAbsolutePath ((jget file))))))))
+        jpure (hashMap)
 
 
 getJarModuleFileBasicArrayList :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -245,11 +262,11 @@ getJarModuleFileBasicArrayList_impl this = do
         when (Data.List.isPrefixOf (InputAutomationNewBundleRunnable.fILE) (jget baseJarPath)) $ do
             jset baseJarPath ((Prelude.drop (Prelude.length InputAutomationNewBundleRunnable.fILE) (jget baseJarPath)))
         jarFileFilter <- (BasicFileFilterUtil.getInstance ".jar")
-        let path = ((jget baseJarPath) ++ InputAutomationNewBundleRunnable.iNPUT_AUTMATION_MODULE_BUNDLE_JAR_PATH)
+        path <- jpure (((jget baseJarPath) ++ InputAutomationNewBundleRunnable.iNPUT_AUTMATION_MODULE_BUNDLE_JAR_PATH))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Path: " ++ path) this "getJarModuleFileBasicArrayList")
         file <- (File.new_1 path)
-        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("File: " ++ javaToString (jio (File.getAbsolutePath file))) ++ " isDirectory: ") ++ javaToString (jio (File.isDirectory file))) this "getJarModuleFileBasicArrayList")
-        (SubDirectory.search ((jio (SubDirectory.getInstance))) jarFileFilter (jio (FileWrapperUtil.wrapFile file)))
+        Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((("File: " ++ (jio (File.getAbsolutePath file))) ++ " isDirectory: ") ++ javaToString (jio (File.isDirectory file))) this "getJarModuleFileBasicArrayList")
+        (SubDirectory.search_j2 ((jio (SubDirectory.getInstance))) jarFileFilter (jio (FileWrapperUtil.wrapFile file)))
 
 
 -- throws Exception
@@ -268,9 +285,9 @@ getInstalledJarSymbolicNameBasicArrayList_impl this = do
         when (bundleArray /= javaNull) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("bundleArray: " ++ javaToString (jlength bundleArray)) this "getInputAutomationModuleServices")
             forM_ [0 .. (jlength bundleArray) - 1] $ \index -> javaIteration (pure ()) $ do
-                let bundle = (jindex bundleArray (index))
+                bundle <- jpure ((jindex bundleArray (index)))
                 Control.Monad.void (BasicArrayList.add vector (jio (Bundle.getSymbolicName bundle)))
-        pure (vector)
+        jpure (vector)
 
 
 -- throws Exception
@@ -286,12 +303,12 @@ isInstalled_impl this symbolicName = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).sTART) ++ symbolicName) this "isInstalled")
         list <- (InputAutomationNewBundleRunnable.getInstalledJarSymbolicNameBasicArrayList this)
         size <- (BasicArrayList.size list)
-        nextSymbolicName <- newIORef ("")
+        nextSymbolicName <- newIORef =<< jpure ("")
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextSymbolicName ((javaCast (jio (BasicArrayList.get list index)) :: String))
             when ((Prelude.fromEnum (Prelude.compare (jget nextSymbolicName) symbolicName) - 1) == 0) $ do
-                javaReturn (True)
-        pure (False)
+                javaReturn (True :: Bool)
+        jpure (False)
 
 
 -- throws Exception
@@ -309,12 +326,12 @@ findNewModules_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("All: " ++ jconcatObject HashMap.toString hashMap) this "findNewModules")
         set <- (HashMap.keySet hashMap)
         symbolicNameArray <- (Set.toArray set)
-        let size = (jlength symbolicNameArray)
+        size <- jpure ((jlength symbolicNameArray))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let symbolicName = (javaCast (jindex symbolicNameArray (index)) :: String)
+            symbolicName <- jpure ((javaCast (jindex symbolicNameArray (index)) :: String))
             when (Prelude.not (jio (InputAutomationNewBundleRunnable.isInstalled this symbolicName))) $ do
                 Control.Monad.void (BasicArrayList.add vector (jio (HashMap.get hashMap symbolicName)))
-        pure (vector)
+        jpure (vector)
 
 
 -- throws Exception
@@ -339,13 +356,13 @@ run_super object_ = (run_impl (javaCast object_ :: InputAutomationNewBundleRunna
 
 run_impl :: InputAutomationNewBundleRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).rUN) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rUN))
             Control.Monad.void (InputAutomationNewBundleRunnable.setRunning this True)
             timeHelper <- (TimeDelayHelper.new_1 1000)
-            handle (\JavaBreak -> pure ()) $ fix $ \loop -> when (jio (InputAutomationNewBundleRunnable.isRunning this)) $ javaIteration (loop) $ do
+            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when (jio (InputAutomationNewBundleRunnable.isRunning this)) $ javaIteration (loop) $ do
                 Control.Monad.void (TimeDelayHelper.setStartTimeTNT timeHelper)
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget ((jio (CommonLabels.getInstance))).eLAPSED) ++ javaToString (jio (TimeDelayHelper.getElapsedTNT timeHelper))) this (jget ((jget (this).commonStrings)).rUN))
                 Control.Monad.void (InputAutomationNewBundleRunnable.updateModules this)

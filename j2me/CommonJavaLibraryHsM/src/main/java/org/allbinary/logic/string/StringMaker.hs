@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.string
 module StringMaker where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -22,6 +24,8 @@ import qualified GHC.Float
 import qualified JsType -- jsinterop.annotations.JsType
 import qualified JsMethod -- jsinterop.annotations.JsMethod
 import qualified JsConstructor -- jsinterop.annotations.JsConstructor
+
+default (Int, Int64, Double)
 
 data StringMaker = StringMaker
     { header_ :: JavaHeader
@@ -41,6 +45,13 @@ instance Eq StringMaker where
 instance JavaObjectClass StringMaker where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.string.StringMaker"
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "charArray" StringMaker a where
+    jfieldOf object = object.charArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentLength" StringMaker a where
+    jfieldOf object = object.currentLength
 
 newRecord_ :: IO StringMaker
 newRecord_ = do
@@ -67,8 +78,6 @@ newRecord_ = do
 
 initFields_ :: StringMaker -> IO ()
 initFields_ this = do
-    jset this.charArray (javaNull)
-    jset this.currentLength (0)
     pure ()
 
 new_ :: IO StringMaker
@@ -80,7 +89,7 @@ new_ = do
 init_ :: StringMaker -> IO ()
 init_ this = do
         initFields_ this
-        jset (this).charArray ((jnewArray (20) '\0'))
+        jset (this).charArray ((jnewArray (20) '\0' :: JavaArray (Char)))
         pure ()
 
 
@@ -92,11 +101,11 @@ append_super object_ a1 = (append_impl (javaCast object_ :: StringMaker)) a1
 
 append_impl :: StringMaker -> String -> IO (StringMaker)
 append_impl this string = do
-        let stringLength = (Prelude.length string)
+        stringLength <- jpure ((Prelude.length string))
         Control.Monad.void (StringMaker.ensureCapacity this ((jget (this).currentLength) + stringLength))
         Control.Monad.void (jgetChars string 0 stringLength (jget (this).charArray) (jget (this).currentLength))
         jset (this).currentLength (((jget (this).currentLength) + stringLength))
-        pure (this)
+        jpure (this)
 
 
 appendchar :: (JavaObjectClass this_) => this_ -> Char -> IO (StringMaker)
@@ -109,7 +118,7 @@ appendchar_impl :: StringMaker -> Char -> IO (StringMaker)
 appendchar_impl this c = do
         Control.Monad.void (StringMaker.ensureCapacity this ((jget (this).currentLength) + 1))
         jsetIndex ((jget (this).charArray)) ((jpostIncrement (this).currentLength (+ 1))) (c)
-        pure (this)
+        jpure (this)
 
 
 appendCharArray :: (JavaObjectClass this_) => this_ -> JavaArray (Char) -> Int -> Int -> IO (StringMaker)
@@ -123,7 +132,7 @@ appendCharArray_impl this charArray start end = do
         Control.Monad.void (StringMaker.ensureCapacity this ((jget (this).currentLength) + ((end - start))))
         forM_ [start .. end - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex ((jget (this).charArray)) ((jpostIncrement (this).currentLength (+ 1))) ((jindex charArray (index)))
-        pure (this)
+        jpure (this)
 
 
 appendbyte :: (JavaObjectClass this_) => this_ -> Int8 -> IO (StringMaker)
@@ -135,7 +144,7 @@ appendbyte_super object_ a1 = (appendbyte_impl (javaCast object_ :: StringMaker)
 appendbyte_impl :: StringMaker -> Int8 -> IO (StringMaker)
 appendbyte_impl this b = do
         Control.Monad.void (StringMaker.append this (javaToString b))
-        pure (this)
+        jpure (this)
 
 
 appendshort :: (JavaObjectClass this_) => this_ -> Int16 -> IO (StringMaker)
@@ -147,7 +156,7 @@ appendshort_super object_ a1 = (appendshort_impl (javaCast object_ :: StringMake
 appendshort_impl :: StringMaker -> Int16 -> IO (StringMaker)
 appendshort_impl this b = do
         Control.Monad.void (StringMaker.append this (javaToString b))
-        pure (this)
+        jpure (this)
 
 
 appendint :: (JavaObjectClass this_) => this_ -> Int -> IO (StringMaker)
@@ -159,7 +168,7 @@ appendint_super object_ a1 = (appendint_impl (javaCast object_ :: StringMaker)) 
 appendint_impl :: StringMaker -> Int -> IO (StringMaker)
 appendint_impl this i = do
         Control.Monad.void (StringMaker.append this (javaToString i))
-        pure (this)
+        jpure (this)
 
 
 appendlong :: (JavaObjectClass this_) => this_ -> Int64 -> IO (StringMaker)
@@ -171,7 +180,7 @@ appendlong_super object_ a1 = (appendlong_impl (javaCast object_ :: StringMaker)
 appendlong_impl :: StringMaker -> Int64 -> IO (StringMaker)
 appendlong_impl this l = do
         Control.Monad.void (StringMaker.append this (javaToString l))
-        pure (this)
+        jpure (this)
 
 
 appendfloat :: (JavaObjectClass this_) => this_ -> Float -> IO (StringMaker)
@@ -183,7 +192,7 @@ appendfloat_super object_ a1 = (appendfloat_impl (javaCast object_ :: StringMake
 appendfloat_impl :: StringMaker -> Float -> IO (StringMaker)
 appendfloat_impl this f = do
         Control.Monad.void (StringMaker.append this (javaToString f))
-        pure (this)
+        jpure (this)
 
 
 appendboolean :: (JavaObjectClass this_) => this_ -> Bool -> IO (StringMaker)
@@ -207,7 +216,7 @@ appendboolean_impl this bool = do
             jsetIndex ((jget (this).charArray)) ((jpostIncrement (this).currentLength (+ 1))) ('l')
             jsetIndex ((jget (this).charArray)) ((jpostIncrement (this).currentLength (+ 1))) ('s')
             jsetIndex ((jget (this).charArray)) ((jpostIncrement (this).currentLength (+ 1))) ('e')
-        pure (this)
+        jpure (this)
 
 
 ensureCapacity :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -218,12 +227,12 @@ ensureCapacity_super object_ a1 = (ensureCapacity_impl (javaCast object_ :: Stri
 
 ensureCapacity_impl :: StringMaker -> Int -> IO (())
 ensureCapacity_impl this minSize = do
-        let oldCapacity = (jlength (jget (this).charArray))
+        oldCapacity <- jpure ((jlength (jget (this).charArray)))
         when (minSize > oldCapacity) $ do
-            newCapacity <- newIORef ((oldCapacity * 3) :: Int)
+            newCapacity <- newIORef =<< jpure ((oldCapacity * 3) :: Int)
             when ((jget newCapacity) < minSize) $ do
                 jset newCapacity (minSize)
-            let copy = (jnewArray ((jget newCapacity)) '\0')
+            copy <- jpure ((jnewArray ((jget newCapacity)) '\0' :: JavaArray (Char)))
             min <- (StringMaker.min this (jlength (jget (this).charArray)) (jget newCapacity))
             Control.Monad.void (jarraycopy (jget (this).charArray) 0 copy 0 min)
             jset (this).charArray (copy)
@@ -238,7 +247,7 @@ min_super object_ a1 a2 = (min_impl (javaCast object_ :: StringMaker)) a1 a2
 
 min_impl :: StringMaker -> Int -> Int -> IO (Int)
 min_impl this value value2 = do
-        pure ((if ((value <= value2)) then value else value2))
+        jpure ((if ((value <= value2)) then value else value2))
 
 
 delete :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (StringMaker)
@@ -250,7 +259,7 @@ delete_super object_ a1 a2 = (delete_impl (javaCast object_ :: StringMaker)) a1 
 delete_impl :: StringMaker -> Int -> Int -> IO (StringMaker)
 delete_impl this start end = do
         jset (this).currentLength (((jget (this).currentLength) - ((end - start))))
-        pure (this)
+        jpure (this)
 
 
 length :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -261,7 +270,7 @@ length_super object_ = (length_impl (javaCast object_ :: StringMaker))
 
 length_impl :: StringMaker -> IO (Int)
 length_impl this = do
-        pure ((jget (this).currentLength))
+        jpure ((jget (this).currentLength))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

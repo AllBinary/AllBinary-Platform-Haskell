@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ResourceUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data ResourceUtil = ResourceUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -55,6 +59,10 @@ instance Eq ResourceUtil where
 instance JavaObjectClass ResourceUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.resource.ResourceUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ResourceUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: IORef (ResourceUtil)
 {-# NOINLINE instance_ #-}
@@ -86,7 +94,7 @@ initFields_ this = do
 
 getInstance :: IO (ResourceUtil)
 getInstance = do
-        pure ((jget ResourceUtil.instance_))
+        jpure ((jget ResourceUtil.instance_))
 
 new_ :: IO ResourceUtil
 new_ = do
@@ -131,8 +139,8 @@ getResourceAsStream_impl this resource = do
                 jset inputStream (assignedValue)
                 when ((jget inputStream) == javaNull) $ do
                     stringMaker <- (StringMaker.new_)
-                    let index = (jstringLastIndexOf resource '/')
-                    resourcePath <- newIORef ((Prelude.drop (index + 1) resource))
+                    index <- jpure ((jstringLastIndexOf resource '/'))
+                    resourcePath <- newIORef =<< jpure ((Prelude.drop (index + 1) resource))
                     assignedValue <- (Class.getResourceAsStream ((jio (jobjectGetClass resource))) (jget resourcePath))
                     jset inputStream (assignedValue)
                     when ((jget inputStream) == javaNull) $ do
@@ -140,7 +148,7 @@ getResourceAsStream_impl this resource = do
                         assignedValue <- (Class.getResourceAsStream ((jio (jobjectGetClass resource))) (jget resourcePath))
                         jset inputStream (assignedValue)
                         when ((jget inputStream) == javaNull) $ do
-                            let rES = "res"
+                            rES <- jpure ("res")
                             assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker rES))) (Prelude.drop index resource)))))
                             jset resourcePath (assignedValue)
                             assignedValue <- (Class.getResourceAsStream ((jio (jobjectGetClass resource))) (jget resourcePath))
@@ -151,7 +159,7 @@ getResourceAsStream_impl this resource = do
                                 jset resourcePath (assignedValue)
                                 assignedValue <- (Class.getResourceAsStream ((jio (jobjectGetClass resource))) (jget resourcePath))
                                 jset inputStream (assignedValue)
-                                let cOLON = (jget ((jio (CommonSeps.getInstance))).cOLON)
+                                cOLON <- jpure ((jget ((jio (CommonSeps.getInstance))).cOLON))
                                 when ((jget inputStream) == javaNull) $ do
                                     Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                                     assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringMaker rES))) cOLON))) (Prelude.drop index resource)))))
@@ -165,7 +173,7 @@ getResourceAsStream_impl this resource = do
                                         assignedValue <- (Class.getResourceAsStream ((jio (jobjectGetClass resource))) (jget resourcePath))
                                         jset inputStream (assignedValue)
                                         when ((jget inputStream) == javaNull) $ do
-                                            let rESOURCE_STRING = "resource"
+                                            rESOURCE_STRING <- jpure ("resource")
                                             Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                                             assignedValue <- (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append stringMaker rESOURCE_STRING))) cOLON))) (Prelude.drop index resource)))))
                                             jset resourcePath (assignedValue)
@@ -180,7 +188,7 @@ getResourceAsStream_impl this resource = do
                                                 when ((jget inputStream) == javaNull) $ do
                                                     Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))
                                                     javaThrow ((JavaException "Exception" (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append stringMaker "Unable to obtain: "))) resource)))))))
-        pure ((jget inputStream))
+        jpure ((jget inputStream))
 
 
 -- throws Exception
@@ -194,12 +202,12 @@ getResourceAsStreamAtStart_impl :: ResourceUtil -> String -> Int -> IO (InputStr
 getResourceAsStreamAtStart_impl this resource startIndex = do
     javaCatchReturn $ do
         stringMaker <- (StringMaker.new_)
-        let index = (jstringIndexOf resource (jget ((jio (CommonSeps.getInstance))).cOLON) 0)
-        let resourcePath = (Prelude.drop (index + startIndex) resource)
+        index <- jpure ((jstringIndexOf resource (jget ((jio (CommonSeps.getInstance))).cOLON) 0))
+        resourcePath <- jpure ((Prelude.drop (index + startIndex) resource))
         inputStream <- (Class.getResourceAsStream ((jio (jobjectGetClass resource))) resourcePath)
         when (inputStream /= javaNull) $ do
             javaReturn (inputStream)
-        pure (inputStream)
+        jpure (inputStream)
 
 
 addResource :: (JavaObjectClass this_) => this_ -> String -> Int -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DirectionFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified Direction -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonPhoneStrings -- org.allbinary.string.CommonPhoneStrings
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data DirectionFactory = DirectionFactory
     { header_ :: JavaHeader
@@ -66,6 +70,49 @@ instance Eq DirectionFactory where
 instance JavaObjectClass DirectionFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.direction.DirectionFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" DirectionFactory a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "lEFT" DirectionFactory a where
+    jfieldOf object = object.lEFT
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "rIGHT" DirectionFactory a where
+    jfieldOf object = object.rIGHT
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "dOWN" DirectionFactory a where
+    jfieldOf object = object.dOWN
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "uP" DirectionFactory a where
+    jfieldOf object = object.uP
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "uP_LEFT" DirectionFactory a where
+    jfieldOf object = object.uP_LEFT
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "uP_RIGHT" DirectionFactory a where
+    jfieldOf object = object.uP_RIGHT
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "dOWN_LEFT" DirectionFactory a where
+    jfieldOf object = object.dOWN_LEFT
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "dOWN_RIGHT" DirectionFactory a where
+    jfieldOf object = object.dOWN_RIGHT
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "nOT_BORDERED_WITH" DirectionFactory a where
+    jfieldOf object = object.nOT_BORDERED_WITH
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "nO_DIRECTION" DirectionFactory a where
+    jfieldOf object = object.nO_DIRECTION
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "tOP" DirectionFactory a where
+    jfieldOf object = object.tOP
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "bOTTOM" DirectionFactory a where
+    jfieldOf object = object.bOTTOM
+
+instance (a ~ (Direction.Direction)) => JavaFieldOf.JFieldOf "aLL_DIRECTION" DirectionFactory a where
+    jfieldOf object = object.aLL_DIRECTION
 
 instance_ :: DirectionFactory
 {-# NOINLINE instance_ #-}
@@ -105,10 +152,6 @@ initFields_ this = do
     jset this.rIGHT =<< (Direction.new_4 (jget ((jio (CommonPhoneStrings.getInstance))).rIGHT) "EAST" 1 0)
     jset this.dOWN =<< (Direction.new_4 (jget ((jio (CommonPhoneStrings.getInstance))).dOWN) "SOUTH" 2 0)
     jset this.uP =<< (Direction.new_4 (jget ((jio (CommonPhoneStrings.getInstance))).uP) "NORTH" 3 0)
-    jset this.uP_LEFT (javaNull)
-    jset this.uP_RIGHT (javaNull)
-    jset this.dOWN_LEFT (javaNull)
-    jset this.dOWN_RIGHT (javaNull)
     jset this.nOT_BORDERED_WITH =<< (Direction.new_4 "NOT_BORDERED_WITH" "NOT_BORDERED_WITH" 8 0)
     jset this.nO_DIRECTION =<< (Direction.new_4 "NO_DIRECTION" "NO_DIRECTION" 9 0)
     jset this.tOP =<< (Direction.new_4 "TOP" "TOP" 10 0)
@@ -119,7 +162,7 @@ initFields_ this = do
 
 getInstance :: IO (DirectionFactory)
 getInstance = do
-        pure (DirectionFactory.instance_)
+        jpure (DirectionFactory.instance_)
 
 new_ :: IO DirectionFactory
 new_ = do

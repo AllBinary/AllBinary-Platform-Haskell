@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package views.business.context.modules.storefront.generator
 module PreviewGeneratorStoreFrontContextView (module PreviewGeneratorStoreFrontContextView, module GeneratorStoreFrontContextView) where
 
-import GeneratorStoreFrontContextView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, view, view_super, view_impl, logUtil)
+import GeneratorStoreFrontContextView hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, view, view_super, view_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommonStrings -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- same package or java.lang
 import qualified HttpStoreComponentView -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -41,7 +44,11 @@ import qualified TransformInfoHttpInterface -- org.allbinary.logic.visual.transf
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified TransformInfosData -- org.allbinary.logic.visual.transform.info.TransformInfosData
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified GeneratorStoreFrontContextView
+
+default (Int, Int64, Double)
 
 data PreviewGeneratorStoreFrontContextView = PreviewGeneratorStoreFrontContextView
     { header_ :: JavaHeader
@@ -61,6 +68,13 @@ instance Eq PreviewGeneratorStoreFrontContextView where
 instance JavaObjectClass PreviewGeneratorStoreFrontContextView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "views.business.context.modules.storefront.generator.PreviewGeneratorStoreFrontContextView"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (GeneratorStoreFrontContextView.GeneratorStoreFrontContextView) a => JavaFieldOf.JFieldOf n PreviewGeneratorStoreFrontContextView a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PreviewGeneratorStoreFrontContextView a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO PreviewGeneratorStoreFrontContextView
 newRecord_ = do
@@ -69,7 +83,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = PreviewGeneratorStoreFrontContextView header_ base logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "view" (\() -> view_impl this)
+    jregisterMethod header_ "view_0" (\() -> view_impl this)
     pure this
 
 initFields_ :: PreviewGeneratorStoreFrontContextView -> IO ()
@@ -93,20 +107,21 @@ init_1 this transformInfoInterface = do
 
 -- throws Exception
 view :: (JavaObjectClass this_) => this_ -> IO (String)
-view object_ = jmethod object_ "view" (\() -> (view_impl (javaCast object_ :: PreviewGeneratorStoreFrontContextView))) ()
+view object_ = jmethod object_ "view_0" (\() -> (view_impl (javaCast object_ :: PreviewGeneratorStoreFrontContextView))) ()
 
 view_super :: (JavaObjectClass this_) => this_ -> IO (String)
 view_super object_ = (view_impl (javaCast object_ :: PreviewGeneratorStoreFrontContextView))
 
 view_impl :: PreviewGeneratorStoreFrontContextView -> IO (String)
 view_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).tAGHELPERERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).tAGHELPERERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.base.commonStrings)).eXCEPTION) this "view()" e)
             javaThrow (e)
             ) $ do
-            let httpTransformInfoInterface = (javaCast (jio (GeneratorStoreFrontContextView.getTransformInfoInterface this)) :: TransformInfoHttpInterface.TransformInfoHttpInterface)
+            httpTransformInfoInterface <- jpure ((javaCast (jio (GeneratorStoreFrontContextView.getTransformInfoInterface this)) :: TransformInfoHttpInterface.TransformInfoHttpInterface))
             Control.Monad.void (HashMap.put ((jio (TransformInfoHttpInterface.getPropertiesHashMap httpTransformInfoInterface))) (jget ((jio (TransformInfoData.getInstance))).pARTIAL) ((jget ((jio (CommonSeps.getInstance))).sPACE) ++ (jget ((jio (TransformInfosData.getInstance))).pREVIEW)))
-            (GeneratorStoreFrontContextView.view this (jget ((jio (TransformInfosData.getInstance))).pREVIEW))
+            javaReturn =<< (GeneratorStoreFrontContextView.view_j1 this (jget ((jio (TransformInfosData.getInstance))).pREVIEW))
 
 

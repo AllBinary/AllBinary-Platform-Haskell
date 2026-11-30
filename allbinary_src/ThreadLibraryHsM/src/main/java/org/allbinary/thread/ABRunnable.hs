@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ABRunnable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Thread -- same package or java.lang
 import qualified RunnableInterface
+
+default (Int, Int64, Double)
 
 -- implements RunnableInterface
 data ABRunnable = ABRunnable
@@ -52,6 +56,10 @@ instance Eq ABRunnable where
 instance JavaObjectClass ABRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thread.ABRunnable"
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" ABRunnable a where
+    jfieldOf object = object.running
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,7 +116,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: ABRunnable))
 
 isRunning_impl :: ABRunnable -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -142,6 +150,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: ABRunnable))
 
 getType_impl :: ABRunnable -> IO (Int)
 getType_impl this = do
-        pure ((Prelude.negate 1))
+        jpure ((Prelude.negate 1))
 
 

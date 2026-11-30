@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module HttpFilePermissions where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,10 @@ import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data HttpFilePermissions = HttpFilePermissions
     { header_ :: JavaHeader
@@ -61,6 +67,19 @@ instance Eq HttpFilePermissions where
 instance JavaObjectClass HttpFilePermissions where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.http.file.upload.HttpFilePermissions"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" HttpFilePermissions a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" HttpFilePermissions a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AbFile.AbFile)) => JavaFieldOf.JFieldOf "file" HttpFilePermissions a where
+    jfieldOf object = object.file
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "userRoles" HttpFilePermissions a where
+    jfieldOf object = object.userRoles
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,7 +104,6 @@ initFields_ :: HttpFilePermissions -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.file (javaNull)
     jset this.userRoles =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
     pure ()
 
@@ -100,11 +118,11 @@ init_1 this fullPath = do
         initFields_ this
         assignedValue <- (AbFile.createAbFileFromAbPath (jio (AbPath.new_2 (jio (AbPath.toFileSystemString fullPath)) (jget ((jio (FileUploadData.getInstance))).fILE))))
         jset (this).file (assignedValue)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Loading Privileges: " ++ (jio (AbPath.toFileSystemString fullPath))) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         when (jio (HttpFilePermissions.isFile this)) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).userRoles)) (jget ((jio (BasicUserRoleFactory.getInstance))).aDMINISTRATOR))
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("User Roles: " ++ jconcatObject BasicArrayList.toString (jget (this).userRoles)) this (jget ((jget (this).commonStrings)).cONSTRUCTOR))
         pure ()
 
@@ -128,6 +146,6 @@ getUserRoles_super object_ = (getUserRoles_impl (javaCast object_ :: HttpFilePer
 
 getUserRoles_impl :: HttpFilePermissions -> IO (BasicArrayList.BasicArrayList)
 getUserRoles_impl this = do
-        pure ((jget (this).userRoles))
+        jpure ((jget (this).userRoles))
 
 

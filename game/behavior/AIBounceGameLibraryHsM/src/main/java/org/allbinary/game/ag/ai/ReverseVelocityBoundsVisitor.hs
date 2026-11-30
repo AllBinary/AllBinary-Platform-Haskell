@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ReverseVelocityBoundsVisitor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified VelocityInterfaceCompositeInterface -- org.allbinary.game.physi
 import qualified LayerInterface -- org.allbinary.layer.LayerInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 -- implements BoundsVisitorInterface
 data ReverseVelocityBoundsVisitor = ReverseVelocityBoundsVisitor
     { header_ :: JavaHeader
@@ -58,6 +62,16 @@ instance Eq ReverseVelocityBoundsVisitor where
 instance JavaObjectClass ReverseVelocityBoundsVisitor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ag.ai.ReverseVelocityBoundsVisitor"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ReverseVelocityBoundsVisitor a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (VelocityInterface.VelocityInterface)) => JavaFieldOf.JFieldOf "velocityInterface" ReverseVelocityBoundsVisitor a where
+    jfieldOf object = object.velocityInterface
+
+instance (a ~ (LayerInterface.LayerInterface)) => JavaFieldOf.JFieldOf "layerInterface" ReverseVelocityBoundsVisitor a where
+    jfieldOf object = object.layerInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,8 +99,6 @@ newRecord_ = do
 initFields_ :: ReverseVelocityBoundsVisitor -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.velocityInterface (javaNull)
-    jset this.layerInterface (javaNull)
     pure ()
 
 new_1 :: LayerInterface.LayerInterface -> IO ReverseVelocityBoundsVisitor
@@ -99,7 +111,7 @@ init_1 :: ReverseVelocityBoundsVisitor -> LayerInterface.LayerInterface -> IO ()
 init_1 this layerInterface = do
         initFields_ this
         jset (this).layerInterface (layerInterface)
-        let velocityInterfaceCompositeInterface = (javaCast layerInterface :: VelocityInterfaceCompositeInterface.VelocityInterfaceCompositeInterface)
+        velocityInterfaceCompositeInterface <- jpure ((javaCast layerInterface :: VelocityInterfaceCompositeInterface.VelocityInterfaceCompositeInterface))
         jset (this).velocityInterface ((javaCast (jio (VelocityInterfaceCompositeInterface.getVelocityProperties velocityInterfaceCompositeInterface)) :: VelocityInterface.VelocityInterface))
         pure ()
 

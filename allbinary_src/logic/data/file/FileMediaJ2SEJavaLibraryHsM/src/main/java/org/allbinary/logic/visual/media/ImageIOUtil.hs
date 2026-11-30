@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.visual.media
 module ImageIOUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -25,6 +27,8 @@ import qualified ImageIO -- javax.imageio.ImageIO
 import qualified AbFile -- org.allbinary.logic.io.file.AbFile
 import qualified AbFileNativeUtil -- org.allbinary.logic.io.file.AbFileNativeUtil
 
+default (Int, Int64, Double)
+
 data ImageIOUtil = ImageIOUtil
     { header_ :: JavaHeader
     }
@@ -41,6 +45,7 @@ instance Eq ImageIOUtil where
 instance JavaObjectClass ImageIOUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.media.ImageIOUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

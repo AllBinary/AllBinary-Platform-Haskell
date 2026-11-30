@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module AbPathUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AbPath -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data AbPathUtil = AbPathUtil
     { header_ :: JavaHeader
@@ -50,6 +54,10 @@ instance Eq AbPathUtil where
 instance JavaObjectClass AbPathUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.io.path.AbPathUtil"
+
+instance (a ~ (AbPath.AbPath)) => JavaFieldOf.JFieldOf "nO_ABPATH" AbPathUtil a where
+    jfieldOf object = object.nO_ABPATH
 
 instance_ :: AbPathUtil
 {-# NOINLINE instance_ #-}
@@ -87,6 +95,6 @@ init_ this = do
 
 getInstance :: IO (AbPathUtil)
 getInstance = do
-        pure (AbPathUtil.instance_)
+        jpure (AbPathUtil.instance_)
 
 

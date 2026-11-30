@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PaymentTransactionInterfaceFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,11 +35,16 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified PaymentTransactionInterfaceFactoryInterface -- same package or java.lang
 import qualified PaymentTransactionInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified OrderHistory -- org.allbinary.business.user.commerce.inventory.order.OrderHistory
 import qualified PaymentType -- org.allbinary.business.user.commerce.money.payment.types.PaymentType
 import qualified PaymentTypeUtil -- org.allbinary.business.user.commerce.money.payment.types.PaymentTypeUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data PaymentTransactionInterfaceFactory = PaymentTransactionInterfaceFactory
     { header_ :: JavaHeader
@@ -56,6 +63,10 @@ instance Eq PaymentTransactionInterfaceFactory where
 instance JavaObjectClass PaymentTransactionInterfaceFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterfaceFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PaymentTransactionInterfaceFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: PaymentTransactionInterfaceFactory
 {-# NOINLINE instance_ #-}
@@ -73,7 +84,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = PaymentTransactionInterfaceFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_1" (\() -> getInstance_1_impl this)
+    jregisterMethod header_ "getInstance_1" (\() -> getInstance_j1_impl this)
     pure this
 
 initFields_ :: PaymentTransactionInterfaceFactory -> IO ()
@@ -82,9 +93,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (PaymentTransactionInterfaceFactory)
-getInstance = do
-        pure (PaymentTransactionInterfaceFactory.instance_)
+getInstance_j0 :: IO (PaymentTransactionInterfaceFactory)
+getInstance_j0 = do
+        jpure (PaymentTransactionInterfaceFactory.instance_)
 
 new_ :: IO PaymentTransactionInterfaceFactory
 new_ = do
@@ -100,27 +111,35 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_1 :: (JavaObjectClass this_) => this_ -> OrderHistory.OrderHistory -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
-getInstance_1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_1_impl (javaCast object_ :: PaymentTransactionInterfaceFactory))) () a1
+getInstance_j1 :: (JavaObjectClass this_) => this_ -> OrderHistory.OrderHistory -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
+getInstance_j1 object_ a1 = jmethod object_ "getInstance_1" (\() -> (getInstance_j1_impl (javaCast object_ :: PaymentTransactionInterfaceFactory))) () a1
 
-getInstance_1_super :: (JavaObjectClass this_) => this_ -> OrderHistory.OrderHistory -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
-getInstance_1_super object_ a1 = (getInstance_1_impl (javaCast object_ :: PaymentTransactionInterfaceFactory)) a1
+getInstance_j1_super :: (JavaObjectClass this_) => this_ -> OrderHistory.OrderHistory -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
+getInstance_j1_super object_ a1 = (getInstance_j1_impl (javaCast object_ :: PaymentTransactionInterfaceFactory)) a1
 
-getInstance_1_impl :: PaymentTransactionInterfaceFactory -> OrderHistory.OrderHistory -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
-getInstance_1_impl this orderReview = do
+getInstance_j1_impl :: PaymentTransactionInterfaceFactory -> OrderHistory.OrderHistory -> IO (PaymentTransactionInterface.PaymentTransactionInterface)
+getInstance_j1_impl this orderReview = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).pAYMENTERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).pAYMENTERROR))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Failed to generate test data" this (jget (commonStrings).gET_INSTANCE) e)
             javaThrow (e)
             ) $ do
             gatewayName <- (OrderHistory.getPaymentMethod orderReview)
             when (gatewayName /= javaNull) $ do
-                paymentType <- (PaymentTypeUtil.get ((jio (PaymentTypeUtil.getInstance))) gatewayName)
+                paymentType <- (fmap (\value_ -> javaCast value_ :: PaymentType.PaymentType) (PaymentTypeUtil.get ((jio (PaymentTypeUtil.getInstance))) gatewayName))
                 paymentTransactionInterfaceFactoryInterface <- (PaymentType.getPaymentTransactionInterfaceFactoryInterface paymentType)
                 paymentTransactionInterface <- (PaymentTransactionInterfaceFactoryInterface.getInstance paymentTransactionInterfaceFactoryInterface orderReview)
                 javaReturn (paymentTransactionInterface)
             javaThrow ((JavaException "Exception" (("Failed to create PaymentTransactionInterface: " ++ "GatewayName is: ") ++ gatewayName)))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_PaymentTransactionInterfaceFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (PaymentTransactionInterfaceFactory)) => JArity_PaymentTransactionInterfaceFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (OrderHistory.OrderHistory), r_ ~ (PaymentTransactionInterface.PaymentTransactionInterface)) => JArity_PaymentTransactionInterfaceFactory_getInstance (this_ -> a1 -> IO r_) where
+    getInstance = getInstance_j1
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ShaderComposite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -41,6 +43,8 @@ import qualified GL10 -- javax.microedition.khronos.opengles.GL10
 import qualified NullOpenGLProcessorFactory -- org.allbinary.graphics.opengles.NullOpenGLProcessorFactory
 import qualified OpenGLProcessor -- org.allbinary.graphics.opengles.OpenGLProcessor
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data ShaderComposite = ShaderComposite
     { header_ :: JavaHeader
@@ -81,6 +85,76 @@ instance Eq ShaderComposite where
 instance JavaObjectClass ShaderComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.shader.ShaderComposite"
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "disableProgramShaderOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.disableProgramShaderOpenGLProcessor
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "requiresOpenGLVersion" ShaderComposite a where
+    jfieldOf object = object.requiresOpenGLVersion
+
+instance (a ~ (JavaArray (Shader.Shader))) => JavaFieldOf.JFieldOf "shaderArray" ShaderComposite a where
+    jfieldOf object = object.shaderArray
+
+instance (a ~ (ShaderInitializer.ShaderInitializer)) => JavaFieldOf.JFieldOf "shaderInitializer" ShaderComposite a where
+    jfieldOf object = object.shaderInitializer
+
+instance (a ~ (CompositeShaderUpdater.CompositeShaderUpdater)) => JavaFieldOf.JFieldOf "compositeShaderUpdater" ShaderComposite a where
+    jfieldOf object = object.compositeShaderUpdater
+
+instance (a ~ (ModelViewProjection.ModelViewProjection)) => JavaFieldOf.JFieldOf "modelViewProjection" ShaderComposite a where
+    jfieldOf object = object.modelViewProjection
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "colorOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.colorOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "vertexOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.vertexOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "useProgramShaderOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.useProgramShaderOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "shaderMatrixOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.shaderMatrixOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "colorEnableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.colorEnableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "normalEnableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.normalEnableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "vertexEnableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.vertexEnableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "textureEnableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.textureEnableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "colorDisableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.colorDisableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "normalDisableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.normalDisableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "vertexDisableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.vertexDisableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLProcessor.OpenGLProcessor)) => JavaFieldOf.JFieldOf "textureDisableVertexAttribArrayOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.textureDisableVertexAttribArrayOpenGLProcessor
+
+instance (a ~ (OpenGLObject3dProcessor.OpenGLObject3dProcessor)) => JavaFieldOf.JFieldOf "uniformLightPositionOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.uniformLightPositionOpenGLProcessor
+
+instance (a ~ (OpenGLObject3dProcessor.OpenGLObject3dProcessor)) => JavaFieldOf.JFieldOf "uniformLightColorOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.uniformLightColorOpenGLProcessor
+
+instance (a ~ (OpenGLObject3dProcessor.OpenGLObject3dProcessor)) => JavaFieldOf.JFieldOf "uniformCameraPositionOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.uniformCameraPositionOpenGLProcessor
+
+instance (a ~ (OpenGLObject3dProcessor.OpenGLObject3dProcessor)) => JavaFieldOf.JFieldOf "uniformTextureUnitOpenGLProcessor" ShaderComposite a where
+    jfieldOf object = object.uniformTextureUnitOpenGLProcessor
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "programHandle" ShaderComposite a where
+    jfieldOf object = object.programHandle
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -121,14 +195,6 @@ newRecord_ = do
 
 initFields_ :: ShaderComposite -> IO ()
 initFields_ this = do
-    jset this.disableProgramShaderOpenGLProcessor (javaNull)
-    jset this.requiresOpenGLVersion (javaNull)
-    jset this.shaderArray (javaNull)
-    jset this.shaderInitializer (javaNull)
-    jset this.compositeShaderUpdater (javaNull)
-    jset this.modelViewProjection (javaNull)
-    jset this.colorOpenGLProcessor (javaNull)
-    jset this.vertexOpenGLProcessor (javaNull)
     jset this.useProgramShaderOpenGLProcessor =<< (NullOpenGLProcessorFactory.getInstance)
     jset this.shaderMatrixOpenGLProcessor =<< (NullOpenGLProcessorFactory.getInstance)
     jset this.colorEnableVertexAttribArrayOpenGLProcessor =<< (NullOpenGLProcessorFactory.getInstance)
@@ -143,7 +209,6 @@ initFields_ this = do
     jset this.uniformLightColorOpenGLProcessor =<< (NullOpenGLTextureProcessor.getInstance)
     jset this.uniformCameraPositionOpenGLProcessor =<< (NullOpenGLTextureProcessor.getInstance)
     jset this.uniformTextureUnitOpenGLProcessor =<< (NullOpenGLTextureProcessor.getInstance)
-    jset this.programHandle (0)
     pure ()
 
 new_8 :: String -> JavaArray (Shader.Shader) -> CompositeShaderUpdater.CompositeShaderUpdater -> ShaderInitializer.ShaderInitializer -> ModelViewProjection.ModelViewProjection -> OpenGLProcessor.OpenGLProcessor -> OpenGLProcessor.OpenGLProcessor -> OpenGLProcessor.OpenGLProcessor -> IO ShaderComposite

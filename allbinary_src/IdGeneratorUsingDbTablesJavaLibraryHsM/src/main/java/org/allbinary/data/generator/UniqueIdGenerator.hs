@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UniqueIdGenerator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified AbSqlBasic -- same package or java.lang
 import qualified IOException -- java.io.IOException
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
@@ -39,7 +42,11 @@ import qualified IdGeneratorEntityFactory -- org.allbinary.data.tables.generator
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
 import qualified IdGeneratorInterface
+
+default (Int, Int64, Double)
 
 -- implements IdGeneratorInterface
 data UniqueIdGenerator = UniqueIdGenerator
@@ -61,6 +68,16 @@ instance Eq UniqueIdGenerator where
 instance JavaObjectClass UniqueIdGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.data.generator.UniqueIdGenerator"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UniqueIdGenerator a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (IdGeneratorEntity.IdGeneratorEntity)) => JavaFieldOf.JFieldOf "idGeneratorEntity" UniqueIdGenerator a where
+    jfieldOf object = object.idGeneratorEntity
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" UniqueIdGenerator a where
+    jfieldOf object = object.name
 
 eXT :: String
 eXT = ".unq"
@@ -88,8 +105,6 @@ newRecord_ = do
 initFields_ :: UniqueIdGenerator -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.idGeneratorEntity (javaNull)
-    jset this.name ("")
     pure ()
 
 new_ :: IO UniqueIdGenerator
@@ -113,8 +128,8 @@ initialize_super object_ a1 = (initialize_impl (javaCast object_ :: UniqueIdGene
 
 initialize_impl :: UniqueIdGenerator -> Int -> IO (())
 initialize_impl this value = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).iDLOGGING))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).iDLOGGING))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "initialize" e)
             ) $ do
@@ -147,15 +162,16 @@ getNext_super object_ = (getNext_impl (javaCast object_ :: UniqueIdGenerator))
 
 getNext_impl :: UniqueIdGenerator -> IO (String)
 getNext_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).iDLOGGING))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).iDLOGGING))) $ do
                 commonStrings <- (CommonStrings.getInstance)
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "getNext" e)
-            pure ("Error")
+            javaReturn ("Error")
             ) $ do
             idLong <- (IdGeneratorEntity.get ((jget (this).idGeneratorEntity)) (jget (this).name))
-            let newValue = (Prelude.fromIntegral (idLong + 1) :: Int64)
-            Control.Monad.void (IdGeneratorEntity.update ((jget (this).idGeneratorEntity)) (jget (this).name) newValue)
-            pure ((javaToString idLong))
+            newValue <- jpure ((Prelude.fromIntegral (idLong + 1) :: Int64))
+            Control.Monad.void (IdGeneratorEntity.update_j2 ((jget (this).idGeneratorEntity)) (jget (this).name) newValue)
+            javaReturn ((javaToString idLong))
 
 

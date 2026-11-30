@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified CommandListener -- javax.microedition.lcdui.CommandListener
+
+default (Int, Int64, Double)
 
 data LicenseUtil = LicenseUtil
     { header_ :: JavaHeader
@@ -49,6 +53,7 @@ instance Eq LicenseUtil where
 instance JavaObjectClass LicenseUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.security.licensing.LicenseUtil"
 
 instance_ :: LicenseUtil
 {-# NOINLINE instance_ #-}
@@ -88,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (LicenseUtil)
 getInstance = do
-        pure (LicenseUtil.instance_)
+        jpure (LicenseUtil.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -110,7 +115,7 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: LicenseUtil))
 
 isRunning_impl :: LicenseUtil -> IO (Bool)
 isRunning_impl this = do
-        pure (False)
+        jpure (False)
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())

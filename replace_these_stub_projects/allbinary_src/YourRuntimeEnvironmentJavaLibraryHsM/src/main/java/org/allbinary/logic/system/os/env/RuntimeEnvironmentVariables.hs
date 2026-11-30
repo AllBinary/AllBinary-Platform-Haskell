@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.system.os.env
 module RuntimeEnvironmentVariables where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -21,6 +23,7 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Process -- same package or java.lang
 import qualified Runtime -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified BufferedReader -- java.io.BufferedReader
 import qualified InputStreamReader -- java.io.InputStreamReader
 import qualified Properties -- java.util.Properties
@@ -29,6 +32,10 @@ import qualified GenericOperatingSystem -- org.allbinary.logic.system.os.Generic
 import qualified OperatingSystemFactory -- org.allbinary.logic.system.os.OperatingSystemFactory
 import qualified OperatingSystems -- org.allbinary.logic.system.os.OperatingSystems
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data RuntimeEnvironmentVariables = RuntimeEnvironmentVariables
     { header_ :: JavaHeader
@@ -48,6 +55,13 @@ instance Eq RuntimeEnvironmentVariables where
 instance JavaObjectClass RuntimeEnvironmentVariables where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.os.env.RuntimeEnvironmentVariables"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" RuntimeEnvironmentVariables a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" RuntimeEnvironmentVariables a where
+    jfieldOf object = object.commonStrings
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -113,7 +127,7 @@ getVariable_super object_ a1 = (getVariable_impl (javaCast object_ :: RuntimeEnv
 
 getVariable_impl :: RuntimeEnvironmentVariables -> String -> IO (String)
 getVariable_impl this var = do
-        environmentVariables <- (RuntimeEnvironmentVariables.get this)
+        environmentVariables <- (fmap (\value_ -> javaCast value_ :: Properties.Properties) (RuntimeEnvironmentVariables.get this))
         (Properties.getProperty environmentVariables var)
 
 
@@ -125,18 +139,19 @@ get_super object_ = (get_impl (javaCast object_ :: RuntimeEnvironmentVariables))
 
 get_impl :: RuntimeEnvironmentVariables -> IO (Properties.Properties)
 get_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "get()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: Properties.Properties))
             ) $ do
-            process <- newIORef (javaNull)
+            process <- newIORef =<< jpure (javaNull)
             environmentVariables <- (Properties.new_)
             operatingSystemInterface <- (OperatingSystemFactory.getOperatingSystemInstance ((jio (OperatingSystemFactory.getInstance))))
             osName <- (GenericOperatingSystem.getName operatingSystemInterface)
-            let linuxCommand = "env"
-            let windowsCommand = "cmd.exe /c set"
-            let solarisCommand = linuxCommand
+            linuxCommand <- jpure ("env")
+            windowsCommand <- jpure ("cmd.exe /c set")
+            solarisCommand <- jpure (linuxCommand)
             operatingSystems <- (OperatingSystems.getInstance)
             if ((Prelude.fromEnum (Prelude.compare osName (jget (operatingSystems).lINUX)) - 1) == 0) then do
                 assignedValue <- (Runtime.exec ((jio (Runtime.getRuntime))) linuxCommand)
@@ -151,13 +166,13 @@ get_impl this = do
                 javaThrow ((JavaException "Exception" ""))
             processInputStreamReader <- (InputStreamReader.new_1 (jio (Process.getInputStream ((jget process)))))
             bufferedReader <- (BufferedReader.new_1 processInputStreamReader)
-            keyValuePair <- newIORef ("")
-            fix $ \loop -> when (((jassign keyValuePair ((jio (BufferedReader.readLine bufferedReader))))) /= javaNull) $ javaIteration (loop) $ do
-                let index = (jstringIndexOf (jget keyValuePair) '=' 0)
-                let key = (Prelude.take ((index) - (0)) (Prelude.drop (0) (jget keyValuePair)))
-                let value = (Prelude.drop (index + 1) (jget keyValuePair))
+            keyValuePair <- newIORef =<< jpure ("")
+            fix $ \loop -> pure () >>= \() -> when (((jassign keyValuePair ((jio (BufferedReader.readLine bufferedReader))))) /= javaNull) $ javaIteration (loop) $ do
+                index <- jpure ((jstringIndexOf (jget keyValuePair) '=' 0))
+                key <- jpure ((Prelude.take ((index) - (0)) (Prelude.drop (0) (jget keyValuePair))))
+                value <- jpure ((Prelude.drop (index + 1) (jget keyValuePair)))
                 Control.Monad.void (Properties.put environmentVariables key value)
-            pure (environmentVariables)
+            javaReturn (environmentVariables)
 
 
 getTempDir :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -168,12 +183,13 @@ getTempDir_super object_ = (getTempDir_impl (javaCast object_ :: RuntimeEnvironm
 
 getTempDir_impl :: RuntimeEnvironmentVariables -> IO (String)
 getTempDir_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getTempDir()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
-            (jgetProperty "java.io.tmpdir")
+            javaReturn =<< (jgetProperty "java.io.tmpdir")
 
 
 getLibraryPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -184,12 +200,13 @@ getLibraryPath_super object_ = (getLibraryPath_impl (javaCast object_ :: Runtime
 
 getLibraryPath_impl :: RuntimeEnvironmentVariables -> IO (String)
 getLibraryPath_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getLibraryPath()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
-            (jgetProperty "java.library.path")
+            javaReturn =<< (jgetProperty "java.library.path")
 
 
 getClassPath :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -200,12 +217,13 @@ getClassPath_super object_ = (getClassPath_impl (javaCast object_ :: RuntimeEnvi
 
 getClassPath_impl :: RuntimeEnvironmentVariables -> IO (String)
 getClassPath_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getClassPath()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
-            (jgetProperty "java.class.path")
+            javaReturn =<< (jgetProperty "java.class.path")
 
 
 updateLibraryPath :: (JavaObjectClass this_) => this_ -> String -> IO (())
@@ -216,12 +234,12 @@ updateLibraryPath_super object_ a1 = (updateLibraryPath_impl (javaCast object_ :
 
 updateLibraryPath_impl :: RuntimeEnvironmentVariables -> String -> IO (())
 updateLibraryPath_impl this libPath = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "updateLibraryPath()" e)
             ) $ do
             existingPath <- (RuntimeEnvironmentVariables.getLibraryPath this)
-            Control.Monad.void (System.setProperty "java.library.path" ((libPath ++ ":") ++ existingPath))
+            Control.Monad.void (pure (javaNull :: String))
         pure ()
 
 
@@ -233,12 +251,13 @@ getUserHome_super object_ = (getUserHome_impl (javaCast object_ :: RuntimeEnviro
 
 getUserHome_impl :: RuntimeEnvironmentVariables -> IO (String)
 getUserHome_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getUserHome()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
-            (jgetProperty "user.home")
+            javaReturn =<< (jgetProperty "user.home")
 
 
 getUserDir :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -249,12 +268,13 @@ getUserDir_super object_ = (getUserDir_impl (javaCast object_ :: RuntimeEnvironm
 
 getUserDir_impl :: RuntimeEnvironmentVariables -> IO (String)
 getUserDir_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "getUserDir()" e)
-            pure (javaNull)
+            javaReturn ((javaNull :: String))
             ) $ do
-            (jgetProperty "user.dir")
+            javaReturn =<< (jgetProperty "user.dir")
 
 
 set :: (JavaObjectClass this_) => this_ -> IO (())
@@ -265,8 +285,8 @@ set_super object_ = (set_impl (javaCast object_ :: RuntimeEnvironmentVariables))
 
 set_impl :: RuntimeEnvironmentVariables -> IO (())
 set_impl this = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "get()" e)
             ) $ do
             pure ()
@@ -281,15 +301,15 @@ setVariable_super object_ a1 a2 = (setVariable_impl (javaCast object_ :: Runtime
 
 setVariable_impl :: RuntimeEnvironmentVariables -> String -> String -> IO (())
 setVariable_impl this var val = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).oSERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).oSERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "setVariable()" e)
             ) $ do
-            process <- newIORef (javaNull)
+            process <- newIORef =<< jpure (javaNull)
             operatingSystemInterface <- (OperatingSystemFactory.getOperatingSystemInstance ((jio (OperatingSystemFactory.getInstance))))
             operatingSystems <- (OperatingSystems.getInstance)
             osName <- (GenericOperatingSystem.getName operatingSystemInterface)
-            let windowsCommand = ((("cmd.exe /c set" ++ var) ++ "=") ++ val)
+            windowsCommand <- jpure (((("cmd.exe /c set" ++ var) ++ "=") ++ val))
             if ((Prelude.fromEnum (Prelude.compare osName (jget (operatingSystems).lINUX)) - 1) == 0) then do
                 javaThrow ((JavaException "Exception" ""))
             else if ((jstringIndexOf osName (jget (operatingSystems).wINDOWS) 0) >= 0) then do

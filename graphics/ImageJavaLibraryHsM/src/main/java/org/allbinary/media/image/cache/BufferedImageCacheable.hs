@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedImageCacheable where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CacheableInterface -- org.allbinary.logic.util.cache.CacheableInterface
 
+default (Int, Int64, Double)
+
 -- implements CacheableInterface
 data BufferedImageCacheable = BufferedImageCacheable
     { header_ :: JavaHeader
@@ -57,6 +61,13 @@ instance Eq BufferedImageCacheable where
 instance JavaObjectClass BufferedImageCacheable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.cache.BufferedImageCacheable"
+
+instance (a ~ (BufferedImageInfo.BufferedImageInfo)) => JavaFieldOf.JFieldOf "key" BufferedImageCacheable a where
+    jfieldOf object = object.key
+
+instance (a ~ (BufferedImage.BufferedImage)) => JavaFieldOf.JFieldOf "bufferedImage" BufferedImageCacheable a where
+    jfieldOf object = object.bufferedImage
 
 newRecord_ :: IO BufferedImageCacheable
 newRecord_ = do
@@ -74,8 +85,6 @@ newRecord_ = do
 
 initFields_ :: BufferedImageCacheable -> IO ()
 initFields_ this = do
-    jset this.key (javaNull)
-    jset this.bufferedImage (javaNull)
     pure ()
 
 new_1 :: BufferedImageInfo.BufferedImageInfo -> IO BufferedImageCacheable
@@ -100,7 +109,7 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: BufferedImageCacheable)
 
 getKey_impl :: BufferedImageCacheable -> IO (Any.Any)
 getKey_impl this = do
-        pure ((jtoObject (jget (this).key)))
+        jpure ((jtoObject (jget (this).key)))
 
 
 getBufferedImage :: (JavaObjectClass this_) => this_ -> IO (BufferedImage.BufferedImage)
@@ -111,7 +120,7 @@ getBufferedImage_super object_ = (getBufferedImage_impl (javaCast object_ :: Buf
 
 getBufferedImage_impl :: BufferedImageCacheable -> IO (BufferedImage.BufferedImage)
 getBufferedImage_impl this = do
-        pure ((jget (this).bufferedImage))
+        jpure ((jget (this).bufferedImage))
 
 
 setBufferedImage :: (JavaObjectClass this_) => this_ -> BufferedImage.BufferedImage -> IO (())

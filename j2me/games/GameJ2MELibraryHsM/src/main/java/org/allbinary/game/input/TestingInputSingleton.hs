@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.input
 module TestingInputSingleton (module TestingInputSingleton, module AllBinaryGameLayer) where
 
-import AllBinaryGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, initInputProcessorsForTestInput, initInputProcessorsForTestInput_super, initInputProcessorsForTestInput_impl, processInputList, processInputList_super, processInputList_impl, processInput, processInput_super, processInput_impl, paint, paint_super, paint_impl, implmentsGameInputInterface, implmentsGameInputInterface_super, implmentsGameInputInterface_impl, instance_, inputProcessorArray, testInputPaintable)
+import AllBinaryGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, initInputProcessors, initInputProcessors_super, initInputProcessors_impl, initInputProcessorsForTestInput, initInputProcessorsForTestInput_super, initInputProcessorsForTestInput_impl, processInputList, processInputList_super, processInputList_impl, processInput, processInput_super, processInput_impl, paint, paint_super, paint_impl, implmentsGameInputInterface, implmentsGameInputInterface_super, implmentsGameInputInterface_impl, instance_, inputProcessorArray, testInputPaintable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -49,6 +51,8 @@ import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified ViewPosition -- org.allbinary.view.ViewPosition
 import qualified GameInputInterface
 
+default (Int, Int64, Double)
+
 -- implements GameInputInterface
 data TestingInputSingleton = TestingInputSingleton
     { header_ :: JavaHeader
@@ -69,6 +73,16 @@ instance Eq TestingInputSingleton where
 instance JavaObjectClass TestingInputSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.TestingInputSingleton"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (AllBinaryGameLayer.AllBinaryGameLayer) a => JavaFieldOf.JFieldOf n TestingInputSingleton a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (JavaArray (GameInputProcessor.GameInputProcessor))) => JavaFieldOf.JFieldOf "inputProcessorArray" TestingInputSingleton a where
+    jfieldOf object = object.inputProcessorArray
+
+instance (a ~ (PaintableInterface.PaintableInterface)) => JavaFieldOf.JFieldOf "testInputPaintable" TestingInputSingleton a where
+    jfieldOf object = object.testInputPaintable
 
 instance_ :: TestingInputSingleton
 {-# NOINLINE instance_ #-}
@@ -100,7 +114,7 @@ initFields_ this = do
 
 getInstance :: IO (TestingInputSingleton)
 getInstance = do
-        pure (TestingInputSingleton.instance_)
+        jpure (TestingInputSingleton.instance_)
 
 new_ :: IO TestingInputSingleton
 new_ = do
@@ -136,7 +150,7 @@ initInputProcessorsForTestInput_super object_ a1 = (initInputProcessorsForTestIn
 
 initInputProcessorsForTestInput_impl :: TestingInputSingleton -> TestInputInterface.TestInputInterface -> IO (())
 initInputProcessorsForTestInput_impl this aTestInputInterface = do
-        let testInputInterface = aTestInputInterface
+        testInputInterface <- jpure (aTestInputInterface)
         jset (this).testInputPaintable ((javaCast testInputInterface :: PaintableInterface.PaintableInterface))
         assignedValue <- (GameInputProcessor.new_ >>= anonymousTestingInputSingleton0_ this testInputInterface)
         jsetIndex ((jget (this).inputProcessorArray)) (Canvas.uP) (assignedValue)
@@ -163,8 +177,8 @@ processInputList_super object_ a1 a2 = (processInputList_impl (javaCast object_ 
 
 processInputList_impl :: TestingInputSingleton -> AllBinaryLayerManager.AllBinaryLayerManager -> BasicArrayList.BasicArrayList -> IO (())
 processInputList_impl this allbinaryLayerManager list = do
-        key <- newIORef (0 :: Int)
-        gameKeyEvent <- newIORef (javaNull)
+        key <- newIORef =<< jpure (0 :: Int)
+        gameKeyEvent <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size list)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset gameKeyEvent (((javaCast (jindex ((jget (list).objectArray)) (index)) :: GameKeyEvent.GameKeyEvent)))
@@ -208,7 +222,7 @@ implmentsGameInputInterface_super object_ = (implmentsGameInputInterface_impl (j
 
 implmentsGameInputInterface_impl :: TestingInputSingleton -> IO (Bool)
 implmentsGameInputInterface_impl this = do
-        pure (True)
+        jpure (True)
 
 
 -- Java anonymous class new GameInputProcessor() {...}

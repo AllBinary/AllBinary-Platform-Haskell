@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module WaypointPathRunnable (module WaypointPathRunnable, module WaypointPathRunnableBase) where
 
-import WaypointPathRunnableBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, run, run_super, run_impl, isDone, isDone_super, isDone_impl, logUtil)
+import WaypointPathRunnableBase hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, run, run_super, run_impl, isDone, isDone_super, isDone_impl, logUtil)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,10 +39,15 @@ import qualified Thread -- same package or java.lang
 import qualified PathFindingLayerInterface -- same package or java.lang
 import qualified WaypointRunnableLogHelper -- same package or java.lang
 import qualified WaypointBase -- same package or java.lang
+import qualified AllBinaryGameLayer -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geography.map.GeographicMapCellPosition
 import qualified WaypointPathRunnableBase
+
+default (Int, Int64, Double)
 
 data WaypointPathRunnable = WaypointPathRunnable
     { header_ :: JavaHeader
@@ -60,6 +67,13 @@ instance Eq WaypointPathRunnable where
 instance JavaObjectClass WaypointPathRunnable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.WaypointPathRunnable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (WaypointPathRunnableBase.WaypointPathRunnableBase) a => JavaFieldOf.JFieldOf n WaypointPathRunnable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" WaypointPathRunnable a where
+    jfieldOf object = object.logUtil
 
 newRecord_ :: IO WaypointPathRunnable
 newRecord_ = do
@@ -99,7 +113,7 @@ run_super object_ = (run_impl (javaCast object_ :: WaypointPathRunnable))
 
 run_impl :: WaypointPathRunnable -> IO (())
 run_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).rUN) e)
             Control.Monad.void (WaypointPathRunnableBase.setRunning this False)
@@ -111,7 +125,7 @@ run_impl this = do
                 javaThrow ((JavaException "Exception" "Should never be running here"))
             Control.Monad.void (WaypointBehaviorBase.setWaypointPathsList waypointBehavior (jio (WaypointBase.getPathsListRunnable ((jio (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior ((jget (this).base.targetPathFindingLayer)))))))) geographicMapCellPosition)))
             Control.Monad.void (WaypointRunnableLogHelper.end ((jio (PathFindingLayerInterface.getWaypointRunnableLogHelper ((jget (this).base.pathFindingLayer))))) (jget (this).base.pathFindingLayer))
-            Control.Monad.void (threadDelay (Prelude.fromIntegral (15 + (((jget (this).base.priorityP) * 2))) * 1000))
+            Control.Monad.void (threadDelay (Prelude.fromIntegral ((15 :: Int64) + (Prelude.fromIntegral (((jget (this).base.priorityP) * 2)))) * 1000))
         pure ()
 
 
@@ -123,6 +137,6 @@ isDone_super object_ = (isDone_impl (javaCast object_ :: WaypointPathRunnable))
 
 isDone_impl :: WaypointPathRunnable -> IO (Bool)
 isDone_impl this = do
-        pure (True)
+        jpure (True)
 
 

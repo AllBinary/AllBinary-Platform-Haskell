@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.motion.button
 module TouchButtonsPaintableComposite (module TouchButtonsPaintableComposite, module ProcessPaintable) where
 
-import ProcessPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onEvent, onEvent_super, onEvent_impl, onCompleteMotionGestureInputEvent, onCompleteMotionGestureInputEvent_super, onCompleteMotionGestureInputEvent_impl, process, process_super, process_impl, logUtil, commonStrings, inputMappingInterface, touchButtonsPaintable, timeHelper, released, mETHOD_NAME, rELEASE, fAST_REPEAT, iGNORE)
+import ProcessPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onEvent, onEvent_super, onEvent_impl, onCompleteMotionGestureInputEvent, onCompleteMotionGestureInputEvent_super, onCompleteMotionGestureInputEvent_impl, process, process_super, process_impl, logUtil, commonStrings, inputMappingInterface, touchButtonsPaintable, timeHelper, released, mETHOD_NAME, rELEASE, fAST_REPEAT, iGNORE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified TouchButtonsMappingPaintable -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified CompleteMotionGestureInputEvent -- org.allbinary.game.input.CompleteMotionGestureInputEvent
 import qualified CompleteMotionGestureInputEventHandler -- org.allbinary.game.input.CompleteMotionGestureInputEventHandler
 import qualified CompleteMotionGestureInputEventListenerInterface -- org.allbinary.game.input.CompleteMotionGestureInputEventListenerInterface
@@ -51,6 +54,8 @@ import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinar
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
+
+default (Int, Int64, Double)
 
 -- implements CompleteMotionGestureInputEventListenerInterface
 data TouchButtonsPaintableComposite = TouchButtonsPaintableComposite
@@ -80,6 +85,40 @@ instance Eq TouchButtonsPaintableComposite where
 instance JavaObjectClass TouchButtonsPaintableComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.TouchButtonsPaintableComposite"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProcessPaintable.ProcessPaintable) a => JavaFieldOf.JFieldOf n TouchButtonsPaintableComposite a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (InputMappingInterface.InputMappingInterface)) => JavaFieldOf.JFieldOf "inputMappingInterface" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.inputMappingInterface
+
+instance (a ~ (TouchButtonsMappingPaintable.TouchButtonsMappingPaintable)) => JavaFieldOf.JFieldOf "touchButtonsPaintable" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.touchButtonsPaintable
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeHelper" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.timeHelper
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "released" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.released
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_NAME" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.mETHOD_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "rELEASE" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.rELEASE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fAST_REPEAT" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.fAST_REPEAT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "iGNORE" TouchButtonsPaintableComposite a where
+    jfieldOf object = object.iGNORE
 
 newRecord_ :: IO TouchButtonsPaintableComposite
 newRecord_ = do
@@ -107,8 +146,6 @@ initFields_ :: TouchButtonsPaintableComposite -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.inputMappingInterface (javaNull)
-    jset this.touchButtonsPaintable (javaNull)
     jset this.timeHelper =<< (TimeDelayHelper.new_1 250)
     jset this.released (True)
     jset this.mETHOD_NAME ("onCompleteMotionGestureInputEvent")
@@ -155,12 +192,12 @@ onCompleteMotionGestureInputEvent_super object_ a1 = (onCompleteMotionGestureInp
 onCompleteMotionGestureInputEvent_impl :: TouchButtonsPaintableComposite -> CompleteMotionGestureInputEvent.CompleteMotionGestureInputEvent -> IO (())
 onCompleteMotionGestureInputEvent_impl this completeMotionGestureInputEvent = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget (this).mETHOD_NAME) e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "onCompleteMotionGestureInputEvent")
             touchMotionGestureFactory <- (TouchMotionGestureFactory.getInstance)
-            let gameKeyCompleteMotionGestureInputEvent = (javaCast completeMotionGestureInputEvent :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent)
+            gameKeyCompleteMotionGestureInputEvent <- jpure ((javaCast completeMotionGestureInputEvent :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent))
             gameKey <- (GameKeyCompleteMotionGestureInputEvent.getGameKey gameKeyCompleteMotionGestureInputEvent)
             motionGestureInput <- (CompleteMotionGestureInputEvent.getMotionGestureInput completeMotionGestureInputEvent)
             when (motionGestureInput == (jget (touchMotionGestureFactory).rELEASED)) $ do

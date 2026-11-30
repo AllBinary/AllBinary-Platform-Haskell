@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module WaypointBase where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -45,6 +47,8 @@ import qualified PathFindingInfo -- org.allbinary.media.graphics.geography.pathf
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 -- implements EventListenerInterface
 data WaypointBase = WaypointBase
     { header_ :: JavaHeader
@@ -65,6 +69,16 @@ instance Eq WaypointBase where
 instance JavaObjectClass WaypointBase where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.waypoint.WaypointBase"
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "connectedWaypointList" WaypointBase a where
+    jfieldOf object = object.connectedWaypointList
+
+instance (a ~ (Sound.Sound)) => JavaFieldOf.JFieldOf "sound" WaypointBase a where
+    jfieldOf object = object.sound
+
+instance (a ~ (AllBinaryGameLayerManager.AllBinaryGameLayerManager)) => JavaFieldOf.JFieldOf "allBinaryGameLayerManagerP" WaypointBase a where
+    jfieldOf object = object.allBinaryGameLayerManagerP
 
 nULL_WAYPOINT_BASE :: IORef (WaypointBase)
 {-# NOINLINE nULL_WAYPOINT_BASE #-}
@@ -101,7 +115,6 @@ newRecord_ = do
 initFields_ :: WaypointBase -> IO ()
 initFields_ this = do
     jset this.connectedWaypointList =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
-    jset this.sound (javaNull)
     jset this.allBinaryGameLayerManagerP =<< (AllBinaryGameLayerManager.getNullInstance)
     pure ()
 
@@ -126,7 +139,7 @@ getSound_super object_ = (getSound_impl (javaCast object_ :: WaypointBase))
 
 getSound_impl :: WaypointBase -> IO (Sound.Sound)
 getSound_impl this = do
-        pure ((jget (this).sound))
+        jpure ((jget (this).sound))
 
 
 -- throws Exception
@@ -150,7 +163,7 @@ getConnectedWaypointList_super object_ = (getConnectedWaypointList_impl (javaCas
 
 getConnectedWaypointList_impl :: WaypointBase -> IO (BasicArrayList.BasicArrayList)
 getConnectedWaypointList_impl this = do
-        pure ((jget (this).connectedWaypointList))
+        jpure ((jget (this).connectedWaypointList))
 
 
 onEvent :: (JavaObjectClass this_) => this_ -> AllBinaryEventObject.AllBinaryEventObject -> IO (())
@@ -244,6 +257,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: WaypointBase))
 
 getType_impl :: WaypointBase -> IO (Int)
 getType_impl this = do
-        pure (0)
+        jpure (0)
 
 

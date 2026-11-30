@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AllBinaryMediaManager where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,7 @@ import qualified Sounds -- same package or java.lang
 import qualified SoundsFactoryInterface -- same package or java.lang
 import qualified NoPlayer -- same package or java.lang
 import qualified ProgressCanvas -- same package or java.lang
+import qualified MyCanvas -- same package or java.lang
 import qualified InputStream -- java.io.InputStream
 import qualified Player -- javax.microedition.media.Player
 import qualified TsUtil -- org.allbinary.TsUtil
@@ -42,6 +45,8 @@ import qualified ProgressCanvasFactory -- org.allbinary.graphics.canvas.transiti
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 data AllBinaryMediaManager = AllBinaryMediaManager
     { header_ :: JavaHeader
@@ -59,6 +64,7 @@ instance Eq AllBinaryMediaManager where
 instance JavaObjectClass AllBinaryMediaManager where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.AllBinaryMediaManager"
 
 tHIS :: String
 tHIS = "AllBinaryMediaManagerNoMediaMIDP1"
@@ -95,7 +101,7 @@ init_ this = do
 
 isMuted :: IO (Bool)
 isMuted = do
-        pure (False)
+        jpure (False)
 
 
 setMuted :: Bool -> IO (())
@@ -105,7 +111,7 @@ setMuted aMuted = do
 
 update :: IO (Bool)
 update = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception
@@ -133,7 +139,7 @@ createPlayerFromInputStream stream type_ = do
         logUtil <- (LogUtil.getInstance)
         commonString <- (CommonStrings.getInstance)
         Control.Monad.void (LogUtil.putF logUtil (jget (commonString).sTART) (AllBinaryMediaManager.tHIS) "creatPlayer(InputStream)")
-        pure ((javaCast NoPlayer.nO_PLAYER :: Player.Player))
+        jpure ((javaCast NoPlayer.nO_PLAYER :: Player.Player))
 
 
 createPlayer :: String -> IO (Player.Player)
@@ -141,7 +147,7 @@ createPlayer locator = do
         logUtil <- (LogUtil.getInstance)
         commonString <- (CommonStrings.getInstance)
         Control.Monad.void (LogUtil.putF logUtil (jget (commonString).sTART) (AllBinaryMediaManager.tHIS) "creatPlayer(locator)")
-        pure ((javaCast NoPlayer.nO_PLAYER :: Player.Player))
+        jpure ((javaCast NoPlayer.nO_PLAYER :: Player.Player))
 
 
 playTone :: Int -> Int -> Int -> IO (())

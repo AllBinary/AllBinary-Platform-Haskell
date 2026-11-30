@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module GameKeyMappingFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified InputFactory -- same package or java.lang
 import qualified GameKeyFactory -- same package or java.lang
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 
+default (Int, Int64, Double)
+
 data GameKeyMappingFactory = GameKeyMappingFactory
     { header_ :: JavaHeader
     , intKeyToGameKey :: IORef (JavaArray (GameKey.GameKey))
@@ -54,6 +58,10 @@ instance Eq GameKeyMappingFactory where
 instance JavaObjectClass GameKeyMappingFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.GameKeyMappingFactory"
+
+instance (a ~ (JavaArray (GameKey.GameKey))) => JavaFieldOf.JFieldOf "intKeyToGameKey" GameKeyMappingFactory a where
+    jfieldOf object = object.intKeyToGameKey
 
 {-# NOINLINE instance_ #-}
 instance_ = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -85,7 +93,7 @@ getInstance = do
         when ((jget GameKeyMappingFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameKeyMappingFactory.instance_ (assignedValue)
-        pure ((javaCast (jget GameKeyMappingFactory.instance_) :: GameKeyMappingFactory))
+        jpure ((javaCast (jget GameKeyMappingFactory.instance_) :: GameKeyMappingFactory))
 
 new_ :: IO GameKeyMappingFactory
 new_ = do
@@ -132,7 +140,7 @@ getGameKey_super object_ a1 = (getGameKey_impl (javaCast object_ :: GameKeyMappi
 
 getGameKey_impl :: GameKeyMappingFactory -> Int -> IO (GameKey.GameKey)
 getGameKey_impl this key = do
-        pure ((jindex ((jget (this).intKeyToGameKey)) (key)))
+        jpure ((jindex ((jget (this).intKeyToGameKey)) (key)))
 
 
 setGameKey :: (JavaObjectClass this_) => this_ -> GameKey.GameKey -> IO (())

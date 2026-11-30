@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SVGAsJSONSimpleLoader where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,7 @@ import qualified GHC.Float
 import qualified ShapeTypeFactory -- same package or java.lang
 import qualified Any -- same package or java.lang
 import qualified ShapeType -- same package or java.lang
+import qualified Number -- same package or java.lang
 import qualified GraphicsStrings -- org.allbinary.graphics.GraphicsStrings
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
@@ -44,6 +47,8 @@ import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 import qualified JSONArray -- org.json.me.JSONArray
 import qualified JSONException -- org.json.me.JSONException
 import qualified JSONObject -- org.json.me.JSONObject
+
+default (Int, Int64, Double)
 
 data SVGAsJSONSimpleLoader = SVGAsJSONSimpleLoader
     { header_ :: JavaHeader
@@ -80,6 +85,64 @@ instance Eq SVGAsJSONSimpleLoader where
 instance JavaObjectClass SVGAsJSONSimpleLoader where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.SVGAsJSONSimpleLoader"
+
+instance (a ~ (GraphicsStrings.GraphicsStrings)) => JavaFieldOf.JFieldOf "graphicsStrings" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.graphicsStrings
+
+instance (a ~ (ShapeTypeFactory.ShapeTypeFactory)) => JavaFieldOf.JFieldOf "shapeTypeFactory" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.shapeTypeFactory
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_SVG" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_SVG
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_X1" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_X1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_Y1" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_Y1
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_X2" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_X2
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_Y2" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_Y2
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_CX" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_CX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_CY" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_CY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_R" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_R
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_X" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_X
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "kEY_Y" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.kEY_Y
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_PARSE_SVG_JSON" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.eRROR_PARSE_SVG_JSON
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_MISSING_KEY_PREFIX" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.eRROR_MISSING_KEY_PREFIX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_INVALID_NUMBER_PREFIX" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.eRROR_INVALID_NUMBER_PREFIX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_EXPECTED_OBJECT_PREFIX" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.eRROR_EXPECTED_OBJECT_PREFIX
+
+instance (a ~ (JavaArray (JavaArray (Int)))) => JavaFieldOf.JFieldOf "eMPTY_POINTS" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.eMPTY_POINTS
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "sHAPE_SEPARATOR" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.sHAPE_SEPARATOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "cIRCLE_SEGMENTS" SVGAsJSONSimpleLoader a where
+    jfieldOf object = object.cIRCLE_SEGMENTS
 
 instance_ :: SVGAsJSONSimpleLoader
 {-# NOINLINE instance_ #-}
@@ -123,8 +186,8 @@ newRecord_ = do
     jregisterMethod header_ "addRectangle" (\() -> addRectangle_impl this)
     jregisterMethod header_ "addPoint" (\() -> addPoint_impl this)
     jregisterMethod header_ "addSeparator" (\() -> addSeparator_impl this)
-    jregisterMethod header_ "readInt" (\() -> readInt_impl this)
-    jregisterMethod header_ "readInt_3" (\() -> readInt_3_impl this)
+    jregisterMethod header_ "readInt" (\() -> readInt_j2_impl this)
+    jregisterMethod header_ "readInt_3" (\() -> readInt_j3_impl this)
     jregisterMethod header_ "toInt" (\() -> toInt_impl this)
     jregisterMethod header_ "asObject" (\() -> asObject_impl this)
     jregisterMethod header_ "toPoints" (\() -> toPoints_impl this)
@@ -166,7 +229,7 @@ init_ this = do
 
 getInstance :: IO (SVGAsJSONSimpleLoader)
 getInstance = do
-        pure (SVGAsJSONSimpleLoader.instance_)
+        jpure (SVGAsJSONSimpleLoader.instance_)
 
 
 -- throws Exception
@@ -181,25 +244,25 @@ load_impl this svgAsJson = do
     javaCatchReturn $ do
         when (svgAsJson == javaNull) $ do
             javaReturn ((jget this.eMPTY_POINTS))
-        handle (\(e :: JavaException) -> do
-            javaThrow ((JavaException "IllegalArgumentException" (jget this.eRROR_PARSE_SVG_JSON) e))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            javaThrow ((JavaException "IllegalArgumentException" ((jget this.eRROR_PARSE_SVG_JSON))))
             ) $ do
             root <- (JSONObject.new_1 svgAsJson)
             svgValue <- (JSONObject.opt root (jget this.kEY_SVG))
-            let svg = (if (svgValue == javaNull) then root else (jio (SVGAsJSONSimpleLoader.asObject this svgValue (jget this.kEY_SVG))))
+            svg <- jpure ((if (svgValue == javaNull) then root else (jio (SVGAsJSONSimpleLoader.asObject this svgValue (jget this.kEY_SVG)))))
             pointVector <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
             objectArray <- (JSONObject.keysAsArray svg)
-            let size = (jlength objectArray)
+            size <- jpure ((jlength objectArray))
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-                let key = (javaCast (jindex objectArray (index)) :: String)
+                key <- jpure ((javaCast (jindex objectArray (index)) :: String))
                 value <- (JSONObject.opt svg key)
                 if ((jget ((jget (this).shapeTypeFactory)).kEY_LINE) == key) then do
                     Control.Monad.void (SVGAsJSONSimpleLoader.addShapes this pointVector value (jget ((jget (this).shapeTypeFactory)).lINE))
-                else if (jio (ShapeTypeFactory.equals ((jget (this).shapeTypeFactory)) key)) then do
+                else if (jtoObject ((jget (this).shapeTypeFactory)) == jtoObject (key)) then do
                     Control.Monad.void (SVGAsJSONSimpleLoader.addShapes this pointVector value (jget ((jget (this).shapeTypeFactory)).cIRCLE))
                 else when (((jget ((jget (this).shapeTypeFactory)).kEY_RECT) == key) || ((jget ((jget (this).shapeTypeFactory)).kEY_RECTANGLE) == key)) $ do
                     Control.Monad.void (SVGAsJSONSimpleLoader.addShapes this pointVector value (jget ((jget (this).shapeTypeFactory)).rECTANGLE))
-            (SVGAsJSONSimpleLoader.toPoints this pointVector)
+            javaReturn =<< (SVGAsJSONSimpleLoader.toPoints this pointVector)
 
 
 -- throws Exception
@@ -213,7 +276,7 @@ addShapes_impl :: SVGAsJSONSimpleLoader -> BasicArrayList.BasicArrayList -> Java
 addShapes_impl this pointVector valueObject_ shapeType = do
         let value = jtoObject valueObject_
         if (javaInstanceOf value "JSONArray") then do
-            let array = (javaCast value :: JSONArray.JSONArray)
+            array <- jpure ((javaCast value :: JSONArray.JSONArray))
             size <- (JSONArray.length array)
             forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                 Control.Monad.void (SVGAsJSONSimpleLoader.addShape this pointVector (jio (JSONArray.opt array index)) shapeType)
@@ -251,8 +314,8 @@ addLine_super object_ a1 a2 = (addLine_impl (javaCast object_ :: SVGAsJSONSimple
 
 addLine_impl :: SVGAsJSONSimpleLoader -> BasicArrayList.BasicArrayList -> JSONObject.JSONObject -> IO (())
 addLine_impl this pointVector line = do
-        Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector (jio (SVGAsJSONSimpleLoader.readInt this line (jget this.kEY_X1))) (jio (SVGAsJSONSimpleLoader.readInt this line (jget this.kEY_Y1))))
-        Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector (jio (SVGAsJSONSimpleLoader.readInt this line (jget this.kEY_X2))) (jio (SVGAsJSONSimpleLoader.readInt this line (jget this.kEY_Y2))))
+        Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector (jio (SVGAsJSONSimpleLoader.readInt_j2 this line (jget this.kEY_X1))) (jio (SVGAsJSONSimpleLoader.readInt_j2 this line (jget this.kEY_Y1))))
+        Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector (jio (SVGAsJSONSimpleLoader.readInt_j2 this line (jget this.kEY_X2))) (jio (SVGAsJSONSimpleLoader.readInt_j2 this line (jget this.kEY_Y2))))
         Control.Monad.void (SVGAsJSONSimpleLoader.addSeparator this pointVector)
         pure ()
 
@@ -266,13 +329,13 @@ addCircle_super object_ a1 a2 = (addCircle_impl (javaCast object_ :: SVGAsJSONSi
 
 addCircle_impl :: SVGAsJSONSimpleLoader -> BasicArrayList.BasicArrayList -> JSONObject.JSONObject -> IO (())
 addCircle_impl this pointVector circle = do
-        cx <- (SVGAsJSONSimpleLoader.readInt this circle (jget this.kEY_CX))
-        cy <- (SVGAsJSONSimpleLoader.readInt this circle (jget this.kEY_CY))
-        radius <- (SVGAsJSONSimpleLoader.readInt this circle (jget this.kEY_R))
+        cx <- (SVGAsJSONSimpleLoader.readInt_j2 this circle (jget this.kEY_CX))
+        cy <- (SVGAsJSONSimpleLoader.readInt_j2 this circle (jget this.kEY_CY))
+        radius <- (SVGAsJSONSimpleLoader.readInt_j2 this circle (jget this.kEY_R))
         forM_ [0 .. (jget this.cIRCLE_SEGMENTS)] $ \index -> javaIteration (pure ()) $ do
-            let angle = ((((Math.pI * 2.0) * index)) / (jget this.cIRCLE_SEGMENTS))
-            let x = (Prelude.fromInteger (jnumericInteger (Prelude.round (cx + (((Prelude.cos angle) * radius))))))
-            let y = (Prelude.fromInteger (jnumericInteger (Prelude.round (cy + (((Prelude.sin angle) * radius))))))
+            angle <- jpure ((((((Prelude.pi :: Double) * 2.0) * (Prelude.fromIntegral index))) / (Prelude.fromIntegral (jget this.cIRCLE_SEGMENTS))))
+            x <- jpure ((Prelude.fromInteger (jnumericInteger (Prelude.round ((Prelude.fromIntegral cx) + (((Prelude.cos angle) * (Prelude.fromIntegral radius))))))))
+            y <- jpure ((Prelude.fromInteger (jnumericInteger (Prelude.round ((Prelude.fromIntegral cy) + (((Prelude.sin angle) * (Prelude.fromIntegral radius))))))))
             Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector x y)
         Control.Monad.void (SVGAsJSONSimpleLoader.addSeparator this pointVector)
         pure ()
@@ -287,10 +350,10 @@ addRectangle_super object_ a1 a2 = (addRectangle_impl (javaCast object_ :: SVGAs
 
 addRectangle_impl :: SVGAsJSONSimpleLoader -> BasicArrayList.BasicArrayList -> JSONObject.JSONObject -> IO (())
 addRectangle_impl this pointVector rectangle = do
-        x <- (SVGAsJSONSimpleLoader.readInt_3 this rectangle (jget this.kEY_X) 0)
-        y <- (SVGAsJSONSimpleLoader.readInt_3 this rectangle (jget this.kEY_Y) 0)
-        width <- (SVGAsJSONSimpleLoader.readInt this rectangle (jget ((jget this.graphicsStrings)).wIDTH))
-        height <- (SVGAsJSONSimpleLoader.readInt this rectangle (jget ((jget this.graphicsStrings)).hEIGHT))
+        x <- (SVGAsJSONSimpleLoader.readInt_j3 this rectangle (jget this.kEY_X) 0)
+        y <- (SVGAsJSONSimpleLoader.readInt_j3 this rectangle (jget this.kEY_Y) 0)
+        width <- (SVGAsJSONSimpleLoader.readInt_j2 this rectangle (jget ((jget this.graphicsStrings)).wIDTH))
+        height <- (SVGAsJSONSimpleLoader.readInt_j2 this rectangle (jget ((jget this.graphicsStrings)).hEIGHT))
         Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector x y)
         Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector (x + width) y)
         Control.Monad.void (SVGAsJSONSimpleLoader.addPoint this pointVector (x + width) (y + height))
@@ -325,36 +388,44 @@ addSeparator_impl this pointVector = do
 
 
 -- throws Exception
-readInt :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> IO (Int)
-readInt object_ a1 a2 = jmethod object_ "readInt" (\() -> (readInt_impl (javaCast object_ :: SVGAsJSONSimpleLoader))) () a1 a2
+readInt_j2 :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> IO (Int)
+readInt_j2 object_ a1 a2 = jmethod object_ "readInt" (\() -> (readInt_j2_impl (javaCast object_ :: SVGAsJSONSimpleLoader))) () a1 a2
 
-readInt_super :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> IO (Int)
-readInt_super object_ a1 a2 = (readInt_impl (javaCast object_ :: SVGAsJSONSimpleLoader)) a1 a2
+readInt_j2_super :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> IO (Int)
+readInt_j2_super object_ a1 a2 = (readInt_j2_impl (javaCast object_ :: SVGAsJSONSimpleLoader)) a1 a2
 
-readInt_impl :: SVGAsJSONSimpleLoader -> JSONObject.JSONObject -> String -> IO (Int)
-readInt_impl this anyType key = do
+readInt_j2_impl :: SVGAsJSONSimpleLoader -> JSONObject.JSONObject -> String -> IO (Int)
+readInt_j2_impl this anyType key = do
         value <- (JSONObject.get anyType key)
         when (value == javaNull) $ do
             javaThrow ((JavaException "IllegalArgumentException" ((jget this.eRROR_MISSING_KEY_PREFIX) ++ key)))
         (SVGAsJSONSimpleLoader.toInt this value key)
 
 
-readInt_3 :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> Int -> IO (Int)
-readInt_3 object_ a1 a2 a3 = jmethod object_ "readInt_3" (\() -> (readInt_3_impl (javaCast object_ :: SVGAsJSONSimpleLoader))) () a1 a2 a3
+readInt_j3 :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> Int -> IO (Int)
+readInt_j3 object_ a1 a2 a3 = jmethod object_ "readInt_3" (\() -> (readInt_j3_impl (javaCast object_ :: SVGAsJSONSimpleLoader))) () a1 a2 a3
 
-readInt_3_super :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> Int -> IO (Int)
-readInt_3_super object_ a1 a2 a3 = (readInt_3_impl (javaCast object_ :: SVGAsJSONSimpleLoader)) a1 a2 a3
+readInt_j3_super :: (JavaObjectClass this_) => this_ -> JSONObject.JSONObject -> String -> Int -> IO (Int)
+readInt_j3_super object_ a1 a2 a3 = (readInt_j3_impl (javaCast object_ :: SVGAsJSONSimpleLoader)) a1 a2 a3
 
-readInt_3_impl :: SVGAsJSONSimpleLoader -> JSONObject.JSONObject -> String -> Int -> IO (Int)
-readInt_3_impl this anyType key defaultValue = do
+readInt_j3_impl :: SVGAsJSONSimpleLoader -> JSONObject.JSONObject -> String -> Int -> IO (Int)
+readInt_j3_impl this anyType key defaultValue = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (hPutStrLn System.IO.stderr (Prelude.show e))
             ) $ do
             when (jio (JSONObject.has anyType key)) $ do
                 value <- (JSONObject.get anyType key)
                 javaReturn =<< (SVGAsJSONSimpleLoader.toInt this value key)
-        pure (defaultValue)
+        jpure (defaultValue)
+
+-- The Java overloads of readInt by their parameter count
+class JArity_SVGAsJSONSimpleLoader_readInt f_ where
+    readInt :: f_
+instance (JavaObjectClass this_, a1 ~ (JSONObject.JSONObject), a2 ~ (String), r_ ~ (Int)) => JArity_SVGAsJSONSimpleLoader_readInt (this_ -> a1 -> a2 -> IO r_) where
+    readInt = readInt_j2
+instance (JavaObjectClass this_, a1 ~ (JSONObject.JSONObject), a2 ~ (String), a3 ~ (Int), r_ ~ (Int)) => JArity_SVGAsJSONSimpleLoader_readInt (this_ -> a1 -> a2 -> a3 -> IO r_) where
+    readInt = readInt_j3
 
 
 toInt :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> String -> IO (Int)
@@ -368,9 +439,9 @@ toInt_impl this valueObject_ key = do
     let value = jtoObject valueObject_
     javaCatchReturn $ do
         when (javaInstanceOf value "Number") $ do
-            javaReturn ((Prelude.fromInteger (jnumericInteger (Prelude.round (jio (Number.doubleValue (((javaCast value :: Number.Number)))))))))
+            javaReturn ((Prelude.fromInteger (jnumericInteger (Prelude.round (jio (Number.doubleValue (((javaCast value :: Number.Number)))))))) :: Int)
         when (javaInstanceOf value "String") $ do
-            javaReturn ((Prelude.fromInteger (jnumericInteger (Prelude.round (jio (jparseDouble (javaCast value :: String)))))))
+            javaReturn ((Prelude.fromInteger (jnumericInteger (Prelude.round (jio (jparseDouble (javaCast value :: String)))))) :: Int)
         javaThrow ((JavaException "IllegalArgumentException" ((jget this.eRROR_INVALID_NUMBER_PREFIX) ++ key)))
 
 
@@ -400,24 +471,24 @@ toPoints_impl this pointVector = do
     javaCatchReturn $ do
         when ((jio (BasicArrayList.size pointVector)) == 0) $ do
             javaReturn ((jget this.eMPTY_POINTS))
-        let points = (jnewArray2 ((jio (BasicArrayList.size pointVector))) (2) 0)
+        points <- jpure ((jnewArray2 ((jio (BasicArrayList.size pointVector))) (2) 0))
         forM_ [0 .. (jio (BasicArrayList.size pointVector)) - 1] $ \index -> javaIteration (pure ()) $ do
-            let point = (javaCast (jio (BasicArrayList.get pointVector index)) :: JavaArray (Int))
+            point <- jpure ((javaCast (jio (BasicArrayList.get pointVector index)) :: JavaArray (Int)))
             jsetIndex points (index) (point)
-        pure (points)
+        jpure (points)
 
 
 -- throws Exception
 main :: JavaArray (String) -> IO (())
 main args = do
-        let svgAsJson = ((((((((("{\"svg\": {\n" ++ "    \"rect\": {\n") ++ "        \"width\": 20,\n") ++ "        \"fill\": \"#008c00\",\n") ++ "        \"height\": 20\n") ++ "    },\n") ++ "    \"xmlns\": \"http://www.w3.org/2000/svg\",\n") ++ "    \"width\": 20,\n") ++ "    \"height\": 20\n") ++ "}}\n")
+        svgAsJson <- jpure (((((((((("{\"svg\": {\n" ++ "    \"rect\": {\n") ++ "        \"width\": 20,\n") ++ "        \"fill\": \"#008c00\",\n") ++ "        \"height\": 20\n") ++ "    },\n") ++ "    \"xmlns\": \"http://www.w3.org/2000/svg\",\n") ++ "    \"width\": 20,\n") ++ "    \"height\": 20\n") ++ "}}\n"))
         points <- (SVGAsJSONSimpleLoader.load ((jio (SVGAsJSONSimpleLoader.getInstance))) svgAsJson)
         stringBuilder <- (StringMaker.new_)
-        let size = (jlength points)
+        size <- jpure ((jlength points))
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let size2 = (jlength (jindex points (index)))
+            size2 <- jpure ((jlength (jindex points (index))))
             forM_ [0 .. size2 - 1] $ \index2 -> javaIteration (pure ()) $ do
-                Control.Monad.void (StringMaker.appendint stringBuilder (Prelude.fromInteger (jnumericInteger (jindex ((jindex points (index))) (index2)))))
+                Control.Monad.void (StringMaker.appendint stringBuilder (jindex ((jindex points (index))) (index2)))
                 Control.Monad.void (StringMaker.append stringBuilder (jget ((jio (CommonSeps.getInstance))).cOMMA))
         Control.Monad.void (putStrLn (javaToString (jio (StringMaker.toString stringBuilder))))
         pure ()

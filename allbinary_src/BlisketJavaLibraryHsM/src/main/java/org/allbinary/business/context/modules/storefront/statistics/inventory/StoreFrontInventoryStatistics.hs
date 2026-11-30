@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module StoreFrontInventoryStatistics where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified InventoryEntityInterface -- org.allbinary.data.tables.user.comm
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StoreFrontInventoryStatisticsInterface
 
+default (Int, Int64, Double)
+
 -- implements StoreFrontInventoryStatisticsInterface
 data StoreFrontInventoryStatistics = StoreFrontInventoryStatistics
     { header_ :: JavaHeader
@@ -63,6 +67,13 @@ instance Eq StoreFrontInventoryStatistics where
 instance JavaObjectClass StoreFrontInventoryStatistics where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.inventory.StoreFrontInventoryStatistics"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "totalNumberOfItems" StoreFrontInventoryStatistics a where
+    jfieldOf object = object.totalNumberOfItems
+
+instance (a ~ (Money.Money)) => JavaFieldOf.JFieldOf "totalInventorySaleValueMoney" StoreFrontInventoryStatistics a where
+    jfieldOf object = object.totalInventorySaleValueMoney
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -87,8 +98,6 @@ newRecord_ = do
 
 initFields_ :: StoreFrontInventoryStatistics -> IO ()
 initFields_ this = do
-    jset this.totalNumberOfItems (0)
-    jset this.totalInventorySaleValueMoney (javaNull)
     pure ()
 
 new_1 :: StoreFrontInterface.StoreFrontInterface -> IO StoreFrontInventoryStatistics
@@ -106,8 +115,8 @@ init_1 this storeFrontInterface = do
         itemVector <- (InventoryEntityInterface.getItems inventoryEntityInterface storeFrontInterface)
         size <- (BasicArrayList.size itemVector)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            let itemInterface = (javaCast (jio (BasicArrayList.get itemVector index)) :: ItemInterface.ItemInterface)
-            let numberInStock = (jio (jparseInt (jio (ItemInterface.getNumber itemInterface))))
+            itemInterface <- jpure ((javaCast (jio (BasicArrayList.get itemVector index)) :: ItemInterface.ItemInterface))
+            numberInStock <- jpure ((jio (jparseInt (jio (ItemInterface.getNumber itemInterface)))))
             jset (this).totalNumberOfItems (((jget (this).totalNumberOfItems) + (Prelude.fromIntegral numberInStock)))
             itemPriceMoney <- (ItemInterface.getPrice itemInterface)
             Control.Monad.void (Money.multiply itemPriceMoney numberInStock)
@@ -123,7 +132,7 @@ getNumber_super object_ = (getNumber_impl (javaCast object_ :: StoreFrontInvento
 
 getNumber_impl :: StoreFrontInventoryStatistics -> IO (Int64)
 getNumber_impl this = do
-        pure ((Prelude.fromIntegral ((jget (this).totalNumberOfItems)) :: Int64))
+        jpure ((Prelude.fromIntegral ((jget (this).totalNumberOfItems)) :: Int64))
 
 
 getTotal :: (JavaObjectClass this_) => this_ -> IO (Money.Money)
@@ -134,7 +143,7 @@ getTotal_super object_ = (getTotal_impl (javaCast object_ :: StoreFrontInventory
 
 getTotal_impl :: StoreFrontInventoryStatistics -> IO (Money.Money)
 getTotal_impl this = do
-        pure ((jget (this).totalInventorySaleValueMoney))
+        jpure ((jget (this).totalInventorySaleValueMoney))
 
 
 toHashMap :: (JavaObjectClass this_) => this_ -> IO (HashMap.HashMap)
@@ -148,7 +157,7 @@ toHashMap_impl this = do
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (StoreFrontInventoryStatisticsData.getInstance))).nUMBEROFITEMS) (javaToString (jio (StoreFrontInventoryStatistics.getNumber this))))
         Control.Monad.void (HashMap.put hashMap (jget ((jio (StoreFrontInventoryStatisticsData.getInstance))).tOTALVALUE) (jio (Money.toString ((jio (StoreFrontInventoryStatistics.getTotal this))))))
-        pure (hashMap)
+        jpure (hashMap)
 
 
 toVector :: (JavaObjectClass this_) => this_ -> IO (BasicArrayList.BasicArrayList)
@@ -159,7 +168,7 @@ toVector_super object_ = (toVector_impl (javaCast object_ :: StoreFrontInventory
 
 toVector_impl :: StoreFrontInventoryStatistics -> IO (BasicArrayList.BasicArrayList)
 toVector_impl this = do
-        pure (javaNull)
+        jpure (javaNull)
 
 
 getKey :: (JavaObjectClass this_) => this_ -> IO (Any.Any)
@@ -170,6 +179,6 @@ getKey_super object_ = (getKey_impl (javaCast object_ :: StoreFrontInventoryStat
 
 getKey_impl :: StoreFrontInventoryStatistics -> IO (Any.Any)
 getKey_impl this = do
-        pure (javaNull)
+        jpure ((javaNull :: JavaObject))
 
 

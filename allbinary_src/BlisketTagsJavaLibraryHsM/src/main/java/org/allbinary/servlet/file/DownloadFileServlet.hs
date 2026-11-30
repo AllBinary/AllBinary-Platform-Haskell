@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.servlet.file
 module DownloadFileServlet (module DownloadFileServlet, module HttpServlet) where
 
-import HttpServlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processRequest, processRequest_super, processRequest_impl, doGet, doGet_super, doGet_impl, doPost, doPost_super, doPost_impl, getServletInfo, getServletInfo_super, getServletInfo_impl, logUtil, commonStrings, dOWNLOAD, dEFAULT_BUFFER_SIZE)
+import HttpServlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processRequest, processRequest_super, processRequest_impl, doGet, doGet_super, doGet_impl, doPost, doPost_super, doPost_impl, getServletInfo, getServletInfo_super, getServletInfo_impl, logUtil, commonStrings, dOWNLOAD, dEFAULT_BUFFER_SIZE)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
+import qualified TagHelper -- same package or java.lang
+import qualified TagHelperFactory -- same package or java.lang
 import qualified IOException -- java.io.IOException
 import qualified InputStream -- java.io.InputStream
 import qualified HashMap -- java.util.HashMap
@@ -53,6 +58,10 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BlisketServletUtil -- org.allbinary.servlet.BlisketServletUtil
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data DownloadFileServlet = DownloadFileServlet
     { header_ :: JavaHeader
@@ -75,6 +84,22 @@ instance Eq DownloadFileServlet where
 instance JavaObjectClass DownloadFileServlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.servlet.file.DownloadFileServlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (HttpServlet.HttpServlet) a => JavaFieldOf.JFieldOf n DownloadFileServlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" DownloadFileServlet a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" DownloadFileServlet a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dOWNLOAD" DownloadFileServlet a where
+    jfieldOf object = object.dOWNLOAD
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dEFAULT_BUFFER_SIZE" DownloadFileServlet a where
+    jfieldOf object = object.dEFAULT_BUFFER_SIZE
 
 newRecord_ :: IO DownloadFileServlet
 newRecord_ = do
@@ -122,13 +147,13 @@ processRequest_super object_ a1 a2 = (processRequest_impl (javaCast object_ :: D
 processRequest_impl :: DownloadFileServlet -> HttpServletRequest.HttpServletRequest -> HttpServletResponse.HttpServletResponse -> IO (())
 processRequest_impl this request response = do
     javaCatchReturn $ do
-        inputStream <- newIORef (javaNull)
-        flip finally (do
+        inputStream <- newIORef =<< jpure (javaNull)
+        flip Control.Exception.finally (do
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (jio (HttpServletResponse.getOutputStream response)))
             when (Prelude.not (jio (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast (jget inputStream))))) $ do
                 pure ()
-            ) $ handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+            ) $ Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "processRequest()" e)
             Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_NOT_FOUND))
             ) $ do
@@ -137,8 +162,8 @@ processRequest_impl this request response = do
             when (requestPath == javaNull) $ do
                 Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_NOT_FOUND))
                 javaReturn (())
-            let beginIndex = (jstringIndexOf requestPath (jget (this).dOWNLOAD) 0)
-            filePath <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+            beginIndex <- jpure ((jstringIndexOf requestPath (jget (this).dOWNLOAD) 0))
+            filePath <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
             if (beginIndex >= 0) then do
                 jset filePath ((Prelude.drop (beginIndex + (Prelude.length (jget (this).dOWNLOAD))) requestPath))
             else do
@@ -148,7 +173,7 @@ processRequest_impl this request response = do
                 Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_NOT_FOUND))
                 javaReturn (())
             hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
-            let authenticationHelper = (javaCast (jio (AuthenticationHelperFactory.getInstance ((jio (AuthenticationHelperFactory.new_))) hashMap (javaCast request))) :: AuthenticationHelper.AuthenticationHelper)
+            authenticationHelper <- jpure ((javaCast (jio (AuthenticationHelperFactory.getInstance ((jio (AuthenticationHelperFactory.new_))) hashMap request)) :: AuthenticationHelper.AuthenticationHelper))
             if (jio (AuthenticationHelper.isAuthenticated authenticationHelper)) then do
                 if (jio (AuthenticationHelperUtil.isAuthorized ((jio (AuthenticationHelperUtil.getInstance))) authenticationHelper (jget filePath))) then do
                     assignedValue <- (CloudStreamUtil.getFile ((jio (CloudStreamUtil.getInstance))) file)
@@ -165,7 +190,7 @@ processRequest_impl this request response = do
                     Control.Monad.void (StringMaker.append stringBuffer (jio (AbFile.getName file)))
                     Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).qUOTE))
                     Control.Monad.void (HttpServletResponse.setHeader response "Content-Disposition" (jio (StringMaker.toString stringBuffer)))
-                    Control.Monad.void (StreamUtil.get ((jio (StreamUtil.getInstance))) (jget inputStream) (jio (HttpServletResponse.getOutputStream response)) (jnewArray (16348) 0))
+                    Control.Monad.void (StreamUtil.get ((jio (StreamUtil.getInstance))) (jget inputStream) (jio (HttpServletResponse.getOutputStream response)) (jnewArray (16348) 0 :: JavaArray (Int8)))
                 else do
                     Control.Monad.void (HttpServletResponse.sendError response (HttpServletResponse.sC_UNAUTHORIZED) "You are not Authorized")
             else do
@@ -207,6 +232,6 @@ getServletInfo_super object_ = (getServletInfo_impl (javaCast object_ :: Downloa
 
 getServletInfo_impl :: DownloadFileServlet -> IO (String)
 getServletInfo_impl this = do
-        pure ("Serves Up Cloud Files")
+        jpure ("Serves Up Cloud Files")
 
 

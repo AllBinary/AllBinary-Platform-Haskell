@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LogData where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified AbPathData -- org.allbinary.logic.io.path.AbPathData
+
+default (Int, Int64, Double)
 
 data LogData = LogData
     { header_ :: JavaHeader
@@ -55,6 +59,25 @@ instance Eq LogData where
 instance JavaObjectClass LogData where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.log.LogData"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "mAX" LogData a where
+    jfieldOf object = object.mAX
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "extension" LogData a where
+    jfieldOf object = object.extension
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "backupFileExt" LogData a where
+    jfieldOf object = object.backupFileExt
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aLLBINARY" LogData a where
+    jfieldOf object = object.aLLBINARY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nAME" LogData a where
+    jfieldOf object = object.nAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dESCRIPTION" LogData a where
+    jfieldOf object = object.dESCRIPTION
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()

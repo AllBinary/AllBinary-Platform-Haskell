@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BasicCryptUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified InputStream -- java.io.InputStream
 import qualified TsUtil -- org.allbinary.TsUtil
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 
+default (Int, Int64, Double)
+
 data BasicCryptUtil = BasicCryptUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -57,6 +61,16 @@ instance Eq BasicCryptUtil where
 instance JavaObjectClass BasicCryptUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.init.crypt.jcehelper.BasicCryptUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicCryptUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (TsUtil.TsUtil)) => JavaFieldOf.JFieldOf "tsUtil" BasicCryptUtil a where
+    jfieldOf object = object.tsUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "xML_START" BasicCryptUtil a where
+    jfieldOf object = object.xML_START
 
 instance_ :: BasicCryptUtil
 {-# NOINLINE instance_ #-}
@@ -99,7 +113,7 @@ init_ this = do
 
 getInstance :: IO (BasicCryptUtil)
 getInstance = do
-        pure (BasicCryptUtil.instance_)
+        jpure (BasicCryptUtil.instance_)
 
 
 -- throws Exception
@@ -112,8 +126,8 @@ getDecryptedInputStream_super object_ a1 a2 = (getDecryptedInputStream_impl (jav
 getDecryptedInputStream_impl :: BasicCryptUtil -> InputStream.InputStream -> CryptInterface.CryptInterface -> IO (InputStream.InputStream)
 getDecryptedInputStream_impl this inputStream cryptInterface = do
         buffer <- (ByteArrayOutputStream.new_)
-        ch <- newIORef (0 :: Int)
-        fix $ \loop -> when True $ javaIteration (loop) $ do
+        ch <- newIORef =<< jpure (0 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when True $ javaIteration (loop) $ do
             assignedValue <- (InputStream.read inputStream)
             jset ch (assignedValue)
             when ((jget ch) == (Prelude.negate 1)) $ do
@@ -121,7 +135,7 @@ getDecryptedInputStream_impl this inputStream cryptInterface = do
             Control.Monad.void (ByteArrayOutputStream.write buffer (jget ch))
         decrypted <- (CryptInterface.decrypt cryptInterface (jio (ByteArrayOutputStream.toByteArray buffer)))
         decryptedString <- newIORef =<< (jnewString decrypted)
-        let index = (jstringIndexOf (jget decryptedString) (jget (this).xML_START) 0)
+        index <- jpure ((jstringIndexOf (jget decryptedString) (jget (this).xML_START) 0))
         when (index > 0) $ do
             jset decryptedString ((Prelude.drop index (jget decryptedString)))
         (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (ByteArrayInputStream.new_1 (jio (TsUtil.getByteArray ((jget (this).tsUtil)) (jget decryptedString)))))

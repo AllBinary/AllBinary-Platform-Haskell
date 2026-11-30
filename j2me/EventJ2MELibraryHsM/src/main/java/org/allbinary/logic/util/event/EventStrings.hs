@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module EventStrings where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data EventStrings = EventStrings
     { header_ :: JavaHeader
@@ -52,6 +56,19 @@ instance Eq EventStrings where
 instance JavaObjectClass EventStrings where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.util.event.EventStrings"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERFORMANCE_MESSAGE" EventStrings a where
+    jfieldOf object = object.pERFORMANCE_MESSAGE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL_LISTENERS" EventStrings a where
+    jfieldOf object = object.tOTAL_LISTENERS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lISTENER_LABEL" EventStrings a where
+    jfieldOf object = object.lISTENER_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fIRE_EVENT" EventStrings a where
+    jfieldOf object = object.fIRE_EVENT
 
 instance_ :: EventStrings
 {-# NOINLINE instance_ #-}
@@ -95,6 +112,6 @@ init_ this = do
 
 getInstance :: IO (EventStrings)
 getInstance = do
-        pure (EventStrings.instance_)
+        jpure (EventStrings.instance_)
 
 

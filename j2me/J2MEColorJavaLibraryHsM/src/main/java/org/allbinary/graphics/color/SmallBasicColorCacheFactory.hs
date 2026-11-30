@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SmallBasicColorCacheFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified BasicColor -- same package or java.lang
 import qualified BasicColorFactory -- same package or java.lang
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+
+default (Int, Int64, Double)
 
 data SmallBasicColorCacheFactory = SmallBasicColorCacheFactory
     { header_ :: JavaHeader
@@ -55,6 +59,19 @@ instance Eq SmallBasicColorCacheFactory where
 instance JavaObjectClass SmallBasicColorCacheFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.color.SmallBasicColorCacheFactory"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "sIZE" SmallBasicColorCacheFactory a where
+    jfieldOf object = object.sIZE
+
+instance (a ~ (JavaArray (Int))) => JavaFieldOf.JFieldOf "iNDEX_TO_COLOR" SmallBasicColorCacheFactory a where
+    jfieldOf object = object.iNDEX_TO_COLOR
+
+instance (a ~ (JavaArray (BasicColor.BasicColor))) => JavaFieldOf.JFieldOf "bASIC_COLOR_ARRAY" SmallBasicColorCacheFactory a where
+    jfieldOf object = object.bASIC_COLOR_ARRAY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "colorIndex" SmallBasicColorCacheFactory a where
+    jfieldOf object = object.colorIndex
 
 instance_ :: SmallBasicColorCacheFactory
 {-# NOINLINE instance_ #-}
@@ -82,7 +99,7 @@ newRecord_ = do
 initFields_ :: SmallBasicColorCacheFactory -> IO ()
 initFields_ this = do
     jset this.sIZE (255)
-    jset this.iNDEX_TO_COLOR ((jnewArray ((jget (this).sIZE)) 0))
+    jset this.iNDEX_TO_COLOR ((jnewArray ((jget (this).sIZE)) 0 :: JavaArray (Int)))
     jset this.bASIC_COLOR_ARRAY ((jnewArray ((jget (this).sIZE)) javaNull))
     jset this.colorIndex (0)
     pure ()
@@ -90,7 +107,7 @@ initFields_ this = do
 
 getInstance :: IO (SmallBasicColorCacheFactory)
 getInstance = do
-        pure (SmallBasicColorCacheFactory.instance_)
+        jpure (SmallBasicColorCacheFactory.instance_)
 
 new_ :: IO SmallBasicColorCacheFactory
 new_ = do
@@ -129,14 +146,14 @@ getAndOrCreate_super object_ a1 = (getAndOrCreate_impl (javaCast object_ :: Smal
 getAndOrCreate_impl :: SmallBasicColorCacheFactory -> Int -> IO (BasicColor.BasicColor)
 getAndOrCreate_impl this colorAsInt = do
     javaCatchReturn $ do
-        basicColor <- newIORef (javaNull)
+        basicColor <- newIORef =<< jpure (javaNull)
         forM_ [0 .. (jget (this).sIZE) - 1] $ \index -> javaIteration (pure ()) $ do
             when ((jindex ((jget (this).iNDEX_TO_COLOR)) (index)) == colorAsInt) $ do
                 javaReturn ((jindex ((jget (this).bASIC_COLOR_ARRAY)) (index)))
-        let aLPHA_MASK = 0xFF000000
+        aLPHA_MASK <- jpure (0xFF000000)
         assignedValue <- (BasicColorFactory.createInstanceAN ((jio (BasicColorFactory.getInstance))) (colorAsInt Data.Bits..&. aLPHA_MASK) (colorAsInt Data.Bits..&. 0x00FFFFFF) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         jset basicColor (assignedValue)
         Control.Monad.void (SmallBasicColorCacheFactory.add this (jget basicColor))
-        pure ((jget basicColor))
+        jpure ((jget basicColor))
 
 

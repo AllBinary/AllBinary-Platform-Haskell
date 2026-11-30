@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.weapon
 module WeaponLayer (module WeaponLayer, module MultiPlayerGameLayer) where
 
-import MultiPlayerGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, setCollidableInferface, setCollidableInferface_super, setCollidableInferface_impl, initXYZ, initXYZ_super, initXYZ_impl, init, init_super, init_impl, setGroupInterfaces, setGroupInterfaces_super, setGroupInterfaces_impl, processTick, processTick_super, processTick_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, damage, damage_super, damage_impl, givePoints, givePoints_super, givePoints_impl, isExhausted, isExhausted_super, isExhausted_impl, getDamage, getDamage_super, getDamage_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, getInitDamage, getInitDamage_super, getInitDamage_impl, setAnimationInterface, setAnimationInterface_super, setAnimationInterface_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, getInitAnimationInterfaceP, getInitAnimationInterfaceP_super, getInitAnimationInterfaceP_impl, setInitAnimationInterfaceP, setInitAnimationInterfaceP_super, setInitAnimationInterfaceP_impl, getDestroyedAnimationInterface, getDestroyedAnimationInterface_super, getDestroyedAnimationInterface_impl, getOwnerLayerInterface, getOwnerLayerInterface_super, getOwnerLayerInterface_impl, setOwnerLayerInterface, setOwnerLayerInterface_super, setOwnerLayerInterface_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getMovement, getMovement_super, getMovement_impl, setMovement, setMovement_super, setMovement_impl, getType, getType_super, getType_impl, getStaticType, getStaticType_super, getStaticType_impl, getMultiPlayerType, getMultiPlayerType_super, getMultiPlayerType_impl, setWeaponPropertiesP, setWeaponPropertiesP_super, setWeaponPropertiesP_impl, getWeaponPropertiesP, getWeaponPropertiesP_super, getWeaponPropertiesP_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, set, set_super, set_impl, animationInterface, initAnimationInterface, destroyedAnimationInterface, sourceLayerInterface, totalDamage, initDamage, destroyed, scoreableInterface, movement, weaponProperties, multiPlayerType, collidableWeaponBehavior)
+import MultiPlayerGameLayer hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, setCollidableInferface, setCollidableInferface_super, setCollidableInferface_impl, initXYZ, initXYZ_super, initXYZ_impl, init, init_super, init_impl, setGroupInterfaces, setGroupInterfaces_super, setGroupInterfaces_impl, processTick, processTick_super, processTick_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, damage, damage_super, damage_impl, givePoints, givePoints_super, givePoints_impl, isExhausted, isExhausted_super, isExhausted_impl, getDamage, getDamage_super, getDamage_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, getInitDamage, getInitDamage_super, getInitDamage_impl, setAnimationInterface, setAnimationInterface_super, setAnimationInterface_impl, getAnimationInterface, getAnimationInterface_super, getAnimationInterface_impl, getInitAnimationInterfaceP, getInitAnimationInterfaceP_super, getInitAnimationInterfaceP_impl, setInitAnimationInterfaceP, setInitAnimationInterfaceP_super, setInitAnimationInterfaceP_impl, getDestroyedAnimationInterface, getDestroyedAnimationInterface_super, getDestroyedAnimationInterface_impl, getOwnerLayerInterface, getOwnerLayerInterface_super, getOwnerLayerInterface_impl, setOwnerLayerInterface, setOwnerLayerInterface_super, setOwnerLayerInterface_impl, paint, paint_super, paint_impl, paintThreed, paintThreed_super, paintThreed_impl, getMovement, getMovement_super, getMovement_impl, setMovement, setMovement_super, setMovement_impl, getType, getType_super, getType_impl, getStaticType, getStaticType_super, getStaticType_impl, getMultiPlayerType, getMultiPlayerType_super, getMultiPlayerType_impl, setWeaponPropertiesP, setWeaponPropertiesP_super, setWeaponPropertiesP_impl, getWeaponPropertiesP, getWeaponPropertiesP_super, getWeaponPropertiesP_impl, implmentsTickableInterface, implmentsTickableInterface_super, implmentsTickableInterface_impl, set, set_super, set_impl, animationInterface, initAnimationInterface, destroyedAnimationInterface, sourceLayerInterface, totalDamage, initDamage, destroyed, scoreableInterface, movement, weaponProperties, multiPlayerType, collidableWeaponBehavior)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -60,6 +62,8 @@ import qualified Movement -- org.allbinary.physics.movement.Movement
 import qualified ViewPosition -- org.allbinary.view.ViewPosition
 import qualified ViewPositionBase -- org.allbinary.view.ViewPositionBase
 
+default (Int, Int64, Double)
+
 -- implements TickableInterface
 data WeaponLayer = WeaponLayer
     { header_ :: JavaHeader
@@ -90,6 +94,46 @@ instance Eq WeaponLayer where
 instance JavaObjectClass WeaponLayer where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.weapon.WeaponLayer"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MultiPlayerGameLayer.MultiPlayerGameLayer) a => JavaFieldOf.JFieldOf n WeaponLayer a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "animationInterface" WeaponLayer a where
+    jfieldOf object = object.animationInterface
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "initAnimationInterface" WeaponLayer a where
+    jfieldOf object = object.initAnimationInterface
+
+instance (a ~ (Animation.Animation)) => JavaFieldOf.JFieldOf "destroyedAnimationInterface" WeaponLayer a where
+    jfieldOf object = object.destroyedAnimationInterface
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "sourceLayerInterface" WeaponLayer a where
+    jfieldOf object = object.sourceLayerInterface
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalDamage" WeaponLayer a where
+    jfieldOf object = object.totalDamage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "initDamage" WeaponLayer a where
+    jfieldOf object = object.initDamage
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "destroyed" WeaponLayer a where
+    jfieldOf object = object.destroyed
+
+instance (a ~ (ScoreableInterface.ScoreableInterface)) => JavaFieldOf.JFieldOf "scoreableInterface" WeaponLayer a where
+    jfieldOf object = object.scoreableInterface
+
+instance (a ~ (Movement.Movement)) => JavaFieldOf.JFieldOf "movement" WeaponLayer a where
+    jfieldOf object = object.movement
+
+instance (a ~ (WeaponProperties.WeaponProperties)) => JavaFieldOf.JFieldOf "weaponProperties" WeaponLayer a where
+    jfieldOf object = object.weaponProperties
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "multiPlayerType" WeaponLayer a where
+    jfieldOf object = object.multiPlayerType
+
+instance (a ~ (CollidableWeaponBehavior.CollidableWeaponBehavior)) => JavaFieldOf.JFieldOf "collidableWeaponBehavior" WeaponLayer a where
+    jfieldOf object = object.collidableWeaponBehavior
 
 newRecord_ :: IO WeaponLayer
 newRecord_ = do
@@ -144,16 +188,10 @@ newRecord_ = do
 initFields_ :: WeaponLayer -> IO ()
 initFields_ this = do
     jset this.animationInterface =<< (NullAnimationFactory.getInstance ((jio (NullAnimationFactory.getFactoryInstance))) 0)
-    jset this.initAnimationInterface (javaNull)
-    jset this.destroyedAnimationInterface (javaNull)
     jset this.sourceLayerInterface (AllBinaryLayer.nULL_ALLBINARY_LAYER)
-    jset this.totalDamage (0)
-    jset this.initDamage (0)
     jset this.destroyed (True)
     jset this.scoreableInterface =<< (fmap (\value_ -> javaCast value_ :: ScoreableInterface.ScoreableInterface) (NoScoreable.getInstance))
-    jset this.movement (javaNull)
     jset this.weaponProperties (WeaponProperties.nULL_WEAPON_PROPERTIES)
-    jset this.multiPlayerType (0)
     jset this.collidableWeaponBehavior =<< (CollidableWeaponBehavior.getNullInstance)
     pure ()
 
@@ -198,9 +236,9 @@ initXYZ_super object_ a1 a2 a3 = (initXYZ_impl (javaCast object_ :: WeaponLayer)
 
 initXYZ_impl :: WeaponLayer -> Int -> Int -> Int -> IO (())
 initXYZ_impl this x y z = do
-        jset (this).base.base.base.base.base.base.x (x)
-        jset (this).base.base.base.base.base.base.y (y)
-        jset (this).base.base.base.base.base.base.z (z)
+        jset (JavaFieldOf.jfieldOf @"x" (this)) (x)
+        jset (JavaFieldOf.jfieldOf @"y" (this)) (y)
+        jset (JavaFieldOf.jfieldOf @"z" (this)) (z)
         pure ()
 
 
@@ -256,14 +294,14 @@ processTick_impl :: WeaponLayer -> AllBinaryLayerManager.AllBinaryLayerManager -
 processTick_impl this allBinaryLayerManager = do
         when ((jio (WeaponLayer.isExhausted this)) && (Prelude.not (jio (WeaponLayer.isDestroyed this)))) $ do
             if (jio (MultiPlayerGameLayer.isReadyForExplosion this)) then do
-                let indexedAnimationInterface = (javaCast (jio (WeaponLayer.getAnimationInterface this)) :: IndexedAnimation.IndexedAnimation)
+                indexedAnimationInterface <- jpure ((javaCast (jio (WeaponLayer.getAnimationInterface this)) :: IndexedAnimation.IndexedAnimation))
                 currentFrame <- (IndexedAnimation.getFrame indexedAnimationInterface)
                 if (currentFrame < ((jio (IndexedAnimation.getAnimationSize indexedAnimationInterface)) - 1)) then do
                     Control.Monad.void (IndexedAnimation.nextFrame indexedAnimationInterface)
                 else do
                     Control.Monad.void (WeaponLayer.setDestroyed this True)
             else do
-                let collidableWeaponBehavior = (javaCast (jio (MultiPlayerGameLayer.getCollidableInferface this)) :: CollidableWeaponBehavior.CollidableWeaponBehavior)
+                collidableWeaponBehavior <- jpure ((javaCast (jio (MultiPlayerGameLayer.getCollidableInferface this)) :: CollidableWeaponBehavior.CollidableWeaponBehavior))
                 if (jio (CollidableWeaponBehavior.isCollided collidableWeaponBehavior)) then do
                     Control.Monad.void (WeaponLayer.setAnimationInterface this (jget (this).destroyedAnimationInterface))
                     Control.Monad.void (Movement.stop ((jio (WeaponLayer.getMovement this))))
@@ -271,7 +309,7 @@ processTick_impl this allBinaryLayerManager = do
                 else do
                     Control.Monad.void (WeaponLayer.setDestroyed this True)
         Control.Monad.void (Movement.process ((jget (this).movement)) (javaCast this))
-        assignedValue <- (fmap Prelude.fromIntegral (WeaponProperties.getDissipation ((jget (this).weaponProperties))))
+        assignedValue <- (fmap (Prelude.fromIntegral :: Integral a_ => a_ -> Int) (WeaponProperties.getDissipation ((jget (this).weaponProperties))))
         jset (this).totalDamage (((jget (this).totalDamage) + assignedValue))
         pure ()
 
@@ -284,7 +322,7 @@ isDestroyed_super object_ = (isDestroyed_impl (javaCast object_ :: WeaponLayer))
 
 isDestroyed_impl :: WeaponLayer -> IO (Bool)
 isDestroyed_impl this = do
-        pure ((jget (this).destroyed))
+        jpure ((jget (this).destroyed))
 
 
 damage :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (())
@@ -321,9 +359,9 @@ isExhausted_impl :: WeaponLayer -> IO (Bool)
 isExhausted_impl this = do
     javaCatchReturn $ do
         if (((jget (this).totalDamage) > (jio (WeaponLayer.getInitDamage this))) || ((jget (this).totalDamage) < 0)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 getDamage :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -336,10 +374,10 @@ getDamage_impl :: WeaponLayer -> Int -> IO (Int)
 getDamage_impl this damageType = do
     javaCatchReturn $ do
         when (Prelude.not (jio (WeaponLayer.isExhausted this))) $ do
-            let total = ((jio (WeaponLayer.getInitDamage this)) - (jget (this).totalDamage))
+            total <- jpure (((jio (WeaponLayer.getInitDamage this)) - (jget (this).totalDamage)))
             Control.Monad.void (WeaponLayer.givePoints this total)
-            javaReturn (total)
-        pure (0)
+            javaReturn (total :: Int)
+        jpure (0)
 
 
 setDestroyed :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -366,7 +404,7 @@ getInitDamage_super object_ = (getInitDamage_impl (javaCast object_ :: WeaponLay
 
 getInitDamage_impl :: WeaponLayer -> IO (Int)
 getInitDamage_impl this = do
-        pure ((jget (this).initDamage))
+        jpure ((jget (this).initDamage))
 
 
 setAnimationInterface :: (JavaObjectClass this_) => this_ -> Animation.Animation -> IO (())
@@ -389,7 +427,7 @@ getAnimationInterface_super object_ = (getAnimationInterface_impl (javaCast obje
 
 getAnimationInterface_impl :: WeaponLayer -> IO (Animation.Animation)
 getAnimationInterface_impl this = do
-        pure ((jget (this).animationInterface))
+        jpure ((jget (this).animationInterface))
 
 
 getInitAnimationInterfaceP :: (JavaObjectClass this_) => this_ -> IO (Animation.Animation)
@@ -400,7 +438,7 @@ getInitAnimationInterfaceP_super object_ = (getInitAnimationInterfaceP_impl (jav
 
 getInitAnimationInterfaceP_impl :: WeaponLayer -> IO (Animation.Animation)
 getInitAnimationInterfaceP_impl this = do
-        pure ((jget (this).initAnimationInterface))
+        jpure ((jget (this).initAnimationInterface))
 
 
 setInitAnimationInterfaceP :: (JavaObjectClass this_) => this_ -> Animation.Animation -> IO (())
@@ -423,7 +461,7 @@ getDestroyedAnimationInterface_super object_ = (getDestroyedAnimationInterface_i
 
 getDestroyedAnimationInterface_impl :: WeaponLayer -> IO (Animation.Animation)
 getDestroyedAnimationInterface_impl this = do
-        pure ((jget (this).destroyedAnimationInterface))
+        jpure ((jget (this).destroyedAnimationInterface))
 
 
 getOwnerLayerInterface :: (JavaObjectClass this_) => this_ -> IO (AllBinaryLayer.AllBinaryLayer)
@@ -434,7 +472,7 @@ getOwnerLayerInterface_super object_ = (getOwnerLayerInterface_impl (javaCast ob
 
 getOwnerLayerInterface_impl :: WeaponLayer -> IO (AllBinaryLayer.AllBinaryLayer)
 getOwnerLayerInterface_impl this = do
-        pure ((jget (this).sourceLayerInterface))
+        jpure ((jget (this).sourceLayerInterface))
 
 
 setOwnerLayerInterface :: (JavaObjectClass this_) => this_ -> AllBinaryLayer.AllBinaryLayer -> IO (())
@@ -483,7 +521,7 @@ getMovement_super object_ = (getMovement_impl (javaCast object_ :: WeaponLayer))
 
 getMovement_impl :: WeaponLayer -> IO (Movement.Movement)
 getMovement_impl this = do
-        pure ((jget (this).movement))
+        jpure ((jget (this).movement))
 
 
 setMovement :: (JavaObjectClass this_) => this_ -> Movement.Movement -> IO (())
@@ -511,7 +549,7 @@ getType_impl this = do
 
 getStaticType :: IO (Int)
 getStaticType = do
-        pure (0)
+        jpure (0)
 
 
 getMultiPlayerType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -522,7 +560,7 @@ getMultiPlayerType_super object_ = (getMultiPlayerType_impl (javaCast object_ ::
 
 getMultiPlayerType_impl :: WeaponLayer -> IO (Int)
 getMultiPlayerType_impl this = do
-        pure ((jget (this).multiPlayerType))
+        jpure ((jget (this).multiPlayerType))
 
 
 setWeaponPropertiesP :: (JavaObjectClass this_) => this_ -> WeaponProperties.WeaponProperties -> IO (())
@@ -545,7 +583,7 @@ getWeaponPropertiesP_super object_ = (getWeaponPropertiesP_impl (javaCast object
 
 getWeaponPropertiesP_impl :: WeaponLayer -> IO (WeaponProperties.WeaponProperties)
 getWeaponPropertiesP_impl this = do
-        pure ((jget (this).weaponProperties))
+        jpure ((jget (this).weaponProperties))
 
 
 implmentsTickableInterface :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -556,7 +594,7 @@ implmentsTickableInterface_super object_ = (implmentsTickableInterface_impl (jav
 
 implmentsTickableInterface_impl :: WeaponLayer -> IO (Bool)
 implmentsTickableInterface_impl this = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception

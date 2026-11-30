@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PointHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified Point -- same package or java.lang
 import qualified Rectangle -- same package or java.lang
 -- import java.awt.*
 
+default (Int, Int64, Double)
+
 data PointHelper = PointHelper
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq PointHelper where
 instance JavaObjectClass PointHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.PointHelper"
 
 two :: Double
 two = 2.0
@@ -88,8 +93,8 @@ init_ this = do
 
 getCenterPoint :: Rectangle.Rectangle -> IO (Point.Point)
 getCenterPoint rectangle = do
-        let x = ((jio (Rectangle.getX rectangle)) + ((jio (Rectangle.getWidth rectangle)) / PointHelper.two))
-        let y = ((jio (Rectangle.getY rectangle)) + ((jio (Rectangle.getHeight rectangle)) / PointHelper.two))
+        x <- jpure (((jio (Rectangle.getX rectangle)) + ((jio (Rectangle.getWidth rectangle)) / PointHelper.two)))
+        y <- jpure (((jio (Rectangle.getY rectangle)) + ((jio (Rectangle.getHeight rectangle)) / PointHelper.two)))
         (PointFactory.getInstance (Prelude.truncate x) (Prelude.truncate y))
 
 

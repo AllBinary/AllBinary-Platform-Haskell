@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BaseDropCellPositionGenerator where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified BasicGeographicMap -- org.allbinary.media.graphics.geography.map.BasicGeographicMap
 import qualified DropCellPositionGeneratorInterface
 
+default (Int, Int64, Double)
+
 -- implements DropCellPositionGeneratorInterface
 data BaseDropCellPositionGenerator = BaseDropCellPositionGenerator
     { header_ :: JavaHeader
@@ -55,6 +59,7 @@ instance Eq BaseDropCellPositionGenerator where
 instance JavaObjectClass BaseDropCellPositionGenerator where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.map.drop.BaseDropCellPositionGenerator"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -121,7 +126,7 @@ isDropAllowedAt_super object_ a1 = (isDropAllowedAt_impl (javaCast object_ :: Ba
 
 isDropAllowedAt_impl :: BaseDropCellPositionGenerator -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Bool)
 isDropAllowedAt_impl this geographicMapCellPosition = do
-        pure (True)
+        jpure (True)
 
 
 -- throws Exception

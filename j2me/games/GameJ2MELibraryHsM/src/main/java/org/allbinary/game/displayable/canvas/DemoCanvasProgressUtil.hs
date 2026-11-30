@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DemoCanvasProgressUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified ProgressCanvasFactory -- org.allbinary.graphics.canvas.transiti
 import qualified PaintableComposite -- org.allbinary.graphics.paint.PaintableComposite
 import qualified PaintableInterface -- org.allbinary.graphics.paint.PaintableInterface
 
+default (Int, Int64, Double)
+
 data DemoCanvasProgressUtil = DemoCanvasProgressUtil
     { header_ :: JavaHeader
     }
@@ -53,6 +57,7 @@ instance Eq DemoCanvasProgressUtil where
 instance JavaObjectClass DemoCanvasProgressUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.displayable.canvas.DemoCanvasProgressUtil"
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -92,7 +97,7 @@ showProgressOptionallyInTheBackground :: DemoCanvas.DemoCanvas -> Bool -> IO (()
 showProgressOptionallyInTheBackground demoCanvas background = do
         progressCanvas <- (ProgressCanvasFactory.getInstance)
         Control.Monad.void (ProgressCanvas.startBackground progressCanvas background)
-        let paintableArray = (jnewArray (2) javaNull)
+        paintableArray <- jpure ((jnewArray (2) javaNull))
         jsetIndex paintableArray (0) ((javaCast progressCanvas :: PaintableInterface.PaintableInterface))
         assignedValue <- (fmap (\value_ -> javaCast value_ :: PaintableInterface.PaintableInterface) (DemoCanvas.getDefaultPaintableInterface demoCanvas))
         jsetIndex paintableArray (1) (assignedValue)

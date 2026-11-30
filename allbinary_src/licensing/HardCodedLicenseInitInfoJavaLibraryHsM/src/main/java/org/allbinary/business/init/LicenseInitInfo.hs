@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module LicenseInitInfo where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
 
+default (Int, Int64, Double)
+
 data LicenseInitInfo = LicenseInitInfo
     { header_ :: JavaHeader
     , id :: IORef (String)
@@ -55,6 +59,13 @@ instance Eq LicenseInitInfo where
 instance JavaObjectClass LicenseInitInfo where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.init.LicenseInitInfo"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" LicenseInitInfo a where
+    jfieldOf object = object.id
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "serverList" LicenseInitInfo a where
+    jfieldOf object = object.serverList
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -107,7 +118,7 @@ getLicenseId_super object_ = (getLicenseId_impl (javaCast object_ :: LicenseInit
 
 getLicenseId_impl :: LicenseInitInfo -> IO (String)
 getLicenseId_impl this = do
-        pure ((jget (this).id))
+        jpure ((jget (this).id))
 
 
 getServer :: (JavaObjectClass this_) => this_ -> Int -> IO (String)
@@ -118,7 +129,7 @@ getServer_super object_ a1 = (getServer_impl (javaCast object_ :: LicenseInitInf
 
 getServer_impl :: LicenseInitInfo -> Int -> IO (String)
 getServer_impl this index = do
-        pure ((javaCast (jio (BasicArrayList.get ((jget (this).serverList)) index)) :: String))
+        jpure ((javaCast (jio (BasicArrayList.get ((jget (this).serverList)) index)) :: String))
 
 
 getNumberOfServers :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -188,7 +199,7 @@ getServerList_super object_ = (getServerList_impl (javaCast object_ :: LicenseIn
 
 getServerList_impl :: LicenseInitInfo -> IO (BasicArrayList.BasicArrayList)
 getServerList_impl this = do
-        pure ((jget (this).serverList))
+        jpure ((jget (this).serverList))
 
 
 setServerList :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (())

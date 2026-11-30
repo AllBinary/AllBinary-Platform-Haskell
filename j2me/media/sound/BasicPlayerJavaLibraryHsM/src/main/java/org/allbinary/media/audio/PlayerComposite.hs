@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PlayerComposite where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -42,6 +44,8 @@ import qualified GameTickTimeDelayHelper -- org.allbinary.time.GameTickTimeDelay
 import qualified GameTickTimeDelayHelperFactory -- org.allbinary.time.GameTickTimeDelayHelperFactory
 import qualified TimeDelayHelper -- org.allbinary.time.TimeDelayHelper
 
+default (Int, Int64, Double)
+
 -- implements Controllable
 -- implements Player
 data PlayerComposite = PlayerComposite
@@ -65,6 +69,22 @@ instance Eq PlayerComposite where
 instance JavaObjectClass PlayerComposite where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.audio.PlayerComposite"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" PlayerComposite a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" PlayerComposite a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (Player.Player)) => JavaFieldOf.JFieldOf "player" PlayerComposite a where
+    jfieldOf object = object.player
+
+instance (a ~ (TimeDelayHelper.TimeDelayHelper)) => JavaFieldOf.JFieldOf "timeElapsedHelper" PlayerComposite a where
+    jfieldOf object = object.timeElapsedHelper
+
+instance (a ~ (GameTickTimeDelayHelper.GameTickTimeDelayHelper)) => JavaFieldOf.JFieldOf "gameTickTimeDelayHelper" PlayerComposite a where
+    jfieldOf object = object.gameTickTimeDelayHelper
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -108,7 +128,6 @@ initFields_ :: PlayerComposite -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.player (javaNull)
     jset this.timeElapsedHelper =<< (TimeDelayHelper.new_1 0)
     jset this.gameTickTimeDelayHelper =<< (GameTickTimeDelayHelperFactory.getInstance)
     pure ()
@@ -216,7 +235,7 @@ prefetch_super object_ = (prefetch_impl (javaCast object_ :: PlayerComposite))
 
 prefetch_impl :: PlayerComposite -> IO (())
 prefetch_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "prefetch" e)
             ) $ do
             Control.Monad.void (Player.prefetch ((jget (this).player)))
@@ -231,7 +250,7 @@ realize_super object_ = (realize_impl (javaCast object_ :: PlayerComposite))
 
 realize_impl :: PlayerComposite -> IO (())
 realize_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "realize" e)
             ) $ do
             Control.Monad.void (Player.realize ((jget (this).player)))
@@ -269,11 +288,12 @@ setMediaTime_super object_ a1 = (setMediaTime_impl (javaCast object_ :: PlayerCo
 
 setMediaTime_impl :: PlayerComposite -> Int64 -> IO (Int64)
 setMediaTime_impl this now = do
-        handle (\(e :: JavaException) -> do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "setMediaTime" e)
-            pure ((Prelude.fromIntegral ((Prelude.negate 1) :: Int)))
+            javaReturn ((Prelude.fromIntegral ((Prelude.negate 1) :: Int)) :: Int64)
             ) $ do
-            (Player.setMediaTime ((jget (this).player)) now)
+            javaReturn =<< (Player.setMediaTime ((jget (this).player)) (now))
 
 
 start :: (JavaObjectClass this_) => this_ -> IO (())
@@ -284,7 +304,7 @@ start_super object_ = (start_impl (javaCast object_ :: PlayerComposite))
 
 start_impl :: PlayerComposite -> IO (())
 start_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).sTART_METHOD_NAME) e)
             ) $ do
             when (jio (TimeDelayHelper.isTime ((jget (this).timeElapsedHelper)) (jget ((jget (this).gameTickTimeDelayHelper)).startTime))) $ do
@@ -300,7 +320,7 @@ stop_super object_ = (stop_impl (javaCast object_ :: PlayerComposite))
 
 stop_impl :: PlayerComposite -> IO (())
 stop_impl this = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "stop" e)
             ) $ do
             Control.Monad.void (Player.stop ((jget (this).player)))
@@ -337,7 +357,7 @@ setVolume_super object_ a1 a2 = (setVolume_impl (javaCast object_ :: PlayerCompo
 
 setVolume_impl :: PlayerComposite -> Int -> Int -> IO (())
 setVolume_impl this leftVolume rightVolume = do
-        let controllable2 = ((javaCast (jget (this).player) :: Controllable2.Controllable2))
+        controllable2 <- jpure (((javaCast (jget (this).player) :: Controllable2.Controllable2)))
         Control.Monad.void (Controllable2.setVolume controllable2 leftVolume rightVolume)
         pure ()
 
@@ -350,6 +370,6 @@ getPlayerP_super object_ = (getPlayerP_impl (javaCast object_ :: PlayerComposite
 
 getPlayerP_impl :: PlayerComposite -> IO (Player.Player)
 getPlayerP_impl this = do
-        pure ((jget (this).player))
+        jpure ((jget (this).player))
 
 

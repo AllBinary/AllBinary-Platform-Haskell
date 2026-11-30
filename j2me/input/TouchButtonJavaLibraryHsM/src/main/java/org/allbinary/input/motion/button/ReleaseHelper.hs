@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ReleaseHelper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified CurrentlyPressedTouchButtonSingleton -- same package or java.la
 import qualified UpGameKeyEventHandlerBase -- same package or java.lang
 import qualified GameKeyEvent -- org.allbinary.game.input.event.GameKeyEvent
 
+default (Int, Int64, Double)
+
 data ReleaseHelper = ReleaseHelper
     { header_ :: JavaHeader
     , touchButtonRecognizer :: IORef (TouchButtonRecognizer.TouchButtonRecognizer)
@@ -55,6 +59,10 @@ instance Eq ReleaseHelper where
 instance JavaObjectClass ReleaseHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.motion.button.ReleaseHelper"
+
+instance (a ~ (TouchButtonRecognizer.TouchButtonRecognizer)) => JavaFieldOf.JFieldOf "touchButtonRecognizer" ReleaseHelper a where
+    jfieldOf object = object.touchButtonRecognizer
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -73,7 +81,6 @@ newRecord_ = do
 
 initFields_ :: ReleaseHelper -> IO ()
 initFields_ this = do
-    jset this.touchButtonRecognizer (javaNull)
     pure ()
 
 new_1 :: TouchButtonRecognizer.TouchButtonRecognizer -> IO ReleaseHelper
@@ -98,8 +105,8 @@ release_super object_ a1 a2 = (release_impl (javaCast object_ :: ReleaseHelper))
 
 release_impl :: ReleaseHelper -> TouchButtonInput.TouchButtonInput -> Int -> IO (())
 release_impl this touchButtonInput deviceId = do
-        nextTouchButtonInput <- newIORef (javaNull)
-        gameKeyEvent <- newIORef (javaNull)
+        nextTouchButtonInput <- newIORef =<< jpure (javaNull)
+        gameKeyEvent <- newIORef =<< jpure (javaNull)
         forM_ [((jio (CurrentlyPressedTouchButtonSingleton.size ((jget ((jget (this).touchButtonRecognizer)).currentlyPressedTouchButtonSingleton)))) - 1), ((jio (CurrentlyPressedTouchButtonSingleton.size ((jget ((jget (this).touchButtonRecognizer)).currentlyPressedTouchButtonSingleton)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (CurrentlyPressedTouchButtonSingleton.get ((jget ((jget (this).touchButtonRecognizer)).currentlyPressedTouchButtonSingleton)) index)
             jset nextTouchButtonInput (assignedValue)

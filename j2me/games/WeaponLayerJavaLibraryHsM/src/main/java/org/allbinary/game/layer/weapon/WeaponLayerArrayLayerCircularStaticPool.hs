@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module WeaponLayerArrayLayerCircularStaticPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified WeaponLayer -- same package or java.lang
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
+
+default (Int, Int64, Double)
 
 data WeaponLayerArrayLayerCircularStaticPool = WeaponLayerArrayLayerCircularStaticPool
     { header_ :: JavaHeader
@@ -55,6 +59,22 @@ instance Eq WeaponLayerArrayLayerCircularStaticPool where
 instance JavaObjectClass WeaponLayerArrayLayerCircularStaticPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.weapon.WeaponLayerArrayLayerCircularStaticPool"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "mAX" WeaponLayerArrayLayerCircularStaticPool a where
+    jfieldOf object = object.mAX
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" WeaponLayerArrayLayerCircularStaticPool a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (JavaArray (JavaArray (WeaponLayer.WeaponLayer)))) => JavaFieldOf.JFieldOf "wEAPONLAYER_ARRAY" WeaponLayerArrayLayerCircularStaticPool a where
+    jfieldOf object = object.wEAPONLAYER_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (WeaponLayer.WeaponLayer)))) => JavaFieldOf.JFieldOf "tWO_WEAPONLAYER_ARRAY" WeaponLayerArrayLayerCircularStaticPool a where
+    jfieldOf object = object.tWO_WEAPONLAYER_ARRAY
+
+instance (a ~ (JavaArray (JavaArray (WeaponLayer.WeaponLayer)))) => JavaFieldOf.JFieldOf "tHREE_WEAPONLAYER_ARRAY" WeaponLayerArrayLayerCircularStaticPool a where
+    jfieldOf object = object.tHREE_WEAPONLAYER_ARRAY
 
 instance_ :: WeaponLayerArrayLayerCircularStaticPool
 {-# NOINLINE instance_ #-}
@@ -85,9 +105,9 @@ initFields_ :: WeaponLayerArrayLayerCircularStaticPool -> IO ()
 initFields_ this = do
     jset this.mAX (5)
     jset this.circularIndexUtil =<< (CircularIndexUtil.createInstance (jget (this).mAX))
-    jset this.wEAPONLAYER_ARRAY (javaNull)
-    jset this.tWO_WEAPONLAYER_ARRAY (javaNull)
-    jset this.tHREE_WEAPONLAYER_ARRAY (javaNull)
+    jset this.wEAPONLAYER_ARRAY ((jnewArray (((jget (this).mAX) * 2)) javaNull))
+    jset this.tWO_WEAPONLAYER_ARRAY ((jnewArray ((jget (this).mAX)) javaNull))
+    jset this.tHREE_WEAPONLAYER_ARRAY ((jnewArray ((jget (this).mAX)) javaNull))
     pure ()
 
 new_ :: IO WeaponLayerArrayLayerCircularStaticPool
@@ -103,7 +123,7 @@ init_ this = do
 
 getInstance :: IO (WeaponLayerArrayLayerCircularStaticPool)
 getInstance = do
-        pure (WeaponLayerArrayLayerCircularStaticPool.instance_)
+        jpure (WeaponLayerArrayLayerCircularStaticPool.instance_)
 
 
 init :: (JavaObjectClass this_) => this_ -> IO (())
@@ -114,16 +134,13 @@ init_super object_ = (init_impl (javaCast object_ :: WeaponLayerArrayLayerCircul
 
 init_impl :: WeaponLayerArrayLayerCircularStaticPool -> IO (())
 init_impl this = do
-        let wEAPONLAYER_ARRAY = (jnewArray (((jget (this).mAX) * 2)) javaNull)
-        let tWO_WEAPONLAYER_ARRAY = (jnewArray ((jget (this).mAX)) javaNull)
-        let tHREE_WEAPONLAYER_ARRAY = (jnewArray ((jget (this).mAX)) javaNull)
         forM_ [0 .. (jget (this).mAX) - 1] $ \index -> javaIteration (pure ()) $ do
-            jsetIndex wEAPONLAYER_ARRAY (index) ((jnewArray (1) javaNull))
-            jsetIndex tWO_WEAPONLAYER_ARRAY (index) ((jnewArray (2) javaNull))
-            jsetIndex tHREE_WEAPONLAYER_ARRAY (index) ((jnewArray (3) javaNull))
-        jset (this).wEAPONLAYER_ARRAY (wEAPONLAYER_ARRAY)
-        jset (this).tWO_WEAPONLAYER_ARRAY (tWO_WEAPONLAYER_ARRAY)
-        jset (this).tHREE_WEAPONLAYER_ARRAY (tHREE_WEAPONLAYER_ARRAY)
+            jsetIndex ((jget (this).wEAPONLAYER_ARRAY)) (index) ((jnewArray (1) javaNull))
+            jsetIndex ((jget (this).tWO_WEAPONLAYER_ARRAY)) (index) ((jnewArray (2) javaNull))
+            jsetIndex ((jget (this).tHREE_WEAPONLAYER_ARRAY)) (index) ((jnewArray (3) javaNull))
+        jset (this).wEAPONLAYER_ARRAY ((jget this.wEAPONLAYER_ARRAY))
+        jset (this).tWO_WEAPONLAYER_ARRAY ((jget this.tWO_WEAPONLAYER_ARRAY))
+        jset (this).tHREE_WEAPONLAYER_ARRAY ((jget this.tHREE_WEAPONLAYER_ARRAY))
         pure ()
 
 
@@ -154,8 +171,8 @@ getInstanceArray_super object_ a1 = (getInstanceArray_impl (javaCast object_ :: 
 
 getInstanceArray_impl :: WeaponLayerArrayLayerCircularStaticPool -> Int -> IO (JavaArray (WeaponLayer.WeaponLayer))
 getInstanceArray_impl this size = do
-        let weaponLayerArray = (jindex ((jio (WeaponLayerArrayLayerCircularStaticPool.getWeaponLayerArrays this size))) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil))))))
+        weaponLayerArray <- jpure ((jindex ((jio (WeaponLayerArrayLayerCircularStaticPool.getWeaponLayerArrays this size))) ((jio (CircularIndexUtil.getIndex ((jget (this).circularIndexUtil)))))))
         Control.Monad.void (CircularIndexUtil.next ((jget (this).circularIndexUtil)))
-        pure (weaponLayerArray)
+        jpure (weaponLayerArray)
 
 

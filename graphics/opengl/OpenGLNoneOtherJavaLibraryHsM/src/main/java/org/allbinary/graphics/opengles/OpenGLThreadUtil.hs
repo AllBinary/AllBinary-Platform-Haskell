@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.graphics.opengles
 module OpenGLThreadUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -20,6 +22,8 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Any -- same package or java.lang
+
+default (Int, Int64, Double)
 
 data OpenGLThreadUtil = OpenGLThreadUtil
     { header_ :: JavaHeader
@@ -37,6 +41,7 @@ instance Eq OpenGLThreadUtil where
 instance JavaObjectClass OpenGLThreadUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.opengles.OpenGLThreadUtil"
 
 instance_ :: OpenGLThreadUtil
 {-# NOINLINE instance_ #-}
@@ -75,7 +80,7 @@ init_ this = do
 
 getInstance :: IO (OpenGLThreadUtil)
 getInstance = do
-        pure (OpenGLThreadUtil.instance_)
+        jpure (OpenGLThreadUtil.instance_)
 
 
 set :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())

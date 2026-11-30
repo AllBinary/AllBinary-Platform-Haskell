@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.input.automation
 module InputAutomationJFrame (module InputAutomationJFrame, module JFrame) where
 
-import JFrame hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, helpSetAdded, helpSetAdded_super, helpSetAdded_impl, helpSetRemoved, helpSetRemoved_super, helpSetRemoved_impl, init, init_super, init_impl, initComponents, initComponents_super, initComponents_impl, subscriptionJMenuItemActionPerformed, subscriptionJMenuItemActionPerformed_super, subscriptionJMenuItemActionPerformed_impl, updatesJMenuItemActionPerformed, updatesJMenuItemActionPerformed_super, updatesJMenuItemActionPerformed_impl, aboutJMenuItemActionPerformed, aboutJMenuItemActionPerformed_super, aboutJMenuItemActionPerformed_impl, modulesJMenuItemActionPerformed, modulesJMenuItemActionPerformed_super, modulesJMenuItemActionPerformed_impl, helpJMenuItemActionPerformed, helpJMenuItemActionPerformed_super, helpJMenuItemActionPerformed_impl, stopOnFocusJCheckBoxMenuItemActionPerformed, stopOnFocusJCheckBoxMenuItemActionPerformed_super, stopOnFocusJCheckBoxMenuItemActionPerformed_impl, optionsJMenuActionPerformed, optionsJMenuActionPerformed_super, optionsJMenuActionPerformed_impl, formWindowLostFocus, formWindowLostFocus_super, formWindowLostFocus_impl, formWindowGainedFocus, formWindowGainedFocus_super, formWindowGainedFocus_impl, formFocusLost, formFocusLost_super, formFocusLost_impl, formFocusGained, formFocusGained_super, formFocusGained_impl, inputAutomationModuleJListValueChanged, inputAutomationModuleJListValueChanged_super, inputAutomationModuleJListValueChanged_impl, stopJMenuItemActionPerformed, stopJMenuItemActionPerformed_super, stopJMenuItemActionPerformed_impl, startJMenuItemActionPerformed, startJMenuItemActionPerformed_super, startJMenuItemActionPerformed_impl, getInstance, getInstance_super, getInstance_impl, destroy, destroy_super, destroy_impl, create, create_super, create_impl, main, main_super, main_impl, getAutomationModuleConfigurationJPanel, getAutomationModuleConfigurationJPanel_super, getAutomationModuleConfigurationJPanel_impl, setAutomationModuleConfigurationJPanel, setAutomationModuleConfigurationJPanel_super, setAutomationModuleConfigurationJPanel_impl, onAdd_overload1, onAdd_overload1_super, onAdd_overload1_impl, onAdd, onRemove_overload1, onRemove_overload1_super, onRemove_overload1_impl, onRemove, onAdd_overload2, onAdd_overload2_super, onAdd_overload2_impl, onAdd, onRemove_overload2, onRemove_overload2_super, onRemove_overload2_impl, onRemove, logUtil, commonStrings, inputAutomationModuleConfigurations, inputAutomationModuleFactory, inputAutomationModuleInterface, runnableInterface, thread, helpSet, uri, iNPUTAUTOMATION_JFRAME, aboutJMenuItem, automationModuleConfigurationJPanel, gameRobotJTabbedPane, helpJMenuItem, inputAutomationModuleJList, inputAutomationModuleJPanel, jScrollPane1, mainJMenuBar, modulesJMenuItem, noModuleSelectedJDialog, noModuleSelectedJLabel, optionsJMenu, processingJMenu, startJMenuItem, stopJMenuItem, stopOnFocusJCheckBoxMenuItem, subscriptionJMenuItem, toolsJMenu, updatesJMenuItem)
+import JFrame hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, helpSetAdded, helpSetAdded_super, helpSetAdded_impl, helpSetRemoved, helpSetRemoved_super, helpSetRemoved_impl, init, init_super, init_impl, initComponents, initComponents_super, initComponents_impl, subscriptionJMenuItemActionPerformed, subscriptionJMenuItemActionPerformed_super, subscriptionJMenuItemActionPerformed_impl, updatesJMenuItemActionPerformed, updatesJMenuItemActionPerformed_super, updatesJMenuItemActionPerformed_impl, aboutJMenuItemActionPerformed, aboutJMenuItemActionPerformed_super, aboutJMenuItemActionPerformed_impl, modulesJMenuItemActionPerformed, modulesJMenuItemActionPerformed_super, modulesJMenuItemActionPerformed_impl, helpJMenuItemActionPerformed, helpJMenuItemActionPerformed_super, helpJMenuItemActionPerformed_impl, stopOnFocusJCheckBoxMenuItemActionPerformed, stopOnFocusJCheckBoxMenuItemActionPerformed_super, stopOnFocusJCheckBoxMenuItemActionPerformed_impl, optionsJMenuActionPerformed, optionsJMenuActionPerformed_super, optionsJMenuActionPerformed_impl, formWindowLostFocus, formWindowLostFocus_super, formWindowLostFocus_impl, formWindowGainedFocus, formWindowGainedFocus_super, formWindowGainedFocus_impl, formFocusLost, formFocusLost_super, formFocusLost_impl, formFocusGained, formFocusGained_super, formFocusGained_impl, inputAutomationModuleJListValueChanged, inputAutomationModuleJListValueChanged_super, inputAutomationModuleJListValueChanged_impl, stopJMenuItemActionPerformed, stopJMenuItemActionPerformed_super, stopJMenuItemActionPerformed_impl, startJMenuItemActionPerformed, startJMenuItemActionPerformed_super, startJMenuItemActionPerformed_impl, getInstance, getInstance_super, getInstance_impl, destroy, destroy_super, destroy_impl, create, create_super, create_impl, main, main_super, main_impl, getAutomationModuleConfigurationJPanel, getAutomationModuleConfigurationJPanel_super, getAutomationModuleConfigurationJPanel_impl, setAutomationModuleConfigurationJPanel, setAutomationModuleConfigurationJPanel_super, setAutomationModuleConfigurationJPanel_impl, onAdd_overload1, onAdd_overload1_super, onAdd_overload1_impl, onAdd, onRemove_overload1, onRemove_overload1_super, onRemove_overload1_impl, onRemove, onAdd_overload2, onAdd_overload2_super, onAdd_overload2_impl, onAdd, onRemove_overload2, onRemove_overload2_super, onRemove_overload2_impl, onRemove, logUtil, commonStrings, inputAutomationModuleConfigurations, inputAutomationModuleFactory, inputAutomationModuleInterface, runnableInterface, thread, helpSet, uri, iNPUTAUTOMATION_JFRAME, aboutJMenuItem, automationModuleConfigurationJPanel, gameRobotJTabbedPane, helpJMenuItem, inputAutomationModuleJList, inputAutomationModuleJPanel, jScrollPane1, mainJMenuBar, modulesJMenuItem, noModuleSelectedJDialog, noModuleSelectedJLabel, optionsJMenu, processingJMenu, startJMenuItem, stopJMenuItem, stopOnFocusJCheckBoxMenuItem, subscriptionJMenuItem, toolsJMenu, updatesJMenuItem)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,32 +35,14 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Thread -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JTabbedPane -- same package or java.lang
-import qualified JPanel -- same package or java.lang
-import qualified JScrollPane -- same package or java.lang
-import qualified JList -- same package or java.lang
-import qualified JMenuBar -- same package or java.lang
-import qualified JMenu -- same package or java.lang
-import qualified JMenuItem -- same package or java.lang
-import qualified JCheckBoxMenuItem -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified WindowFocusListener -- same package or java.lang
-import qualified WindowEvent -- same package or java.lang
-import qualified FocusAdapter -- same package or java.lang
-import qualified FocusEvent -- same package or java.lang
-import qualified ListSelectionListener -- same package or java.lang
-import qualified ListSelectionEvent -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
 import qualified Class -- same package or java.lang
 import qualified InputAutomationRobotInterfaceWrapper -- same package or java.lang
+import qualified AbeClientInformation -- same package or java.lang
 import qualified ARunnable -- org.allbinary.thread.ARunnable
 import qualified URI -- java.net.URI
 import qualified URL -- java.net.URL
 import qualified Desktop -- java.awt.Desktop
-import qualified List -- java.util.List
+import qualified JavaList -- java.util.JavaList
 import qualified ImageIcon -- javax.swing.ImageIcon
 import qualified JDialog -- javax.swing.JDialog
 import qualified HelpSet -- javax.help.HelpSet
@@ -88,7 +72,30 @@ import qualified WebappClassLoaderInfo -- org.allbinary.logic.system.loader.Weba
 import qualified InputAutomationClientInformationFactory -- org.allbinary.logic.system.security.licensing.InputAutomationClientInformationFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified RunnableInterface -- org.allbinary.thread.RunnableInterface
-import qualified JFrame
+import qualified Dimension -- java.awt.Dimension
+import qualified EventQueue -- java.awt.EventQueue
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified FocusAdapter -- java.awt.event.FocusAdapter
+import qualified FocusEvent -- java.awt.event.FocusEvent
+import qualified WindowEvent -- java.awt.event.WindowEvent
+import qualified WindowFocusListener -- java.awt.event.WindowFocusListener
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JCheckBoxMenuItem -- javax.swing.JCheckBoxMenuItem
+import qualified JFrame -- javax.swing.JFrame
+import qualified JLabel -- javax.swing.JLabel
+import qualified JList -- javax.swing.JList
+import qualified JMenu -- javax.swing.JMenu
+import qualified JMenuBar -- javax.swing.JMenuBar
+import qualified JMenuItem -- javax.swing.JMenuItem
+import qualified JPanel -- javax.swing.JPanel
+import qualified JScrollPane -- javax.swing.JScrollPane
+import qualified JTabbedPane -- javax.swing.JTabbedPane
+import qualified WindowConstants -- javax.swing.WindowConstants
+import qualified ListSelectionEvent -- javax.swing.event.ListSelectionEvent
+import qualified ListSelectionListener -- javax.swing.event.ListSelectionListener
+
+default (Int, Int64, Double)
 
 -- implements InputAutomationConfigurationModuleChangeListener
 -- implements InputAutomationRobotChangeListener
@@ -138,6 +145,94 @@ instance Eq InputAutomationJFrame where
 instance JavaObjectClass InputAutomationJFrame where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.input.automation.InputAutomationJFrame"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JFrame.JFrame) a => JavaFieldOf.JFieldOf n InputAutomationJFrame a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InputAutomationJFrame a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" InputAutomationJFrame a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (InputAutomationModuleConfigurations.InputAutomationModuleConfigurations)) => JavaFieldOf.JFieldOf "inputAutomationModuleConfigurations" InputAutomationJFrame a where
+    jfieldOf object = object.inputAutomationModuleConfigurations
+
+instance (a ~ (InputAutomationModuleFactoryFactory.InputAutomationModuleFactoryFactory)) => JavaFieldOf.JFieldOf "inputAutomationModuleFactory" InputAutomationJFrame a where
+    jfieldOf object = object.inputAutomationModuleFactory
+
+instance (a ~ (InputAutomationModuleFactoryInterface.InputAutomationModuleFactoryInterface)) => JavaFieldOf.JFieldOf "inputAutomationModuleInterface" InputAutomationJFrame a where
+    jfieldOf object = object.inputAutomationModuleInterface
+
+instance (a ~ (RunnableInterface.RunnableInterface)) => JavaFieldOf.JFieldOf "runnableInterface" InputAutomationJFrame a where
+    jfieldOf object = object.runnableInterface
+
+instance (a ~ (Thread.Thread)) => JavaFieldOf.JFieldOf "thread" InputAutomationJFrame a where
+    jfieldOf object = object.thread
+
+instance (a ~ (HelpSet.HelpSet)) => JavaFieldOf.JFieldOf "helpSet" InputAutomationJFrame a where
+    jfieldOf object = object.helpSet
+
+instance (a ~ (URI.URI)) => JavaFieldOf.JFieldOf "uri" InputAutomationJFrame a where
+    jfieldOf object = object.uri
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "aboutJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.aboutJMenuItem
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "automationModuleConfigurationJPanel" InputAutomationJFrame a where
+    jfieldOf object = object.automationModuleConfigurationJPanel
+
+instance (a ~ (JTabbedPane.JTabbedPane)) => JavaFieldOf.JFieldOf "gameRobotJTabbedPane" InputAutomationJFrame a where
+    jfieldOf object = object.gameRobotJTabbedPane
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "helpJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.helpJMenuItem
+
+instance (a ~ (JList.JList)) => JavaFieldOf.JFieldOf "inputAutomationModuleJList" InputAutomationJFrame a where
+    jfieldOf object = object.inputAutomationModuleJList
+
+instance (a ~ (JPanel.JPanel)) => JavaFieldOf.JFieldOf "inputAutomationModuleJPanel" InputAutomationJFrame a where
+    jfieldOf object = object.inputAutomationModuleJPanel
+
+instance (a ~ (JScrollPane.JScrollPane)) => JavaFieldOf.JFieldOf "jScrollPane1" InputAutomationJFrame a where
+    jfieldOf object = object.jScrollPane1
+
+instance (a ~ (JMenuBar.JMenuBar)) => JavaFieldOf.JFieldOf "mainJMenuBar" InputAutomationJFrame a where
+    jfieldOf object = object.mainJMenuBar
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "modulesJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.modulesJMenuItem
+
+instance (a ~ (JDialog.JDialog)) => JavaFieldOf.JFieldOf "noModuleSelectedJDialog" InputAutomationJFrame a where
+    jfieldOf object = object.noModuleSelectedJDialog
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "noModuleSelectedJLabel" InputAutomationJFrame a where
+    jfieldOf object = object.noModuleSelectedJLabel
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "optionsJMenu" InputAutomationJFrame a where
+    jfieldOf object = object.optionsJMenu
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "processingJMenu" InputAutomationJFrame a where
+    jfieldOf object = object.processingJMenu
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "startJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.startJMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "stopJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.stopJMenuItem
+
+instance (a ~ (JCheckBoxMenuItem.JCheckBoxMenuItem)) => JavaFieldOf.JFieldOf "stopOnFocusJCheckBoxMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.stopOnFocusJCheckBoxMenuItem
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "subscriptionJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.subscriptionJMenuItem
+
+instance (a ~ (JMenu.JMenu)) => JavaFieldOf.JFieldOf "toolsJMenu" InputAutomationJFrame a where
+    jfieldOf object = object.toolsJMenu
+
+instance (a ~ (JMenuItem.JMenuItem)) => JavaFieldOf.JFieldOf "updatesJMenuItem" InputAutomationJFrame a where
+    jfieldOf object = object.updatesJMenuItem
 
 iNPUTAUTOMATION_JFRAME :: IORef (InputAutomationJFrame)
 {-# NOINLINE iNPUTAUTOMATION_JFRAME #-}
@@ -211,31 +306,7 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.inputAutomationModuleConfigurations =<< (InputAutomationModuleConfigurations.new_)
-    jset this.inputAutomationModuleFactory (javaNull)
-    jset this.inputAutomationModuleInterface (javaNull)
-    jset this.runnableInterface (javaNull)
-    jset this.thread (javaNull)
-    jset this.helpSet (javaNull)
     jset this.uri =<< (URI.new_1 "http://geocities.com/allbinary/")
-    jset this.aboutJMenuItem (javaNull)
-    jset this.automationModuleConfigurationJPanel (javaNull)
-    jset this.gameRobotJTabbedPane (javaNull)
-    jset this.helpJMenuItem (javaNull)
-    jset this.inputAutomationModuleJList (javaNull)
-    jset this.inputAutomationModuleJPanel (javaNull)
-    jset this.jScrollPane1 (javaNull)
-    jset this.mainJMenuBar (javaNull)
-    jset this.modulesJMenuItem (javaNull)
-    jset this.noModuleSelectedJDialog (javaNull)
-    jset this.noModuleSelectedJLabel (javaNull)
-    jset this.optionsJMenu (javaNull)
-    jset this.processingJMenu (javaNull)
-    jset this.startJMenuItem (javaNull)
-    jset this.stopJMenuItem (javaNull)
-    jset this.stopOnFocusJCheckBoxMenuItem (javaNull)
-    jset this.subscriptionJMenuItem (javaNull)
-    jset this.toolsJMenu (javaNull)
-    jset this.updatesJMenuItem (javaNull)
     pure ()
 
 new_ :: IO InputAutomationJFrame
@@ -360,9 +431,9 @@ initComponents_impl this = do
         Control.Monad.void (JLabel.setText ((jget (this).noModuleSelectedJLabel)) "Please Select A Module")
         noModuleSelectedJDialogLayout <- (GroupLayout.new_1 (jio (JDialog.getContentPane ((jget (this).noModuleSelectedJDialog)))))
         Control.Monad.void (JDialog.setLayout ((jio (JDialog.getContentPane ((jget (this).noModuleSelectedJDialog))))) noModuleSelectedJDialogLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup noModuleSelectedJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup noModuleSelectedJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup noModuleSelectedJDialogLayout)))))) (jget this.noModuleSelectedJLabel)))) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup noModuleSelectedJDialogLayout (jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup noModuleSelectedJDialogLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.noModuleSelectedJLabel) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 48 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (JFrame.setDefaultCloseOperation this (jget ((jget (javax.swing).windowConstants)).eXIT_ON_CLOSE))
+        Control.Monad.void (GroupLayout.setHorizontalGroup noModuleSelectedJDialogLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup noModuleSelectedJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup noModuleSelectedJDialogLayout)))))) (jget this.noModuleSelectedJLabel)))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup noModuleSelectedJDialogLayout (jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup noModuleSelectedJDialogLayout (jget (GroupLayout.alignment).lEADING)))) (jget this.noModuleSelectedJLabel) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 48 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (JFrame.setDefaultCloseOperation this (WindowConstants.eXIT_ON_CLOSE))
         Control.Monad.void (JFrame.setMinimumSize this (jio (Dimension.new_2 325 215)))
         Control.Monad.void (JFrame.setResizable this False)
         Control.Monad.void (JFrame.addWindowFocusListener this (jio (WindowFocusListener.new_ >>= anonymousInputAutomationJFrame0_ this)))
@@ -373,13 +444,13 @@ initComponents_impl this = do
         Control.Monad.void (JScrollPane.setViewportView ((jget (this).jScrollPane1)) (jget (this).inputAutomationModuleJList))
         inputAutomationModuleJPanelLayout <- (GroupLayout.new_1 (jget (this).inputAutomationModuleJPanel))
         Control.Monad.void (JPanel.setLayout ((jget (this).inputAutomationModuleJPanel)) inputAutomationModuleJPanelLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup inputAutomationModuleJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup inputAutomationModuleJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup inputAutomationModuleJPanelLayout))) (jget this.jScrollPane1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 199 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) 367 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup inputAutomationModuleJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup inputAutomationModuleJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup inputAutomationModuleJPanelLayout))) (jget this.jScrollPane1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) 330 (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup inputAutomationModuleJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup inputAutomationModuleJPanelLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup inputAutomationModuleJPanelLayout))) (jget this.jScrollPane1) (GroupLayout.pREFERRED_SIZE) 199 (GroupLayout.pREFERRED_SIZE)))) 367 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup inputAutomationModuleJPanelLayout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup inputAutomationModuleJPanelLayout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup inputAutomationModuleJPanelLayout))) (jget this.jScrollPane1) (GroupLayout.pREFERRED_SIZE) 330 (GroupLayout.pREFERRED_SIZE)))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16))))))
         Control.Monad.void (JTabbedPane.addTab ((jget (this).gameRobotJTabbedPane)) "Modules" (jget this.inputAutomationModuleJPanel))
         automationModuleConfigurationJPanelLayout <- (GroupLayout.new_1 (jget (this).automationModuleConfigurationJPanel))
         Control.Monad.void (JPanel.setLayout ((jget (this).automationModuleConfigurationJPanel)) automationModuleConfigurationJPanelLayout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup automationModuleConfigurationJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup automationModuleConfigurationJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 566 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup automationModuleConfigurationJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup automationModuleConfigurationJPanelLayout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 334 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup automationModuleConfigurationJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup automationModuleConfigurationJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 566 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup automationModuleConfigurationJPanelLayout (jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup automationModuleConfigurationJPanelLayout (jget (GroupLayout.alignment).lEADING)))) 0 334 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JTabbedPane.addTab ((jget (this).gameRobotJTabbedPane)) "Configuration" (jget this.automationModuleConfigurationJPanel))
         Control.Monad.void (JMenu.setText ((jget (this).processingJMenu)) "Processing")
         Control.Monad.void (JMenu.setToolTipText ((jget (this).processingJMenu)) "Set module processing state")
@@ -418,8 +489,8 @@ initComponents_impl this = do
         Control.Monad.void (JFrame.setJMenuBar this (jget (this).mainJMenuBar))
         layout <- (GroupLayout.new_1 (jio (JFrame.getContentPane this)))
         Control.Monad.void (setLayout ((jio (JFrame.getContentPane this))) layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.gameRobotJTabbedPane) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 571 (Prelude.maxBound :: Int16))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.gameRobotJTabbedPane) (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).tRAILING) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) 359 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.gameRobotJTabbedPane) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 571 (Prelude.maxBound :: Int16))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.gameRobotJTabbedPane) (jget (GroupLayout.alignment).tRAILING) (GroupLayout.dEFAULT_SIZE) 359 (Prelude.maxBound :: Int16))))
         Control.Monad.void (JFrame.pack this)
         pure ()
 
@@ -432,7 +503,7 @@ subscriptionJMenuItemActionPerformed_super object_ a1 = (subscriptionJMenuItemAc
 
 subscriptionJMenuItemActionPerformed_impl :: InputAutomationJFrame -> ActionEvent.ActionEvent -> IO (())
 subscriptionJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "subscriptionJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (Desktop.browse ((jio (Desktop.getDesktop))) (jget (this).uri))
@@ -447,7 +518,7 @@ updatesJMenuItemActionPerformed_super object_ a1 = (updatesJMenuItemActionPerfor
 
 updatesJMenuItemActionPerformed_impl :: InputAutomationJFrame -> ActionEvent.ActionEvent -> IO (())
 updatesJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "updatesJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (Desktop.browse ((jio (Desktop.getDesktop))) (jget (this).uri))
@@ -476,7 +547,7 @@ modulesJMenuItemActionPerformed_super object_ a1 = (modulesJMenuItemActionPerfor
 
 modulesJMenuItemActionPerformed_impl :: InputAutomationJFrame -> ActionEvent.ActionEvent -> IO (())
 modulesJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "modulesJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (DesktopBundle.start ((jio (DesktopBundle.new_))))
@@ -574,17 +645,17 @@ inputAutomationModuleJListValueChanged_super object_ a1 = (inputAutomationModule
 
 inputAutomationModuleJListValueChanged_impl :: InputAutomationJFrame -> ListSelectionEvent.ListSelectionEvent -> IO (())
 inputAutomationModuleJListValueChanged_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "gameAutomationRobotModuleJListValueChanged" e)
             ) $ do
-            let gameAutomationRobotModuleNameString = (javaCast (jio (JList.getSelectedValue ((jget (this).inputAutomationModuleJList)))) :: String)
+            gameAutomationRobotModuleNameString <- jpure ((javaCast (jio (JList.getSelectedValue ((jget (this).inputAutomationModuleJList)))) :: String))
             if (gameAutomationRobotModuleNameString /= javaNull) then do
                 assignedValue <- (InputAutomationModuleFactoryFactory.getInstance ((jget (this).inputAutomationModuleFactory)) gameAutomationRobotModuleNameString)
                 jset (this).inputAutomationModuleInterface (assignedValue)
                 Control.Monad.void (JPanel.removeAll ((jio (InputAutomationJFrame.getAutomationModuleConfigurationJPanel this))))
-                let layout = (javaCast (jio (JPanel.getLayout ((jio (InputAutomationJFrame.getAutomationModuleConfigurationJPanel this))))) :: GroupLayout.GroupLayout)
-                Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 395 (Prelude.maxBound :: Int16)))) (jio (InputAutomationModuleFactoryInterface.getConfigurationJPanel ((jget (this).inputAutomationModuleInterface)))) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))
-                Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) 0 256 (Prelude.maxBound :: Int16)))) (jio (InputAutomationModuleFactoryInterface.getConfigurationJPanel ((jget (this).inputAutomationModuleInterface)))) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE))))
+                layout <- jpure ((javaCast (jio (JPanel.getLayout ((jio (InputAutomationJFrame.getAutomationModuleConfigurationJPanel this))))) :: GroupLayout.GroupLayout))
+                Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) 0 395 (Prelude.maxBound :: Int16)))) (jio (InputAutomationModuleFactoryInterface.getConfigurationJPanel ((jget (this).inputAutomationModuleInterface)))) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE))))
+                Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addComponent ((jio (GroupLayout.addGap ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) 0 256 (Prelude.maxBound :: Int16)))) (jio (InputAutomationModuleFactoryInterface.getConfigurationJPanel ((jget (this).inputAutomationModuleInterface)))) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE))))
                 Control.Monad.void (JTabbedPane.setEnabledAt ((jget (this).gameRobotJTabbedPane)) 1 True)
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (("Setting Module: " ++ gameAutomationRobotModuleNameString) ++ " and Configuration JPanel") this "gameAutomationRobotModuleJListValueChanged")
             else do
@@ -617,7 +688,7 @@ startJMenuItemActionPerformed_super object_ a1 = (startJMenuItemActionPerformed_
 
 startJMenuItemActionPerformed_impl :: InputAutomationJFrame -> ActionEvent.ActionEvent -> IO (())
 startJMenuItemActionPerformed_impl this evt = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "startJMenuItemActionPerformed" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Starting" this "startJMenuItemActionPerformed")
@@ -642,7 +713,7 @@ startJMenuItemActionPerformed_impl this evt = do
 
 getInstance :: IO (InputAutomationJFrame)
 getInstance = do
-        pure ((jget InputAutomationJFrame.iNPUTAUTOMATION_JFRAME))
+        jpure ((jget InputAutomationJFrame.iNPUTAUTOMATION_JFRAME))
 
 
 destroy :: IO (())
@@ -658,7 +729,7 @@ create inputAutomationBundleActivatorListenerInterface = do
         Control.Monad.void (AppUrlGlobals.setWebappPath appUrlGlobals "G:/mnt/bc/mydev/work_automation/automation/run/")
         Control.Monad.void (URLGLOBALS.init (javaCast appUrlGlobals))
         Control.Monad.void (WebappClassLoaderInfo.setLoader (jio (Class.getClassLoader ((jio (jobjectGetClass appUrlGlobals))))))
-        Control.Monad.void (invokeLater ((jget (java.awt).eventQueue)) (jio (ARunnable.new_ >>= anonymousInputAutomationJFrame12_ inputAutomationBundleActivatorListenerInterface)))
+        Control.Monad.void (EventQueue.invokeLater (jio (ARunnable.new_ >>= anonymousInputAutomationJFrame12_ inputAutomationBundleActivatorListenerInterface)))
         pure ()
 
 
@@ -677,7 +748,7 @@ getAutomationModuleConfigurationJPanel_super object_ = (getAutomationModuleConfi
 
 getAutomationModuleConfigurationJPanel_impl :: InputAutomationJFrame -> IO (JPanel.JPanel)
 getAutomationModuleConfigurationJPanel_impl this = do
-        pure ((jget (this).automationModuleConfigurationJPanel))
+        jpure ((jget (this).automationModuleConfigurationJPanel))
 
 
 setAutomationModuleConfigurationJPanel :: (JavaObjectClass this_) => this_ -> JPanel.JPanel -> IO (())
@@ -707,7 +778,7 @@ onAdd_overload1_super object_ a1 = (onAdd_overload1_impl (javaCast object_ :: In
 
 onAdd_overload1_impl :: InputAutomationJFrame -> InputAutomationRobotChangeEvent.InputAutomationRobotChangeEvent -> IO (())
 onAdd_overload1_impl this inputAutomationRobotChangeEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "onAdd" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "onAdd")
@@ -730,7 +801,7 @@ onRemove_overload1_super object_ a1 = (onRemove_overload1_impl (javaCast object_
 
 onRemove_overload1_impl :: InputAutomationJFrame -> InputAutomationRobotChangeEvent.InputAutomationRobotChangeEvent -> IO (())
 onRemove_overload1_impl this inputAutomationRobotChangeEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "onRemove" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "onRemove")
@@ -746,7 +817,7 @@ onAdd_overload2_super object_ a1 = (onAdd_overload2_impl (javaCast object_ :: In
 
 onAdd_overload2_impl :: InputAutomationJFrame -> InputAutomationConfigurationModuleChangeEvent.InputAutomationConfigurationModuleChangeEvent -> IO (())
 onAdd_overload2_impl this inputAutomationConfigurationChangeEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "onAdd" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "onAdd")
@@ -763,16 +834,16 @@ onRemove_overload2_super object_ a1 = (onRemove_overload2_impl (javaCast object_
 
 onRemove_overload2_impl :: InputAutomationJFrame -> InputAutomationConfigurationModuleChangeEvent.InputAutomationConfigurationModuleChangeEvent -> IO (())
 onRemove_overload2_impl this inputAutomationConfigurationChangeEvent = do
-        handle (\(e :: JavaException) -> do
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this "onRemove" e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "onRemove")
-            let inputAutomationConfiguration = (jget ((jio (InputAutomationConfigurationFactory.getInstance))).inputAutomationConfiguration)
+            inputAutomationConfiguration <- jpure ((jget ((jio (InputAutomationConfigurationFactory.getInstance))).inputAutomationConfiguration))
             inputAutomationModuleConfigurationList <- (InputAutomationConfiguration.getInputAutomationModuleConfigurationList inputAutomationConfiguration)
             when (inputAutomationModuleConfigurationList == javaNull) $ do
                 logUtil <- (LogUtil.getInstance)
                 commonStrings <- (CommonStrings.getInstance)
-                Control.Monad.void (LogUtil.putF logUtil ("inputAutomationModuleConfigurationList: " ++ jconcatObject List.toString inputAutomationModuleConfigurationList) this (jget (commonStrings).iNIT))
+                Control.Monad.void (LogUtil.putF logUtil ("inputAutomationModuleConfigurationList: " ++ jconcatObject JavaList.toString inputAutomationModuleConfigurationList) this (jget (commonStrings).iNIT))
                 javaThrow ((JavaException "Exception" ""))
             inputAutomationModuleConfigurations <- (InputAutomationModuleConfigurations.new_1 (jio (InputAutomationConfiguration.getInputAutomationModuleConfigurationList inputAutomationConfiguration)))
             Control.Monad.void (InputAutomationModuleConfigurations.remove inputAutomationModuleConfigurations (jio (InputAutomationConfigurationModuleChangeEvent.getInputAutomationModuleConfiguration inputAutomationConfigurationChangeEvent)))
@@ -920,7 +991,7 @@ anonymousInputAutomationJFrame12_ (inputAutomationBundleActivatorListenerInterfa
 anonymousInputAutomationJFrame12_run (inputAutomationBundleActivatorListenerInterface :: InputAutomationBundleActivatorListenerInterface.InputAutomationBundleActivatorListenerInterface) (anonymous_ :: ARunnable.ARunnable) = ( do
                 logUtil <- (LogUtil.getInstance)
                 commonStrings <- (CommonStrings.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) anonymous_ (jget (commonStrings).rUN) e)
                     ) $ do
                     Control.Monad.void (LogUtil.putF logUtil "Running" anonymous_ (jget (commonStrings).rUN))

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedImageInfoFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -36,6 +38,8 @@ import qualified HashMap -- java.util.HashMap
 import qualified StdUtil -- org.allbinary.logic.StdUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 
+default (Int, Int64, Double)
+
 data BufferedImageInfoFactory = BufferedImageInfoFactory
     { header_ :: JavaHeader
     }
@@ -52,6 +56,7 @@ instance Eq BufferedImageInfoFactory where
 instance JavaObjectClass BufferedImageInfoFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.cache.BufferedImageInfoFactory"
 
 hashMap :: IORef (HashMap.HashMap)
 {-# NOINLINE hashMap #-}
@@ -94,11 +99,11 @@ getInstance width height type_ = do
         Control.Monad.void (StringMaker.appendint stringbuffer height)
         Control.Monad.void (StringMaker.appendint stringbuffer type_)
         key <- (StringMaker.toString stringbuffer)
-        bufferedImageInfo <- newIORef ((javaCast (jio (HashMap.get ((jget BufferedImageInfoFactory.hashMap)) key)) :: BufferedImageInfo.BufferedImageInfo))
+        bufferedImageInfo <- newIORef =<< jpure ((javaCast (jio (HashMap.get ((jget BufferedImageInfoFactory.hashMap)) key)) :: BufferedImageInfo.BufferedImageInfo))
         when ((jget bufferedImageInfo) == javaNull) $ do
             assignedValue <- (BufferedImageInfo.new_3 width height type_)
             jset bufferedImageInfo (assignedValue)
             Control.Monad.void (HashMap.put ((jget BufferedImageInfoFactory.hashMap)) key (jget bufferedImageInfo))
-        pure ((jget bufferedImageInfo))
+        jpure ((jget bufferedImageInfo))
 
 

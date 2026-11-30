@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module DestroyEventCircularStaticPool where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified AllBinaryGameCanvas -- org.allbinary.game.displayable.canvas.Al
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
 import qualified AllBinaryEventCircularPool -- org.allbinary.logic.util.event.AllBinaryEventCircularPool
 
+default (Int, Int64, Double)
+
 data DestroyEventCircularStaticPool = DestroyEventCircularStaticPool
     { header_ :: JavaHeader
     , eVENT_POOL :: IORef (AllBinaryEventCircularPool.AllBinaryEventCircularPool)
@@ -54,6 +58,10 @@ instance Eq DestroyEventCircularStaticPool where
 instance JavaObjectClass DestroyEventCircularStaticPool where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.combat.destroy.event.DestroyEventCircularStaticPool"
+
+instance (a ~ (AllBinaryEventCircularPool.AllBinaryEventCircularPool)) => JavaFieldOf.JFieldOf "eVENT_POOL" DestroyEventCircularStaticPool a where
+    jfieldOf object = object.eVENT_POOL
 
 instance_ :: DestroyEventCircularStaticPool
 {-# NOINLINE instance_ #-}
@@ -83,7 +91,7 @@ initFields_ this = do
 
 getInstance :: IO (DestroyEventCircularStaticPool)
 getInstance = do
-        pure (DestroyEventCircularStaticPool.instance_)
+        jpure (DestroyEventCircularStaticPool.instance_)
 
 new_ :: IO DestroyEventCircularStaticPool
 new_ = do
@@ -119,8 +127,8 @@ getInstanceForLayer_super object_ a1 = (getInstanceForLayer_impl (javaCast objec
 
 getInstanceForLayer_impl :: DestroyEventCircularStaticPool -> AllBinaryLayer.AllBinaryLayer -> IO (DestroyedEvent.DestroyedEvent)
 getInstanceForLayer_impl this layerInterface = do
-        let destroyedEvent = (javaCast (jio (AllBinaryEventCircularPool.getNextInstance ((jget (this).eVENT_POOL)))) :: DestroyedEvent.DestroyedEvent)
+        destroyedEvent <- jpure ((javaCast (jio (AllBinaryEventCircularPool.getNextInstance ((jget (this).eVENT_POOL)))) :: DestroyedEvent.DestroyedEvent))
         Control.Monad.void (DestroyedEvent.setLayerInterfaceForCircularStaticPool destroyedEvent layerInterface)
-        pure (destroyedEvent)
+        jpure (destroyedEvent)
 
 

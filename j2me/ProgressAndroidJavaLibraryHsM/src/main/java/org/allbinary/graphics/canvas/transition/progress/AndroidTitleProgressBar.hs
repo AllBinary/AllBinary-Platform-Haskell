@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.graphics.canvas.transition.progress
 module AndroidTitleProgressBar (module AndroidTitleProgressBar, module ProgressCanvas) where
 
-import ProgressCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, init, init_super, init_impl, isInitialized, isInitialized_super, isInitialized_impl, start, start_super, start_impl, end, end_super, end_impl, addPortion, addPortion_super, addPortion_impl, addNormalPortion, addNormalPortion_super, addNormalPortion_impl, setValue, setValue_super, setValue_impl, waitUntilDisplayed, waitUntilDisplayed_super, waitUntilDisplayed_impl, paint, paint_super, paint_impl, showTitleProgressBarRunnable, dismissTitleProgressBarRunnable, progressDialogPortionSetProgressRunnable, progressDialogSetProgressRunnable, progressActivity, portion)
+import ProgressCanvas hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, init, init_super, init_impl, isInitialized, isInitialized_super, isInitialized_impl, start, start_super, start_impl, end, end_super, end_impl, addPortion, addPortion_super, addPortion_impl, addNormalPortion, addNormalPortion_super, addNormalPortion_impl, setValue, setValue_super, setValue_impl, waitUntilDisplayed, waitUntilDisplayed_super, waitUntilDisplayed_impl, paint, paint_super, paint_impl, showTitleProgressBarRunnable, dismissTitleProgressBarRunnable, progressDialogPortionSetProgressRunnable, progressDialogSetProgressRunnable, progressActivity, portion)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,10 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Runnable -- same package or java.lang
+import qualified ShowTitleProgressBarRunnable -- same package or java.lang
+import qualified DismissTitleProgressBarRunnable -- same package or java.lang
+import qualified TitleProgressBarPortionSetProgressRunnable -- same package or java.lang
+import qualified TitleProgressBarSetProgressRunnable -- same package or java.lang
 import qualified RunnableCanvas -- same package or java.lang
 import qualified MyCanvas -- same package or java.lang
 import qualified Graphics -- javax.microedition.lcdui.Graphics
@@ -42,6 +48,8 @@ import qualified BasicColor -- org.allbinary.graphics.color.BasicColor
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified ProgressCanvas
+
+default (Int, Int64, Double)
 
 data AndroidTitleProgressBar = AndroidTitleProgressBar
     { header_ :: JavaHeader
@@ -66,6 +74,28 @@ instance Eq AndroidTitleProgressBar where
 instance JavaObjectClass AndroidTitleProgressBar where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.canvas.transition.progress.AndroidTitleProgressBar"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ProgressCanvas.ProgressCanvas) a => JavaFieldOf.JFieldOf n AndroidTitleProgressBar a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (ShowTitleProgressBarRunnable.ShowTitleProgressBarRunnable)) => JavaFieldOf.JFieldOf "showTitleProgressBarRunnable" AndroidTitleProgressBar a where
+    jfieldOf object = object.showTitleProgressBarRunnable
+
+instance (a ~ (DismissTitleProgressBarRunnable.DismissTitleProgressBarRunnable)) => JavaFieldOf.JFieldOf "dismissTitleProgressBarRunnable" AndroidTitleProgressBar a where
+    jfieldOf object = object.dismissTitleProgressBarRunnable
+
+instance (a ~ (TitleProgressBarPortionSetProgressRunnable.TitleProgressBarPortionSetProgressRunnable)) => JavaFieldOf.JFieldOf "progressDialogPortionSetProgressRunnable" AndroidTitleProgressBar a where
+    jfieldOf object = object.progressDialogPortionSetProgressRunnable
+
+instance (a ~ (TitleProgressBarSetProgressRunnable.TitleProgressBarSetProgressRunnable)) => JavaFieldOf.JFieldOf "progressDialogSetProgressRunnable" AndroidTitleProgressBar a where
+    jfieldOf object = object.progressDialogSetProgressRunnable
+
+instance (a ~ (ProgressActivityInterface.ProgressActivityInterface)) => JavaFieldOf.JFieldOf "progressActivity" AndroidTitleProgressBar a where
+    jfieldOf object = object.progressActivity
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "portion" AndroidTitleProgressBar a where
+    jfieldOf object = object.portion
 
 newRecord_ :: IO AndroidTitleProgressBar
 newRecord_ = do
@@ -92,10 +122,10 @@ newRecord_ = do
 
 initFields_ :: AndroidTitleProgressBar -> IO ()
 initFields_ this = do
-    jset this.showTitleProgressBarRunnable =<< (ShowTitleProgressBarRunnable.new_1 this)
-    jset this.dismissTitleProgressBarRunnable =<< (DismissTitleProgressBarRunnable.new_1 this)
-    jset this.progressDialogPortionSetProgressRunnable =<< (TitleProgressBarPortionSetProgressRunnable.new_1 this)
-    jset this.progressDialogSetProgressRunnable =<< (TitleProgressBarSetProgressRunnable.new_1 this)
+    jset this.showTitleProgressBarRunnable =<< (ShowTitleProgressBarRunnable.new_2 this this)
+    jset this.dismissTitleProgressBarRunnable =<< (DismissTitleProgressBarRunnable.new_2 this this)
+    jset this.progressDialogPortionSetProgressRunnable =<< (TitleProgressBarPortionSetProgressRunnable.new_2 this this)
+    jset this.progressDialogSetProgressRunnable =<< (TitleProgressBarSetProgressRunnable.new_2 this this)
     jset this.progressActivity ((javaCast NullProgressActivity.nULL_PROGRESS_ACTIVITY :: ProgressActivityInterface.ProgressActivityInterface))
     jset this.portion (0)
     pure ()
@@ -136,9 +166,9 @@ isInitialized_impl :: AndroidTitleProgressBar -> IO (Bool)
 isInitialized_impl this = do
     javaCatchReturn $ do
         if ((jtoObject (jget (this).progressActivity)) /= (jtoObject NullProgressActivity.nULL_PROGRESS_ACTIVITY)) then do
-            javaReturn (True)
+            javaReturn (True :: Bool)
         else do
-            javaReturn (False)
+            javaReturn (False :: Bool)
 
 
 start :: (JavaObjectClass this_) => this_ -> IO (())
@@ -149,10 +179,10 @@ start_super object_ = (start_impl (javaCast object_ :: AndroidTitleProgressBar))
 
 start_impl :: AndroidTitleProgressBar -> IO (())
 start_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).sTART_METHOD_NAME) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_METHOD_NAME) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).sTART_METHOD_NAME))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART_METHOD_NAME))
             Control.Monad.void (ProgressCanvas.start_super this.base)
             Control.Monad.void (ProgressActivityInterface.runOnUiThread ((jget (this).progressActivity)) (javaCast (jget (this).showTitleProgressBarRunnable)))
         pure ()
@@ -166,10 +196,10 @@ end_super object_ = (end_impl (javaCast object_ :: AndroidTitleProgressBar))
 
 end_impl :: AndroidTitleProgressBar -> IO (())
 end_impl this = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget ((jget (this).base.base.base.commonStrings)).eND_METHOD_NAME) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME) e)
             ) $ do
-            Control.Monad.void (LogUtil.putF ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).sTART) this (jget ((jget (this).base.base.base.commonStrings)).eND_METHOD_NAME))
+            Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).sTART) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eND_METHOD_NAME))
             Control.Monad.void (ProgressActivityInterface.runOnUiThread ((jget (this).progressActivity)) (javaCast (jget (this).dismissTitleProgressBarRunnable)))
             Control.Monad.void (ProgressCanvas.end_super this.base)
         pure ()
@@ -183,8 +213,8 @@ addPortion_super object_ a1 a2 a3 = (addPortion_impl (javaCast object_ :: Androi
 
 addPortion_impl :: AndroidTitleProgressBar -> Int -> String -> Int -> IO (())
 addPortion_impl this value text index = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget (this).base.aDD_PORTION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"aDD_PORTION" (this))) e)
             ) $ do
             Control.Monad.void (ProgressCanvas.addPortion_super this.base value text index)
             jset (this).portion (value)
@@ -200,8 +230,8 @@ addNormalPortion_super object_ a1 a2 = (addNormalPortion_impl (javaCast object_ 
 
 addNormalPortion_impl :: AndroidTitleProgressBar -> Int -> String -> IO (())
 addNormalPortion_impl this value text = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this (jget (this).base.aDD_PORTION) e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this (jget (JavaFieldOf.jfieldOf @"aDD_PORTION" (this))) e)
             ) $ do
             Control.Monad.void (ProgressCanvas.addNormalPortion_super this.base value text)
             jset (this).portion (value)
@@ -217,8 +247,8 @@ setValue_super object_ a1 = (setValue_impl (javaCast object_ :: AndroidTitleProg
 
 setValue_impl :: AndroidTitleProgressBar -> Int -> IO (())
 setValue_impl this value = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (LogUtil.put ((jget (this).base.base.base.logUtil)) (jget ((jget (this).base.base.base.commonStrings)).eXCEPTION) this "setValue" e)
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (LogUtil.put ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "setValue" e)
             ) $ do
             Control.Monad.void (ProgressCanvas.setValue_super this.base value)
             Control.Monad.void (ProgressActivityInterface.runOnUiThread ((jget (this).progressActivity)) (javaCast (jget (this).progressDialogSetProgressRunnable)))

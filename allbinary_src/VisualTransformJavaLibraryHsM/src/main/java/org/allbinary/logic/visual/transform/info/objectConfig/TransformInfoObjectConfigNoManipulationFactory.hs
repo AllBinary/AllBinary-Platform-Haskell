@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformInfoObjectConfigNoManipulationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,12 +36,17 @@ import qualified GHC.Float
 import qualified TransformInfoObjectConfigData -- same package or java.lang
 import qualified TransformInfoObjectConfig -- same package or java.lang
 import qualified TransformInfoObjectConfigInterface -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
 import qualified DomDocumentHelper -- org.allbinary.data.tree.dom.document.DomDocumentHelper
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
 import qualified CryptFileReader -- org.allbinary.logic.control.crypt.file.CryptFileReader
 import qualified AbPath -- org.allbinary.logic.io.path.AbPath
 import qualified TransformInfoInterface -- org.allbinary.logic.visual.transform.info.TransformInfoInterface
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformInfoObjectConfigNoManipulationFactory = TransformInfoObjectConfigNoManipulationFactory
     { header_ :: JavaHeader
@@ -58,6 +65,10 @@ instance Eq TransformInfoObjectConfigNoManipulationFactory where
 instance JavaObjectClass TransformInfoObjectConfigNoManipulationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.info.objectConfig.TransformInfoObjectConfigNoManipulationFactory"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformInfoObjectConfigNoManipulationFactory a where
+    jfieldOf object = object.logUtil
 
 instance_ :: TransformInfoObjectConfigNoManipulationFactory
 {-# NOINLINE instance_ #-}
@@ -75,7 +86,7 @@ newRecord_ = do
     logUtil <- newIORef javaNull
     let this = TransformInfoObjectConfigNoManipulationFactory header_ logUtil
     jregisterLevel header_ this
-    jregisterMethod header_ "getInstance_2" (\() -> getInstance_2_impl this)
+    jregisterMethod header_ "getInstance_2" (\() -> getInstance_j2_impl this)
     pure this
 
 initFields_ :: TransformInfoObjectConfigNoManipulationFactory -> IO ()
@@ -84,9 +95,9 @@ initFields_ this = do
     pure ()
 
 
-getInstance :: IO (TransformInfoObjectConfigNoManipulationFactory)
-getInstance = do
-        pure (TransformInfoObjectConfigNoManipulationFactory.instance_)
+getInstance_j0 :: IO (TransformInfoObjectConfigNoManipulationFactory)
+getInstance_j0 = do
+        jpure (TransformInfoObjectConfigNoManipulationFactory.instance_)
 
 new_ :: IO TransformInfoObjectConfigNoManipulationFactory
 new_ = do
@@ -102,22 +113,31 @@ init_ this = do
 
 
 -- throws Exception
-getInstance_2 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_2_impl (javaCast object_ :: TransformInfoObjectConfigNoManipulationFactory))) () a1 a2
+getInstance_j2 :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j2 object_ a1 a2 = jmethod object_ "getInstance_2" (\() -> (getInstance_j2_impl (javaCast object_ :: TransformInfoObjectConfigNoManipulationFactory))) () a1 a2
 
-getInstance_2_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_2_super object_ a1 a2 = (getInstance_2_impl (javaCast object_ :: TransformInfoObjectConfigNoManipulationFactory)) a1 a2
+getInstance_j2_super :: (JavaObjectClass this_) => this_ -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j2_super object_ a1 a2 = (getInstance_j2_impl (javaCast object_ :: TransformInfoObjectConfigNoManipulationFactory)) a1 a2
 
-getInstance_2_impl :: TransformInfoObjectConfigNoManipulationFactory -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
-getInstance_2_impl this transformInfoInterface objectConfigFileAbPath = do
-        handle (\(e :: JavaException) -> do
+getInstance_j2_impl :: TransformInfoObjectConfigNoManipulationFactory -> TransformInfoInterface.TransformInfoInterface -> AbPath.AbPath -> IO (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)
+getInstance_j2_impl this transformInfoInterface objectConfigFileAbPath = do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
             commonStrings <- (CommonStrings.getInstance)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEWERROR))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEWERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Could Not Load Object Config" this (jget (commonStrings).gET_INSTANCE) e)
             javaThrow (e)
             ) $ do
             transformInfoObjectConfigData <- (TransformInfoObjectConfigData.getInstance)
             data_ <- (CryptFileReader.get ((jio (CryptFileReader.new_2 (jget (transformInfoObjectConfigData).uNCRYPTED_EXTENSION) (jget ((jio (TransformInfoObjectConfigData.getInstance transformInfoObjectConfigData))).eNCRYPTED_EXTENSION)))) objectConfigFileAbPath)
-            (fmap (\value_ -> javaCast value_ :: TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface) (TransformInfoObjectConfig.new_2 transformInfoInterface (jio (DomDocumentHelper.create_1 data_))))
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface) (TransformInfoObjectConfig.new_2 transformInfoInterface (jio (DomDocumentHelper.create_j1 data_))))
+
+-- The Java overloads of getInstance by their parameter count
+class JArity_TransformInfoObjectConfigNoManipulationFactory_getInstance f_ where
+    getInstance :: f_
+instance (r_ ~ (TransformInfoObjectConfigNoManipulationFactory)) => JArity_TransformInfoObjectConfigNoManipulationFactory_getInstance (IO r_) where
+    getInstance = getInstance_j0
+instance (JavaObjectClass this_, a1 ~ (TransformInfoInterface.TransformInfoInterface), a2 ~ (AbPath.AbPath), r_ ~ (TransformInfoObjectConfigInterface.TransformInfoObjectConfigInterface)) => JArity_TransformInfoObjectConfigNoManipulationFactory_getInstance (this_ -> a1 -> a2 -> IO r_) where
+    getInstance = getInstance_j2
 
 

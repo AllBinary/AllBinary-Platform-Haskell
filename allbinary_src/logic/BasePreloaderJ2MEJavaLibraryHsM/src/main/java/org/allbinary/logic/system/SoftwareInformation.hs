@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module SoftwareInformation where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified KotlinUtil -- org.allbinary.KotlinUtil
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
+
+default (Int, Int64, Double)
 
 data SoftwareInformation = SoftwareInformation
     { header_ :: JavaHeader
@@ -54,6 +58,16 @@ instance Eq SoftwareInformation where
 instance JavaObjectClass SoftwareInformation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.system.SoftwareInformation"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "name" SoftwareInformation a where
+    jfieldOf object = object.name
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "shortName" SoftwareInformation a where
+    jfieldOf object = object.shortName
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "version" SoftwareInformation a where
+    jfieldOf object = object.version
 
 newRecord_ :: IO SoftwareInformation
 newRecord_ = do
@@ -71,9 +85,6 @@ newRecord_ = do
 
 initFields_ :: SoftwareInformation -> IO ()
 initFields_ this = do
-    jset this.name (javaNull)
-    jset this.shortName (javaNull)
-    jset this.version (javaNull)
     pure ()
 
 new_3 :: String -> String -> String -> IO SoftwareInformation
@@ -100,7 +111,7 @@ getName_super object_ = (getName_impl (javaCast object_ :: SoftwareInformation))
 
 getName_impl :: SoftwareInformation -> IO (String)
 getName_impl this = do
-        pure ((jget (this).name))
+        jpure ((jget (this).name))
 
 
 getVersion :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -111,7 +122,7 @@ getVersion_super object_ = (getVersion_impl (javaCast object_ :: SoftwareInforma
 
 getVersion_impl :: SoftwareInformation -> IO (String)
 getVersion_impl this = do
-        pure ((jget (this).version))
+        jpure ((jget (this).version))
 
 
 toShortString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -122,7 +133,7 @@ toShortString_super object_ = (toShortString_impl (javaCast object_ :: SoftwareI
 
 toShortString_impl :: SoftwareInformation -> IO (String)
 toShortString_impl this = do
-        pure ((jget (this).shortName))
+        jpure ((jget (this).shortName))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -133,8 +144,8 @@ toString_super object_ = (toString_impl (javaCast object_ :: SoftwareInformation
 
 toString_impl :: SoftwareInformation -> IO (String)
 toString_impl this = do
-        let nAME = "Name: "
-        let vERSION = "Version: "
+        nAME <- jpure ("Name: ")
+        vERSION <- jpure ("Version: ")
         stringBuffer <- (StringMaker.new_)
         Control.Monad.void (StringMaker.append stringBuffer nAME)
         Control.Monad.void (StringMaker.append stringBuffer (jio (SoftwareInformation.getName this)))

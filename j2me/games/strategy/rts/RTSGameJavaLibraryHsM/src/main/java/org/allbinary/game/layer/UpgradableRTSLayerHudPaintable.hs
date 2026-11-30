@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer
 module UpgradableRTSLayerHudPaintable (module UpgradableRTSLayerHudPaintable, module SelectionHudPaintable) where
 
-import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, updateInfo, updateInfo_super, updateInfo_impl, paint, paint_super, paint_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, getRtsLayer, getRtsLayer_super, getRtsLayer_impl, instance_, pERCENT, rtsLayer, costY, costY1, percentCompleteX2, rtsLayerCompositePaintableLateInit, charHeight, charWidth, percentComplete, percentCompleteX, percentCompleteArray, currentTotalDigits)
+import SelectionHudPaintable hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, updateMeasurement, updateMeasurement_super, updateMeasurement_impl, update, update_super, update_impl, updateSelectionInfo, updateSelectionInfo_super, updateSelectionInfo_impl, updateInfo, updateInfo_super, updateInfo_impl, paint, paint_super, paint_impl, setRtsLayer, setRtsLayer_super, setRtsLayer_impl, getRtsLayer, getRtsLayer_super, getRtsLayer_impl, instance_, pERCENT, rtsLayer, costY, costY1, percentCompleteX2, rtsLayerCompositePaintableLateInit, charHeight, charWidth, percentComplete, percentCompleteX, percentCompleteArray, currentTotalDigits)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -37,6 +39,8 @@ import qualified UpgradableWideRTSLayerPaintable -- same package or java.lang
 import qualified RTSLayer -- same package or java.lang
 import qualified PrimitiveLongUtil -- same package or java.lang
 import qualified Animation -- same package or java.lang
+import qualified Layer -- same package or java.lang
+import qualified PaintableForm -- same package or java.lang
 import qualified Font -- javax.microedition.lcdui.Font
 import qualified Graphics -- javax.microedition.lcdui.Graphics
 import qualified CollidableDestroyableDamageableLayer -- org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer
@@ -45,6 +49,8 @@ import qualified DisplayInfoSingleton -- org.allbinary.graphics.displayable.Disp
 import qualified MyFontProcessor -- org.allbinary.graphics.font.MyFontProcessor
 import qualified CommonButtons -- org.allbinary.input.motion.button.CommonButtons
 import qualified SelectionHudPaintable
+
+default (Int, Int64, Double)
 
 data UpgradableRTSLayerHudPaintable = UpgradableRTSLayerHudPaintable
     { header_ :: JavaHeader
@@ -75,6 +81,46 @@ instance Eq UpgradableRTSLayerHudPaintable where
 instance JavaObjectClass UpgradableRTSLayerHudPaintable where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.UpgradableRTSLayerHudPaintable"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (SelectionHudPaintable.SelectionHudPaintable) a => JavaFieldOf.JFieldOf n UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pERCENT" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.pERCENT
+
+instance (a ~ (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)) => JavaFieldOf.JFieldOf "rtsLayer" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.rtsLayer
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "costY" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.costY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "costY1" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.costY1
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "percentCompleteX2" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.percentCompleteX2
+
+instance (a ~ (RTSLayerCompositePaintable.RTSLayerCompositePaintable)) => JavaFieldOf.JFieldOf "rtsLayerCompositePaintableLateInit" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.rtsLayerCompositePaintableLateInit
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "charHeight" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.charHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "charWidth" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.charWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "percentComplete" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.percentComplete
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "percentCompleteX" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.percentCompleteX
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "percentCompleteArray" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.percentCompleteArray
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "currentTotalDigits" UpgradableRTSLayerHudPaintable a where
+    jfieldOf object = object.currentTotalDigits
 
 instance_ :: UpgradableRTSLayerHudPaintable
 {-# NOINLINE instance_ #-}
@@ -111,22 +157,13 @@ initFields_ :: UpgradableRTSLayerHudPaintable -> IO ()
 initFields_ this = do
     jset this.pERCENT ("%")
     jset this.rtsLayer =<< (CollidableDestroyableDamageableLayer.getNullInstance)
-    jset this.costY (0)
-    jset this.costY1 (0)
-    jset this.percentCompleteX2 (0)
-    jset this.rtsLayerCompositePaintableLateInit (javaNull)
-    jset this.charHeight (0)
-    jset this.charWidth (0)
-    jset this.percentComplete (0)
-    jset this.percentCompleteX (0)
     jset this.percentCompleteArray =<< (CharArrayFactory.getZeroCharArray ((jio (CharArrayFactory.getInstance))))
-    jset this.currentTotalDigits (0)
     pure ()
 
 
 getInstance :: IO (UpgradableRTSLayerHudPaintable)
 getInstance = do
-        pure (UpgradableRTSLayerHudPaintable.instance_)
+        jpure (UpgradableRTSLayerHudPaintable.instance_)
 
 new_ :: IO UpgradableRTSLayerHudPaintable
 new_ = do
@@ -190,7 +227,7 @@ updateSelectionInfo_super object_ = (updateSelectionInfo_impl (javaCast object_ 
 
 updateSelectionInfo_impl :: UpgradableRTSLayerHudPaintable -> IO (())
 updateSelectionInfo_impl this = do
-        let rtsLayer = (javaCast (jio (UpgradableRTSLayerHudPaintable.getRtsLayer this)) :: RTSLayer.RTSLayer)
+        rtsLayer <- jpure ((javaCast (jio (UpgradableRTSLayerHudPaintable.getRtsLayer this)) :: RTSLayer.RTSLayer))
         Control.Monad.void (RTSLayerCompositePaintable.update ((jget (this).rtsLayerCompositePaintableLateInit)) rtsLayer)
         Control.Monad.void (SelectionHudPaintable.setAnimationInterface this (jio (RTSLayer.getVerticleBuildAnimationInterface rtsLayer)))
         Control.Monad.void (SelectionHudPaintable.setName this (jio (RTSLayer.getName rtsLayer)))
@@ -205,7 +242,7 @@ updateInfo_super object_ = (updateInfo_impl (javaCast object_ :: UpgradableRTSLa
 
 updateInfo_impl :: UpgradableRTSLayerHudPaintable -> IO (())
 updateInfo_impl this = do
-        let rtsLayer = (javaCast (jio (UpgradableRTSLayerHudPaintable.getRtsLayer this)) :: RTSLayer.RTSLayer)
+        rtsLayer <- jpure ((javaCast (jio (UpgradableRTSLayerHudPaintable.getRtsLayer this)) :: RTSLayer.RTSLayer))
         assignedValue <- (RTSLayer.getPercentComplete rtsLayer)
         jset (this).percentComplete (assignedValue)
         if ((jget (this).percentComplete) < 10) then do
@@ -257,6 +294,6 @@ getRtsLayer_super object_ = (getRtsLayer_impl (javaCast object_ :: UpgradableRTS
 
 getRtsLayer_impl :: UpgradableRTSLayerHudPaintable -> IO (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
 getRtsLayer_impl this = do
-        pure ((jget (this).rtsLayer))
+        jpure ((jget (this).rtsLayer))
 
 

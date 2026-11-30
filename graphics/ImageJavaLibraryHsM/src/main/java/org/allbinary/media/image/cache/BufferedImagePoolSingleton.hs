@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module BufferedImagePoolSingleton where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified PoolInterfaceFactory -- org.allbinary.logic.util.cache.PoolInte
 import qualified PoolTypeFactory -- org.allbinary.logic.util.cache.PoolTypeFactory
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data BufferedImagePoolSingleton = BufferedImagePoolSingleton
     { header_ :: JavaHeader
     }
@@ -55,6 +59,7 @@ instance Eq BufferedImagePoolSingleton where
 instance JavaObjectClass BufferedImagePoolSingleton where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.image.cache.BufferedImagePoolSingleton"
 
 poolInterface :: IORef (PoolInterface.PoolInterface)
 {-# NOINLINE poolInterface #-}
@@ -83,9 +88,9 @@ staticInit_ :: IO ()
 staticInit_ = do
         logUtil <- (LogUtil.getInstance)
         commonStrings <- (CommonStrings.getInstance)
-        let sTATIC_BLOCK = "Static Block"
-        let instance_ = "BufferedImagePoolSingleton"
-        handle (\(e :: JavaException) -> do
+        sTATIC_BLOCK <- jpure ("Static Block")
+        instance_ <- jpure ("BufferedImagePoolSingleton")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put logUtil (jget (commonStrings).eXCEPTION) instance_ sTATIC_BLOCK e)
             ) $ do
             Control.Monad.void (LogUtil.putF logUtil (jget (commonStrings).sTART) instance_ sTATIC_BLOCK)
@@ -109,6 +114,6 @@ init_ this = do
 
 getInstance :: IO (PoolInterface.PoolInterface)
 getInstance = do
-        pure ((jget BufferedImagePoolSingleton.poolInterface))
+        jpure ((jget BufferedImagePoolSingleton.poolInterface))
 
 

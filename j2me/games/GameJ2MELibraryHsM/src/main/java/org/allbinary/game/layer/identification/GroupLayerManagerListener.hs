@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.layer.identification
 module GroupLayerManagerListener (module GroupLayerManagerListener, module LayerManagerEventListener) where
 
-import LayerManagerEventListener hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getInstance, getInstance_super, getInstance_impl, clear, clear_super, clear_impl, getGroupSizeFromInterface, getGroupSizeFromInterface_super, getGroupSizeFromInterface_impl, getGroupSize, getGroupSize_super, getGroupSize_impl, getList, getList_super, getList_impl, getListById, getListById_super, getListById_impl, getGroupSizeById, getGroupSizeById_super, getGroupSizeById_impl, areAllOtherGroupsEmpty, areAllOtherGroupsEmpty_super, areAllOtherGroupsEmpty_impl, isIdInList, isIdInList_super, isIdInList_impl, areAllOtherGroupsLessThan, areAllOtherGroupsLessThan_super, areAllOtherGroupsLessThan_impl, init, init_super, init_impl, onEvent, onEvent_super, onEvent_impl, onCreateLayerManagerEvent, onCreateLayerManagerEvent_super, onCreateLayerManagerEvent_impl, onDeleteLayerManagerEvent, onDeleteLayerManagerEvent_super, onDeleteLayerManagerEvent_impl, log, log_super, log_impl, sINGLETON, logUtil, list)
+import LayerManagerEventListener hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getInstance, getInstance_super, getInstance_impl, clear, clear_super, clear_impl, getGroupSizeFromInterface, getGroupSizeFromInterface_super, getGroupSizeFromInterface_impl, getGroupSize, getGroupSize_super, getGroupSize_impl, getList, getList_super, getList_impl, getListById, getListById_super, getListById_impl, getGroupSizeById, getGroupSizeById_super, getGroupSizeById_impl, areAllOtherGroupsEmpty, areAllOtherGroupsEmpty_super, areAllOtherGroupsEmpty_impl, isIdInList, isIdInList_super, isIdInList_impl, areAllOtherGroupsLessThan, areAllOtherGroupsLessThan_super, areAllOtherGroupsLessThan_impl, init, init_super, init_impl, onEvent, onEvent_super, onEvent_impl, onCreateLayerManagerEvent, onCreateLayerManagerEvent_super, onCreateLayerManagerEvent_impl, onDeleteLayerManagerEvent, onDeleteLayerManagerEvent_super, onDeleteLayerManagerEvent_impl, log, log_super, log_impl, sINGLETON, logUtil, list)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,6 +34,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified Layer -- same package or java.lang
+import qualified BasicEventHandler -- same package or java.lang
 import qualified Group -- org.allbinary.game.identification.Group
 import qualified GroupInterfaceCompositeInterface -- org.allbinary.game.identification.GroupInterfaceCompositeInterface
 import qualified AllBinaryLayer -- org.allbinary.layer.AllBinaryLayer
@@ -47,6 +51,8 @@ import qualified CommonLabels -- org.allbinary.string.CommonLabels
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified BasicArrayList -- org.allbinary.util.BasicArrayList
 import qualified BasicArrayListD -- org.allbinary.util.BasicArrayListD
+
+default (Int, Int64, Double)
 
 data GroupLayerManagerListener = GroupLayerManagerListener
     { header_ :: JavaHeader
@@ -67,6 +73,16 @@ instance Eq GroupLayerManagerListener where
 instance JavaObjectClass GroupLayerManagerListener where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.layer.identification.GroupLayerManagerListener"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (LayerManagerEventListener.LayerManagerEventListener) a => JavaFieldOf.JFieldOf n GroupLayerManagerListener a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" GroupLayerManagerListener a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicArrayList.BasicArrayList)) => JavaFieldOf.JFieldOf "list" GroupLayerManagerListener a where
+    jfieldOf object = object.list
 
 sINGLETON :: IORef (GroupLayerManagerListener)
 {-# NOINLINE sINGLETON #-}
@@ -105,7 +121,7 @@ initFields_ this = do
 
 getInstance :: IO (GroupLayerManagerListener)
 getInstance = do
-        pure ((jget GroupLayerManagerListener.sINGLETON))
+        jpure ((jget GroupLayerManagerListener.sINGLETON))
 
 new_ :: IO GroupLayerManagerListener
 new_ = do
@@ -129,7 +145,7 @@ clear_super object_ = (clear_impl (javaCast object_ :: GroupLayerManagerListener
 
 clear_impl :: GroupLayerManagerListener -> IO (())
 clear_impl this = do
-        groupList <- newIORef (javaNull)
+        groupList <- newIORef =<< jpure (javaNull)
         size <- (BasicArrayList.size ((jget (this).list)))
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset groupList ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: BasicArrayList.BasicArrayList))
@@ -157,7 +173,7 @@ getGroupSize_super object_ a1 = (getGroupSize_impl (javaCast object_ :: GroupLay
 
 getGroupSize_impl :: GroupLayerManagerListener -> Group.Group -> IO (Int)
 getGroupSize_impl this groupInterface = do
-        let id = (Prelude.fromIntegral (jio (Group.getGroupId groupInterface)))
+        id <- jpure ((Prelude.fromIntegral (jio (Group.getGroupId groupInterface)) :: Int))
         (GroupLayerManagerListener.getGroupSizeById this id)
 
 
@@ -169,7 +185,7 @@ getList_super object_ a1 = (getList_impl (javaCast object_ :: GroupLayerManagerL
 
 getList_impl :: GroupLayerManagerListener -> Group.Group -> IO (BasicArrayList.BasicArrayList)
 getList_impl this groupInterface = do
-        let id = (Prelude.fromIntegral (jio (Group.getGroupId groupInterface)))
+        id <- jpure ((Prelude.fromIntegral (jio (Group.getGroupId groupInterface)) :: Int))
         (GroupLayerManagerListener.getListById this id)
 
 
@@ -181,8 +197,8 @@ getListById_super object_ a1 = (getListById_impl (javaCast object_ :: GroupLayer
 
 getListById_impl :: GroupLayerManagerListener -> Int -> IO (BasicArrayList.BasicArrayList)
 getListById_impl this groupId = do
-        let groupList = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) (groupId)) :: BasicArrayList.BasicArrayList)
-        pure (groupList)
+        groupList <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (groupId)) :: BasicArrayList.BasicArrayList))
+        jpure (groupList)
 
 
 getGroupSizeById :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -193,9 +209,9 @@ getGroupSizeById_super object_ a1 = (getGroupSizeById_impl (javaCast object_ :: 
 
 getGroupSizeById_impl :: GroupLayerManagerListener -> Int -> IO (Int)
 getGroupSizeById_impl this groupId = do
-        let groupList = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) (groupId)) :: BasicArrayList.BasicArrayList)
+        groupList <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (groupId)) :: BasicArrayList.BasicArrayList))
         size <- (BasicArrayList.size groupList)
-        pure (size)
+        jpure (size)
 
 
 areAllOtherGroupsEmpty :: (JavaObjectClass this_) => this_ -> Group.Group -> IO (Bool)
@@ -207,15 +223,15 @@ areAllOtherGroupsEmpty_super object_ a1 = (areAllOtherGroupsEmpty_impl (javaCast
 areAllOtherGroupsEmpty_impl :: GroupLayerManagerListener -> Group.Group -> IO (Bool)
 areAllOtherGroupsEmpty_impl this groupInterface = do
     javaCatchReturn $ do
-        let id = (Prelude.fromIntegral (jio (Group.getGroupId groupInterface)))
+        id <- jpure ((Prelude.fromIntegral (jio (Group.getGroupId groupInterface)) :: Int))
         size <- (BasicArrayList.size ((jget (this).list)))
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             when (id /= index) $ do
                 groupSize <- (GroupLayerManagerListener.getGroupSizeById this index)
                 when (groupSize /= 0) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Group Size: "))) groupSize))))) this "areAllOtherGroupsEmpty")
-                    javaReturn (False)
-        pure (True)
+                    javaReturn (False :: Bool)
+        jpure (True)
 
 
 isIdInList :: (JavaObjectClass this_) => this_ -> Int -> BasicArrayList.BasicArrayList -> IO (Bool)
@@ -228,18 +244,18 @@ isIdInList_impl :: GroupLayerManagerListener -> Int -> BasicArrayList.BasicArray
 isIdInList_impl this id excludeGroupList = do
     javaCatchReturn $ do
         size <- (BasicArrayList.size excludeGroupList)
-        groupInterfaceArray <- newIORef (javaNull)
-        groupInterface <- newIORef (javaNull)
-        groupId <- newIORef (0 :: Int)
+        groupInterfaceArray <- newIORef =<< jpure (javaNull)
+        groupInterface <- newIORef =<< jpure (javaNull)
+        groupId <- newIORef =<< jpure (0 :: Int)
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset groupInterfaceArray ((javaCast (jindex ((jget (excludeGroupList).objectArray)) (index)) :: JavaArray (Group.Group)))
-            let size2 = (jlength (jget groupInterfaceArray))
+            size2 <- jpure ((jlength (jget groupInterfaceArray)))
             forM_ [0 .. size2 - 1] $ \index2 -> javaIteration (pure ()) $ do
                 jset groupInterface ((jindex ((jget groupInterfaceArray)) (index2)))
-                jset groupId ((Prelude.fromIntegral (jio (Group.getGroupId ((jget groupInterface))))))
+                jset groupId ((Prelude.fromIntegral (jio (Group.getGroupId ((jget groupInterface)))) :: Int))
                 when ((jget groupId) == id) $ do
-                    javaReturn (True)
-        pure (False)
+                    javaReturn (True :: Bool)
+        jpure (False)
 
 
 areAllOtherGroupsLessThan :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> Int -> IO (Bool)
@@ -256,8 +272,8 @@ areAllOtherGroupsLessThan_impl this excludeGroupList maxSize = do
             when (Prelude.not (jio (GroupLayerManagerListener.isIdInList this index excludeGroupList))) $ do
                 groupSize <- (GroupLayerManagerListener.getGroupSizeById this index)
                 when (groupSize >= maxSize) $ do
-                    javaReturn (False)
-        pure (True)
+                    javaReturn (False :: Bool)
+        jpure (True)
 
 
 init :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -268,7 +284,7 @@ init_super object_ a1 = (init_impl (javaCast object_ :: GroupLayerManagerListene
 
 init_impl :: GroupLayerManagerListener -> Int -> IO (())
 init_impl this total = do
-        fix $ \loop -> when ((jio (BasicArrayList.size ((jget (this).list)))) <= (total + 1)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jio (BasicArrayList.size ((jget (this).list)))) <= (total + 1)) $ javaIteration (loop) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) (jio (BasicArrayListD.new_)))
         pure ()
 
@@ -296,11 +312,11 @@ onCreateLayerManagerEvent_impl :: GroupLayerManagerListener -> LayerManagerEvent
 onCreateLayerManagerEvent_impl this layerManagerEvent = do
         layerInterface <- (LayerManagerEvent.getLayerInterface layerManagerEvent)
         groupInterfaceArray <- (AllBinaryLayer.getGroupInterface layerInterface)
-        let size = (jlength groupInterfaceArray)
-        id <- newIORef (0 :: Int)
-        groupList <- newIORef (javaNull)
+        size <- jpure ((jlength groupInterfaceArray))
+        id <- newIORef =<< jpure (0 :: Int)
+        groupList <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            jset id ((Prelude.fromIntegral (jio (Group.getGroupId ((jindex groupInterfaceArray (index)))))))
+            jset id ((Prelude.fromIntegral (jio (Group.getGroupId ((jindex groupInterfaceArray (index))))) :: Int))
             jset groupList ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget id))) :: BasicArrayList.BasicArrayList))
             when ((jget groupList) == javaNull) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "id: "))) (jget id)))))) this "onCreateLayerManagerEvent")
@@ -322,11 +338,11 @@ onDeleteLayerManagerEvent_impl :: GroupLayerManagerListener -> LayerManagerEvent
 onDeleteLayerManagerEvent_impl this layerManagerEvent = do
         layerInterface <- (LayerManagerEvent.getLayerInterface layerManagerEvent)
         groupInterfaceArray <- (AllBinaryLayer.getGroupInterface layerInterface)
-        let size = (jlength groupInterfaceArray)
-        id <- newIORef (0 :: Int)
-        groupList <- newIORef (javaNull)
+        size <- jpure ((jlength groupInterfaceArray))
+        id <- newIORef =<< jpure (0 :: Int)
+        groupList <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
-            jset id ((Prelude.fromIntegral (jio (Group.getGroupId ((jindex groupInterfaceArray (index)))))))
+            jset id ((Prelude.fromIntegral (jio (Group.getGroupId ((jindex groupInterfaceArray (index))))) :: Int))
             jset groupList ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) ((jget id))) :: BasicArrayList.BasicArrayList))
             Control.Monad.void (BasicArrayList.remove ((jget groupList)) layerInterface)
         pure ()
@@ -341,12 +357,12 @@ log_super object_ = (log_impl (javaCast object_ :: GroupLayerManagerListener))
 log_impl :: GroupLayerManagerListener -> IO (())
 log_impl this = do
         stringBuffer <- (StringMaker.new_)
-        let gROUP = "Group: "
-        let sPACE = (jget ((jio (CommonSeps.getInstance))).sPACE)
-        let tOTAL_LABEL = (jget ((jio (CommonLabels.getInstance))).tOTAL_LABEL)
+        gROUP <- jpure ("Group: ")
+        sPACE <- jpure ((jget ((jio (CommonSeps.getInstance))).sPACE))
+        tOTAL_LABEL <- jpure ((jget ((jio (CommonLabels.getInstance))).tOTAL_LABEL))
         size <- (BasicArrayList.size ((jget (this).list)))
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            let groupList = (javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: BasicArrayList.BasicArrayList)
+            groupList <- jpure ((javaCast (jindex ((jget ((jget (this).list)).objectArray)) (index)) :: BasicArrayList.BasicArrayList))
             Control.Monad.void (StringMaker.append stringBuffer gROUP)
             Control.Monad.void (StringMaker.appendint stringBuffer index)
             Control.Monad.void (StringMaker.append stringBuffer sPACE)

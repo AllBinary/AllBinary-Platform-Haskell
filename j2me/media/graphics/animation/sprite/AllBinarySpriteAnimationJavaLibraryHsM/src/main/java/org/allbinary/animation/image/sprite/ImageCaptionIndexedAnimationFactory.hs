@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ImageCaptionIndexedAnimationFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified AnimationFactorySpriteScaleUtil -- org.allbinary.image.sprite.A
 import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLogUtil
 import qualified ScaleProperties -- org.allbinary.media.ScaleProperties
 import qualified Sound -- org.allbinary.media.audio.Sound
+
+default (Int, Int64, Double)
 
 -- implements AnimationInterfaceFactoryInterface
 data ImageCaptionIndexedAnimationFactory = ImageCaptionIndexedAnimationFactory
@@ -79,6 +83,49 @@ instance Eq ImageCaptionIndexedAnimationFactory where
 instance JavaObjectClass ImageCaptionIndexedAnimationFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.sprite.ImageCaptionIndexedAnimationFactory"
+
+instance (a ~ (AnimationFactoryImageScaleUtil.AnimationFactoryImageScaleUtil)) => JavaFieldOf.JFieldOf "animationFactoryImageScaleUtil" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.animationFactoryImageScaleUtil
+
+instance (a ~ (AnimationFactorySpriteScaleUtil.AnimationFactorySpriteScaleUtil)) => JavaFieldOf.JFieldOf "animationFactorySpriteScaleUtil" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.animationFactorySpriteScaleUtil
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "captionImage" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.captionImage
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "spriteMovieImage" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.spriteMovieImage
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "frameWidth" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.frameWidth
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "frameHeight" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.frameHeight
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "captionDx" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.captionDx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "captionDy" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.captionDy
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.dy
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "time" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.time
+
+instance (a ~ (Sound.Sound)) => JavaFieldOf.JFieldOf "soundInterface" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.soundInterface
+
+instance (a ~ (ScaleProperties.ScaleProperties)) => JavaFieldOf.JFieldOf "scaleProperties" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.scaleProperties
+
+instance (a ~ (AnimationBehaviorFactory.AnimationBehaviorFactory)) => JavaFieldOf.JFieldOf "animationBehaviorFactory" ImageCaptionIndexedAnimationFactory a where
+    jfieldOf object = object.animationBehaviorFactory
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -114,18 +161,7 @@ initFields_ :: ImageCaptionIndexedAnimationFactory -> IO ()
 initFields_ this = do
     jset this.animationFactoryImageScaleUtil =<< (AnimationFactoryImageScaleUtil.getInstance)
     jset this.animationFactorySpriteScaleUtil =<< (AnimationFactorySpriteScaleUtil.getInstance)
-    jset this.captionImage (javaNull)
-    jset this.spriteMovieImage (javaNull)
-    jset this.frameWidth (0)
-    jset this.frameHeight (0)
-    jset this.captionDx (0)
-    jset this.captionDy (0)
-    jset this.dx (0)
-    jset this.dy (0)
-    jset this.time (0)
-    jset this.soundInterface (javaNull)
     jset this.scaleProperties (ScaleProperties.instance_)
-    jset this.animationBehaviorFactory (javaNull)
     pure ()
 
 new_11 :: Image.Image -> Image.Image -> Sound.Sound -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> AnimationBehaviorFactory.AnimationBehaviorFactory -> IO ImageCaptionIndexedAnimationFactory

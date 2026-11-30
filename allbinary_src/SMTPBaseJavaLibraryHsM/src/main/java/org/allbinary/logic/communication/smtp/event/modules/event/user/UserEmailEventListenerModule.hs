@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserEmailEventListenerModule where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified EmailQueueInterface -- same package or java.lang
 import qualified UserInterface -- org.allbinary.business.user.UserInterface
 import qualified LogUtil -- org.allbinary.logic.communication.log.LogUtil
@@ -39,6 +42,10 @@ import qualified EmailInterface -- org.allbinary.logic.communication.smtp.EmailI
 import qualified EmailEvent -- org.allbinary.logic.communication.smtp.event.EmailEvent
 import qualified UserEmailEventListenerInterface -- org.allbinary.logic.communication.smtp.event.UserEmailEventListenerInterface
 import qualified EmailQueueFactory -- org.allbinary.logic.communication.smtp.queue.EmailQueueFactory
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 -- implements UserEmailEventListenerInterface
 data UserEmailEventListenerModule = UserEmailEventListenerModule
@@ -59,6 +66,13 @@ instance Eq UserEmailEventListenerModule where
 instance JavaObjectClass UserEmailEventListenerModule where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.smtp.event.modules.event.user.UserEmailEventListenerModule"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" UserEmailEventListenerModule a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (UserInterface.UserInterface)) => JavaFieldOf.JFieldOf "userInterface" UserEmailEventListenerModule a where
+    jfieldOf object = object.userInterface
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -81,7 +95,6 @@ newRecord_ = do
 initFields_ :: UserEmailEventListenerModule -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.userInterface (javaNull)
     pure ()
 
 new_1 :: UserInterface.UserInterface -> IO UserEmailEventListenerModule
@@ -121,7 +134,7 @@ onEmailSendRequest_super object_ a1 = (onEmailSendRequest_impl (javaCast object_
 
 onEmailSendRequest_impl :: UserEmailEventListenerModule -> EmailEvent.EmailEvent -> IO (())
 onEmailSendRequest_impl this emailEvent = do
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).eMAILLOGGING))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).eMAILLOGGING))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("Add Email To Que For Sending: " ++ (jio (EmailEvent.toString emailEvent))) this "onEmailSendRequest")
         to <- (UserInterface.getMainEmail ((jget (this).userInterface)))
         email <- (BasicEmail.new_2 (jio (EmailEvent.getEmailInfo emailEvent)) to)

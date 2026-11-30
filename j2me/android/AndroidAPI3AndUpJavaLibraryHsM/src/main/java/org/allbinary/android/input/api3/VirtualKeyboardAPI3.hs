@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.android.input.api3
 module VirtualKeyboardAPI3 (module VirtualKeyboardAPI3, module VirtualKeyboard) where
 
-import VirtualKeyboard hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, onEvent, onEvent_super, onEvent_impl, onVirtualKeyboardEvent, onVirtualKeyboardEvent_super, onVirtualKeyboardEvent_impl, forceHide, forceHide_super, forceHide_impl, hide, hide_super, hide_impl, showVirtualKeyboard, showVirtualKeyboard_super, showVirtualKeyboard_impl, hideVirtualKeyboard, hideVirtualKeyboard_super, hideVirtualKeyboard_impl, mAX_API, mIN_API, virtualKeyboard, activity, showVirtualKeyboardRunnable, hideVirtualKeyboardRunnable)
+import VirtualKeyboard hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, onEvent, onEvent_super, onEvent_impl, onVirtualKeyboardEvent, onVirtualKeyboardEvent_super, onVirtualKeyboardEvent_impl, forceHide, forceHide_super, forceHide_impl, hide, hide_super, hide_impl, showVirtualKeyboard, showVirtualKeyboard_super, showVirtualKeyboard_impl, hideVirtualKeyboard, hideVirtualKeyboard_super, hideVirtualKeyboard_impl, mAX_API, mIN_API, virtualKeyboard, activity, showVirtualKeyboardRunnable, hideVirtualKeyboardRunnable)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -44,6 +46,8 @@ import qualified ForcedLogUtil -- org.allbinary.logic.communication.log.ForcedLo
 import qualified AllBinaryEventObject -- org.allbinary.logic.util.event.AllBinaryEventObject
 import qualified EventStrings -- org.allbinary.logic.util.event.EventStrings
 
+default (Int, Int64, Double)
+
 -- implements VirtualKeyboardEventListenerInterface
 data VirtualKeyboardAPI3 = VirtualKeyboardAPI3
     { header_ :: JavaHeader
@@ -66,6 +70,22 @@ instance Eq VirtualKeyboardAPI3 where
 instance JavaObjectClass VirtualKeyboardAPI3 where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.android.input.api3.VirtualKeyboardAPI3"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (VirtualKeyboard.VirtualKeyboard) a => JavaFieldOf.JFieldOf n VirtualKeyboardAPI3 a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "virtualKeyboard" VirtualKeyboardAPI3 a where
+    jfieldOf object = object.virtualKeyboard
+
+instance (a ~ (Activity.Activity)) => JavaFieldOf.JFieldOf "activity" VirtualKeyboardAPI3 a where
+    jfieldOf object = object.activity
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "showVirtualKeyboardRunnable" VirtualKeyboardAPI3 a where
+    jfieldOf object = object.showVirtualKeyboardRunnable
+
+instance (a ~ (Runnable.Runnable)) => JavaFieldOf.JFieldOf "hideVirtualKeyboardRunnable" VirtualKeyboardAPI3 a where
+    jfieldOf object = object.hideVirtualKeyboardRunnable
 
 mAX_API :: IORef (Int)
 {-# NOINLINE mAX_API #-}
@@ -96,10 +116,6 @@ newRecord_ = do
 
 initFields_ :: VirtualKeyboardAPI3 -> IO ()
 initFields_ this = do
-    jset this.virtualKeyboard (False)
-    jset this.activity (javaNull)
-    jset this.showVirtualKeyboardRunnable (javaNull)
-    jset this.hideVirtualKeyboardRunnable (javaNull)
     pure ()
 
 new_1 :: Activity.Activity -> IO VirtualKeyboardAPI3
@@ -144,7 +160,7 @@ onVirtualKeyboardEvent_super object_ a1 = (onVirtualKeyboardEvent_impl (javaCast
 
 onVirtualKeyboardEvent_impl :: VirtualKeyboardAPI3 -> VirtualKeyboardEvent.VirtualKeyboardEvent -> IO (())
 onVirtualKeyboardEvent_impl this virtualKeyboardEvent = do
-        let isShow = (javaCast (jio (VirtualKeyboardEvent.getSource virtualKeyboardEvent)) :: Bool)
+        isShow <- jpure ((javaCast (jio (VirtualKeyboardEvent.getSource virtualKeyboardEvent)) :: Bool))
         if isShow then do
             Control.Monad.void (VirtualKeyboardAPI3.showVirtualKeyboard this)
         else do

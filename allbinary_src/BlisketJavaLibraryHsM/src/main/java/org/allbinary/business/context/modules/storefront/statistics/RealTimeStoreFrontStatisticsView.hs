@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module RealTimeStoreFrontStatisticsView where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -47,6 +49,8 @@ import qualified DomNodeInterface -- org.allbinary.data.tree.dom.DomNodeInterfac
 import qualified Document -- org.w3c.dom.Document
 import qualified Node -- org.w3c.dom.Node
 
+default (Int, Int64, Double)
+
 -- implements DomNodeInterface
 data RealTimeStoreFrontStatisticsView = RealTimeStoreFrontStatisticsView
     { header_ :: JavaHeader
@@ -66,6 +70,13 @@ instance Eq RealTimeStoreFrontStatisticsView where
 instance JavaObjectClass RealTimeStoreFrontStatisticsView where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.context.modules.storefront.statistics.RealTimeStoreFrontStatisticsView"
+
+instance (a ~ (StoreFrontStatisticsInterface.StoreFrontStatisticsInterface)) => JavaFieldOf.JFieldOf "storeFrontStatisticsInterface" RealTimeStoreFrontStatisticsView a where
+    jfieldOf object = object.storeFrontStatisticsInterface
+
+instance (a ~ (UserRole.UserRole)) => JavaFieldOf.JFieldOf "userRole" RealTimeStoreFrontStatisticsView a where
+    jfieldOf object = object.userRole
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -86,8 +97,6 @@ newRecord_ = do
 
 initFields_ :: RealTimeStoreFrontStatisticsView -> IO ()
 initFields_ this = do
-    jset this.storeFrontStatisticsInterface (javaNull)
-    jset this.userRole (javaNull)
     pure ()
 
 new_2 :: StoreFrontStatisticsInterface.StoreFrontStatisticsInterface -> UserRole.UserRole -> IO RealTimeStoreFrontStatisticsView
@@ -127,6 +136,6 @@ toXmlNode_impl this document = do
             storeFrontUsersStatisticsInterface <- (StoreFrontStatisticsInterface.getUsers ((jget (this).storeFrontStatisticsInterface)))
             storeFrontUsersStatisticsDomNodeInterface <- (fmap (\value_ -> javaCast value_ :: DomNodeInterface.DomNodeInterface) (StoreFrontUsersStatisticsView.new_1 storeFrontUsersStatisticsInterface))
             Control.Monad.void (Node.appendChild node (jio (DomNodeInterface.toXmlNode storeFrontUsersStatisticsDomNodeInterface document)))
-        pure (node)
+        jpure (node)
 
 

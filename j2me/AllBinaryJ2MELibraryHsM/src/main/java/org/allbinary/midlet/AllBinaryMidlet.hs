@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.midlet
 module AllBinaryMidlet (module AllBinaryMidlet, module MIDlet) where
 
-import MIDlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getNullInstance, getNullInstance_super, getNullInstance_impl, setDisplay, setDisplay_super, setDisplay_impl, getDisplay, getDisplay_super, getDisplay_impl, getCurrentDisplayable, getCurrentDisplayable_super, getCurrentDisplayable_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, startApp, startApp_super, startApp_impl, pauseApp, pauseApp_super, pauseApp_impl, destroyAppInRunnable, destroyAppInRunnable_super, destroyAppInRunnable_impl, destroyApp, destroyApp_super, destroyApp_impl, setStartStateHashtable, setStartStateHashtable_super, setStartStateHashtable_impl, getStartStateHashtable, getStartStateHashtable_super, getStartStateHashtable_impl, getCurrentStateHashtable, getCurrentStateHashtable_super, getCurrentStateHashtable_impl, commandAction, commandAction_super, commandAction_impl, nULL_ALLBINARY_MIDLET, logUtil, commonStrings, sET_DISPLAY, sETTING_, _DISPLAY_, sETTING_NO_TITLE, hashtable, midletDestroyed)
+import MIDlet hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getNullInstance, getNullInstance_super, getNullInstance_impl, setDisplay, setDisplay_super, setDisplay_impl, getDisplay, getDisplay_super, getDisplay_impl, getCurrentDisplayable, getCurrentDisplayable_super, getCurrentDisplayable_impl, setDestroyed, setDestroyed_super, setDestroyed_impl, isDestroyed, isDestroyed_super, isDestroyed_impl, startApp, startApp_super, startApp_impl, pauseApp, pauseApp_super, pauseApp_impl, destroyAppInRunnable, destroyAppInRunnable_super, destroyAppInRunnable_impl, destroyApp, destroyApp_super, destroyApp_impl, setStartStateHashtable, setStartStateHashtable_super, setStartStateHashtable_impl, getStartStateHashtable, getStartStateHashtable_super, getStartStateHashtable_impl, getCurrentStateHashtable, getCurrentStateHashtable_super, getCurrentStateHashtable_impl, commandAction, commandAction_super, commandAction_impl, nULL_ALLBINARY_MIDLET, logUtil, commonStrings, sET_DISPLAY, sETTING_, _DISPLAY_, sETTING_NO_TITLE, hashtable, midletDestroyed)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -53,6 +55,8 @@ import qualified Memory -- org.allbinary.system.Memory
 import qualified NullUtil -- org.allbinary.logic.NullUtil
 import qualified ABHashtable -- org.allbinary.util.ABHashtable
 
+default (Int, Int64, Double)
+
 -- implements CommandListener
 data AllBinaryMidlet = AllBinaryMidlet
     { header_ :: JavaHeader
@@ -79,6 +83,34 @@ instance Eq AllBinaryMidlet where
 instance JavaObjectClass AllBinaryMidlet where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.midlet.AllBinaryMidlet"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (MIDlet.MIDlet) a => JavaFieldOf.JFieldOf n AllBinaryMidlet a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AllBinaryMidlet a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AllBinaryMidlet a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sET_DISPLAY" AllBinaryMidlet a where
+    jfieldOf object = object.sET_DISPLAY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sETTING_" AllBinaryMidlet a where
+    jfieldOf object = object.sETTING_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "_DISPLAY_" AllBinaryMidlet a where
+    jfieldOf object = object._DISPLAY_
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sETTING_NO_TITLE" AllBinaryMidlet a where
+    jfieldOf object = object.sETTING_NO_TITLE
+
+instance (a ~ (ABHashtable.ABHashtable)) => JavaFieldOf.JFieldOf "hashtable" AllBinaryMidlet a where
+    jfieldOf object = object.hashtable
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "midletDestroyed" AllBinaryMidlet a where
+    jfieldOf object = object.midletDestroyed
 
 {-# NOINLINE nULL_ALLBINARY_MIDLET #-}
 nULL_ALLBINARY_MIDLET = unsafePerformIO (newIORef ((jget ((jio (NullUtil.getInstance))).nULL_OBJECT)))
@@ -122,7 +154,6 @@ initFields_ this = do
     jset this._DISPLAY_ (" Display: ")
     jset this.sETTING_NO_TITLE ("Setting: No Title, Display: ")
     jset this.hashtable =<< (StdUtil.createHashtable ((jio (StdUtil.getInstance))))
-    jset this.midletDestroyed (False)
     pure ()
 
 
@@ -131,7 +162,7 @@ getNullInstance = do
         when ((jget AllBinaryMidlet.nULL_ALLBINARY_MIDLET) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset AllBinaryMidlet.nULL_ALLBINARY_MIDLET (assignedValue)
-        pure ((javaCast (jget AllBinaryMidlet.nULL_ALLBINARY_MIDLET) :: AllBinaryMidlet))
+        jpure ((javaCast (jget AllBinaryMidlet.nULL_ALLBINARY_MIDLET) :: AllBinaryMidlet))
 
 new_ :: IO AllBinaryMidlet
 new_ = do
@@ -155,7 +186,7 @@ setDisplay_super object_ a1 = (setDisplay_impl (javaCast object_ :: AllBinaryMid
 
 setDisplay_impl :: AllBinaryMidlet -> Displayable.Displayable -> IO (())
 setDisplay_impl this newDisplay = do
-        title <- newIORef ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
+        title <- newIORef =<< jpure ((jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
         when ((jtoObject newDisplay) /= (jtoObject NullCanvas.nULL_CANVAS)) $ do
             assignedValue <- (Displayable.getTitle newDisplay)
             jset title (assignedValue)
@@ -207,7 +238,7 @@ isDestroyed_super object_ = (isDestroyed_impl (javaCast object_ :: AllBinaryMidl
 
 isDestroyed_impl :: AllBinaryMidlet -> IO (Bool)
 isDestroyed_impl this = do
-        pure ((jget (this).midletDestroyed))
+        jpure ((jget (this).midletDestroyed))
 
 
 -- throws MIDletStateChangeException
@@ -254,8 +285,8 @@ destroyApp_super object_ a1 = (destroyApp_impl (javaCast object_ :: AllBinaryMid
 
 destroyApp_impl :: AllBinaryMidlet -> Bool -> IO (())
 destroyApp_impl this unconditional = do
-        let mETHOD_NAME = "AllBinaryMidlet::destroyApp"
-        handle (\(e :: JavaException) -> do
+        mETHOD_NAME <- jpure ("AllBinaryMidlet::destroyApp")
+        Control.Exception.handle (\(e :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this mETHOD_NAME e)
             ) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this mETHOD_NAME)
@@ -288,7 +319,7 @@ getStartStateHashtable_super object_ = (getStartStateHashtable_impl (javaCast ob
 getStartStateHashtable_impl :: AllBinaryMidlet -> IO (ABHashtable.ABHashtable)
 getStartStateHashtable_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).sTART_LABEL)))) (jio (StringUtil.toString ((jio (StringUtil.getInstance))) (jget (this).hashtable)))))))) this "getStartStateHashtable")
-        pure ((jget (this).hashtable))
+        jpure ((jget (this).hashtable))
 
 
 -- throws Exception
@@ -301,7 +332,7 @@ getCurrentStateHashtable_super object_ = (getCurrentStateHashtable_impl (javaCas
 getCurrentStateHashtable_impl :: AllBinaryMidlet -> IO (ABHashtable.ABHashtable)
 getCurrentStateHashtable_impl this = do
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this "getStateHashtable")
-        pure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
+        jpure ((jget ((jio (StdUtil.getInstance))).nULL_TABLE))
 
 
 commandAction :: (JavaObjectClass this_) => this_ -> Command.Command -> Displayable.Displayable -> IO (())

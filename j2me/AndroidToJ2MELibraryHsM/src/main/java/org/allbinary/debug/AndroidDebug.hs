@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AndroidDebug where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Debug -- android.os.Debug
 import qualified DebugInterface
+
+default (Int, Int64, Double)
 
 -- implements DebugInterface
 data AndroidDebug = AndroidDebug
@@ -54,6 +58,16 @@ instance Eq AndroidDebug where
 instance JavaObjectClass AndroidDebug where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.debug.AndroidDebug"
+
+instance (a ~ (Int64)) => JavaFieldOf.JFieldOf "startTime" AndroidDebug a where
+    jfieldOf object = object.startTime
+
+instance (a ~ (Bool)) => JavaFieldOf.JFieldOf "running" AndroidDebug a where
+    jfieldOf object = object.running
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "bufferSize" AndroidDebug a where
+    jfieldOf object = object.bufferSize
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -133,7 +147,7 @@ getMaxTime_super object_ = (getMaxTime_impl (javaCast object_ :: AndroidDebug))
 
 getMaxTime_impl :: AndroidDebug -> IO (Int64)
 getMaxTime_impl this = do
-        pure (120000)
+        jpure (120000)
 
 
 setStartTime :: (JavaObjectClass this_) => this_ -> Int64 -> IO (())
@@ -156,7 +170,7 @@ getStartTime_super object_ = (getStartTime_impl (javaCast object_ :: AndroidDebu
 
 getStartTime_impl :: AndroidDebug -> IO (Int64)
 getStartTime_impl this = do
-        pure ((jget (this).startTime))
+        jpure ((jget (this).startTime))
 
 
 setRunning :: (JavaObjectClass this_) => this_ -> Bool -> IO (())
@@ -179,6 +193,6 @@ isRunning_super object_ = (isRunning_impl (javaCast object_ :: AndroidDebug))
 
 isRunning_impl :: AndroidDebug -> IO (Bool)
 isRunning_impl this = do
-        pure ((jget (this).running))
+        jpure ((jget (this).running))
 
 

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module CryptService where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -48,6 +50,8 @@ import qualified AbeNoLicense -- org.allbinary.logic.system.security.licensing.A
 import qualified LicensingException -- org.allbinary.logic.system.security.licensing.LicensingException
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 
+default (Int, Int64, Double)
+
 data CryptService = CryptService
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -67,6 +71,16 @@ instance Eq CryptService where
 instance JavaObjectClass CryptService where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.bundle.logic.system.loader.CryptService"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" CryptService a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" CryptService a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (AbCryptUtil.AbCryptUtil)) => JavaFieldOf.JFieldOf "abCryptUtil" CryptService a where
+    jfieldOf object = object.abCryptUtil
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -115,13 +129,14 @@ getDecryptedInputStream_super object_ a1 a2 a3 = (getDecryptedInputStream_impl (
 
 getDecryptedInputStream_impl :: CryptService -> AbeClientInformationInterface.AbeClientInformationInterface -> String -> InputStream.InputStream -> IO (InputStream.InputStream)
 getDecryptedInputStream_impl this abeClientInformation name inputStream = do
-        handle (\(e :: JavaException) -> do
-            Control.Monad.void (CryptService.showLicenseDialog this abeClientInformation e)
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            Control.Monad.void (CryptService.showLicenseDialog this abeClientInformation (javaCast e))
             ) $ do
             key <- (AbKeys.getKey ((jio (AbKeys.getInstance))) abeClientInformation name)
             decrypted <- (AbCryptUtil.decrypt ((jget (this).abCryptUtil)) inputStream key)
-            (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (ByteArrayInputStream.new_1 decrypted))
-        pure (javaNull)
+            javaReturn =<< (fmap (\value_ -> javaCast value_ :: InputStream.InputStream) (ByteArrayInputStream.new_1 decrypted))
+        jpure (javaNull)
 
 
 showLicenseDialog :: (JavaObjectClass this_) => this_ -> AbeClientInformationInterface.AbeClientInformationInterface -> JavaException -> IO (())
@@ -132,12 +147,12 @@ showLicenseDialog_super object_ a1 a2 = (showLicenseDialog_impl (javaCast object
 
 showLicenseDialog_impl :: CryptService -> AbeClientInformationInterface.AbeClientInformationInterface -> JavaException -> IO (())
 showLicenseDialog_impl this abeClientInformation e = do
-        handle (\(e3 :: JavaException) -> do
+        Control.Exception.handle (\(e3 :: JavaException) -> do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e3)
             ) $ do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e)
             basicTextJDialog <- (BasicTextJDialog.new_1 (Control.Exception.displayException e))
-            handle (\(e2 :: JavaException) -> do
+            Control.Exception.handle (\(e2 :: JavaException) -> do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget ((jget (this).commonStrings)).iNIT) e2)
                 ) $ do
                 abeLicenseInterface <- (AbeLicenseInterfaceFactory.getLicenseInstance ((jio (AbeLicenseInterfaceFactory.getInstance))) abeClientInformation)

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module TransformTemplateCustomizerUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified GLOBALS2 -- org.allbinary.globals.GLOBALS2
 import qualified StdUtil -- org.allbinary.logic.StdUtil
@@ -42,6 +45,10 @@ import qualified BodyData -- org.allbinary.logic.visual.transform.template.custo
 import qualified TitleData -- org.allbinary.logic.visual.transform.template.customizer.widgets.title.TitleData
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data TransformTemplateCustomizerUtil = TransformTemplateCustomizerUtil
     { header_ :: JavaHeader
@@ -68,6 +75,34 @@ instance Eq TransformTemplateCustomizerUtil where
 instance JavaObjectClass TransformTemplateCustomizerUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.transform.template.util.TransformTemplateCustomizerUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "cUSTOMIZER_NAME" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.cUSTOMIZER_NAME
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bODY_VIEWNAMEKEY" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.bODY_VIEWNAMEKEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tITLE_VIEWNAMEKEY" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.tITLE_VIEWNAMEKEY
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gLOBALS_NEW" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.gLOBALS_NEW
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gLOBALS_INSERT" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.gLOBALS_INSERT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gLOBALS_DELETE" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.gLOBALS_DELETE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gLOBALS_EDIT" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.gLOBALS_EDIT
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "gLOBALS_UPDATE" TransformTemplateCustomizerUtil a where
+    jfieldOf object = object.gLOBALS_UPDATE
 
 instance_ :: TransformTemplateCustomizerUtil
 {-# NOINLINE instance_ #-}
@@ -99,20 +134,12 @@ newRecord_ = do
 initFields_ :: TransformTemplateCustomizerUtil -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
-    jset this.cUSTOMIZER_NAME (javaNull)
-    jset this.bODY_VIEWNAMEKEY (javaNull)
-    jset this.tITLE_VIEWNAMEKEY (javaNull)
-    jset this.gLOBALS_NEW (javaNull)
-    jset this.gLOBALS_INSERT (javaNull)
-    jset this.gLOBALS_DELETE (javaNull)
-    jset this.gLOBALS_EDIT (javaNull)
-    jset this.gLOBALS_UPDATE (javaNull)
     pure ()
 
 
 getInstance :: IO (TransformTemplateCustomizerUtil)
 getInstance = do
-        pure (TransformTemplateCustomizerUtil.instance_)
+        jpure (TransformTemplateCustomizerUtil.instance_)
 
 new_ :: IO TransformTemplateCustomizerUtil
 new_ = do
@@ -124,7 +151,7 @@ init_ :: TransformTemplateCustomizerUtil -> IO ()
 init_ this = do
         initFields_ this
         commonStrings <- (CommonStrings.getInstance)
-        let sPACE = (jget ((jio (CommonSeps.getInstance))).sPACE)
+        sPACE <- jpure ((jget ((jio (CommonSeps.getInstance))).sPACE))
         jset (this).cUSTOMIZER_NAME ((sPACE ++ CustomizerTransformInfoData.nAME))
         jset (this).bODY_VIEWNAMEKEY ((sPACE ++ (jget ((jio (BodyData.getInstance))).vIEWNAMEKEY)))
         jset (this).tITLE_VIEWNAMEKEY ((sPACE ++ (jget ((jio (TitleData.getInstance))).vIEWNAMEKEY)))
@@ -144,8 +171,8 @@ getPageNameHack_super object_ a1 a2 = (getPageNameHack_impl (javaCast object_ ::
 
 getPageNameHack_impl :: TransformTemplateCustomizerUtil -> String -> String -> IO (String)
 getPageNameHack_impl this viewName storeName = do
-        let sPACE = (jget ((jio (CommonSeps.getInstance))).sPACE)
-        let oNE_EMPTY_STRING_ARRAY = (jget ((jio (StringUtil.getInstance))).oNE_EMPTY_STRING_ARRAY)
+        sPACE <- jpure ((jget ((jio (CommonSeps.getInstance))).sPACE))
+        oNE_EMPTY_STRING_ARRAY <- jpure ((jget ((jio (StringUtil.getInstance))).oNE_EMPTY_STRING_ARRAY))
         hashMap <- (fmap (\value_ -> javaCast value_ :: HashMap.HashMap) (StdUtil.createHashMap ((jio (StdUtil.getInstance)))))
         Control.Monad.void (HashMap.put hashMap (jarrayFromList [(viewName ++ sPACE)]) oNE_EMPTY_STRING_ARRAY)
         Control.Monad.void (HashMap.put hashMap (jarrayFromList [(storeName ++ sPACE)]) oNE_EMPTY_STRING_ARRAY)
@@ -157,10 +184,10 @@ getPageNameHack_impl this viewName storeName = do
         Control.Monad.void (HashMap.put hashMap (jarrayFromList [(jget (this).gLOBALS_DELETE)]) oNE_EMPTY_STRING_ARRAY)
         Control.Monad.void (HashMap.put hashMap (jarrayFromList [(jget (this).gLOBALS_EDIT)]) oNE_EMPTY_STRING_ARRAY)
         Control.Monad.void (HashMap.put hashMap (jarrayFromList [(jget (this).gLOBALS_UPDATE)]) oNE_EMPTY_STRING_ARRAY)
-        let replace = javaNull
+        replace <- jpure (javaNull)
         rootViewName <- (Replace.all replace viewName)
-        when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).vIEW))) $ do
+        when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).vIEW))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ("RootViewName for ObjectConfig: " ++ rootViewName) this "getPageNameHack")
-        pure (rootViewName)
+        jpure (rootViewName)
 
 

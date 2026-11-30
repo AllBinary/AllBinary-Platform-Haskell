@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.util
 module ABHashMap (module ABHashMap, module HashMap) where
 
-import HashMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, size, size_super, size_impl, isEmpty, isEmpty_super, isEmpty_impl, get, get_super, get_impl, containsKey, containsKey_super, containsKey_impl, put, put_super, put_impl, putAll, putAll_super, putAll_impl, remove, remove_super, remove_impl, clear, clear_super, clear_impl, containsValue, containsValue_super, containsValue_impl, keySet, keySet_super, keySet_impl, entrySet, entrySet_super, entrySet_impl, getOrDefault, getOrDefault_super, getOrDefault_impl, putIfAbsent, putIfAbsent_super, putIfAbsent_impl, clone, clone_super, clone_impl)
+import HashMap hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, size, size_super, size_impl, isEmpty, isEmpty_super, isEmpty_impl, get, get_super, get_impl, containsKey, containsKey_super, containsKey_impl, put, put_super, put_impl, putAll, putAll_super, putAll_impl, remove, remove_super, remove_impl, clear, clear_super, clear_impl, containsValue, containsValue_super, containsValue_impl, keySet, keySet_super, keySet_impl, entrySet, entrySet_super, entrySet_impl, getOrDefault, getOrDefault_super, getOrDefault_impl, putIfAbsent, putIfAbsent_super, putIfAbsent_impl, clone, clone_super, clone_impl)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified Map -- java.util.Map
 import qualified Set -- java.util.Set
 import qualified JsType -- jsinterop.annotations.JsType
 
+default (Int, Int64, Double)
+
 data ABHashMap = ABHashMap
     { header_ :: JavaHeader
     , base :: HashMap.HashMap
@@ -56,6 +60,7 @@ instance Eq ABHashMap where
 instance JavaObjectClass ABHashMap where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.util.ABHashMap"
 
 newRecord_ :: IO ABHashMap
 newRecord_ = do
@@ -209,7 +214,7 @@ keySet_super object_ = (keySet_impl (javaCast object_ :: ABHashMap))
 
 keySet_impl :: ABHashMap -> IO (Set.Set)
 keySet_impl this = do
-        (HashMap.keySet this.base)
+        (fmap (\value_ -> javaCast value_ :: Set.Set) (HashMap.keySet this.base))
 
 
 entrySet :: (JavaObjectClass this_) => this_ -> IO (Set.Set)
@@ -220,7 +225,7 @@ entrySet_super object_ = (entrySet_impl (javaCast object_ :: ABHashMap))
 
 entrySet_impl :: ABHashMap -> IO (Set.Set)
 entrySet_impl this = do
-        (HashMap.entrySet this.base)
+        (fmap (\value_ -> javaCast value_ :: Set.Set) (HashMap.entrySet this.base))
 
 
 getOrDefault :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> v -> IO (v)
@@ -254,6 +259,6 @@ clone_super object_ = (clone_impl (javaCast object_ :: ABHashMap))
 
 clone_impl :: ABHashMap -> IO (Any.Any)
 clone_impl this = do
-        (fmap jtoObject (HashMap.clone this.base))
+        (fmap jtoObject ({- Java super.clone(): this object, not a copy (the record fields are IORefs a copy would share) -} pure this))
 
 

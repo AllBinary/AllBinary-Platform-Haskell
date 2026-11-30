@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module ThirdPartyMessageFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -31,6 +33,8 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+
+default (Int, Int64, Double)
 
 data ThirdPartyMessageFactory = ThirdPartyMessageFactory
     { header_ :: JavaHeader
@@ -51,6 +55,16 @@ instance Eq ThirdPartyMessageFactory where
 instance JavaObjectClass ThirdPartyMessageFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.thirdparty.store.ThirdPartyMessageFactory"
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aUTHORIZED" ThirdPartyMessageFactory a where
+    jfieldOf object = object.aUTHORIZED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nOT_AUTHORIZED" ThirdPartyMessageFactory a where
+    jfieldOf object = object.nOT_AUTHORIZED
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "lINKAGE_ERROR" ThirdPartyMessageFactory a where
+    jfieldOf object = object.lINKAGE_ERROR
 
 instance_ :: ThirdPartyMessageFactory
 {-# NOINLINE instance_ #-}
@@ -92,6 +106,6 @@ init_ this = do
 
 getInstance :: IO (ThirdPartyMessageFactory)
 getInstance = do
-        pure (ThirdPartyMessageFactory.instance_)
+        jpure (ThirdPartyMessageFactory.instance_)
 
 

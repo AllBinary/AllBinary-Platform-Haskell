@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package taghelpers
 module InventoryHelper (module InventoryHelper, module TagHelper) where
 
-import TagHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getFormData, getFormData_super, getFormData_impl, viewSummary, viewSummary_super, viewSummary_impl, search, search_super, search_impl, logUtil, basicItemData, weblisketSession, response, request, streetAddress, id, searchRequest)
+import TagHelper hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getFormData, getFormData_super, getFormData_impl, viewSummary, viewSummary_super, viewSummary_impl, search, search_super, search_impl, logUtil, basicItemData, weblisketSession, response, request, streetAddress, id, searchRequest)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,7 +34,9 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
+import qualified BasicArrayList -- same package or java.lang
 import qualified CommonStrings -- same package or java.lang
+import qualified AbContext -- same package or java.lang
 import qualified HashMap -- java.util.HashMap
 import qualified HttpServletRequest -- javax.servlet.http.HttpServletRequest
 import qualified HttpServletResponse -- javax.servlet.http.HttpServletResponse
@@ -52,6 +56,10 @@ import qualified StringUtil -- org.allbinary.logic.string.StringUtil
 import qualified TransformInfoData -- org.allbinary.logic.visual.transform.info.TransformInfoData
 import qualified InventoryViewFactory -- views.admin.inventory.listings.InventoryViewFactory
 import qualified InventoryViewSearchInterface -- views.admin.inventory.listings.InventoryViewSearchInterface
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data InventoryHelper = InventoryHelper
     { header_ :: JavaHeader
@@ -78,6 +86,34 @@ instance Eq InventoryHelper where
 instance JavaObjectClass InventoryHelper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "taghelpers.InventoryHelper"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (TagHelper.TagHelper) a => JavaFieldOf.JFieldOf n InventoryHelper a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" InventoryHelper a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (BasicItemData.BasicItemData)) => JavaFieldOf.JFieldOf "basicItemData" InventoryHelper a where
+    jfieldOf object = object.basicItemData
+
+instance (a ~ (WeblisketSession.WeblisketSession)) => JavaFieldOf.JFieldOf "weblisketSession" InventoryHelper a where
+    jfieldOf object = object.weblisketSession
+
+instance (a ~ (HttpServletResponse.HttpServletResponse)) => JavaFieldOf.JFieldOf "response" InventoryHelper a where
+    jfieldOf object = object.response
+
+instance (a ~ (HttpServletRequest.HttpServletRequest)) => JavaFieldOf.JFieldOf "request" InventoryHelper a where
+    jfieldOf object = object.request
+
+instance (a ~ (StreetAddress.StreetAddress)) => JavaFieldOf.JFieldOf "streetAddress" InventoryHelper a where
+    jfieldOf object = object.streetAddress
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "id" InventoryHelper a where
+    jfieldOf object = object.id
+
+instance (a ~ (SearchRequest.SearchRequest)) => JavaFieldOf.JFieldOf "searchRequest" InventoryHelper a where
+    jfieldOf object = object.searchRequest
 
 newRecord_ :: IO InventoryHelper
 newRecord_ = do
@@ -102,12 +138,6 @@ initFields_ :: InventoryHelper -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.basicItemData =<< (BasicItemData.getInstance)
-    jset this.weblisketSession (javaNull)
-    jset this.response (javaNull)
-    jset this.request (javaNull)
-    jset this.streetAddress (javaNull)
-    jset this.id ("")
-    jset this.searchRequest (javaNull)
     pure ()
 
 new_2 :: HashMap.HashMap -> PageContext.PageContext -> IO InventoryHelper
@@ -122,8 +152,8 @@ init_2 this propertiesHashMap pageContext = do
         initFields_ this
         jset (this).response ((javaCast (jio (PageContext.getResponse pageContext)) :: HttpServletResponse.HttpServletResponse))
         jset (this).request ((javaCast (jio (PageContext.getRequest pageContext)) :: HttpServletRequest.HttpServletRequest))
-        let storeName = (javaCast (jio (HashMap.get propertiesHashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String)
-        let xslFile = (javaCast (jio (HashMap.get propertiesHashMap (jget ((jio (TransformInfoData.getInstance))).tEMPLATEFILENAME))) :: String)
+        storeName <- jpure ((javaCast (jio (HashMap.get propertiesHashMap (jget ((jio (StoreFrontData.getInstance))).nAME))) :: String))
+        xslFile <- jpure ((javaCast (jio (HashMap.get propertiesHashMap (jget ((jio (TransformInfoData.getInstance))).tEMPLATEFILENAME))) :: String))
         when (storeName /= javaNull) $ do
             storeFrontInterface <- (fmap (\value_ -> javaCast value_ :: StoreFrontInterface.StoreFrontInterface) (StoreFrontFactory.getInstance storeName))
             contentType <- (AcceptableResponseGenerator.get ((jio (AcceptableResponseGenerator.getInstance))) (jget (this).request))
@@ -155,17 +185,18 @@ viewSummary_super object_ = (viewSummary_impl (javaCast object_ :: InventoryHelp
 
 viewSummary_impl :: InventoryHelper -> IO (String)
 viewSummary_impl this = do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to View Summary"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "viewSummary()" e)
-            pure (((((error ++ "<br>") ++ "Exception: ") ++ javaToString e) ++ "<br>"))
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to View Summary")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "viewSummary()" e)
+            javaReturn (((((error ++ "<br>") ++ "Exception: ") ++ javaToString e) ++ "<br>"))
             ) $ do
             inventoryViewSearchInterface <- (InventoryViewFactory.getInstance (jget (this).searchRequest))
             result <- (InventoryViewSearchInterface.getProduct inventoryViewSearchInterface (jget (this).id))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Successfull Inventory View Summary" this "viewSummary()")
-            pure (result)
+            javaReturn (result)
 
 
 search :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -177,20 +208,20 @@ search_super object_ = (search_impl (javaCast object_ :: InventoryHelper))
 search_impl :: InventoryHelper -> IO (String)
 search_impl this = do
     javaCatchReturn $ do
-        handle (\(e :: JavaException) -> do
-            let error = "Failed to search Inventory by keyword"
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGSERROR))) $ do
-                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).base.commonStrings)).eXCEPTION) this "searchSingleDynamicPage()" e)
-            pure (((((error ++ "<br>") ++ "Exception: ") ++ javaToString e) ++ "<br>"))
+        Control.Exception.handle (\(e :: JavaException) -> do
+            error <- jpure ("Failed to search Inventory by keyword")
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGSERROR))) $ do
+                Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).eXCEPTION) this "searchSingleDynamicPage()" e)
+            javaReturn (((((error ++ "<br>") ++ "Exception: ") ++ javaToString e) ++ "<br>"))
             ) $ do
             stringUtil <- (StringUtil.getInstance)
-            let keywords = (javaCast (jio (HashMap.get ((jio (SearchParams.get ((jio (SearchRequest.getParams ((jget (this).searchRequest)))))))) (jget ((jget this.basicItemData)).kEYWORDS))) :: String)
+            keywords <- jpure ((javaCast (jio (HashMap.get ((jio (SearchParams.get ((jio (SearchRequest.getParams ((jget (this).searchRequest)))))))) (jget ((jget this.basicItemData)).kEYWORDS))) :: String))
             when ((keywords == javaNull) || ((Prelude.fromEnum (Prelude.compare keywords (jget (stringUtil).eMPTY_STRING)) - 1) == 0)) $ do
                 javaReturn ("Please enter a keyword in the search field above the Search button.")
             inventoryViewSearchInterface <- (InventoryViewFactory.getInstance (jget (this).searchRequest))
             result <- (InventoryViewSearchInterface.searchSingleDynamicPage inventoryViewSearchInterface)
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLTAGS))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLTAGS))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) "Successful Inventory Dynamic Search" this "searchSingleDynamicPage()")
-            pure (result)
+            javaReturn (result)
 
 

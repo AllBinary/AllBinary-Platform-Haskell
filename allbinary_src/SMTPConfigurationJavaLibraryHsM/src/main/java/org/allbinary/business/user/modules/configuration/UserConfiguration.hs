@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module UserConfiguration where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -39,6 +41,8 @@ import qualified UserEmailConfiguration -- org.allbinary.logic.communication.smt
 import qualified UserEmailConfigurationInterface -- org.allbinary.logic.communication.smtp.configuration.user.UserEmailConfigurationInterface
 import qualified UserConfigurationInterface
 
+default (Int, Int64, Double)
+
 -- implements UserConfigurationInterface
 data UserConfiguration = UserConfiguration
     { header_ :: JavaHeader
@@ -59,6 +63,16 @@ instance Eq UserConfiguration where
 instance JavaObjectClass UserConfiguration where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.business.user.modules.configuration.UserConfiguration"
+
+instance (a ~ (UserEmailConfigurationInterface.UserEmailConfigurationInterface)) => JavaFieldOf.JFieldOf "userEmailConfigurationInterface" UserConfiguration a where
+    jfieldOf object = object.userEmailConfigurationInterface
+
+instance (a ~ (TimeCreated.TimeCreated)) => JavaFieldOf.JFieldOf "timeCreated" UserConfiguration a where
+    jfieldOf object = object.timeCreated
+
+instance (a ~ (TimeLastModified.TimeLastModified)) => JavaFieldOf.JFieldOf "timeLastModified" UserConfiguration a where
+    jfieldOf object = object.timeLastModified
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)
 toString object_ = jmethod object_ "toString" (\() -> jobjectToString object_) ()
@@ -85,9 +99,6 @@ newRecord_ = do
 
 initFields_ :: UserConfiguration -> IO ()
 initFields_ this = do
-    jset this.userEmailConfigurationInterface (javaNull)
-    jset this.timeCreated (javaNull)
-    jset this.timeLastModified (javaNull)
     pure ()
 
 new_ :: IO UserConfiguration
@@ -100,9 +111,9 @@ init_ :: UserConfiguration -> IO ()
 init_ this = do
         initFields_ this
         jset (this).userEmailConfigurationInterface ((javaCast (jio (UserEmailConfiguration.new_)) :: UserEmailConfigurationInterface.UserEmailConfigurationInterface))
-        assignedValue <- (TimeCreated.new_1 0)
+        assignedValue <- (TimeCreated.new_1 (0 :: Int64))
         jset (this).timeCreated (assignedValue)
-        assignedValue <- (TimeLastModified.new_1 0)
+        assignedValue <- (TimeLastModified.new_1 (0 :: Int64))
         jset (this).timeLastModified (assignedValue)
         pure ()
 
@@ -131,7 +142,7 @@ getUserEmailConfigurationInterface_super object_ = (getUserEmailConfigurationInt
 
 getUserEmailConfigurationInterface_impl :: UserConfiguration -> IO (UserEmailConfigurationInterface.UserEmailConfigurationInterface)
 getUserEmailConfigurationInterface_impl this = do
-        pure ((jget (this).userEmailConfigurationInterface))
+        jpure ((jget (this).userEmailConfigurationInterface))
 
 
 setUserEmailConfigurationInterface :: (JavaObjectClass this_) => this_ -> UserEmailConfigurationInterface.UserEmailConfigurationInterface -> IO (())
@@ -154,7 +165,7 @@ getTimeCreated_super object_ = (getTimeCreated_impl (javaCast object_ :: UserCon
 
 getTimeCreated_impl :: UserConfiguration -> IO (TimeCreated.TimeCreated)
 getTimeCreated_impl this = do
-        pure ((jget (this).timeCreated))
+        jpure ((jget (this).timeCreated))
 
 
 getTimeLastModified :: (JavaObjectClass this_) => this_ -> IO (TimeLastModified.TimeLastModified)
@@ -165,7 +176,7 @@ getTimeLastModified_super object_ = (getTimeLastModified_impl (javaCast object_ 
 
 getTimeLastModified_impl :: UserConfiguration -> IO (TimeLastModified.TimeLastModified)
 getTimeLastModified_impl this = do
-        pure ((jget (this).timeLastModified))
+        jpure ((jget (this).timeLastModified))
 
 
 setTimeCreated :: (JavaObjectClass this_) => this_ -> TimeCreated.TimeCreated -> IO (())

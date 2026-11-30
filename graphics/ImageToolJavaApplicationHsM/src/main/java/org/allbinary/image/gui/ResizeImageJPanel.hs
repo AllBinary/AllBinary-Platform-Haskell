@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -16,8 +17,9 @@
 -- package org.allbinary.image.gui
 module ResizeImageJPanel (module ResizeImageJPanel, module JPanel) where
 
-import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, process, process_super, process_impl, update, update_super, update_impl, updateFor16Above, updateFor16Above_super, updateFor16Above_impl, updateFor16Below, updateFor16Below_super, updateFor16Below_impl, getImageProcessorInput, getImageProcessorInput_super, getImageProcessorInput_impl, setImageProcessorInput, setImageProcessorInput_super, setImageProcessorInput_impl, initComponents, initComponents_super, initComponents_impl, aboveJButtonActionPerformed, aboveJButtonActionPerformed_super, aboveJButtonActionPerformed_impl, updateJButtonActionPerformed, updateJButtonActionPerformed_super, updateJButtonActionPerformed_impl, adjustFor16AboveJButtonActionPerformed, adjustFor16AboveJButtonActionPerformed_super, adjustFor16AboveJButtonActionPerformed_impl, adjustFor16BelowJButtonActionPerformed, adjustFor16BelowJButtonActionPerformed_super, adjustFor16BelowJButtonActionPerformed_impl, logUtil, commonStrings, imageProcessorInput, aboveJButton, adjustFor16AboveJButton, adjustFor16BelowJButton, floatPercentJTextField, jComboBox1, jLabel1, jLabel2, jLabel3, jTextField1, jTextField2, updateJButton)
+import JPanel hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, process, process_super, process_impl, update, update_super, update_impl, updateFor16Above, updateFor16Above_super, updateFor16Above_impl, updateFor16Below, updateFor16Below_super, updateFor16Below_impl, getImageProcessorInput, getImageProcessorInput_super, getImageProcessorInput_impl, setImageProcessorInput, setImageProcessorInput_super, setImageProcessorInput_impl, initComponents, initComponents_super, initComponents_impl, aboveJButtonActionPerformed, aboveJButtonActionPerformed_super, aboveJButtonActionPerformed_impl, updateJButtonActionPerformed, updateJButtonActionPerformed_super, updateJButtonActionPerformed_impl, adjustFor16AboveJButtonActionPerformed, adjustFor16AboveJButtonActionPerformed_super, adjustFor16AboveJButtonActionPerformed_impl, adjustFor16BelowJButtonActionPerformed, adjustFor16BelowJButtonActionPerformed_super, adjustFor16BelowJButtonActionPerformed_impl, logUtil, commonStrings, imageProcessorInput, aboveJButton, adjustFor16AboveJButton, adjustFor16BelowJButton, floatPercentJTextField, jComboBox1, jLabel1, jLabel2, jLabel3, jTextField1, jTextField2, updateJButton)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,17 +34,7 @@ import Numeric (showHex)
 import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
-import qualified DefaultComboBoxModel -- same package or java.lang
 import qualified Thread -- same package or java.lang
-import qualified JLabel -- same package or java.lang
-import qualified JComboBox -- same package or java.lang
-import qualified JButton -- same package or java.lang
-import qualified JTextField -- same package or java.lang
-import qualified ActionListener -- same package or java.lang
-import qualified ActionEvent -- same package or java.lang
-import qualified Dimension -- same package or java.lang
-import qualified GroupLayout -- same package or java.lang
-import qualified JPanel -- same package or java.lang
 import qualified BufferedImage -- java.awt.image.BufferedImage
 import qualified Raster -- java.awt.image.Raster
 import qualified File -- java.io.File
@@ -53,7 +45,19 @@ import qualified ImageProcessorInput -- org.allbinary.media.image.ImageProcessor
 import qualified ImageProcessorInputCompositeInterface -- org.allbinary.media.image.ImageProcessorInputCompositeInterface
 import qualified ImageUtil -- org.allbinary.media.image.ImageUtil
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
-import qualified JPanel
+import qualified Dimension -- java.awt.Dimension
+import qualified ActionEvent -- java.awt.event.ActionEvent
+import qualified ActionListener -- java.awt.event.ActionListener
+import qualified DefaultComboBoxModel -- javax.swing.DefaultComboBoxModel
+import qualified GroupLayout -- javax.swing.GroupLayout
+import qualified JButton -- javax.swing.JButton
+import qualified JComboBox -- javax.swing.JComboBox
+import qualified JLabel -- javax.swing.JLabel
+import qualified JPanel -- javax.swing.JPanel
+import qualified JTextField -- javax.swing.JTextField
+import qualified LayoutStyle -- javax.swing.LayoutStyle
+
+default (Int, Int64, Double)
 
 -- implements ImageProcessorInputCompositeInterface
 data ResizeImageJPanel = ResizeImageJPanel
@@ -87,6 +91,52 @@ instance Eq ResizeImageJPanel where
 instance JavaObjectClass ResizeImageJPanel where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.image.gui.ResizeImageJPanel"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (JPanel.JPanel) a => JavaFieldOf.JFieldOf n ResizeImageJPanel a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" ResizeImageJPanel a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" ResizeImageJPanel a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (ImageProcessorInput.ImageProcessorInput)) => JavaFieldOf.JFieldOf "imageProcessorInput" ResizeImageJPanel a where
+    jfieldOf object = object.imageProcessorInput
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "aboveJButton" ResizeImageJPanel a where
+    jfieldOf object = object.aboveJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "adjustFor16AboveJButton" ResizeImageJPanel a where
+    jfieldOf object = object.adjustFor16AboveJButton
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "adjustFor16BelowJButton" ResizeImageJPanel a where
+    jfieldOf object = object.adjustFor16BelowJButton
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "floatPercentJTextField" ResizeImageJPanel a where
+    jfieldOf object = object.floatPercentJTextField
+
+instance (a ~ (JComboBox.JComboBox)) => JavaFieldOf.JFieldOf "jComboBox1" ResizeImageJPanel a where
+    jfieldOf object = object.jComboBox1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel1" ResizeImageJPanel a where
+    jfieldOf object = object.jLabel1
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel2" ResizeImageJPanel a where
+    jfieldOf object = object.jLabel2
+
+instance (a ~ (JLabel.JLabel)) => JavaFieldOf.JFieldOf "jLabel3" ResizeImageJPanel a where
+    jfieldOf object = object.jLabel3
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "jTextField1" ResizeImageJPanel a where
+    jfieldOf object = object.jTextField1
+
+instance (a ~ (JTextField.JTextField)) => JavaFieldOf.JFieldOf "jTextField2" ResizeImageJPanel a where
+    jfieldOf object = object.jTextField2
+
+instance (a ~ (JButton.JButton)) => JavaFieldOf.JFieldOf "updateJButton" ResizeImageJPanel a where
+    jfieldOf object = object.updateJButton
 
 newRecord_ :: IO ResizeImageJPanel
 newRecord_ = do
@@ -126,18 +176,6 @@ initFields_ :: ResizeImageJPanel -> IO ()
 initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
-    jset this.imageProcessorInput (javaNull)
-    jset this.aboveJButton (javaNull)
-    jset this.adjustFor16AboveJButton (javaNull)
-    jset this.adjustFor16BelowJButton (javaNull)
-    jset this.floatPercentJTextField (javaNull)
-    jset this.jComboBox1 (javaNull)
-    jset this.jLabel1 (javaNull)
-    jset this.jLabel2 (javaNull)
-    jset this.jLabel3 (javaNull)
-    jset this.jTextField1 (javaNull)
-    jset this.jTextField2 (javaNull)
-    jset this.updateJButton (javaNull)
     pure ()
 
 new_1 :: ImageProcessorInput.ImageProcessorInput -> IO ResizeImageJPanel
@@ -153,12 +191,12 @@ init_1 this imageProcessorInput = do
         pure () -- super(...) is in the record above
         Control.Monad.void (ResizeImageJPanel.initComponents this)
         jset (this).imageProcessorInput (imageProcessorInput)
-        let numberStringArray = (jnewArray (101) javaNull)
+        numberStringArray <- jpure ((jnewArray (101) javaNull))
         jsetIndex numberStringArray (0) ((javaToString (Prelude.negate 1)))
         forM_ [1 .. 100 - 1] $ \index -> javaIteration (pure ()) $ do
             jsetIndex numberStringArray (index) ((javaToString index))
         Control.Monad.void (JComboBox.setModel ((jget (this).jComboBox1)) (jio (DefaultComboBoxModel.new_1 numberStringArray)))
-        araster <- (getAlphaRaster ((jindex ((jio (ImageProcessorInput.getBufferedImageArray ((jget (this).imageProcessorInput))))) (0))))
+        araster <- (BufferedImage.getAlphaRaster ((jindex ((jio (ImageProcessorInput.getBufferedImageArray ((jget (this).imageProcessorInput))))) (0))))
         if (araster == javaNull) then do
             Control.Monad.void (putStrLn (javaToString "there is no Alpha channel!!!!!!!!!"))
         else do
@@ -222,7 +260,7 @@ getImageProcessorInput_super object_ = (getImageProcessorInput_impl (javaCast ob
 
 getImageProcessorInput_impl :: ResizeImageJPanel -> IO (ImageProcessorInput.ImageProcessorInput)
 getImageProcessorInput_impl this = do
-        pure ((jget (this).imageProcessorInput))
+        jpure ((jget (this).imageProcessorInput))
 
 
 setImageProcessorInput :: (JavaObjectClass this_) => this_ -> ImageProcessorInput.ImageProcessorInput -> IO (())
@@ -283,8 +321,8 @@ initComponents_impl this = do
         Control.Monad.void (JButton.addActionListener ((jget (this).adjustFor16BelowJButton)) (jio (ActionListener.new_ >>= anonymousResizeImageJPanel7_ this)))
         layout <- (GroupLayout.new_1 this)
         Control.Monad.void (JPanel.setLayout this layout)
-        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.jLabel1)))) (jget this.jLabel2)))) (jget this.jLabel3)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING) False))) (jget this.jComboBox1) 0 (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.jTextField1)))) (jget this.jTextField2)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).uNRELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jget this.floatPercentJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.adjustFor16AboveJButton)))) (jget this.adjustFor16BelowJButton)))))) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.updateJButton)))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jget this.aboveJButton)))) 0 250 (Prelude.maxBound :: Int16))))))
-        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel1)))) (jget this.jComboBox1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.floatPercentJTextField) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jTextField1) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.jLabel2)))) (jget this.adjustFor16AboveJButton)))))) (jget ((jget ((jget (javax.swing).layoutStyle)).componentPlacement)).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.jLabel3)))) (jget this.jTextField2) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE) (jget ((jget (javax.swing).groupLayout)).dEFAULT_SIZE) (jget ((jget (javax.swing).groupLayout)).pREFERRED_SIZE)))) (jget this.adjustFor16BelowJButton)))))) 18 18 18))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget ((jget ((jget (javax.swing).groupLayout)).alignment)).bASELINE)))) (jget this.aboveJButton)))) (jget this.updateJButton)))))) 175 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setHorizontalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.jLabel1)))) (jget this.jLabel2)))) (jget this.jLabel3)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING) False))) (jget this.jComboBox1) 0 (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))) (jget this.jTextField1)))) (jget this.jTextField2)))))) (jget (LayoutStyle.componentPlacement).uNRELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jget this.floatPercentJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.adjustFor16AboveJButton)))) (jget this.adjustFor16BelowJButton)))))) (GroupLayout.dEFAULT_SIZE) (Prelude.maxBound :: Int16)))))) (jio (GroupLayout.addGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addComponent ((jio (GroupLayout.createSequentialGroup layout))) (jget this.updateJButton)))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jget this.aboveJButton)))) 0 250 (Prelude.maxBound :: Int16))))))
+        Control.Monad.void (GroupLayout.setVerticalGroup layout (jio (GroupLayout.addGroup ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).lEADING)))) (jio (GroupLayout.addContainerGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addPreferredGap ((jio (GroupLayout.addGroup ((jio (GroupLayout.addContainerGap ((jio (GroupLayout.createSequentialGroup layout)))))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel1)))) (jget this.jComboBox1) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.floatPercentJTextField) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jTextField1) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.jLabel2)))) (jget this.adjustFor16AboveJButton)))))) (jget (LayoutStyle.componentPlacement).rELATED)))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.jLabel3)))) (jget this.jTextField2) (GroupLayout.pREFERRED_SIZE) (GroupLayout.dEFAULT_SIZE) (GroupLayout.pREFERRED_SIZE)))) (jget this.adjustFor16BelowJButton)))))) 18 18 18))) (jio (GroupLayout.addComponent ((jio (GroupLayout.addComponent ((jio (GroupLayout.createParallelGroup layout (jget (GroupLayout.alignment).bASELINE)))) (jget this.aboveJButton)))) (jget this.updateJButton)))))) 175 (Prelude.maxBound :: Int16))))))
         pure ()
 
 
@@ -343,24 +381,24 @@ anonymousResizeImageJPanel0_ (this :: ResizeImageJPanel) (anonymous_ :: Thread.T
 
 anonymousResizeImageJPanel0_run (this :: ResizeImageJPanel) (anonymous_ :: Thread.Thread) = ( do
                 logUtil <- (LogUtil.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget ((jget this.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.commonStrings)).rUN) e)
                     ) $ do
                     imageUtil <- (ImageUtil.getInstance)
-                    let percent = ((javaCast (jio (JComboBox.getSelectedItem ((jget (this).jComboBox1)))) :: String))
+                    percent <- (jparseInt (javaCast (jio (JComboBox.getSelectedItem ((jget (this).jComboBox1)))) :: String))
                     percentAsFloat <- (jparseFloat (jio (JTextField.getText ((jget (this).floatPercentJTextField)))))
                     imageProcessorInput <- (ResizeImageJPanel.getImageProcessorInput this)
                     files <- (ImageProcessorInput.getFiles imageProcessorInput)
-                    generatedBufferedImageArray <- newIORef (javaNull)
-                    if ((Prelude.fromIntegral percentAsFloat) /= (Prelude.negate 1)) then do
-                        assignedValue <- (ImageUtil.createBufferedImage2 imageUtil (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)) percentAsFloat True)
+                    generatedBufferedImageArray <- newIORef =<< jpure (javaNull)
+                    if ((Prelude.truncate percentAsFloat) /= (Prelude.negate 1)) then do
+                        assignedValue <- (ImageUtil.createBufferedImage2 imageUtil (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)) (Prelude.fromIntegral percentAsFloat) True)
                         jset generatedBufferedImageArray (assignedValue)
                     else if (percent /= (Prelude.negate 1)) then do
                         assignedValue <- (ImageUtil.createBufferedImageForResize imageUtil (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)) percent True)
                         jset generatedBufferedImageArray (assignedValue)
                     else do
-                        let width = ((javaCast (jio (JTextField.getText ((jget (this).jTextField1)))) :: String))
-                        let height = ((javaCast (jio (JTextField.getText ((jget (this).jTextField2)))) :: String))
+                        width <- (jparseInt (javaCast (jio (JTextField.getText ((jget (this).jTextField1)))) :: String))
+                        height <- (jparseInt (javaCast (jio (JTextField.getText ((jget (this).jTextField2)))) :: String))
                         assignedValue <- (ImageUtil.createBufferedImage3 imageUtil (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)) width height True)
                         jset generatedBufferedImageArray (assignedValue)
                     araster <- (BufferedImage.getAlphaRaster ((jindex ((jget generatedBufferedImageArray)) (0))))
@@ -382,13 +420,13 @@ anonymousResizeImageJPanel1_ (this :: ResizeImageJPanel) (anonymous_ :: Thread.T
 
 anonymousResizeImageJPanel1_run (this :: ResizeImageJPanel) (anonymous_ :: Thread.Thread) = ( do
                 logUtil <- (LogUtil.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget ((jget this.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.commonStrings)).rUN) e)
                     ) $ do
                     imageProcessorInput <- (ResizeImageJPanel.getImageProcessorInput this)
-                    let size = (jlength (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)))
+                    size <- jpure ((jlength (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput))))
                     bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
-                    bufferedImage <- newIORef (javaNull)
+                    bufferedImage <- newIORef =<< jpure (javaNull)
                     forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                         jset bufferedImage ((jindex bufferedImageArray (0)))
                         Control.Monad.void (JTextField.setText ((jget (this).jTextField1)) (javaToString (jio (BufferedImage.getWidth ((jget bufferedImage))))))
@@ -404,13 +442,13 @@ anonymousResizeImageJPanel2_ (this :: ResizeImageJPanel) (anonymous_ :: Thread.T
 
 anonymousResizeImageJPanel2_run (this :: ResizeImageJPanel) (anonymous_ :: Thread.Thread) = ( do
                 logUtil <- (LogUtil.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget ((jget this.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.commonStrings)).rUN) e)
                     ) $ do
                     imageProcessorInput <- (ResizeImageJPanel.getImageProcessorInput this)
-                    let size = (jlength (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)))
+                    size <- jpure ((jlength (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput))))
                     bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
-                    bufferedImage <- newIORef (javaNull)
+                    bufferedImage <- newIORef =<< jpure (javaNull)
                     forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                         jset bufferedImage ((jindex bufferedImageArray (0)))
                         Control.Monad.void (JTextField.setText ((jget (this).jTextField1)) (javaToString (((jio (BufferedImage.getWidth ((jget bufferedImage)))) / 16) * 16)))
@@ -426,13 +464,13 @@ anonymousResizeImageJPanel3_ (this :: ResizeImageJPanel) (anonymous_ :: Thread.T
 
 anonymousResizeImageJPanel3_run (this :: ResizeImageJPanel) (anonymous_ :: Thread.Thread) = ( do
                 logUtil <- (LogUtil.getInstance)
-                handle (\(e :: JavaException) -> do
+                Control.Exception.handle (\(e :: JavaException) -> do
                     Control.Monad.void (LogUtil.put logUtil (jget ((jget this.commonStrings)).eXCEPTION) anonymous_ (jget ((jget this.commonStrings)).rUN) e)
                     ) $ do
                     imageProcessorInput <- (ResizeImageJPanel.getImageProcessorInput this)
-                    let size = (jlength (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput)))
+                    size <- jpure ((jlength (jio (ImageProcessorInput.getBufferedImageArray imageProcessorInput))))
                     bufferedImageArray <- (ImageProcessorInput.getBufferedImageArray imageProcessorInput)
-                    bufferedImage <- newIORef (javaNull)
+                    bufferedImage <- newIORef =<< jpure (javaNull)
                     forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
                         jset bufferedImage ((jindex bufferedImageArray (0)))
                         Control.Monad.void (JTextField.setText ((jget (this).jTextField1)) (javaToString ((((((jio (BufferedImage.getWidth ((jget bufferedImage)))) / 16)) + 1)) * 16)))

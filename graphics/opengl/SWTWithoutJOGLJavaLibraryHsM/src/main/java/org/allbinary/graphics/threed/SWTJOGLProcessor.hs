@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module SWTJOGLProcessor where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -38,6 +40,8 @@ import qualified Font -- javax.microedition.lcdui.Font
 import qualified MIDlet -- javax.microedition.midlet.MIDlet
 import qualified Runnable
 
+default (Int, Int64, Double)
+
 -- implements Runnable
 data SWTJOGLProcessor = SWTJOGLProcessor
     { header_ :: JavaHeader
@@ -56,6 +60,10 @@ instance Eq SWTJOGLProcessor where
 instance JavaObjectClass SWTJOGLProcessor where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.graphics.threed.SWTJOGLProcessor"
+
+instance (a ~ (GLHolder.GLHolder)) => JavaFieldOf.JFieldOf "glHolder" SWTJOGLProcessor a where
+    jfieldOf object = object.glHolder
 
 instance_ :: SWTJOGLProcessor
 {-# NOINLINE instance_ #-}
@@ -113,7 +121,7 @@ init_ this = do
 
 getInstance :: IO (SWTJOGLProcessor)
 getInstance = do
-        pure (SWTJOGLProcessor.instance_)
+        jpure (SWTJOGLProcessor.instance_)
 
 
 init :: (JavaObjectClass this_, JavaObjectClass o1, JavaObjectClass o2) => this_ -> o1 -> o2 -> IO (())
@@ -137,7 +145,7 @@ isHolderCreated_super object_ = (isHolderCreated_impl (javaCast object_ :: SWTJO
 
 isHolderCreated_impl :: SWTJOGLProcessor -> IO (Bool)
 isHolderCreated_impl this = do
-        pure ((jget ((jget this.glHolder)).isCreated))
+        jpure ((jget ((jget this.glHolder)).isCreated))
 
 
 setRenderer :: (JavaObjectClass this_, JavaObjectClass o1) => this_ -> o1 -> IO (())
@@ -160,7 +168,7 @@ isJOGL_super object_ = (isJOGL_impl (javaCast object_ :: SWTJOGLProcessor))
 
 isJOGL_impl :: SWTJOGLProcessor -> IO (Bool)
 isJOGL_impl this = do
-        pure (False)
+        jpure (False)
 
 
 createSurface :: (JavaObjectClass this_) => this_ -> IO (())

@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.game.ai
 module BasicAI (module BasicAI, module ArtificialIntelligence) where
 
-import ArtificialIntelligence hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, processAI, processAI_super, processAI_impl, processKeyAI, processKeyAI_super, processKeyAI_impl, setLastKey, setLastKey_super, setLastKey_impl, getLastKey, getLastKey_super, getLastKey_impl, getOwnerLayerInterface, getOwnerLayerInterface_super, getOwnerLayerInterface_impl, getGameInput, getGameInput_super, getGameInput_impl, getName, getName_super, getName_impl, toString, toString_super, toString_impl, getSourceId, getSourceId_super, getSourceId_impl, aI_VISITOR, iD, logUtil, commonStrings, gameKeyEventFactory, ownerLayerInterface, gameInput, lastKey)
+import ArtificialIntelligence hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, processAI, processAI_super, processAI_impl, processKeyAI, processKeyAI_super, processKeyAI_impl, setLastKey, setLastKey_super, setLastKey_impl, getLastKey, getLastKey_super, getLastKey_impl, getOwnerLayerInterface, getOwnerLayerInterface_super, getOwnerLayerInterface_impl, getGameInput, getGameInput_super, getGameInput_impl, getName, getName_super, getName_impl, toString, toString_super, toString_impl, getSourceId, getSourceId_super, getSourceId_impl, aI_VISITOR, iD, logUtil, commonStrings, gameKeyEventFactory, ownerLayerInterface, gameInput, lastKey)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,7 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified Class -- same package or java.lang
+import qualified LayerManager -- same package or java.lang
 import qualified ArtificialIntelligence -- org.allbinary.ai.ArtificialIntelligence
 import qualified CanvasUtil -- org.allbinary.game.displayable.canvas.CanvasUtil
 import qualified GameInput -- org.allbinary.game.input.GameInput
@@ -45,6 +48,8 @@ import qualified SmallIntegerSingletonFactory -- org.allbinary.logic.math.SmallI
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
+
+default (Int, Int64, Double)
 
 -- implements GameKeyEventSourceInterface
 data BasicAI = BasicAI
@@ -70,6 +75,28 @@ instance Eq BasicAI where
 instance JavaObjectClass BasicAI where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.ai.BasicAI"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (ArtificialIntelligence.ArtificialIntelligence) a => JavaFieldOf.JFieldOf n BasicAI a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" BasicAI a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" BasicAI a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (GameKeyEventFactory.GameKeyEventFactory)) => JavaFieldOf.JFieldOf "gameKeyEventFactory" BasicAI a where
+    jfieldOf object = object.gameKeyEventFactory
+
+instance (a ~ (AllBinaryLayer.AllBinaryLayer)) => JavaFieldOf.JFieldOf "ownerLayerInterface" BasicAI a where
+    jfieldOf object = object.ownerLayerInterface
+
+instance (a ~ (GameInput.GameInput)) => JavaFieldOf.JFieldOf "gameInput" BasicAI a where
+    jfieldOf object = object.gameInput
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "lastKey" BasicAI a where
+    jfieldOf object = object.lastKey
 
 {-# NOINLINE aI_VISITOR #-}
 aI_VISITOR = unsafePerformIO ((SmallIntegerSingletonFactory.getAt ((jio (SmallIntegerSingletonFactory.getInstance))) 2))
@@ -106,8 +133,6 @@ initFields_ this = do
     jset this.logUtil =<< (LogUtil.getInstance)
     jset this.commonStrings =<< (CommonStrings.getInstance)
     jset this.gameKeyEventFactory =<< (GameKeyEventFactory.getInstance)
-    jset this.ownerLayerInterface (javaNull)
-    jset this.gameInput (javaNull)
     jset this.lastKey ((Prelude.negate 1))
     pure ()
 
@@ -173,7 +198,7 @@ getLastKey_super object_ = (getLastKey_impl (javaCast object_ :: BasicAI))
 
 getLastKey_impl :: BasicAI -> IO (Int)
 getLastKey_impl this = do
-        pure ((jget (this).lastKey))
+        jpure ((jget (this).lastKey))
 
 
 getOwnerLayerInterface :: (JavaObjectClass this_) => this_ -> IO (AllBinaryLayer.AllBinaryLayer)
@@ -184,7 +209,7 @@ getOwnerLayerInterface_super object_ = (getOwnerLayerInterface_impl (javaCast ob
 
 getOwnerLayerInterface_impl :: BasicAI -> IO (AllBinaryLayer.AllBinaryLayer)
 getOwnerLayerInterface_impl this = do
-        pure ((jget (this).ownerLayerInterface))
+        jpure ((jget (this).ownerLayerInterface))
 
 
 getGameInput :: (JavaObjectClass this_) => this_ -> IO (GameInput.GameInput)
@@ -195,7 +220,7 @@ getGameInput_super object_ = (getGameInput_impl (javaCast object_ :: BasicAI))
 
 getGameInput_impl :: BasicAI -> IO (GameInput.GameInput)
 getGameInput_impl this = do
-        pure ((jget (this).gameInput))
+        jpure ((jget (this).gameInput))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)
@@ -233,6 +258,6 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: BasicAI))
 
 getSourceId_impl :: BasicAI -> IO (Int)
 getSourceId_impl this = do
-        pure (1)
+        jpure (1)
 
 

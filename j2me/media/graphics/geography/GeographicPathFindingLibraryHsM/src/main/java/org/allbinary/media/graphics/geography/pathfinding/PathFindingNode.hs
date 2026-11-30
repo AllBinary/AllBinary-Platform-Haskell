@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module PathFindingNode where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified GeographicMapCellPosition -- org.allbinary.media.graphics.geogr
 import qualified SimpleGeographicMapCellPositionFactory -- org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 
+default (Int, Int64, Double)
+
 data PathFindingNode = PathFindingNode
     { header_ :: JavaHeader
     , parent :: IORef (Any.Any)
@@ -58,6 +62,13 @@ instance Eq PathFindingNode where
 instance JavaObjectClass PathFindingNode where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNode"
+
+instance (a ~ (Any.Any)) => JavaFieldOf.JFieldOf "parent" PathFindingNode a where
+    jfieldOf object = object.parent
+
+instance (a ~ (GeographicMapCellPosition.GeographicMapCellPosition)) => JavaFieldOf.JFieldOf "geographicMapCellPosition" PathFindingNode a where
+    jfieldOf object = object.geographicMapCellPosition
 
 newRecord_ :: IO PathFindingNode
 newRecord_ = do
@@ -102,7 +113,7 @@ getParentP_super object_ = (getParentP_impl (javaCast object_ :: PathFindingNode
 
 getParentP_impl :: PathFindingNode -> IO (PathFindingNode)
 getParentP_impl this = do
-        pure ((javaCast (jget (this).parent) :: PathFindingNode))
+        jpure ((javaCast (jget (this).parent) :: PathFindingNode))
 
 
 setGeographicMapCellPositionP :: (JavaObjectClass this_) => this_ -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
@@ -131,7 +142,7 @@ toString_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer " Path: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (GeographicMapCellPosition.toString ((jget (this).geographicMapCellPosition)))))
         pathFindingNode <- newIORef =<< (PathFindingNode.getParentP this)
-        fix $ \loop -> when ((jget pathFindingNode) /= javaNull) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> when ((jget pathFindingNode) /= javaNull) $ javaIteration (loop) $ do
             Control.Monad.void (StringMaker.append stringBuffer (jio (GeographicMapCellPosition.toString ((jget ((jget pathFindingNode)).geographicMapCellPosition)))))
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
             assignedValue <- (PathFindingNode.getParentP ((jget pathFindingNode)))

@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.allbinary.logic.visual.media
 module MediaUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -35,6 +37,8 @@ import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified ImageUtil -- org.allbinary.media.image.ImageUtil
 import qualified CommonLabels -- org.allbinary.string.CommonLabels
 
+default (Int, Int64, Double)
+
 data MediaUtil = MediaUtil
     { header_ :: JavaHeader
     , logUtil :: IORef (LogUtil.LogUtil)
@@ -52,6 +56,10 @@ instance Eq MediaUtil where
 instance JavaObjectClass MediaUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.visual.media.MediaUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" MediaUtil a where
+    jfieldOf object = object.logUtil
 
 instance_ :: MediaUtil
 {-# NOINLINE instance_ #-}
@@ -80,7 +88,7 @@ initFields_ this = do
 
 getInstance :: IO (MediaUtil)
 getInstance = do
-        pure (MediaUtil.instance_)
+        jpure (MediaUtil.instance_)
 
 new_ :: IO MediaUtil
 new_ = do
@@ -150,6 +158,6 @@ getImageBufferPropertyHashMap bufferedImage = do
             forM_ [0 .. (jlength propertyStringArray) - 1] $ \index -> javaIteration (pure ()) $ do
                 propertyObject <- (BufferedImage.getProperty bufferedImage (jindex propertyStringArray (index)))
                 Control.Monad.void (HashMap.put hashMap (jindex propertyStringArray (index)) (jio (Any.toString propertyObject)))
-        pure (hashMap)
+        jpure (hashMap)
 
 

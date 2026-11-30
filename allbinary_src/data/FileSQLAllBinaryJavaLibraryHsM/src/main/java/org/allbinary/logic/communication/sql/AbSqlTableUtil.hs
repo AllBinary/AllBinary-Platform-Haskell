@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -17,6 +18,7 @@
 module AbSqlTableUtil where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -32,7 +34,10 @@ import System.IO
 import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified SqlStrings -- same package or java.lang
+import qualified StringBuilder -- same package or java.lang
 import qualified AbSqlTable -- same package or java.lang
+import qualified BasicArrayList -- same package or java.lang
+import qualified AbSqlBasic -- same package or java.lang
 import qualified StringMaker -- org.allbinary.logic.string.StringMaker
 import qualified ResultSet -- java.sql.ResultSet
 import qualified ResultSetMetaData -- java.sql.ResultSetMetaData
@@ -52,6 +57,11 @@ import qualified OutputStream -- java.io.OutputStream
 import qualified CommonSeps -- org.allbinary.string.CommonSeps
 import qualified CommonStrings -- org.allbinary.string.CommonStrings
 import qualified StringUtil -- org.allbinary.logic.string.StringUtil
+import qualified URLGLOBALS -- org.allbinary.globals.URLGLOBALS
+import qualified LogConfigTypeFactory -- org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory
+import qualified LogConfigTypes -- org.allbinary.logic.communication.log.config.type.LogConfigTypes
+
+default (Int, Int64, Double)
 
 data AbSqlTableUtil = AbSqlTableUtil
     { header_ :: JavaHeader
@@ -95,6 +105,85 @@ instance Eq AbSqlTableUtil where
 instance JavaObjectClass AbSqlTableUtil where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.logic.communication.sql.AbSqlTableUtil"
+
+instance (a ~ (LogUtil.LogUtil)) => JavaFieldOf.JFieldOf "logUtil" AbSqlTableUtil a where
+    jfieldOf object = object.logUtil
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eXTENSION" AbSqlTableUtil a where
+    jfieldOf object = object.eXTENSION
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eND" AbSqlTableUtil a where
+    jfieldOf object = object.eND
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVING_BACKUP_PATH" AbSqlTableUtil a where
+    jfieldOf object = object.sAVING_BACKUP_PATH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "fILE_LABEL" AbSqlTableUtil a where
+    jfieldOf object = object.fILE_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_RESTORE_TABLE" AbSqlTableUtil a where
+    jfieldOf object = object.mETHOD_RESTORE_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_BACKUP_TABLE" AbSqlTableUtil a where
+    jfieldOf object = object.mETHOD_BACKUP_TABLE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_BACKUP_FILE" AbSqlTableUtil a where
+    jfieldOf object = object.mETHOD_BACKUP_FILE
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "mETHOD_GET_OUTPUT_STREAM" AbSqlTableUtil a where
+    jfieldOf object = object.mETHOD_GET_OUTPUT_STREAM
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tABLE_CREATION_SUCCESS" AbSqlTableUtil a where
+    jfieldOf object = object.tABLE_CREATION_SUCCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dROPPED_SUCCESS" AbSqlTableUtil a where
+    jfieldOf object = object.dROPPED_SUCCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sAVING" AbSqlTableUtil a where
+    jfieldOf object = object.sAVING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "aPPENDING" AbSqlTableUtil a where
+    jfieldOf object = object.aPPENDING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tABLE_LABEL" AbSqlTableUtil a where
+    jfieldOf object = object.tABLE_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "bACKUP_SUCCESS" AbSqlTableUtil a where
+    jfieldOf object = object.bACKUP_SUCCESS
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "eRROR_CREATING" AbSqlTableUtil a where
+    jfieldOf object = object.eRROR_CREATING
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "tOTAL_LABEL" AbSqlTableUtil a where
+    jfieldOf object = object.tOTAL_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "sECTION_LABEL" AbSqlTableUtil a where
+    jfieldOf object = object.sECTION_LABEL
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "dASH" AbSqlTableUtil a where
+    jfieldOf object = object.dASH
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "pORTION_RESTORED" AbSqlTableUtil a where
+    jfieldOf object = object.pORTION_RESTORED
+
+instance (a ~ (JavaArray (Char))) => JavaFieldOf.JFieldOf "specialCharArray" AbSqlTableUtil a where
+    jfieldOf object = object.specialCharArray
+
+instance (a ~ (String)) => JavaFieldOf.JFieldOf "nEW_LINE" AbSqlTableUtil a where
+    jfieldOf object = object.nEW_LINE
+
+instance (a ~ (StringUtil.StringUtil)) => JavaFieldOf.JFieldOf "stringUtil" AbSqlTableUtil a where
+    jfieldOf object = object.stringUtil
+
+instance (a ~ (CommonStrings.CommonStrings)) => JavaFieldOf.JFieldOf "commonStrings" AbSqlTableUtil a where
+    jfieldOf object = object.commonStrings
+
+instance (a ~ (CommonSeps.CommonSeps)) => JavaFieldOf.JFieldOf "commonSeps" AbSqlTableUtil a where
+    jfieldOf object = object.commonSeps
+
+instance (a ~ (SqlStrings.SqlStrings)) => JavaFieldOf.JFieldOf "sqlStrings" AbSqlTableUtil a where
+    jfieldOf object = object.sqlStrings
 
 instance_ :: AbSqlTableUtil
 {-# NOINLINE instance_ #-}
@@ -187,7 +276,7 @@ init_ this = do
 
 getInstance :: IO (AbSqlTableUtil)
 getInstance = do
-        pure (AbSqlTableUtil.instance_)
+        jpure (AbSqlTableUtil.instance_)
 
 
 getOutputStream :: (JavaObjectClass this_) => this_ -> String -> String -> IO (OutputStream.OutputStream)
@@ -198,13 +287,14 @@ getOutputStream_super object_ a1 a2 = (getOutputStream_impl (javaCast object_ ::
 
 getOutputStream_impl :: AbSqlTableUtil -> String -> String -> IO (OutputStream.OutputStream)
 getOutputStream_impl this backupPath tableName = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Create File" this (jget (this).mETHOD_GET_OUTPUT_STREAM) e)
-            pure (javaNull)
+            javaReturn ((javaNull :: OutputStream.OutputStream))
             ) $ do
-            let fileName = (tableName ++ (jget (this).eXTENSION))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            fileName <- jpure ((tableName ++ (jget (this).eXTENSION)))
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).sAVING) ++ tableName) this (jget (this).mETHOD_GET_OUTPUT_STREAM))
             backupFilePath <- (AbPath.new_2 backupPath fileName)
             backupFile <- (AbFile.createAbFile backupFilePath)
@@ -213,7 +303,7 @@ getOutputStream_impl this backupPath tableName = do
                 Control.Monad.void (AbFile.delete backupFile)
             Control.Monad.void (AbFile.createNewFile backupFile)
             outputStream <- (fmap (\value_ -> javaCast value_ :: OutputStream.OutputStream) (AbFileOutputStream.new_1 backupFile))
-            pure (outputStream)
+            javaReturn (outputStream)
 
 
 backupFile :: (JavaObjectClass this_) => this_ -> AbPath.AbPath -> String -> String -> IO (Bool)
@@ -224,21 +314,22 @@ backupFile_super object_ a1 a2 a3 = (backupFile_impl (javaCast object_ :: AbSqlT
 
 backupFile_impl :: AbSqlTableUtil -> AbPath.AbPath -> String -> String -> IO (Bool)
 backupFile_impl this path backupPath tableName = do
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+    javaCatchReturn $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).eXCEPTION) this (jget (this).mETHOD_BACKUP_FILE) e)
-            pure (False)
+            javaReturn (False :: Bool)
             ) $ do
             calendar <- (Calendar.getInstance)
-            let timeLong = (Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64)
-            let time = (javaToString timeLong)
+            timeLong <- jpure ((Prelude.fromIntegral ((jio (Calendar.getTimeInMillis calendar))) :: Int64))
+            time <- jpure ((javaToString timeLong))
             stringBuffer <- (StringMaker.new_)
-            let fileName = (tableName ++ (jget (this).eXTENSION))
+            fileName <- jpure ((tableName ++ (jget (this).eXTENSION)))
             Control.Monad.void (StringMaker.append stringBuffer backupPath)
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (AbPathData.getInstance))).sEPARATOR))
             Control.Monad.void (StringMaker.append stringBuffer time)
             backupAbPath <- (AbPath.new_1 (jio (StringMaker.toString stringBuffer)))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).sAVING_BACKUP_PATH))
                 Control.Monad.void (StringMaker.append stringBuffer (jio (AbPath.toFileSystemString backupAbPath)))
@@ -249,7 +340,7 @@ backupFile_impl this path backupPath tableName = do
             backupFileBak <- (AbFile.createAbFile (jio (AbPath.toFileSystemString backupAbPath)))
             Control.Monad.void (AbFile.createNewFile backupFileBak)
             Control.Monad.void (FileUtil.copy ((jio (FileUtil.getInstance))) path backupAbPath)
-            pure (True)
+            javaReturn (True :: Bool)
 
 
 convertNewLines :: (JavaObjectClass this_) => this_ -> String -> IO (String)
@@ -261,12 +352,12 @@ convertNewLines_super object_ a1 = (convertNewLines_impl (javaCast object_ :: Ab
 convertNewLines_impl :: AbSqlTableUtil -> String -> IO (String)
 convertNewLines_impl this value = do
         stringBuffer <- (StringMaker.new_)
-        index <- newIORef (0 :: Int)
-        lastIndex <- newIORef (0 :: Int)
-        fix $ \loop -> when ((jget index) < (Prelude.length value)) $ javaIteration (loop) $ do
+        index <- newIORef =<< jpure (0 :: Int)
+        lastIndex <- newIORef =<< jpure (0 :: Int)
+        Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jget index) < (Prelude.length value)) $ javaIteration (loop) $ do
             jset index ((jstringIndexOf value (jindex ((jget this.specialCharArray)) (0)) (jget lastIndex)))
             if ((jget index) /= (Prelude.negate 1)) then do
-                let nextLine = (Prelude.take ((((jget index) - 1)) - ((jget lastIndex))) (Prelude.drop ((jget lastIndex)) value))
+                nextLine <- jpure ((Prelude.take ((((jget index) - 1)) - ((jget lastIndex))) (Prelude.drop ((jget lastIndex)) value)))
                 Control.Monad.void (StringMaker.append stringBuffer nextLine)
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).nEW_LINE))
                 jset lastIndex (((jget index) + 1))
@@ -285,17 +376,18 @@ backupTable_super object_ a1 = (backupTable_impl (javaCast object_ :: AbSqlTable
 
 backupTable_impl :: AbSqlTableUtil -> AbSqlTable.AbSqlTable -> IO (String)
 backupTable_impl this abSqlTable = do
+    javaCatchReturn $ do
         tableName <- (AbSqlTable.getTableName abSqlTable)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Backup Table Failed\nSQL Statement" this (jget (this).mETHOD_BACKUP_TABLE) e)
-            pure ((((jget (this).tABLE_LABEL) ++ tableName) ++ " Backup Failed"))
+            javaReturn ((((jget (this).tABLE_LABEL) ++ tableName) ++ " Backup Failed"))
             ) $ do
-            let count = 0
-            let sqlStatement = ((jget ((jget (this).sqlStrings)).sELECT_ALL_FROM) ++ tableName)
-            let path = (javaToString (jio (getMainPath ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) ++ (jget ((jio (PATH_GLOBALS.getInstance))).bACKUP_PATH))
+            count <- jpure (0)
+            sqlStatement <- jpure (((jget ((jget (this).sqlStrings)).sELECT_ALL_FROM) ++ tableName))
+            path <- jpure (((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (PATH_GLOBALS.getInstance))).bACKUP_PATH)))
             when (Prelude.not (jio (Directory.create (jio (AbPath.new_1 path))))) $ do
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget this.eRROR_CREATING) ++ path) this (jget (this).mETHOD_BACKUP_TABLE))
             rset <- (AbSqlTable.executeSQLStatement abSqlTable sqlStatement)
             rsmd <- (ResultSet.getMetaData rset)
@@ -303,7 +395,7 @@ backupTable_impl this abSqlTable = do
             qUERY_START <- (StringBuilder.toString ((jio (StringBuilder.append ((jio (StringBuilder.append ((jio (StringBuilder.append ((jio (StringBuilder.new_))) (jget ((jget (this).sqlStrings)).iNSERT_INTO)))) tableName))) (jget ((jget (this).sqlStrings)).vALUES)))))
             stringBuffer <- (StringMaker.new_)
             outputStream <- (AbSqlTableUtil.getOutputStream this path tableName)
-            fix $ \loop -> when (jio (ResultSet.next rset)) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> when (jio (ResultSet.next rset)) $ javaIteration (loop) $ do
                 Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
                 Control.Monad.void (StringMaker.append stringBuffer qUERY_START)
                 forM_ [1 .. colNum - 1] $ \i -> javaIteration (pure ()) $ do
@@ -313,11 +405,11 @@ backupTable_impl this abSqlTable = do
                 Control.Monad.void (StringMaker.append stringBuffer (jio (ResultSet.getString rset colNum)))
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).eND))
                 sqlStatementLine <- (StringMaker.toString stringBuffer)
-                when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                     Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).aPPENDING) ++ sqlStatementLine) this (jget (this).mETHOD_BACKUP_TABLE))
                 Control.Monad.void (OutputStream.write outputStream (jgetBytes sqlStatementLine))
             Control.Monad.void (StreamUtil.close ((jio (StreamUtil.getInstance))) (javaCast outputStream))
-            pure ((((jget (this).tABLE_LABEL) ++ tableName) ++ (jget (this).bACKUP_SUCCESS)))
+            javaReturn ((((jget (this).tABLE_LABEL) ++ tableName) ++ (jget (this).bACKUP_SUCCESS)))
 
 
 restoreTable :: (JavaObjectClass this_) => this_ -> AbSqlTable.AbSqlTable -> Portion.Portion -> IO (String)
@@ -328,28 +420,29 @@ restoreTable_super object_ a1 a2 = (restoreTable_impl (javaCast object_ :: AbSql
 
 restoreTable_impl :: AbSqlTableUtil -> AbSqlTable.AbSqlTable -> Portion.Portion -> IO (String)
 restoreTable_impl this abSqlTable portion = do
+    javaCatchReturn $ do
         tableName <- (AbSqlTable.getTableName abSqlTable)
-        handle (\(e :: JavaException) -> do
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGINGERROR))) $ do
+        Control.Exception.handle (\(e :: JavaException) -> do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGINGERROR))) $ do
                 Control.Monad.void (LogUtil.put ((jget (this).logUtil)) "Restore Table Failed\nSQL Statement" this (jget (this).mETHOD_RESTORE_TABLE) e)
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).tABLE_LABEL))
             Control.Monad.void (StringMaker.append stringBuffer tableName)
             Control.Monad.void (StringMaker.append stringBuffer " Restoration Failed")
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
             ) $ do
-            let path = (javaToString (jio (getMainPath ((jget ((jget (org.allbinary).globals)).uRLGLOBALS)))) ++ (jget ((jio (PATH_GLOBALS.getInstance))).bACKUP_PATH))
-            let current = (jio (Portion.getCurrent portion))
+            path <- jpure (((jio (URLGLOBALS.getMainPath)) ++ (jget ((jio (PATH_GLOBALS.getInstance))).bACKUP_PATH)))
+            current <- jpure ((jio (Portion.getCurrent portion)))
             when (current == 0) $ do
                 when (jio (Directory.create (jio (AbPath.new_1 path)))) $ do
-                    when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+                    when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) ((jget (this).eRROR_CREATING) ++ path) this (jget (this).mETHOD_RESTORE_TABLE))
             backupFile <- (AbFile.createAbFile path (tableName ++ (jget (this).eXTENSION)))
             bufferedLineReader <- (BufferedLineReader.new_1 backupFile)
             size <- (BufferedLineReader.getSize bufferedLineReader)
-            let section = ((size `quot` (Prelude.fromIntegral (jio (Portion.getTotal portion)))) + 1)
-            let start = (section * (Prelude.fromIntegral current))
-            end <- newIORef ((start + section) :: Int64)
+            section <- jpure (((size `quot` (Prelude.fromIntegral (jio (Portion.getTotal portion)))) + 1))
+            start <- jpure ((section * (Prelude.fromIntegral current)))
+            end <- newIORef =<< jpure ((start + section) :: Int64)
             when ((jget end) > size) $ do
                 jset end (size)
             stringBuffer <- (StringMaker.new_)
@@ -359,17 +452,19 @@ restoreTable_impl this abSqlTable portion = do
             Control.Monad.void (StringMaker.append stringBuffer start)
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).dASH))
             Control.Monad.void (StringMaker.append stringBuffer (jget end))
-            when (jio (contains ((jget ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypes)).lOGGING)) (jget ((jio (getInstance ((jget ((jget ((jget ((jget ((jget ((jget (org.allbinary).logic)).communication)).log)).config)).type_)).logConfigTypeFactory))))).sQLLOGGING))) $ do
+            when (jio (BasicArrayList.contains ((jget LogConfigTypes.lOGGING)) (jget ((jio (LogConfigTypeFactory.getInstance))).sQLLOGGING))) $ do
                 Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD_RESTORE_TABLE))
-            Control.Monad.void (BufferedLineReader.readUpToLines bufferedLineReader start)
-            line <- newIORef ((jget ((jget (this).stringUtil)).eMPTY_STRING))
-            fix $ \loop -> when (((Prelude.fromIntegral (jio (BufferedLineReader.getCurrent bufferedLineReader))) < (jget end)) && (((jassign line ((jio (BufferedLineReader.readLine bufferedLineReader))))) /= javaNull)) $ javaIteration (loop) $ do
+            Control.Monad.void (BufferedLineReader.readUpToLines bufferedLineReader (start))
+            line <- newIORef =<< jpure ((jget ((jget (this).stringUtil)).eMPTY_STRING))
+            fix $ \loop -> pure () >>= \() -> when (((Prelude.fromIntegral (jio (BufferedLineReader.getCurrent bufferedLineReader))) < (jget end)) && (jio (BufferedLineReader.ready bufferedLineReader))) $ javaIteration (loop) $ do
+                assignedValue <- (BufferedLineReader.readLine bufferedLineReader)
+                jset line (assignedValue)
                 when ((Prelude.length (jget line)) > 1) $ do
                     Control.Monad.void (AbSqlTable.executeSQLStatement abSqlTable (jget line))
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jget (this).commonSeps)).sPACE))
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).tABLE_LABEL))
             Control.Monad.void (StringMaker.append stringBuffer tableName)
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).pORTION_RESTORED))
-            (StringMaker.toString stringBuffer)
+            javaReturn =<< (StringMaker.toString stringBuffer)
 
 

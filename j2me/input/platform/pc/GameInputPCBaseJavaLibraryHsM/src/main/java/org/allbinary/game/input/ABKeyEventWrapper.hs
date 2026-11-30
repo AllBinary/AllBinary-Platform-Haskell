@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module ABKeyEventWrapper where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -33,6 +35,8 @@ import System.IO.Unsafe (unsafePerformIO)
 import qualified GHC.Float
 import qualified KeyEvent -- java.awt.event.KeyEvent
 import qualified JsType -- jsinterop.annotations.JsType
+
+default (Int, Int64, Double)
 
 data ABKeyEventWrapper = ABKeyEventWrapper
     { header_ :: JavaHeader
@@ -239,6 +243,574 @@ instance Eq ABKeyEventWrapper where
 instance JavaObjectClass ABKeyEventWrapper where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.game.input.ABKeyEventWrapper"
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ENTER" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ENTER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_BACK_SPACE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_BACK_SPACE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_TAB" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_TAB
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CANCEL" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CANCEL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CLEAR" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CLEAR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SHIFT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SHIFT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CONTROL" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CONTROL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ALT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ALT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PAUSE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PAUSE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CAPS_LOCK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CAPS_LOCK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ESCAPE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ESCAPE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SPACE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SPACE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PAGE_UP" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PAGE_UP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PAGE_DOWN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PAGE_DOWN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_END" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_END
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_HOME" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_HOME
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_LEFT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_LEFT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_UP" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_UP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_RIGHT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_RIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DOWN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DOWN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_COMMA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_COMMA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_MINUS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_MINUS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PERIOD" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PERIOD
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SLASH" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SLASH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_0" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_0
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_1" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_1
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_2" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_2
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_3" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_3
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_4" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_4
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_5" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_5
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_6" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_6
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_7" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_7
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_8" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_8
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_9" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_9
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SEMICOLON" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SEMICOLON
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_EQUALS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_EQUALS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_A" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_A
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_B" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_B
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_C" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_C
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_D" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_D
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_E" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_E
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_G" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_G
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_H" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_H
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_I" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_I
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_J" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_J
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_K" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_K
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_L" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_L
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_M" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_M
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_N" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_N
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_O" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_O
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_P" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_P
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_Q" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_Q
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_R" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_R
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_S" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_S
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_T" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_T
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_U" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_U
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_V" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_V
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_W" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_W
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_X" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_X
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_Y" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_Y
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_Z" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_Z
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_OPEN_BRACKET" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_OPEN_BRACKET
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_BACK_SLASH" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_BACK_SLASH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CLOSE_BRACKET" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CLOSE_BRACKET
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD0" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD0
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD1" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD1
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD2" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD2
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD3" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD3
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD4" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD4
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD5" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD5
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD6" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD6
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD7" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD7
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD8" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD8
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMPAD9" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMPAD9
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_MULTIPLY" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_MULTIPLY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ADD" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ADD
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SEPARATER" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SEPARATER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SEPARATOR" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SEPARATOR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SUBTRACT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SUBTRACT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DECIMAL" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DECIMAL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DIVIDE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DIVIDE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DELETE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DELETE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUM_LOCK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUM_LOCK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_SCROLL_LOCK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_SCROLL_LOCK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F1" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F1
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F2" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F2
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F3" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F3
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F4" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F4
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F5" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F5
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F6" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F6
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F7" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F7
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F8" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F8
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F9" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F9
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F10" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F10
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F11" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F11
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F12" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F12
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F13" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F13
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F14" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F14
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F15" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F15
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F16" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F16
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F17" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F17
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F18" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F18
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F19" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F19
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F20" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F20
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F21" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F21
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F22" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F22
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F23" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F23
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_F24" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_F24
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PRINTSCREEN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PRINTSCREEN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_INSERT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_INSERT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_HELP" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_HELP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_META" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_META
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_BACK_QUOTE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_BACK_QUOTE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_QUOTE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_QUOTE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KP_UP" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KP_UP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KP_DOWN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KP_DOWN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KP_LEFT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KP_LEFT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KP_RIGHT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KP_RIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_GRAVE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_GRAVE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_ACUTE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_ACUTE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_CIRCUMFLEX" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_CIRCUMFLEX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_TILDE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_TILDE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_MACRON" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_MACRON
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_BREVE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_BREVE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_ABOVEDOT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_ABOVEDOT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_DIAERESIS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_DIAERESIS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_ABOVERING" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_ABOVERING
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_DOUBLEACUTE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_DOUBLEACUTE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_CARON" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_CARON
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_CEDILLA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_CEDILLA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_OGONEK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_OGONEK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_IOTA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_IOTA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_VOICED_SOUND" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_VOICED_SOUND
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DEAD_SEMIVOICED_SOUND" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DEAD_SEMIVOICED_SOUND
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_AMPERSAND" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_AMPERSAND
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ASTERISK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ASTERISK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_QUOTEDBL" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_QUOTEDBL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_LESS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_LESS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_GREATER" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_GREATER
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_BRACELEFT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_BRACELEFT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_BRACERIGHT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_BRACERIGHT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_AT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_AT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_COLON" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_COLON
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CIRCUMFLEX" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CIRCUMFLEX
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_DOLLAR" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_DOLLAR
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_EURO_SIGN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_EURO_SIGN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_EXCLAMATION_MARK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_EXCLAMATION_MARK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_INVERTED_EXCLAMATION_MARK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_INVERTED_EXCLAMATION_MARK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_LEFT_PARENTHESIS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_LEFT_PARENTHESIS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NUMBER_SIGN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NUMBER_SIGN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PLUS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PLUS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_RIGHT_PARENTHESIS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_RIGHT_PARENTHESIS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_UNDERSCORE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_UNDERSCORE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_WINDOWS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_WINDOWS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CONTEXT_MENU" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CONTEXT_MENU
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_FINAL" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_FINAL
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CONVERT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CONVERT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_NONCONVERT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_NONCONVERT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ACCEPT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ACCEPT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_MODECHANGE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_MODECHANGE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KANA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KANA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KANJI" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KANJI
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ALPHANUMERIC" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ALPHANUMERIC
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KATAKANA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KATAKANA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_HIRAGANA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_HIRAGANA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_FULL_WIDTH" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_FULL_WIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_HALF_WIDTH" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_HALF_WIDTH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ROMAN_CHARACTERS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ROMAN_CHARACTERS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ALL_CANDIDATES" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ALL_CANDIDATES
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PREVIOUS_CANDIDATE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PREVIOUS_CANDIDATE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CODE_INPUT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CODE_INPUT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_JAPANESE_KATAKANA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_JAPANESE_KATAKANA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_JAPANESE_HIRAGANA" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_JAPANESE_HIRAGANA
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_JAPANESE_ROMAN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_JAPANESE_ROMAN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_KANA_LOCK" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_KANA_LOCK
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_INPUT_METHOD_ON_OFF" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_INPUT_METHOD_ON_OFF
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_CUT" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_CUT
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_COPY" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_COPY
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PASTE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PASTE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_UNDO" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_UNDO
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_AGAIN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_AGAIN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_FIND" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_FIND
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_PROPS" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_PROPS
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_STOP" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_STOP
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_COMPOSE" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_COMPOSE
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_ALT_GRAPH" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_ALT_GRAPH
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_BEGIN" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_BEGIN
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "vK_UNDEFINED" ABKeyEventWrapper a where
+    jfieldOf object = object.vK_UNDEFINED
 
 instance_ :: ABKeyEventWrapper
 {-# NOINLINE instance_ #-}
@@ -652,6 +1224,6 @@ init_ this = do
 
 getInstance :: IO (ABKeyEventWrapper)
 getInstance = do
-        pure (ABKeyEventWrapper.instance_)
+        jpure (ABKeyEventWrapper.instance_)
 
 

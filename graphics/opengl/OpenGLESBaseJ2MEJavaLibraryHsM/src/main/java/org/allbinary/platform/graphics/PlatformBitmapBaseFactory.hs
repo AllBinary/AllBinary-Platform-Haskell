@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- 
 -- AllBinary Open License Version 1 
@@ -17,6 +18,7 @@
 module PlatformBitmapBaseFactory where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -34,6 +36,8 @@ import qualified GHC.Float
 import qualified PlatformBitmapBase -- same package or java.lang
 import qualified Image -- javax.microedition.lcdui.Image
 
+default (Int, Int64, Double)
+
 data PlatformBitmapBaseFactory = PlatformBitmapBaseFactory
     { header_ :: JavaHeader
     }
@@ -50,6 +54,7 @@ instance Eq PlatformBitmapBaseFactory where
 instance JavaObjectClass PlatformBitmapBaseFactory where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.platform.graphics.PlatformBitmapBaseFactory"
 
 nULL_PLATFORM_BITMAP_BASE_FACTORY :: PlatformBitmapBaseFactory
 {-# NOINLINE nULL_PLATFORM_BITMAP_BASE_FACTORY #-}

@@ -1,10 +1,12 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 -- Generated Code Do Not Modify
 -- package org.osgi.framework
 module BundleContext where
 
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -25,6 +27,8 @@ import qualified Any -- same package or java.lang
 import qualified ServiceReference -- same package or java.lang
 import qualified Dictionary -- java.util.Dictionary
 
+default (Int, Int64, Double)
+
 -- Java interface: the classes that implement it have these functions
 data BundleContext = BundleContext
     { header_ :: JavaHeader
@@ -42,6 +46,7 @@ instance Eq BundleContext where
 instance JavaObjectClass BundleContext where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.osgi.framework.BundleContext"
 
 fromHeader_ :: JavaHeader -> BundleContext
 fromHeader_ header = BundleContext header

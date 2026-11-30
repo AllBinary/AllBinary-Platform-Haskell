@@ -1,4 +1,5 @@
-{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields #-}
+{-# LANGUAGE OverloadedRecordDot, ScopedTypeVariables, DuplicateRecordFields, ExtendedDefaultRules #-}
+{-# LANGUAGE TypeOperators, FlexibleInstances, FlexibleContexts, DataKinds, TypeApplications, MultiParamTypeClasses, UndecidableInstances #-}
 {-# OPTIONS_GHC -fno-cse -fno-full-laziness #-}
 --
 -- AllBinary Open License Version 1
@@ -16,8 +17,9 @@
 -- package org.allbinary.animation.image
 module TweenedImageAnimation (module TweenedImageAnimation, module IndexedAnimation) where
 
-import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, image, dx, dy, totalFrames, circularIndexUtil, anchor)
+import IndexedAnimation hiding (new_, init_, newRecord_, initFields_, header_, base, staticInit_, instanceInit_, registerInterface_, fromHeader_, instance_, new_1, new_2, new_3, new_4, new_5, new_6, new_7, new_8, new_9, init_1, init_2, init_3, init_4, init_5, init_6, init_7, init_8, init_9, new_10, new_11, new_12, new_13, new_14, new_15, init_10, init_11, init_12, init_13, init_14, init_15, getAnimationSize, getAnimationSize_super, getAnimationSize_impl, nextFrame, nextFrame_super, nextFrame_impl, previousFrame, previousFrame_super, previousFrame_impl, setFrame, setFrame_super, setFrame_impl, getFrame, getFrame_super, getFrame_impl, getSize, getSize_super, getSize_impl, setSequence, setSequence_super, setSequence_impl, getSequence, getSequence_super, getSequence_impl, paintXY, paintXY_super, paintXY_impl, close, close_super, close_impl, finalize, finalize_super, finalize_impl, image, dx, dy, totalFrames, circularIndexUtil, anchor)
 import AllBinaryJava
+import qualified JavaFieldOf
 import Data.IORef
 import Data.Bits
 import Data.Char hiding (GeneralCategory (..))
@@ -40,6 +42,8 @@ import qualified IndexedAnimation -- org.allbinary.animation.IndexedAnimation
 import qualified Anchor -- org.allbinary.graphics.Anchor
 import qualified PrimitiveIntUtil -- org.allbinary.logic.math.PrimitiveIntUtil
 import qualified CircularIndexUtil -- org.allbinary.util.CircularIndexUtil
+
+default (Int, Int64, Double)
 
 data TweenedImageAnimation = TweenedImageAnimation
     { header_ :: JavaHeader
@@ -64,6 +68,28 @@ instance Eq TweenedImageAnimation where
 instance JavaObjectClass TweenedImageAnimation where
     jisNull = jrecordIsNull
     jheaderMaybe object = if jrecordIsNull object then Nothing else Just object.header_
+    javaClassName _ = "org.allbinary.animation.image.TweenedImageAnimation"
+
+instance {-# OVERLAPPABLE #-} JavaFieldOf.JFieldOf n (IndexedAnimation.IndexedAnimation) a => JavaFieldOf.JFieldOf n TweenedImageAnimation a where
+    jfieldOf object = JavaFieldOf.jfieldOf @n object.base
+
+instance (a ~ (Image.Image)) => JavaFieldOf.JFieldOf "image" TweenedImageAnimation a where
+    jfieldOf object = object.image
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dx" TweenedImageAnimation a where
+    jfieldOf object = object.dx
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "dy" TweenedImageAnimation a where
+    jfieldOf object = object.dy
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "totalFrames" TweenedImageAnimation a where
+    jfieldOf object = object.totalFrames
+
+instance (a ~ (CircularIndexUtil.CircularIndexUtil)) => JavaFieldOf.JFieldOf "circularIndexUtil" TweenedImageAnimation a where
+    jfieldOf object = object.circularIndexUtil
+
+instance (a ~ (Int)) => JavaFieldOf.JFieldOf "anchor" TweenedImageAnimation a where
+    jfieldOf object = object.anchor
 
 newRecord_ :: IO TweenedImageAnimation
 newRecord_ = do
@@ -92,11 +118,6 @@ newRecord_ = do
 
 initFields_ :: TweenedImageAnimation -> IO ()
 initFields_ this = do
-    jset this.image (javaNull)
-    jset this.dx (0)
-    jset this.dy (0)
-    jset this.totalFrames (0)
-    jset this.circularIndexUtil (javaNull)
     jset this.anchor ((jget Anchor.tOP_LEFT))
     pure ()
 
@@ -187,7 +208,7 @@ getSize_super object_ = (getSize_impl (javaCast object_ :: TweenedImageAnimation
 
 getSize_impl :: TweenedImageAnimation -> IO (Int)
 getSize_impl this = do
-        pure ((jget (this).totalFrames))
+        jpure ((jget (this).totalFrames))
 
 
 setSequence :: (JavaObjectClass this_) => this_ -> JavaArray (Int) -> IO (())
@@ -221,8 +242,8 @@ paintXY_super object_ a1 a2 a3 = (paintXY_impl (javaCast object_ :: TweenedImage
 paintXY_impl :: TweenedImageAnimation -> Graphics.Graphics -> Int -> Int -> IO (())
 paintXY_impl this graphics x y = do
         frame <- (TweenedImageAnimation.getFrame this)
-        let currentX = ((jget (this).dx) * frame)
-        let currentY = ((jget (this).dy) * frame)
+        currentX <- jpure (((jget (this).dx) * frame))
+        currentY <- jpure (((jget (this).dy) * frame))
         Control.Monad.void (Graphics.drawImage graphics (jget (this).image) (x + currentX) (y + currentY) (jget (this).anchor))
         pure ()
 
