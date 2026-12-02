@@ -132,7 +132,7 @@ initFields_ this = do
 
 getNullInstance :: IO (InputToGameKeyMapping)
 getNullInstance = do
-        when ((jget InputToGameKeyMapping.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef InputToGameKeyMapping.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset InputToGameKeyMapping.instance_ (assignedValue)
         jpure ((javaCast (jget InputToGameKeyMapping.instance_) :: InputToGameKeyMapping))
@@ -256,7 +256,7 @@ getMaxMappable_super object_ = (getMaxMappable_impl (javaCast object_ :: InputTo
 
 getMaxMappable_impl :: InputToGameKeyMapping -> IO (Int)
 getMaxMappable_impl this = do
-        jpure ((jlength (jget (this).platformToGameKeyMapping)))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jlength (jget (this).platformToGameKeyMapping))) :: Int32) :: Int))
 
 
 getReverseInstance :: (JavaObjectClass this_) => this_ -> Int -> IO (BasicArrayList.BasicArrayList)
@@ -270,7 +270,7 @@ getReverseInstance_impl this id = do
         list <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
         inputFactory <- (InputFactory.getInstance)
         forM_ [0 .. (jlength (jget (this).platformToGameKeyMapping)) - 1] $ \index -> javaIteration (pure ()) $ do
-            when ((jio (GameKey.getId ((jindex ((jget (this).platformToGameKeyMapping)) (index))))) == id) $ do
+            (GameKey.getId ((jindex ((jget (this).platformToGameKeyMapping)) (index)))) >>= \javaGuardValue_ -> when (javaGuardValue_ == id) $ do
                 input <- (InputFactory.getInstanceById inputFactory index)
                 when (input /= javaNull) $ do
                     Control.Monad.void (BasicArrayList.add list input)
@@ -312,9 +312,9 @@ getSmallestCanvasGameKeyCode_impl this canvas = do
         fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             assignedValue <- (Canvas.getKeyCode canvas (jio (GameKey.getId ((jindex ((jget (this).mappedGameKeys)) ((jget index)))))))
             jset nextKey (assignedValue)
-            when ((jget nextKey) < (jget smallestKey)) $ do
+            readIORef nextKey >>= \javaGuardValue_ -> when (javaGuardValue_ < (jget smallestKey)) $ do
                 jset smallestKey ((jget nextKey))
-        jpure ((jget smallestKey))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget smallestKey)) :: Int32) :: Int))
 
 
 init :: (JavaObjectClass this_) => this_ -> Canvas.Canvas -> IO (())
@@ -330,9 +330,9 @@ init_impl this canvas = do
             ) $ do
             negativePlatformToGameKeyMapping <- newIORef =<< jpure ((jnewArray (0) javaNull))
             smallestKey <- newIORef =<< (InputToGameKeyMapping.getSmallestCanvasGameKeyCode this canvas)
-            when ((jget smallestKey) < 0) $ do
+            readIORef smallestKey >>= \javaGuardValue_ -> when (javaGuardValue_ < 0) $ do
                 jset smallestKey ((jget smallestKey) - 1)
-                when ((jget smallestKey) < (Prelude.negate 256)) $ do
+                readIORef smallestKey >>= \javaGuardValue_ -> when (javaGuardValue_ < (Prelude.negate 256)) $ do
                     jset smallestKey ((Prelude.negate 256))
                 jset negativePlatformToGameKeyMapping ((jnewArray ((Prelude.negate (jget smallestKey))) javaNull))
                 index <- newIORef =<< jpure ((jlength (jget negativePlatformToGameKeyMapping)) :: Int)

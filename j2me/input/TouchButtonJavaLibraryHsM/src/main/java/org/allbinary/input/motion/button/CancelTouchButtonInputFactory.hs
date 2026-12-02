@@ -89,7 +89,7 @@ initFields_ this = do
 
 getInstance :: IO (CancelTouchButtonInputFactory)
 getInstance = do
-        when ((jget CancelTouchButtonInputFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef CancelTouchButtonInputFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset CancelTouchButtonInputFactory.instance_ (assignedValue)
         jpure ((javaCast (jget CancelTouchButtonInputFactory.instance_) :: CancelTouchButtonInputFactory))

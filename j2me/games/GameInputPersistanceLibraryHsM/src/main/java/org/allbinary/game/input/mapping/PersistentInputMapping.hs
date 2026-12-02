@@ -150,7 +150,7 @@ initFields_ this = do
 
 getNullInstance :: IO (PersistentInputMapping)
 getNullInstance = do
-        when ((jget PersistentInputMapping.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef PersistentInputMapping.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_1 (jget ((jio (GamePersistanceStrings.getInstance))).sAVED_INPUT_CONFIGURATION_RECORD_ID)))
             jset PersistentInputMapping.instance_ (assignedValue)
         jpure ((javaCast (jget PersistentInputMapping.instance_) :: PersistentInputMapping))
@@ -242,7 +242,7 @@ save_impl :: PersistentInputMapping -> AbeClientInformationInterface.AbeClientIn
 save_impl this abeClientInformation = do
         Control.Monad.void (InputPersistance.save ((jget (this).inputPersistance)) abeClientInformation (jio (InputToGameKeyMapping.getHashtable ((jio (PersistentInputMapping.getInputMapping this))))))
         Control.Monad.void (InputMappingEvent.setInputToGameKeyMapping ((jget (this).inputMappingEvent)) (jio (PersistentInputMapping.getInputMapping this)))
-        when ((jio (PersistentInputMapping.getInputMappingEventListenerInterface this)) /= javaNull) $ do
+        (PersistentInputMapping.getInputMappingEventListenerInterface this) >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
             Control.Monad.void (InputMappingEventListenerInterface.onInputMappingEvent ((jio (PersistentInputMapping.getInputMappingEventListenerInterface this))) (jget (this).inputMappingEvent))
         pure ()
 
@@ -275,7 +275,7 @@ init_impl this abeClientInformation = do
             jset hashtable ((javaCast (jindex ((jget (list).objectArray)) (index)) :: ABHashtable.ABHashtable))
             assignedValue <- (ABHashtable.keys ((jget hashtable)))
             jset enumeration (assignedValue)
-            fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) (jget enumeration))) $ javaIteration (loop) $ do
+            fix $ \loop -> pure () >>= \() -> (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) (jget enumeration)) >>= \javaGuardValue_ -> when javaGuardValue_ $ javaIteration (loop) $ do
                 jset mappedToInput ((javaCast (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) (jget enumeration))) :: Input.Input))
                 jset gameActionInput ((javaCast (jio (ABHashtable.get ((jget hashtable)) (jget mappedToInput))) :: Input.Input))
                 jset totalMappedTo ((jget totalMappedTo) + 1)

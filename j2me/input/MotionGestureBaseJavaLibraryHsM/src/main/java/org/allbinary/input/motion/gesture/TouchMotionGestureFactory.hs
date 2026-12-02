@@ -151,7 +151,7 @@ initFields_ this = do
 
 getInstance :: IO (TouchMotionGestureFactory)
 getInstance = do
-        when ((jget TouchMotionGestureFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef TouchMotionGestureFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset TouchMotionGestureFactory.instance_ (assignedValue)
         jpure ((javaCast (jget TouchMotionGestureFactory.instance_) :: TouchMotionGestureFactory))

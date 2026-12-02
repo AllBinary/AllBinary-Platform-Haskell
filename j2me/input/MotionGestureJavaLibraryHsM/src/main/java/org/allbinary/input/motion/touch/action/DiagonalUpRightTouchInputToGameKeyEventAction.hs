@@ -83,7 +83,7 @@ initFields_ this = do
 
 getInstance :: IO (GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent)
 getInstance = do
-        when ((jget DiagonalUpRightTouchInputToGameKeyEventAction.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef DiagonalUpRightTouchInputToGameKeyEventAction.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset DiagonalUpRightTouchInputToGameKeyEventAction.instance_ (assignedValue)
         jpure ((javaCast (jget DiagonalUpRightTouchInputToGameKeyEventAction.instance_) :: GameKeyCompleteMotionGestureInputEvent.GameKeyCompleteMotionGestureInputEvent))

@@ -120,7 +120,7 @@ init_ this = do
 
 getInstance :: IO (GroupCommonFactory)
 getInstance = do
-        when ((jget GroupCommonFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef GroupCommonFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GroupCommonFactory.instance_ (assignedValue)
         jpure ((javaCast (jget GroupCommonFactory.instance_) :: GroupCommonFactory))

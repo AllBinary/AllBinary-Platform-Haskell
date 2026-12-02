@@ -128,7 +128,7 @@ initFields_ this = do
 
 getInstance :: IO (InputFactory)
 getInstance = do
-        when ((jget InputFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef InputFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset InputFactory.instance_ (assignedValue)
         jpure ((javaCast (jget InputFactory.instance_) :: InputFactory))
@@ -170,9 +170,9 @@ getInstanceById_impl :: InputFactory -> Int -> IO (Input.Input)
 getInstanceById_impl this id = do
     id <- newIORef id
     javaCatchReturn $ do
-        when ((jget id) < 0) $ do
+        readIORef id >>= \javaGuardValue_ -> when (javaGuardValue_ < 0) $ do
             jset id ((Prelude.negate (jget id)))
-        when ((jget id) > (jlength (jget (this).inputIntegerArray))) $ do
+        readIORef id >>= \javaGuardValue_ -> when (javaGuardValue_ > (jlength (jget (this).inputIntegerArray))) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Warning id: "))) (jget id)))))) this (jget ((jget (this).commonStrings)).gET_INSTANCE))
             javaReturn ((jget (this).nO_INPUT))
         jpure ((jindex ((jget (this).inputIntegerArray)) ((jget id))))

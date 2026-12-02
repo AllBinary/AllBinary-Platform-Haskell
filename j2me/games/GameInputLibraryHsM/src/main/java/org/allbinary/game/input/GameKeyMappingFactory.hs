@@ -90,7 +90,7 @@ initFields_ this = do
 
 getInstance :: IO (GameKeyMappingFactory)
 getInstance = do
-        when ((jget GameKeyMappingFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef GameKeyMappingFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameKeyMappingFactory.instance_ (assignedValue)
         jpure ((javaCast (jget GameKeyMappingFactory.instance_) :: GameKeyMappingFactory))

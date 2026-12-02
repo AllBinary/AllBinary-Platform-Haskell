@@ -101,7 +101,7 @@ initFields_ this = do
 
 getInstance :: IO (TrackballMotionGestureFactory)
 getInstance = do
-        when ((jget TrackballMotionGestureFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef TrackballMotionGestureFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset TrackballMotionGestureFactory.instance_ (assignedValue)
         jpure ((javaCast (jget TrackballMotionGestureFactory.instance_) :: TrackballMotionGestureFactory))

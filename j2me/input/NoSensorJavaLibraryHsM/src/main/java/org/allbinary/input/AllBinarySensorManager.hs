@@ -119,7 +119,7 @@ initFields_ this = do
 
 getInstance :: IO (AllBinarySensorManager)
 getInstance = do
-        when ((jget AllBinarySensorManager.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef AllBinarySensorManager.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset AllBinarySensorManager.instance_ (assignedValue)
         jpure ((javaCast (jget AllBinarySensorManager.instance_) :: AllBinarySensorManager))

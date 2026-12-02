@@ -109,7 +109,7 @@ initFields_ this = do
 
 getNullInstance :: IO (CollidableWeaponBehavior)
 getNullInstance = do
-        when ((jget CollidableWeaponBehavior.nULL_COLLIDABLE_WEAPON_BEHAVIOR) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef CollidableWeaponBehavior.nULL_COLLIDABLE_WEAPON_BEHAVIOR >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_1 False))
             jset CollidableWeaponBehavior.nULL_COLLIDABLE_WEAPON_BEHAVIOR (assignedValue)
         jpure ((javaCast (jget CollidableWeaponBehavior.nULL_COLLIDABLE_WEAPON_BEHAVIOR) :: CollidableWeaponBehavior))
@@ -154,7 +154,7 @@ isCollision_super object_ a1 a2 = (isCollision_impl (javaCast object_ :: Collida
 isCollision_impl :: CollidableWeaponBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableCompositeLayer.CollidableCompositeLayer -> IO (Bool)
 isCollision_impl this ownerLayer collisionLayer = do
     javaCatchReturn $ do
-        when (jio (CollisionHelper.isCollidable ((jget (this).collisionHelper)) collisionLayer)) $ do
+        (CollisionHelper.isCollidable ((jget (this).collisionHelper)) collisionLayer) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             when ((jindex ((jio (CollidableCompositeLayer.getGroupInterface ownerLayer))) (0)) /= (jindex ((jio (CollidableCompositeLayer.getGroupInterface collisionLayer))) (0))) $ do
                 javaReturn =<< (CollidableDestroyableDamageableBehavior.isCollision_super this.base ownerLayer collisionLayer)
         jpure (False)
@@ -183,10 +183,10 @@ isCollisionInterface_super object_ a1 a2 = (isCollisionInterface_impl (javaCast 
 isCollisionInterface_impl :: CollidableWeaponBehavior -> CollidableCompositeLayer.CollidableCompositeLayer -> CollidableInterfaceCompositeInterface.CollidableInterfaceCompositeInterface -> IO (Bool)
 isCollisionInterface_impl this ownerLayer collidableInterfaceCompositeInterface = do
     javaCatchReturn $ do
-        when (jio (CollisionHelper.isCollidable ((jget (this).collisionHelper)) (javaCast collidableInterfaceCompositeInterface :: CollidableCompositeLayer.CollidableCompositeLayer))) $ do
+        (CollisionHelper.isCollidable ((jget (this).collisionHelper)) (javaCast collidableInterfaceCompositeInterface :: CollidableCompositeLayer.CollidableCompositeLayer)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             layerInterface <- jpure ((javaCast collidableInterfaceCompositeInterface :: AllBinaryLayer.AllBinaryLayer))
             when ((jindex ((jio (CollidableCompositeLayer.getGroupInterface ownerLayer))) (0)) /= (jindex ((jio (AllBinaryLayer.getGroupInterface layerInterface))) (0))) $ do
-                when (jio (LayerCollisionUtil.isCollision ((jget (JavaFieldOf.jfieldOf @"layerCollisionUtil" (this)))) (javaCast ownerLayer) layerInterface)) $ do
+                (LayerCollisionUtil.isCollision ((jget (JavaFieldOf.jfieldOf @"layerCollisionUtil" (this)))) (javaCast ownerLayer) layerInterface) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                     javaReturn (True :: Bool)
         jpure (False)
 

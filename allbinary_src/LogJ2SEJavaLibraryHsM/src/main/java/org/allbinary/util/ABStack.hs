@@ -60,7 +60,7 @@ instance JavaObjectClass ABStack where
 newRecord_ :: IO ABStack
 newRecord_ = do
     base <- Stack.newRecord_
-    header_ <- newJavaHeader
+    header_ <- maybe newJavaHeader pure (jheaderMaybe base)
     let this = ABStack header_ base
     jregisterLevel header_ this
     jregisterLevel header_ base

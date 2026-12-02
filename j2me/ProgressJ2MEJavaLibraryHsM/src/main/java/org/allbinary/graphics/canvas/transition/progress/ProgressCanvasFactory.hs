@@ -94,7 +94,7 @@ init_ this = do
 
 getInstance :: IO (ProgressCanvas.ProgressCanvas)
 getInstance = do
-        when ((jget ProgressCanvasFactory.pROGRESS_FORM_SCREEN) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef ProgressCanvasFactory.pROGRESS_FORM_SCREEN >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (ProgressCanvas.new_3 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset ProgressCanvasFactory.pROGRESS_FORM_SCREEN (assignedValue)
         jpure ((javaCast (jget ProgressCanvasFactory.pROGRESS_FORM_SCREEN) :: ProgressCanvas.ProgressCanvas))

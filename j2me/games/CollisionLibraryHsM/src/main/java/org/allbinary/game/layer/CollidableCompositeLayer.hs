@@ -108,7 +108,7 @@ initFields_ this = do
 
 getNullInstance :: IO (CollidableCompositeLayer)
 getNullInstance = do
-        when ((jget CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (RectangleFactory.sINGLETON) (ViewPositionBase.nULL_VIEW_POSITION) (javaCast (jio (CollidableNeverCollideBehaviorFactory.getInstance)))))
             jset CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER (assignedValue)
         jpure ((javaCast (jget CollidableCompositeLayer.nULL_COLLIDABLE_COMPOSITE_LAYER) :: CollidableCompositeLayer))

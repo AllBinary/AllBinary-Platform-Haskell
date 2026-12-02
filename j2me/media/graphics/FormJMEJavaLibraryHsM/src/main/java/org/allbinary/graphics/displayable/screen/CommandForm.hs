@@ -128,7 +128,7 @@ initFields_ this = do
 
 getNullCommandForm :: IO (CommandForm)
 getNullCommandForm = do
-        when ((jget CommandForm.nULL_COMMAND_FORM) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef CommandForm.nULL_COMMAND_FORM >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (javaCast NullCommandListener.nULL_COMMAND_LISTENER) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset CommandForm.nULL_COMMAND_FORM (assignedValue)
         jpure ((javaCast (jget CommandForm.nULL_COMMAND_FORM) :: CommandForm))
@@ -210,7 +210,7 @@ getSourceId_super object_ = (getSourceId_impl (javaCast object_ :: CommandForm))
 
 getSourceId_impl :: CommandForm -> IO (Int)
 getSourceId_impl this = do
-        jpure (0)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (0) :: Int32) :: Int))
 
 
 addCommand :: (JavaObjectClass this_) => this_ -> Command.Command -> IO (())

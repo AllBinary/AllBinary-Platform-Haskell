@@ -108,7 +108,7 @@ initFields_ this = do
 
 getNullPaintableForm :: IO (PaintableForm)
 getNullPaintableForm = do
-        when ((jget PaintableForm.nULL_PAINTABLE_FORM) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef PaintableForm.nULL_PAINTABLE_FORM >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (jnewArray (0) javaNull) (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE)))
             jset PaintableForm.nULL_PAINTABLE_FORM (assignedValue)
         jpure ((javaCast (jget PaintableForm.nULL_PAINTABLE_FORM) :: PaintableForm))

@@ -176,7 +176,7 @@ initFields_ this = do
 
 getInstance :: IO (GameConfigurationCentral)
 getInstance = do
-        when ((jget GameConfigurationCentral.sINGLETON) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef GameConfigurationCentral.sINGLETON >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameConfigurationCentral.sINGLETON (assignedValue)
         jpure ((javaCast (jget GameConfigurationCentral.sINGLETON) :: GameConfigurationCentral))
@@ -241,7 +241,7 @@ load_impl this abeClientInformation = do
             Control.Monad.void (KeyValuePersistance.clear keyValuePersistance)
             Control.Monad.void (KeyValuePersistance.loadAll keyValuePersistance abeClientInformation)
             list <- (KeyValuePersistance.getIds keyValuePersistance)
-            if ((jio (BasicArrayList.size list)) > 0) then do
+            (BasicArrayList.size list) >>= \javaGuardValue_ -> if (javaGuardValue_ > 0) then do
                 hashtable <- (KeyValuePersistance.get keyValuePersistance 0)
                 anyType <- jpure ((javaCast (jio (GameConfiguration.getName ((jget (this).sCALE)))) :: Any.Any))
                 value <- jpure ((javaCast (jio (ABHashtable.get hashtable anyType)) :: String))
@@ -271,7 +271,7 @@ getGameControlFidelity_super object_ = (getGameControlFidelity_impl (javaCast ob
 
 getGameControlFidelity_impl :: GameConfigurationCentral -> IO (Int)
 getGameControlFidelity_impl this = do
-        jpure ((jget (this).gameControlFidelity))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).gameControlFidelity)) :: Int32) :: Int))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

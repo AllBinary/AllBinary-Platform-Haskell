@@ -98,7 +98,7 @@ initFields_ this = do
 
 getInstance :: IO (MineWeaponResources)
 getInstance = do
-        when ((jget MineWeaponResources.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef MineWeaponResources.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset MineWeaponResources.instance_ (assignedValue)
         jpure ((javaCast (jget MineWeaponResources.instance_) :: MineWeaponResources))

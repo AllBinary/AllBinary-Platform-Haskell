@@ -234,7 +234,7 @@ initFields_ this = do
 
 getNullInstance :: IO (CollidableDestroyableDamageableLayer)
 getNullInstance = do
-        when ((jget CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_4 (jget ((jio (BasicGroupFactory.getInstance))).nONE_ARRAY) (jget ((jio (StringUtil.getInstance))).eMPTY_STRING) (RectangleFactory.sINGLETON) (ViewPositionBase.nULL_VIEW_POSITION)))
             jset CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER (assignedValue)
         jpure ((javaCast (jget CollidableDestroyableDamageableLayer.nULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER) :: CollidableDestroyableDamageableLayer))
@@ -370,7 +370,7 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: CollidableDestroyableDamageableLayer -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         jset (this).allBinaryGameLayerManagerP (allBinaryGameLayerManager)
-        when ((jget (this).allBinaryGameLayerManagerP) == javaNull) $ do
+        readIORef (this).allBinaryGameLayerManagerP >>= \javaGuardValue_ -> when (javaGuardValue_ == javaNull) $ do
             javaThrow ((JavaException "RuntimeException" ""))
         pure ()
 
@@ -406,7 +406,7 @@ getInitWidth_super object_ = (getInitWidth_impl (javaCast object_ :: CollidableD
 
 getInitWidth_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitWidth_impl this = do
-        jpure ((jget (this).initWidth))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).initWidth)) :: Int32) :: Int))
 
 
 getInitHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -417,7 +417,7 @@ getInitHeight_super object_ = (getInitHeight_impl (javaCast object_ :: Collidabl
 
 getInitHeight_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitHeight_impl this = do
-        jpure ((jget (this).initHeight))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).initHeight)) :: Int32) :: Int))
 
 
 getInitX :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -428,7 +428,7 @@ getInitX_super object_ = (getInitX_impl (javaCast object_ :: CollidableDestroyab
 
 getInitX_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitX_impl this = do
-        jpure ((jget (this).initX))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).initX)) :: Int32) :: Int))
 
 
 getInitY :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -439,7 +439,7 @@ getInitY_super object_ = (getInitY_impl (javaCast object_ :: CollidableDestroyab
 
 getInitY_impl :: CollidableDestroyableDamageableLayer -> IO (Int)
 getInitY_impl this = do
-        jpure ((jget (this).initY))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).initY)) :: Int32) :: Int))
 
 
 -- throws Exception

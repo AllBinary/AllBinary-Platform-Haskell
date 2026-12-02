@@ -115,7 +115,7 @@ initFields_ this = do
 
 getInstance :: IO (GameGraphicsResourceUtil)
 getInstance = do
-        when ((jget GameGraphicsResourceUtil.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef GameGraphicsResourceUtil.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameGraphicsResourceUtil.instance_ (assignedValue)
         jpure ((javaCast (jget GameGraphicsResourceUtil.instance_) :: GameGraphicsResourceUtil))
@@ -150,13 +150,13 @@ getString_impl this = do
         graphicsFeatureFactory <- (GraphicsFeatureFactory.getInstance)
         graphicsFeature <- newIORef =<< jpure ((jget (graphicsFeatureFactory).nONE))
         features <- (Features.getInstance)
-        if (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_TO_ARRAY_GRAPHICS)))) then do
+        (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_TO_ARRAY_GRAPHICS))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             jset graphicsFeature ((jget (graphicsFeatureFactory).iMAGE_TO_ARRAY_GRAPHICS))
-        else if (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).sPRITE_FULL_GRAPHICS)))) then do
+        else (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).sPRITE_FULL_GRAPHICS))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             jset graphicsFeature ((jget (graphicsFeatureFactory).sPRITE_FULL_GRAPHICS))
-        else if (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).sPRITE_QUARTER_ROTATION_GRAPHICS)))) then do
+        else (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).sPRITE_QUARTER_ROTATION_GRAPHICS))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             jset graphicsFeature ((jget (graphicsFeatureFactory).sPRITE_QUARTER_ROTATION_GRAPHICS))
-        else when (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_ROTATION_ON_THE_FLY)))) $ do
+        else (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_ROTATION_ON_THE_FLY))) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             jset graphicsFeature ((jget (graphicsFeatureFactory).iMAGE_ROTATION_ON_THE_FLY))
         (GameGraphicsResourceUtil.getStringForFeature this (jget graphicsFeature))
 
@@ -174,9 +174,9 @@ getStringForFeature_impl this graphicsFeature = do
         graphicsFeatureFactory <- (GraphicsFeatureFactory.getInstance)
         Control.Monad.void (StringMaker.delete stringBuffer 0 (jio (StringMaker.length stringBuffer)))
         features <- (Features.getInstance)
-        if (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).vECTOR_GRAPHICS)))) then do
+        (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).vECTOR_GRAPHICS))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             pure ()
-        else if (jio (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_GRAPHICS)))) then do
+        else (Features.isFeature features (javaCast (jget (graphicsFeatureFactory).iMAGE_GRAPHICS))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             if ((graphicsFeature == (jget (graphicsFeatureFactory).iMAGE_TO_ARRAY_GRAPHICS)) || (graphicsFeature == (jget (graphicsFeatureFactory).iMAGE_ROTATION_ON_THE_FLY))) then do
                 pure ()
             else if (graphicsFeature == (jget (graphicsFeatureFactory).sPRITE_FULL_GRAPHICS)) then do
@@ -186,7 +186,7 @@ getStringForFeature_impl this graphicsFeature = do
                 Control.Monad.void (StringMaker.append stringBuffer (jget (this).sPRITE))
             else do
                 javaThrow ((JavaException "Exception" "None/Unknown Sub Image Resource Type Specified"))
-        else if (jio (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance))))) then do
+        else (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance)))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CanvasStrings.getInstance))).oBJ_MODEL))
         else do
             javaThrow ((JavaException "Exception" "None/Unknown Main Image Resource Type Specified"))

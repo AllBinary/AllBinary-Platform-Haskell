@@ -126,7 +126,7 @@ createNull = do
 
 getInstance :: IO (NullGameCanvas)
 getInstance = do
-        when ((jget NullGameCanvas.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef NullGameCanvas.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (NullGameCanvas.createNull))
             jset NullGameCanvas.instance_ (assignedValue)
         jpure ((javaCast (jget NullGameCanvas.instance_) :: NullGameCanvas))
@@ -273,6 +273,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: NullGameCanvas))
 
 getType_impl :: NullGameCanvas -> IO (Int)
 getType_impl this = do
-        jpure (NullGameCanvas.tYPE)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (NullGameCanvas.tYPE) :: Int32) :: Int))
 
 

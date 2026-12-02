@@ -159,7 +159,7 @@ initFields_ this = do
 
 getNullInstance :: IO (AllBinaryMidlet)
 getNullInstance = do
-        when ((jget AllBinaryMidlet.nULL_ALLBINARY_MIDLET) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef AllBinaryMidlet.nULL_ALLBINARY_MIDLET >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset AllBinaryMidlet.nULL_ALLBINARY_MIDLET (assignedValue)
         jpure ((javaCast (jget AllBinaryMidlet.nULL_ALLBINARY_MIDLET) :: AllBinaryMidlet))

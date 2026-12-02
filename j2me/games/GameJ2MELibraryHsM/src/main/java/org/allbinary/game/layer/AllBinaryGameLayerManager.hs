@@ -124,7 +124,7 @@ initFields_ this = do
 
 getNullInstance :: IO (AllBinaryGameLayerManager)
 getNullInstance = do
-        when ((jget AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_3 (jget ((jio (BasicColorFactory.getInstance))).bLACK) (jget ((jio (BasicColorFactory.getInstance))).wHITE) (GameInfo.nONE)))
             jset AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER (assignedValue)
         jpure ((javaCast (jget AllBinaryGameLayerManager.nULL_ALLBINARY_LAYER_MANAGER) :: AllBinaryGameLayerManager))

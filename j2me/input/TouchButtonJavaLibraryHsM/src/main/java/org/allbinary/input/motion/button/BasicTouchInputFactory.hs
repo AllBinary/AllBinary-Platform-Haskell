@@ -175,7 +175,7 @@ initFields_ this = do
 
 getInstance :: IO (BasicTouchInputFactory)
 getInstance = do
-        when ((jget BasicTouchInputFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef BasicTouchInputFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset BasicTouchInputFactory.instance_ (assignedValue)
         jpure ((javaCast (jget BasicTouchInputFactory.instance_) :: BasicTouchInputFactory))
@@ -227,7 +227,7 @@ init_super object_ a1 = (init_impl (javaCast object_ :: BasicTouchInputFactory))
 
 init_impl :: BasicTouchInputFactory -> InputToGameKeyMapping.InputToGameKeyMapping -> IO (())
 init_impl this inputToGameKeyMapping = do
-        when (Prelude.not (jget (this).initialized)) $ do
+        readIORef (this).initialized >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             jset (this).initialized (True)
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) (jget (this).uP))
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) (jget (this).lEFT))

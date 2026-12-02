@@ -143,8 +143,8 @@ putF_impl :: LogUtil -> String -> JavaObject -> String -> IO (())
 putF_impl this specialMessage anyTypeObject_ functionName = do
         let anyType = jtoObject anyTypeObject_
         className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
-        when ((jio (Class.getName ((jio (jobjectGetClass anyType))))) /= javaNull) $ do
-            assignedValue <- (jnewString (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (Class.getName ((jio (jobjectGetClass anyType)))))))) (jget ((jio (CommonSeps.getInstance))).cOLON)))) (Numeric.showHex (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) anyType)) "")))))))
+        (Class.getName ((jio (jobjectGetClass anyType)))) >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
+            assignedValue <- (jnewString (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (Class.getName ((jio (jobjectGetClass anyType)))))))) (jget ((jio (CommonSeps.getInstance))).cOLON)))) (Numeric.showHex (Prelude.fromIntegral (jio (TsUtil.hashCode ((jio (TsUtil.getInstance))) anyType)) :: Data.Word.Word32) "")))))))
             jset className (assignedValue)
         message <- (LogFormatUtil.getS ((jget (this).logFormatUtil)) (jget className) functionName specialMessage)
         Control.Monad.void (putStr (javaToString (jget (this).lOG_SUCCESS)))
@@ -177,9 +177,9 @@ put_impl this specialMessage anyTypeObject_ functionName exceptionObject_ = do
         let anyType = jtoObject anyTypeObject_
         let exception = jtoObject exceptionObject_
         className <- newIORef =<< jpure ((jget ((jio (CommonStrings.getInstance))).eMPTY))
-        when ((jio (Class.getName ((jio (jobjectGetClass anyType))))) /= javaNull) $ do
+        (Class.getName ((jio (jobjectGetClass anyType)))) >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
             hashCodeValue <- (TsUtil.hashCode ((jio (TsUtil.getInstance))) anyType)
-            hexString <- jpure ((Numeric.showHex hashCodeValue ""))
+            hexString <- jpure ((Numeric.showHex (Prelude.fromIntegral hashCodeValue :: Data.Word.Word32) ""))
             assignedValue <- (jnewString (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jio (Class.getName ((jio (jobjectGetClass anyType)))))))) (jget ((jio (CommonSeps.getInstance))).cOLON)))) hexString))))))
             jset className (assignedValue)
         message <- (LogFormatUtil.get ((jget (this).logFormatUtil)) (jget className) functionName specialMessage exception)

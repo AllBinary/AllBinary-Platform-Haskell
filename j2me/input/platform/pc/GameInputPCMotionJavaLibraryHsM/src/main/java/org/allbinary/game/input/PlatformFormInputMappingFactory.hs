@@ -109,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (PlatformFormInputMappingFactory)
 getInstance = do
-        when ((jget PlatformFormInputMappingFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef PlatformFormInputMappingFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset PlatformFormInputMappingFactory.instance_ (assignedValue)
         jpure ((javaCast (jget PlatformFormInputMappingFactory.instance_) :: PlatformFormInputMappingFactory))
@@ -127,7 +127,7 @@ getOrCreate_impl this = do
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).gET_INSTANCE) e)
             ) $ do
-            when ((jget (this).inputToGameKeyMapping) == (jio (InputToGameKeyMapping.getNullInstance))) $ do
+            readIORef (this).inputToGameKeyMapping >>= \javaGuardValue_ -> when (javaGuardValue_ == (jio (InputToGameKeyMapping.getNullInstance))) $ do
                 pcKeyFactory <- (PCKeyFactory.getInstance)
                 inputToGameKeyMapping <- (InputToGameKeyMapping.new_)
                 gameKeyFactory <- (GameKeyFactory.getInstance)

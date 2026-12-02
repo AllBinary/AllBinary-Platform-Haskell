@@ -110,7 +110,7 @@ init_ this = do
 
 getInstance :: IO (InGameOptionsFormFactory)
 getInstance = do
-        when ((jget InGameOptionsFormFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef InGameOptionsFormFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset InGameOptionsFormFactory.instance_ (assignedValue)
         jpure ((javaCast (jget InGameOptionsFormFactory.instance_) :: InGameOptionsFormFactory))
@@ -128,7 +128,7 @@ init_impl this commandListener initInterface title backgrounBasicColor foregroun
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).iNIT) e)
             ) $ do
-            when ((jget (this).sINGLETON) == (jio (CommandForm.getNullCommandForm))) $ do
+            readIORef (this).sINGLETON >>= \javaGuardValue_ -> when (javaGuardValue_ == (jio (CommandForm.getNullCommandForm))) $ do
                 Control.Monad.void (Init.init initInterface)
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: CommandForm.CommandForm) (InGameOptionsForm.new_4 commandListener title backgrounBasicColor foregroundBasicColor))
                 jset (this).sINGLETON (assignedValue)

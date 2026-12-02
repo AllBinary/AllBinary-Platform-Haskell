@@ -97,7 +97,7 @@ init_ this = do
 
 getInstance :: IO (LastFetchHighScoresFactory)
 getInstance = do
-        when ((jget LastFetchHighScoresFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef LastFetchHighScoresFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset LastFetchHighScoresFactory.instance_ (assignedValue)
         jpure ((javaCast (jget LastFetchHighScoresFactory.instance_) :: LastFetchHighScoresFactory))

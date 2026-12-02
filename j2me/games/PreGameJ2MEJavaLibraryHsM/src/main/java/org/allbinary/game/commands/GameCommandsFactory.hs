@@ -245,7 +245,7 @@ initFields_ this = do
 
 getInstance :: IO (GameCommandsFactory)
 getInstance = do
-        when ((jget GameCommandsFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef GameCommandsFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameCommandsFactory.instance_ (assignedValue)
         jpure ((javaCast (jget GameCommandsFactory.instance_) :: GameCommandsFactory))

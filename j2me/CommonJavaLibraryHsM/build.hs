@@ -18,10 +18,10 @@ import Data.List (isPrefixOf, sort, sortOn)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import GHC.ResponseFile (escapeArgs)
-import System.Directory (createDirectoryIfMissing, doesDirectoryExist, listDirectory, removePathForcibly)
+import System.Directory (createDirectoryIfMissing, doesDirectoryExist, doesFileExist, listDirectory, removeFile, removePathForcibly)
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitWith)
-import System.FilePath (normalise, splitDirectories, takeBaseName, takeExtension, (</>))
+import System.FilePath (normalise, splitDirectories, takeDirectory, takeFileName, takeBaseName, takeExtension, (</>))
 import System.IO (IOMode (ReadMode), char8, hGetLine, hIsEOF, hPutStrLn, hSetEncoding, stderr, withFile)
 import System.Process (rawSystem)
 
@@ -29,6 +29,7 @@ main :: IO ()
 main = do
     args <- getArgs
     case args of
+        ("--application" : ghc : output : root : manifest : entry : executable : flags) -> buildApplication ghc output root manifest entry executable flags
         (ghc : outputDir : failOnError : sourceDir : dependencyDirs) -> build ghc outputDir failOnError sourceDir dependencyDirs
         _ -> do
             hPutStrLn stderr "Usage: runghc build.hs Ghc OutputDir FailOnError SourceDir [DependencySourceDir...]"
@@ -179,15 +180,18 @@ parseImport line
 
 -- The sources with the cycles broken: changed copies of the importing modules and the boot files of the imported ones
 breakCycles :: FilePath -> [FilePath] -> IO [FilePath]
-breakCycles outputDir sources = do
+breakCycles = breakCyclesWith False chooseSourceImports
+
+breakCyclesWith :: Bool -> (Map.Map String String -> Map.Map String [Import] -> Set.Set (String,String)) -> FilePath -> [FilePath] -> IO [FilePath]
+breakCyclesWith incremental selectImports outputDir sources = do
     -- Remove obsolete generated boot files before rebuilding the current import graph.
     let cycleDir = outputDir </> "cycle-sources"
     cycleDirExists <- doesDirectoryExist cycleDir
-    when cycleDirExists (removePathForcibly cycleDir)
+    when (cycleDirExists && not incremental) (removePathForcibly cycleDir)
     texts <- mapM readFileStrict sources
     let modules = Map.fromList [(takeBaseName path, (path, text)) | (path, text) <- zip sources texts]
         importsOf = Map.map (\(_, text) -> filter (\imported -> Map.member (importModule imported) modules) (parseImports text)) modules
-        sourceImports = chooseSourceImports (Map.map snd modules) importsOf
+        sourceImports = selectImports (Map.map snd modules) importsOf
     if Set.null sourceImports
         then pure sources
         else do
@@ -226,9 +230,17 @@ breakCycles outputDir sources = do
             putStrLn ("Haskell import cycles broken with boot files for: " ++ unwords (Set.toList bootModules))
             when (not (Map.null typesModules)) $
                 putStrLn ("Haskell import cycle records moved to: " ++ unwords (Map.keys typesModules))
+            let emit path contents = do
+                    exists <- doesFileExist path
+                    same <- if incremental && exists then (== contents) <$> readFileStrict path else pure False
+                    when (not same) (writeFile path contents)
+                wanted = Set.fromList ([n ++ ".hs" | n <- Map.keys typesModules ++ Set.toList changedModules] ++ [n ++ ".hs-boot" | n <- Set.toList bootModules])
+            when incremental $ do
+                old <- listDirectory cycleDir
+                forM_ old $ \n -> when (takeExtension n `elem` [".hs",".hs-boot"] && not (Set.member n wanted)) (removeFile (cycleDir </> n))
             typesPaths <- forM (Map.toList typesModules) $ \(typesModule, members) -> do
                 let typesPath = cycleDir </> (typesModule ++ ".hs")
-                writeFile typesPath (cycleTypesModule typesModule members moduleTexts)
+                emit typesPath (cycleTypesModule typesModule members moduleTexts)
                 pure typesPath
             changed <- forM (Set.toList changedModules) $ \moduleName -> do
                 let (_, text) = modules Map.! moduleName
@@ -238,13 +250,13 @@ breakCycles outputDir sources = do
                     sourceLines = map (sourceImport sourceTargets) (lines text)
                 case Map.lookup moduleName typesModuleOf of
                     Just typesModule -> do
-                        writeFile copyPath (unlines (moduleWithMovedRecord typesModule members moduleName text sourceLines))
+                        emit copyPath (unlines (moduleWithMovedRecord typesModule members moduleName text sourceLines))
                         when (Set.member moduleName bootModules) $
-                            writeFile (cycleDir </> (moduleName ++ ".hs-boot")) (typedBootFile typesModule members moduleName text)
+                            emit (cycleDir </> (moduleName ++ ".hs-boot")) (typedBootFile typesModule members moduleName text)
                     Nothing -> do
-                        writeFile copyPath (unlines sourceLines)
+                        emit copyPath (unlines sourceLines)
                         when (Set.member moduleName bootModules) $
-                            writeFile (cycleDir </> (moduleName ++ ".hs-boot")) (bootFile moduleName members (Map.findWithDefault Set.empty moduleName bootImports) text)
+                            emit (cycleDir </> (moduleName ++ ".hs-boot")) (bootFile moduleName members (Map.findWithDefault Set.empty moduleName bootImports) text)
                 pure (moduleName, copyPath)
             let changedPaths = Map.fromList changed
             pure (typesPaths ++ [Map.findWithDefault path (takeBaseName path) changedPaths | path <- sources])
@@ -648,3 +660,59 @@ recordFitsBoot :: Map.Map String String -> Set.Set String -> String -> Bool
 recordFitsBoot texts others moduleName = case Map.lookup moduleName texts of
     Just text -> not (any (\line -> any (`mentionsModule` line) (Set.toList (Set.delete moduleName others))) (moduleRecordLines moduleName text))
     Nothing -> False
+
+-- Link a desktop executable from the explicitly selected converted project owners.
+buildApplication :: FilePath -> FilePath -> FilePath -> FilePath -> FilePath -> FilePath -> [String] -> IO ()
+buildApplication ghc out root manifest entry executable flags = do
+    roots <- filter (not . null) . lines <$> readFile manifest
+    groups <- forM roots $ \relative -> do
+        let path = normalise (root </> relative)
+        single <- doesFileExist path
+        if single then pure [path] else do
+            directory <- doesDirectoryExist path
+            if not directory then fail ("Missing Haskell source owner: " ++ path) else do
+                files <- findSources path
+                -- Some older SWT outputs still have their original simple name
+                -- next to the current Eclipse-prefixed translation of that class.
+                let present = Set.fromList files
+                    current f = not (Set.member (takeDirectory f </> ("Eclipse" ++ takeFileName f)) present)
+                pure (if "org.eclipse.swt.win32" `isPrefixOf` takeFileName (takeDirectory (takeDirectory (takeDirectory path)))
+                      then filter current files else files)
+    available <- withRequiredModules ([entry] : groups)
+    let (selected, _) = nearestModules available
+    graph <- fmap Map.fromList $ forM selected $ \path -> do
+        contents <- readFile path
+        let names = [importModule i | line <- lines contents, Just i <- [parseImport line]]
+        length names `seq` pure (takeBaseName path, names)
+    let visit seen [] = seen
+        visit seen (name:rest)
+            | Set.member name seen = visit seen rest
+            | otherwise = visit (Set.insert name seen) (Map.findWithDefault [] name graph ++ rest)
+        needed = visit Set.empty [takeBaseName entry]
+        sources = filter (\p -> Set.member (takeBaseName p) needed) selected
+        outputDir = normalise out
+    createDirectoryIfMissing True outputDir
+    putStrLn ("Resolving import cycles in " ++ show (length sources) ++ " modules")
+    staged <- breakCyclesWith True applicationImports outputDir sources
+    let response = outputDir </> "desktop-sources.rsp"
+    writeFile response (escapeArgs staged)
+    putStrLn ("Compiling " ++ show (length sources) ++ " reachable desktop modules")
+    result <- rawSystem ghc (["--make", "-j4", "-outputdir", outputDir, "-o", executable] ++ flags ++ ["@" ++ response])
+    exitWith result
+-- In a complete desktop application a single component can contain hundreds
+-- of classes. Rank it once by mandatory imports (including the base class),
+-- then use boot signatures on qualified imports that point forward.
+applicationImports :: Map.Map String String -> Map.Map String [Import] -> Set.Set (String, String)
+applicationImports _ imports = Set.unions [cuts members | CyclicSCC members <- components]
+  where
+    components = stronglyConnComp [(n,n,map importModule es) | (n,es) <- Map.toList imports]
+    cuts members =
+        let group = Set.fromList members
+            edges n = filter (\e -> Set.member (importModule e) group) (Map.findWithDefault [] n imports)
+            required n = [importModule e | e <- edges n, not (importQualified e)]
+            order = stronglyConnComp [(n,n,required n) | n <- members]
+            names (AcyclicSCC n) = [n]
+            names (CyclicSCC ns) = error ("Haskell inheritance cycle: " ++ show ns)
+            rank = Map.fromList (zip (concatMap names order) [0 :: Int ..])
+        in Set.fromList [(n,t) | n <- members, e <- edges n, let t = importModule e,
+                        importQualified e, t `notElem` required n, rank Map.! t >= rank Map.! n]

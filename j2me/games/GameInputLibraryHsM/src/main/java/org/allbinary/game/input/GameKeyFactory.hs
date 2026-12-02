@@ -237,7 +237,7 @@ init_ this = do
 
 getInstance :: IO (GameKeyFactory)
 getInstance = do
-        when ((jget GameKeyFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef GameKeyFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset GameKeyFactory.instance_ (assignedValue)
         jpure ((javaCast (jget GameKeyFactory.instance_) :: GameKeyFactory))

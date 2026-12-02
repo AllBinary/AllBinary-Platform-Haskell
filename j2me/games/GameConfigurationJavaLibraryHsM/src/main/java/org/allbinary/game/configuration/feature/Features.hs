@@ -127,7 +127,7 @@ initFields_ this = do
 
 getInstance :: IO (Features)
 getInstance = do
-        when ((jget Features.sINGLETON) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef Features.sINGLETON >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset Features.sINGLETON (assignedValue)
         jpure ((javaCast (jget Features.sINGLETON) :: Features))
@@ -159,7 +159,7 @@ addDefault_super object_ a1 = (addDefault_impl (javaCast object_ :: Features)) a
 addDefault_impl :: Features -> Feature.Feature -> IO (())
 addDefault_impl this gameFeature = do
         Control.Monad.void (Features.add this gameFeature)
-        when (Prelude.not (jio (BasicArrayList.contains ((jget (this).defaultList)) gameFeature))) $ do
+        (BasicArrayList.contains ((jget (this).defaultList)) gameFeature) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).defaultList)) gameFeature)
         pure ()
 
@@ -173,7 +173,7 @@ add_super object_ a1 = (add_impl (javaCast object_ :: Features)) a1
 
 add_impl :: Features -> Feature.Feature -> IO (())
 add_impl this gameFeature = do
-        when (Prelude.not (jio (BasicArrayList.contains ((jget (this).list)) gameFeature))) $ do
+        (BasicArrayList.contains ((jget (this).list)) gameFeature) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget ((jio (CommonLabels.getInstance))).sTART_LABEL)))) (jio (Feature.toString gameFeature))))))) this (jget ((jget (this).commonStrings)).aDD))
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) gameFeature)
             Control.Monad.void (GameFeatureEventHandler.fireEvent ((jio (GameFeatureEventHandler.getInstance))) (javaCast (jio (GameFeatureEvent.new_2 gameFeature (jio (Feature.toString gameFeature))))))
@@ -204,7 +204,7 @@ remove_super object_ a1 = (remove_impl (javaCast object_ :: Features)) a1
 
 remove_impl :: Features -> Feature.Feature -> IO (())
 remove_impl this gameFeature = do
-        when (jio (BasicArrayList.contains ((jget (this).list)) gameFeature)) $ do
+        (BasicArrayList.contains ((jget (this).list)) gameFeature) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget ((jget (this).commonStrings)).sTART) this (jget ((jget (this).commonStrings)).rEMOVE))
             Control.Monad.void (BasicArrayList.remove ((jget (this).list)) gameFeature)
             Control.Monad.void (GameFeatureEventHandler.fireEvent ((jio (GameFeatureEventHandler.getInstance))) (javaCast (jio (GameFeatureEvent.new_2 gameFeature (jio (Feature.toString gameFeature))))))
@@ -235,7 +235,7 @@ init_impl this = do
             Control.Monad.void (Features.addDefault this (jget (gameFeatureFactory).sCREEN_SHAKE))
             Control.Monad.void (Features.addDefault this (jget (gameFeatureFactory).pOST_IMAGE_LOADING_MODIFICATION))
             operatingSystemInterface <- (OperatingSystemFactory.getOperatingSystemInstance ((jio (OperatingSystemFactory.getInstance))))
-            if (jio (GenericOperatingSystem.isOverScan operatingSystemInterface)) then do
+            (GenericOperatingSystem.isOverScan operatingSystemInterface) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 Control.Monad.void (Features.addDefault this (javaCast (jget (sensorFeatureFactory).nO_ORIENTATION)))
                 Control.Monad.void (Features.addDefault this (javaCast (jget (touchFeatureFactory).hIDE_SCREEN_BUTTONS)))
             else do
@@ -278,7 +278,7 @@ toggle_super object_ a1 = (toggle_impl (javaCast object_ :: Features)) a1
 
 toggle_impl :: Features -> Feature.Feature -> IO (())
 toggle_impl this gameFeature = do
-        if (jio (Features.isFeature this gameFeature)) then do
+        (Features.isFeature this gameFeature) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             Control.Monad.void (Features.remove this gameFeature)
         else do
             Control.Monad.void (Features.add this gameFeature)

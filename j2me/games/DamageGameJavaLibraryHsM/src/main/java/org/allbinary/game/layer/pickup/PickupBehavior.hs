@@ -124,7 +124,7 @@ initFields_ this = do
 
 getNullInstance :: IO (PickupBehavior)
 getNullInstance = do
-        when ((jget PickupBehavior.nULL_PICKUP_BEHAVIOR) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef PickupBehavior.nULL_PICKUP_BEHAVIOR >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_2 (jio (CollidableCompositeLayer.getNullInstance)) 0))
             jset PickupBehavior.nULL_PICKUP_BEHAVIOR (assignedValue)
         jpure ((javaCast (jget PickupBehavior.nULL_PICKUP_BEHAVIOR) :: PickupBehavior))
@@ -156,7 +156,7 @@ doPickup_impl this pickupProcessorInterface = do
             Control.Monad.void (LogUtil.put ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this "doPickup" e)
             ) $ do
             healthInterfaceCompositeInterface <- jpure ((javaCast (jget (this).ownerLayerInterface) :: HealthInterfaceCompositeInterface.HealthInterfaceCompositeInterface))
-            when (jio (Health.isAlive ((jio (HealthInterfaceCompositeInterface.getHealthInterface healthInterfaceCompositeInterface))))) $ do
+            (Health.isAlive ((jio (HealthInterfaceCompositeInterface.getHealthInterface healthInterfaceCompositeInterface)))) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 Control.Monad.void (PickupProcessorInterface.process pickupProcessorInterface (javaCast (jget (this).ownerLayerInterface)))
         pure ()
 
@@ -178,7 +178,7 @@ doPickupLayer_impl this pickupLayerInterface = do
             pickedUpLayerTypeFactory <- (PickedUpLayerTypeFactory.getInstance)
             if ((((pickedUpLayerType == (jget (pickedUpLayerTypeFactory).bEAM)) || (pickedUpLayerType == (jget (pickedUpLayerTypeFactory).mINE))) || (pickedUpLayerType == (jget (pickedUpLayerTypeFactory).pROJECTILE))) || (pickedUpLayerType == (jget (pickedUpLayerTypeFactory).eNHANCEMENT))) then do
                 Control.Monad.void (PickupBehavior.add this (javaCast pickedUpLayerInterfaceFactoryInterface :: CountedPickedUpLayerInterfaceFactoryInterface.CountedPickedUpLayerInterfaceFactoryInterface))
-            else if ((jio (PickedUpLayerInterfaceFactoryInterface.getPickedUpLayerType pickedUpLayerInterfaceFactoryInterface)) == (jget (pickedUpLayerTypeFactory).pART)) then do
+            else (PickedUpLayerInterfaceFactoryInterface.getPickedUpLayerType pickedUpLayerInterfaceFactoryInterface) >>= \javaGuardValue_ -> if (javaGuardValue_ == (jget (pickedUpLayerTypeFactory).pART)) then do
                 collidableDestroyableDamageableLayer <- jpure ((javaCast (jget (this).ownerLayerInterface) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
                 Control.Monad.void (CollidableDestroyableDamageableLayer.addPart collidableDestroyableDamageableLayer pickedUpLayerInterfaceFactoryInterface)
             else if (pickedUpLayerType == (jget (pickedUpLayerTypeFactory).nONE)) then do
@@ -237,8 +237,8 @@ getFirstAvailableCountedLayerInterfaceFactory_impl this pickedUpLayerTypeArray =
             jset countedPickedUpLayerInterfaceFactory (assignedValue)
             index2 <- newIORef =<< jpure ((jlength pickedUpLayerTypeArray) :: Int)
             fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
-                when ((jio (CountedPickedUpLayerInterfaceFactory.getPickedUpLayerType ((jget countedPickedUpLayerInterfaceFactory)))) == (jindex pickedUpLayerTypeArray ((jget index2)))) $ do
-                    when ((jio (CountedLayerInterfaceFactoryPart.getTotal ((jget nextCountedLayerInterfaceFactory)))) > 0) $ do
+                (CountedPickedUpLayerInterfaceFactory.getPickedUpLayerType ((jget countedPickedUpLayerInterfaceFactory))) >>= \javaGuardValue_ -> when (javaGuardValue_ == (jindex pickedUpLayerTypeArray ((jget index2)))) $ do
+                    (CountedLayerInterfaceFactoryPart.getTotal ((jget nextCountedLayerInterfaceFactory))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
                         javaReturn ((jget nextCountedLayerInterfaceFactory))
         jpure (CountedLayerInterfaceFactoryPart.nULL_COUNTED_LAYER_INTERFACE_FACTORY)
 
@@ -260,8 +260,8 @@ getCountedLayerInterfaceFactoryForSlot_impl this slotIndex = do
         nextCountedLayerInterfaceFactory <- newIORef =<< jpure (javaNull)
         forM_ [(jget (this).countedIndex) .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextCountedLayerInterfaceFactory ((javaCast (jindex ((jio (CollidableDestroyableDamageableLayer.getPartInterfaceArray collidableDestroyableDamageableLayer))) (index)) :: CountedLayerInterfaceFactoryPart.CountedLayerInterfaceFactoryPart))
-            when ((jio (CountedLayerInterfaceFactoryPart.getTotal ((jget nextCountedLayerInterfaceFactory)))) > 0) $ do
-                if ((jget currentSlot) == slotIndex) then do
+            (CountedLayerInterfaceFactoryPart.getTotal ((jget nextCountedLayerInterfaceFactory))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
+                readIORef currentSlot >>= \javaGuardValue_ -> if (javaGuardValue_ == slotIndex) then do
                     javaReturn ((jget nextCountedLayerInterfaceFactory))
                 else do
                     jset currentSlot ((jget currentSlot) + 1)
@@ -276,6 +276,6 @@ getCountedIndex_super object_ = (getCountedIndex_impl (javaCast object_ :: Picku
 
 getCountedIndex_impl :: PickupBehavior -> IO (Int)
 getCountedIndex_impl this = do
-        jpure ((jget (this).countedIndex))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).countedIndex)) :: Int32) :: Int))
 
 
