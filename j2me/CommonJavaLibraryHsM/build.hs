@@ -56,8 +56,9 @@ build ghc outputDir0 failOnError sourceDir dependencyDirs = do
             allSources <- breakCycles outputDir nearestSources
             let responseFile = outputDir </> "ghc-sources.rsp"
             writeFile responseFile (escapeArgs allSources)
-            -- -j8: GHC compiles up to 8 independent modules at once (the dependency sources are compiled again in every build)
-            exitCode <- rawSystem ghc ["--make", "-j8", "-no-link", "-fkeep-going", "-outputdir", outputDir, "@" ++ responseFile]
+            -- -j2: GHC compiles up to 2 independent modules at once (the dependency sources are compiled again in every build)
+            -- ghcMemoryLimit keeps the ghc process under 4 GB (it was over 16 GB with -j8 and no limit)
+            exitCode <- rawSystem ghc (["--make", "-j2", "-no-link", "-fkeep-going", "-outputdir", outputDir] ++ ghcMemoryLimit ++ ["@" ++ responseFile])
             case exitCode of
                 ExitSuccess -> putStrLn ("Haskell modules compiled: " ++ show (length sources) ++ " and dependency modules: " ++ show (length allSources - length sources))
                 ExitFailure _ -> do
@@ -697,7 +698,8 @@ buildApplication ghc out root manifest entry executable flags = do
     let response = outputDir </> "desktop-sources.rsp"
     writeFile response (escapeArgs staged)
     putStrLn ("Compiling " ++ show (length sources) ++ " reachable desktop modules")
-    result <- rawSystem ghc (["--make", "-j4", "-outputdir", outputDir, "-o", executable] ++ flags ++ ["@" ++ response])
+    -- -j1 and ghcMemoryLimit: the desktop application (about 2,500 modules) took over 16 GB with -j4 and no limit
+    result <- rawSystem ghc (["--make", "-j1", "-outputdir", outputDir, "-o", executable] ++ ghcMemoryLimit ++ flags ++ ["@" ++ response])
     exitWith result
 -- In a complete desktop application a single component can contain hundreds
 -- of classes. Rank it once by mandatory imports (including the base class),
@@ -716,3 +718,7 @@ applicationImports _ imports = Set.unions [cuts members | CyclicSCC members <- c
             rank = Map.fromList (zip (concatMap names order) [0 :: Int ..])
         in Set.fromList [(n,t) | n <- members, e <- edges n, let t = importModule e,
                         importQualified e, t `notElem` required n, rank Map.! t >= rank Map.! n]
+-- RTS options for the ghc process itself: a 3.5 GB heap limit (each process stays under 4 GB).
+-- Past the limit ghc stops with "heap overflow" instead of using all memory.
+ghcMemoryLimit :: [String]
+ghcMemoryLimit = ["+RTS", "-M3500m", "-RTS"]
