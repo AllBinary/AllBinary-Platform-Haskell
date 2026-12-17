@@ -87,9 +87,22 @@ init_ this = do
     initFields_ this
 
 
--- Java static initializer: call this before the class is used
+-- Java static initializer: runs once, on the first use of the class or when the main program calls it
 staticInit_ :: IO ()
 staticInit_ = do
+    known_ <- readIORef staticInitDone_
+    if known_ then pure () else do
+        done_ <- atomicModifyIORef' staticInitDone_ (\done -> (True, done))
+        if done_ then pure () else staticInitBody_
+
+staticInitDone_ :: IORef Bool
+{-# NOINLINE staticInitDone_ #-}
+staticInitDone_ = unsafePerformIO (newIORef False)
+
+-- Java static initializer: run once by staticInit_
+staticInitBody_ :: IO ()
+staticInitBody_ = do
+        staticInit_
         forM_ [((jlength CapitalEventHandlerFactory.capitalEventHandlerArray) - 1), ((jlength CapitalEventHandlerFactory.capitalEventHandlerArray) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             assignedValue <- (CapitalEventHandler.new_)
             jsetIndex CapitalEventHandlerFactory.capitalEventHandlerArray (index) (assignedValue)
@@ -98,12 +111,14 @@ staticInit_ = do
 
 getInstance :: Group.Group -> IO (CapitalEventHandler.CapitalEventHandler)
 getInstance groupInterface = do
+        staticInit_
         groupId <- jpure ((Prelude.fromIntegral (jio (Group.getGroupId groupInterface)) :: Int))
         jpure ((jindex CapitalEventHandlerFactory.capitalEventHandlerArray (groupId)))
 
 
 removeAll :: IO (())
 removeAll = do
+        staticInit_
         forM_ [((jlength CapitalEventHandlerFactory.capitalEventHandlerArray) - 1), ((jlength CapitalEventHandlerFactory.capitalEventHandlerArray) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             Control.Monad.void (CapitalEventHandler.removeAllListeners ((jindex CapitalEventHandlerFactory.capitalEventHandlerArray (index))))
         pure ()
