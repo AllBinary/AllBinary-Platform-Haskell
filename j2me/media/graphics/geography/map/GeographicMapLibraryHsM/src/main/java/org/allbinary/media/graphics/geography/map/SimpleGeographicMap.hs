@@ -17,6 +17,7 @@
 -- package org.allbinary.media.graphics.geography.map
 module SimpleGeographicMap where
 
+import Prelude hiding (id)
 import AllBinaryJava
 import qualified JavaFieldOf
 import Data.IORef
@@ -206,7 +207,7 @@ getCellTypeAt_impl this cellPosition = do
         i_column <- (GeographicMapCellPosition.getColumn cellPosition)
         i_row <- (GeographicMapCellPosition.getRow cellPosition)
         cellTypeId <- newIORef =<< (AllBinaryTiledLayer.getCell ((jget (this).tiledLayer)) i_column i_row)
-        when ((jget cellTypeId) < 0) $ do
+        readIORef cellTypeId >>= \javaGuardValue_ -> when (javaGuardValue_ < 0) $ do
             assignedValue <- (AllBinaryTiledLayer.getAnimatedTile ((jget (this).tiledLayer)) (jget cellTypeId))
             jset cellTypeId (assignedValue)
         (GeographicMapCellTypeFactory.get ((jget (this).geographicMapCellTypeFactory)) (jindex ((jget (this).cellTypeIdToGeographicMapCellType)) ((jget cellTypeId))))
@@ -220,7 +221,7 @@ getCellTypeFromMapCellTypeInt_super object_ a1 = (getCellTypeFromMapCellTypeInt_
 
 getCellTypeFromMapCellTypeInt_impl :: SimpleGeographicMap -> Int -> IO (Int)
 getCellTypeFromMapCellTypeInt_impl this cellTypeId = do
-        jpure ((jindex ((jget (this).cellTypeIdToGeographicMapCellType)) (cellTypeId)))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jindex ((jget (this).cellTypeIdToGeographicMapCellType)) (cellTypeId))) :: Int32) :: Int))
 
 
 getForegroundBasicColor :: (JavaObjectClass this_) => this_ -> IO (BasicColor.BasicColor)

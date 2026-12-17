@@ -174,7 +174,7 @@ visit_impl this tiledLayer cellPosition = do
                     Control.Monad.void (BasePathFindingInfoFactory.addEndPathFindingNode ((jget (this).pathFindingInfoFactory)) (jget (this).pathFindingInfo) cellPosition)
             raceTrackGeographicMapCellTypeFactory <- (BasicGeographicMap.getGeographicMapCellTypeFactory ((jget (this).geographicMapInterface)))
             geographicMapCellTypeFactory <- (GeographicMapCellTypeFactory.getInstance)
-            if (jio (GeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory (jio (GeographicMapCellTypeFactory.get geographicMapCellTypeFactory geographicCellType)))) then do
+            (GeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory (jio (GeographicMapCellTypeFactory.get geographicMapCellTypeFactory geographicCellType))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 Control.Monad.void (GeographicMapCellHistory.track ((jio (RaceTrackRoadsGeographicMapCellHistoryFactory.getInstance))) cellPosition)
             else do
                 pure ()

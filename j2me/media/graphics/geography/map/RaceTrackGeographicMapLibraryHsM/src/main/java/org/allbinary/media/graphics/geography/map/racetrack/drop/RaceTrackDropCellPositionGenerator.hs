@@ -198,13 +198,13 @@ update_impl this allBinaryGameLayerManager geographicMapInterface = do
             jset geographicMapCellPosition ((javaCast (jio (BasicArrayList.get trackedList index)) :: GeographicMapCellPosition.GeographicMapCellPosition))
             jset total (0)
             jset ahead (index)
-            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when (jio (RaceTrackDropCellPositionGenerator.isDropAllowedAt this (javaCast (jio (BasicArrayList.get trackedList (jget ahead))) :: GeographicMapCellPosition.GeographicMapCellPosition))) $ javaIteration (loop) $ do
+            Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> (RaceTrackDropCellPositionGenerator.isDropAllowedAt this (javaCast (jio (BasicArrayList.get trackedList (jget ahead))) :: GeographicMapCellPosition.GeographicMapCellPosition)) >>= \javaGuardValue_ -> when javaGuardValue_ $ javaIteration (loop) $ do
                 jset total ((jget total) + 1)
-                when ((jget total) > (jget (this).sTRAIGHTAWAY)) $ do
+                readIORef total >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget (this).sTRAIGHTAWAY)) $ do
                     Control.Monad.void (BasicArrayList.add ((jget (this).list)) (jget geographicMapCellPosition))
                     throwIO JavaBreak
                 jset ahead ((jget ahead) + 1)
-                when ((jget ahead) > lastIndex) $ do
+                readIORef ahead >>= \javaGuardValue_ -> when (javaGuardValue_ > lastIndex) $ do
                     throwIO JavaBreak
         size <- (BasicArrayList.size ((jget (this).list)))
         forM_ [(size - 1), (size - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
@@ -221,7 +221,7 @@ processTick_super object_ a1 = (processTick_impl (javaCast object_ :: RaceTrackD
 
 processTick_impl :: RaceTrackDropCellPositionGenerator -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processTick_impl this allBinaryLayerManager = do
-        when (jio (TimeDelayHelper.isTime ((jget (this).timeDelayHelper)) (jget ((jio (GameTickTimeDelayHelperFactory.getInstance))).startTime))) $ do
+        (TimeDelayHelper.isTime ((jget (this).timeDelayHelper)) (jget ((jio (GameTickTimeDelayHelperFactory.getInstance))).startTime)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             index <- (BasicArrayListUtil.getRandomIndex ((jget (this).basicArrayListUtil)) (jget (this).list))
             Control.Monad.void (RaceTrackDropCellPositionGenerator.drop this allBinaryLayerManager index)
         pure ()

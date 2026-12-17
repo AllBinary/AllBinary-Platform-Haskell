@@ -111,7 +111,7 @@ keepOnBorderdMapX_impl this terrainTiledLayer x width mapBorderBufferWidth = do
             jset newX (maxRight)
         when (x < mapBorderBufferWidth) $ do
             jset newX (mapBorderBufferWidth)
-        jpure ((jget newX))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget newX)) :: Int32) :: Int))
 
 
 keepOnBorderdMapY :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> Int -> IO (Int)
@@ -128,7 +128,7 @@ keepOnBorderdMapY_impl this terrainTiledLayer y height mapBorderBufferHeight = d
             jset newY (maxBottom)
         when (y < mapBorderBufferHeight) $ do
             jset newY (mapBorderBufferHeight)
-        jpure ((jget newY))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget newY)) :: Int32) :: Int))
 
 
 keepOnMapX :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> IO (Int)
@@ -145,7 +145,7 @@ keepOnMapX_impl this terrainTiledLayer x width = do
             jset newX (maxRight)
         when (x < 0) $ do
             jset newX (0)
-        jpure ((jget newX))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget newX)) :: Int32) :: Int))
 
 
 keepOnMapY :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> Int -> Int -> IO (Int)
@@ -162,6 +162,6 @@ keepOnMapY_impl this terrainTiledLayer y height = do
             jset newY (maxBottom)
         when (y < 0) $ do
             jset newY (0)
-        jpure ((jget newY))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget newY)) :: Int32) :: Int))
 
 

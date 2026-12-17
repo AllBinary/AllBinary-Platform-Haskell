@@ -193,11 +193,11 @@ nextDirection_super object_ = (nextDirection_impl (javaCast object_ :: BasePatro
 
 nextDirection_impl :: BasePatrolAI -> IO (())
 nextDirection_impl this = do
-        if ((jget (this).lastKeyDirection) == Canvas.lEFT) then do
+        readIORef (this).lastKeyDirection >>= \javaGuardValue_ -> if (javaGuardValue_ == Canvas.lEFT) then do
             jset (this).keyDirection (Canvas.rIGHT)
             jset (this).lastKeyDirection ((jget (this).keyDirection))
             jset (this).xTotalDistance (0)
-        else when ((jget (this).lastKeyDirection) == Canvas.rIGHT) $ do
+        else readIORef (this).lastKeyDirection >>= \javaGuardValue_ -> when (javaGuardValue_ == Canvas.rIGHT) $ do
             jset (this).keyDirection (Canvas.lEFT)
             jset (this).lastKeyDirection ((jget (this).keyDirection))
             jset (this).xTotalDistance (0)

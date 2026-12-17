@@ -205,7 +205,7 @@ paintXY_impl this graphics x y = do
                         if (index == start) then do
                             Control.Monad.void (Animation.setBasicColorP this (jget (this).startColor))
                             Control.Monad.void (BasicColorSetUtil.setBasicColorP3 ((jget (JavaFieldOf.jfieldOf @"basicSetColorUtil" (this)))) graphics (jio (Animation.getBasicColorP this)) (jio (Animation.getColor this)))
-                        else if (jio (GeographicMapCellHistory.isVisited geographicMapCellHistory (jget geographicMapCellPosition))) then do
+                        else (GeographicMapCellHistory.isVisited geographicMapCellHistory (jget geographicMapCellPosition)) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                             Control.Monad.void (Animation.setBasicColorP this (jget (this).endColor))
                             Control.Monad.void (BasicColorSetUtil.setBasicColorP3 ((jget (JavaFieldOf.jfieldOf @"basicSetColorUtil" (this)))) graphics (jio (Animation.getBasicColorP this)) (jio (Animation.getColor this)))
                         else do

@@ -126,7 +126,7 @@ addListener_super object_ a1 = (addListener_impl (javaCast object_ :: Geographic
 
 addListener_impl :: GeographicMapCellPositionEventHandler -> MiniMapLayer.MiniMapLayer -> IO (())
 addListener_impl this miniMapLayer = do
-        when (Prelude.not (jio (BasicArrayList.contains ((jget (this).list)) miniMapLayer))) $ do
+        (BasicArrayList.contains ((jget (this).list)) miniMapLayer) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) miniMapLayer)
         pure ()
 

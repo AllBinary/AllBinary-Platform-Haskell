@@ -126,9 +126,9 @@ getBorderingRow_impl this direction oldGeographicMapCellPosition = do
             switchValue | switchValue == 1 -> do
                 javaReturn =<< (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)
             switchValue | switchValue == 2 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) + lOCATION_CHANGE) :: Int)
+                javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) + lOCATION_CHANGE)) :: Int32) :: Int) :: Int)
             switchValue | switchValue == 3 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) - lOCATION_CHANGE) :: Int)
+                javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (GeographicMapCellPosition.getRow oldGeographicMapCellPosition)) - lOCATION_CHANGE)) :: Int32) :: Int) :: Int)
             _ -> do
                 javaThrow ((JavaException "Exception" "Only Four Directions"))
 
@@ -146,9 +146,9 @@ getBorderingColumn_impl this direction oldGeographicMapCellPosition = do
         lOCATION_CHANGE <- jpure (1)
         case direction of
             switchValue | switchValue == 0 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) - lOCATION_CHANGE) :: Int)
+                javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) - lOCATION_CHANGE)) :: Int32) :: Int) :: Int)
             switchValue | switchValue == 1 -> do
-                javaReturn (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) + lOCATION_CHANGE) :: Int)
+                javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)) + lOCATION_CHANGE)) :: Int32) :: Int) :: Int)
             switchValue | switchValue == 2 -> do
                 javaReturn =<< (GeographicMapCellPosition.getColumn oldGeographicMapCellPosition)
             switchValue | switchValue == 3 -> do

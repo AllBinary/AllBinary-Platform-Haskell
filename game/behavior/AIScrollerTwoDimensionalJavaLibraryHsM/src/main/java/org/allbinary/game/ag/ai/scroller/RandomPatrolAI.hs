@@ -127,7 +127,7 @@ processAI_impl :: RandomPatrolAI -> AllBinaryLayerManager.AllBinaryLayerManager 
 processAI_impl this allBinaryLayerManager = do
         Control.Monad.void (BasePatrolAI.update_super this.base)
         Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (jget (this).base.keyDirection))
-        when (jget (this).changedDirection) $ do
+        readIORef (this).changedDirection >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (BasePatrolAI.processKeyAI_super this.base (Canvas.kEY_NUM1))
             Control.Monad.void (RandomPatrolAI.updateRandomDistance this)
             jset (this).changedDirection (False)

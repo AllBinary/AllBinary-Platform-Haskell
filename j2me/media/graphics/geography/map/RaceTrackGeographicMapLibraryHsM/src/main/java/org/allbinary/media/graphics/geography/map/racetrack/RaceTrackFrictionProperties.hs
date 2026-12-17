@@ -106,7 +106,7 @@ getRoadFrictionNominator_super object_ = (getRoadFrictionNominator_impl (javaCas
 
 getRoadFrictionNominator_impl :: RaceTrackFrictionProperties -> IO (Int)
 getRoadFrictionNominator_impl this = do
-        jpure ((jget (this).rOAD_FRICTION_NOMINATOR))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).rOAD_FRICTION_NOMINATOR)) :: Int32) :: Int))
 
 
 getGroundFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -117,6 +117,6 @@ getGroundFrictionNominator_super object_ = (getGroundFrictionNominator_impl (jav
 
 getGroundFrictionNominator_impl :: RaceTrackFrictionProperties -> IO (Int)
 getGroundFrictionNominator_impl this = do
-        jpure ((jget (this).gROUND_FRICTION_NOMINATOR))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).gROUND_FRICTION_NOMINATOR)) :: Int32) :: Int))
 
 

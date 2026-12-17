@@ -125,24 +125,24 @@ processAI_impl this allBinaryLayerManager = do
         ownerLayerInterface <- newIORef =<< jpure (javaNull)
         Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset allBinaryLayer ((javaCast (jio (BasicArrayList.get list index)) :: AllBinaryLayer.AllBinaryLayer))
-            when ((jio (AllBinaryLayer.getType ((jget allBinaryLayer)))) /= (jio (WeaponLayer.getStaticType))) $ do
+            (AllBinaryLayer.getType ((jget allBinaryLayer))) >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jio (WeaponLayer.getStaticType))) $ do
                 distance <- (FlockingAI.getXYDistance this (jget allBinaryLayer))
                 when (distance > (jget maxDistance)) $ do
                     jset maxDistance (distance)
                     jset farAllbinaryLayer ((jget allBinaryLayer))
                     when (distance > (jget (this).allowedDistance)) $ do
                         throwIO JavaBreak
-        when ((jget maxDistance) > (jget (this).allowedDistance)) $ do
-            when ((jget farAllbinaryLayer) /= AllBinaryLayer.nULL_ALLBINARY_LAYER) $ do
+        readIORef maxDistance >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget (this).allowedDistance)) $ do
+            readIORef farAllbinaryLayer >>= \javaGuardValue_ -> when (javaGuardValue_ /= AllBinaryLayer.nULL_ALLBINARY_LAYER) $ do
                 assignedValue <- (BasicAI.getOwnerLayerInterface this)
                 jset ownerLayerInterface (assignedValue)
-                if ((jio (AllBinaryLayer.getXP ((jget farAllbinaryLayer)))) < (jio (AllBinaryLayer.getXP ((jget ownerLayerInterface))))) then do
+                (AllBinaryLayer.getXP ((jget farAllbinaryLayer))) >>= \javaGuardValue_ -> if (javaGuardValue_ < (jio (AllBinaryLayer.getXP ((jget ownerLayerInterface))))) then do
                     Control.Monad.void (BasicAI.processKeyAI this (Canvas.lEFT))
-                else if ((jio (AllBinaryLayer.getXP ((jget farAllbinaryLayer)))) > (jio (AllBinaryLayer.getXP ((jget ownerLayerInterface))))) then do
+                else (AllBinaryLayer.getXP ((jget farAllbinaryLayer))) >>= \javaGuardValue_ -> if (javaGuardValue_ > (jio (AllBinaryLayer.getXP ((jget ownerLayerInterface))))) then do
                     Control.Monad.void (BasicAI.processKeyAI this (Canvas.rIGHT))
-                else if ((jio (AllBinaryLayer.getYP ((jget farAllbinaryLayer)))) > (jio (AllBinaryLayer.getYP ((jget ownerLayerInterface))))) then do
+                else (AllBinaryLayer.getYP ((jget farAllbinaryLayer))) >>= \javaGuardValue_ -> if (javaGuardValue_ > (jio (AllBinaryLayer.getYP ((jget ownerLayerInterface))))) then do
                     Control.Monad.void (BasicAI.processKeyAI this (Canvas.uP))
-                else when ((jio (AllBinaryLayer.getYP ((jget farAllbinaryLayer)))) < (jio (AllBinaryLayer.getYP ((jget ownerLayerInterface))))) $ do
+                else (AllBinaryLayer.getYP ((jget farAllbinaryLayer))) >>= \javaGuardValue_ -> when (javaGuardValue_ < (jio (AllBinaryLayer.getYP ((jget ownerLayerInterface))))) $ do
                     Control.Monad.void (BasicAI.processKeyAI this (Canvas.dOWN))
         pure ()
 
@@ -160,6 +160,6 @@ getXYDistance_impl this allBinaryLayer = do
         yTotalDistance <- jpure (((((jio (AllBinaryLayer.getYP allBinaryLayer)) + (jio (AllBinaryLayer.getHalfHeight allBinaryLayer)))) - (((jio (AllBinaryLayer.getYP ownerLayerInterface)) + (jio (AllBinaryLayer.getHalfHeight ownerLayerInterface))))))
         mathUtil <- (MathUtil.getInstance)
         totalDistance <- jpure (((jio (MathUtil.abs mathUtil xTotalDistance)) + (jio (MathUtil.abs mathUtil yTotalDistance))))
-        jpure (totalDistance)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (totalDistance) :: Int32) :: Int))
 
 

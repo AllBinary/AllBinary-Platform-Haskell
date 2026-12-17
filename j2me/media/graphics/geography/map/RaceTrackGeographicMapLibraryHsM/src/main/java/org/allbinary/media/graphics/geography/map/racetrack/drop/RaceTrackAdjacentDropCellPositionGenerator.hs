@@ -185,7 +185,7 @@ getFirstNonRoadAdjacentCellPosition_impl this column row = do
         Control.Exception.handle (\JavaBreak -> pure ()) $ fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             jset geographicMapCellPosition ((jindex ((jget (this).surroundingCellPositions)) ((jget index))))
             jset raceTrackGeographicMapCellType ((javaCast (jio (RaceTrackGeographicMapInterface.getCellTypeAt ((jget (this).base.raceTrackGeographicMap)) (jget geographicMapCellPosition))) :: RaceTrackGeographicMapCellType.RaceTrackGeographicMapCellType))
-            when (Prelude.not (jio (RaceTrackGeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory (javaCast (jget raceTrackGeographicMapCellType))))) $ do
+            (RaceTrackGeographicMapCellTypeFactory.isPath raceTrackGeographicMapCellTypeFactory (javaCast (jget raceTrackGeographicMapCellType))) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                 jset nonRoadGeographicMapCellPosition ((jget geographicMapCellPosition))
                 throwIO JavaBreak
         jpure ((jget nonRoadGeographicMapCellPosition))
@@ -220,7 +220,7 @@ drop_impl this allBinaryLayerManager index = do
         when (randomGeographicMapCellPosition == javaNull) $ do
             javaReturn (())
         dropCellPositionHistory <- (DropCellPositionHistory.getInstance)
-        when (Prelude.not (jio (DropCellPositionHistory.isCellPositionWithDrop dropCellPositionHistory (javaCast geographicMapCellPosition)))) $ do
+        (DropCellPositionHistory.isCellPositionWithDrop dropCellPositionHistory (javaCast geographicMapCellPosition)) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             direction <- (GeographicMapDirectionUtil.getDirectionFromCellPositionToAdjacentCellPosition ((jget (this).geographicMapDirectionUtil)) randomGeographicMapCellPosition geographicMapCellPosition)
             objectCanBeNull <- (ABHashtable.get ((jget (this).hashtable)) (jget ((jget (this).groupCommonFactory)).iD))
             if (objectCanBeNull /= javaNull) then do
@@ -235,14 +235,14 @@ drop_impl this allBinaryLayerManager index = do
             layerInterface <- (LayerInterfaceFactoryInterface.getNextInstance ((jio (RaceTrackAdjacentDropLayerFactory.getRandomInstance ((jio (RaceTrackAdjacentDropLayerFactory.getInstance)))))) (jget this.hashtable) x y z)
             baseRaceTrackGeographicMap <- jpure ((javaCast (jget (this).base.raceTrackGeographicMap) :: BaseRaceTrackGeographicMap.BaseRaceTrackGeographicMap))
             list <- (LayerCoveringCellPositionsUtil.getAll ((jget (this).layerCoveringCellPositionsUtil)) (javaCast baseRaceTrackGeographicMap) randomGeographicMapCellPosition layerInterface (javaCast (jio (BasicArrayListD.new_))))
-            when (jio (DropCellPositionHistory.anyCellPositionWithDrop dropCellPositionHistory list)) $ do
+            (DropCellPositionHistory.anyCellPositionWithDrop dropCellPositionHistory list) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 javaReturn (())
             geographicMapCellType <- newIORef =<< jpure (javaNull)
             index2 <- newIORef =<< (BasicArrayList.size list)
             fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index2 (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 assignedValue <- (RaceTrackGeographicMapInterface.getCellTypeAt ((jget (this).base.raceTrackGeographicMap)) (javaCast (jio (BasicArrayList.get list (jget index2))) :: GeographicMapCellPosition.GeographicMapCellPosition))
                 jset geographicMapCellType (assignedValue)
-                when (jio (GeographicMapCellTypeFactory.isPath ((jget (this).base.raceTrackGeographicMapCellTypeFactory)) (jget geographicMapCellType))) $ do
+                (GeographicMapCellTypeFactory.isPath ((jget (this).base.raceTrackGeographicMapCellTypeFactory)) (jget geographicMapCellType)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                     javaReturn (())
             Control.Monad.void (DropCellPositionHistory.addAll dropCellPositionHistory list layerInterface)
             Control.Monad.void (AllBinaryLayerManager.append allBinaryLayerManager layerInterface)

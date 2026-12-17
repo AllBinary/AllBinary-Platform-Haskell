@@ -223,7 +223,7 @@ scrollMiddleX_impl this = do
         terrainTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))
         displayInfo <- (DisplayInfoSingleton.getInstance)
         Control.Monad.void (ScrollMapPlayerGameInput.move this (Prelude.negate (jio (AllBinaryTiledLayer.getXP terrainTiledLayer))) 0)
-        if ((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) < (jio (DisplayInfoSingleton.getLastWidth displayInfo))) then do
+        (AllBinaryTiledLayer.getWidth terrainTiledLayer) >>= \javaGuardValue_ -> if (javaGuardValue_ < (jio (DisplayInfoSingleton.getLastWidth displayInfo))) then do
             diffX <- jpure ((((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)))) `Data.Bits.shiftR` 1)))
             Control.Monad.void (ScrollMapPlayerGameInput.move this (Prelude.negate diffX) 0)
         else do
@@ -268,7 +268,7 @@ up_super object_ = (up_impl (javaCast object_ :: ScrollMapPlayerGameInput))
 up_impl :: ScrollMapPlayerGameInput -> IO (())
 up_impl this = do
         y <- jpure (((jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))) - 10))
-        when (jio (ScrollMapPlayerGameInput.keepOnMapMinY this y)) $ do
+        (ScrollMapPlayerGameInput.keepOnMapMinY this y) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this 0 (Prelude.negate 10))
         pure ()
 
@@ -283,7 +283,7 @@ down_super object_ = (down_impl (javaCast object_ :: ScrollMapPlayerGameInput))
 down_impl :: ScrollMapPlayerGameInput -> IO (())
 down_impl this = do
         y <- jpure (((Prelude.negate (jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))))))) + 10))
-        when (jio (ScrollMapPlayerGameInput.keepOnMapMaxY this y)) $ do
+        (ScrollMapPlayerGameInput.keepOnMapMaxY this y) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this 0 10)
         pure ()
 
@@ -298,7 +298,7 @@ right_super object_ = (right_impl (javaCast object_ :: ScrollMapPlayerGameInput)
 right_impl :: ScrollMapPlayerGameInput -> IO (())
 right_impl this = do
         x <- jpure (((jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface))))))) + 10))
-        when (jio (ScrollMapPlayerGameInput.keepOnMapMinX this x)) $ do
+        (ScrollMapPlayerGameInput.keepOnMapMinX this x) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this 10 0)
         pure ()
 
@@ -313,7 +313,7 @@ left_super object_ = (left_impl (javaCast object_ :: ScrollMapPlayerGameInput))
 left_impl :: ScrollMapPlayerGameInput -> IO (())
 left_impl this = do
         x <- jpure (((Prelude.negate (jio (AllBinaryTiledLayer.getYP ((jio (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))))))) - 10))
-        when (jio (ScrollMapPlayerGameInput.keepOnMapMaxX this x)) $ do
+        (ScrollMapPlayerGameInput.keepOnMapMaxX this x) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (ScrollMapPlayerGameInput.move this (Prelude.negate 10) 0)
         pure ()
 
@@ -370,7 +370,7 @@ processInput_impl this layerManager = do
                 assignedValue <- (GameKeyEvent.getKey gameKeyEvent)
                 jset key (assignedValue)
                 Control.Monad.void (ScrollMapPlayerGameInput.processInputKey this (jget key))
-            if (jget (this).isSingleKeyProcessing) then do
+            readIORef (this).isSingleKeyProcessing >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 Control.Monad.void (PlayerGameInput.clear this)
             else do
                 Control.Monad.void (PlayerGameInput.update this)
@@ -388,10 +388,10 @@ getSpecialHeight_impl this = do
     javaCatchReturn $ do
         terrainTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))
         displayInfo <- (DisplayInfoSingleton.getInstance)
-        if ((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) > (jio (DisplayInfoSingleton.getLastHeight displayInfo))) then do
-            javaReturn (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo))) :: Int)
+        (AllBinaryTiledLayer.getHeight terrainTiledLayer) >>= \javaGuardValue_ -> if (javaGuardValue_ > (jio (DisplayInfoSingleton.getLastHeight displayInfo))) then do
+            javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (AllBinaryTiledLayer.getHeight terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastHeight displayInfo)))) :: Int32) :: Int) :: Int)
         else do
-            javaReturn ((((jio (DisplayInfoSingleton.getLastHeight displayInfo)) - (jio (AllBinaryTiledLayer.getHeight terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellHeight terrainTiledLayer))) :: Int)
+            javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral ((((jio (DisplayInfoSingleton.getLastHeight displayInfo)) - (jio (AllBinaryTiledLayer.getHeight terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellHeight terrainTiledLayer)))) :: Int32) :: Int) :: Int)
 
 
 getSpecialWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -405,10 +405,10 @@ getSpecialWidth_impl this = do
     javaCatchReturn $ do
         terrainTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).geographicMapInterface)))
         displayInfo <- (DisplayInfoSingleton.getInstance)
-        if ((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) > (jio (DisplayInfoSingleton.getLastWidth displayInfo))) then do
-            javaReturn (((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastWidth displayInfo))) :: Int)
+        (AllBinaryTiledLayer.getWidth terrainTiledLayer) >>= \javaGuardValue_ -> if (javaGuardValue_ > (jio (DisplayInfoSingleton.getLastWidth displayInfo))) then do
+            javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (AllBinaryTiledLayer.getWidth terrainTiledLayer)) - (jio (DisplayInfoSingleton.getLastWidth displayInfo)))) :: Int32) :: Int) :: Int)
         else do
-            javaReturn ((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellWidth terrainTiledLayer))) :: Int)
+            javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral ((((jio (DisplayInfoSingleton.getLastWidth displayInfo)) - (jio (AllBinaryTiledLayer.getWidth terrainTiledLayer))) + (jio (AllBinaryTiledLayer.getCellWidth terrainTiledLayer)))) :: Int32) :: Int) :: Int)
 
 
 keepOnMapMaxY :: (JavaObjectClass this_) => this_ -> Int -> IO (Bool)

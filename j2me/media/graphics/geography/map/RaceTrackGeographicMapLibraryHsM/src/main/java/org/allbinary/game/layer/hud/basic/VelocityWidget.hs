@@ -186,7 +186,7 @@ get_super object_ = (get_impl (javaCast object_ :: VelocityWidget))
 
 get_impl :: VelocityWidget -> IO (Int)
 get_impl this = do
-        jpure ((jget (this).velocity))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).velocity)) :: Int32) :: Int))
 
 
 add :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -211,12 +211,12 @@ set_impl :: VelocityWidget -> Int -> IO (())
 set_impl this value = do
         lastVelocity <- jpure ((jget (this).velocity))
         jset (this).velocity (value)
-        when ((jget (this).velocity) > (jget (this).maxVelocity)) $ do
+        readIORef (this).velocity >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget (this).maxVelocity)) $ do
             jset (this).velocity (0)
         when (lastVelocity /= (jget (this).velocity)) $ do
             assignedValue <- (PrimitiveLongUtil.getCharArray ((jget (this).primitiveLongUtil)) ((jget (this).velocity) * 18))
             jset (this).string (assignedValue)
-            if (jio (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance))))) then do
+            (OpenGLFeatureUtil.isAnyThreed ((jio (OpenGLFeatureUtil.getInstance)))) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 jset (this).totalDigits (((jio (PrimitiveLongUtil.getCurrentTotalDigits ((jget (this).primitiveLongUtil)))) + 1))
             else do
                 assignedValue <- (PrimitiveLongUtil.getCurrentTotalDigits ((jget (this).primitiveLongUtil)))

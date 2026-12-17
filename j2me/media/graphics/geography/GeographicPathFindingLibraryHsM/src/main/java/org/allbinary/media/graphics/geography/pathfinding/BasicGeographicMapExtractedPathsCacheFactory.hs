@@ -124,7 +124,7 @@ getPaths_super object_ = (getPaths_impl (javaCast object_ :: BasicGeographicMapE
 getPaths_impl :: BasicGeographicMapExtractedPathsCacheFactory -> IO (BasicArrayList.BasicArrayList)
 getPaths_impl this = do
     javaCatchReturn $ do
-        if ((jio (BasicArrayList.size ((jget (JavaFieldOf.jfieldOf @"list" (this)))))) > 0) then do
+        (BasicArrayList.size ((jget (JavaFieldOf.jfieldOf @"list" (this))))) >>= \javaGuardValue_ -> if (javaGuardValue_ > 0) then do
             javaReturn ((javaCast (jio (BasicArrayList.removeAt ((jget (JavaFieldOf.jfieldOf @"list" (this)))) 0)) :: BasicArrayList.BasicArrayList))
         else do
             javaReturn =<< (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListS.new_1 (jget (this).maxPaths)))

@@ -135,11 +135,11 @@ update_super object_ a1 = (update_impl (javaCast object_ :: RTSLayerCompositePai
 
 update_impl :: RTSLayerCompositePaintable -> RTSLayer.RTSLayer -> IO (())
 update_impl this rtsLayer = do
-        if (jio (RTSLayer.isUpgradeable rtsLayer)) then do
+        (RTSLayer.isUpgradeable rtsLayer) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             Control.Monad.void (RTSLayerCompositePaintable.setUpgradeCost this (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).uPGRADE)))) (jio (RTSLayer.getUpgradeCost rtsLayer))))))))
         else do
             Control.Monad.void (RTSLayerCompositePaintable.setUpgradeCost this (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))
-        if (jio (RTSLayer.isDowngradeable rtsLayer)) then do
+        (RTSLayer.isDowngradeable rtsLayer) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             Control.Monad.void (RTSLayerCompositePaintable.setDownGradeCost this (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).dOWNGRADE)))) (jio (RTSLayer.getDowngradeCost rtsLayer))))))))
         else do
             Control.Monad.void (RTSLayerCompositePaintable.setDownGradeCost this (jget ((jio (StringUtil.getInstance))).eMPTY_STRING))

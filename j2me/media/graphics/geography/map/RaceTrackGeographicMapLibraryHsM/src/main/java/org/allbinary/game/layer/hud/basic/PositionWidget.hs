@@ -114,7 +114,7 @@ get_super object_ = (get_impl (javaCast object_ :: PositionWidget))
 
 get_impl :: PositionWidget -> IO (Int)
 get_impl this = do
-        jpure ((jget (this).position))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).position)) :: Int32) :: Int))
 
 
 set :: (JavaObjectClass this_) => this_ -> Int -> IO (())

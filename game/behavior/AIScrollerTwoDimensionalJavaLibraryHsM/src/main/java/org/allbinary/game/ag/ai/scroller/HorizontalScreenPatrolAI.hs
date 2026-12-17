@@ -152,7 +152,7 @@ init_3 this hashtable ownerLayerInterface gameInput = do
         initFields_ this
         pure () -- super(...) is in the record above
         jset (this).sound ((javaCast (jio (ABHashtable.get hashtable (HorizontalScreenPatrolAI.sOUND))) :: Sound.Sound))
-        when ((jget (this).sound) == javaNull) $ do
+        readIORef (this).sound >>= \javaGuardValue_ -> when (javaGuardValue_ == javaNull) $ do
             javaThrow ((JavaException "Exception" "No Sound Provided!!"))
         pure ()
 
@@ -167,7 +167,7 @@ processAI_super object_ a1 = (processAI_impl (javaCast object_ :: HorizontalScre
 processAI_impl :: HorizontalScreenPatrolAI -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processAI_impl this allBinaryLayerManager = do
         Control.Monad.void (BasicAI.processKeyAI_super this.base (jget (this).keyDirection))
-        when (jio (TimeDelayHelper.isTimeTNT ((jget (this).timeDelayHelper)))) $ do
+        (TimeDelayHelper.isTimeTNT ((jget (this).timeDelayHelper))) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             layerInterface <- (BasicAI.getOwnerLayerInterface this)
             currentOwnerLayerX <- (AllBinaryLayer.getXP layerInterface)
             when (currentOwnerLayerX < (Prelude.negate (jio (AllBinaryLayer.getWidth layerInterface)))) $ do
@@ -180,9 +180,9 @@ processAI_impl this allBinaryLayerManager = do
                 Control.Monad.void (BasicAI.processKeyAI_super this.base (Canvas.kEY_NUM1))
                 gameLayerManager <- jpure ((javaCast allBinaryLayerManager :: AllBinaryGameLayerManager.AllBinaryGameLayerManager))
                 fIRE <- newIORef =<< jpure (((((jio (GameInfo.getCurrentLevel ((jio (AllBinaryGameLayerManager.getGameInfo gameLayerManager))))) + 12)) `Data.Bits.shiftR` 2) :: Int)
-                when ((jget fIRE) > (jget (this).mAX_FIRE)) $ do
+                readIORef fIRE >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget (this).mAX_FIRE)) $ do
                     jset fIRE ((jget (this).mAX_FIRE))
-                when ((jget (this).firedIndex) > (jget fIRE)) $ do
+                readIORef (this).firedIndex >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget fIRE)) $ do
                     jset (this).firedIndex (0)
                     jset (this).firingX (((-2147483648) :: Int))
                 jset (this).firedIndex ((jget (this).firedIndex) + 1)

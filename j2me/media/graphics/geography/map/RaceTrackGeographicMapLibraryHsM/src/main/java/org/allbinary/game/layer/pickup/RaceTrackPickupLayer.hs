@@ -131,7 +131,7 @@ setDestroyed_super object_ a1 = (setDestroyed_impl (javaCast object_ :: RaceTrac
 setDestroyed_impl :: RaceTrackPickupLayer -> Bool -> IO (())
 setDestroyed_impl this destroyed = do
         Control.Monad.void (PickupLayer.setDestroyed_super this.base destroyed)
-        when (jio (PickupLayer.isDestroyed this)) $ do
+        (PickupLayer.isDestroyed this) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (ViewPositionEventHandler.removeListener ((jget (this).viewPositionEventHandler)) (javaCast this))
         pure ()
 

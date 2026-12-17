@@ -113,7 +113,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: PlatformBitmapBase)
 
 getWidth_impl :: PlatformBitmapBase -> IO (Int)
 getWidth_impl this = do
-        jpure (0)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (0) :: Int32) :: Int))
 
 
 getHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -124,7 +124,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: PlatformBitmapBas
 
 getHeight_impl :: PlatformBitmapBase -> IO (Int)
 getHeight_impl this = do
-        jpure (0)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (0) :: Int32) :: Int))
 
 
 getImage :: (JavaObjectClass this_) => this_ -> IO (Image.Image)

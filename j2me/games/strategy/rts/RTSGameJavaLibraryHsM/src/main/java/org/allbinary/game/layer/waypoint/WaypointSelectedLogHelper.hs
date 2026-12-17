@@ -146,7 +146,7 @@ onWaypointEvent_impl this associatedAdvancedRTSGameLayer advancedRTSGameLayer = 
         Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName associatedAdvancedRTSGameLayer)))
         Control.Monad.void (StringMaker.append stringBuffer " onWaypointEvent: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName advancedRTSGameLayer)))
-        when ((jio (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer)) /= javaNull) $ do
+        (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer) >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
             Control.Monad.void (StringMaker.append stringBuffer " With Parent: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName ((jio (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer))))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "onWaypointEvent")
@@ -165,7 +165,7 @@ addWaypointFromBuilding_impl this associatedAdvancedRTSGameLayer advancedRTSGame
         Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName associatedAdvancedRTSGameLayer)))
         Control.Monad.void (StringMaker.append stringBuffer " Adding Waypoint: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName advancedRTSGameLayer)))
-        when ((jio (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer)) /= javaNull) $ do
+        (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer) >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
             Control.Monad.void (StringMaker.append stringBuffer " With Parent: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName ((jio (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer))))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "selected: onWaypointEvent")

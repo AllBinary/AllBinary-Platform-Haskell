@@ -122,7 +122,7 @@ getTireFrictionNominator_super object_ = (getTireFrictionNominator_impl (javaCas
 
 getTireFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getTireFrictionNominator_impl this = do
-        jpure ((jget (this).tIRE_FRICTION_NOMINATOR))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).tIRE_FRICTION_NOMINATOR)) :: Int32) :: Int))
 
 
 getBrakeFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -133,7 +133,7 @@ getBrakeFrictionNominator_super object_ = (getBrakeFrictionNominator_impl (javaC
 
 getBrakeFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getBrakeFrictionNominator_impl this = do
-        jpure ((jget (this).bRAKE_FRICTION_NOMINATOR))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).bRAKE_FRICTION_NOMINATOR)) :: Int32) :: Int))
 
 
 getAirFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -144,7 +144,7 @@ getAirFrictionNominator_super object_ = (getAirFrictionNominator_impl (javaCast 
 
 getAirFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getAirFrictionNominator_impl this = do
-        jpure ((jget (this).aIR_FRICTION_NOMINATOR))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).aIR_FRICTION_NOMINATOR)) :: Int32) :: Int))
 
 
 getCrashFrictionNominator :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -155,6 +155,6 @@ getCrashFrictionNominator_super object_ = (getCrashFrictionNominator_impl (javaC
 
 getCrashFrictionNominator_impl :: VehicleFrictionProperties -> IO (Int)
 getCrashFrictionNominator_impl this = do
-        jpure ((jget (this).cRASH_FRICTION_NOMINATOR))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).cRASH_FRICTION_NOMINATOR)) :: Int32) :: Int))
 
 

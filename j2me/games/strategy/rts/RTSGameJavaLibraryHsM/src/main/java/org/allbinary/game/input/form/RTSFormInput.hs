@@ -403,7 +403,7 @@ getSelectedStickyItemIndex_super object_ = (getSelectedStickyItemIndex_impl (jav
 
 getSelectedStickyItemIndex_impl :: RTSFormInput -> IO (Int)
 getSelectedStickyItemIndex_impl this = do
-        jpure ((jget (this).selectedStickyItemIndex))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).selectedStickyItemIndex)) :: Int32) :: Int))
 
 
 setSelectedStickyItemIndex :: (JavaObjectClass this_) => this_ -> Int -> IO (())

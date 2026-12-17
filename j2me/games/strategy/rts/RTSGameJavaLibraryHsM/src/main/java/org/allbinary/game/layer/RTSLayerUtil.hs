@@ -222,7 +222,7 @@ getWeaponPropertiesCost_impl this weaponProperties = do
         cost <- newIORef =<< jpure ((((Prelude.fromIntegral ((jio (WeaponProperties.getDamage weaponProperties)) + (jio (WeaponProperties.getRange weaponProperties)))) + (((((jget (this).mAX_RELOAD_TIME) `quot` (jio (WeaponProperties.getReloadTime weaponProperties)))) `Data.Bits.shiftR` 1)))) :: Int64)
         assignedValue <- (RTSLayerUtil.getCostExponential this (jget cost))
         jset cost (assignedValue)
-        jpure ((Prelude.fromIntegral (jget cost)))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.fromIntegral (jget cost))) :: Int32) :: Int))
 
 
 getCost :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (Int)
@@ -244,7 +244,7 @@ getCost_impl this rtsLayer = do
             jset weaponProperties (assignedValue)
             assignedValue <- (RTSLayerUtil.getWeaponPropertiesCost this (jget weaponProperties))
             jset total (((jget total) + assignedValue))
-        jpure ((jget total))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget total)) :: Int32) :: Int))
 
 
 getDowngradeCost :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (Int)
@@ -273,7 +273,7 @@ getDowngradeCost_impl this rtsLayer = do
             jset downgradeCost (((jget downgradeCost) + (((jget currentWeaponCost) - (jget downgradeWeaponCost)))))
         jset downgradeCost ((((jget downgradeCost) * 9) `quot` 10))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Total Cost: "))) (jget downgradeCost)))))) this "getDowngradeCost")
-        jpure ((jget downgradeCost))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget downgradeCost)) :: Int32) :: Int))
 
 
 getUpgradeCost :: (JavaObjectClass this_) => this_ -> RTSLayer.RTSLayer -> IO (Int)
@@ -301,7 +301,7 @@ getUpgradeCost_impl this rtsLayer = do
             jset currentWeaponCost (assignedValue)
             jset upgradeCost (((jget upgradeCost) + (((jget upgradedWeaponCost) - (jget currentWeaponCost)))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Total Cost: "))) (jget upgradeCost)))))) this "getUpgradeCost")
-        jpure ((jget upgradeCost))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget upgradeCost)) :: Int32) :: Int))
 
 
 -- throws Exception

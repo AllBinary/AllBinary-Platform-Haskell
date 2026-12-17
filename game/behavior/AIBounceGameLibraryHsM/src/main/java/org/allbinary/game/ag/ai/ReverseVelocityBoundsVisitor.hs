@@ -146,7 +146,7 @@ minX_super object_ = (minX_impl (javaCast object_ :: ReverseVelocityBoundsVisito
 
 minX_impl :: ReverseVelocityBoundsVisitor -> IO (())
 minX_impl this = do
-        when ((jio (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityXBasicDecimalP ((jget (this).velocityInterface))))))) < 0) $ do
+        (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityXBasicDecimalP ((jget (this).velocityInterface)))))) >>= \javaGuardValue_ -> when (javaGuardValue_ < 0) $ do
             Control.Monad.void (BasicDecimal.multiplyint ((jio (VelocityInterface.getVelocityXBasicDecimalP ((jget (this).velocityInterface))))) (Prelude.negate 1))
         pure ()
 
@@ -159,7 +159,7 @@ maxX_super object_ = (maxX_impl (javaCast object_ :: ReverseVelocityBoundsVisito
 
 maxX_impl :: ReverseVelocityBoundsVisitor -> IO (())
 maxX_impl this = do
-        when ((jio (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityXBasicDecimalP ((jget (this).velocityInterface))))))) > 0) $ do
+        (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityXBasicDecimalP ((jget (this).velocityInterface)))))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
             Control.Monad.void (BasicDecimal.multiplyint ((jio (VelocityInterface.getVelocityXBasicDecimalP ((jget (this).velocityInterface))))) (Prelude.negate 1))
         pure ()
 
@@ -172,7 +172,7 @@ minY_super object_ = (minY_impl (javaCast object_ :: ReverseVelocityBoundsVisito
 
 minY_impl :: ReverseVelocityBoundsVisitor -> IO (())
 minY_impl this = do
-        when ((jio (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityYBasicDecimalP ((jget (this).velocityInterface))))))) < 0) $ do
+        (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityYBasicDecimalP ((jget (this).velocityInterface)))))) >>= \javaGuardValue_ -> when (javaGuardValue_ < 0) $ do
             Control.Monad.void (BasicDecimal.multiplyint ((jio (VelocityInterface.getVelocityYBasicDecimalP ((jget (this).velocityInterface))))) (Prelude.negate 1))
         pure ()
 
@@ -185,7 +185,7 @@ maxY_super object_ = (maxY_impl (javaCast object_ :: ReverseVelocityBoundsVisito
 
 maxY_impl :: ReverseVelocityBoundsVisitor -> IO (())
 maxY_impl this = do
-        when ((jio (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityYBasicDecimalP ((jget (this).velocityInterface))))))) > 0) $ do
+        (BasicDecimal.getUnscaled ((jio (VelocityInterface.getVelocityYBasicDecimalP ((jget (this).velocityInterface)))))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
             Control.Monad.void (BasicDecimal.multiplyint ((jio (VelocityInterface.getVelocityYBasicDecimalP ((jget (this).velocityInterface))))) (Prelude.negate 1))
         pure ()
 

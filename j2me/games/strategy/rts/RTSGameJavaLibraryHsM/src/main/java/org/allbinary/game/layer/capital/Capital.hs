@@ -100,7 +100,7 @@ getTotalMoney_super object_ = (getTotalMoney_impl (javaCast object_ :: Capital))
 
 getTotalMoney_impl :: Capital -> IO (Int)
 getTotalMoney_impl this = do
-        jpure ((jget (this).value))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).value)) :: Int32) :: Int))
 
 
 removeMoney :: (JavaObjectClass this_) => this_ -> Int -> IO (())

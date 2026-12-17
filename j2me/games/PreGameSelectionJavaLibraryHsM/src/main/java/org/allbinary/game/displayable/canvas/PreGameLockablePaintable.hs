@@ -116,7 +116,7 @@ paint_super object_ a1 a2 a3 a4 = (paint_impl (javaCast object_ :: PreGameLockab
 
 paint_impl :: PreGameLockablePaintable -> Graphics.Graphics -> Int -> Int -> Int -> IO (())
 paint_impl this graphics currentIndex x y = do
-        when ((jio (LockedUtil.isLocked ((jio (LockedUtil.getInstance))))) && ((jio (ScrollCurrentSelectionForm.getSelectedIndex ((jio (PreGameLockablePaintable.getPaintableForm this))))) >= (jio (LockablePaintable.getLockedIndex this)))) $ do
+        (LockedUtil.isLocked ((jio (LockedUtil.getInstance)))) >>= \javaGuardValue_ -> when (javaGuardValue_ && ((jio (ScrollCurrentSelectionForm.getSelectedIndex ((jio (PreGameLockablePaintable.getPaintableForm this))))) >= (jio (LockablePaintable.getLockedIndex this)))) $ do
             Control.Monad.void (Animation.paintXY ((jio (LockablePaintable.getAnimation this))) graphics ((jio (ScrollCurrentSelectionForm.getDx ((jio (PreGameLockablePaintable.getPaintableForm this))))) - (jget (this).halfWidth)) ((jio (ScrollCurrentSelectionForm.getDy ((jio (PreGameLockablePaintable.getPaintableForm this))))) + 34))
         pure ()
 

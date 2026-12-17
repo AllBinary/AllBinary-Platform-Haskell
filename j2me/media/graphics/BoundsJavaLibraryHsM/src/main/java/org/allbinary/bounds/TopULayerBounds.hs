@@ -98,11 +98,11 @@ visit_super object_ a1 = (visit_impl (javaCast object_ :: TopULayerBounds)) a1
 
 visit_impl :: TopULayerBounds -> BoundsVisitorInterface.BoundsVisitorInterface -> IO (())
 visit_impl this boundsVisitorInterface = do
-        when ((jio (BoundsVisitorInterface.getX boundsVisitorInterface)) > (jio (Rectangle.getMaxX ((jget (this).base.rectangle))))) $ do
+        (BoundsVisitorInterface.getX boundsVisitorInterface) >>= \javaGuardValue_ -> when (javaGuardValue_ > (jio (Rectangle.getMaxX ((jget (this).base.rectangle))))) $ do
             Control.Monad.void (BoundsVisitorInterface.maxX boundsVisitorInterface)
-        when ((jio (BoundsVisitorInterface.getX boundsVisitorInterface)) < (jio (GPoint.getX ((jio (Rectangle.getPoint ((jget (this).base.rectangle)))))))) $ do
+        (BoundsVisitorInterface.getX boundsVisitorInterface) >>= \javaGuardValue_ -> when (javaGuardValue_ < (jio (GPoint.getX ((jio (Rectangle.getPoint ((jget (this).base.rectangle)))))))) $ do
             Control.Monad.void (BoundsVisitorInterface.minX boundsVisitorInterface)
-        when ((jio (BoundsVisitorInterface.getY boundsVisitorInterface)) < (jio (GPoint.getY ((jio (Rectangle.getPoint ((jget (this).base.rectangle)))))))) $ do
+        (BoundsVisitorInterface.getY boundsVisitorInterface) >>= \javaGuardValue_ -> when (javaGuardValue_ < (jio (GPoint.getY ((jio (Rectangle.getPoint ((jget (this).base.rectangle)))))))) $ do
             Control.Monad.void (BoundsVisitorInterface.minY boundsVisitorInterface)
         pure ()
 

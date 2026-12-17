@@ -224,7 +224,7 @@ getTotalVisited_super object_ = (getTotalVisited_impl (javaCast object_ :: Geogr
 
 getTotalVisited_impl :: GeographicMapCellHistory -> IO (Int)
 getTotalVisited_impl this = do
-        jpure ((jget (this).totalVisited))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).totalVisited)) :: Int32) :: Int))
 
 
 getTotalNotVisited :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -235,7 +235,7 @@ getTotalNotVisited_super object_ = (getTotalNotVisited_impl (javaCast object_ ::
 
 getTotalNotVisited_impl :: GeographicMapCellHistory -> IO (Int)
 getTotalNotVisited_impl this = do
-        jpure (((jio (GeographicMapCellHistory.getSize this)) - (jget (this).totalVisited)))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (GeographicMapCellHistory.getSize this)) - (jget (this).totalVisited))) :: Int32) :: Int))
 
 
 getSize :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -275,7 +275,7 @@ track_super object_ a1 = (track_impl (javaCast object_ :: GeographicMapCellHisto
 
 track_impl :: GeographicMapCellHistory -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (())
 track_impl this geographicMapCellPosition = do
-        when (Prelude.not (jio (BasicArrayList.contains ((jget (this).list)) geographicMapCellPosition))) $ do
+        (BasicArrayList.contains ((jget (this).list)) geographicMapCellPosition) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) geographicMapCellPosition)
             Control.Monad.void (BasicArrayList.add ((jget (this).visitedList)) (jget ((jget (this).booleanFactory)).fALSE))
         pure ()
@@ -314,7 +314,7 @@ getAfterIfNotLast_impl this geographicMapCellPosition = do
     javaCatchReturn $ do
         localList <- jpure ((jget (this).list))
         index <- (BasicArrayList.indexOf localList geographicMapCellPosition)
-        when ((jio (BasicArrayList.size localList)) > (index + 1)) $ do
+        (BasicArrayList.size localList) >>= \javaGuardValue_ -> when (javaGuardValue_ > (index + 1)) $ do
             javaReturn ((javaCast (jio (BasicArrayList.get localList (index + 1))) :: GeographicMapCellPosition.GeographicMapCellPosition))
         jpure (geographicMapCellPosition)
 
@@ -334,7 +334,7 @@ getFirstUnvisited_impl this = do
         value <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset value ((javaCast (jio (BasicArrayList.get ((jget (this).visitedList)) index)) :: Bool))
-            when ((jget value) == (jget ((jget (this).booleanFactory)).fALSE)) $ do
+            readIORef value >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jget (this).booleanFactory)).fALSE)) $ do
                 javaReturn ((javaCast (jio (BasicArrayList.get localList index)) :: GeographicMapCellPosition.GeographicMapCellPosition))
         jpure ((javaCast (jio (BasicArrayList.get localList 0)) :: GeographicMapCellPosition.GeographicMapCellPosition))
 
@@ -353,9 +353,9 @@ getFirstUnvisitedIndex_impl this = do
         value <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset value ((javaCast (jio (BasicArrayList.get ((jget (this).visitedList)) index)) :: Bool))
-            when ((jget value) == (jget ((jget (this).booleanFactory)).fALSE)) $ do
-                javaReturn (index :: Int)
-        jpure (0)
+            readIORef value >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jget (this).booleanFactory)).fALSE)) $ do
+                javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (index) :: Int32) :: Int) :: Int)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (0) :: Int32) :: Int))
 
 
 getInPathButNotTracked :: (JavaObjectClass this_) => this_ -> BasicArrayList.BasicArrayList -> IO (BasicArrayList.BasicArrayList)
@@ -372,7 +372,7 @@ getInPathButNotTracked_impl this pathList = do
         geographicMapCellPosition <- newIORef =<< jpure (javaNull)
         forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset geographicMapCellPosition ((javaCast (jio (BasicArrayList.get pathList index)) :: GeographicMapCellPosition.GeographicMapCellPosition))
-            when (Prelude.not (jio (BasicArrayList.contains localList (jget geographicMapCellPosition)))) $ do
+            (BasicArrayList.contains localList (jget geographicMapCellPosition)) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                 Control.Monad.void (BasicArrayList.add inPathButNotTrackedList (jget geographicMapCellPosition))
         jpure (inPathButNotTrackedList)
 
@@ -410,7 +410,7 @@ visit_impl this geographicMapCellPosition = do
         if (index /= (Prelude.negate 1)) then do
             jset value ((javaCast (jio (BasicArrayList.get ((jget (this).visitedList)) index)) :: Bool))
             tRUE <- jpure ((jget ((jget (this).booleanFactory)).tRUE))
-            when ((jget value) /= tRUE) $ do
+            readIORef value >>= \javaGuardValue_ -> when (javaGuardValue_ /= tRUE) $ do
                 Control.Monad.void (BasicArrayList.set ((jget (this).visitedList)) index tRUE)
                 jset (this).totalVisited ((jget (this).totalVisited) + 1)
                 javaReturn (True :: Bool)
@@ -429,7 +429,7 @@ isAllVisited_super object_ = (isAllVisited_impl (javaCast object_ :: GeographicM
 isAllVisited_impl :: GeographicMapCellHistory -> IO (Bool)
 isAllVisited_impl this = do
     javaCatchReturn $ do
-        if ((jget (this).totalVisited) == ((jio (GeographicMapCellHistory.getSize this)) - 1)) then do
+        readIORef (this).totalVisited >>= \javaGuardValue_ -> if (javaGuardValue_ == ((jio (GeographicMapCellHistory.getSize this)) - 1)) then do
             javaReturn (True :: Bool)
         else do
             javaReturn (False :: Bool)
@@ -445,7 +445,7 @@ isAllVisited2_super object_ = (isAllVisited2_impl (javaCast object_ :: Geographi
 isAllVisited2_impl :: GeographicMapCellHistory -> IO (Bool)
 isAllVisited2_impl this = do
     javaCatchReturn $ do
-        if ((jget (this).totalVisited) == (jio (GeographicMapCellHistory.getSize this))) then do
+        readIORef (this).totalVisited >>= \javaGuardValue_ -> if (javaGuardValue_ == (jio (GeographicMapCellHistory.getSize this))) then do
             javaReturn (True :: Bool)
         else do
             javaReturn (False :: Bool)
@@ -498,7 +498,7 @@ paintNotVisitedRelativeToPoint_impl :: GeographicMapCellHistory -> Graphics.Grap
 paintNotVisitedRelativeToPoint_impl this graphics tiledLayer point = do
         x <- jpure (((jio (GPoint.getX point)) - (jio (AllBinaryTiledLayer.getXP tiledLayer))))
         y <- jpure (((jio (GPoint.getY point)) - (jio (AllBinaryTiledLayer.getYP tiledLayer))))
-        when ((jget (this).halfWidth) == 0) $ do
+        readIORef (this).halfWidth >>= \javaGuardValue_ -> when (javaGuardValue_ == 0) $ do
             jset (this).halfWidth ((((jio (Font.stringWidth ((jio (Graphics.getFont graphics))) (jget (this).mISSED_INFO))) `Data.Bits.shiftR` 1)))
         height <- jpure ((2 * (jget (this).fontHeight)))
         Control.Monad.void (Animation.paintXY ((jget (this).animation)) graphics (x + (jget (this).halfWidth)) (y + (height)))
@@ -527,7 +527,7 @@ paintNotVisited_impl this graphics geographicMapInterface = do
             fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
                 jset geographicMapCellPosition ((javaCast (jio (BasicArrayList.get ((jget (this).list)) (jget index))) :: GeographicMapCellPosition.GeographicMapCellPosition))
                 jset isCellVisitedBoolean ((javaCast (jio (BasicArrayList.get localVisitedList (jget index))) :: Bool))
-                when (Prelude.not (jget isCellVisitedBoolean)) $ do
+                readIORef isCellVisitedBoolean >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                     Control.Monad.void (GeographicMapCellHistory.paintNotVisitedRelativeToPoint this graphics (jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)) (jio (GeographicMapCellPosition.getPoint ((jget geographicMapCellPosition)))))
         pure ()
 

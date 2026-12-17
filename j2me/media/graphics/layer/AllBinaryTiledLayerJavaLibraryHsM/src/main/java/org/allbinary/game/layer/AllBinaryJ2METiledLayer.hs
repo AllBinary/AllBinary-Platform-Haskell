@@ -165,10 +165,10 @@ paintDebug_impl this graphics = do
             fix $ \loop -> pure () >>= \() -> when ((jget columnIndex) < totalColumns) $ javaIteration (do { jset columnIndex ((jget columnIndex) + 1); jset x (((jget x) + tileWidth)); loop }) $ do
                 assignedValue <- (TiledLayer.getCell ((jget (this).tiledLayerP)) (jget columnIndex) (jget rowIndex))
                 jset tile (assignedValue)
-                when ((jget tile) < 0) $ do
+                readIORef tile >>= \javaGuardValue_ -> when (javaGuardValue_ < 0) $ do
                     assignedValue <- (TiledLayer.getAnimatedTile ((jget (this).tiledLayerP)) (jget tile))
                     jset tile (assignedValue)
-                when ((jget tile) == 0) $ do
+                readIORef tile >>= \javaGuardValue_ -> when (javaGuardValue_ == 0) $ do
                     throwIO JavaContinue
                 jset tile ((jget tile) - 1)
                 Control.Monad.void (StringMaker.delete stringMaker 0 (jio (StringMaker.length stringMaker)))

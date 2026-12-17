@@ -118,7 +118,7 @@ getValue_super object_ = (getValue_impl (javaCast object_ :: CapitalEvent))
 
 getValue_impl :: CapitalEvent -> IO (Int)
 getValue_impl this = do
-        jpure ((jget (this).value))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).value)) :: Int32) :: Int))
 
 
 setValue :: (JavaObjectClass this_) => this_ -> Int -> IO (())

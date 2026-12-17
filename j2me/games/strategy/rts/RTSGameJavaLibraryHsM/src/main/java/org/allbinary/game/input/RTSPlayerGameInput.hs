@@ -235,7 +235,7 @@ init_7 this gameCanvas inputList playerInputId towerInfoPaintable rtsPlayerLayer
         jset (this).rtsPlayerLayerInterface (rtsPlayerLayerInterface)
         assignedValue <- (SelectedRTSLayersPlayerGameInput.new_5 (jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this)) (jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)) (jget (this).inputList) playerInputId selectRTSLayerVisitorFactoryInterface)
         jset (this).selectedRTSLayerPlayerGameInput (assignedValue)
-        when ((jtoObject (jget (this).rtsPlayerLayerInterface)) /= (jtoObject NullRTSLayer.nULL_RTS_LAYER)) $ do
+        readIORef (this).rtsPlayerLayerInterface >>= \javaGuardValue_ -> when ((jtoObject javaGuardValue_) /= (jtoObject NullRTSLayer.nULL_RTS_LAYER)) $ do
             Control.Monad.void (RTSPlayerGameInput.setSelectedRtsFormInput this (jio (RTSPlayerLayerInterface.getRTSFormInput ((jget (this).rtsPlayerLayerInterface)))))
         geographicMapCompositeInterface <- jpure ((javaCast (jio (AllBinaryGameCanvas.getLayerManager ((jget (this).gameCanvas)))) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
         geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
@@ -255,7 +255,7 @@ setAllBinaryGameLayerManager_super object_ a1 = (setAllBinaryGameLayerManager_im
 setAllBinaryGameLayerManager_impl :: RTSPlayerGameInput -> AllBinaryGameLayerManager.AllBinaryGameLayerManager -> IO (())
 setAllBinaryGameLayerManager_impl this allBinaryGameLayerManager = do
         Control.Monad.void (SelectedRTSLayersPlayerGameInput.setAllBinaryGameLayerManager ((jget (this).selectedRTSLayerPlayerGameInput)) allBinaryGameLayerManager)
-        when ((jget (this).selectedRtsFormInput) /= (jio (NullRTSFormInputFactory.getInstance))) $ do
+        readIORef (this).selectedRtsFormInput >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jio (NullRTSFormInputFactory.getInstance))) $ do
             Control.Monad.void (RTSFormInput.setAllBinaryGameLayerManager ((jget (this).selectedRtsFormInput)) allBinaryGameLayerManager)
         pure ()
 
@@ -352,7 +352,7 @@ processInput_impl this layerManager = do
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.processInputKey ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))) (jget key))
                 Control.Monad.void (GameInputProcessor.processEvent ((jindex ((jget (this).inputProcessorArray)) ((jget key)))) layerManager gameKeyEvent)
                 Control.Monad.void (GameInputProcessor.processEvent ((jindex ((jget (this).removeInputProcessorArray)) ((jget key)))) layerManager gameKeyEvent)
-            if (jio (RTSPlayerGameInput.isIsSingleKeyProcessing this)) then do
+            (RTSPlayerGameInput.isIsSingleKeyProcessing this) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 Control.Monad.void (PlayerGameInput.clear this)
             else do
                 Control.Monad.void (PlayerGameInput.update this)
@@ -387,10 +387,10 @@ select_impl this motionGestureEvent = do
         x <- jpure (((jio (GPoint.getX point)) + (jio (AllBinaryTiledLayer.getXP allBinaryTiledLayer))))
         y <- jpure (((jio (GPoint.getY point)) + (jio (AllBinaryTiledLayer.getYP allBinaryTiledLayer))))
         geographicMapCellPosition <- newIORef =<< (BasicGeographicMap.getCellPositionAtXYNoThrow geographicMapInterface x y)
-        if ((jget geographicMapCellPosition) /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
+        readIORef geographicMapCellPosition >>= \javaGuardValue_ -> if (javaGuardValue_ /= SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) then do
             Control.Monad.void (PlayerQueue.add ((jio (SecondaryPlayerQueueFactory.getInstance))) (jio (SelectSound.getInstance)))
             layer <- newIORef =<< (LayerPositionFinderInterface.getLayerInterface ((jget (this).layerPositionFinderInterface)) (jget geographicMapCellPosition))
-            if ((jget layer) == AllBinaryLayer.nULL_ALLBINARY_LAYER) then do
+            readIORef layer >>= \javaGuardValue_ -> if (javaGuardValue_ == AllBinaryLayer.nULL_ALLBINARY_LAYER) then do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: AllBinaryLayer.AllBinaryLayer) (CollidableDestroyableDamageableLayer.getNullInstance))
                 jset layer (assignedValue)
             else do
@@ -433,7 +433,7 @@ paint_impl this graphics = do
         list <- (SelectedRTSLayersPlayerGameInput.getPaintSelectedRTSLayersList ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
         width <- newIORef =<< jpure (0 :: Int)
         height <- newIORef =<< jpure (0 :: Int)
-        if ((jio (BasicArrayList.size list)) > 0) then do
+        (BasicArrayList.size list) >>= \javaGuardValue_ -> if (javaGuardValue_ > 0) then do
             forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
                 rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer))
                 assignedValue <- (RTSLayer.getWidth rtsLayer)

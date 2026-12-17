@@ -131,7 +131,7 @@ isAnyProgress_impl this = do
             assignedValue <- (GeographicMapCellHistory.getTotalVisited ((jindex ((jget (this).geographicMapCellHistoryArray)) (index))))
             jset totalVisited (assignedValue)
             jset currentTotalVisited ((jindex ((jget (this).totalVisitedArray)) (index)))
-            when ((jget currentTotalVisited) < (jget totalVisited)) $ do
+            readIORef currentTotalVisited >>= \javaGuardValue_ -> when (javaGuardValue_ < (jget totalVisited)) $ do
                 jset isProgressing (True)
                 jsetIndex ((jget (this).totalVisitedArray)) (index) ((jget totalVisited))
         jpure ((jget isProgressing))

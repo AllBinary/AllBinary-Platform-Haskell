@@ -173,10 +173,10 @@ removeAll_super object_ a1 = (removeAll_impl (javaCast object_ :: DropCellPositi
 removeAll_impl :: DropCellPositionHistory -> AllBinaryLayer.AllBinaryLayer -> IO (())
 removeAll_impl this layerInterface = do
         index <- newIORef =<< jpure (0 :: Int)
-        fix $ \loop -> pure () >>= \() -> when ((jget index) /= (Prelude.negate 1)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> readIORef index >>= \javaGuardValue_ -> when (javaGuardValue_ /= (Prelude.negate 1)) $ javaIteration (loop) $ do
             assignedValue <- (BasicArrayList.indexOf ((jget (this).layerList)) layerInterface)
             jset index (assignedValue)
-            when ((jget index) >= 0) $ do
+            readIORef index >>= \javaGuardValue_ -> when (javaGuardValue_ >= 0) $ do
                 Control.Monad.void (BasicArrayList.removeAt ((jget (this).positionList)) (jget index))
                 Control.Monad.void (BasicArrayList.removeAt ((jget (this).layerList)) (jget index))
         pure ()
@@ -216,7 +216,7 @@ anyCellPositionWithDrop_impl :: DropCellPositionHistory -> BasicArrayList.BasicA
 anyCellPositionWithDrop_impl this list = do
     javaCatchReturn $ do
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
-            when (jio (DropCellPositionHistory.isCellPositionWithDrop this (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))) $ do
+            (DropCellPositionHistory.isCellPositionWithDrop this (javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 javaReturn (True :: Bool)
         jpure (False)
 
@@ -233,7 +233,7 @@ getCellPositionWithDrop_impl this list = do
         cellPosition <- newIORef =<< jpure (javaNull)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             jset cellPosition ((javaCast (jio (BasicArrayList.get list index)) :: CellPosition.CellPosition))
-            when (jio (DropCellPositionHistory.isCellPositionWithDrop this (jget cellPosition))) $ do
+            (DropCellPositionHistory.isCellPositionWithDrop this (jget cellPosition)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 javaReturn ((jget cellPosition))
         jpure ((jget ((jget (this).cellPositionFactory)).nONE))
 

@@ -17,6 +17,7 @@
 -- package org.allbinary.media.graphics.geography.map.racetrack
 module RaceTrackInfo where
 
+import Prelude hiding (id)
 import AllBinaryJava
 import qualified JavaFieldOf
 import Data.IORef
@@ -203,7 +204,7 @@ getQualifyTime_super object_ = (getQualifyTime_impl (javaCast object_ :: RaceTra
 
 getQualifyTime_impl :: RaceTrackInfo -> IO (Int)
 getQualifyTime_impl this = do
-        jpure ((jget (this).qualifyTime))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).qualifyTime)) :: Int32) :: Int))
 
 
 setQualifyTime :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -226,7 +227,7 @@ getWorstContinuePosition_super object_ = (getWorstContinuePosition_impl (javaCas
 
 getWorstContinuePosition_impl :: RaceTrackInfo -> IO (Int)
 getWorstContinuePosition_impl this = do
-        jpure ((jget (this).worstContinuePosition))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).worstContinuePosition)) :: Int32) :: Int))
 
 
 setWorstContinuePosition :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -249,7 +250,7 @@ getTotalLaps_super object_ = (getTotalLaps_impl (javaCast object_ :: RaceTrackIn
 
 getTotalLaps_impl :: RaceTrackInfo -> IO (Int)
 getTotalLaps_impl this = do
-        jpure ((jget (this).totalLaps))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).totalLaps)) :: Int32) :: Int))
 
 
 setTotalLaps :: (JavaObjectClass this_) => this_ -> Int -> IO (())

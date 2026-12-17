@@ -227,7 +227,7 @@ createInstance_super object_ a1 a2 a3 a4 = (createInstance_impl (javaCast object
 createInstance_impl :: BasicGeographicMapCellPositionFactory -> Int -> Int -> Int -> Int -> IO (GeographicMapCellPosition.GeographicMapCellPosition)
 createInstance_impl this i_column i_row width height = do
         cellPositionCanBeNull <- newIORef =<< jpure ((jtoObject (jindex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column))))
-        when ((jget cellPositionCanBeNull) == javaNull) $ do
+        readIORef cellPositionCanBeNull >>= \javaGuardValue_ -> when (javaGuardValue_ == javaNull) $ do
             assignedValue <- (fmap jtoObject (GeographicMapCellPositionFactoryInterface.getInstance ((jget (this).geographicMapCellPositionFactoryInterface)) (jget (this).geographicMapInterface) i_column i_row (jget (this).columns) (jget (this).rows) width height))
             jset cellPositionCanBeNull (assignedValue)
             jsetIndex ((jindex ((jget (this).geographicMapCellPositionArray)) (i_row))) (i_column) ((javaCast (jget cellPositionCanBeNull) :: GeographicMapCellPosition.GeographicMapCellPosition))
@@ -242,7 +242,7 @@ getColumns_super object_ = (getColumns_impl (javaCast object_ :: BasicGeographic
 
 getColumns_impl :: BasicGeographicMapCellPositionFactory -> IO (Int)
 getColumns_impl this = do
-        jpure ((jget (this).columns))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).columns)) :: Int32) :: Int))
 
 
 getRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -253,6 +253,6 @@ getRows_super object_ = (getRows_impl (javaCast object_ :: BasicGeographicMapCel
 
 getRows_impl :: BasicGeographicMapCellPositionFactory -> IO (Int)
 getRows_impl this = do
-        jpure ((jget (this).rows))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).rows)) :: Int32) :: Int))
 
 

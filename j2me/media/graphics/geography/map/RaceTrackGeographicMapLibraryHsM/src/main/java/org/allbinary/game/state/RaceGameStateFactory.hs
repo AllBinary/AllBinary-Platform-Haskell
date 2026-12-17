@@ -109,7 +109,7 @@ init_ this = do
 
 getInstance :: IO (RaceGameStateFactory)
 getInstance = do
-        when ((jget RaceGameStateFactory.instance_) == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
+        readIORef RaceGameStateFactory.instance_ >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (NullUtil.getInstance))).nULL_OBJECT)) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset RaceGameStateFactory.instance_ (assignedValue)
         jpure ((javaCast (jget RaceGameStateFactory.instance_) :: RaceGameStateFactory))

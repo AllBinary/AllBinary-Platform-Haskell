@@ -140,12 +140,12 @@ init_7 this raceTrackInfo raceTrackData tiledLayer miniGeographicMap geographicM
         jset (this).raceTrackData (raceTrackData)
         jset (this).miniGeographicMap (miniGeographicMap)
         miniTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer ((jget (this).miniGeographicMap)))
-        when ((jio (AllBinaryTiledLayer.getColumns miniTiledLayer)) /= (jio (BasicGeographicMapCellPositionFactory.getColumns ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory this)))))) $ do
+        (AllBinaryTiledLayer.getColumns miniTiledLayer) >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jio (BasicGeographicMapCellPositionFactory.getColumns ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory this)))))) $ do
             error <- (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "RaceTrackMap has incorrect Mini Map columns: "))) (jio (AllBinaryTiledLayer.getColumns miniTiledLayer))))) " != "))) (jio (BasicGeographicMapCellPositionFactory.getColumns ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory this)))))))))
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR))
             javaThrow ((JavaException "Exception" error))
-        when ((jio (AllBinaryTiledLayer.getRows miniTiledLayer)) /= (jio (BasicGeographicMapCellPositionFactory.getRows ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory this)))))) $ do
+        (AllBinaryTiledLayer.getRows miniTiledLayer) >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jio (BasicGeographicMapCellPositionFactory.getRows ((jio (BasicGeographicMap.getGeographicMapCellPositionFactory this)))))) $ do
             error <- jpure ("RaceTrackMap has incorrect Mini Map rows")
             commonStrings <- (CommonStrings.getInstance)
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jget (commonStrings).eXCEPTION) this (jget (commonStrings).cONSTRUCTOR))

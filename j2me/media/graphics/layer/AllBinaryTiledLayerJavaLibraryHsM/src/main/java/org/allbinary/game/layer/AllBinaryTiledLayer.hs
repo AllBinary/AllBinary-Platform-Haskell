@@ -248,7 +248,7 @@ getX2_super object_ = (getX2_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getX2_impl :: AllBinaryTiledLayer -> IO (Int)
 getX2_impl this = do
-        jpure (((jget (JavaFieldOf.jfieldOf @"x" (this))) + (jio (Layer.getWidth this))))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jget (JavaFieldOf.jfieldOf @"x" (this))) + (jio (Layer.getWidth this)))) :: Int32) :: Int))
 
 
 getY2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -259,7 +259,7 @@ getY2_super object_ = (getY2_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getY2_impl :: AllBinaryTiledLayer -> IO (Int)
 getY2_impl this = do
-        jpure (((jget (JavaFieldOf.jfieldOf @"y" (this))) + (jio (Layer.getHeight this))))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jget (JavaFieldOf.jfieldOf @"y" (this))) + (jio (Layer.getHeight this)))) :: Int32) :: Int))
 
 
 getZ2 :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -270,7 +270,7 @@ getZ2_super object_ = (getZ2_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getZ2_impl :: AllBinaryTiledLayer -> IO (Int)
 getZ2_impl this = do
-        jpure ((Prelude.fromIntegral (((Prelude.fromIntegral (jget (JavaFieldOf.jfieldOf @"z" (this)))) + (jio (Layer.getDepth this))))))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.fromIntegral (((Prelude.fromIntegral (jget (JavaFieldOf.jfieldOf @"z" (this)))) + (jio (Layer.getDepth this)))))) :: Int32) :: Int))
 
 
 getCellWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -281,7 +281,7 @@ getCellWidth_super object_ = (getCellWidth_impl (javaCast object_ :: AllBinaryTi
 
 getCellWidth_impl :: AllBinaryTiledLayer -> IO (Int)
 getCellWidth_impl this = do
-        jpure ((jget (this).cellWidth))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).cellWidth)) :: Int32) :: Int))
 
 
 getCellHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -292,7 +292,7 @@ getCellHeight_super object_ = (getCellHeight_impl (javaCast object_ :: AllBinary
 
 getCellHeight_impl :: AllBinaryTiledLayer -> IO (Int)
 getCellHeight_impl this = do
-        jpure ((jget (this).cellHeight))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).cellHeight)) :: Int32) :: Int))
 
 
 getCell :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Int)
@@ -303,7 +303,7 @@ getCell_super object_ a1 a2 = (getCell_impl (javaCast object_ :: AllBinaryTiledL
 
 getCell_impl :: AllBinaryTiledLayer -> Int -> Int -> IO (Int)
 getCell_impl this col row = do
-        jpure ((Prelude.negate 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.negate 1)) :: Int32) :: Int))
 
 
 getColumns :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -314,7 +314,7 @@ getColumns_super object_ = (getColumns_impl (javaCast object_ :: AllBinaryTiledL
 
 getColumns_impl :: AllBinaryTiledLayer -> IO (Int)
 getColumns_impl this = do
-        jpure ((Prelude.negate 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.negate 1)) :: Int32) :: Int))
 
 
 getRows :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -325,7 +325,7 @@ getRows_super object_ = (getRows_impl (javaCast object_ :: AllBinaryTiledLayer))
 
 getRows_impl :: AllBinaryTiledLayer -> IO (Int)
 getRows_impl this = do
-        jpure ((Prelude.negate 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.negate 1)) :: Int32) :: Int))
 
 
 setCell :: (JavaObjectClass this_) => this_ -> Int -> Int -> Int -> IO (())
@@ -347,7 +347,7 @@ getHalfWidth_super object_ = (getHalfWidth_impl (javaCast object_ :: AllBinaryTi
 
 getHalfWidth_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfWidth_impl this = do
-        jpure ((jget (this).halfWidth))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).halfWidth)) :: Int32) :: Int))
 
 
 getHalfHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -358,7 +358,7 @@ getHalfHeight_super object_ = (getHalfHeight_impl (javaCast object_ :: AllBinary
 
 getHalfHeight_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfHeight_impl this = do
-        jpure ((jget (this).halfHeight))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).halfHeight)) :: Int32) :: Int))
 
 
 getDataId :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -380,7 +380,7 @@ getHalfCellWidth_super object_ = (getHalfCellWidth_impl (javaCast object_ :: All
 
 getHalfCellWidth_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfCellWidth_impl this = do
-        jpure ((jget (this).halfCellWidth))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).halfCellWidth)) :: Int32) :: Int))
 
 
 getHalfCellHeight :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -391,7 +391,7 @@ getHalfCellHeight_super object_ = (getHalfCellHeight_impl (javaCast object_ :: A
 
 getHalfCellHeight_impl :: AllBinaryTiledLayer -> IO (Int)
 getHalfCellHeight_impl this = do
-        jpure ((jget (this).halfCellHeight))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).halfCellHeight)) :: Int32) :: Int))
 
 
 isOnTileLayer :: (JavaObjectClass this_) => this_ -> Int -> Int -> IO (Bool)
@@ -417,6 +417,6 @@ getAnimatedTile_super object_ a1 = (getAnimatedTile_impl (javaCast object_ :: Al
 
 getAnimatedTile_impl :: AllBinaryTiledLayer -> Int -> IO (Int)
 getAnimatedTile_impl this animationTileIndex = do
-        jpure (animationTileIndex)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (animationTileIndex) :: Int32) :: Int))
 
 

@@ -117,7 +117,7 @@ getType_super object_ = (getType_impl (javaCast object_ :: GeographicMapCellType
 
 getType_impl :: GeographicMapCellType -> IO (Int)
 getType_impl this = do
-        jpure ((jget (this).type_))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).type_)) :: Int32) :: Int))
 
 
 toString :: (JavaObjectClass this_) => this_ -> IO (String)

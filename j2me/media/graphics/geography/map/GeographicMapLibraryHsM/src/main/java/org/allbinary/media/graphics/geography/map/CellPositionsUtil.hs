@@ -172,7 +172,7 @@ getAllSurroundingAt_impl this geographicMapInterface layerGeographicMapCellPosit
         forM_ [0 .. 8 - 1] $ \index -> javaIteration (pure ()) $ do
             jset column (((jio (GeographicMapCellPosition.getColumn layerGeographicMapCellPosition)) + (jindex ((jindex ((jget (this).surroundArray)) (index))) (0))))
             jset row (((jio (GeographicMapCellPosition.getRow layerGeographicMapCellPosition)) + (jindex ((jindex ((jget (this).surroundArray)) (index))) (1))))
-            when (jio (AllBinaryTiledLayer.isOnTileLayer tiledLayer (jget column) (jget row))) $ do
+            (AllBinaryTiledLayer.isOnTileLayer tiledLayer (jget column) (jget row)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 geographicMapCellPosition <- (BasicGeographicMapCellPositionFactory.getAt geographicMapCellPositionFactory (jget column) (jget row))
                 Control.Monad.void (BasicArrayList.add reusableSurroundingList geographicMapCellPosition)
         jpure (reusableSurroundingList)

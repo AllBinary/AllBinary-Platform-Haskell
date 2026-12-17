@@ -133,25 +133,25 @@ isValid_impl :: RaceTrackGeographicMap -> GeographicMapCellPosition.GeographicMa
 isValid_impl this geographicMapCellPosition = do
     javaCatchReturn $ do
         customMapArray <- (CustomMapGeneratorBase.getCustomMapArray ((jget (this).customMapGenerator)))
-        if ((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) >= (jlength (jindex customMapArray (0)))) then do
+        (GeographicMapCellPosition.getColumn geographicMapCellPosition) >>= \javaGuardValue_ -> if (javaGuardValue_ >= (jlength (jindex customMapArray (0)))) then do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Column: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)))
             Control.Monad.void (StringMaker.append stringBuffer " not in: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jlength (jindex customMapArray (0))))
             Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
-            if ((jio (GeographicMapCellPosition.getColumn geographicMapCellPosition)) == (jlength (jindex customMapArray (0)))) then do
+            (GeographicMapCellPosition.getColumn geographicMapCellPosition) >>= \javaGuardValue_ -> if (javaGuardValue_ == (jlength (jindex customMapArray (0)))) then do
                 javaReturn (True :: Bool)
             else do
                 javaReturn (False :: Bool)
-        else when ((jio (GeographicMapCellPosition.getRow geographicMapCellPosition)) > (jlength customMapArray)) $ do
+        else (GeographicMapCellPosition.getRow geographicMapCellPosition) >>= \javaGuardValue_ -> when (javaGuardValue_ > (jlength customMapArray)) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer "Row: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jio (GeographicMapCellPosition.getRow geographicMapCellPosition)))
             Control.Monad.void (StringMaker.append stringBuffer " not in: ")
             Control.Monad.void (StringMaker.appendint stringBuffer (jlength customMapArray))
             Control.Monad.void (LogUtil.putF ((jget (this).base.logUtil)) (jio (StringMaker.toString stringBuffer)) this (jget ((jget (JavaFieldOf.jfieldOf @"commonStrings" (this)))).iS_VALID))
-            if ((jio (GeographicMapCellPosition.getRow geographicMapCellPosition)) == (jlength customMapArray)) then do
+            (GeographicMapCellPosition.getRow geographicMapCellPosition) >>= \javaGuardValue_ -> if (javaGuardValue_ == (jlength customMapArray)) then do
                 javaReturn (True :: Bool)
             else do
                 javaReturn (False :: Bool)

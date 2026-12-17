@@ -201,14 +201,14 @@ onInput_impl this list = do
             anyType <- (BasicArrayList.get list index)
             key <- (GameKeyEventUtil.getKey anyType)
             if ((((key == Canvas.lEFT) || (key == Canvas.rIGHT)) || (key == Canvas.uP)) || (key == Canvas.dOWN)) then do
-                when (jio (TimeDelayHelper.isTimeTNT ((jget (this).inputTimeHelper)))) $ do
+                (TimeDelayHelper.isTimeTNT ((jget (this).inputTimeHelper))) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                     Control.Monad.void (PlayerQueue.add ((jio (SecondaryPlayerQueueFactory.getInstance))) (jio (SelectSound.getInstance)))
                     Control.Monad.void (PreGameScrollSelectionForm.processInputKey ((jio (PreGameSelectorPaintable.getPreGameSelectionForm ((jio (PreGameSelectionGameInputProcessor.getPreGameSelectorPaintable this)))))) key)
                     throwIO JavaBreak
             else when (key == Canvas.kEY_NUM0) $ do
                 selectedIndex <- (PreGameScrollSelectionForm.getSelectedIndex ((jio (PreGameSelectorPaintable.getPreGameSelectionForm ((jget (this).preGameSelectorPaintable))))))
                 if ((selectedIndex < (jget (this).lockedIndex)) || (Prelude.not (jio (LockedUtil.isLocked ((jio (LockedUtil.getInstance))))))) then do
-                    when (Prelude.not (jio (ABRunnable.isRunning ((jget this.abRunnable))))) $ do
+                    (ABRunnable.isRunning ((jget this.abRunnable))) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                         Control.Monad.void (ABRunnable.setRunning ((jget this.abRunnable)) True)
                         Control.Monad.void (ThreadObjectUtil.processThread ((jio (ThreadObjectUtil.getInstance))) (javaCast (jget this.abRunnable)))
                     throwIO JavaBreak

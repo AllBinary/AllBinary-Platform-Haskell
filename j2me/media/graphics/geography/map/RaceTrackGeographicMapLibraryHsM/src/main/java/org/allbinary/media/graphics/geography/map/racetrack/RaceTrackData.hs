@@ -17,6 +17,7 @@
 -- package org.allbinary.media.graphics.geography.map.racetrack
 module RaceTrackData where
 
+import Prelude hiding (id)
 import AllBinaryJava
 import qualified JavaFieldOf
 import Data.IORef
@@ -245,7 +246,7 @@ getCellWidth_super object_ = (getCellWidth_impl (javaCast object_ :: RaceTrackDa
 
 getCellWidth_impl :: RaceTrackData -> IO (Int)
 getCellWidth_impl this = do
-        jpure ((jget (this).cellWidth))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).cellWidth)) :: Int32) :: Int))
 
 
 setCellHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -268,7 +269,7 @@ getCellHeight_super object_ = (getCellHeight_impl (javaCast object_ :: RaceTrack
 
 getCellHeight_impl :: RaceTrackData -> IO (Int)
 getCellHeight_impl this = do
-        jpure ((jget (this).cellHeight))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).cellHeight)) :: Int32) :: Int))
 
 
 getOverPassGeographicMapCellPositionArray :: (JavaObjectClass this_) => this_ -> IO (JavaArray (CellPosition.CellPosition))
@@ -348,7 +349,7 @@ getMiniCellWidth_super object_ = (getMiniCellWidth_impl (javaCast object_ :: Rac
 
 getMiniCellWidth_impl :: RaceTrackData -> IO (Int)
 getMiniCellWidth_impl this = do
-        jpure ((jget (this).miniCellWidth))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).miniCellWidth)) :: Int32) :: Int))
 
 
 setMiniCellWidth :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -371,7 +372,7 @@ getMiniCellHeight_super object_ = (getMiniCellHeight_impl (javaCast object_ :: R
 
 getMiniCellHeight_impl :: RaceTrackData -> IO (Int)
 getMiniCellHeight_impl this = do
-        jpure ((jget (this).miniCellHeight))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).miniCellHeight)) :: Int32) :: Int))
 
 
 setMiniCellHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())

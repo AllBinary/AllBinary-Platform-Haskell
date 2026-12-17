@@ -89,6 +89,6 @@ init_ this = do
 
 getFrictionDenominator :: IO (Int)
 getFrictionDenominator = do
-        jpure (FrictionData.fRICTION_DENOMINATOR)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (FrictionData.fRICTION_DENOMINATOR) :: Int32) :: Int))
 
 

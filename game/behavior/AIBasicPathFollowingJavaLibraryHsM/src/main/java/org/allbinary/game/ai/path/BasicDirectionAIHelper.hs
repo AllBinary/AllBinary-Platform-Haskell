@@ -127,7 +127,7 @@ turnAI_impl this frame = do
                 jset keyDirection (Canvas.rIGHT)
             else when ((Prelude.fromIntegral angle :: Int) < directionAngle) $ do
                 jset keyDirection (Canvas.lEFT)
-        jpure ((jget keyDirection))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget keyDirection)) :: Int32) :: Int))
 
 
 getAIKeyPressed :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -140,10 +140,10 @@ getAIKeyPressed_impl :: BasicDirectionAIHelper -> Int -> IO (Int)
 getAIKeyPressed_impl this frame = do
     javaCatchReturn $ do
         angle <- jpure ((Prelude.fromIntegral (jio (AngleIncrementInfo.getFrameAngle ((jio (AngleInfo.getAngleIncrementInfo ((jget (this).angleInfo))))) (frame)))))
-        if ((jio (AngleInfo.getAngle ((jget (this).angleInfo)))) /= angle) then do
+        (AngleInfo.getAngle ((jget (this).angleInfo))) >>= \javaGuardValue_ -> if (javaGuardValue_ /= angle) then do
             javaReturn =<< (BasicDirectionAIHelper.turnAI this (frame))
         else do
-            javaReturn (Canvas.uP :: Int)
+            javaReturn ((Prelude.fromIntegral (Prelude.fromIntegral (Canvas.uP) :: Int32) :: Int) :: Int)
 
 
 getAIKeyPressedFromDirection :: (JavaObjectClass this_) => this_ -> Direction.Direction -> IO (Int)
@@ -169,7 +169,7 @@ getAIKeyPressedFromDirection_impl this geographicMapDirectionData = do
         else when (geographicMapDirectionData == (jget (directionFactory).rIGHT)) $ do
             assignedValue <- (BasicDirectionAIHelper.getAIKeyPressed this (jget (angleIncrementInfo).rIGHT_FRAME))
             jset keyDirection (assignedValue)
-        jpure ((jget keyDirection))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget keyDirection)) :: Int32) :: Int))
 
 
 getAngleInfoP :: (JavaObjectClass this_) => this_ -> IO (AngleInfo.AngleInfo)

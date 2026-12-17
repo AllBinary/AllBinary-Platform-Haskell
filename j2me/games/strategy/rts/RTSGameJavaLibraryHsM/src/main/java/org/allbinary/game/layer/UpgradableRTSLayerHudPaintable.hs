@@ -210,7 +210,7 @@ update_impl this = do
         jset (this).costY1 (((((jget (this).base.y) + (jget (commonButtons).sTANDARD_BUTTON_SIZE)) - (jget (this).charHeight))))
         jset (this).percentCompleteX2 ((((jget (this).base.imageX) + (jget (commonButtons).sTANDARD_BUTTON_SIZE)) - (jget (this).charWidth)))
         displayInfoSingleton <- (DisplayInfoSingleton.getInstance)
-        if ((jio (DisplayInfoSingleton.getLastWidth displayInfoSingleton)) > 320) then do
+        (DisplayInfoSingleton.getLastWidth displayInfoSingleton) >>= \javaGuardValue_ -> if (javaGuardValue_ > 320) then do
             assignedValue <- (fmap (\value_ -> javaCast value_ :: RTSLayerCompositePaintable.RTSLayerCompositePaintable) (UpgradableWideRTSLayerPaintable.new_1 this))
             jset (this).rtsLayerCompositePaintableLateInit (assignedValue)
         else do
@@ -245,9 +245,9 @@ updateInfo_impl this = do
         rtsLayer <- jpure ((javaCast (jio (UpgradableRTSLayerHudPaintable.getRtsLayer this)) :: RTSLayer.RTSLayer))
         assignedValue <- (RTSLayer.getPercentComplete rtsLayer)
         jset (this).percentComplete (assignedValue)
-        if ((jget (this).percentComplete) < 10) then do
+        readIORef (this).percentComplete >>= \javaGuardValue_ -> if (javaGuardValue_ < 10) then do
             jset (this).percentCompleteX (32)
-        else if ((jget (this).percentComplete) < 100) then do
+        else readIORef (this).percentComplete >>= \javaGuardValue_ -> if (javaGuardValue_ < 100) then do
             jset (this).percentCompleteX (24)
         else do
             jset (this).percentCompleteX (16)

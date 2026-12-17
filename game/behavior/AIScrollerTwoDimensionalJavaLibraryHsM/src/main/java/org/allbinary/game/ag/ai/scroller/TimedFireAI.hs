@@ -121,7 +121,7 @@ processAI_super object_ a1 = (processAI_impl (javaCast object_ :: TimedFireAI)) 
 processAI_impl :: TimedFireAI -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processAI_impl this allBinaryLayerManager = do
         timeFiredInterface <- jpure ((javaCast (jio (BasicAI.getOwnerLayerInterface this)) :: TimeFiredInterface.TimeFiredInterface))
-        when ((jio (TimeDelayHelper.isTime ((jget (this).maxFireDelayTimeHelper)) (jget ((jio (GameTickTimeDelayHelperFactory.getInstance))).startTime))) && (((jio (TimeFiredInterface.getLastFireTime timeFiredInterface)) + (Prelude.fromIntegral (jget ((jget (this).maxFireDelayTimeHelper)).delay))) < (jio (TimeDelayHelper.getStartTime ((jget (this).maxFireDelayTimeHelper)))))) $ do
+        (TimeDelayHelper.isTime ((jget (this).maxFireDelayTimeHelper)) (jget ((jio (GameTickTimeDelayHelperFactory.getInstance))).startTime)) >>= \javaGuardValue_ -> when (javaGuardValue_ && (((jio (TimeFiredInterface.getLastFireTime timeFiredInterface)) + (Prelude.fromIntegral (jget ((jget (this).maxFireDelayTimeHelper)).delay))) < (jio (TimeDelayHelper.getStartTime ((jget (this).maxFireDelayTimeHelper)))))) $ do
             Control.Monad.void (BasicAI.processKeyAI_super this.base (Canvas.kEY_NUM1))
             jset ((jget (this).maxFireDelayTimeHelper)).delay ((jget (this).delay))
         pure ()

@@ -119,7 +119,7 @@ getInstance_impl this geographicMapInterface = do
         commonStrings <- (CommonStrings.getInstance)
         allBinaryTiledLayer <- (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)
         geographicMapCellPositionFactoryCanBeNull <- newIORef =<< (ABHashtable.get GeographicMapCellPositionFactory.hashtable (jio (AllBinaryTiledLayer.getDataId allBinaryTiledLayer)))
-        if ((jget geographicMapCellPositionFactoryCanBeNull) == javaNull) then do
+        readIORef geographicMapCellPositionFactoryCanBeNull >>= \javaGuardValue_ -> if (javaGuardValue_ == javaNull) then do
             Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString ((jio (StringMaker.appendint ((jio (StringMaker.append ((jio (StringMaker.new_))) "Creating GeographicMapCellPositionFactory for TileLayer: "))) (jio (AllBinaryTiledLayer.getDataId allBinaryTiledLayer))))))) this (jget (commonStrings).gET_INSTANCE))
             assignedValue <- (fmap jtoObject (BasicGeographicMapCellPositionFactory.new_1 geographicMapInterface))
             jset geographicMapCellPositionFactoryCanBeNull (assignedValue)

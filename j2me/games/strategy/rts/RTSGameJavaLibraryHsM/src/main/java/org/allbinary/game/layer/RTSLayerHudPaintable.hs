@@ -154,7 +154,7 @@ updateMeasurement_impl this graphics = do
         assignedValue <- (Font.getHeight font)
         jset (this).fontHeight (assignedValue)
         jset (this).costY1 ((((jget (this).base.y) + (((((jlength (jget (this).weaponProperties)) + 1)) * (jget (this).fontHeight))))))
-        if (Prelude.not (jio (AndroidUtil.isAndroid))) then do
+        (AndroidUtil.isAndroid) >>= \javaGuardValue_ -> if (Prelude.not javaGuardValue_) then do
             jset (this).costY ((jget (this).costY1))
         else do
             jset (this).costY ((((jget (this).base.y) + (((((jlength (jget (this).weaponProperties)) + 2)) * (jget (this).fontHeight))))))

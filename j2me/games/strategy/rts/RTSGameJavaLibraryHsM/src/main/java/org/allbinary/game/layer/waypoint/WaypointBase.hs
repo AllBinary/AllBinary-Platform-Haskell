@@ -257,6 +257,6 @@ getType_super object_ = (getType_impl (javaCast object_ :: WaypointBase))
 
 getType_impl :: WaypointBase -> IO (Int)
 getType_impl this = do
-        jpure (0)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (0) :: Int32) :: Int))
 
 

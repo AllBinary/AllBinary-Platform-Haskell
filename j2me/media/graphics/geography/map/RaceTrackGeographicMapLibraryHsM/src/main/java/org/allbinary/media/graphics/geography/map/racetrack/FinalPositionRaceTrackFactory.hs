@@ -93,7 +93,7 @@ init_ this = do
 
 getInstance :: IO (Int)
 getInstance = do
-        jpure ((jpostIncrement FinalPositionRaceTrackFactory.index (+ 1)))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jpostIncrement FinalPositionRaceTrackFactory.index (+ 1))) :: Int32) :: Int))
 
 
 reset :: IO (())

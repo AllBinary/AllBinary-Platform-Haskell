@@ -107,7 +107,7 @@ getX_super object_ = (getX_impl (javaCast object_ :: TileLayerPositionIntoViewPo
 
 getX_impl :: TileLayerPositionIntoViewPosition -> IO (Int)
 getX_impl this = do
-        jpure (((jio (ViewPosition.getX_super this.base)) - (jio (Layer.getXP ((jget (this).tiledLayer))))))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (ViewPosition.getX_super this.base)) - (jio (Layer.getXP ((jget (this).tiledLayer)))))) :: Int32) :: Int))
 
 
 getY :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -118,7 +118,7 @@ getY_super object_ = (getY_impl (javaCast object_ :: TileLayerPositionIntoViewPo
 
 getY_impl :: TileLayerPositionIntoViewPosition -> IO (Int)
 getY_impl this = do
-        jpure (((jio (ViewPosition.getY_super this.base)) - (jio (Layer.getYP ((jget (this).tiledLayer))))))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (ViewPosition.getY_super this.base)) - (jio (Layer.getYP ((jget (this).tiledLayer)))))) :: Int32) :: Int))
 
 
 getZ :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -129,7 +129,7 @@ getZ_super object_ = (getZ_impl (javaCast object_ :: TileLayerPositionIntoViewPo
 
 getZ_impl :: TileLayerPositionIntoViewPosition -> IO (Int)
 getZ_impl this = do
-        jpure (((jio (ViewPosition.getZ_super this.base)) - (jio (Layer.getZP ((jget (this).tiledLayer))))))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jio (ViewPosition.getZ_super this.base)) - (jio (Layer.getZP ((jget (this).tiledLayer)))))) :: Int32) :: Int))
 
 
 setTiledLayer :: (JavaObjectClass this_) => this_ -> AllBinaryTiledLayer.AllBinaryTiledLayer -> IO (())

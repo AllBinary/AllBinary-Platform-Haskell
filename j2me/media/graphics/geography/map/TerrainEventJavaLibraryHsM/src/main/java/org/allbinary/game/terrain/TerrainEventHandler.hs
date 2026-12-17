@@ -112,7 +112,7 @@ getInstance :: (JavaObjectClass o1) => o1 -> IO (TerrainEventHandler)
 getInstance anyTypeObject_ = do
         let anyType = jtoObject anyTypeObject_
         eventHandlerCanBeNull <- newIORef =<< (ABHashtable.get ((jget TerrainEventHandler.hashtable)) anyType)
-        when ((jget eventHandlerCanBeNull) == javaNull) $ do
+        readIORef eventHandlerCanBeNull >>= \javaGuardValue_ -> when (javaGuardValue_ == javaNull) $ do
             assignedValue <- (fmap jtoObject (new_))
             jset eventHandlerCanBeNull (assignedValue)
             Control.Monad.void (ABHashtable.put ((jget TerrainEventHandler.hashtable)) anyType (jget eventHandlerCanBeNull))
@@ -140,7 +140,7 @@ addListener_super object_ a1 = (addListener_impl (javaCast object_ :: TerrainEve
 
 addListener_impl :: TerrainEventHandler -> TerrainEventListener.TerrainEventListener -> IO (())
 addListener_impl this terrainEventListener = do
-        when (Prelude.not (jio (BasicArrayList.contains ((jget (this).list)) terrainEventListener))) $ do
+        (BasicArrayList.contains ((jget (this).list)) terrainEventListener) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) terrainEventListener)
         pure ()
 

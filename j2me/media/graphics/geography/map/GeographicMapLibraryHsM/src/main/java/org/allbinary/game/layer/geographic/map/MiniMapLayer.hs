@@ -220,12 +220,12 @@ onGeographicMapCellPositionEvent_impl this geographicMapCellPositionEvent = do
         nextColorCompositeInterface <- newIORef =<< jpure (javaNull)
         Control.Exception.handle (\JavaBreak -> pure ()) $ forM_ [0 .. size - 1] $ \index -> javaIteration (pure ()) $ do
             jset nextColorCompositeInterface ((javaCast (jio (BasicArrayList.get ((jget (this).list)) index)) :: ColorCompositeInterface.ColorCompositeInterface))
-            when ((jget nextColorCompositeInterface) == colorCompositeInterface) $ do
+            readIORef nextColorCompositeInterface >>= \javaGuardValue_ -> when (javaGuardValue_ == colorCompositeInterface) $ do
                 jset layerIndex (index)
                 throwIO JavaBreak
         geographicMapCellPosition <- (BasicGeographicMapCellPositionFactory.getInstance ((jget (this).geographicMapCellPositionFactory)) (jio (GeographicMapCellPositionEvent.getGeographicMapCellPosition geographicMapCellPositionEvent)))
         point <- (GeographicMapCellPosition.getPoint geographicMapCellPosition)
-        if ((jget layerIndex) == (Prelude.negate 1)) then do
+        readIORef layerIndex >>= \javaGuardValue_ -> if (javaGuardValue_ == (Prelude.negate 1)) then do
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) colorCompositeInterface)
             basicColor <- (ColorCompositeInterface.getBasicColorP colorCompositeInterface)
             Control.Monad.void (BasicArrayList.add ((jget (this).basicColorList)) basicColor)

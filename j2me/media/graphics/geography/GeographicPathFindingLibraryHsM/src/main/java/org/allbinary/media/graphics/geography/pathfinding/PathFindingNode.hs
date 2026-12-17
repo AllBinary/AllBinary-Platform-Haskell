@@ -100,7 +100,7 @@ init_2 this parentObject_ geographicMapCellPosition = do
         initFields_ this
         jset (this).parent (parent)
         Control.Monad.void (PathFindingNode.setGeographicMapCellPositionP this geographicMapCellPosition)
-        when ((jget (this).geographicMapCellPosition) == SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) $ do
+        readIORef (this).geographicMapCellPosition >>= \javaGuardValue_ -> when (javaGuardValue_ == SimpleGeographicMapCellPositionFactory.nULL_GEOGRAPHIC_MAP_CELL_POSITION) $ do
             javaThrow ((JavaException "Exception" "No GeographicMapCellPosition"))
         pure ()
 
@@ -142,7 +142,7 @@ toString_impl this = do
         Control.Monad.void (StringMaker.append stringBuffer " Path: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (GeographicMapCellPosition.toString ((jget (this).geographicMapCellPosition)))))
         pathFindingNode <- newIORef =<< (PathFindingNode.getParentP this)
-        fix $ \loop -> pure () >>= \() -> when ((jget pathFindingNode) /= javaNull) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> readIORef pathFindingNode >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ javaIteration (loop) $ do
             Control.Monad.void (StringMaker.append stringBuffer (jio (GeographicMapCellPosition.toString ((jget ((jget pathFindingNode)).geographicMapCellPosition)))))
             Control.Monad.void (StringMaker.append stringBuffer (jget ((jio (CommonSeps.getInstance))).sPACE))
             assignedValue <- (PathFindingNode.getParentP ((jget pathFindingNode)))

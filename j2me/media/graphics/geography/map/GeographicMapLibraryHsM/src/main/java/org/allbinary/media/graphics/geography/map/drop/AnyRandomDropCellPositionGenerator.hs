@@ -134,7 +134,7 @@ update_impl this allBinaryGameLayerManager geographicMapInterface = do
             jset randomRow (assignedValue)
             assignedValue <- (BasicGeographicMapCellPositionFactory.getAt basicGeographicMapCellPositionFactory (jget randomColumn) (jget randomRow))
             jset geographicMapCellPosition (assignedValue)
-            when (jio (BaseDropCellPositionGenerator.isDropAllowedAt this (jget geographicMapCellPosition))) $ do
+            (BaseDropCellPositionGenerator.isDropAllowedAt this (jget geographicMapCellPosition)) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 Control.Monad.void (BasicArrayList.add ((jget (this).list)) (jget geographicMapCellPosition))
         pure ()
 

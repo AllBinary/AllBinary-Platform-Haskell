@@ -174,7 +174,7 @@ update_impl this list = do
         jset (this).totalCharArray (assignedValue)
         forM_ [((jio (BasicArrayList.size list)) - 1), ((jio (BasicArrayList.size list)) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get list index)) :: RTSLayer.RTSLayer))
-            when (Prelude.not (jio (BasicArrayList.contains ((jget (this).rootNameList)) (jio (RTSLayer.getRootName rtsLayer))))) $ do
+            (BasicArrayList.contains ((jget (this).rootNameList)) (jio (RTSLayer.getRootName rtsLayer))) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                 Control.Monad.void (BasicArrayList.add ((jget (this).rootNameList)) (jio (RTSLayer.getRootName rtsLayer)))
         cOMMA_SEP <- jpure ((jget ((jio (CommonSeps.getInstance))).cOMMA_SEP))
         stringBuffer <- (StringMaker.new_)

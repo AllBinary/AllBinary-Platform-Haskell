@@ -119,7 +119,7 @@ getCurrentLap_super object_ = (getCurrentLap_impl (javaCast object_ :: LapInfo))
 
 getCurrentLap_impl :: LapInfo -> IO (Int)
 getCurrentLap_impl this = do
-        jpure ((jget (this).numberOfLaps))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).numberOfLaps)) :: Int32) :: Int))
 
 
 getTotalLaps :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -130,7 +130,7 @@ getTotalLaps_super object_ = (getTotalLaps_impl (javaCast object_ :: LapInfo))
 
 getTotalLaps_impl :: LapInfo -> IO (Int)
 getTotalLaps_impl this = do
-        jpure ((jget (this).totalLaps))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).totalLaps)) :: Int32) :: Int))
 
 
 isDone :: (JavaObjectClass this_) => this_ -> IO (Bool)
@@ -142,7 +142,7 @@ isDone_super object_ = (isDone_impl (javaCast object_ :: LapInfo))
 isDone_impl :: LapInfo -> IO (Bool)
 isDone_impl this = do
     javaCatchReturn $ do
-        when ((jget (this).numberOfLaps) >= (jget (this).totalLaps)) $ do
+        readIORef (this).numberOfLaps >>= \javaGuardValue_ -> when (javaGuardValue_ >= (jget (this).totalLaps)) $ do
             javaReturn (True :: Bool)
         jpure (False)
 

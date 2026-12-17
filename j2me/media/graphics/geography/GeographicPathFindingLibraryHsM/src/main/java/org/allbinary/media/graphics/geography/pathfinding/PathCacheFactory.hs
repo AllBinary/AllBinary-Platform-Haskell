@@ -160,7 +160,7 @@ removeAll_super object_ = (removeAll_impl (javaCast object_ :: PathCacheFactory)
 removeAll_impl :: PathCacheFactory -> IO (())
 removeAll_impl this = do
         Control.Monad.void (ABHashtable.clear ((jget (this).hashtable)))
-        when ((jio (ABHashtable.size ((jget (this).hashtable)))) > 0) $ do
+        (ABHashtable.size ((jget (this).hashtable))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
             javaThrow ((JavaException "Exception" "Did not clear"))
         pure ()
 
@@ -175,7 +175,7 @@ getOrCreate_super object_ a1 = (getOrCreate_impl (javaCast object_ :: PathCacheF
 getOrCreate_impl :: PathCacheFactory -> Int -> IO (BasicArrayList.BasicArrayList)
 getOrCreate_impl this pathIdInteger = do
         listCanBeNull <- newIORef =<< (ABHashtable.get ((jget (this).hashtable)) pathIdInteger)
-        when ((jget listCanBeNull) == javaNull) $ do
+        readIORef listCanBeNull >>= \javaGuardValue_ -> when (javaGuardValue_ == javaNull) $ do
             assignedValue <- (fmap jtoObject (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))
             jset listCanBeNull (assignedValue)
         jpure ((javaCast (jget listCanBeNull) :: BasicArrayList.BasicArrayList))

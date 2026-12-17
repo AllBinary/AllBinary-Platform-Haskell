@@ -106,7 +106,7 @@ createInstance_impl this i_column i_row width height = do
         hashtable <- (GeographicMapCellPositionFactory.getHashtable)
         cellPositionKey <- (CellPosition.toStringColRow i_column i_row)
         cellPositionCanBeNull <- newIORef =<< (ABHashtable.get hashtable cellPositionKey)
-        when ((jget cellPositionCanBeNull) == javaNull) $ do
+        readIORef cellPositionCanBeNull >>= \javaGuardValue_ -> when (javaGuardValue_ == javaNull) $ do
             assignedValue <- (fmap jtoObject (GeographicMapCellPositionFactoryInterface.getInstance ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionFactoryInterface" (this)))) (jget (JavaFieldOf.jfieldOf @"geographicMapInterface" (this))) i_column i_row (jio (BasicGeographicMapCellPositionFactory.getColumns this)) (jio (BasicGeographicMapCellPositionFactory.getRows this)) width height))
             jset cellPositionCanBeNull (assignedValue)
             jsetIndex ((jindex ((jget (JavaFieldOf.jfieldOf @"geographicMapCellPositionArray" (this)))) (i_row))) (i_column) ((javaCast (jget cellPositionCanBeNull) :: GeographicMapCellPosition.GeographicMapCellPosition))

@@ -225,7 +225,7 @@ processPossibleTarget_super object_ a1 a2 a3 a4 a5 a6 = (processPossibleTarget_i
 
 processPossibleTarget_impl :: Waypoint2SelectedLogHelper -> PathFindingLayerInterface.PathFindingLayerInterface -> WaypointBehaviorBase.WaypointBehaviorBase -> PathFindingLayerInterface.PathFindingLayerInterface -> Int -> Bool -> Bool -> IO (())
 processPossibleTarget_impl this associatedAdvancedRTSGameLayer waypointBehaviorBase layerInterface anotherTargetDistance isShorterThanCurrentTargetDistance isCurrentTargetDestroyed = do
-        when ((jio (WaypointBehaviorBase.isWaypointListEmptyOrOnlyTargets waypointBehaviorBase)) && (jio (WaypointBehaviorBase.isInSensorRange waypointBehaviorBase (javaCast layerInterface :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer) anotherTargetDistance))) $ do
+        (WaypointBehaviorBase.isWaypointListEmptyOrOnlyTargets waypointBehaviorBase) >>= \javaGuardValue_ -> when (javaGuardValue_ && (jio (WaypointBehaviorBase.isInSensorRange waypointBehaviorBase (javaCast layerInterface :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer) anotherTargetDistance))) $ do
             stringBuffer <- (StringMaker.new_)
             Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName associatedAdvancedRTSGameLayer)))
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).oNLY_TARGETS))
@@ -542,7 +542,7 @@ addWaypointFromUser_impl this associatedAdvancedRTSGameLayer advancedRTSGameLaye
         Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName associatedAdvancedRTSGameLayer)))
         Control.Monad.void (StringMaker.append stringBuffer " Adding Waypoint to Selected: ")
         Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName advancedRTSGameLayer)))
-        when ((jio (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer)) /= javaNull) $ do
+        (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer) >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
             Control.Monad.void (StringMaker.append stringBuffer " With Parent: ")
             Control.Monad.void (StringMaker.append stringBuffer (jio (PathFindingLayerInterface.getName ((jio (PathFindingLayerInterface.getParentLayer advancedRTSGameLayer))))))
         Control.Monad.void (LogUtil.putF ((jget (this).logUtil)) (jio (StringMaker.toString stringBuffer)) this "selected: onWaypointEvent")

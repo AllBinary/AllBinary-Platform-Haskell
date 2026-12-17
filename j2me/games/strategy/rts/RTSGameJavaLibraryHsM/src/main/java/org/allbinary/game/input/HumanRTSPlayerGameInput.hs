@@ -298,14 +298,14 @@ processDraggingMotionInput_impl this layerManager = do
         rtsFormInput <- (RTSPlayerGameInput.getSelectedRtsFormInput this)
         if (motionGestureInput == (jget (this).pRESSED)) then do
             point <- (MotionGestureEvent.getCurrentPoint motionGestureEvent)
-            when (jio (ScrollSelectionForm.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point)) $ do
+            (ScrollSelectionForm.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 assignedValue <- (RTSFormInput.processSticky rtsFormInput (jio (HumanRTSPlayerGameInput.getSelectedRtsLayer this)) (jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)) layerManager point)
                 jset (this).isDragging (assignedValue)
         else when (motionGestureInput == (jget (this).rELEASED)) $ do
             point <- (MotionGestureEvent.getCurrentPoint motionGestureEvent)
-            if (jio (ScrollSelectionForm.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point)) then do
+            (ScrollSelectionForm.isInForm ((jio (RTSPlayerLayerInterface.getCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)))))) point) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 Control.Monad.void (RTSFormInput.processAtPoint rtsFormInput (jio (HumanRTSPlayerGameInput.getSelectedRtsLayer this)) (jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this)) layerManager point)
-            else if (jio (RTSFormInput.isStickyItemSelected rtsFormInput)) then do
+            else (RTSFormInput.isStickyItemSelected rtsFormInput) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 previousRtsFormInput <- jpure (rtsFormInput)
                 Control.Monad.void (RTSPlayerGameInput.select this motionGestureEvent)
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.selectAllPreselected ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
@@ -333,11 +333,11 @@ makeSelection_impl this = do
         rectY1 <- newIORef =<< (GPoint.getY ((jget (this).startPoint)))
         rectX2 <- newIORef =<< (GPoint.getX ((jget (this).endPoint)))
         rectY2 <- newIORef =<< (GPoint.getY ((jget (this).endPoint)))
-        when ((jget rectX1) > (jget rectX2)) $ do
+        readIORef rectX1 >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget rectX2)) $ do
             jset rectX2 ((jget rectX1))
             assignedValue <- (GPoint.getX ((jget (this).endPoint)))
             jset rectX1 (assignedValue)
-        when ((jget rectY1) > (jget rectY2)) $ do
+        readIORef rectY1 >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget rectY2)) $ do
             jset rectY2 ((jget rectY1))
             assignedValue <- (GPoint.getY ((jget (this).endPoint)))
             jset rectY1 (assignedValue)
@@ -364,14 +364,14 @@ makeSelection_impl this = do
             Control.Monad.void (StringMaker.append stringBuffer (jget (this).sPACE))
             Control.Monad.void (StringMaker.appendint stringBuffer (((jio (ViewPositionBase.getY viewPosition)) + (jio (RTSLayer.getHalfHeight ((jget rtsLayer)))))))
             Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString stringBuffer)) this (jget (this).mETHOD))
-            when (jio (RectangleCollisionUtil.isInside ((jget (this).rectangleCollisionUtil)) (jget rectX1) (jget rectY1) (jget rectX2) (jget rectY2) ((jio (ViewPositionBase.getX viewPosition)) + (jio (RTSLayer.getHalfWidth ((jget rtsLayer))))) ((jio (ViewPositionBase.getY viewPosition)) + (jio (RTSLayer.getHalfHeight ((jget rtsLayer))))))) $ do
+            (RectangleCollisionUtil.isInside ((jget (this).rectangleCollisionUtil)) (jget rectX1) (jget rectY1) (jget rectX2) (jget rectY2) ((jio (ViewPositionBase.getX viewPosition)) + (jio (RTSLayer.getHalfWidth ((jget rtsLayer))))) ((jio (ViewPositionBase.getY viewPosition)) + (jio (RTSLayer.getHalfHeight ((jget rtsLayer)))))) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jio (StringMaker.toString ((jio (StringMaker.append ((jio (StringMaker.append ((jio (StringMaker.new_))) (jget (this).aDDING)))) (jio (RTSLayer.getName ((jget rtsLayer))))))))) this (jget (this).mETHOD))
                 Control.Monad.void (RTSLayer.select ((jget rtsLayer)))
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.addSelectedRTSLayer ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))) (jget rtsLayer))
         gameLayer <- (SelectedRTSLayersPlayerGameInput.getLastSelectedRtsLayer ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
         when (gameLayer /= (jio (CollidableDestroyableDamageableLayer.getNullInstance))) $ do
             lastRTSLayer <- jpure ((javaCast gameLayer :: RTSLayer.RTSLayer))
-            when ((jio (RTSLayer.getScrollSelectionForm lastRTSLayer)) /= (jio (ScrollSelectionForm.getNullScrollSelectionForm))) $ do
+            (RTSLayer.getScrollSelectionForm lastRTSLayer) >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jio (ScrollSelectionForm.getNullScrollSelectionForm))) $ do
                 Control.Monad.void (HumanRTSPlayerGameInput.updateForm this (jio (RTSLayer.getScrollSelectionForm lastRTSLayer)) (jio (RTSLayer.getRTSFormInput lastRTSLayer)))
                 Control.Monad.void (HumanRTSPlayerGameInput.setSelectedRtsLayer this (javaCast lastRTSLayer))
         Control.Monad.void (HumanRTSPlayerGameInput.updatePaintable this)
@@ -413,9 +413,9 @@ processMotionInput_super object_ a1 = (processMotionInput_impl (javaCast object_
 
 processMotionInput_impl :: HumanRTSPlayerGameInput -> AllBinaryLayerManager.AllBinaryLayerManager -> IO (())
 processMotionInput_impl this layerManager = do
-        when ((jio (BasicArrayList.size ((jio (RTSPlayerGameInput.getMotionGestureInputList this))))) > 0) $ do
+        (BasicArrayList.size ((jio (RTSPlayerGameInput.getMotionGestureInputList this)))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
             endDrag <- (HumanRTSPlayerGameInput.processDraggingMotionInput this layerManager)
-            when (Prelude.not (jget (this).isDragging)) $ do
+            readIORef (this).isDragging >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                 Control.Monad.void (HumanRTSPlayerGameInput.processSelectionBoxMotionInput this layerManager)
             when endDrag $ do
                 jset (this).isDragging (False)
@@ -491,14 +491,14 @@ setSelectedRTSLayer_impl this rtSLayer geographicMapCellPosition = do
             rtsLayer <- jpure ((javaCast rtSLayer :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayer.select rtsLayer)
             Control.Monad.void (HumanRTSPlayerGameInput.updateFormForLayer this rtsLayer)
-            if ((jio (AllBinaryGameCanvas.getGameState gameCanvas)) == (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE)) then do
-                if (jio (RTSLayer.isSelfUpgradeable rtsLayer)) then do
+            (AllBinaryGameCanvas.getGameState gameCanvas) >>= \javaGuardValue_ -> if (javaGuardValue_ == (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE)) then do
+                (RTSLayer.isSelfUpgradeable rtsLayer) >>= \javaGuardValue_ -> if javaGuardValue_ then do
                     Control.Monad.void (AllBinaryGameCanvas.updateCurrentTouchInputFactory gameCanvas (javaCast (jio (RTSTouchButtonsBuilder.new_))))
                 else do
                     Control.Monad.void (AllBinaryGameCanvas.updateCurrentTouchInputFactory gameCanvas (javaCast (jio (NoBuildingSelectedTouchButtonsBuilder.new_))))
             else do
                 endLevelTouchButtonsBuilder <- (EndLevelTouchButtonsBuilder.new_)
-                when ((jget (this).touchButtonsBuilderFactory) /= javaNull) $ do
+                readIORef (this).touchButtonsBuilderFactory >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
                     Control.Monad.void (EndLevelTouchButtonsBuilder.add endLevelTouchButtonsBuilder (jio (TouchButtonsBuilderFactory.getInstance ((jget (this).touchButtonsBuilderFactory)))))
                 Control.Monad.void (AllBinaryGameCanvas.updateCurrentTouchInputFactory gameCanvas (javaCast endLevelTouchButtonsBuilder))
         else do
@@ -506,11 +506,11 @@ setSelectedRTSLayer_impl this rtSLayer geographicMapCellPosition = do
             Control.Monad.void (RTSPlayerLayerInterface.setCurrentScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))) (jio (RTSPlayerLayerInterface.getBuildingScrollSelectionForm ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))))))
             Control.Monad.void (HumanRTSPlayerGameInput.setSelectedRtsFormInput this (jio (RTSPlayerLayerInterface.getRTSFormInput ((jio (RTSPlayerGameInput.getRtsPlayerLayerInterface this))))))
             Control.Monad.void (SelectedRTSLayersPlayerGameInput.setSelectedRTSLayer ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))) (jio (CollidableDestroyableDamageableLayer.getNullInstance)))
-            if ((jio (AllBinaryGameCanvas.getGameState gameCanvas)) == (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE)) then do
+            (AllBinaryGameCanvas.getGameState gameCanvas) >>= \javaGuardValue_ -> if (javaGuardValue_ == (jget ((jget (this).gameStateFactory)).pLAYING_GAME_STATE)) then do
                 Control.Monad.void (AllBinaryGameCanvas.updateCurrentTouchInputFactory gameCanvas (javaCast (jio (NoBuildingSelectedTouchButtonsBuilder.new_))))
             else do
                 endLevelNoBuildingSelectedTouchButtonsBuilder <- (EndLevelNoBuildingSelectedTouchButtonsBuilder.new_)
-                when ((jget (this).touchButtonsBuilderFactory) /= javaNull) $ do
+                readIORef (this).touchButtonsBuilderFactory >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
                     Control.Monad.void (EndLevelNoBuildingSelectedTouchButtonsBuilder.add endLevelNoBuildingSelectedTouchButtonsBuilder (jio (TouchButtonsBuilderFactory.getInstance ((jget (this).touchButtonsBuilderFactory)))))
                 Control.Monad.void (AllBinaryGameCanvas.updateCurrentTouchInputFactory gameCanvas (javaCast endLevelNoBuildingSelectedTouchButtonsBuilder))
         Control.Monad.void (RTSFormInput.setSelectedGeographicCellPosition ((jio (RTSPlayerGameInput.getSelectedRtsFormInput this))) geographicMapCellPosition)
@@ -528,13 +528,13 @@ updatePaintable_super object_ = (updatePaintable_impl (javaCast object_ :: Human
 updatePaintable_impl :: HumanRTSPlayerGameInput -> IO (())
 updatePaintable_impl this = do
         list <- (SelectedRTSLayersPlayerGameInput.getSelectedBasicArrayList ((jio (RTSPlayerGameInput.getSelectedBuildingPlayerGameInput this))))
-        if ((jio (BasicArrayList.size list)) > 1) then do
+        (BasicArrayList.size list) >>= \javaGuardValue_ -> if (javaGuardValue_ > 1) then do
             geographicMapCompositeInterface <- jpure ((javaCast (jio (RTSPlayerGameInput.getGameCanvas this)) :: GeographicMapCompositeInterface.GeographicMapCompositeInterface))
             geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             Control.Monad.void (MultiSelectPaintable.setBasicColorP ((jget (this).multiSelectPaintable)) (jio (BasicGeographicMap.getForegroundBasicColor geographicMapInterface)))
             Control.Monad.void (MultiSelectPaintable.update ((jget (this).multiSelectPaintable)) list)
             Control.Monad.void (RTSLayerInfoPaintable.updateRTSLayerInfoSelection ((jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this))) (javaCast (jget (this).multiSelectPaintable)))
-        else if ((jio (BasicArrayList.size list)) == 1) then do
+        else (BasicArrayList.size list) >>= \javaGuardValue_ -> if (javaGuardValue_ == 1) then do
             rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get list 0)) :: RTSLayer.RTSLayer))
             Control.Monad.void (RTSLayerInfoPaintable.updateRTSLayerInfoSelection ((jio (RTSPlayerGameInput.getRTSLayerInfoPaintable this))) (jio (RTSLayer.createHudPaintable rtsLayer)))
         else do
@@ -557,11 +557,11 @@ paint_impl this graphics = do
             rectY1 <- newIORef =<< (GPoint.getY ((jget (this).startPoint)))
             rectX2 <- newIORef =<< (GPoint.getX ((jget (this).endPoint)))
             rectY2 <- newIORef =<< (GPoint.getY ((jget (this).endPoint)))
-            when ((jget rectX1) > (jget rectX2)) $ do
+            readIORef rectX1 >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget rectX2)) $ do
                 jset rectX2 ((jget rectX1))
                 assignedValue <- (GPoint.getX ((jget (this).endPoint)))
                 jset rectX1 (assignedValue)
-            when ((jget rectY1) > (jget rectY2)) $ do
+            readIORef rectY1 >>= \javaGuardValue_ -> when (javaGuardValue_ > (jget rectY2)) $ do
                 jset rectY2 ((jget rectY1))
                 assignedValue <- (GPoint.getY ((jget (this).endPoint)))
                 jset rectY1 (assignedValue)

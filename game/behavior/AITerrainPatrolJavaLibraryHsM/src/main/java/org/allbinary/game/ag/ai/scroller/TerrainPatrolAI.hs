@@ -154,7 +154,7 @@ changeDirectionIfCliffReached_impl this = do
             angle <- (BasicTerrainInfo.getAngle basicTerrainInfo)
             when (angle == (jget (this).dOWN)) $ do
                 Control.Monad.void (PacePatrolAI.nextDirection this)
-                when (Prelude.not (jget (JavaFieldOf.jfieldOf @"isFollowLimitedByTerrain" (this)))) $ do
+                readIORef (JavaFieldOf.jfieldOf @"isFollowLimitedByTerrain" (this)) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                     Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) "Following Limited" this "onTerrainEvent")
                     jset (JavaFieldOf.jfieldOf @"isFollowLimitedByTerrain" (this)) (True)
         pure ()

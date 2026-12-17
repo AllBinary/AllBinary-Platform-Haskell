@@ -94,7 +94,7 @@ getAsTextureSize_super object_ a1 = (getAsTextureSize_impl (javaCast object_ :: 
 
 getAsTextureSize_impl :: TrueTypeFontUtilBase -> Int -> IO (Int)
 getAsTextureSize_impl this textureSize = do
-        jpure ((Prelude.negate 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.negate 1)) :: Int32) :: Int))
 
 
 getCellSize :: (JavaObjectClass this_) => this_ -> Int -> IO (Int)
@@ -105,6 +105,6 @@ getCellSize_super object_ a1 = (getCellSize_impl (javaCast object_ :: TrueTypeFo
 
 getCellSize_impl :: TrueTypeFontUtilBase -> Int -> IO (Int)
 getCellSize_impl this cellSize = do
-        jpure ((Prelude.negate 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.negate 1)) :: Int32) :: Int))
 
 

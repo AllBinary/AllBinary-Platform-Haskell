@@ -250,7 +250,7 @@ isSelected_super object_ a1 = (isSelected_impl (javaCast object_ :: SelectedRTSL
 isSelected_impl :: SelectedRTSLayersPlayerGameInput -> RTSLayer.RTSLayer -> IO (Bool)
 isSelected_impl this rtsLayer = do
     javaCatchReturn $ do
-        if (jio (BasicArrayList.contains ((jget (this).selectedRTSLayersList)) rtsLayer)) then do
+        (BasicArrayList.contains ((jget (this).selectedRTSLayersList)) rtsLayer) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             javaReturn (True :: Bool)
         else do
             javaReturn (False :: Bool)
@@ -268,7 +268,7 @@ upgrade_impl this = do
         anyChanged <- newIORef =<< jpure (False :: Bool)
         forM_ [((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1), ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1) + (-1) .. 0] $ \index -> javaIteration (pure ()) $ do
             rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) index)) :: RTSLayer.RTSLayer))
-            when (jio (RTSLayer.isUpgradeable rtsLayer)) $ do
+            (RTSLayer.isUpgradeable rtsLayer) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 capital <- (RTSPlayerLayerInterface.getCapital ((jget (this).rtsPlayerLayerInterface)))
                 upgradeCost <- (RTSLayer.getUpgradeCost rtsLayer)
                 if (upgradeCost <= (jio (Capital.getTotalMoney capital))) then do
@@ -276,13 +276,13 @@ upgrade_impl this = do
                     Control.Monad.void (RTSPlayerLayerInterface.add ((jget (this).rtsPlayerLayerInterface)) (jio (UpgradeSound.getInstance)))
                     Control.Monad.void (RTSLayer.upgrade rtsLayer)
                     Control.Monad.void (Capital.removeMoney capital upgradeCost)
-                    when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))))) $ do
+                    (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                         Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).upgradeGameNotificationEvent)))
                 else do
                     Control.Monad.void (RTSPlayerLayerInterface.add ((jget (this).rtsPlayerLayerInterface)) (jio (ErrorSound.getInstance)))
-                    when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))))) $ do
+                    (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                         Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).noMoneyGameNotificationEvent)))
-        when (jget anyChanged) $ do
+        readIORef anyChanged >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             rtsPlayerGameInput <- jpure (((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput ((jget (this).rtsPlayerLayerInterface)))) :: RTSPlayerGameInput.RTSPlayerGameInput)))
             Control.Monad.void (RTSPlayerGameInput.updatePaintable rtsPlayerGameInput)
         pure ()
@@ -301,16 +301,16 @@ downgrade_impl this = do
         index <- newIORef =<< (BasicArrayList.size ((jget (this).selectedRTSLayersList)))
         fix $ \loop -> pure () >>= \() -> when ((jpreIncrement index (Prelude.subtract 1)) >= 0) $ javaIteration (do { loop }) $ do
             rtsLayer <- jpure ((javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) (jget index))) :: RTSLayer.RTSLayer))
-            when (jio (RTSLayer.isDowngradeable rtsLayer)) $ do
+            (RTSLayer.isDowngradeable rtsLayer) >>= \javaGuardValue_ -> when javaGuardValue_ $ do
                 jset anyChanged (True)
                 Control.Monad.void (RTSPlayerLayerInterface.add ((jget (this).rtsPlayerLayerInterface)) (jio (DowngradeSound.getInstance)))
                 downgradeCost <- (RTSLayer.getDowngradeCost rtsLayer)
                 Control.Monad.void (RTSLayer.downgrade rtsLayer)
                 capital <- (RTSPlayerLayerInterface.getCapital ((jget (this).rtsPlayerLayerInterface)))
                 Control.Monad.void (Capital.addMoney capital downgradeCost)
-                when (Prelude.not (jio (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))))) $ do
+                (RTSPlayerLayerInterface.implmentsArtificialIntelligenceCompositeInterface ((jget (this).rtsPlayerLayerInterface))) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                     Control.Monad.void (GameNotificationEventHandler.fireEvent ((jio (GameNotificationEventHandler.getInstance))) (javaCast (jget (this).downgradeGameNotificationEvent)))
-        when (jget anyChanged) $ do
+        readIORef anyChanged >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             rtsPlayerGameInput <- jpure (((javaCast (jio (RTSPlayerLayerInterface.getPlayerGameInput ((jget (this).rtsPlayerLayerInterface)))) :: RTSPlayerGameInput.RTSPlayerGameInput)))
             Control.Monad.void (RTSPlayerGameInput.updatePaintable rtsPlayerGameInput)
         pure ()
@@ -341,7 +341,7 @@ processInputKey_super object_ a1 = (processInputKey_impl (javaCast object_ :: Se
 
 processInputKey_impl :: SelectedRTSLayersPlayerGameInput -> Int -> IO (())
 processInputKey_impl this key = do
-        when ((jget (this).selectedRTSLayersList) /= javaNull) $ do
+        readIORef (this).selectedRTSLayersList >>= \javaGuardValue_ -> when (javaGuardValue_ /= javaNull) $ do
             Control.Monad.void (GameInputProcessor.processEvent ((jindex ((jget (this).inputProcessorArray)) (key))) (javaCast (jio (AllBinaryGameLayerManager.getNullInstance))) (GameKeyEvent.nONE))
         pure ()
 
@@ -365,7 +365,7 @@ processInput_impl this layerManager = do
                 assignedValue <- (GameKeyEvent.getKey gameKeyEvent)
                 jset key (assignedValue)
                 Control.Monad.void (SelectedRTSLayersPlayerGameInput.processInputKey this (jget key))
-            if (jget (this).isSingleKeyProcessing) then do
+            readIORef (this).isSingleKeyProcessing >>= \javaGuardValue_ -> if javaGuardValue_ then do
                 Control.Monad.void (PlayerGameInput.clear this)
             else do
                 Control.Monad.void (PlayerGameInput.update this)
@@ -397,7 +397,7 @@ addSelectedRTSLayer_impl this selectedLayer = do
             Control.Monad.void (SelectedRTSLayersPlayerGameInput.deselectAll this)
             Control.Monad.void (BasicArrayList.clear ((jget (this).selectedRTSLayersList)))
         else do
-            when (Prelude.not (jio (BasicArrayList.contains ((jget (this).selectedRTSLayersList)) selectedLayer))) $ do
+            (BasicArrayList.contains ((jget (this).selectedRTSLayersList)) selectedLayer) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
                 Control.Monad.void (BasicArrayList.add ((jget (this).selectedRTSLayersList)) selectedLayer)
         jset (this).paintSelectedRTSLayersList ((jget (this).selectedRTSLayersList))
         pure ()
@@ -420,7 +420,7 @@ setSelectedRTSLayer_impl this selectedLayer = do
         jset (this).paintSelectedRTSLayersList (assignedValue)
         Control.Monad.void (Visitor.visit ((jget (this).selectRTSLayerVisitorInterface)) selectedLayer)
         Control.Monad.void (SelectedRTSLayersPlayerGameInput.deselectAll this)
-        when ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) > 0) $ do
+        (BasicArrayList.size ((jget (this).selectedRTSLayersList))) >>= \javaGuardValue_ -> when (javaGuardValue_ > 0) $ do
             Control.Monad.void (BasicArrayList.clear ((jio (SelectedRTSLayersPlayerGameInput.getPreSelectedRTSLayersList this))))
             tempList <- (SelectedRTSLayersPlayerGameInput.getPreSelectedRTSLayersList this)
             jset (this).preSelectedRTSLayersList ((jget (this).selectedRTSLayersList))
@@ -441,7 +441,7 @@ getLastSelectedRtsLayer_super object_ = (getLastSelectedRtsLayer_impl (javaCast 
 getLastSelectedRtsLayer_impl :: SelectedRTSLayersPlayerGameInput -> IO (CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer)
 getLastSelectedRtsLayer_impl this = do
     javaCatchReturn $ do
-        if (jio (SelectedRTSLayersPlayerGameInput.isAnyRTSLayerSelected this)) then do
+        (SelectedRTSLayersPlayerGameInput.isAnyRTSLayerSelected this) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             javaReturn ((javaCast (jio (BasicArrayList.get ((jget (this).selectedRTSLayersList)) ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) - 1))) :: CollidableDestroyableDamageableLayer.CollidableDestroyableDamageableLayer))
         else do
             javaReturn =<< (CollidableDestroyableDamageableLayer.getNullInstance)
@@ -507,7 +507,7 @@ isAnyRTSLayerSelected_super object_ = (isAnyRTSLayerSelected_impl (javaCast obje
 isAnyRTSLayerSelected_impl :: SelectedRTSLayersPlayerGameInput -> IO (Bool)
 isAnyRTSLayerSelected_impl this = do
     javaCatchReturn $ do
-        when ((jio (BasicArrayList.size ((jget (this).selectedRTSLayersList)))) == 0) $ do
+        (BasicArrayList.size ((jget (this).selectedRTSLayersList))) >>= \javaGuardValue_ -> when (javaGuardValue_ == 0) $ do
             javaReturn (False :: Bool)
         jpure (True)
 

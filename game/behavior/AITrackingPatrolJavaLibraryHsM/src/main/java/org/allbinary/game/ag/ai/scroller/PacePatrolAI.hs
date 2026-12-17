@@ -243,7 +243,7 @@ getFiringDistance_super object_ = (getFiringDistance_impl (javaCast object_ :: P
 
 getFiringDistance_impl :: PacePatrolAI -> IO (Int)
 getFiringDistance_impl this = do
-        jpure ((jget (this).firingDistance))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).firingDistance)) :: Int32) :: Int))
 
 
 setFiringDistance :: (JavaObjectClass this_) => this_ -> Int -> IO (())

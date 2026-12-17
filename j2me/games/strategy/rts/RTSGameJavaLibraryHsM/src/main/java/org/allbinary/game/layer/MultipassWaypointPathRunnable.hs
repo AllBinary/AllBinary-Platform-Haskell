@@ -191,7 +191,7 @@ setRunning_super object_ a1 = (setRunning_impl (javaCast object_ :: MultipassWay
 setRunning_impl :: MultipassWaypointPathRunnable -> Bool -> IO (())
 setRunning_impl this isRunning = do
         jset (this).base.runningP (isRunning)
-        when (jget (this).base.runningP) $ do
+        readIORef (this).base.runningP >>= \javaGuardValue_ -> when javaGuardValue_ $ do
             Control.Monad.void (MultipassWaypointPathRunnable.reset this)
             jset (this).done (False)
         pure ()
@@ -293,7 +293,7 @@ processFirstRunnable_impl this = do
             localPathFindingInfo <- jpure ((javaCast (jget (this).pathFindingInfo) :: PathFindingInfo.PathFindingInfo))
             assignedValue <- (WaypointBase.getPathsList ((jio (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior ((jget (this).base.targetPathFindingLayer)))))))) geographicMapCellPosition localPathFindingInfo (jget (this).multipassState))
             jset (this).list (assignedValue)
-            if ((jget (this).list) /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) then do
+            readIORef (this).list >>= \javaGuardValue_ -> if (javaGuardValue_ /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) then do
                 Control.Monad.void (Runnable.run ((jget (this).eND_RUNNABLE)))
             else do
                 jset (this).currentPassRunnable ((jget (this).sECOND_RUNNABLE))
@@ -318,7 +318,7 @@ processSecondRunnable_impl this = do
             localPathFindingInfo <- jpure ((javaCast (jget (this).pathFindingInfo) :: PathFindingInfo.PathFindingInfo))
             assignedValue <- (WaypointBase.getPathsList ((jio (WaypointBehaviorBase.getWaypoint ((jio (PathFindingLayerInterface.getWaypointBehavior ((jget (this).base.targetPathFindingLayer)))))))) geographicMapCellPosition localPathFindingInfo (jget (this).multipassState))
             jset (this).list (assignedValue)
-            when ((jget (this).list) /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) $ do
+            readIORef (this).list >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) $ do
                 Control.Monad.void (Runnable.run ((jget (this).eND_RUNNABLE)))
         pure ()
 

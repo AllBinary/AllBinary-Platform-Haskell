@@ -357,7 +357,7 @@ getColor_super object_ = (getColor_impl (javaCast object_ :: SelectionHudPaintab
 
 getColor_impl :: SelectionHudPaintable -> IO (Int)
 getColor_impl this = do
-        jpure ((jget (this).color))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).color)) :: Int32) :: Int))
 
 
 getWidth :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -368,7 +368,7 @@ getWidth_super object_ = (getWidth_impl (javaCast object_ :: SelectionHudPaintab
 
 getWidth_impl :: SelectionHudPaintable -> IO (Int)
 getWidth_impl this = do
-        jpure ((jget (this).width))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).width)) :: Int32) :: Int))
 
 
 setHeight :: (JavaObjectClass this_) => this_ -> Int -> IO (())
@@ -391,7 +391,7 @@ getHeight_super object_ = (getHeight_impl (javaCast object_ :: SelectionHudPaint
 
 getHeight_impl :: SelectionHudPaintable -> IO (Int)
 getHeight_impl this = do
-        jpure ((jget (this).height))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).height)) :: Int32) :: Int))
 
 
 getX :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -402,7 +402,7 @@ getX_super object_ = (getX_impl (javaCast object_ :: SelectionHudPaintable))
 
 getX_impl :: SelectionHudPaintable -> IO (Int)
 getX_impl this = do
-        jpure ((jget (this).x))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).x)) :: Int32) :: Int))
 
 
 paint :: (JavaObjectClass this_) => this_ -> Graphics.Graphics -> IO (())

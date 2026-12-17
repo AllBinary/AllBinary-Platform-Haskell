@@ -135,7 +135,7 @@ init_2 this tileTypeToTileIdsMap maxTileId = do
         idsWithTypeList <- newIORef =<< jpure (javaNull)
         key <- newIORef =<< jpure ("")
         basicPlatormGeographicMapCellType <- newIORef =<< jpure (javaNull)
-        fix $ \loop -> pure () >>= \() -> when (jio (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration)) $ javaIteration (loop) $ do
+        fix $ \loop -> pure () >>= \() -> (EnumerationUtil.hasMoreElements ((jget (this).enumerationUtil)) enumeration) >>= \javaGuardValue_ -> when javaGuardValue_ $ javaIteration (loop) $ do
             jset key ((javaCast (jio (EnumerationUtil.nextElement ((jget (this).enumerationUtil)) enumeration)) :: String))
             Control.Monad.void (LogUtil.putF ((jget (JavaFieldOf.jfieldOf @"logUtil" (this)))) (jget key) this (jget (commonStrings).iNIT))
             jset idsWithTypeList ((javaCast (jio (ABHashtable.get tileTypeToTileIdsMap (jget key))) :: BasicArrayList.BasicArrayList))
@@ -163,7 +163,7 @@ getStartType_super object_ = (getStartType_impl (javaCast object_ :: BasicPlator
 
 getStartType_impl :: BasicPlatormGeographicMapCellTypeFactory -> IO (Int)
 getStartType_impl this = do
-        jpure (((jget (this).maxTileId) - 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jget (this).maxTileId) - 1)) :: Int32) :: Int))
 
 
 getEndType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -174,7 +174,7 @@ getEndType_super object_ = (getEndType_impl (javaCast object_ :: BasicPlatormGeo
 
 getEndType_impl :: BasicPlatormGeographicMapCellTypeFactory -> IO (Int)
 getEndType_impl this = do
-        jpure (((jget (this).maxTileId) - 2))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (((jget (this).maxTileId) - 2)) :: Int32) :: Int))
 
 
 getEmptyType :: (JavaObjectClass this_) => this_ -> IO (Int)
@@ -185,7 +185,7 @@ getEmptyType_super object_ = (getEmptyType_impl (javaCast object_ :: BasicPlator
 
 getEmptyType_impl :: BasicPlatormGeographicMapCellTypeFactory -> IO (Int)
 getEmptyType_impl this = do
-        jpure (0)
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral (0) :: Int32) :: Int))
 
 
 isPath :: (JavaObjectClass this_) => this_ -> GeographicMapCellType.GeographicMapCellType -> IO (Bool)
@@ -197,7 +197,7 @@ isPath_super object_ a1 = (isPath_impl (javaCast object_ :: BasicPlatormGeograph
 isPath_impl :: BasicPlatormGeographicMapCellTypeFactory -> GeographicMapCellType.GeographicMapCellType -> IO (Bool)
 isPath_impl this cellType = do
     javaCatchReturn $ do
-        when ((jio (GeographicMapCellType.getType cellType)) == 0) $ do
+        (GeographicMapCellType.getType cellType) >>= \javaGuardValue_ -> when (javaGuardValue_ == 0) $ do
             javaReturn (True :: Bool)
         jpure (False)
 

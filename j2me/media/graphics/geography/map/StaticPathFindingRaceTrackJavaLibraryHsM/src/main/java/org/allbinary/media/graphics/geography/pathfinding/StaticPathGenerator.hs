@@ -175,7 +175,7 @@ createList_impl this geographicMapInterface geographicMapCellHistory pathFinding
             pathCacheFactory <- (PathCacheFactory.getInstance)
             mapIdInteger <- (AllBinaryTiledLayer.getDataId ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface))))
             list <- newIORef =<< (PathCacheFactory.getOrCreate pathCacheFactory mapIdInteger)
-            when ((jget list) == (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) $ do
+            readIORef list >>= \javaGuardValue_ -> when (javaGuardValue_ == (jio (BasicArrayListUtil.getImmutableInstance ((jget (this).basicArrayListUtil))))) $ do
                 assignedValue <- (fmap (\value_ -> javaCast value_ :: BasicArrayList.BasicArrayList) (BasicArrayListD.new_))
                 jset list (assignedValue)
                 smallIntegerSingletonFactory <- (SmallIntegerSingletonFactory.getInstance)

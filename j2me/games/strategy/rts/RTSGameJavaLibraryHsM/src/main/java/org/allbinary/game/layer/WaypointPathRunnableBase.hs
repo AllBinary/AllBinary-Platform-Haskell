@@ -229,7 +229,7 @@ getPriority_super object_ = (getPriority_impl (javaCast object_ :: WaypointPathR
 
 getPriority_impl :: WaypointPathRunnableBase -> IO (Int)
 getPriority_impl this = do
-        jpure ((jget (this).priorityP))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).priorityP)) :: Int32) :: Int))
 
 
 isDone :: (JavaObjectClass this_) => this_ -> IO (Bool)

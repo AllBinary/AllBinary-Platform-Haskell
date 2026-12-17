@@ -151,7 +151,7 @@ updateStart_impl this gameCanvasInterface layer = do
             geographicMapInterface <- jpure ((jindex ((jio (GeographicMapCompositeInterface.getGeographicMapInterface geographicMapCompositeInterface))) (0)))
             assignedValue <- (BasicGeographicMap.getCellPositionAtXY geographicMapInterface ((jio (AllBinaryLayer.getXP layer)) + (jio (AllBinaryLayer.getHalfWidth layer))) ((jio (AllBinaryLayer.getYP layer)) + (jio (AllBinaryLayer.getHalfHeight layer))))
             jset (this).newGeographicMapCellPosition (assignedValue)
-            when ((jget (this).newGeographicMapCellPosition) /= (jget (this).currentGeographicMapCellPosition)) $ do
+            readIORef (this).newGeographicMapCellPosition >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jget (this).currentGeographicMapCellPosition)) $ do
                 jset (this).currentGeographicMapCellPosition ((jget (this).newGeographicMapCellPosition))
                 javaReturn (True :: Bool)
         jpure (False)
@@ -166,7 +166,7 @@ updateEnd_super object_ = (updateEnd_impl (javaCast object_ :: GeographicMapCell
 updateEnd_impl :: GeographicMapCellPositionTracking -> IO (Bool)
 updateEnd_impl this = do
     javaCatchReturn $ do
-        when ((jget (this).currentGeographicMapCellPosition) /= (jget (this).previousGeographicMapCellPosition)) $ do
+        readIORef (this).currentGeographicMapCellPosition >>= \javaGuardValue_ -> when (javaGuardValue_ /= (jget (this).previousGeographicMapCellPosition)) $ do
             jset (this).previousGeographicMapCellPosition ((jget (this).currentGeographicMapCellPosition))
             javaReturn (True :: Bool)
         jpure (False)

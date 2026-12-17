@@ -131,9 +131,9 @@ getAll_impl this geographicMapInterface topLeftGeographicMapCellPosition layerIn
         Control.Monad.void (BasicArrayList.clear reusableList)
         columns <- newIORef =<< jpure (((jio (AllBinaryLayer.getWidth layerInterface)) `quot` (jio (AllBinaryTiledLayer.getCellWidth ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))) :: Int)
         rows <- newIORef =<< jpure (((jio (AllBinaryLayer.getHeight layerInterface)) `quot` (jio (AllBinaryTiledLayer.getCellHeight ((jio (BasicGeographicMap.getAllBinaryTiledLayer geographicMapInterface)))))) :: Int)
-        when ((jget columns) == 0) $ do
+        readIORef columns >>= \javaGuardValue_ -> when (javaGuardValue_ == 0) $ do
             jset columns (1)
-        when ((jget rows) == 0) $ do
+        readIORef rows >>= \javaGuardValue_ -> when (javaGuardValue_ == 0) $ do
             jset rows (1)
         (CellPositionsUtil.getAll ((jget (this).cellPositionsUtil)) geographicMapInterface topLeftGeographicMapCellPosition (jget columns) (jget rows) reusableList)
 

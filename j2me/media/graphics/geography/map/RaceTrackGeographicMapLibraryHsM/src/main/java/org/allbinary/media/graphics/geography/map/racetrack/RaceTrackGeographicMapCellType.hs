@@ -108,6 +108,6 @@ getTravelCost_super object_ = (getTravelCost_impl (javaCast object_ :: RaceTrack
 
 getTravelCost_impl :: RaceTrackGeographicMapCellType -> IO (Int)
 getTravelCost_impl this = do
-        jpure ((jget (this).travelCost))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget (this).travelCost)) :: Int32) :: Int))
 
 

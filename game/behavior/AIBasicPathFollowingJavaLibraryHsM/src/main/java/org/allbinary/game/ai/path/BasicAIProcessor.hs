@@ -185,12 +185,12 @@ goTowardNextChosenOnPathPosition_impl this currentGeographicMapCellPosition = do
         keyDirection <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
         goToGeographicMapCellPosition <- (GeographicMapCellPathHistoryInfo.getNextChosenOnPathGeographicMapCellPosition ((jget (this).geographicMapCellPathHistoryInfo)))
         geographicMapDirectionData <- newIORef =<< (GeographicMapDirectionUtil.getDirectionFromCellPositionToAdjacentCellPosition ((jget (this).geographicMapDirectionUtil)) currentGeographicMapCellPosition goToGeographicMapCellPosition)
-        when ((jget geographicMapDirectionData) == (jget ((jio (DirectionFactory.getInstance))).nOT_BORDERED_WITH)) $ do
+        readIORef geographicMapDirectionData >>= \javaGuardValue_ -> when (javaGuardValue_ == (jget ((jio (DirectionFactory.getInstance))).nOT_BORDERED_WITH)) $ do
             assignedValue <- (GeographicMapDirectionUtil.getDirectionFromCellPositionToCellPosition ((jget (this).geographicMapDirectionUtil)) currentGeographicMapCellPosition goToGeographicMapCellPosition)
             jset geographicMapDirectionData (assignedValue)
         assignedValue <- (BasicDirectionAIHelper.getAIKeyPressedFromDirection ((jget (this).basicAI)) (jget geographicMapDirectionData))
         jset keyDirection (assignedValue)
-        jpure ((jget keyDirection))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget keyDirection)) :: Int32) :: Int))
 
 
 update :: (JavaObjectClass this_) => this_ -> IO (())
@@ -216,7 +216,7 @@ processAI_super object_ a1 a2 = (processAI_impl (javaCast object_ :: BasicAIProc
 processAI_impl :: BasicAIProcessor -> AllBinaryLayerManager.AllBinaryLayerManager -> GeographicMapCellPosition.GeographicMapCellPosition -> IO (Int)
 processAI_impl this myManager currentGeographicMapCellPosition = do
         keyDirection <- newIORef =<< jpure ((Prelude.negate 1) :: Int)
-        if (jio (BasicArrayList.contains ((jget (this).geographicMapCellPositionBasicArrayList)) currentGeographicMapCellPosition)) then do
+        (BasicArrayList.contains ((jget (this).geographicMapCellPositionBasicArrayList)) currentGeographicMapCellPosition) >>= \javaGuardValue_ -> if javaGuardValue_ then do
             Control.Monad.void (BasicAIProcessor.update this)
             assignedValue <- (BasicAIProcessor.goTowardNextChosenOnPathPosition this currentGeographicMapCellPosition)
             jset keyDirection (assignedValue)
@@ -224,7 +224,7 @@ processAI_impl this myManager currentGeographicMapCellPosition = do
         else do
             assignedValue <- (BasicAIProcessor.goTowardNextChosenOnPathPosition this currentGeographicMapCellPosition)
             jset keyDirection (assignedValue)
-        jpure ((jget keyDirection))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((jget keyDirection)) :: Int32) :: Int))
 
 
 getName :: (JavaObjectClass this_) => this_ -> IO (String)

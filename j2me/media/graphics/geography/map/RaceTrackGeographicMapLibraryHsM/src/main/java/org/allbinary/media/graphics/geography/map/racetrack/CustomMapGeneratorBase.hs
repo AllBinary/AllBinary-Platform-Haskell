@@ -118,6 +118,6 @@ getCustomType_super object_ a1 a2 a3 = (getCustomType_impl (javaCast object_ :: 
 
 getCustomType_impl :: CustomMapGeneratorBase -> Int -> Int -> Int -> IO (Int)
 getCustomType_impl this column row currentType = do
-        jpure ((Prelude.negate 1))
+        jpure ((Prelude.fromIntegral (Prelude.fromIntegral ((Prelude.negate 1)) :: Int32) :: Int))
 
 

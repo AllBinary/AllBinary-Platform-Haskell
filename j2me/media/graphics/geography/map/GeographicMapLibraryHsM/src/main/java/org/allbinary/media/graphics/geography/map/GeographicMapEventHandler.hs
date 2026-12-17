@@ -121,7 +121,7 @@ addListener_super object_ a1 = (addListener_impl (javaCast object_ :: Geographic
 
 addListener_impl :: GeographicMapEventHandler -> AllBinaryGameLayer.AllBinaryGameLayer -> IO (())
 addListener_impl this gameLayer = do
-        when (Prelude.not (jio (BasicArrayList.contains ((jget (this).list)) gameLayer))) $ do
+        (BasicArrayList.contains ((jget (this).list)) gameLayer) >>= \javaGuardValue_ -> when (Prelude.not javaGuardValue_) $ do
             Control.Monad.void (BasicArrayList.add ((jget (this).list)) gameLayer)
         pure ()
 
